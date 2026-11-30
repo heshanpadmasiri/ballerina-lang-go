@@ -1,0 +1,82 @@
+{
+ "generated_at": "2026-11-30T18:50:11Z",
+ "base": "b66028ddb80622e5b716086ea4e4ba6a6e09e26a",
+ "time_used_minutes": 78,
+ "setup_notes": "Fork main was already in sync with upstream (fast-forward was a no-op). Tools installed OK.",
+ "hypotheses": [
+  {
+   "id": "H1",
+   "status": "rejected",
+   "title": "User source files are parsed serially during the package import scan, so the parallel parse phase finds nothing left to do",
+   "issue": "projects/package_resolution.go buildPackageDependencyGraph/buildModuleDependencyGraph -> moduleContext.populateModuleLoadRequests -> documentContext.moduleLoadRequests -> documentContext.parse fully parses every user document on one goroutine just to read imports; the sync.Once memo then makes parseDocumentsParallel a no-op. On a 16-module 61k-line generated package the parse span was 4-643 ms all on tid 0; parsing in parallel before the import scan gave about -27% wall time (2.29 s -> 1.68 s median).",
+   "locations": [
+    "projects/package_resolution.go:buildPackageDependencyGraph",
+    "projects/package_resolution.go:buildModuleDependencyGraph",
+    "projects/module_context.go:(*moduleContext).populateModuleLoadRequests",
+    "projects/document_context.go:(*documentContext).moduleLoadRequests"
+   ],
+   "reproducer": {
+    "generator": "#!/usr/bin/env python3\n# Multi-module package: many functions whose statements hold deeply nested expressions.\nimport os, sys, shutil\nout = sys.argv[1]; nmod = int(sys.argv[2]); nfn = int(sys.argv[3]); nst = int(sys.argv[4]); depth = int(sys.argv[5])\nshutil.rmtree(out, ignore_errors=True)\nos.makedirs(out)\nopen(os.path.join(out, 'Ballerina.toml'), 'w').write('[package]\\norg = \"perf\"\\nname = \"cfgwalk\"\\nversion = \"0.1.0\"\\n')\ndef expr(i):\n    e = 'x'\n    for d in range(depth):\n        e = '(%s %s %d)' % (e, '+-'[d % 2], (i + d) % 7 + 1)\n    return e\nfor m in range(nmod):\n    d = os.path.join(out, 'modules', 'm%d' % m); os.makedirs(d)\n    L = []\n    for f in range(nfn):\n        L.append('public function f%d(int x) returns int {' % f)\n        L.append('    int s = 0;')\n        for i in range(nst):\n            L.append('    int v%d = %s;' % (i, expr(i)))\n            L.append('    s = s + v%d;' % i)\n        L.append('    return s;')\n        L.append('}')\n    open(os.path.join(d, 'm.bal'), 'w').write('\\n'.join(L) + '\\n')\nimports = '\\n'.join('import perf/cfgwalk.m%d;' % m for m in range(nmod))\ncalls = ' + '.join('m%d:f0(1)' % m for m in range(nmod))\nopen(os.path.join(out, 'main.bal'), 'w').write(imports + '\\n\\npublic function main() {\\n    int r = %s;\\n    if r < 0 {\\n        panic error(\"unreachable\");\\n    }\\n}\\n' % calls)\n",
+    "source": null,
+    "command": "python3 gen_pkg.py seqparse 16 60 30 6 && /usr/bin/time -v bal run seqparse"
+   },
+   "baseline": "median 2.29 s wall (8 runs), peak RSS ~1.37 GB; Parse span 4-865 ms",
+   "improvement": null,
+   "fix_approach": "",
+   "prototype_diff": null,
+   "attempts": 0,
+   "reason": "The fix belongs in projects/, which this hunt treats as out of scope. In-scope candidates found alongside it (two extra whole-body AST walks per function in stage 8; cfg.Build per-function goroutines plus a mutex) gave less than 10% on wall time."
+  },
+  {
+   "id": "H2",
+   "status": "rejected",
+   "title": "A mapping constructor with spreads is O(fields^2): linear MappingAtomicType.FieldCell/IsOptional per field, and stage 6 repeats the stage-5 spread work",
+   "issue": "semtypes/mapping_spread.go AllPossibleMappingFields and type_resolver checkMappingConstructorFields/Rest/RequiredFields look each field up by name through linear scans in MappingAtomicType.FieldCell/IsOptional. Stage 6 (validateMappingSpreadField) recomputes AllPossibleMappingFields. Reproducer: Config with 1600 fields and 120 functions doing {...a, ...b}. Wall time went from 1.37 s to 0.605 s with a binary search.",
+   "locations": [
+    "semtypes/mapping_atomic_type.go:(*MappingAtomicType).FieldCell",
+    "semtypes/mapping_atomic_type.go:(*MappingAtomicType).IsOptional",
+    "semtypes/mapping_spread.go:AllPossibleMappingFields",
+    "semantics/internal/analysis/constructors.go:validateMappingSpreadField"
+   ],
+   "reproducer": {
+    "generator": "# Generates a single-file Ballerina program that merges wide records with mapping-constructor spreads.\n# usage: gen_spread.py out.bal [fields=1600] [functions=120]\nimport sys\nout = sys.argv[1]\nN = int(sys.argv[2]) if len(sys.argv) > 2 else 1600\nK = int(sys.argv[3]) if len(sys.argv) > 3 else 120\nh = N // 2\nL = []\nL.append('type Config record {| %s |};' % ' '.join('int f%d;' % i for i in range(N)))\nL.append('type Head record {| %s |};' % ' '.join('int f%d;' % i for i in range(h)))\nL.append('type Tail record {| %s |};' % ' '.join('int f%d;' % i for i in range(h, N)))\nfor k in range(K):\n    L.append('function merge%d(Head a, Tail b) returns int {\\n    Config c = {...a, ...b};\\n    return c.f%d;\\n}' % (k, k % N))\nL.append('public function main() {\\n    int s = 0;\\n    if s < 0 {')\nL.append('        s += merge0(%s, %s);' % ('{' + ', '.join('f%d: 0' % i for i in range(h)) + '}', '{' + ', '.join('f%d: 0' % i for i in range(h, N)) + '}'))\nL.append('    }\\n}')\nopen(out, 'w').write('\\n'.join(L) + '\\n')\n",
+    "source": null,
+    "command": "python3 gen_spread.py spread_merge.bal 1600 120 && bal run spread_merge.bal"
+   },
+   "baseline": "1.37 s wall (6 runs), stage 5 848 ms, stage 6 488 ms",
+   "improvement": null,
+   "fix_approach": "",
+   "prototype_diff": null,
+   "attempts": 0,
+   "reason": "This duplicates the 2026-10-28 finding, which proposed the same binary-search fix in FieldCell/IsOptional. That fix is not on main yet. The only new part is stage 6 recomputing the stage-5 spread fields; it was not measured separately."
+  },
+  {
+   "id": "H3",
+   "status": "confirmed",
+   "title": "The doc-comment lexer builds every word of every # doc line one character at a time (quadratic in word length) to check for reference keywords",
+   "issue": "parser/documentation_lexer.go (*documentationLexer).processDocumentationReference is called from readDocLineDifferentiatorToken / readDocInternalToken for every identifier-initial word in every `#` documentation line. It checks whether the word is a doc-reference keyword (type, service, variable, var, annotation, module, function, parameter, const) followed by a backtick. It builds the word with `identifier += string(lookAheadChar)`, which is one heap allocation and copy per character, so O(len^2) bytes are copied. For each next character it also calls dl.reader.PeekN(lookAheadCount) with a growing k, and PeekN(k) re-decodes k runes from the reader offset (tools/text/char_reader.go), so decoding is O(len^2) as well. Only ASCII words of at most 10 bytes (len(\"annotation\")) can ever match, yet every word of every length pays the full cost. On doc-heavy sources this function is the largest allocation site and about 29% of CPU; the Parse stage dominates compile time (420 ms of about 670 ms on the 2500-function variant). On `go test ./desugar` (which parses documented langlib sources) it is about 5% of CPU.",
+   "locations": [
+    "parser/documentation_lexer.go:(*documentationLexer).processDocumentationReference",
+    "parser/documentation_lexer.go:(*documentationLexer).readDocLineDifferentiatorToken",
+    "parser/documentation_lexer.go:(*documentationLexer).readDocInternalToken",
+    "tools/text/char_reader.go:PeekN (re-decodes from offset; not changed)"
+   ],
+   "reproducer": {
+    "generator": "import sys, random\n# Doc-comment-heavy module: N functions, each documented with D lines of prose.\nn=int(sys.argv[1]); d=int(sys.argv[2]); out=sys.argv[3]\nrandom.seed(1)\nwords=(\"the value returned by this function is computed from the given parameters and \"\n       \"represents the configuration of an internal component lorem ipsum dolor sit amet \"\n       \"consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua\").split()\nL=[]\nfor i in range(n):\n    for j in range(d):\n        L.append('# ' + ' '.join(random.choice(words) for _ in range(14)))\n    L.append('# + x - the input %d' % i)\n    L.append('# + return - the result')\n    L.append('function g%d(int x) returns int { return x + %d; }' % (i, i))\nL.append('public function main() { _ = g0(1); }')\nopen(out,'w').write('\\n'.join(L)+'\\n')\n",
+    "source": null,
+    "command": "python3 gen_doc.py 5000 20 doc_big.bal && hyperfine -N -w 2 -r 8 'bal run doc_big.bal'   (also: ./bin/benchmark --mode time|memory --runs 5 --warmup 1 main <branch> doc_big.bal)"
+   },
+   "baseline": "main b66028dd: 1.356 s +/- 0.045 s wall (hyperfine, 8 runs; user 1.86 s), peak RSS ~448 MB on doc_big.bal (9.8 MB, 5000 functions x 20 doc lines). On doc.bal (2500 functions): 637-718 ms wall, Parse stage 420 ms.",
+   "improvement": {
+    "summary": "End-to-end wall time -21.6% in the benchmark tool (1365.8 -> 1070.8 ms, 5.67 sigma). hyperfine: 1.378 s -> 1.000 s (1.38x faster), user CPU 1.91 s -> 1.40 s. Peak memory unchanged: the removed allocations were short-lived garbage. The exploration measured the Parse stage at -41% (420 -> 249 ms) on the 2500-function variant.",
+    "time_summary": "### Improvements\n\n- `doc_big.bal` -21.60% (1365.801 ms \u2192 1070.817 ms, 5.67 sigma)\n\n_A case is reported when it moves at least 1 combined standard deviation and at least 1%; a measurement is unreliable once its coefficient of variation reaches 5%. With 3 runs the standard deviation is a weak estimate. The sigma multiple above and the \u00b1 column in the table are different quantities._\n",
+    "memory_summary": "No case beyond 1 sigma and 1%.\n\n_A case is reported when it moves at least 1 combined standard deviation and at least 1%; a measurement is unreliable once its coefficient of variation reaches 3%. With 3 runs the standard deviation is a weak estimate. The sigma multiple above and the \u00b1 column in the table are different quantities._\n"
+   },
+   "fix_approach": "Do not build a string. Collect the lookahead word into a fixed `[len(annotation)]byte` stack buffer. If the word gets longer than the longest keyword, or a non-ASCII rune shows up, it cannot match: AdvanceN over the characters already peeked, then step over the rest of the word with Peek/Advance while isIdentifierInitialChar holds, and return false. This bounds PeekN to k <= 10 and ends up at exactly the same reader offset as the old AdvanceN(lookAheadCount). Otherwise run `switch string(buf[:n])`, which does not allocate; the keyword, spaces/tabs and backtick handling stay as they were. Pitfalls: tokenization and reader advancement must stay identical, including words of exactly 10 characters such as `annotation`, 11-character words like `annotations`, non-ASCII words, and end of file (Peek returns MaxRune there, which is not an identifier char). The parser golden JSONs are gitignored, so generate them from main before comparing. A further gain would be an incremental lookahead or rewind on the char reader, so PeekN does not re-decode from the offset; that change lives in tools/text. make test passes.",
+   "prototype_diff": "diff --git a/parser/documentation_lexer.go b/parser/documentation_lexer.go\nindex c8d1b327..ed081bc6 100644\n--- a/parser/documentation_lexer.go\n+++ b/parser/documentation_lexer.go\n@@ -17,6 +17,8 @@\n package parser\n \n import (\n+\t\"unicode/utf8\"\n+\n \tcompilercontext \"github.com/ballerina-nutcracker/ballerina/context\"\n \t\"github.com/ballerina-nutcracker/ballerina/parser/common\"\n \t\"github.com/ballerina-nutcracker/ballerina/st\"\n@@ -486,17 +488,26 @@ func (dl *documentationLexer) readDocInternalToken() st.STToken {\n }\n \n func (dl *documentationLexer) processDocumentationReference(nextChar rune) bool {\n+\t// annotation is the longest documentation reference keyword.\n+\tvar identifier [len(annotation)]byte\n \tlookAheadChar := nextChar\n \tlookAheadCount := 0\n-\tidentifier := \"\"\n \n \tfor isIdentifierInitialChar(lookAheadChar) {\n-\t\tidentifier += string(lookAheadChar)\n+\t\tif lookAheadCount == len(identifier) || lookAheadChar >= utf8.RuneSelf {\n+\t\t\t// The word cannot be a documentation reference keyword, so skip the rest of it.\n+\t\t\tdl.reader.AdvanceN(lookAheadCount)\n+\t\t\tfor isIdentifierInitialChar(dl.reader.Peek()) {\n+\t\t\t\tdl.reader.Advance()\n+\t\t\t}\n+\t\t\treturn false\n+\t\t}\n+\t\tidentifier[lookAheadCount] = byte(lookAheadChar)\n \t\tlookAheadCount++\n \t\tlookAheadChar = dl.reader.PeekN(lookAheadCount)\n \t}\n \n-\tswitch identifier {\n+\tswitch string(identifier[:lookAheadCount]) {\n \tcase typeKeyword, service, variable, varKeyword, annotation, module, function, parameter, constKeyword:\n \t\tfor {\n \t\t\tswitch lookAheadChar {\n",
+   "attempts": 1,
+   "reason": ""
+  }
+ ],
+ "notes": "H1 and H2 also turned up out-of-scope or duplicate observations: semtypes env.newEphemeralAtom does a linear slot scan at runtime; peak RSS on large packages is dominated by retained syntax-tree facades (the 2026-11-03 finding); parser error recovery on `{a: var a0, b: var b0} = r;` takes about 0.9 s per statement (input with syntax errors)."
+}
