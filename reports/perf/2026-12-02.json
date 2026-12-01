@@ -2,7 +2,7 @@
  "generated_at": "2026-12-01T19:12:20Z",
  "base": "b66028ddb80622e5b716086ea4e4ba6a6e09e26a",
  "time_used_minutes": 100,
- "setup_notes": "Fork main was already up to date with upstream (fast-forward no-op). Existing report for today already present, so this run is saved as reports/perf/2026-12-01-2.json.",
+ "setup_notes": "Fork main was already up to date with upstream (fast-forward no-op).",
  "hypotheses": [
   {
    "id": "H1",
