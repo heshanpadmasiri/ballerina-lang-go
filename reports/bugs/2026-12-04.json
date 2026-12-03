@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-12-03T23:35:27Z",
+  "upstream_main": "c3759c73d32f7ea528d692316816ec52f68d48d8",
+  "spec_fetch_ok": true,
+  "areas_explored": [
+    "integer arithmetic / shift / bitwise / int langlib",
+    "query expressions",
+    "XML templates, navigation and lang.xml",
+    "float and decimal values and langlib",
+    "records and mapping constructors",
+    "errors, check/trap, match",
+    "strings and lists langlib",
+    "function parameters, defaults, closures",
+    "classes and objects",
+    "workers, start/wait, lock",
+    "annotations, enums, type narrowing",
+    "value conversions (cloneWithType etc.)",
+    "statements and control flow",
+    "services, listeners, client resource access",
+    "type definitions and subtyping",
+    "json lax access, nil-lifting, relational ops",
+    "constant expressions, match patterns, ranges",
+    "iteration protocols, streams, iterable objects",
+    "tuples / fixed-length arrays (stopped early: candidate cap reached)",
+    "cross-feature combinations (stopped early: candidate cap reached)"
+  ],
+  "candidates": [
+    {
+      "action": "file",
+      "existing_issue": null,
+      "title": "[Bug]: resource method return type `object {}` is accepted although it allows client objects",
+      "body": "### Description\nA resource method whose declared return type is a non-client object type such as `object {}` is accepted, even though that type includes client objects. Spec \u00a75.6.3.5 (resource methods): \"The return type of a resource method must not allow values belonging to the function basic type and must not allow client object types.\" The check exists for return types that *name* a client class (`returns Inner` is rejected with `resource method return type must not include a client object type`), and the function half of the rule handles supertypes (`returns any` is rejected), but supertypes of client object types are not caught.\n\n### Steps to Reproduce\n```ballerina\nclient class Inner {\n}\n\nclient class C {\n    resource function get a() returns object {} { // @error\n        return new Inner();\n    }\n}\n\npublic function main() {\n    C c = new;\n    object {} o = c->/a;\n    _ = o;\n}\n```\nRun `go run ./cli/cmd run sv2.bal`.\n\n**Expected:** a compile error at the resource method (same diagnostic as for `returns Inner`).\n\n**Actual:** compiles and runs with no diagnostics; `c->/a` returns a client object.\n\n**Spec reasoning:**\n- \u00a75.6.3.5: \"The return type of a resource method must not allow values belonging to the function basic type and must not allow client object types.\"\n- Object types: \"If object-network-qual is not present, then an object belongs to the type regardless of whether it is a client object or service object or neither.\" So `object {}` allows client objects (nutcracker itself accepts `object {} o = new Inner();`).\n\n### Affected Version(s)\nnutcracker `main` @ `c3759c73d32f7ea528d692316816ec52f68d48d8`, Linux, `go run ./cli/cmd run <file.bal>`\n\n### OS, DB, other environment details and versions\nLinux\n\n### Related area\nType checker\n\n### Related issue(s) (optional)\n#1817 (sibling missing check: remote method of a client object with return type `never`)\n",
+      "crash": false
+    },
+    {
+      "action": "file",
+      "existing_issue": null,
+      "title": "[Bug]: local variable declaration with empty tuple type `[]` fails with \"missing tuple member\"",
+      "body": "### Description\nA local variable declaration whose type is the empty tuple type `[]` is rejected with a syntax error. The same type is accepted everywhere else: as a return type, in a type definition, and in local declarations where `[]` is followed by more type syntax (`[] & readonly`, `[]?`, `[][]`, `[]|int`) or preceded by `final`. Only a statement that starts with exactly `[]` followed by an identifier fails, which points to statement-start lookahead in the parser.\n\n### Steps to Reproduce\n```ballerina\nimport ballerina/io;\n\npublic function main() {\n    [] d = [];\n    io:println(d); // @output []\n}\n```\nRun `go run ./cli/cmd run et.bal`.\n\n**Expected:** compiles and prints `[]`.\n\n**Actual:**\n```\nerror[SYNTAX_ERROR]: missing tuple member\n --> et.bal:4:5\n  |\n4 |     [] d = [];\n  |     ^\n```\nThese all compile and run: `final [] d = [];`, `[] & readonly d = [];`, `[][] d = [];`, `[]|int d = [];`, `type Empty [];`, `function f() returns [] { return []; }`.\n\n**Spec reasoning:**\n- \u00a75.4.1.2: `tuple-type-descriptor := [ tuple-member-type-descriptors ]`, `tuple-member-type-descriptors := member-type-descriptor (, member-type-descriptor)* [, tuple-rest-descriptor] | [ tuple-rest-descriptor ]`. The rest descriptor is optional, so `[]` is a valid tuple type (\u00a75.9.6 also states \"[] is ordered\").\n- \u00a77.11: `local-init-var-decl-stmt := [annots] [final] typed-binding-pattern = action-or-expr ;` with `typed-binding-pattern := inferable-type-descriptor binding-pattern`.\n- Not ambiguous with destructuring: \u00a77.15.4 `destructuring-assignment-stmt := binding-pattern-not-variable-reference = action-or-expr ;` requires `=` directly after a `[]` list binding pattern, but here an identifier follows (and subset 10 only supports the wildcard binding pattern in destructuring anyway).\n\n### Affected Version(s)\nnutcracker `main` @ `c3759c73d32f7ea528d692316816ec52f68d48d8`, Linux, `go run ./cli/cmd run <file.bal>`\n\n### OS, DB, other environment details and versions\nLinux\n\n### Related area\nParser\n",
+      "crash": false
+    },
+    {
+      "action": "comment",
+      "existing_issue": 1232,
+      "title": "[Bug]: resource path parameter used in a parameter default is nil at runtime",
+      "body": "Another trigger for this, via **resource path parameters**: a defaultable parameter of a resource method whose default expression names a path parameter compiles, but the path parameter is nil when the default closure runs.\n\n```ballerina\nimport ballerina/io;\n\nclient class C {\n    resource function get b/[int i](int j = i + 1) returns int {\n        return i * 100 + j;\n    }\n}\n\npublic function main() {\n    C c = new;\n    int y = c->/b/[2];\n    io:println(y);\n}\n```\nActual (main @ `c3759c73d`):\n```\nerror: unsupported type combination: <nil> + int64\n        at main(sv1.bal:4)\n           main(sv1.bal:11)\n```\nPassing `j` explicitly (`c->/b/[2](5)`) works and prints `205`, so only the default closure is affected.\n\nName resolution is also inconsistent: if a module-level `int i = 7;` exists, the same default silently binds to the module variable while the body uses the path parameter (prints `208 7`):\n```ballerina\nimport ballerina/io;\n\nint i = 7;\n\nclient class C {\n    resource function get b/[int i](int j = i + 1) returns int {\n        return i * 100 + j;\n    }\n}\n\npublic function main() {\n    C c = new;\n    int y = c->/b/[2];\n    io:println(y, \" \", i);\n}\n```\n\nSpec: resource-method-defn says \"The list of values supplied for the resource path are used to bind parameters specified in the resource-path before the function is invoked. These parameters are in scope in the method-defn-body.\" and a defaultable param's \"expression may refer to previous parameters\". On the stricter reading path parameters are not in scope in the default expression, so `i` should be an `Unknown symbol` compile error (or resolve to the module variable consistently); if path params are meant to be in scope, the program should print `203`. Either way, a well-typed `int` expression must not evaluate to nil at runtime.",
+      "crash": false
+    },
+    {
+      "action": "comment",
+      "existing_issue": 1197,
+      "title": "[Bug]: stream<never> is treated as empty and assignable to any type",
+      "body": "Another variant: `stream<never>` (= `stream<never,()>`, i.e. the *value* type is `never` rather than the completion type) is also treated as the empty type, even though by \u00a75.6.7 it contains the empty nil-completing stream (cf. \u00a75.7.4 `xml<never>`, \"the empty xml value\").\n\n```ballerina\nimport ballerina/io;\n\npublic function main() {\n    never[] e = [];\n    stream<never> se = e.toStream();\n    int i = se; // @error\n    io:println(i);\n}\n```\nActual (main @ `c3759c73d`): compiles and prints `stream`, so an `int` variable holds a stream. `string s = se;` also compiles, and `se.next()` reports `method not found: next` (while `next()` on a `stream<int>` from `int[]` works).\n\nIt also goes wrong at runtime: with `function f(any a) returns boolean => a is int;`, `f(e.toStream())` returns `true` for the stream made from `never[]`, but `false` for a `stream<int>` made from `int[]`. So the stream value's inherent type is treated as empty and passes every type test.\n\nSpec \u00a75.6.7: \"A stream belongs to type stream<T,C> if the values in the generated sequence all belong to T and if the completion value belongs to C. The type stream<T> is equivalent to stream<T,()>.\" Expected: `incompatible type: expected int, got stream<never>` at the marked line.",
+      "crash": false
+    },
+    {
+      "action": "comment",
+      "existing_issue": 1621,
+      "title": "[Bug]: toString()/toBalString() method call on a stream receiver is rejected",
+      "body": "Same problem with a **stream** receiver, with a different diagnostic. Per \u00a76.16, `lang.stream` has no `toString`/`toBalString`, so \"M is value\" and `s.toString()` should mean `value:toString(s)`.\n\n```ballerina\nimport ballerina/io;\nimport ballerina/lang.value;\n\npublic function main() {\n    int[] a = [1];\n    stream<int> s = a.toStream();\n    io:println(s.toString() == value:toString(s)); // @output true\n}\n```\nActual (main @ `c3759c73d`):\n```\nerror[SEMANTIC_ERROR]: stream type has no operation 'toString'\n```\nand the same for `toBalString`. The function-call forms `value:toString(s)` / `value:toBalString(s)` compile and run, and subset10 allows method-call syntax for `value:toString` and `value:toBalString` with no receiver restriction. Expected: prints `true`.",
+      "crash": false
+    }
+  ],
+  "notes": "Stopped at the 5-confirmed-candidate cap after ~32 minutes. The upstream tracker is very well covered: roughly 60 other spec deviations found this run were already filed and were dropped (e.g. #1262, #1217, #1709, #1698, #1091, #1134, #1050, #1452, #1468, #1093, #1899, #1047, #1392, #1347, #1153, #1149, #1260, #1026, #1258, #1589, #1587, #1588, #1132, #1214, #1131, #1700, #1425, #1594, #1218, #1253, #1522, #1538, #1223, #1043, #1018, #940, #1395, #1729, #1710, #1455, #1424, #1166, #1127, #1151, #1250, #1251, #1335, #1423/#1642, #1332, #1770, #1282, #1168, #1901, #1351, #1454, #1044, #1564). Dropped as not-a-bug/intended: decimal zero printing as `0` (corpus pins it), unreachable `panic` (#1285 closed not planned), value:toString on error (lang.value takes `any`). Reproducers were found on 6e1da213 and re-verified on c3759c73d32f7ea528d692316816ec52f68d48d8. Exploration subagents occasionally left scratch .bal files in the upstream checkout; they were deleted and nothing was committed there."
+}
