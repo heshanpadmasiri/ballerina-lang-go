@@ -17,7 +17,7 @@
                 (key (position 24:21 24:22)
                   (literal (position 24:21 24:22) a))
                 (literal (position 24:24 24:27) s))
-              (key-value (position 24:29 24:35)
+              (computed-key-value (position 24:29 24:35)
                 (key (position 24:30 24:31)
                   (simple-var-ref (position 24:30 24:31) k (position 24:30 24:31)))
                 (literal (position 24:34 24:35) 7)))
