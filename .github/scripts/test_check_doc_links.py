@@ -132,9 +132,9 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(check_doc_links.local_target(url), "/guide.md")
 
     def test_own_repo_encoded_user_content_prefix_is_dropped(self):
-        self.write("guide.md", '# Overview\n<a name="a%b"></a>\n')
+        self.write("guide.md", '# Overview\n<a name="a%41"></a>\n')
         base = "https://github.com/ballerina-nutcracker/ballerina/blob/main"
-        doc = self.write("doc.md", f"[a]({base}/guide.md#%75ser-content-overview)\n[b]({base}/guide.md#user-content-a%25b)\n")
+        doc = self.write("doc.md", f"[a]({base}/guide.md#%75ser-content-overview)\n[b]({base}/guide.md#user-content-a%2541)\n")
         with mock.patch.object(check_doc_links, "REPO_ROOT", Path(self.tmp.name)):
             self.assertEqual(check_doc_links.check_local_links(check_doc_links.extract_links(doc)), [])
 
