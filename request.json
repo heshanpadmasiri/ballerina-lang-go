@@ -1,0 +1,870 @@
+{
+ "run": "d420d1dc34de6a55",
+ "unit": "ballerina-nutcracker/ballerina#1612",
+ "repo": "ballerina-nutcracker/ballerina",
+ "fork": "heshanpadmasiri/ballerina-lang-go",
+ "base_ref": "main",
+ "base_sha": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "prs": [
+  {
+   "pr": 1612,
+   "title": "chore(lint): enforce module lint tiers",
+   "head": "chore/lint-module-tiers",
+   "base": "main",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "b4d6420d85321bb919834f0196f15138dba8b335",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1612/head"
+   },
+   "managed": "shepherd/chore/lint-module-tiers",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 12,
+   "ci_failing_required": [],
+   "ci_failing_optional": [
+    "codecov/patch"
+   ],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1613,
+   "title": "chore(lint): require production use of functions in strict modules",
+   "head": "chore/lint-function-usage",
+   "base": "chore/lint-module-tiers",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "b27197460dbb39f840b0483e95d19ddf1397406b",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1613/head"
+   },
+   "managed": "shepherd/chore/lint-function-usage",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 14,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1614,
+   "title": "chore(lint): enforce shallow declaration checks and fix findings",
+   "head": "chore/lint-shallow",
+   "base": "chore/lint-function-usage",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "9b482e67f45dfc54df79f10b4bd160e58e762b46",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1614/head"
+   },
+   "managed": "shepherd/chore/lint-shallow",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 9,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1631,
+   "title": "fix(analysis): require isolated values in isolated object field writes",
+   "head": "fix/940",
+   "base": "chore/lint-shallow",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "ca55382a9de6c4ab4d49880f4d905f0f4f42233b",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1631/head"
+   },
+   "managed": "shepherd/fix/940",
+   "lease": "",
+   "closing_issues": [
+    940,
+    1501
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1626,
+   "title": "fix(desugar): check service on-clause variables for errors",
+   "head": "fix/1561",
+   "base": "fix/940",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "25cac4ada556082377b42eb5682603e07a72fa2d",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1626/head"
+   },
+   "managed": "shepherd/fix/1561",
+   "lease": "",
+   "closing_issues": [
+    1561
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1638,
+   "title": "fix(cfg): reject reads of module variables in init before assignment",
+   "head": "fix/972",
+   "base": "fix/1561",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "a7a244734e58f87b7f1c991ea595db22b20ca272",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1638/head"
+   },
+   "managed": "shepherd/fix/972",
+   "lease": "",
+   "closing_issues": [
+    972,
+    1236
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1639,
+   "title": "fix(semantics): reject non-type symbols in type references",
+   "head": "fix/1278",
+   "base": "fix/972",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "6de126c948f8f45dec7cca99d26ea38763cd6b95",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1639/head"
+   },
+   "managed": "shepherd/fix/1278",
+   "lease": "",
+   "closing_issues": [
+    1278
+   ],
+   "review_items": 9,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1640,
+   "title": "fix(types): defer recursive subtype checks until types are defined",
+   "head": "fix/1295",
+   "base": "fix/1278",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "4ff9b770146a2b53b0e1b41cf3251266926971c4",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1640/head"
+   },
+   "managed": "shepherd/fix/1295",
+   "lease": "",
+   "closing_issues": [
+    1295
+   ],
+   "review_items": 14,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": [
+    "warunalakshitha"
+   ]
+  },
+  {
+   "pr": 1641,
+   "title": "fix(symbols): stop transitive field walk on object inclusion cycles",
+   "head": "fix/1279",
+   "base": "fix/1295",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "8c40b32751fa4a756746a6945cb59519c3ebf5a7",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1641/head"
+   },
+   "managed": "shepherd/fix/1279",
+   "lease": "",
+   "closing_issues": [
+    1279
+   ],
+   "review_items": 12,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": [
+    "warunalakshitha"
+   ]
+  },
+  {
+   "pr": 1642,
+   "title": "fix(types): resolve annotations on local variables and nested sites",
+   "head": "fix/1423",
+   "base": "fix/1279",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "5c9bae32ee4a572dce9e788ab8418e1227540781",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1642/head"
+   },
+   "managed": "shepherd/fix/1423",
+   "lease": "",
+   "closing_issues": [
+    1423
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1647,
+   "title": "fix(desugar): capture enclosing variables in anonymous function defaults",
+   "head": "fix/1151",
+   "base": "fix/1423",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "2c43b0dbc8adee4580ae46d31c48ab122cb26e57",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1647/head"
+   },
+   "managed": "shepherd/fix/1151",
+   "lease": "",
+   "closing_issues": [
+    1151,
+    1643
+   ],
+   "review_items": 9,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1661,
+   "title": "fix(types): accept actions as query let clause initializers",
+   "head": "fix/1556",
+   "base": "fix/1151",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "d8bffa5a9f20a7f8500fead0900e8ae590466733",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1661/head"
+   },
+   "managed": "shepherd/fix/1556",
+   "lease": "",
+   "closing_issues": [
+    1556
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1662,
+   "title": "fix(nodebuilder): lower resource signatures in object types",
+   "head": "fix/1294",
+   "base": "fix/1556",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "e17add0372c86f970160283f0d61be5fa462dcd3",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1662/head"
+   },
+   "managed": "shepherd/fix/1294",
+   "lease": "",
+   "closing_issues": [
+    1294
+   ],
+   "review_items": 11,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1665,
+   "title": "fix(types): support range expressions used as values",
+   "head": "fix/1454",
+   "base": "fix/1294",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "2041fe511559c3de9c7a2097bd6c4afaa1d248cf",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1665/head"
+   },
+   "managed": "shepherd/fix/1454",
+   "lease": "",
+   "closing_issues": [
+    1454,
+    1652
+   ],
+   "review_items": 16,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1666,
+   "title": "fix(semantics): allow deferred final initialization in lambdas",
+   "head": "fix/1228",
+   "base": "fix/1454",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "7ba6d11a1da20b727a1d45582de2fd1a28dde2c9",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1666/head"
+   },
+   "managed": "shepherd/fix/1228",
+   "lease": "",
+   "closing_issues": [
+    1228
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1702,
+   "title": "refactor: lower dupl threshold to 100 and remove duplicates",
+   "head": "fix/dupl",
+   "base": "fix/1228",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "24e2f31777e21fc10ca624707771b49b5c0dcfa6",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1702/head"
+   },
+   "managed": "shepherd/fix/dupl",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1739,
+   "title": "fix(types): report initializer cycles through inferred module variables",
+   "head": "fix/1327",
+   "base": "fix/dupl",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "c972f92737c5ee8d196cbfaa591f516c9ede5d1f",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1739/head"
+   },
+   "managed": "shepherd/fix/1327",
+   "lease": "",
+   "closing_issues": [
+    1327
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1744,
+   "title": "fix(desugar): pass only named params to function type default closures",
+   "head": "fix/1618",
+   "base": "fix/1327",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "96bde6e4762a0742c9535a4be9518b708c419d9d",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1744/head"
+   },
+   "managed": "shepherd/fix/1618",
+   "lease": "",
+   "closing_issues": [
+    1618
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1860,
+   "title": "feat: support configurable module variables in the front end",
+   "head": "fix/1741",
+   "base": "fix/1618",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "2b9859944cbec648837b2cef23e8afaa8ab058a0",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1860/head"
+   },
+   "managed": "shepherd/fix/1741",
+   "lease": "",
+   "closing_issues": [
+    1741
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1862,
+   "title": "fix(types): keep class init out of the object shape",
+   "head": "claude/issue-1252-semtype-init-272fa1",
+   "base": "fix/1741",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "e690ab044290a56092f645cdbd0d06c7c7319428",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1862/head"
+   },
+   "managed": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "lease": "",
+   "closing_issues": [
+    1252
+   ],
+   "review_items": 11,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1868,
+   "title": "fix(types): type nested lvexpr operands as lvalues, not reads",
+   "head": "fix/1253",
+   "base": "claude/issue-1252-semtype-init-272fa1",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "07d494e4b7c976f65716c7dcd41bed4f2cb41d0c",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1868/head"
+   },
+   "managed": "shepherd/fix/1253",
+   "lease": "",
+   "closing_issues": [
+    1253
+   ],
+   "review_items": 9,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1871,
+   "title": "test(types): cover defaults resolved after their declarations",
+   "head": "claude/type-default-expr-interleaving-2f3b31",
+   "base": "fix/1253",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "1a108387cdc09b3d6c3389324d96fbaac52864ca",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1871/head"
+   },
+   "managed": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "lease": "",
+   "closing_issues": [
+    1325,
+    1326,
+    1475,
+    1648,
+    1752
+   ],
+   "review_items": 12,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1897,
+   "title": "feat(parser): build a flat concrete syntax tree",
+   "head": "exp/parser-rewrite",
+   "base": "claude/type-default-expr-interleaving-2f3b31",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "0b30ec3546f773f70d43465301f3d64dc6fa6c4e",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1897/head"
+   },
+   "managed": "shepherd/exp/parser-rewrite",
+   "lease": "",
+   "closing_issues": [
+    1065,
+    1545,
+    1546,
+    1732
+   ],
+   "review_items": 9,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1911,
+   "title": "fix(analysis): check defaults of method-decls and function types",
+   "head": "fix/1119",
+   "base": "exp/parser-rewrite",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "fc97b0459519c8e38b32487f9b3e26e35f489b42",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1911/head"
+   },
+   "managed": "shepherd/fix/1119",
+   "lease": "",
+   "closing_issues": [
+    1119,
+    1622
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1912,
+   "title": "fix(runtime): support method values taken through field access",
+   "head": "fix/1215",
+   "base": "fix/1119",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "9e66bab759eab1f0de0f9069495db691f9f1033b",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1912/head"
+   },
+   "managed": "shepherd/fix/1215",
+   "lease": "",
+   "closing_issues": [
+    1215,
+    1577
+   ],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1913,
+   "title": "fix(nodebuilder): reject a type descriptor used as an expression",
+   "head": "fix/1905",
+   "base": "fix/1215",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "37900d3443018028550d66b2369074d77f77f3e7",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1913/head"
+   },
+   "managed": "shepherd/fix/1905",
+   "lease": "",
+   "closing_issues": [
+    1905
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1922,
+   "title": "fix(symbols): accept xmlns=\"\" default namespace undeclarations",
+   "head": "fix/1226",
+   "base": "fix/1905",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "c4e5869e59401a7f06ddc62726b79b770810641b",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1922/head"
+   },
+   "managed": "shepherd/fix/1226",
+   "lease": "",
+   "closing_issues": [
+    1226
+   ],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1942,
+   "title": "feat(types): identify resource methods by path",
+   "head": "feat/1673",
+   "base": "fix/1226",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "da344a061a4632c0a5d05a50c2f5e5abc20cc467",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1942/head"
+   },
+   "managed": "shepherd/feat/1673",
+   "lease": "",
+   "closing_issues": [
+    1671,
+    1673,
+    1799,
+    1800
+   ],
+   "review_items": 12,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1944,
+   "title": "fix(parser): balance lexer modes around regexp template content",
+   "head": "fix/1301",
+   "base": "feat/1673",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "a82c5517c1ae16a0d7249e050c59d783f4ec71a6",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1944/head"
+   },
+   "managed": "shepherd/fix/1301",
+   "lease": "",
+   "closing_issues": [
+    1301
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1947,
+   "title": "fix(cfg): let init return an error before assigning fields",
+   "head": "fix/1223",
+   "base": "fix/1301",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "2419a200c62243bebe226acafc04a999945059e3",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1947/head"
+   },
+   "managed": "shepherd/fix/1223",
+   "lease": "",
+   "closing_issues": [
+    1223
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1949,
+   "title": "fix(nodebuilder): decode references in xml template literals",
+   "head": "fix/1091",
+   "base": "fix/1223",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "31a5ebd5c32b083af2b3728700a342ac63dc3120",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1949/head"
+   },
+   "managed": "shepherd/fix/1091",
+   "lease": "",
+   "closing_issues": [
+    1091
+   ],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1950,
+   "title": "fix(types): report field access of undefined object members",
+   "head": "fix/1126",
+   "base": "fix/1091",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "6cbfbbe104e5c0141861a98b69778b511544df2f",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1950/head"
+   },
+   "managed": "shepherd/fix/1126",
+   "lease": "",
+   "closing_issues": [
+    1126
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1966,
+   "title": "feat(xml): support XML member access",
+   "head": "codex/xml-member-access",
+   "base": "fix/1126",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "e6b9556dd719860feed84e7ee9d4161657ca726b",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1966/head"
+   },
+   "managed": "shepherd/codex/xml-member-access",
+   "lease": "",
+   "closing_issues": [
+    1132
+   ],
+   "review_items": 3,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1968,
+   "title": "fix(nodebuilder): preserve enum declaration annotations",
+   "head": "codex/fix-1251-enum-annotations",
+   "base": "codex/xml-member-access",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "0c246c28a235f8ff9c547f0661ad603193097918",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1968/head"
+   },
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "lease": "",
+   "closing_issues": [
+    1251
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1970,
+   "title": "feat(types): support table values",
+   "head": "claude/table-support-5efdde",
+   "base": "codex/fix-1251-enum-annotations",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "d3e4529c0cb1e044256e365358624d6226002c1f",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1970/head"
+   },
+   "managed": "shepherd/claude/table-support-5efdde",
+   "lease": "",
+   "closing_issues": [
+    294,
+    295
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  }
+ ],
+ "needs": [
+  "#1612 1 unanswered bot review thread(s)",
+  "#1631 1 unanswered bot review thread(s)",
+  "#1626 merge conflict",
+  "#1640 1 unanswered human review thread(s)",
+  "#1640 changes requested by warunalakshitha (re-review not requested): https://github.com/ballerina-nutcracker/ballerina/pull/1640#pullrequestreview-6055643578",
+  "#1641 2 unanswered human review thread(s)",
+  "#1641 changes requested by warunalakshitha (re-review not requested): https://github.com/ballerina-nutcracker/ballerina/pull/1641#pullrequestreview-6055644374",
+  "#1665 2 unanswered bot review thread(s)",
+  "#1862 2 unanswered human review thread(s)",
+  "#1868 1 unanswered human review thread(s)",
+  "#1871 3 unanswered human review thread(s)",
+  "#1942 4 unanswered human review thread(s)",
+  "#1944 1 unanswered human review thread(s)",
+  "#1947 1 unanswered human review thread(s)",
+  "#1949 1 unanswered human review thread(s)",
+  "#1950 2 unanswered bot review thread(s)",
+  "#1968 1 unanswered human review thread(s)",
+  "#1970 3 unanswered human review thread(s)"
+ ],
+ "identity": {
+  "name": "Heshan Padamsiri",
+  "email": "hpheshan@gmail.com"
+ },
+ "checks": {
+  "per_commit": "go build ./...",
+  "per_tip": "go build ./...",
+  "full": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/..."
+ },
+ "priority_rubric": "- **P0:** Any input that causes the front end to crash or report an internal error. Invalid input must produce an ordinary diagnostic, not a crash or internal error; valid input must not cause either. An input-specific failure still qualifies.\n- **P1:** Valid input is handled incorrectly even though it falls within the scope of the current implementation. Examples include rejecting a supported valid program, computing the wrong result, or accepting it with incorrect type analysis. Do not count intentionally unsupported features as P1.\n- **P2:** Any performance concern, or violation of stated programming patterns in project guidelines, the agreed design or repository instructions. Cite the pattern and the violating code; performance claims need concrete evidence rather than speculation.\n- **P2 (outside scope):** A bug discovered during review that is outside the current feature's scope. Report it separately and suggest opening an issue rather than fixing it as part of the current change. This scope rule applies to unrelated, pre-existing bugs; it must not be used to downgrade a regression introduced by the change.\n- **P3:** Nitpicks, such as minor wording or cosmetic consistency issues that do not violate a stated programming pattern.\n\nFor in-scope findings matching multiple categories, use the highest priority. Do not classify a stated-pattern violation as a P3 nitpick. Explicit guardrail and completion gates still apply regardless of priority. Priority does not authorize widening the agreed implementation scope or opening an issue without the user's approval.",
+ "deadline_utc": "2026-12-05T04:25:10Z",
+ "run_lease": "",
+ "context": {
+  "ci": [],
+  "prs": [
+   "context/pr-1612.md",
+   "context/pr-1613.md",
+   "context/pr-1614.md",
+   "context/pr-1631.md",
+   "context/pr-1626.md",
+   "context/pr-1638.md",
+   "context/pr-1639.md",
+   "context/pr-1640.md",
+   "context/pr-1641.md",
+   "context/pr-1642.md",
+   "context/pr-1647.md",
+   "context/pr-1661.md",
+   "context/pr-1662.md",
+   "context/pr-1665.md",
+   "context/pr-1666.md",
+   "context/pr-1702.md",
+   "context/pr-1739.md",
+   "context/pr-1744.md",
+   "context/pr-1860.md",
+   "context/pr-1862.md",
+   "context/pr-1868.md",
+   "context/pr-1871.md",
+   "context/pr-1897.md",
+   "context/pr-1911.md",
+   "context/pr-1912.md",
+   "context/pr-1913.md",
+   "context/pr-1922.md",
+   "context/pr-1942.md",
+   "context/pr-1944.md",
+   "context/pr-1947.md",
+   "context/pr-1949.md",
+   "context/pr-1950.md",
+   "context/pr-1966.md",
+   "context/pr-1968.md",
+   "context/pr-1970.md"
+  ],
+  "threads": [
+   "context/threads-1612.json",
+   "context/threads-1613.json",
+   "context/threads-1614.json",
+   "context/threads-1631.json",
+   "context/threads-1626.json",
+   "context/threads-1638.json",
+   "context/threads-1639.json",
+   "context/threads-1640.json",
+   "context/threads-1641.json",
+   "context/threads-1642.json",
+   "context/threads-1647.json",
+   "context/threads-1661.json",
+   "context/threads-1662.json",
+   "context/threads-1665.json",
+   "context/threads-1666.json",
+   "context/threads-1702.json",
+   "context/threads-1739.json",
+   "context/threads-1744.json",
+   "context/threads-1860.json",
+   "context/threads-1862.json",
+   "context/threads-1868.json",
+   "context/threads-1871.json",
+   "context/threads-1897.json",
+   "context/threads-1911.json",
+   "context/threads-1912.json",
+   "context/threads-1913.json",
+   "context/threads-1922.json",
+   "context/threads-1942.json",
+   "context/threads-1944.json",
+   "context/threads-1947.json",
+   "context/threads-1949.json",
+   "context/threads-1950.json",
+   "context/threads-1966.json",
+   "context/threads-1968.json",
+   "context/threads-1970.json"
+  ]
+ },
+ "created_at": "2026-12-05T02:55:10Z"
+}
