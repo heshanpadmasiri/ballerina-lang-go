@@ -57,7 +57,6 @@ BACKSLASH_ESCAPE_RE = re.compile(r"\\(.)")
 REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
-HTML_ANCHOR_RE = re.compile(r"<a\s(?:[^>]*\s)?(?:name|id)=(?:\"([^\"]+)\"|'([^']+)')", re.IGNORECASE)
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
 
@@ -209,7 +208,8 @@ def markdown_text_anchors(text: str) -> set[str]:
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in markdown_text_lines(text):
-        anchors.update((double or single).lower() for double, single in HTML_ANCHOR_RE.findall(line))
+        if "<" in line:
+            anchors.update(anchor.lower() for anchor in html_anchors(line, tags={"a"}))
         heading_text = heading_of(line, previous if previous and previous[0] == number - 1 else None)
         previous = (number, line)
         if heading_text is None:
@@ -340,18 +340,22 @@ def is_bot_challenge(err: urllib.error.HTTPError) -> bool:
 
 
 class AnchorCollector(html.parser.HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, tags: set[str] | None) -> None:
         super().__init__()
+        self.tags = tags
         self.anchors: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.tags is not None and tag not in self.tags:
+            return
         for name, value in attrs:
             if name in ("id", "name") and value:
                 self.anchors.add(value)
 
 
-def html_anchors(body: str) -> set[str]:
-    collector = AnchorCollector()
+def html_anchors(body: str, tags: set[str] | None = None) -> set[str]:
+    """Return the id and name attribute values of the elements in body, only of the given tags if any."""
+    collector = AnchorCollector(tags)
     collector.feed(body)
     return collector.anchors
 

@@ -60,6 +60,10 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("<a name='api'></a>\n<a id=\"Usage\"></a>\n")
         self.assertEqual(anchors, {"api", "usage"})
 
+    def test_html_anchor_attributes_are_parsed_like_html(self):
+        content = "<a id = \"spaced\"></a>\n<a title=\" id='fake'\"></a>\n<a name=\"api\" id=\"usage\"></a>\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(content), {"spaced", "api", "usage"})
+
     def test_html_anchors_ignore_attributes_ending_in_id(self):
         anchors = check_doc_links.markdown_text_anchors(
             "<a name='api' data-id='tracking'></a>\n<a data-name=\"x\" id=\"Usage\"></a>\n"
