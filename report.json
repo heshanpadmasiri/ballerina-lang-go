@@ -1,0 +1,1546 @@
+{
+ "run": "1163fb0a83c02277",
+ "unit": "ballerina-nutcracker/ballerina#1612",
+ "status": "blocked",
+ "reason": "deadline",
+ "base": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "branches": [
+  {
+   "pr": 1612,
+   "head": "chore/lint-module-tiers",
+   "managed": "shepherd/chore/lint-module-tiers",
+   "original": "b4d6420d85321bb919834f0196f15138dba8b335",
+   "sha": "1d3279d4cef7cfc0c34dc02b348b8823b5273b7b",
+   "tree": "eab501d421f5e8057e38b377fd79418fed035ea9",
+   "squashed_tree": "eab501d421f5e8057e38b377fd79418fed035ea9"
+  },
+  {
+   "pr": 1613,
+   "head": "chore/lint-function-usage",
+   "managed": "shepherd/chore/lint-function-usage",
+   "original": "b27197460dbb39f840b0483e95d19ddf1397406b",
+   "sha": "17ff3c13c6aa321661beb48ff7e856386a5c1686",
+   "tree": "92ff0b1c993669aa5a40d8101b8a8e36e0577188",
+   "squashed_tree": "92ff0b1c993669aa5a40d8101b8a8e36e0577188"
+  },
+  {
+   "pr": 1614,
+   "head": "chore/lint-shallow",
+   "managed": "shepherd/chore/lint-shallow",
+   "original": "9b482e67f45dfc54df79f10b4bd160e58e762b46",
+   "sha": "0b2c71b779566498e697a416db69da18dbd4bafc",
+   "tree": "1c5643860ff79b70b3f7e52c2bb8c9b4bdab2b41",
+   "squashed_tree": "1c5643860ff79b70b3f7e52c2bb8c9b4bdab2b41"
+  },
+  {
+   "pr": 1631,
+   "head": "fix/940",
+   "managed": "shepherd/fix/940",
+   "original": "ca55382a9de6c4ab4d49880f4d905f0f4f42233b",
+   "sha": "7af66d01353d11d57cfb5ce8966f5d35b884de9d",
+   "tree": "21fdf72ce3ce7300f8522d6ce09ceaec2fd8e080",
+   "squashed_tree": "21fdf72ce3ce7300f8522d6ce09ceaec2fd8e080"
+  },
+  {
+   "pr": 1626,
+   "head": "fix/1561",
+   "managed": "shepherd/fix/1561",
+   "original": "25cac4ada556082377b42eb5682603e07a72fa2d",
+   "sha": "989579ce6d5e2862ea5e1962f0bcb641c6dd137d",
+   "tree": "8784c98e668d6da1b2f61cc33c61e42f4532bf75",
+   "squashed_tree": "8784c98e668d6da1b2f61cc33c61e42f4532bf75"
+  },
+  {
+   "pr": 1638,
+   "head": "fix/972",
+   "managed": "shepherd/fix/972",
+   "original": "a7a244734e58f87b7f1c991ea595db22b20ca272",
+   "sha": "12ae4a56792f5513f23559240c55d10bdef8dcca",
+   "tree": "38c18984690df039e51dad1634df38ecd5915957",
+   "squashed_tree": "38c18984690df039e51dad1634df38ecd5915957"
+  },
+  {
+   "pr": 1639,
+   "head": "fix/1278",
+   "managed": "shepherd/fix/1278",
+   "original": "6de126c948f8f45dec7cca99d26ea38763cd6b95",
+   "sha": "6aed5fd7a9297e7835955d9ef03c6851a0fa0c22",
+   "tree": "e5e7b612da49fb71350555888114cd4e529ac375",
+   "squashed_tree": "e5e7b612da49fb71350555888114cd4e529ac375"
+  },
+  {
+   "pr": 1640,
+   "head": "fix/1295",
+   "managed": "shepherd/fix/1295",
+   "original": "4ff9b770146a2b53b0e1b41cf3251266926971c4",
+   "sha": "ef78f469b752177fc20b1bf16482ef866eb04c92",
+   "tree": "222009a6911e712db1d287f51fcaedac73e89e74",
+   "squashed_tree": "222009a6911e712db1d287f51fcaedac73e89e74"
+  },
+  {
+   "pr": 1641,
+   "head": "fix/1279",
+   "managed": "shepherd/fix/1279",
+   "original": "8c40b32751fa4a756746a6945cb59519c3ebf5a7",
+   "sha": "454c7cd7fbead8cabae7bc8e849fdb465308979a",
+   "tree": "9347e020d7a62525dcf69d4a1ef0ba8cea5a001d",
+   "squashed_tree": "9347e020d7a62525dcf69d4a1ef0ba8cea5a001d"
+  },
+  {
+   "pr": 1642,
+   "head": "fix/1423",
+   "managed": "shepherd/fix/1423",
+   "original": "5c9bae32ee4a572dce9e788ab8418e1227540781",
+   "sha": "27c6e50c7884e758b41b2bbcea64afe5b1091b45",
+   "tree": "77d16857f1fc845dff14f9fcb5c8689ce181a80f",
+   "squashed_tree": "77d16857f1fc845dff14f9fcb5c8689ce181a80f"
+  },
+  {
+   "pr": 1647,
+   "head": "fix/1151",
+   "managed": "shepherd/fix/1151",
+   "original": "2c43b0dbc8adee4580ae46d31c48ab122cb26e57",
+   "sha": "2447ba7331926283f2692104c7cc6a160aef1956",
+   "tree": "da75ef2b4f3e4e1f68f59a4620369b102fa45f3a",
+   "squashed_tree": "da75ef2b4f3e4e1f68f59a4620369b102fa45f3a"
+  },
+  {
+   "pr": 1661,
+   "head": "fix/1556",
+   "managed": "shepherd/fix/1556",
+   "original": "d8bffa5a9f20a7f8500fead0900e8ae590466733",
+   "sha": "2188d0fbb36029c6e408aec74613707731c05635",
+   "tree": "dd9d533c382cc900a47fea73cfc5c15b4ba1e867",
+   "squashed_tree": "dd9d533c382cc900a47fea73cfc5c15b4ba1e867"
+  },
+  {
+   "pr": 1662,
+   "head": "fix/1294",
+   "managed": "shepherd/fix/1294",
+   "original": "e17add0372c86f970160283f0d61be5fa462dcd3",
+   "sha": "ba0dbed1e57a2d499488f01f5a1d9b153d2a1aac",
+   "tree": "065311bafd28e30e8bfd3d71f75ad8b47e107d6e",
+   "squashed_tree": "065311bafd28e30e8bfd3d71f75ad8b47e107d6e"
+  },
+  {
+   "pr": 1665,
+   "head": "fix/1454",
+   "managed": "shepherd/fix/1454",
+   "original": "2041fe511559c3de9c7a2097bd6c4afaa1d248cf",
+   "sha": "d9892872f9f000aef3e20bbf03b92e1b139846d5",
+   "tree": "020c166de259776d422eb82f8aa264b6edef3fec",
+   "squashed_tree": "020c166de259776d422eb82f8aa264b6edef3fec"
+  },
+  {
+   "pr": 1666,
+   "head": "fix/1228",
+   "managed": "shepherd/fix/1228",
+   "original": "7ba6d11a1da20b727a1d45582de2fd1a28dde2c9",
+   "sha": "e1aed27919f83a88366838e649e1268d06c16acb",
+   "tree": "e98fc2e74b35370d180091b9e3448be82f6027bc",
+   "squashed_tree": "e98fc2e74b35370d180091b9e3448be82f6027bc"
+  },
+  {
+   "pr": 1702,
+   "head": "fix/dupl",
+   "managed": "shepherd/fix/dupl",
+   "original": "24e2f31777e21fc10ca624707771b49b5c0dcfa6",
+   "sha": "1ff9b89f435977d31ada4410516e117dfaff99f1",
+   "tree": "458de9ee716b4bd469c2da5648207a50c0545214",
+   "squashed_tree": "458de9ee716b4bd469c2da5648207a50c0545214"
+  },
+  {
+   "pr": 1739,
+   "head": "fix/1327",
+   "managed": "shepherd/fix/1327",
+   "original": "c972f92737c5ee8d196cbfaa591f516c9ede5d1f",
+   "sha": "71bd21fce628d13e0c38653331ffe28f8b58ff28",
+   "tree": "43f27977b0232dcdf8d07fefbeaa5207d72e5bb8",
+   "squashed_tree": "43f27977b0232dcdf8d07fefbeaa5207d72e5bb8"
+  },
+  {
+   "pr": 1744,
+   "head": "fix/1618",
+   "managed": "shepherd/fix/1618",
+   "original": "96bde6e4762a0742c9535a4be9518b708c419d9d",
+   "sha": "9e027a0fff1f167b59896b89710b009b2d781cb6",
+   "tree": "70b1735d46c926c8056ed4ca226010ef760cda45",
+   "squashed_tree": "70b1735d46c926c8056ed4ca226010ef760cda45"
+  },
+  {
+   "pr": 1860,
+   "head": "fix/1741",
+   "managed": "shepherd/fix/1741",
+   "original": "2b9859944cbec648837b2cef23e8afaa8ab058a0",
+   "sha": "d642ba77f263eb9386964905448102b3fe42f5f3",
+   "tree": "6966cb0074f024f84c52ff904bcb8403d7892aef",
+   "squashed_tree": "6966cb0074f024f84c52ff904bcb8403d7892aef"
+  },
+  {
+   "pr": 1862,
+   "head": "claude/issue-1252-semtype-init-272fa1",
+   "managed": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "original": "e690ab044290a56092f645cdbd0d06c7c7319428",
+   "sha": "694b67034212cfb620c8e4798130f4c5b5d93afe",
+   "tree": "e2b687aaa3a3eec8fe487d70d370be16b2d9c30e",
+   "squashed_tree": "e2b687aaa3a3eec8fe487d70d370be16b2d9c30e"
+  },
+  {
+   "pr": 1868,
+   "head": "fix/1253",
+   "managed": "shepherd/fix/1253",
+   "original": "07d494e4b7c976f65716c7dcd41bed4f2cb41d0c",
+   "sha": "bf573259e8bb767a17e945855be634410ebe9175",
+   "tree": "643da0e3154e68fe309e0e01d8328efa43820f7e",
+   "squashed_tree": "643da0e3154e68fe309e0e01d8328efa43820f7e"
+  },
+  {
+   "pr": 1871,
+   "head": "claude/type-default-expr-interleaving-2f3b31",
+   "managed": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "original": "1a108387cdc09b3d6c3389324d96fbaac52864ca",
+   "sha": "8813829026db5f9ff9fa2cc6dbc62e819791c177",
+   "tree": "f04f4d67012aefd63c5ffa8b6b7bdaa11468e0c4",
+   "squashed_tree": "f04f4d67012aefd63c5ffa8b6b7bdaa11468e0c4"
+  },
+  {
+   "pr": 1897,
+   "head": "exp/parser-rewrite",
+   "managed": "shepherd/exp/parser-rewrite",
+   "original": "0b30ec3546f773f70d43465301f3d64dc6fa6c4e",
+   "sha": "1a252d70f573bc2749746ea453ff7c2118738bc5",
+   "tree": "98cad3bc2ef448f57840fcf0f645d348b2206d80",
+   "squashed_tree": "98cad3bc2ef448f57840fcf0f645d348b2206d80"
+  },
+  {
+   "pr": 1911,
+   "head": "fix/1119",
+   "managed": "shepherd/fix/1119",
+   "original": "fc97b0459519c8e38b32487f9b3e26e35f489b42",
+   "sha": "3970ccd0d590335e575096ae15f918fa677175a2",
+   "tree": "2ac703c24d932ee9baa491a6e456b836e1fda624",
+   "squashed_tree": "2ac703c24d932ee9baa491a6e456b836e1fda624"
+  },
+  {
+   "pr": 1912,
+   "head": "fix/1215",
+   "managed": "shepherd/fix/1215",
+   "original": "9e66bab759eab1f0de0f9069495db691f9f1033b",
+   "sha": "5253914e3badd008934df1f71c6ad83941c9c9f7",
+   "tree": "2c1e517f4589a6df2b7fbe6c25c25164c11ad08e",
+   "squashed_tree": "2c1e517f4589a6df2b7fbe6c25c25164c11ad08e"
+  },
+  {
+   "pr": 1913,
+   "head": "fix/1905",
+   "managed": "shepherd/fix/1905",
+   "original": "37900d3443018028550d66b2369074d77f77f3e7",
+   "sha": "2bb471ef222c7830b7b04f78aa8e428cd29936bd",
+   "tree": "8f5496f1512a067848569eb11a67a2adf49450e0",
+   "squashed_tree": "8f5496f1512a067848569eb11a67a2adf49450e0"
+  },
+  {
+   "pr": 1922,
+   "head": "fix/1226",
+   "managed": "shepherd/fix/1226",
+   "original": "c4e5869e59401a7f06ddc62726b79b770810641b",
+   "sha": "cff2f951c4068396d89164cbe6dfceec9b7ead39",
+   "tree": "bfc2288b3043a7479f9704b05d4f91b7bc34b787",
+   "squashed_tree": "bfc2288b3043a7479f9704b05d4f91b7bc34b787"
+  },
+  {
+   "pr": 1942,
+   "head": "feat/1673",
+   "managed": "shepherd/feat/1673",
+   "original": "da344a061a4632c0a5d05a50c2f5e5abc20cc467",
+   "sha": "313d779308f60a3065d0c137954527e8e915c45f",
+   "tree": "c3d6aa0eafb831f74aecaf40be737c794290b536",
+   "squashed_tree": "c3d6aa0eafb831f74aecaf40be737c794290b536"
+  },
+  {
+   "pr": 1944,
+   "head": "fix/1301",
+   "managed": "shepherd/fix/1301",
+   "original": "a82c5517c1ae16a0d7249e050c59d783f4ec71a6",
+   "sha": "b333bce6267cbcb56327ca7e8a4993f689271609",
+   "tree": "e1974aaae5383b308a88508cd7751b1592e2bbc2",
+   "squashed_tree": "e1974aaae5383b308a88508cd7751b1592e2bbc2"
+  },
+  {
+   "pr": 1947,
+   "head": "fix/1223",
+   "managed": "shepherd/fix/1223",
+   "original": "2419a200c62243bebe226acafc04a999945059e3",
+   "sha": "fccae8e1740cdcb6c4d3acfeacae310abeb7ca7e",
+   "tree": "346c848e810e028e2dc6d72629c77c6842ba4d2a",
+   "squashed_tree": "346c848e810e028e2dc6d72629c77c6842ba4d2a"
+  },
+  {
+   "pr": 1949,
+   "head": "fix/1091",
+   "managed": "shepherd/fix/1091",
+   "original": "31a5ebd5c32b083af2b3728700a342ac63dc3120",
+   "sha": "fe6c90e1708ddb9c7885577024684dfedf0b79aa",
+   "tree": "3e52a138544df0432c609e298ee95e4523bbdb3a",
+   "squashed_tree": "3e52a138544df0432c609e298ee95e4523bbdb3a"
+  },
+  {
+   "pr": 1950,
+   "head": "fix/1126",
+   "managed": "shepherd/fix/1126",
+   "original": "6cbfbbe104e5c0141861a98b69778b511544df2f",
+   "sha": "14df828729a546246a3dbe56903c037276c9d0b3",
+   "tree": "c0ba2b0b095b7fc3eab9a2c2ea60d06cf84a4456",
+   "squashed_tree": "c0ba2b0b095b7fc3eab9a2c2ea60d06cf84a4456"
+  },
+  {
+   "pr": 1966,
+   "head": "codex/xml-member-access",
+   "managed": "shepherd/codex/xml-member-access",
+   "original": "e6b9556dd719860feed84e7ee9d4161657ca726b",
+   "sha": "0898d8cae504058034638523349f0392bdbad8d7",
+   "tree": "45c362e2dd771545d2e3fdaf9cf73c8a3d2e566a",
+   "squashed_tree": "45c362e2dd771545d2e3fdaf9cf73c8a3d2e566a"
+  },
+  {
+   "pr": 1968,
+   "head": "codex/fix-1251-enum-annotations",
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "original": "0c246c28a235f8ff9c547f0661ad603193097918",
+   "sha": "29b065376f0732d558bcff8698c6a615c4d40f8d",
+   "tree": "bf2bbe29a2ba2ac865897dfc9bef4a652a139f44",
+   "squashed_tree": "bf2bbe29a2ba2ac865897dfc9bef4a652a139f44"
+  },
+  {
+   "pr": 1970,
+   "head": "claude/table-support-5efdde",
+   "managed": "shepherd/claude/table-support-5efdde",
+   "original": "d3e4529c0cb1e044256e365358624d6226002c1f",
+   "sha": "001d086b50ed3a59c784249ef32ee0533d572cf2",
+   "tree": "a23e273c6cab984bf24b51bd61d098f9943baf41",
+   "squashed_tree": "a23e273c6cab984bf24b51bd61d098f9943baf41"
+  }
+ ],
+ "rebase": {
+  "conflicts": [
+   {
+    "pr": 1626,
+    "commit": "fix(desugar): check service on-clause variables for errors",
+    "file": "desugar/desugar.go",
+    "base_commit": "5d32db7523b6cea33a7f1f0b4613c1abb0baebaf",
+    "cause": "Both changed buildServiceListenerInit. The base now passes only `listener` variables through and evaluates every other on-clause expression, non-listener variables included, with wrapInCheck into a local registered once via lang.__internal:registerListener. That already fixes #1561.",
+    "resolution": "Kept the base's fix and dropped the PR's duplicate desugar change. The commit keeps its regression test service-on-error-value1-p. Its desugared golden was regenerated: it now also shows the registerListener call. AST/CFG/BIR/integration goldens pass unchanged. The commit is now test-only; see questions and pr_edits.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1647,
+    "commit": "fix(semantics): resolve method signatures outside the class scope",
+    "file": "corpus/bir/subset9/09-object/service-isolated-resource-remote-1-v.txt, corpus/bir/subset9/09-object/service-lock-field-1-v.txt",
+    "base_commit": "5d32db7523b6cea33a7f1f0b4613c1abb0baebaf",
+    "cause": "Lock names embed source offsets; base and PR both shifted them.",
+    "resolution": "Took the PR side and regenerated both BIR goldens with -update; the tests pass.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1665,
+    "commit": "fix(types): support range expressions used as values",
+    "file": "lib/langlibs/ballerina/lang.__internal/0.0.1/any/lang.__internal.bal",
+    "base_commit": "5d32db7523b6cea33a7f1f0b4613c1abb0baebaf",
+    "cause": "Both appended declarations at the same place: base registerListener, PR Iterable/IntRangeIterator/IntRange.",
+    "resolution": "Kept both (base first). Also regenerated the same two subset9 BIR goldens (lock offsets). The range-value and service-on integration tests pass.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1860,
+    "commit": "feat: support configurable module variables in the front end",
+    "file": "desugar/query_expression.go, lib/langlibs/go/lang.__internal/internal.go",
+    "base_commit": "5d32db7523b6cea33a7f1f0b4613c1abb0baebaf",
+    "cause": "Both moved `pkgCtx := cx.packageContext()` in createLangInternalInvocation, and both registered a new extern (base registerListener with listenerRegistry, PR configurableValue).",
+    "resolution": "Kept a single pkgCtx line. Kept both extern registrations and both helper definitions. Regenerated the two subset9 BIR goldens. It builds, and lang lib packages pass.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1897,
+    "commit": "feat(ast): print the position of every node in AST dumps",
+    "file": "~70 corpus/{ast,cfg,desugared} goldens (subset9/10/11 service and computed-key tests)",
+    "base_commit": "5d32db7523b6cea33a7f1f0b4613c1abb0baebaf, d2667e9174f1ac0ab5c6f5a85bb1ec7fbac0b0e0",
+    "cause": "The PR rewrites every dump to the positioned format; the base edited the same goldens (listener registration, computed keys).",
+    "resolution": "Took the PR side and regenerated each conflicted golden with its driver's -update at this commit. Goldens the base added without conflict were fixed by a fixup (see rebase.fixups).",
+    "confidence": "high"
+   },
+   {
+    "pr": 1970,
+    "commit": "feat(types): iterate over table members with foreach",
+    "file": "corpus/bir/subset9/09-object/service-isolated-resource-remote-1-v.txt, corpus/bir/subset9/09-object/service-lock-field-1-v.txt",
+    "base_commit": "5d32db7523b6cea33a7f1f0b4613c1abb0baebaf",
+    "cause": "Lock-name source offsets.",
+    "resolution": "Regenerated with -update; tests pass.",
+    "confidence": "high"
+   }
+  ],
+  "stale_restacks": [
+   1626
+  ],
+  "fixups": [
+   {
+    "sha": "1d3279d4cef7cfc0c34dc02b348b8823b5273b7b",
+    "target": "b4d6420d85321bb919834f0196f15138dba8b335",
+    "branch": "shepherd/chore/lint-module-tiers",
+    "why": "Review 1612-1: reject a gochecknoglobals report on the probe's test-file global."
+   },
+   {
+    "sha": "7af66d01353d11d57cfb5ce8966f5d35b884de9d",
+    "target": "e10823841411425d2f2a3682e982602518a5d6bf",
+    "branch": "shepherd/fix/940",
+    "why": "Review 1631-1: check included fields (fieldDescriptors) in isolated init field writes, with a corpus test."
+   },
+   {
+    "sha": "694b67034212cfb620c8e4798130f4c5b5d93afe",
+    "target": "7484d50f369f950d4e9e29397e1147f8763de3bb",
+    "branch": "shepherd/claude/issue-1252-semtype-init-272fa1",
+    "why": "Rebase: base added 4 service-on-* BIR goldens (5d32db75) that still printed init in object shapes; regenerated."
+   },
+   {
+    "sha": "1a252d70f573bc2749746ea453ff7c2118738bc5",
+    "target": "41d72a079c27ffb38e00f3279328c11b007aaf69",
+    "branch": "shepherd/exp/parser-rewrite",
+    "why": "Rebase: base added AST/desugared/CFG goldens (5d32db75, d2667e91) in the old dump format; regenerated in the positioned format."
+   },
+   {
+    "sha": "001d086b50ed3a59c784249ef32ee0533d572cf2",
+    "target": "f1a1e5810ad56ed4169c9472393f750da730134b",
+    "branch": "shepherd/claude/table-support-5efdde",
+    "why": "Review 1970-1: list tables in the subset11 member-access evaluation-order restriction."
+   },
+   {
+    "sha": "5f82252491928d7c57d3b2a7fcaaebe078559cff",
+    "target": "72aa4de885e1826e168ecf88ea83846b2fff7a55",
+    "branch": "shepherd/claude/table-support-5efdde",
+    "why": "Rebase: base d2667e91 prints computed mapping keys as computed-key-value; regenerated var-rest-v AST/desugared/CFG goldens."
+   }
+  ]
+ },
+ "ci": [
+  {
+   "pr": 1612,
+   "check": "codecov/patch",
+   "class": "optional (not required); not investigated",
+   "evidence": "Listed in ci_failing_optional only.",
+   "fixup": "",
+   "verified_by": ""
+  }
+ ],
+ "scope": [
+  {
+   "pr": 1612,
+   "goals": [
+    "enforce module lint tiers"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1613,
+   "goals": [
+    "require production use of functions in strict modules"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1614,
+   "goals": [
+    "enforce shallow declaration checks and fix findings"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1631,
+   "goals": [
+    "Require isolated values for field writes in isolated objects (#940, #1501), including in init"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #940, #1501"
+  },
+  {
+   "pr": 1626,
+   "goals": [
+    "Fail module init (spec 8.3.2) when a service `on` variable holds an error, instead of crashing"
+   ],
+   "non_goals": [
+    "Registering non-listener variables (#1559)",
+    "Starting a listener once per registration (#1560)"
+   ],
+   "source": "closing issues #1561"
+  },
+  {
+   "pr": 1638,
+   "goals": [
+    "reject reads of module variables in init before assignment"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #972, #1236"
+  },
+  {
+   "pr": 1639,
+   "goals": [
+    "reject non-type symbols in type references"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1278"
+  },
+  {
+   "pr": 1640,
+   "goals": [
+    "defer recursive subtype checks until types are defined"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1295"
+  },
+  {
+   "pr": 1641,
+   "goals": [
+    "stop transitive field walk on object inclusion cycles"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1279"
+  },
+  {
+   "pr": 1642,
+   "goals": [
+    "resolve annotations on local variables and nested sites"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1423"
+  },
+  {
+   "pr": 1647,
+   "goals": [
+    "capture enclosing variables in anonymous function defaults"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1151, #1643"
+  },
+  {
+   "pr": 1661,
+   "goals": [
+    "accept actions as query let clause initializers"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1556"
+  },
+  {
+   "pr": 1662,
+   "goals": [
+    "lower resource signatures in object types"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1294"
+  },
+  {
+   "pr": 1665,
+   "goals": [
+    "support range expressions used as values"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1454, #1652"
+  },
+  {
+   "pr": 1666,
+   "goals": [
+    "allow deferred final initialization in lambdas"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1228"
+  },
+  {
+   "pr": 1702,
+   "goals": [
+    "lower dupl threshold to 100 and remove duplicates"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1739,
+   "goals": [
+    "report initializer cycles through inferred module variables"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1327"
+  },
+  {
+   "pr": 1744,
+   "goals": [
+    "pass only named params to function type default closures"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1618"
+  },
+  {
+   "pr": 1860,
+   "goals": [
+    "support configurable module variables in the front end"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1741"
+  },
+  {
+   "pr": 1862,
+   "goals": [
+    "keep class init out of the object shape"
+   ],
+   "non_goals": [
+    "Rejecting init calls on non-self receivers (#1592)",
+    "Isolated default init (#1076)"
+   ],
+   "source": "closing issues #1252"
+  },
+  {
+   "pr": 1868,
+   "goals": [
+    "type nested lvexpr operands as lvalues, not reads"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1253"
+  },
+  {
+   "pr": 1871,
+   "goals": [
+    "cover defaults resolved after their declarations"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1325, #1326, #1475, #1648, #1752"
+  },
+  {
+   "pr": 1897,
+   "goals": [
+    "build a flat concrete syntax tree"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1065, #1545, #1546, #1732"
+  },
+  {
+   "pr": 1911,
+   "goals": [
+    "check defaults of method-decls and function types"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1119, #1622"
+  },
+  {
+   "pr": 1912,
+   "goals": [
+    "support method values taken through field access"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1215, #1577"
+  },
+  {
+   "pr": 1913,
+   "goals": [
+    "reject a type descriptor used as an expression"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1905"
+  },
+  {
+   "pr": 1922,
+   "goals": [
+    "accept xmlns=\"\" default namespace undeclarations"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1226"
+  },
+  {
+   "pr": 1942,
+   "goals": [
+    "identify resource methods by path"
+   ],
+   "non_goals": [
+    "Covariant/contravariant resource path matching",
+    "Runtime HTTP path matching",
+    "Desugar-generated names"
+   ],
+   "source": "closing issues #1671, #1673, #1799, #1800"
+  },
+  {
+   "pr": 1944,
+   "goals": [
+    "balance lexer modes around regexp template content"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1301"
+  },
+  {
+   "pr": 1947,
+   "goals": [
+    "let init return an error before assigning fields"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1223"
+  },
+  {
+   "pr": 1949,
+   "goals": [
+    "decode references in xml template literals"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1091"
+  },
+  {
+   "pr": 1950,
+   "goals": [
+    "Report field access to a name an object type does not declare (spec 6.10), for reads, stores and unions"
+   ],
+   "non_goals": [
+    "Spec -ro difference in false-branch narrowing",
+    "Method access typing"
+   ],
+   "source": "closing issues #1126"
+  },
+  {
+   "pr": 1966,
+   "goals": [
+    "support XML member access"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1132"
+  },
+  {
+   "pr": 1968,
+   "goals": [
+    "preserve enum declaration annotations"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #1251"
+  },
+  {
+   "pr": 1970,
+   "goals": [
+    "support table values"
+   ],
+   "non_goals": [
+    "Anything beyond the title's change and its tests; see the PR body's Non goals section"
+   ],
+   "source": "closing issues #294, #295"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1612-1",
+   "pr": 1612,
+   "thread_id": "PRRT_kwDOPML5vs6_0ajV",
+   "comment_id": 4803370563,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1612#discussion_r4803370563",
+   "reviewer": "coderabbitai",
+   "summary": "Lint-config probe accepts a gochecknoglobals report on the test-file global, so a semantics config that stops excepting test globals still passes.",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "Reproduced with golangci-lint (go 1.24 probe module, locally built linter is go1.25): gochecknoglobals reports probe_test.go:3 when no exclusion exists, and restriction_probe returned []. Added a rejection plus test_rejecting_test_globals_fails; that test fails without the fix and the FrontendProbeTest class passes with it. Unit-test CONFIG now carries the test-globals exclusion, and the tests that add exclusions append rules to it.",
+   "fixup": "1d3279d4cef7cfc0c34dc02b348b8823b5273b7b",
+   "reply": "[AI RESPONSE] Fixed in {fix:1d3279d4cef7cfc0c34dc02b348b8823b5273b7b}: the probe now fails when gochecknoglobals reports the probe_test.go global, with a regression test."
+  },
+  {
+   "id": "1631-1",
+   "pr": 1631,
+   "thread_id": "PRRT_kwDOPML5vs6-8QPk",
+   "comment_id": 4778996643,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1631#discussion_r4778996643",
+   "reviewer": "coderabbitai",
+   "summary": "IsolatedObjectFieldTarget only looks up declared fields, so a field included through *T skips the isolated-value check in init.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Reproduced: an isolated class with `*Arr` and `self.arr = a` in init compiled without error at the rebased head. The lookup now matches against fieldDescriptors (declared and included), as FinalFieldReassigned does. Added corpus/bal/subset11/11-bug/isolated-field-assign-6-e.bal, which now reports the error. Isolated-related integration tests pass.",
+   "fixup": "7af66d01353d11d57cfb5ce8966f5d35b884de9d",
+   "reply": "[AI RESPONSE] Fixed in {fix:7af66d01353d11d57cfb5ce8966f5d35b884de9d}: the init field-write check now matches included fields too (fieldDescriptors), with a new -e corpus test."
+  },
+  {
+   "id": "1640-1",
+   "pr": 1640,
+   "thread_id": "PRRT_kwDOPML5vs6--LFc",
+   "comment_id": 4779833984,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1640#discussion_r4779833984",
+   "reviewer": "warunalakshitha",
+   "summary": "Asks whether the function-resolver deferral branch is still reachable after the rebase, or whether the PR body should call it defensive.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Not measured in this run. Settling it needs a coverage run over the corpus for type_resolver.go deferral lines and, if nothing reaches them, an edit to the PR body.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1640-g11",
+   "pr": 1640,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1640#pullrequestreview-6055643578",
+   "reviewer": "warunalakshitha",
+   "summary": "Move new language tests from subset10 to subset11.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "At the rebased head the PR adds no files under corpus/bal/subset10/; its tests are in subset11.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in ef78f469b752."
+  },
+  {
+   "id": "1641-1",
+   "pr": 1641,
+   "thread_id": "PRRT_kwDOPML5vs6-_71o",
+   "comment_id": 4780595311,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1641#discussion_r4780595311",
+   "reviewer": "warunalakshitha",
+   "summary": "Project test passes without the fix because the includer is resolved first; swap a.bal and b.bal declarations.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Not verified before the deadline. The fix would swap the declarations as suggested and regenerate corpus/project golden; it should be checked against the base compiler to confirm it then fails without the fix.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1641-2",
+   "pr": 1641,
+   "thread_id": "PRRT_kwDOPML5vs6-_71w",
+   "comment_id": 4780595325,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1641#discussion_r4780595325",
+   "reviewer": "warunalakshitha",
+   "summary": "Companion to 1641-1: move the includer to b.bal.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Same as 1641-1; not verified before the deadline.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1641-g8",
+   "pr": 1641,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1641#pullrequestreview-6055644374",
+   "reviewer": "warunalakshitha",
+   "summary": "Move new language tests and the subset doc change from subset10 to subset11.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "At the rebased head the PR adds no files under corpus/bal/subset10/.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in 454c7cd7fbea."
+  },
+  {
+   "id": "1665-1",
+   "pr": 1665,
+   "thread_id": "PRRT_kwDOPML5vs6-GoLZ",
+   "comment_id": 4755710378,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1665#discussion_r4755710378",
+   "reviewer": "coderabbitai",
+   "summary": "check_langlib_deps.py tests the raw import name for the `lang.` prefix, so `import ballerina/'lang.'int as numeric;` bypasses the lint.",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "Confirmed by reading the code: langlib_name() checks name.startswith('lang.') on the unnormalised name and IMPORT_RE accepts quoted components, so a quoted spelling is treated as a non-lang import and its alias is allowed. Fix: strip the leading quote from each component before the prefix test. Not applied: deadline (the fix sits mid-stack and would need another restack and verification).",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1665-2",
+   "pr": 1665,
+   "thread_id": "PRRT_kwDOPML5vs6-GoLm",
+   "comment_id": 4755710403,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1665#discussion_r4755710403",
+   "reviewer": "coderabbitai",
+   "summary": "xmlns prefixes named after a lang module are reported as lang-library references.",
+   "status": "out-of-scope",
+   "priority": "P3",
+   "evidence": "False positive that fails safe (lint reports, no dependency slips through); no lang library declares such a prefix. Supporting xmlns scoping in the lint is not needed for the PR goal (range expressions as values, with the lang.__internal dependency rule).",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (goal: support range expressions as values; the lint only needs to stop lang libraries from depending on other lang libraries, and this false positive fails safe). Worth a separate issue."
+  },
+  {
+   "id": "1862-1",
+   "pr": 1862,
+   "thread_id": "PRRT_kwDOPML5vs6_A5Az",
+   "comment_id": 4780986047,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1862#discussion_r4780986047",
+   "reviewer": "warunalakshitha",
+   "summary": "The -v project fixture calls c.init() on a non-self receiver, which the spec forbids; the PR lists #1592 as a non-goal.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Not changed. Recommended: drop corpus/project/class-init-call-cross-module-v (and its golden) rather than record forbidden behaviour as valid. Dropping a test is the owner's call.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1862-2",
+   "pr": 1862,
+   "thread_id": "PRRT_kwDOPML5vs6_A5BF",
+   "comment_id": 4780986071,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1862#discussion_r4780986071",
+   "reviewer": "warunalakshitha",
+   "summary": "The -e fixture helper calls c.init() on a non-self receiver; use `return new;`.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Not changed before the deadline. The suggested edit keeps the test's intended error (main.bal:21) and removes a second spec error that #1592 would surface.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1868-1",
+   "pr": 1868,
+   "thread_id": "PRRT_kwDOPML5vs6_YR0A",
+   "comment_id": 4791133538,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1868#discussion_r4791133538",
+   "reviewer": "warunalakshitha",
+   "summary": "Should `m[k].f += e` compile when m[k] may be nil? It now compiles and panics with 'no filler value'.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Spec 7.14.2 (compound assignment) defines `lv op= e` as `lv = lv op e` with lv evaluated once, so lv must also type-check as an expression; `m[\"z\"]` has type `Inner?`, and field access `.v` on an optional type is a compile error (6.10). This reading favours a compile-time error, matching the parent commit. Not changed: it decides the PR's lvexpr typing behaviour.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1871-1",
+   "pr": 1871,
+   "thread_id": "PRRT_kwDOPML5vs6_B0zk",
+   "comment_id": 4781383922,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1871#discussion_r4781383922",
+   "reviewer": "warunalakshitha",
+   "summary": "Test repeats an existing #1318 candidate-trial test.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "No repository rule forbids overlapping tests. Whether to delete or justify these tests is the author's call.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1871-2",
+   "pr": 1871,
+   "thread_id": "PRRT_kwDOPML5vs6_B0zq",
+   "comment_id": 4781383929,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1871#discussion_r4781383929",
+   "reviewer": "warunalakshitha",
+   "summary": "Test repeats an existing #1318 candidate-trial test.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "As 1871-1.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1871-3",
+   "pr": 1871,
+   "thread_id": "PRRT_kwDOPML5vs6_B0zy",
+   "comment_id": 4781383941,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1871#discussion_r4781383941",
+   "reviewer": "warunalakshitha",
+   "summary": "Test repeats an existing #1318 candidate-trial test.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "As 1871-1.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1942-1",
+   "pr": 1942,
+   "thread_id": "PRRT_kwDOPML5vs6_DsMO",
+   "comment_id": 4782188481,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#discussion_r4782188481",
+   "reviewer": "warunalakshitha",
+   "summary": "`TwoPaths` declares get items/[byte] and get items/[int], which diverge (spec 5.6.3.5), yet the -v fixture pins it as valid.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Not verified against Nutcracker before the deadline. If 5.6.3.5 makes this a compile-time error, the fixture must drop TwoPaths (lines 66-70 too), and the compiler accepting it is a separate bug.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1942-2",
+   "pr": 1942,
+   "thread_id": "PRRT_kwDOPML5vs6_DsMS",
+   "comment_id": 4782188488,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#discussion_r4782188488",
+   "reviewer": "warunalakshitha",
+   "summary": "Spelled1's get [byte]/... and post [int...] diverge at position 1.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "As 1942-1; suggested edit adds a literal segment.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1942-3",
+   "pr": 1942,
+   "thread_id": "PRRT_kwDOPML5vs6_DsMX",
+   "comment_id": 4782188496,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#discussion_r4782188496",
+   "reviewer": "warunalakshitha",
+   "summary": "Spelled2's get [int:Unsigned8]/... and post [int...] diverge at position 1.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "As 1942-1.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1942-4",
+   "pr": 1942,
+   "thread_id": "PRRT_kwDOPML5vs6_DsMd",
+   "comment_id": 4782188504,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#discussion_r4782188504",
+   "reviewer": "warunalakshitha",
+   "summary": "For path a/b, dispatch runs a/[string x] instead of the literal get a/b.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Not verified. Spec 5.6.3.5 gives a singleton-string segment priority, so the runtime path should run `get a/b`. Fixing needs dispatch to prefer a literal resource that matches the run-time path. Whether that belongs in this PR (which re-keys resource members) or a follow-up is the owner's call.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1944-1",
+   "pr": 1944,
+   "thread_id": "PRRT_kwDOPML5vs6_BG8G",
+   "comment_id": 4781078541,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1944#discussion_r4781078541",
+   "reviewer": "warunalakshitha",
+   "summary": "Regexp mode is not popped when recovery has already lexed past the opening backtick.",
+   "status": "out-of-scope",
+   "priority": "P2",
+   "evidence": "The reviewer measured the same failure on the base, so this is a pre-existing recovery bug outside #1301.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (pre-existing parser-recovery bug; the base fails the same way, and the PR targets #1301). Worth a separate issue."
+  },
+  {
+   "id": "1947-1",
+   "pr": 1947,
+   "thread_id": "PRRT_kwDOPML5vs6_B-fJ",
+   "comment_id": 4781449128,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1947#discussion_r4781449128",
+   "reviewer": "warunalakshitha",
+   "summary": "Fixture also depends on calling a function before x is assigned (#1637); use a final flag instead.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Not changed before the deadline; the suggested edit is test-only and keeps the tested path.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1949-1",
+   "pr": 1949,
+   "thread_id": "PRRT_kwDOPML5vs6_BG4F",
+   "comment_id": 4781078128,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1949#discussion_r4781078128",
+   "reviewer": "warunalakshitha",
+   "summary": "XML Char check duplicates values.ValidateXMLCharacters; extract values.IsXMLChar.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "The fix adds a public function to values/xml_names.go, a file this PR does not touch, so the drift guard needs the owner to decide.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1950-1",
+   "pr": 1950,
+   "thread_id": "PRRT_kwDOPML5vs6-jGdU",
+   "comment_id": 4768047991,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1950#discussion_r4768047991",
+   "reviewer": "coderabbitai",
+   "summary": "ObjectHasMember rejects valid access when an intersection keeps an empty BDD path that does not declare the member.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "The PR design deliberately ignores negative atoms and keeps every positive path. Fixing it needs a per-path emptiness check in semtypes.ObjectHasMember, which changes the agreed design.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1950-2",
+   "pr": 1950,
+   "thread_id": "PRRT_kwDOPML5vs6_c2Md",
+   "comment_id": 4793138186,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1950#discussion_r4793138186",
+   "reviewer": "coderabbitai",
+   "summary": "Type-test narrowing keeps empty paths (A & !C) that make ObjectHasMember reject a member that the remaining alternative declares.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "As 1950-1: needs paths emptied by their negative atoms to be ignored; a design change.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1968-1",
+   "pr": 1968,
+   "thread_id": "PRRT_kwDOPML5vs6_JnJp",
+   "comment_id": 4784736145,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1968#discussion_r4784736145",
+   "reviewer": "warunalakshitha",
+   "summary": "`@deprecated` or `@display` on an enum no longer compiles (Unknown annotation) because predeclared tags are not defined yet (#1291).",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Options: skip predeclared annotation tags on enums until #1291, or accept the regression and list it under Foot guns.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1970-1",
+   "pr": 1970,
+   "thread_id": "PRRT_kwDOPML5vs6_Mxp6",
+   "comment_id": 4786108854,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1970#discussion_r4786108854",
+   "reviewer": "warunalakshitha",
+   "summary": "Subset doc member-access evaluation-order bullet omits tables.",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "Reproduced: `container()[key()]` on a table prints `key` before `container`. Added tables and #1951 to the doc/lang/subset11.md bullet.",
+   "fixup": "001d086b50ed3a59c784249ef32ee0533d572cf2",
+   "reply": "[AI RESPONSE] Fixed in {fix:001d086b50ed3a59c784249ef32ee0533d572cf2}: the subset11 member-access evaluation-order restriction now lists tables and links #1951."
+  },
+  {
+   "id": "1970-2",
+   "pr": 1970,
+   "thread_id": "PRRT_kwDOPML5vs6_MxqD",
+   "comment_id": 4786108869,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1970#discussion_r4786108869",
+   "reviewer": "warunalakshitha",
+   "summary": "Should t[k] on keyless table<R> accept an anydata key?",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "The spec does not name K for a table without a key constraint.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1970-3",
+   "pr": 1970,
+   "thread_id": "PRRT_kwDOPML5vs6_MxqP",
+   "comment_id": 4786108884,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1970#discussion_r4786108884",
+   "reviewer": "warunalakshitha",
+   "summary": "Should a union of key(a) tables have a filler?",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Spec 5.9.1 does not fix the key sequence of the table filler value.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/lint-module-tiers@1d3279d4cef7",
+   "exit": 0,
+   "seconds": 33
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/lint-function-usage@17ff3c13c6aa",
+   "exit": 0,
+   "seconds": 32
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/lint-shallow@0b2c71b77956",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/940@7af66d01353d",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1561@989579ce6d5e",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/972@12ae4a56792f",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1278@6aed5fd7a929",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1295@ef78f469b752",
+   "exit": 0,
+   "seconds": 8
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1279@454c7cd7fbea",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1423@27c6e50c7884",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1151@2447ba733192",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1556@2188d0fbb360",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1294@ba0dbed1e57a",
+   "exit": 0,
+   "seconds": 24
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1454@d9892872f9f0",
+   "exit": 0,
+   "seconds": 22
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1228@e1aed27919f8",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/dupl@1ff9b89f4359",
+   "exit": 0,
+   "seconds": 25
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1327@71bd21fce628",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1618@9e027a0fff1f",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1741@d642ba77f263",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/issue-1252-semtype-init-272fa1@694b67034212",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1253@bf573259e8bb",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/type-default-expr-interleaving-2f3b31@8813829026db",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/exp/parser-rewrite@1a252d70f573",
+   "exit": 0,
+   "seconds": 23
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1119@3970ccd0d590",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1215@5253914e3bad",
+   "exit": 0,
+   "seconds": 26
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1905@2bb471ef222c",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1226@cff2f951c406",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1673@313d779308f6",
+   "exit": 0,
+   "seconds": 21
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1301@b333bce6267c",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1223@fccae8e1740c",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1091@fe6c90e1708d",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1126@14df828729a5",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/xml-member-access@0898d8cae504",
+   "exit": 0,
+   "seconds": 23
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/fix-1251-enum-annotations@29b065376f07",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/table-support-5efdde@001d086b50ed",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "autosquash dry run: git -c rebase.updateRefs=false rebase -i --autosquash --update-refs --exec 'go build ./...' 9459e3660c5c3df18c7e94acf2027e300b7c8a1c (whole stack; top branch re-squashed onto tmp/codex/fix-1251-enum-annotations after its last doc fixup)",
+   "ref": "tmp/* (deleted)",
+   "exit": 0,
+   "seconds": 814,
+   "note": "every one of the 64+8 squashed commits built; git exited 1 only because --update-refs could not move shepherd/claude/table-support-5efdde, which a later doc fixup had moved. All shepherd/* refs were then restored to their pre-dry-run SHAs."
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/...",
+   "ref": "shepherd/claude/table-support-5efdde@ before its doc-only fixup 001d086b",
+   "exit": 1,
+   "seconds": 1017,
+   "note": "./st/... fails at setup because #1897 removes st/. semantics/internal/analysis hit the 10m go test timeout while 3 jobs shared the machine. Every other package passes: corpus, birgen, desugar, nodebuilder, cfg, projects, runtime, symbols, types and the rest."
+  },
+  {
+   "cmd": "go test -count=1 -timeout 25m ./semantics/internal/analysis/",
+   "ref": "shepherd/claude/table-support-5efdde@001d086b50ed",
+   "exit": 0,
+   "seconds": 151
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Restacked #1626 onto the rebased #1631, keeping only its own commit 25cac4ad; the 7 other commits were stale copies of #1631, the lint stack and two base commits.",
+   "why": "#1626 had been pushed on an older copy of #1631 and of main.",
+   "alternative": "None.",
+   "confidence": "high"
+  },
+  {
+   "what": "Kept the base's listener fix over #1626's desugar change.",
+   "why": "Base 5d32db75 already wraps non-listener on-clause variables in check, and also registers them. Keeping both would mean two competing branches for the same case. The procedure says to keep the base's fix when it fixes the same bug.",
+   "alternative": "Keep the PR's isVarRef branch, which would skip the registration the base now does (#1559 behaviour regresses).",
+   "confidence": "high"
+  },
+  {
+   "what": "Kept #1626's commit message unchanged during the rebase, though the commit now only adds a test.",
+   "why": "After the rebase only fixups and amend! may change commits. The amend! would force another full restack and squash verification of 30 branches, which did not fit before the deadline.",
+   "alternative": "`git commit --fixup=amend:<1626 commit>` with a test(...) subject.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Golden regenerations needed because the base moved are fixups on the commit that changed the output format (#1862 init-out-of-shape for 4 BIR goldens, #1897 positioned dumps for 42 AST/desugared/CFG goldens, #1970 table inference for var-rest-v).",
+   "why": "Bisected over the stack: the failures first appear at those commits. The regenerated goldens are identical at every later commit of #1897.",
+   "alternative": "Put them in the first commit of each PR.",
+   "confidence": "high"
+  },
+  {
+   "what": "Ran checks.full with ./st/... included as given. It fails at setup at every tip above #1897, because #1897 (feat(parser): remove the pointer-based syntax tree and token dump) deletes st/. All other packages were judged on their own results.",
+   "why": "The request's command predates #1897.",
+   "alternative": "Drop ./st/... from checks.full for this stack.",
+   "confidence": "high"
+  },
+  {
+   "what": "Skipped general comments from coderabbitai, codecov and github-actions (summaries, benchmarks, coverage), and the warunalakshitha review-summary comments.",
+   "why": "They hold no review request. Their inline findings appear as separate threads.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Stopped fixing review items early and marked the rest needs-decision or to-fix (not applied).",
+   "why": "35 PRs with about 330 review entries do not fit before the deadline. Each mid-stack fixup needs a full restack and a build of all ~200 commits.",
+   "alternative": "",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 1626,
+   "question": "After the rebase, base 5d32db75 already fixes #1561. #1626 now only adds service-on-error-value1-p. Keep it as a test-only PR (retitle and reword the commit) or close it?",
+   "options": [
+    "Keep as test-only: amend! the commit to `test(desugar): cover service on-clause variables holding errors` and retitle the PR",
+    "Close #1626 and move the test into a later PR",
+    "Close #1626 and drop the test"
+   ],
+   "recommendation": "Keep as test-only and retitle; the test pins spec 8.3.2 behaviour that main lacked a test for."
+  },
+  {
+   "pr": 1862,
+   "question": "Drop corpus/project/class-init-call-cross-module-v, which runs c.init() on a non-self receiver, and switch the -e helper to `return new;` (items 1862-1, 1862-2)?",
+   "options": [
+    "Drop the -v fixture and apply the -e suggestion",
+    "Keep both until #1592"
+   ],
+   "recommendation": "Drop and apply: a -v test should not record behaviour the spec forbids."
+  },
+  {
+   "pr": 1868,
+   "question": "Should `m[k].f += e` with `m[k]` possibly nil be a compile error (spec 7.14.2 reads lv as an expression too) or the current runtime 'no filler value' panic?",
+   "options": [
+    "Compile error, as the parent commit did",
+    "Accept and panic at runtime"
+   ],
+   "recommendation": "Compile error."
+  },
+  {
+   "pr": 1950,
+   "question": "ObjectHasMember counts uninhabited BDD paths (1950-1, 1950-2). Fix it in this PR by ignoring paths whose positive atoms or negative atoms make them empty?",
+   "options": [
+    "Fix in #1950 (valid programs are rejected: P1 regression)",
+    "Open a follow-up issue"
+   ],
+   "recommendation": "Fix in #1950, since the PR's new check causes these rejections."
+  },
+  {
+   "pr": 1968,
+   "question": "@deprecated/@display on enums stops compiling (Unknown annotation) until #1291. Skip predeclared tags on enums for now, or list it as a foot gun?",
+   "options": [
+    "Skip predeclared tags on enums until #1291",
+    "Accept and document under Foot guns"
+   ],
+   "recommendation": "Skip predeclared tags on enums: it avoids rejecting valid programs."
+  },
+  {
+   "pr": 1942,
+   "question": "Literal resource priority at dispatch (1942-4) and the invalid divergent-path fixtures (1942-1..3): fix in #1942 or a follow-up?",
+   "options": [
+    "Fix fixtures now, dispatch in follow-up",
+    "Fix both in #1942"
+   ],
+   "recommendation": "Fix the fixtures in #1942 (they pin invalid programs as valid); fix dispatch in a follow-up issue."
+  },
+  {
+   "pr": 1970,
+   "question": "Key type for member access on a keyless table<R> (1970-2) and the filler for a union of key(a) tables (1970-3): the spec does not settle either.",
+   "options": [
+    "Reject member access on keyless tables and treat unions of keyed tables as having no filler (jBallerina-compatible)",
+    "Keep the current behaviour and record it in subset11.md"
+   ],
+   "recommendation": "Record the chosen reading in subset11.md either way; I lean to rejecting both until the spec settles them."
+  },
+  {
+   "pr": 1871,
+   "question": "Delete the three trial-inline-* tests that overlap #1318 tests (1871-1..3), or say in the PR what they add?",
+   "options": [
+    "Delete",
+    "Keep and justify in the PR body"
+   ],
+   "recommendation": "Delete, unless they cover a different trial path."
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1626,
+   "field": "body",
+   "old": "- Now a variable reference whose static type includes `error` is checked (`wrapInCheck`) into a synthetic local typed `T - error`, and the `attach` call uses that local. The variable is not registered; registration is #1559.",
+   "new": "- After rebasing onto main, 5d32db75 (`fix(desugar): register each module listener object once`) already checks every non-`listener` on-clause variable (`wrapInCheck`) and registers it, which fixes this crash. This PR now only adds the regression test.",
+   "why": "The desugar change was dropped in the rebase in favour of the base's identical fix.",
+   "comment": ""
+  }
+ ]
+}
