@@ -1,0 +1,89 @@
+{
+ "run": "27f49f2e716f3af4",
+ "unit": "ballerina-nutcracker/ballerina#926",
+ "repo": "ballerina-nutcracker/ballerina",
+ "fork": "heshanpadmasiri/ballerina-lang-go",
+ "base_ref": "main",
+ "base_sha": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "prs": [
+  {
+   "pr": 926,
+   "title": "test(semantics): cover type descriptors nested in constants and records",
+   "head": "fix/const-inline-type-descriptor",
+   "base": "main",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "5003f4c4d2db1ed7e681c2bb78168571af7760eb",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/926/head"
+   },
+   "managed": "shepherd/fix/const-inline-type-descriptor",
+   "lease": "",
+   "closing_issues": [
+    892
+   ],
+   "review_items": 3,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1807,
+   "title": "feat(semantics): fold computed keys in constant mapping constructors",
+   "head": "feat/const-computed-keys",
+   "base": "fix/const-inline-type-descriptor",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "8ea88e5cbe5a2b66fb020ae7ae2414fbd581c96e",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1807/head"
+   },
+   "managed": "shepherd/feat/const-computed-keys",
+   "lease": "",
+   "closing_issues": [
+    1616
+   ],
+   "review_items": 9,
+   "ci_failing_required": [
+    "Ubuntu Native Build"
+   ],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  }
+ ],
+ "needs": [
+  "#1807 required CI failing: Ubuntu Native Build"
+ ],
+ "identity": {
+  "name": "Heshan Padamsiri",
+  "email": "hpheshan@gmail.com"
+ },
+ "checks": {
+  "per_commit": "go build ./...",
+  "per_tip": "go build ./...",
+  "full": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/..."
+ },
+ "priority_rubric": "- **P0:** Any input that causes the front end to crash or report an internal error. Invalid input must produce an ordinary diagnostic, not a crash or internal error; valid input must not cause either. An input-specific failure still qualifies.\n- **P1:** Valid input is handled incorrectly even though it falls within the scope of the current implementation. Examples include rejecting a supported valid program, computing the wrong result, or accepting it with incorrect type analysis. Do not count intentionally unsupported features as P1.\n- **P2:** Any performance concern, or violation of stated programming patterns in project guidelines, the agreed design or repository instructions. Cite the pattern and the violating code; performance claims need concrete evidence rather than speculation.\n- **P2 (outside scope):** A bug discovered during review that is outside the current feature's scope. Report it separately and suggest opening an issue rather than fixing it as part of the current change. This scope rule applies to unrelated, pre-existing bugs; it must not be used to downgrade a regression introduced by the change.\n- **P3:** Nitpicks, such as minor wording or cosmetic consistency issues that do not violate a stated programming pattern.\n\nFor in-scope findings matching multiple categories, use the highest priority. Do not classify a stated-pattern violation as a P3 nitpick. Explicit guardrail and completion gates still apply regardless of priority. Priority does not authorize widening the agreed implementation scope or opening an issue without the user's approval.",
+ "deadline_utc": "2026-12-05T04:28:00Z",
+ "run_lease": "",
+ "context": {
+  "ci": [
+   {
+    "pr": 1807,
+    "check": "Ubuntu Native Build",
+    "link": "https://github.com/ballerina-nutcracker/ballerina/actions/runs/47295077867/job/144912525131",
+    "log": "ci/1807-Ubuntu-Native-Build.log",
+    "truncated": true
+   }
+  ],
+  "prs": [
+   "context/pr-926.md",
+   "context/pr-1807.md"
+  ],
+  "threads": [
+   "context/threads-926.json",
+   "context/threads-1807.json"
+  ]
+ },
+ "created_at": "2026-12-05T02:58:00Z"
+}
