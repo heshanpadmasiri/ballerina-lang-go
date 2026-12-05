@@ -1,0 +1,129 @@
+[
+ {
+  "id": "1188-1",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs6_GsAN",
+  "comment_id": 4783474447,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474447",
+  "path": "nodebuilder/node_builder.go",
+  "line": 5892,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=unquoted-identifier-helper -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Duplication \u2014 **Five sites rebuild an unquoted identifier by hand; add one helper**\n\nRead: lines 1904, 2384, 3447, 5753 and this function each call `createBLangIdentifier` only for its checks, drop the result and rebuild the identifier from `identifierTokenValue`. A helper says it once; prototyped with the suggestions at all five sites: nodebuilder, recovery and quoted-wildcard corpus tests and lint pass.\n\n```suggestion\n// createUnquotedBLangIdentifier is createBLangIdentifier for a name used as a string (a key, path segment or\n// XML name), so `'_` gives `_`.\nfunc (n *nodeBuilder) createUnquotedBLangIdentifier(token st.Token) (ast.BLangIdentifier, bool) {\n\tidentifier, ok := n.createBLangIdentifier(token)\n\tif ok {\n\t\tidentifier.Value = identifierTokenValue(token)\n\t}\n\treturn identifier, ok\n}\n\n// transformXMLIdentifier transforms an XML name, which is the identifier's unquoted value: `'_` names `_`.\nfunc (n *nodeBuilder) transformXMLIdentifier(token st.Token) ast.IdentifierNode {\n\tidentifier, ok := n.createUnquotedBLangIdentifier(token)\n\tif !ok {\n\t\treturn n.recoverIdentifier(token)\n\t}\n\tidentifier.Value = unescapeIdentifier(identifier.Value)\n\treturn &identifier\n}\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474447"
+   }
+  ]
+ },
+ {
+  "id": "1188-2",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs6_GsAh",
+  "comment_id": 4783474474,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474474",
+  "path": "nodebuilder/node_builder.go",
+  "line": 1908,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=unquoted-identifier-service-path -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Duplication \u2014 **Service path segment rebuilds the unquoted identifier by hand**\n\nRead: like four other sites, this calls `createBLangIdentifier` only for its checks, drops the result and rebuilds the identifier unquoted. Use the `createUnquotedBLangIdentifier` helper suggested at line 5885 (prototyped at all five sites: nodebuilder, recovery and quoted-wildcard corpus tests and lint pass).\n\n```suggestion\n\t\t\tident, ok := n.createUnquotedBLangIdentifier(tok)\n\t\t\tif !ok {\n\t\t\t\treturn false\n\t\t\t}\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474474"
+   }
+  ]
+ },
+ {
+  "id": "1188-3",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs6_GsAp",
+  "comment_id": 4783474493,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474493",
+  "path": "nodebuilder/node_builder.go",
+  "line": 2388,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=unquoted-identifier-xmlns-prefix -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Duplication \u2014 **`xmlns` prefix rebuilds the unquoted identifier by hand**\n\nRead: like four other sites, this calls `createBLangIdentifier` only for its checks, drops the result and rebuilds the identifier unquoted. Use the `createUnquotedBLangIdentifier` helper suggested at line 5885 (prototyped at all five sites: nodebuilder, recovery and quoted-wildcard corpus tests and lint pass).\n\n```suggestion\n\t\tidentifier, ok := n.createUnquotedBLangIdentifier(prefixTok)\n\t\tif !ok {\n\t\t\treturn nil, false\n\t\t}\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474493"
+   }
+  ]
+ },
+ {
+  "id": "1188-4",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs6_GsA0",
+  "comment_id": 4783474516,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474516",
+  "path": "nodebuilder/node_builder.go",
+  "line": 3451,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=unquoted-identifier-field-name -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Duplication \u2014 **Mapping field name drops the identifier and reads the token again**\n\nRead: like four other sites, this calls `createBLangIdentifier` only for its checks, drops the result and rebuilds the identifier unquoted. Use the `createUnquotedBLangIdentifier` helper suggested at line 5885 (prototyped at all five sites: nodebuilder, recovery and quoted-wildcard corpus tests and lint pass).\n\n```suggestion\n\tidentifier, ok := n.createUnquotedBLangIdentifier(nameToken)\n\tif !ok {\n\t\treturn nil, false\n\t}\n\treturn fieldNameLiteral(n.getPosition(fieldName), identifier.Value), true\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474516"
+   }
+  ]
+ },
+ {
+  "id": "1188-5",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs6_GsA_",
+  "comment_id": 4783474532,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474532",
+  "path": "nodebuilder/node_builder.go",
+  "line": 5756,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=unquoted-identifier-wait-field -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Duplication \u2014 **Wait field name drops the identifier and reads the token again**\n\nRead: like four other sites, this calls `createBLangIdentifier` only for its checks, drops the result and rebuilds the identifier unquoted. Use the `createUnquotedBLangIdentifier` helper suggested at line 5885 (prototyped at all five sites: nodebuilder, recovery and quoted-wildcard corpus tests and lint pass).\n\n```suggestion\n\t\tidentifier, ok := n.createUnquotedBLangIdentifier(nameRef.Name())\n\t\tif !ok || !n.expectToken(field.Colon()) {\n\t\t\treturn \"\", nil, false\n\t\t}\n\t\treturn identifier.Value, n.transformExpr(field.WaitFutureExpr()), true\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4783474532"
+   }
+  ]
+ },
+ {
+  "id": "1188-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#issuecomment-7375673470",
+  "author": "warunalakshitha",
+  "body": "<!-- pre-pr-review:summary pr=1188 diff=71e98247 skill=e1ac88b1 tools=83388c496 fmt=2 text=0af11d41 -->\n<!-- pre-pr-review:answered ids=subset-doc-quoted-wildcard -->\n## \ud83e\udd16 PR review summary \u00b7 #1188\n\ud83d\udd35 **5 Nits** (16 fixed, 1 answered) \u00b7 \ud83d\udc64 2 for a human \u00b7 reviewed `3dff5a956`.\nChecked: quoted '_ readers re-probed \u2714 \u00b7 patch coverage 100% \u2714 \u00b7 fixtures -race x10 \u2714 \u00b7 helper prototyped \u2714\nCodeRabbit: 0 of 2 threads unresolved \u2705.\n\n- Read line by line: semantics/internal/types/type_resolver.go\n- Subset doc: Not needed: bare `_` and quoted `'_` now follow the spec, and no subset entry restricts identifiers\n- \ud83d\udc64 **For a human** \u00b7 `doc/lang/subset10.md` not updated for `_` / `'_` identifiers: not needed, the fix only makes `_` and `'_` follow the spec (AGENTS.md) \u00b7 [answer](https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4767447108)\n- \ud83d\udc64 **For a human** \u00b7 `doc/lang/subset10.md` not updated for `_` / `'_` identifiers: resolved by the author without a reply \u00b7 [answer](https://github.com/ballerina-nutcracker/ballerina/pull/1188#discussion_r4510306041)\n"
+ },
+ {
+  "id": "1188-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#pullrequestreview-5855048101",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `ca2fb0c46`."
+ },
+ {
+  "id": "1188-g3",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#pullrequestreview-5961633923",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `ca2fb0c46`."
+ },
+ {
+  "id": "1188-g4",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#pullrequestreview-6033118573",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `570a94655`."
+ },
+ {
+  "id": "1188-g5",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#pullrequestreview-6055529759",
+  "author": "warunalakshitha",
+  "body": "v0.7.0 released language subsets 1\u201310, so new tests now go in subset 11 (#1791). This PR adds 19 new tests to `corpus/bal/subset10/10-bug/`: the `quoted-wildcard-*` tests and `wildcard-identifier-e.bal`.\n\nPlease move them, with their goldens (`ast`, `cfg`, `desugared`, `bir` and the `corpus/integration` `.txtar`), to the same area under subset 11 (`corpus/*/subset11/11-<area>/`). #1796 adds subset 11; rebase once it merges. Edits to existing subset 10 tests can stay where they are.\n"
+ },
+ {
+  "id": "1188-g6",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1188#pullrequestreview-6168194061",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `3dff5a956`."
+ }
+]
