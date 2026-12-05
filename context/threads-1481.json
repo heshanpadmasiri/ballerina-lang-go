@@ -1,0 +1,37 @@
+[
+ {
+  "id": "1481-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1481#issuecomment-7258380376",
+  "author": "warunalakshitha",
+  "body": "<!-- pre-pr-review:summary pr=1481 diff=7421a1ac skill=e1ac88b1 tools=5076f7249 fmt=2 text=70ff3434 -->\n## \ud83e\udd16 PR review summary \u00b7 #1481\n0 findings \u2705 \u00b7 \ud83d\udcdd **2 Commit/PR** to fix before merge (11 fixed) \u00b7 reviewed `16d78288d`.\nChecked: each commit builds \u2714 \u00b7 class-quals doc line matches main \u2714\n\n- Read line by line: semantics/internal/{analysis/scope/views.go, types/type_resolver.go}\n- Subset doc: Updated: Assignment bullet in doc/lang/subset11.md (outside writes to final fields panic at runtime)\n- \ud83d\udcdd **Commit/PR** \u00b7 The first commit adds a compile-time check that the second commit deletes. **Fix:** squash the two commits <!-- pre-pr-review:finding id=commit-static-check-removed -->\n  <details><summary>Details</summary>\n\n  Read: 804f706e1 adds the object signature table, its symbol pool encoding and the compile error for writes outside the class; 16d78288d deletes all of it and its message doesn't say so. 804f706e1's message describes code that never lands; squash them, or move the removal into 804f706e1.\n  </details>\n- \ud83d\udcdd **Commit/PR** \u00b7 PR description puts the new tests in subset 10; they moved to subset 11. **Fix:** point Tests at corpus/bal/subset11/11-bug <!-- pre-pr-review:finding id=pr-body-stale-test-location -->\n  <details><summary>Details</summary>\n\n  Read: the Tests section names `corpus/bal/subset10/10-bug`, but the 32 new `final-field-*` fixtures are now in `corpus/bal/subset11/11-bug`; only the two renamed `-e` to `-v` tests stay in subset 10. Update the description to match.\n  </details>\n"
+ },
+ {
+  "id": "1481-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1481#pullrequestreview-5822727757",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `48b2382de`."
+ },
+ {
+  "id": "1481-g3",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1481#pullrequestreview-6055565926",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `99f320309`."
+ },
+ {
+  "id": "1481-g4",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1481#pullrequestreview-6055638098",
+  "author": "warunalakshitha",
+  "body": "v0.7.0 released language subsets 1\u201310, so new tests and subset doc changes now go in language subset 11 (#1791). This PR adds 32 new tests to released subsets:\n\n- `corpus/bal/subset10/10-bug/`: 32 new tests\n\nPlease move the language tests to `corpus/bal/subset11/11-<area>/`, with their goldens (`ast`, `cfg`, `desugared`, `bir` and the `corpus/integration` `.txtar`), and move the `doc/lang/subset10.md` change to `doc/lang/subset11.md`. #1796 adds language subset 11, `doc/lang/subset11.md` and `doc/library/subset4.md`; rebase once it merges. Edits to existing tests in released subsets can stay where they are.\n"
+ },
+ {
+  "id": "1481-g5",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1481#pullrequestreview-6096458998",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `0cf7a0ba9`."
+ }
+]
