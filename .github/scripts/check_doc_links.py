@@ -209,7 +209,7 @@ def markdown_text_anchors(text: str) -> set[str]:
     previous: tuple[int, str] | None = None
     for number, line in markdown_text_lines(text):
         if "<" in line:
-            anchors.update(anchor.lower() for anchor in html_anchors(line, tags={"a"}))
+            anchors.update(anchor.lower() for anchor in html_anchors(line))
         heading_text = heading_of(line, previous if previous and previous[0] == number - 1 else None)
         previous = (number, line)
         if heading_text is None:
@@ -340,22 +340,18 @@ def is_bot_challenge(err: urllib.error.HTTPError) -> bool:
 
 
 class AnchorCollector(html.parser.HTMLParser):
-    def __init__(self, tags: set[str] | None) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.tags = tags
         self.anchors: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if self.tags is not None and tag not in self.tags:
-            return
         for name, value in attrs:
             if name in ("id", "name") and value:
                 self.anchors.add(value)
 
 
-def html_anchors(body: str, tags: set[str] | None = None) -> set[str]:
-    """Return the id and name attribute values of the elements in body, only of the given tags if any."""
-    collector = AnchorCollector(tags)
+def html_anchors(body: str) -> set[str]:
+    collector = AnchorCollector()
     collector.feed(body)
     return collector.anchors
 
