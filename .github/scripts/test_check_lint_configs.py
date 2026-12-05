@@ -19,6 +19,10 @@ linters:
     forbidigo:
       forbid:
         - pattern: ^panic$
+  exclusions:
+    rules:
+      - linters: [gochecknoglobals]
+        path: _test\\.go$
 '''
 
     def probe(self, config):
@@ -36,9 +40,7 @@ linters:
         self.assertTrue(all(error.startswith("forbidigo did not reject") for error in errors))
 
     def test_excluding_test_panics_fails(self):
-        config = self.CONFIG + '''  exclusions:
-    rules:
-      - linters: [forbidigo]
+        config = self.CONFIG + '''      - linters: [forbidigo]
         path: _test\\.go$
 '''
         self.assertEqual(
@@ -47,14 +49,19 @@ linters:
         )
 
     def test_excluding_globals_fails(self):
-        config = self.CONFIG + '''  exclusions:
-    rules:
-      - linters: [gochecknoglobals]
+        config = self.CONFIG + '''      - linters: [gochecknoglobals]
         path: .*
 '''
         self.assertEqual(
             self.probe(config),
             ["gochecknoglobals did not reject probe.go:2 in the policy probe"],
+        )
+
+    def test_rejecting_test_globals_fails(self):
+        config = self.CONFIG.replace("        path: _test\\.go$\n", "        path: ^$\n")
+        self.assertEqual(
+            self.probe(config),
+            ["gochecknoglobals rejected probe_test.go:3 in the policy probe"],
         )
 
     def test_disabling_test_analysis_fails(self):

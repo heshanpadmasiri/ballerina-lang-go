@@ -98,6 +98,12 @@ def restriction_probe(config: Path, semantics: bool) -> list[str]:
         for issue in issues:
             if issue["FromLinter"] not in {"forbidigo", "gochecknoglobals"}:
                 errors.append(f"policy probe failed: {issue['Text']}")
+            elif (
+                semantics
+                and issue["FromLinter"] == "gochecknoglobals"
+                and Path(issue["Pos"]["Filename"]).name == "probe_test.go"
+            ):
+                errors.append("gochecknoglobals rejected probe_test.go:3 in the policy probe")
         return errors
 
 
