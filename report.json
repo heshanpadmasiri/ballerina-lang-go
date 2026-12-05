@@ -1,0 +1,395 @@
+{
+ "run": "55274689c1878ed4",
+ "unit": "ballerina-nutcracker/ballerina#926",
+ "status": "ready",
+ "reason": "",
+ "base": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "branches": [
+  {
+   "pr": 926,
+   "head": "fix/const-inline-type-descriptor",
+   "managed": "shepherd/fix/const-inline-type-descriptor",
+   "original": "5003f4c4d2db1ed7e681c2bb78168571af7760eb",
+   "sha": "bbcd9dab2489bd397109d746ec33e7928cb336b8",
+   "tree": "ac8a48b1768e08b1d2cfab9b9ccefc2d735db6c3",
+   "squashed_tree": "ac8a48b1768e08b1d2cfab9b9ccefc2d735db6c3"
+  },
+  {
+   "pr": 1807,
+   "head": "feat/const-computed-keys",
+   "managed": "shepherd/feat/const-computed-keys",
+   "original": "8ea88e5cbe5a2b66fb020ae7ae2414fbd581c96e",
+   "sha": "d89bb73dafc05f95b9a92373ae318851cec0311a",
+   "tree": "222075fe15e2972245022932ad184abb924b3c29",
+   "squashed_tree": "222075fe15e2972245022932ad184abb924b3c29"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "d89bb73dafc05f95b9a92373ae318851cec0311a",
+    "target": "854c5f0d (feat(semantics): fold computed keys in constant mapping constructors; original 8ea88e5c)",
+    "branch": "shepherd/feat/const-computed-keys",
+    "why": "Base commit d2667e91 (fix(semantics): evaluate computed mapping keys as expressions) changed the AST printer to print computed fields as `computed-key-value`. The rebase was textually clean, but 6 AST goldens and 2 desugared goldens added by #1807 still said `key-value`, failing TestASTGeneration and TestDesugar at the rebased tip. Regenerated with -update; the diff is exactly 20 lines of `(key-value` -> `(computed-key-value`, no other drift. Both packages pass at the pinned head, so this is caused by the base moving."
+   }
+  ]
+ },
+ "ci": [
+  {
+   "pr": 1807,
+   "check": "Ubuntu Native Build",
+   "class": "unexplained",
+   "evidence": "The log tail only shows `Failed: .` (root module) from `make test-coverage` after every visible package reported ok; the failing package/test was truncated out. At the pinned head 8ea88e5c, nodebuilder and desugar (subset11) pass locally. At the rebased tip, the request's full check initially failed only on the base-induced golden drift (fixed by d89bb73d); after the fixup the full check (TestLibIntegration skipped) passes (596s) and `go test ./corpus -run TestLibIntegration` passes. The CI failure at the pinned head could not be reproduced or attributed from the truncated log.",
+   "fixup": "",
+   "verified_by": "go test -count=1 -p 4 -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' <checks.full packages> at d89bb73d (exit 0); go test -count=1 ./corpus -run TestLibIntegration at d89bb73d (exit 0)"
+  }
+ ],
+ "scope": [
+  {
+   "pr": 926,
+   "goals": [
+    "Corpus coverage (with goldens) for type descriptors nested in const declarations: fixed array lengths, nested arrays, inline records, rest-field defaults accepted",
+    "Negative coverage: negative/non-int length, ill-typed default, default reading mutable state or calling non-isolated function, non-constant rest-field default",
+    "Coverage that nested record-type defaults are type- and isolation-checked in const and ordinary record types"
+   ],
+   "non_goals": [
+    "Any compiler behaviour change (behaviour already on main via #925)",
+    "Changing or documenting new restrictions in subset docs"
+   ],
+   "source": "closing issue #892 and PR body (tests-only PR)"
+  },
+  {
+   "pr": 1807,
+   "goals": [
+    "Fold computed-name fields in constant mapping constructors (#1616), with singleton type of the value",
+    "Compile-time errors in constants for non-string key, ill-fitting value, evaluation failure",
+    "Duplicate computed key in a constant is a compile error (documented deviation)",
+    "Record defaults with computed keys fold; subset11.md updated"
+   ],
+   "non_goals": [
+    "Computed keys outside constant expressions",
+    "Runtime readonly-overwrite bug #1806",
+    "Moving the string check into the type resolver (#1193)",
+    "XML templates in constant expressions (rest of #1762)",
+    "Making duplicate computed keys a spec-conforming modification (#1935, #1936, #1937)"
+   ],
+   "source": "closing issue #1616 and PR body"
+  }
+ ],
+ "comments": [
+  {
+   "id": "926-g1",
+   "pr": 926,
+   "thread_id": "926-g1",
+   "comment_id": "926-g1",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/926#issuecomment-7408636972",
+   "reviewer": "warunalakshitha",
+   "summary": "Review summary: 0 findings; one item for a human: should a non-constant default used by a constant be an error, given doc/lang/subset11.md does not list the restriction?",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "The summary reports no findings. The only open item asks a product question about compiler behaviour already on main (#925); #926 is tests-only, so documenting or changing the restriction is outside its stated goals but could reasonably be bundled. See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "926-g2",
+   "pr": 926,
+   "thread_id": "926-g2",
+   "comment_id": "926-g2",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/926#pullrequestreview-6055629919",
+   "reviewer": "warunalakshitha",
+   "summary": "Move the 15 new tests from released subset10 to corpus/bal/subset11/11-<area>/ with their goldens.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "At the pinned head and at the rebased commit bbcd9dab, the PR adds no files under subset10; all new fixtures and goldens are under corpus/*/subset11/11-const and 11-record, matching the PR body's test list.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in bbcd9dab: all new tests and their goldens are under `corpus/*/subset11/11-const/` and `11-record/`; nothing is added to subset10."
+  },
+  {
+   "id": "926-g3",
+   "pr": 926,
+   "thread_id": "926-g3",
+   "comment_id": "926-g3",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/926#pullrequestreview-6150157093",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header 'inline findings for d803058b6' with no claim in the body.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "The body contains no request; its inline threads are not among the unresolved items in this request (summary 926-g1 reports them fixed/answered). Nothing to verify; no reply proposed.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g1",
+   "pr": 1807,
+   "thread_id": "1807-g1",
+   "comment_id": "1807-g1",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7155398213",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit walkthrough / reviews-paused notice; 'No actionable comments were generated'.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Automated status comment with no claim. No reply proposed.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g2",
+   "pr": 1807,
+   "thread_id": "1807-g2",
+   "comment_id": "1807-g2",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7164979587",
+   "reviewer": "codecov",
+   "summary": "Patch coverage 97.87%: 1 line in constant_evaluator.go uncovered.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "No rule in AGENTS.md or the contributing docs requires full patch coverage; AGENTS.md says not to add tests for states the compiler guarantees impossible (the new internal-error branch in specificConstantMappingKey is such a state). No reply proposed for an automated report.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g3",
+   "pr": 1807,
+   "thread_id": "1807-g3",
+   "comment_id": "1807-g3",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7169394646",
+   "reviewer": "github-actions",
+   "summary": "Memory benchmark report: small regressions (+3-5%) in unrelated bench cases.",
+   "status": "invalid",
+   "priority": "P2",
+   "evidence": "The flagged cases (huge-project, wait, nested-expressions benches) do not use constant mapping constructors with computed keys; deltas are 1.06-1.83 sigma with 3 runs and the report marks two as unreliable. The rubric requires concrete evidence for performance claims. No reply proposed for an automated report.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g4",
+   "pr": 1807,
+   "thread_id": "1807-g4",
+   "comment_id": "1807-g4",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7169422728",
+   "reviewer": "github-actions",
+   "summary": "Wall-clock benchmark report: small regressions (1-3%) in unrelated bench cases.",
+   "status": "invalid",
+   "priority": "P2",
+   "evidence": "Same as 1807-g3: unrelated runtime benchmarks, ~1-2.6 sigma, mixed improvements of similar size; the change only touches compile-time constant folding. No reply proposed.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g5",
+   "pr": 1807,
+   "thread_id": "1807-g5",
+   "comment_id": "1807-g5",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7169918859",
+   "reviewer": "github-actions",
+   "summary": "HTTP benchmark: no significant regression.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Report itself concludes no regression; no claim. No reply proposed.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g6",
+   "pr": 1807,
+   "thread_id": "1807-g6",
+   "comment_id": "1807-g6",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7408638135",
+   "reviewer": "warunalakshitha",
+   "summary": "(a) Commit/PR: PR body doesn't describe the delayed duplicate-key check (requireConstant passed from default_bodies.go and type_resolver.go) and doesn't list default-computed-key-runtime-v.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Verified against pr-1807.md: Approach says 'All the work is in constant_evaluator.go' and describes the duplicate as reported immediately while folding; the code (constant_evaluator.go evaluateMappingConstructor) defers the duplicate diagnostic when requireConstant is false, and default_bodies.go / type_resolver.go pass that flag. Tests list omits default-computed-key-runtime-v. Fixed via pr_edits.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Updated the PR body: Approach now describes the deferred duplicate-key check (`requireConstant`, passed from `default_bodies.go` and `type_resolver.go`) and Tests lists `default-computed-key-runtime-v`."
+  },
+  {
+   "id": "1807-g6#2",
+   "pr": 1807,
+   "thread_id": "1807-g6",
+   "comment_id": "1807-g6",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#issuecomment-7408638135",
+   "reviewer": "warunalakshitha",
+   "summary": "(b) For a human: a repeated computed key in a record default or non-const annotation value now fails to compile; base and jBallerina ran it, and spec 6.7.2 makes it a modification.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Behaviour is intentional and documented (subset11.md restriction and deviation); the PR body already lists it under 'For human review' and tracks spec conformance in #1935-#1937. Whether to accept the restriction is a product decision. See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g7",
+   "pr": 1807,
+   "thread_id": "1807-g7",
+   "comment_id": "1807-g7",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#pullrequestreview-6055651836",
+   "reviewer": "warunalakshitha",
+   "summary": "Move the 8 new tests from subset10 to subset11 and the subset10.md change to subset11.md.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "At the pinned head and rebased commit 854c5f0d all new fixtures/goldens are under corpus/*/subset11/11-const (the old subset8 fv test is moved/removed), and the only doc change is doc/lang/subset11.md; nothing is added under subset10.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in 854c5f0d: the new tests and goldens are under `corpus/*/subset11/11-const/`, and the doc change is in `doc/lang/subset11.md`."
+  },
+  {
+   "id": "1807-g8",
+   "pr": 1807,
+   "thread_id": "1807-g8",
+   "comment_id": "1807-g8",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#pullrequestreview-6068282693",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit review header 'Actionable comments posted: 1'.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "No claim in the body; its single inline thread is resolved (1807-g6 reports 'CodeRabbit: 0 of 1 threads unresolved'). No reply proposed.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1807-g9",
+   "pr": 1807,
+   "thread_id": "1807-g9",
+   "comment_id": "1807-g9",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1807#pullrequestreview-6068535251",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header 'inline findings for d64bad73a' with no claim in the body.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "No request in the body; no unresolved inline threads from it are in this request. No reply proposed.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/const-inline-type-descriptor@bbcd9dab",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/const-computed-keys@d89bb73d",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "autosquash dry run with --exec 'go build ./...' onto 9459e366",
+   "ref": "tmp/feat/const-computed-keys",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "checks.full",
+   "ref": "854c5f0d (rebased tip before fixup)",
+   "exit": 1,
+   "seconds": 716
+  },
+  {
+   "cmd": "checks.full",
+   "ref": "shepherd/feat/const-computed-keys@d89bb73d",
+   "exit": 0,
+   "seconds": 596
+  },
+  {
+   "cmd": "go test -count=1 ./corpus -run TestLibIntegration",
+   "ref": "shepherd/feat/const-computed-keys@d89bb73d",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go test -count=1 ./nodebuilder; go test ./desugar -run TestDesugar/subset11",
+   "ref": "8ea88e5c (pinned head)",
+   "exit": 0,
+   "seconds": 10
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Golden drift from base commit d2667e91 fixed with one fixup on the #1807 commit",
+   "why": "The goldens belong to fixtures #1807 adds; regeneration changed only the computed-field printer tag",
+   "alternative": "Leave for the author to regenerate",
+   "confidence": "high"
+  },
+  {
+   "what": "Classified the Ubuntu Native Build failure as unexplained and proposed a rerun",
+   "why": "The failing test is truncated out of the log; the local equivalents pass at the rebased tip, and the only failure found (golden drift) did not exist at the pinned head",
+   "alternative": "Run the full `make test-coverage` (multi-hour with coverage on 4 cores)",
+   "confidence": "medium"
+  },
+  {
+   "what": "The prescribed squash dry run (`-c rebase.updateRefs=false rebase -i --autosquash --update-refs`) also moved the shepherd/* branches, because the command-line --update-refs overrides the config; reset them to their pre-dry-run SHAs (bbcd9dab, d89bb73d) and checked ancestry",
+   "why": "Managed branches must keep the fixup unsquashed",
+   "alternative": "Run the dry run without --update-refs",
+   "confidence": "high"
+  },
+  {
+   "what": "Automated/bot comments and empty review headers with no claim classified invalid with no reply",
+   "why": "There is nothing to verify, and posting replies to bot status comments adds noise",
+   "alternative": "Reply to each",
+   "confidence": "medium"
+  },
+  {
+   "what": "Lint not run separately",
+   "why": "The only new change is golden text files; Go code is unchanged from the reviewed commits",
+   "alternative": "make lint",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 926,
+   "question": "Should a non-constant rest-field/implicit default used by a constant be a compile error, and should doc/lang/subset11.md list that restriction? (926-g1)",
+   "options": [
+    "Accept as is; add the restriction to subset11.md in a separate docs change",
+    "Add the subset11.md restriction in #926",
+    "Treat as a bug and open an issue to support it"
+   ],
+   "recommendation": "Accept the behaviour and document the restriction in subset11.md in a separate change, since #926 is tests-only and the behaviour came from #925."
+  },
+  {
+   "pr": 1807,
+   "question": "Accept that a repeated computed key in a constant-expression record default or non-const annotation value is now a compile error (previously ran; spec 6.7.2 makes it a modification)? (1807-g6)",
+   "options": [
+    "Accept as a documented restriction, tracked by #1936/#1937",
+    "Only apply the duplicate rule when requireConstant is true (const declarations/const annotations), letting defaults fall back to runtime"
+   ],
+   "recommendation": "Restricting the duplicate rule to requireConstant would avoid rejecting programs that ran before; if accepting as is, keep the subset11.md restriction and the tracking issues."
+  }
+ ],
+ "reruns": [
+  {
+   "pr": 1807,
+   "check": "Ubuntu Native Build",
+   "reason": "Failure not reproducible locally and the failing test is truncated from the log; rebased tip passes the equivalent checks"
+  }
+ ],
+ "pr_edits": [
+  {
+   "pr": 1807,
+   "field": "body",
+   "old": "All the work is in `semantics/internal/types/constant_evaluator.go`.",
+   "new": "The folding is in `semantics/internal/types/constant_evaluator.go`; `default_bodies.go` and `type_resolver.go` only pass whether the value must fold (`requireConstant`).",
+   "why": "Stale: default_bodies.go and type_resolver.go also change",
+   "comment": "1807-g6"
+  },
+  {
+   "pr": 1807,
+   "field": "body",
+   "old": "The duplicate, non-string and value errors are reported while folding, in stage 4, so the pipeline stops before stage 6.",
+   "new": "The duplicate, non-string and value errors are reported while folding, in stage 4, so the pipeline stops before stage 6. In a `const` declaration or a const annotation value (`requireConstant` true) a duplicate is reported at once. In a record field default or a non-const annotation value, folding is optional: the duplicate is held until the whole mapping has folded and reported only then; if a field value or an omitted default needs runtime evaluation, the mapping is evaluated at runtime and the later computed field wins.",
+   "why": "The body does not describe the delayed duplicate-key check",
+   "comment": "1807-g6"
+  },
+  {
+   "pr": 1807,
+   "field": "body",
+   "old": "  - `default-computed-key-duplicate-e`: the duplicate rule in a record default that every construction supplies, and in a non-const annotation value.",
+   "new": "  - `default-computed-key-duplicate-e`: the duplicate rule in a record default that every construction supplies, and in a non-const annotation value.\n  - `default-computed-key-runtime-v`: a default with a repeated computed key whose mapping needs runtime evaluation (an omitted field default calls a function) runs, and the later computed field wins.",
+   "why": "Tests list omits default-computed-key-runtime-v",
+   "comment": "1807-g6"
+  }
+ ]
+}
