@@ -1,0 +1,56 @@
+{
+ "run": "8cc383b4371d682c",
+ "unit": "ballerina-nutcracker/ballerina#1201",
+ "repo": "ballerina-nutcracker/ballerina",
+ "fork": "heshanpadmasiri/ballerina-lang-go",
+ "base_ref": "main",
+ "base_sha": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "prs": [
+  {
+   "pr": 1201,
+   "title": "refactor: align conditional type narrowing with the spec",
+   "head": "exp/merge-chain-optim",
+   "base": "main",
+   "head_repo": "heshanpadmasiri/ballerina-lang-go",
+   "pinned_sha": "24e0b0d55a9cf716edeefbcfb8b75bdaa7c095fe",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1201/head"
+   },
+   "managed": "shepherd/exp/merge-chain-optim",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 4,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": [
+    "warunalakshitha"
+   ]
+  }
+ ],
+ "needs": [
+  "#1201 changes requested by warunalakshitha (no push since): https://github.com/ballerina-nutcracker/ballerina/pull/1201#pullrequestreview-6055632922"
+ ],
+ "identity": {
+  "name": "Heshan Padamsiri",
+  "email": "hpheshan@gmail.com"
+ },
+ "checks": {
+  "per_commit": "go build ./...",
+  "per_tip": "go build ./...",
+  "full": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/..."
+ },
+ "priority_rubric": "- **P0:** Any input that causes the front end to crash or report an internal error. Invalid input must produce an ordinary diagnostic, not a crash or internal error; valid input must not cause either. An input-specific failure still qualifies.\n- **P1:** Valid input is handled incorrectly even though it falls within the scope of the current implementation. Examples include rejecting a supported valid program, computing the wrong result, or accepting it with incorrect type analysis. Do not count intentionally unsupported features as P1.\n- **P2:** Any performance concern, or violation of stated programming patterns in project guidelines, the agreed design or repository instructions. Cite the pattern and the violating code; performance claims need concrete evidence rather than speculation.\n- **P2 (outside scope):** A bug discovered during review that is outside the current feature's scope. Report it separately and suggest opening an issue rather than fixing it as part of the current change. This scope rule applies to unrelated, pre-existing bugs; it must not be used to downgrade a regression introduced by the change.\n- **P3:** Nitpicks, such as minor wording or cosmetic consistency issues that do not violate a stated programming pattern.\n\nFor in-scope findings matching multiple categories, use the highest priority. Do not classify a stated-pattern violation as a P3 nitpick. Explicit guardrail and completion gates still apply regardless of priority. Priority does not authorize widening the agreed implementation scope or opening an issue without the user's approval.",
+ "deadline_utc": "2026-12-05T04:17:16Z",
+ "run_lease": "",
+ "context": {
+  "ci": [],
+  "prs": [
+   "context/pr-1201.md"
+  ],
+  "threads": [
+   "context/threads-1201.json"
+  ]
+ },
+ "created_at": "2026-12-05T02:47:16Z"
+}
