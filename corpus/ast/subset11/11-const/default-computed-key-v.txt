@@ -19,7 +19,7 @@
   (const A (
     (user-defined-type R)) (
     (mapping-constructor-expr
-      (key-value
+      (computed-key-value
         (simple-var-ref K)
         (literal 9)))))
   (function main () (

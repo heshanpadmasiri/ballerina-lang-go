@@ -37,13 +37,13 @@
       (key-value
         (literal a)
         (literal 1))
-      (key-value
+      (computed-key-value
         (simple-var-ref S)
         (literal t)))))
   (const Y (
     (user-defined-type D)) (
     (mapping-constructor-expr
-      (key-value
+      (computed-key-value
         (literal a)
         (literal 1)))))
   (const Z (
@@ -52,7 +52,7 @@
       (key-value
         (literal b)
         (literal 1))
-      (key-value
+      (computed-key-value
         (literal a)
         (literal 2)))))
   (function main () (

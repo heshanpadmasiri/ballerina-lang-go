@@ -21,7 +21,7 @@
           (key-value
             (literal x)
             (literal 1))
-          (key-value
+          (computed-key-value
             (literal x)
             (literal 2))))))
   (function main () (

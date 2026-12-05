@@ -8,7 +8,7 @@
           (builtin-ref-type map)
           (value-type int))
         (mapping-constructor-expr
-          (key-value
+          (computed-key-value
             (literal a)
             (literal 1))))))
   (const C (

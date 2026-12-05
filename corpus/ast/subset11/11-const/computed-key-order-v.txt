@@ -6,10 +6,10 @@
       (builtin-ref-type map)
       (value-type int))) (
     (mapping-constructor-expr
-      (key-value
+      (computed-key-value
         (literal c)
         (literal 1))
-      (key-value
+      (computed-key-value
         (literal b)
         (literal 2))
       (key-value
@@ -17,13 +17,13 @@
         (literal 3)))))
   (const M2 () (
     (mapping-constructor-expr
-      (key-value
+      (computed-key-value
         (literal a)
         (literal 1))
       (key-value
         (literal b)
         (literal 2))
-      (key-value
+      (computed-key-value
         (literal c)
         (literal 3)))))
   (function main () (
