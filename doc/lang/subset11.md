@@ -84,7 +84,7 @@
   - XML templates are not supported in a constant expression; a record field default that uses one is evaluated at runtime
   - A record field default that is a constant expression but fails to evaluate, such as `int x = 1 / 0`, is a compile error even if every use supplies the field
     - The compile-time evaluation stops at the first part that is not constant, such as an omitted field whose default is evaluated at runtime, or a spread operand that turns out not to supply a field; a failure or a default cycle after that part is not reported at compile time
-  - A record field default or a non-const annotation value that is a constant expression and has a computed key naming a field already supplied, such as `map<int> m = {"a": 1, ["a"]: 2}`, is a compile error (duplicate key), even if every use supplies the field
+  - A record field default or a non-const annotation value that is a constant expression and has a computed key naming a field already supplied, such as `map<int> m = {"a": 1, ["a"]: 2}`, is a compile error (duplicate key), even if every use supplies the field (see Spec deviations)
     - When folding the mapping encounters a field expression or an omitted field default that requires runtime evaluation, the value is evaluated at runtime and the later computed field wins
   - A record field default that is a constant expression and constructs a record whose defaults lead back to it without supplying the field, such as `R? next = {}` in `R`, is a compile error even if every construction supplies the field
 - [XML template expression](https://ballerina.io/spec/lang/master/#xml-template-expr)
@@ -153,6 +153,7 @@ These are intentional departures from the [language specification](https://balle
 
 - Implicit `new` expressions reject an applicable contextually expected type containing both `stream` and `object` subtypes; jBallerina can select an applicable class from such a type.
 - A [lock statement](https://ballerina.io/spec/lang/master/#lock-stmt) must have exactly one restricted variable (spec allows for none).
+- In a record field default or a non-const annotation value that is a constant expression, a computed key that names a field already supplied is a compile error (duplicate key), even if every use supplies the field. [§6.7.2](https://ballerina.io/spec/lang/master/#mapping-constructor-expr) describes it as a modification of that field, and jBallerina evaluates such a default or annotation value at runtime, where the later field wins. Tracked by [#1936](https://github.com/ballerina-nutcracker/ballerina/issues/1936) (record field defaults) and [#1937](https://github.com/ballerina-nutcracker/ballerina/issues/1937) (non-const annotation values).
 
 # Subset restrictions
 
