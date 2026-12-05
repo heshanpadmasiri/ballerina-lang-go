@@ -1,0 +1,90 @@
+{
+ "run": "55274689c1878ed4",
+ "unit": "ballerina-nutcracker/ballerina#926",
+ "repo": "ballerina-nutcracker/ballerina",
+ "fork": "heshanpadmasiri/ballerina-lang-go",
+ "base_ref": "main",
+ "base_sha": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "prs": [
+  {
+   "pr": 926,
+   "title": "test(semantics): cover type descriptors nested in constants and records",
+   "head": "fix/const-inline-type-descriptor",
+   "base": "main",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "5003f4c4d2db1ed7e681c2bb78168571af7760eb",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/926/head"
+   },
+   "managed": "shepherd/fix/const-inline-type-descriptor",
+   "lease": "",
+   "closing_issues": [
+    892
+   ],
+   "review_items": 3,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1807,
+   "title": "feat(semantics): fold computed keys in constant mapping constructors",
+   "head": "feat/const-computed-keys",
+   "base": "fix/const-inline-type-descriptor",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "8ea88e5cbe5a2b66fb020ae7ae2414fbd581c96e",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1807/head"
+   },
+   "managed": "shepherd/feat/const-computed-keys",
+   "lease": "",
+   "closing_issues": [
+    1616
+   ],
+   "review_items": 9,
+   "ci_failing_required": [
+    "Ubuntu Native Build"
+   ],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  }
+ ],
+ "needs": [
+  "#1807 required CI failing: Ubuntu Native Build"
+ ],
+ "identity": {
+  "name": "Heshan Padamsiri",
+  "email": "hpheshan@gmail.com"
+ },
+ "checks": {
+  "per_commit": "go build ./...",
+  "per_tip": "go build ./...",
+  "full": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/..."
+ },
+ "priority_rubric": "- **P0:** Any input that causes the front end to crash or report an internal error. Invalid input must produce an ordinary diagnostic, not a crash or internal error; valid input must not cause either. An input-specific failure still qualifies.\n- **P1:** Valid input is handled incorrectly even though it falls within the scope of the current implementation. Examples include rejecting a supported valid program, computing the wrong result, or accepting it with incorrect type analysis. Do not count intentionally unsupported features as P1.\n- **P2:** Any performance concern, or violation of stated programming patterns in project guidelines, the agreed design or repository instructions. Cite the pattern and the violating code; performance claims need concrete evidence rather than speculation.\n- **P2 (outside scope):** A bug discovered during review that is outside the current feature's scope. Report it separately and suggest opening an issue rather than fixing it as part of the current change. This scope rule applies to unrelated, pre-existing bugs; it must not be used to downgrade a regression introduced by the change.\n- **P3:** Nitpicks, such as minor wording or cosmetic consistency issues that do not violate a stated programming pattern.\n\nFor in-scope findings matching multiple categories, use the highest priority. Do not classify a stated-pattern violation as a P3 nitpick. Explicit guardrail and completion gates still apply regardless of priority. Priority does not authorize widening the agreed implementation scope or opening an issue without the user's approval.",
+ "behavior_policy": "# Nutcracker expected behaviour\n\nInputs are Ballerina programs. Read the relevant [Ballerina language specification](https://ballerina.io/spec/lang/master/) sections in full and derive expected results from them. Cite the clauses and explain how they apply to each case. Follow repository instructions about the specification version.\n\nThe latest `doc/lang/subset<N>.md` and its restrictions describe what Nutcracker supports today; they do not redefine language semantics. Use them to:\n\n- decide whether reported behaviour is a bug or a request for unsupported behaviour. Ask the user before treating it as a feature;\n- keep test programs to supported constructs apart from the behaviour under test, so a test fails only because of that behaviour;\n- update the subset document as part of a change, as the repository's AGENTS.md requires.\n\nA feature request expands the supported scope by definition; its expected results come from the specification, not from the subset document.\n\nIssue comments, review comments, implementation output and test goldens do not determine correctness. Ignore jBallerina's behaviour when deriving expected results, unless the subset document explicitly says to follow jBallerina for that construct; then follow it only as far as the subset document says.\n\nIf the specification is ambiguous, show the relevant clauses and competing interpretations to the user before designing around one. Do not switch to the generic policy to settle language semantics.\n\nInclude the relevant rules and expected results in the spec. A fresh subagent that sees the test programs without their markers derives their results from the clauses independently; show any disagreement to the user. Follow `nutcracker-review-guidelines` during review and `nutcracker-test-oracle` during testing.",
+ "deadline_utc": "2026-12-05T05:14:25Z",
+ "run_lease": "",
+ "context": {
+  "ci": [
+   {
+    "pr": 1807,
+    "check": "Ubuntu Native Build",
+    "link": "https://github.com/ballerina-nutcracker/ballerina/actions/runs/47295077867/job/144912525131",
+    "log": "ci/1807-Ubuntu-Native-Build.log",
+    "truncated": true
+   }
+  ],
+  "prs": [
+   "context/pr-926.md",
+   "context/pr-1807.md"
+  ],
+  "threads": [
+   "context/threads-926.json",
+   "context/threads-1807.json"
+  ]
+ },
+ "created_at": "2026-12-05T03:44:25Z"
+}

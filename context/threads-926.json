@@ -1,0 +1,23 @@
+[
+ {
+  "id": "926-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/926#issuecomment-7408636972",
+  "author": "warunalakshitha",
+  "body": "<!-- pre-pr-review:summary pr=926 diff=4486ed1b skill=7eff4247 tools=2e183b51c fmt=2 text=413afe99 -->\n<!-- pre-pr-review:answered ids=const-rest-default-nonconstant-reading -->\n## \ud83e\udd16 PR review summary \u00b7 #926\n0 findings \u2705 (4 fixed, 1 answered) \u00b7 \ud83d\udc64 1 for a human \u00b7 reviewed `5003f4c4d`.\nStack: **#926** \u2192 #1807 \u00b7 reviewed as a unit at `8ea88e5cb`.\nChecked: fixtures pass at head and tip \u2714 \u00b7 -race -count=10 on fixtures \u2714 \u00b7 jBallerina parity \u2714\n\n- Subset doc: Not needed: tests only; #925 is on main, so main and head run the same compiler code.\n- \ud83d\udc64 **For a human** \u00b7 Should a non-constant default used by a constant be an error?: intentional, Nutcracker can't call `next()` for an implicit default in constant evaluation; doubt: `doc/lang/subset11.md` doesn't list the restriction \u00b7 [answer](https://github.com/ballerina-nutcracker/ballerina/pull/926#discussion_r4783430039)\n"
+ },
+ {
+  "id": "926-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/926#pullrequestreview-6055629919",
+  "author": "warunalakshitha",
+  "body": "v0.7.0 released language subsets 1\u201310, so new tests now go in language subset 11 (#1791). This PR adds 15 new tests to released subsets:\n\n- `corpus/bal/subset10/10-const/`: 11 new tests\n- `corpus/bal/subset10/10-record/`: 4 new tests\n\nPlease move the language tests to `corpus/bal/subset11/11-<area>/`, with their goldens (`ast`, `cfg`, `desugared`, `bir` and the `corpus/integration` `.txtar`). #1796 adds language subset 11, `doc/lang/subset11.md` and `doc/library/subset4.md`; rebase once it merges. Edits to existing tests in released subsets can stay where they are.\n"
+ },
+ {
+  "id": "926-g3",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/926#pullrequestreview-6150157093",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `d803058b6`."
+ }
+]
