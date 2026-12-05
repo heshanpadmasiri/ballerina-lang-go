@@ -1,0 +1,1211 @@
+{
+ "run": "b112760a4aaa6c5d",
+ "unit": "ballerina-nutcracker/ballerina#1189",
+ "status": "ready",
+ "reason": "",
+ "base": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "branches": [
+  {
+   "pr": 1189,
+   "head": "feat/worker-msg-passing",
+   "managed": "shepherd/feat/worker-msg-passing",
+   "original": "23270704295a26b73b91936ac7d3e7c020f284d8",
+   "sha": "0a4ea352c77dc8b9579d9ec2419f1ee90bfe80ef",
+   "tree": "833c2b9541d20d563830af3aa17ae7e1d4076edc",
+   "squashed_tree": "833c2b9541d20d563830af3aa17ae7e1d4076edc"
+  },
+  {
+   "pr": 1221,
+   "head": "fix/worker-capture",
+   "managed": "shepherd/fix/worker-capture",
+   "original": "a4cc8cb911d9aa957a44f7a3c365eefef28d81c2",
+   "sha": "8f062f8068fb83314f58dc606a3f2b48e49796d3",
+   "tree": "b962bed822e44291ddfd19ce2558978fc085ce75",
+   "squashed_tree": "b962bed822e44291ddfd19ce2558978fc085ce75"
+  },
+  {
+   "pr": 1238,
+   "head": "feat/fork-stmt",
+   "managed": "shepherd/feat/fork-stmt",
+   "original": "a8427c3b03db1377b55043527047ec6227c13783",
+   "sha": "ad13ca4d828dfc880b3261c055c63c4db12c619f",
+   "tree": "f73704fde83c64ca4ee395dd8fefc8e5772f85aa",
+   "squashed_tree": "f73704fde83c64ca4ee395dd8fefc8e5772f85aa"
+  },
+  {
+   "pr": 1933,
+   "head": "docs/spec-2024r1",
+   "managed": "shepherd/docs/spec-2024r1",
+   "original": "b0ba406b544c4b70a918a4cf58f249429d21516a",
+   "sha": "40e85ef741144331dd1ec96e5d1e077887f863ba",
+   "tree": "c76ad27a030616736498a5207dd8408ecdb9473c",
+   "squashed_tree": "c76ad27a030616736498a5207dd8408ecdb9473c"
+  },
+  {
+   "pr": 1934,
+   "head": "chore/semantics-sumtype-lint",
+   "managed": "shepherd/chore/semantics-sumtype-lint",
+   "original": "155117ee8033e895b645b34d3f7e4367d4f0589f",
+   "sha": "d08d2df4ca946828da5a124be792c2f85b8eb77b",
+   "tree": "c9c6abb98a36920b6b9781bf07fd57f6c0578bed",
+   "squashed_tree": "c9c6abb98a36920b6b9781bf07fd57f6c0578bed"
+  }
+ ],
+ "rebase": {
+  "conflicts": [
+   {
+    "pr": 1189,
+    "commit": "05ad971b -> 94b58c05",
+    "file": "desugar/query_expression.go",
+    "base_commit": "5d32db75",
+    "cause": "Base moved getImportedSymbolSpace/addImplicitImport off desugarContext onto packageContext (pkgCtx); the PR added not-found internal errors to the same lines.",
+    "resolution": "Kept the base's pkgCtx calls and the PR's internalError checks (cx.internalError stays on desugarContext).",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "8bee444b -> 3f2e7ef8",
+    "file": "semantics/internal/types/type_resolver.go, type_resolver_candidates.go",
+    "base_commit": "beef0eb1, 551fe99e",
+    "cause": "Base added privateRegion and resolution fields to child resolver literals and a mappingDefaults map to ephemeralState; the PR replaced shared ephemeral state with childEphemeralState per goroutine.",
+    "resolution": "Kept privateRegion/resolution and the PR's childEphemeralState; childEphemeralState also clones the base's mappingDefaults, otherwise a child created inside a trial (depth>0) would write to a nil map.",
+    "confidence": "medium"
+   },
+   {
+    "pr": 1189,
+    "commit": "4e0f1818 -> 1ffba841",
+    "file": "ast/expressions.go, ast/set_type.go (+ desugar/desugar.go, desugar/expression.go, semantics/internal/analysis/expressions.go, symbols/symbol_resolver.go, types/type_resolver.go, types/type_resolver_narrowing.go, birgen/bir_gen.go)",
+    "base_commit": "9459e366, 0e28ceb2",
+    "cause": "Base made the worker send/receive base types private (9459e366) while the PR deletes them in favour of the new worker action nodes; base also made expression type switches exhaustive (0e28ceb2), listing the removed BLangWorkerReceive/BLangAlternateWorkerReceive.",
+    "resolution": "Took the PR's deletion. In the base's exhaustive switches, replaced the removed types with the five new action types where they fall in a no-op/should-be-desugared group (inferredLambda, resolved-function group, varRefExpInner, BIR gen), and only removed them where later PR commits add explicit cases (desugar walk, analysis, symbol and type resolver main switches). Every later commit builds.",
+    "confidence": "medium"
+   },
+   {
+    "pr": 1189,
+    "commit": "223ff3d2 -> 5a563032",
+    "file": "semantics/internal/types/type_resolver.go",
+    "base_commit": "551fe99e",
+    "cause": "Base added resolution: newTypeResolutionContext() to resolver literals; the PR added messageTypes on the same lines.",
+    "resolution": "Kept both fields.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "23270704 -> 4b6e61e8",
+    "file": "semantics/internal/types/type_resolver.go, type_resolver_candidates.go, type_resolver_worker_messages.go",
+    "base_commit": "beef0eb1, 551fe99e, af86fedf",
+    "cause": "The PR reworks resolver state (per-resolver ephemeralState value delegating to the parent, implicit imports and XML step counters on the package resolver) where the base added privateRegion, resolution context, per-method private regions and ephemeral mappingDefaults, and changed mappingConstructorCandidates to take the mapping part.",
+    "resolution": "Took the PR's resolver-state design and kept the base's privateRegion (methodPrivateRegions passed to resolveFunctionBody), resolution context and mappingDefaults. Adapted functionTypeResolver mappingDefaults/setMappingDefaults to the PR's delegation: write to its own trial map only when its own depth>0, else to an ephemeral parent; read its own map, then an ephemeral parent. mappingConstructorCandidates takes (pos, mappingPart); the PR's new caller passes Intersect(expectedType, Mapping).",
+    "confidence": "medium"
+   },
+   {
+    "pr": 1189,
+    "commit": "23270704 -> 4b6e61e8",
+    "file": "lib/langlibs/ballerina/lang.__internal/0.0.1/any/lang.__internal.bal, lib/langlibs/go/lang.__internal/internal.go",
+    "base_commit": "5d32db75",
+    "cause": "Both sides appended externs to lang.__internal (base: registerListener; PR: worker message functions).",
+    "resolution": "Kept both.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "23270704 -> 4b6e61e8",
+    "file": "corpus/bir/subset9/09-object/service-isolated-resource-remote-1-v.txt, service-lock-field-1-v.txt",
+    "base_commit": "5d32db75",
+    "cause": "Lock names embed a position that shifts with lang.__internal.bal contents, which both sides changed.",
+    "resolution": "Regenerated with go test ./birgen -update; only the lock-name offsets changed; go test ./birgen passes.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1238,
+    "commit": "85515ca5 -> dd5d21a4",
+    "file": "semantics/internal/analysis/scope/context.go, workers.go",
+    "base_commit": "28c756b9",
+    "cause": "Base writes functionContext literals with outer/need directly; the PR's literals use contextBase/factsBase and add workerRegions.",
+    "resolution": "Kept the base's literal shape and added the PR's workerRegions field.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1933,
+    "commit": "b0ba406b -> 40e85ef7",
+    "file": "doc/lang/subset11.md",
+    "base_commit": "3df62203, 551fe99e, af86fedf",
+    "cause": "Base added restriction lines (int literal range, record field defaults) using master spec links; the PR rewrites every subset11 link to 2024R1.",
+    "resolution": "Kept the base's new lines and rewrote their links to 2024R1 as the PR does for the whole file (no master links remain in subset11.md).",
+    "confidence": "high"
+   },
+   {
+    "pr": 1934,
+    "commit": "155117ee -> e974c788",
+    "file": "semantics/internal/symbols/symbol_resolver.go (+ analysis/expressions.go, types/type_resolver.go, types/type_resolver_narrowing.go)",
+    "base_commit": "0e28ceb2",
+    "cause": "Base made five of the seven switches exhaustive (default arm removed, BLangBadExprOrAction case added); the PR's nolint reasons mention a default arm.",
+    "resolution": "Kept the base's case lists. golangci-lint v2.15.0 shows all seven switches still need the nolint (ast's unexported bases), so kept the nolints and reworded the reason on the five exhaustive ones to 'every exported variant is listed'. The commit message is corrected by an amend! commit.",
+    "confidence": "medium"
+   }
+  ],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "72a6bf479e6ea849452bdc7d501de9b1c6c6e667",
+    "target": "4b6e61e8 feat(worker): run worker message passing",
+    "branch": "shepherd/feat/worker-msg-passing",
+    "why": "Base enabled the modernize linter (28c756b9); runWorkerResolutions' wg.Add/go func pattern fails waitgroupgo. Use wg.Go. Targets the last commit that changed this function (introduced in 9dfc9082, changed in 5a563032 and 4b6e61e8) so autosquash applies cleanly."
+   },
+   {
+    "sha": "64be0aa5331ab0e9423936cde54e702276e29426",
+    "target": "e4255e8d feat(symbols): pair worker messages",
+    "branch": "shepherd/feat/worker-msg-passing",
+    "why": "e4255e8d enables gochecksumtype in .golangci/no-panic.yml (birgen's config); base made birgen's handleActionOrExpression switch exhaustive without ast's unexported bases (0e28ceb2), so make lint (debug tags) failed in birgen. Add the nolint #1934 uses."
+   },
+   {
+    "sha": "107b73e0933b81df41e95432a605e696d9438bae",
+    "target": "e4255e8d feat(symbols): pair worker messages",
+    "branch": "shepherd/feat/worker-msg-passing",
+    "why": "Same cause in desugar (no-panic.yml and the root config, which e4255e8d also changes): base's exhaustive switches in desugar/desugar.go inferredLambda and desugar/expression.go failed gochecksumtype. Add the same nolint."
+   },
+   {
+    "sha": "0a4ea352c77dc8b9579d9ec2419f1ee90bfe80ef",
+    "target": "94b58c05 refactor(desugar): run the default worker as a worker closure",
+    "branch": "shepherd/feat/worker-msg-passing",
+    "why": "Base 551fe99e added corpus/bal/subset11/11-bug/candidate-lambda-rest-parameters-v.bal; 94b58c05 adds `import-package ballerina lang array` to the desugared output of such programs (it already updates many goldens with that line), so this new golden needs the same line."
+   },
+   {
+    "sha": "d08d2df4ca946828da5a124be792c2f85b8eb77b",
+    "target": "e974c788 chore(semantics): enable gochecksumtype lint",
+    "branch": "shepherd/chore/semantics-sumtype-lint",
+    "why": "amend! (message only): the body said the seven switches have a default arm; after the rebase five are exhaustive."
+   }
+  ]
+ },
+ "ci": [
+  {
+   "pr": 1189,
+   "check": "Go Lint / lint (make -j4 lint)",
+   "class": "broken-by-rebase",
+   "evidence": "Not failing at the pinned head (request lists no failing required checks). After the rebase, golangci-lint v2.15.0 reported: modernize waitgroupgo at semantics/internal/types/type_resolver.go runWorkerResolutions (base 28c756b9 enabled modernize), and gochecksumtype on base's new exhaustive switches in birgen/bir_gen.go (debug tags), desugar/desugar.go and desugar/expression.go, which the stack's no-panic.yml/root config now check (e4255e8d).",
+   "fixup": "see rebase.fixups",
+   "verified_by": "golangci-lint v2.15.0 run per module (default and debug tags) on birgen, desugar, lib, semantics: 0 issues; full make lint at the top tip: see checks"
+  },
+  {
+   "pr": 1189,
+   "check": "Go Test (desugar corpus)",
+   "class": "broken-by-rebase",
+   "evidence": "Base 551fe99e added corpus/bal/subset11/11-bug/candidate-lambda-rest-parameters-v.bal; from 94b58c05 (which already adds the same `import-package ballerina lang array` line to many desugared goldens) its desugared golden gains that import, so TestDesugar failed at the rebased tip.",
+   "fixup": "see rebase.fixups (fixup! refactor(desugar): run the default worker as a worker closure)",
+   "verified_by": "go test ./desugar -run TestDesugar/subset11/11-bug/candidate-lambda-rest-parameters-v.bal; full suite at the top tip"
+  }
+ ],
+ "scope": [
+  {
+   "pr": 1189,
+   "goals": [
+    "Worker message passing between peer workers: async send (->), sync send (->>), single and multiple receive (<-), flush (spec 7.8, issue #932)",
+    "Parser/AST/symbol/type/desugar/runtime support needed for that, incl. concurrent per-worker type resolution and running the default worker as a worker closure"
+   ],
+   "non_goals": [
+    "Alternate receive (documented as unsupported, #1932)",
+    "Precise per-slot failure typing (#1056)",
+    "Skipped sends yielding error:NoMessage (#1931)",
+    "Fork statements (#1238)"
+   ],
+   "source": "issue #932 + PR body"
+  },
+  {
+   "pr": 1221,
+   "goals": [
+    "Worker-specific wording for invalid captures across a named worker boundary in isolated functions",
+    "`self` is implicitly final (assignment rejected), so its narrowing survives into capturing lambdas/workers"
+   ],
+   "non_goals": [
+    "The capture rule itself (already in place since #978)",
+    "Isolation inference for lambdas/named workers (#938)"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1238,
+   "goals": [
+    "fork statement with named workers (spec 7.5, issue #931) with everything named workers support",
+    "Worker regions shared by body and fork paths",
+    "Generated function name constants and the generatednames lint (stated in PR body)"
+   ],
+   "non_goals": [
+    "transactional workers and on fail",
+    "Forks in anonymous functions of module-level initializers, default parameters or object field initializers",
+    "Alternate receive"
+   ],
+   "source": "issue #931 + PR body"
+  },
+  {
+   "pr": 1933,
+   "goals": [
+    "Link subset11.md, ARCHITECTURE.md and code comments to the 2024R1 spec",
+    "Fix the Iterable anchor",
+    "Record the spec version in AGENTS.md"
+   ],
+   "non_goals": [
+    "Released subset docs (subset1-10) and released-subset corpus comments",
+    "Any behaviour change"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1934,
+   "goals": [
+    "Enable gochecksumtype in semantics/.golangci.yml with default-signifies-exhaustive: false",
+    "nolint the ast.BLangActionOrExpression switches that cannot list ast's unexported bases"
+   ],
+   "non_goals": [
+    "Behaviour changes"
+   ],
+   "source": "PR body"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1189-g1",
+   "pr": 1189,
+   "thread_id": "1189-g1",
+   "comment_id": "6441359340",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-6441359340",
+   "reviewer": "github-actions",
+   "summary": "Wall-clock benchmark reports regressions (e.g. ackermann +4.1%, 7.2 sigma) at an older head.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Benchmark comment posted for an older head; not re-measured in this run. The base has since moved perf checks to nightly comparisons (c60171cc 'ci(perf): replace PR gates with nightly comparisons'). See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g2",
+   "pr": 1189,
+   "thread_id": "1189-g2",
+   "comment_id": "6441361429",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-6441361429",
+   "reviewer": "github-actions",
+   "summary": "Memory benchmark reports regressions (e.g. sieve +8.2%) at an older head.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Benchmark comment posted for an older head; not re-measured in this run. The base has since moved perf checks to nightly comparisons (c60171cc 'ci(perf): replace PR gates with nightly comparisons'). See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g3",
+   "pr": 1189,
+   "thread_id": "1189-g3",
+   "comment_id": "6441380457",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-6441380457",
+   "reviewer": "github-actions",
+   "summary": "HTTP benchmark: no significant regression.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g4",
+   "pr": 1189,
+   "thread_id": "1189-g4",
+   "comment_id": "6622896251",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-6622896251",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit: review rate limited.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g5",
+   "pr": 1189,
+   "thread_id": "1189-g5",
+   "comment_id": "7311944462",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7311944462",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] Should worker `a` panic after its flush already returned the error (literal spec 7.8 rule vs. jBallerina printing `done`)?",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Spec-semantics question the reviewer explicitly routed to a human; the behaviour policy says to show competing interpretations to the owner rather than pick one. Not changed.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g5",
+   "pr": 1189,
+   "thread_id": "1189-g5",
+   "comment_id": "7311944462",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7311944462",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] Send/receive failure type is the peer's whole declared error type, so some valid programs are rejected.",
+   "status": "out-of-scope",
+   "priority": "P1",
+   "evidence": "True at the top of the stack, but it is a documented restriction tracked separately: doc/lang/subset11.md (Worker message passing) lists it with #1056. Precise per-slot failure typing is a non-goal of #1189 (goal: issue #932's message passing forms).",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (documented restriction in doc/lang/subset11.md, tracked in #1056; precise per-slot failure typing is not a goal of #932). Worth a separate issue."
+  },
+  {
+   "id": "1189-g5",
+   "pr": 1189,
+   "thread_id": "1189-g5",
+   "comment_id": "7311944462",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7311944462",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] Returning before a send/flush is rejected; spec allows a skipped send (receive gets error:NoMessage).",
+   "status": "out-of-scope",
+   "priority": "P1",
+   "evidence": "True at the top of the stack, but documented as a restriction in doc/lang/subset11.md (Worker message passing) and tracked in #1931; supporting skipped sends is not a goal of #932's scope as implemented.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (documented restriction in doc/lang/subset11.md, tracked in #1931). Worth a separate issue."
+  },
+  {
+   "id": "1189-g5",
+   "pr": 1189,
+   "thread_id": "1189-g5",
+   "comment_id": "7311944462",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7311944462",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] `gochecksumtype` is listed twice in the strict tier (.golangci/strict.yml).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Still true: e4255e8d adds `- gochecksumtype` to .golangci/strict.yml, which already enables it; golangci-lint dedupes it, so behaviour is unchanged. Style claim: no rule against duplicate linter entries in AGENTS.md, doc/guides/CODING_STYLE.md or CONTRIBUTING.md.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] No stated rule found for this pattern: searched AGENTS.md, doc/guides/CODING_STYLE.md and CONTRIBUTING.md; the duplicate entry does not change lint behaviour."
+  },
+  {
+   "id": "1189-g5",
+   "pr": 1189,
+   "thread_id": "1189-g5",
+   "comment_id": "7311944462",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7311944462",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] The `//sumtype:decl` on messageQueueElement is not checked in the semantics module.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "Fixed later in the stack: #1934 (e974c788 'chore(semantics): enable gochecksumtype lint') enables gochecksumtype in semantics/.golangci.yml; golangci-lint v2.15.0 on the semantics module at the top tip reports 0 issues and reports missing cases when a nolint is removed.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in e974c788 (#1934 enables gochecksumtype in semantics/.golangci.yml)."
+  },
+  {
+   "id": "1189-g6",
+   "pr": 1189,
+   "thread_id": "1189-g6",
+   "comment_id": "5782881196",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-5782881196",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for aba75ff55 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g7",
+   "pr": 1189,
+   "thread_id": "1189-g7",
+   "comment_id": "5829530469",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-5829530469",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for fe3dcea39 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g8",
+   "pr": 1189,
+   "thread_id": "1189-g8",
+   "comment_id": "5910231110",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-5910231110",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for 0ac9fc16c (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g9",
+   "pr": 1189,
+   "thread_id": "1189-g9",
+   "comment_id": "6055630947",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-6055630947",
+   "reviewer": "warunalakshitha",
+   "summary": "Move the 115 new tests and the subset10.md change to language subset 11.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "At the pinned head and at the rebased tip the stack adds 0 files under corpus/bal/subset10 and 119 under corpus/bal/subset11 for #1189, and doc/lang/subset10.md is unchanged.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in 23270704."
+  },
+  {
+   "id": "1189-g10",
+   "pr": 1189,
+   "thread_id": "1189-g10",
+   "comment_id": "6058413743",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-6058413743",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for c9c517f0f (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g11",
+   "pr": 1189,
+   "thread_id": "1189-g11",
+   "comment_id": "6069003820",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-6069003820",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for 7b740baf2 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1189-g12",
+   "pr": 1189,
+   "thread_id": "1189-g12",
+   "comment_id": "6096655323",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#pullrequestreview-6096655323",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for 27553ae62 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g1",
+   "pr": 1221,
+   "thread_id": "1221-g1",
+   "comment_id": "6118777409",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#issuecomment-6118777409",
+   "reviewer": "github-actions",
+   "summary": "Wall-clock benchmark reports regressions at an older head.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Benchmark comment posted for an older head; not re-measured in this run. The base has since moved perf checks to nightly comparisons (c60171cc 'ci(perf): replace PR gates with nightly comparisons'). See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g2",
+   "pr": 1221,
+   "thread_id": "1221-g2",
+   "comment_id": "6118791951",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#issuecomment-6118791951",
+   "reviewer": "github-actions",
+   "summary": "Memory benchmark reports regressions at an older head.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Benchmark comment posted for an older head; not re-measured in this run. The base has since moved perf checks to nightly comparisons (c60171cc 'ci(perf): replace PR gates with nightly comparisons'). See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g3",
+   "pr": 1221,
+   "thread_id": "1221-g3",
+   "comment_id": "6118802861",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#issuecomment-6118802861",
+   "reviewer": "github-actions",
+   "summary": "HTTP benchmark: no significant regression.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g4",
+   "pr": 1221,
+   "thread_id": "1221-g4",
+   "comment_id": "6119430961",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#issuecomment-6119430961",
+   "reviewer": "codecov",
+   "summary": "Codecov: all modified lines covered.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g5",
+   "pr": 1221,
+   "thread_id": "1221-g5",
+   "comment_id": "6622896741",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#issuecomment-6622896741",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit: review rate limited.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g6",
+   "pr": 1221,
+   "thread_id": "1221-g6",
+   "comment_id": "7311873307",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#issuecomment-7311873307",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] Test numbering skips self-assign4.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Style claim. .agents/skills/manage-corpus-tests/SKILL.md only requires no leading zeros in numeric filename parts; no rule in AGENTS.md, doc/guides/CODING_STYLE.md or CONTRIBUTING.md requires consecutive numbers.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] No stated rule found for this pattern: searched AGENTS.md, doc/guides/CODING_STYLE.md, CONTRIBUTING.md and .agents/skills/manage-corpus-tests/SKILL.md (it only forbids leading zeros)."
+  },
+  {
+   "id": "1221-g7",
+   "pr": 1221,
+   "thread_id": "1221-g7",
+   "comment_id": "5782884783",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#pullrequestreview-5782884783",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for 37e3cec09 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g8",
+   "pr": 1221,
+   "thread_id": "1221-g8",
+   "comment_id": "5829534841",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#pullrequestreview-5829534841",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for 95b19a5d5 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1221-g9",
+   "pr": 1221,
+   "thread_id": "1221-g9",
+   "comment_id": "6055634010",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#pullrequestreview-6055634010",
+   "reviewer": "warunalakshitha",
+   "summary": "Move the 10 new tests and the subset10.md change to language subset 11.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "#1221 adds 0 files under corpus/bal/subset10 and 10 under corpus/bal/subset11; doc/lang/subset10.md unchanged.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in a4cc8cb9."
+  },
+  {
+   "id": "1221-g10",
+   "pr": 1221,
+   "thread_id": "1221-g10",
+   "comment_id": "6069002482",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#pullrequestreview-6069002482",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for c423d2d1a (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g1",
+   "pr": 1238,
+   "thread_id": "1238-g1",
+   "comment_id": "6142423671",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-6142423671",
+   "reviewer": "github-actions",
+   "summary": "HTTP benchmark: no significant regression.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g2",
+   "pr": 1238,
+   "thread_id": "1238-g2",
+   "comment_id": "6142632240",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-6142632240",
+   "reviewer": "github-actions",
+   "summary": "Wall-clock benchmark reports regressions at an older head.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Benchmark comment posted for an older head; not re-measured in this run. The base has since moved perf checks to nightly comparisons (c60171cc 'ci(perf): replace PR gates with nightly comparisons'). See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g3",
+   "pr": 1238,
+   "thread_id": "1238-g3",
+   "comment_id": "6142639953",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-6142639953",
+   "reviewer": "github-actions",
+   "summary": "Memory benchmark reports regressions at an older head.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Benchmark comment posted for an older head; not re-measured in this run. The base has since moved perf checks to nightly comparisons (c60171cc 'ci(perf): replace PR gates with nightly comparisons'). See questions.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g4",
+   "pr": 1238,
+   "thread_id": "1238-g4",
+   "comment_id": "6622897513",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-6622897513",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit: incremental review skipped.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g5",
+   "pr": 1238,
+   "thread_id": "1238-g5",
+   "comment_id": "7311874722",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-7311874722",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] The innermostFunction walk is re-inlined after the helper was deleted.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Style claim: no rule in AGENTS.md, doc/guides/CODING_STYLE.md or CONTRIBUTING.md requires a helper here; the author cites the review guideline to inline shallow single-caller private functions.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] No stated rule found for this pattern: searched AGENTS.md, doc/guides/CODING_STYLE.md and CONTRIBUTING.md."
+  },
+  {
+   "id": "1238-g5",
+   "pr": 1238,
+   "thread_id": "1238-g5",
+   "comment_id": "7311874722",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-7311874722",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] Narrowing after a fork is lost when the capturing writer is never waited on.",
+   "status": "out-of-scope",
+   "priority": "P1",
+   "evidence": "True, but a deliberate conservative restriction documented under Fork statement in doc/lang/subset11.md; precise narrowing across fork workers is not a goal of #931 (support the fork statement).",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (documented restriction under Fork statement in doc/lang/subset11.md; precise narrowing across fork workers is not a goal of #931). Worth a separate issue."
+  },
+  {
+   "id": "1238-g5",
+   "pr": 1238,
+   "thread_id": "1238-g5",
+   "comment_id": "7311874722",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-7311874722",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] The generated-names lint module is unrelated to fork support.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Scope question: the PR body lists `feat(lint): check generated function naming constants` under Approach and the author keeps it by choice, but it does not serve #931. Splitting it out is the owner's call.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g5",
+   "pr": 1238,
+   "thread_id": "1238-g5",
+   "comment_id": "7311874722",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-7311874722",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] Drop the 54-line generatednames README; walkpurity has none.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Style claim: no rule in AGENTS.md, doc/guides/CODING_STYLE.md or CONTRIBUTING.md forbids or requires a tool README.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] No stated rule found for this pattern: searched AGENTS.md, doc/guides/CODING_STYLE.md and CONTRIBUTING.md."
+  },
+  {
+   "id": "1238-g5",
+   "pr": 1238,
+   "thread_id": "1238-g5",
+   "comment_id": "7311874722",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-7311874722",
+   "reviewer": "warunalakshitha",
+   "summary": "[For a human] subset doc does not list alternate receive as unsupported.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "doc/lang/subset11.md (Worker message passing) now says 'The alternate receive action (`<- a | b`) is not supported (#1932)', added in 4b6e61e8 (#1189).",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in 23270704 (doc/lang/subset11.md lists alternate receive as unsupported, #1932)."
+  },
+  {
+   "id": "1238-g6",
+   "pr": 1238,
+   "thread_id": "1238-g6",
+   "comment_id": "5782852503",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#pullrequestreview-5782852503",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g7",
+   "pr": 1238,
+   "thread_id": "1238-g7",
+   "comment_id": "5782887701",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#pullrequestreview-5782887701",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g8",
+   "pr": 1238,
+   "thread_id": "1238-g8",
+   "comment_id": "6055635717",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#pullrequestreview-6055635717",
+   "reviewer": "warunalakshitha",
+   "summary": "Move the 66 new tests and the subset10.md change to language subset 11.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "#1238 adds 0 files under corpus/bal/subset10 and 67 under corpus/bal/subset11; doc/lang/subset10.md unchanged.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in a8427c3b."
+  },
+  {
+   "id": "1238-g9",
+   "pr": 1238,
+   "thread_id": "1238-g9",
+   "comment_id": "6058412102",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#pullrequestreview-6058412102",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g10",
+   "pr": 1238,
+   "thread_id": "1238-g10",
+   "comment_id": "6068359341",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#pullrequestreview-6068359341",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-g11",
+   "pr": 1238,
+   "thread_id": "1238-g11",
+   "comment_id": "6096645795",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#pullrequestreview-6096645795",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g1",
+   "pr": 1933,
+   "thread_id": "1933-g1",
+   "comment_id": "7310795446",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#issuecomment-7310795446",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit walkthrough: no actionable comments.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g2",
+   "pr": 1933,
+   "thread_id": "1933-g2",
+   "comment_id": "7311899358",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#issuecomment-7311899358",
+   "reviewer": "github-actions",
+   "summary": "HTTP benchmark comment.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g3",
+   "pr": 1933,
+   "thread_id": "1933-g3",
+   "comment_id": "7312025273",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#issuecomment-7312025273",
+   "reviewer": "github-actions",
+   "summary": "Benchmark comment reporting deltas.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "The PR's own diff changes only documentation and code comments; it changes no executable code, so it cannot cause the reported runtime/memory deltas, which are run-to-run noise against a moving base.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g4",
+   "pr": 1933,
+   "thread_id": "1933-g4",
+   "comment_id": "7312040427",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#issuecomment-7312040427",
+   "reviewer": "github-actions",
+   "summary": "Benchmark comment reporting deltas.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "The PR's own diff changes only documentation and code comments; it changes no executable code, so it cannot cause the reported runtime/memory deltas, which are run-to-run noise against a moving base.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g5",
+   "pr": 1933,
+   "thread_id": "1933-g5",
+   "comment_id": "7334562781",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#issuecomment-7334562781",
+   "reviewer": "codecov",
+   "summary": "Codecov report.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g6",
+   "pr": 1933,
+   "thread_id": "1933-g6",
+   "comment_id": "7339033048",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#issuecomment-7339033048",
+   "reviewer": "warunalakshitha",
+   "summary": "Review summary: 0 findings.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1933-g7",
+   "pr": 1933,
+   "thread_id": "1933-g7",
+   "comment_id": "6131067578",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1933#pullrequestreview-6131067578",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit: CloneWithType doc link in values/convert.go should target section 11.3.19 instead of 16.6.",
+   "status": "fixed-at-head",
+   "priority": "P3",
+   "evidence": "values/convert.go at the #1933 tip links https://ballerina.io/spec/lang/2024R1/#lang.value (11.3.19 lang.value), changed in b0ba406b.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in b0ba406b."
+  },
+  {
+   "id": "1934-g1",
+   "pr": 1934,
+   "thread_id": "1934-g1",
+   "comment_id": "7310802186",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#issuecomment-7310802186",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit walkthrough: no actionable comments.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1934-g2",
+   "pr": 1934,
+   "thread_id": "1934-g2",
+   "comment_id": "7311432313",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#issuecomment-7311432313",
+   "reviewer": "github-actions",
+   "summary": "Benchmark comment reporting deltas.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "The PR's own diff changes only lint configuration and nolint comments; it changes no executable code, so it cannot cause the reported runtime/memory deltas, which are run-to-run noise against a moving base.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1934-g3",
+   "pr": 1934,
+   "thread_id": "1934-g3",
+   "comment_id": "7312000358",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#issuecomment-7312000358",
+   "reviewer": "github-actions",
+   "summary": "HTTP benchmark comment.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1934-g4",
+   "pr": 1934,
+   "thread_id": "1934-g4",
+   "comment_id": "7312009692",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#issuecomment-7312009692",
+   "reviewer": "github-actions",
+   "summary": "Benchmark comment reporting deltas.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "The PR's own diff changes only lint configuration and nolint comments; it changes no executable code, so it cannot cause the reported runtime/memory deltas, which are run-to-run noise against a moving base.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1934-g5",
+   "pr": 1934,
+   "thread_id": "1934-g5",
+   "comment_id": "7334575575",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#issuecomment-7334575575",
+   "reviewer": "codecov",
+   "summary": "Codecov report.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1934-g6",
+   "pr": 1934,
+   "thread_id": "1934-g6",
+   "comment_id": "7339032872",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#issuecomment-7339032872",
+   "reviewer": "warunalakshitha",
+   "summary": "Review summary: 0 findings.",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1934-g7",
+   "pr": 1934,
+   "thread_id": "1934-g7",
+   "comment_id": "6132662460",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1934#pullrequestreview-6132662460",
+   "reviewer": "warunalakshitha",
+   "summary": "Review header: inline findings for d52f77e64 (no body).",
+   "status": "invalid",
+   "priority": "P3",
+   "evidence": "Informational bot or review-tool comment: no claim to verify and no change requested.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "GIT_SEQUENCE_EDITOR=: git -c rebase.updateRefs=false rebase -i --autosquash --update-refs --exec 'go build ./...' 9459e3660c5c3df18c7e94acf2027e300b7c8a1c (on tmp/* copies, 18 commits after squash)",
+   "ref": "d08d2df4 (tmp copy of shepherd/chore/semantics-sumtype-lint)",
+   "exit": 0,
+   "seconds": 255
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/worker-msg-passing 0a4ea352",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/worker-capture 8f062f80",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/fork-stmt ad13ca4d",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/docs/spec-2024r1 40e85ef7",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/semantics-sumtype-lint d08d2df4",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/...",
+   "ref": "e755832d (top tip right after the rebase, before fixups)",
+   "exit": 1,
+   "seconds": 1060,
+   "note": "FAIL desugar TestDesugar/subset11/11-bug/candidate-lambda-rest-parameters-v.bal (fixed by the golden fixup) and semantics/internal/analysis 10m timeout"
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/...",
+   "ref": "d08d2df4 (final top tip)",
+   "exit": 1,
+   "seconds": 960,
+   "note": "Every package passes except semantics/internal/analysis, which hit go test's default 10m per-package timeout while all packages ran in parallel on this 4-core runner; see the next two checks."
+  },
+  {
+   "cmd": "go test -count=1 -timeout 40m ./semantics/internal/analysis/",
+   "ref": "d08d2df4 (final top tip)",
+   "exit": 0,
+   "seconds": 350
+  },
+  {
+   "cmd": "go test -count=1 -timeout 40m ./semantics/internal/analysis/",
+   "ref": "9459e366 (base, run concurrently for comparison)",
+   "exit": 0,
+   "seconds": 343
+  },
+  {
+   "cmd": "go test ./birgen -count=1 (after regenerating the two subset9 BIR goldens)",
+   "ref": "4b6e61e8 during rebase",
+   "exit": 0,
+   "seconds": 64
+  },
+  {
+   "cmd": "make -k -j3 lint (golangci-lint v2.15.0 built with go1.27.1, as in .github/workflows/golangci-lint.yml)",
+   "ref": "d08d2df4 (final top tip)",
+   "exit": 0,
+   "seconds": 22,
+   "note": "An earlier full run at the top before the desugar nolint fixup took several minutes; this run reused the lint cache."
+  },
+  {
+   "cmd": "golangci-lint run --build-tags debug (and default tags) --config .golangci.yml ./... in birgen and desugar",
+   "ref": "shepherd/feat/worker-msg-passing after the nolint fixups",
+   "exit": 0,
+   "seconds": 60
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Informational bot/tool comments (benchmarks reporting no regression, Codecov, CodeRabbit rate-limit/walkthrough, empty 'inline findings for <sha>' review headers, review summaries with 0 findings) are classified invalid with an empty reply.",
+   "why": "They make no claim and request nothing; posting an [AI RESPONSE] on each would only add noise to the PRs.",
+   "alternative": "Reply to each with a 'no action' note.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Benchmark comments that report regressions on #1189/#1221/#1238 are needs-decision, not re-measured; on #1933/#1934 they are invalid.",
+   "why": "#1933 changes only docs/comments and #1934 only lint config/nolint comments, so they cannot cause runtime deltas. The others ran against older heads and bases; re-running the benchmark suite was not feasible in this run.",
+   "alternative": "Re-run corpus/bench locally for base vs. top tip.",
+   "confidence": "medium"
+  },
+  {
+   "what": "1189-g5 is split into one item per 'For a human' bullet; its unnamed '1 Important' finding is not itemized.",
+   "why": "The summary gives no detail for the Important finding and the inline threads are not in the context, so there is nothing to verify.",
+   "alternative": "Ask the reviewer which finding it is.",
+   "confidence": "low"
+  },
+  {
+   "what": "Fixups for base-induced breakage target the PR commit whose change meets the base change: wg.Go -> 4b6e61e8 (last commit touching runWorkerResolutions, so autosquash applies cleanly); nolints in birgen/desugar -> e4255e8d (enables gochecksumtype in no-panic.yml/root config); golden -> 94b58c05 (adds the same import line to other goldens).",
+   "why": "Each commit still builds after the squash (verified by the autosquash dry-run with go build per commit).",
+   "alternative": "Target 9dfc9082 for wg.Go (introducing commit) at the cost of autosquash conflicts with 5a563032/4b6e61e8.",
+   "confidence": "high"
+  },
+  {
+   "what": "The #1934 nolint reasons on the five switches that base made exhaustive were reworded from '...default reports any other kind as an internal error' to '...every exported variant is listed', and the same reason is used for the new nolints in birgen/desugar; the #1934 commit message is corrected with an amend! commit.",
+   "why": "Those switches no longer have a default arm after the rebase; golangci-lint v2.15.0 confirms each still needs the nolint because ast's base types are unexported.",
+   "alternative": "Keep the PR's original wording.",
+   "confidence": "medium"
+  },
+  {
+   "what": "In the merged resolver design (4b6e61e8), functionTypeResolver mapping defaults written during an enclosing resolver's trial go to that ephemeral parent, and reads check the parent's trial map too.",
+   "why": "The PR moved to per-resolver ephemeral state that delegates to the parent (as setSymbolType/symbolType do); the base's mappingDefaults trial map would otherwise be nil in a child whose own depth is 0 while its parent is in a trial.",
+   "alternative": "Give every child its own initialized map and merge on exit.",
+   "confidence": "medium"
+  },
+  {
+   "what": "The squash dry-run was run in a throwaway `git clone --shared` of the fork with only tmp/* branches.",
+   "why": "Run in the main repository, the prescribed `rebase -i --autosquash --update-refs` also moved the shepherd/* branches that point at the same commits; they were restored to their recorded SHAs before any push.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "The duplicate `- gochecksumtype` that e4255e8d adds to .golangci/strict.yml is left as is.",
+   "why": "Reviewer item routed to a human; no repository rule forbids it and lint behaviour is unchanged.",
+   "alternative": "Drop the duplicate line with a fixup on e4255e8d.",
+   "confidence": "medium"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 1189,
+   "question": "Benchmark comments on #1189, #1221 and #1238 report wall-clock/memory regressions (e.g. ackermann +4.1% at 7.2 sigma, sieve memory +8.2%) measured at older heads. Should they be re-measured before merge?",
+   "options": [
+    "Rely on the nightly comparisons the base now runs (c60171cc) after merge",
+    "Re-run corpus/bench for main vs. the rebased stack before merge"
+   ],
+   "recommendation": "Rely on nightly comparisons; the measurements predate the rebase and several are within noise."
+  },
+  {
+   "pr": 1189,
+   "question": "Spec 7.8: should worker `a` panic after its `flush` already returned the error from a receiver that returned an error (current: panics; jBallerina: prints `done`)?",
+   "options": [
+    "Keep the literal 7.8 behaviour (panic)",
+    "Treat an error return of the receiver like a received failure so `a` does not panic",
+    "Document it as a restriction in subset11.md and track an issue"
+   ],
+   "recommendation": "Read the 2024R1 7.8 clauses on flush and termination and decide; until then, document the current behaviour under Worker message passing in subset11.md."
+  },
+  {
+   "pr": 1238,
+   "question": "Keep the generated-names lint (compiler-tools/generatednames, feat(lint) commit) in #1238 or split it into its own PR?",
+   "options": [
+    "Keep it in #1238 (the PR body already lists it)",
+    "Split it into a separate PR stacked on #1238"
+   ],
+   "recommendation": "Keep it: it is a separate atomic commit, listed in the PR body, and the fork work relies on the new name constants."
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1934,
+   "field": "body",
+   "old": "- The seven existing `ast.BLangActionOrExpression` switches with a `default:` arm get `//nolint:gochecksumtype` with the reason: the `ast` base types (`bLangExpressionBase`, `bLangActionBase`, `bLangAccessExpressionBase`) are unexported, so code outside package `ast` cannot list every case",
+   "new": "- Seven `ast.BLangActionOrExpression` switches get `//nolint:gochecksumtype` with the reason: the `ast` base types (`bLangActionBase`, `bLangValueExpressionBase`, `bLangAccessExpressionBase`, `bLangVariableReferenceBase`) are unexported, so code outside package `ast` cannot list every case. Five of them, made exhaustive on `main`, list every exported variant; the two in `analysis/worker_messages.go` take a `default:` arm",
+   "why": "After rebasing onto main, five of the seven switches no longer have a default arm (main made them exhaustive), and golangci-lint names these four unexported bases.",
+   "comment": ""
+  }
+ ]
+}
