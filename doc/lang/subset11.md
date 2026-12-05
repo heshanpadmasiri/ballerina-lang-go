@@ -10,6 +10,7 @@
   - Supports the [`isolated`](https://ballerina.io/spec/lang/master/#isolated-qual) function qualifier (see [isolated functions](https://ballerina.io/spec/lang/master/#isolated_functions))
   - Supports dependently-typed functions using `typedesc` parameters with the [`<>` inferred default](https://ballerina.io/spec/lang/master/#inferred-typedesc-default)
 - [Constant declarations](https://ballerina.io/spec/lang/master/#module-const-decl)
+  - A mapping constructor in a constant that leaves a record field to a default that is not a constant expression, such as an omitted `y` of `record {| int y = next(); |}` or a rest-field value of `record {| record {| int y = next(); |}...; |}`, is a compile error (`expression is not a constant expression`); the default is not evaluated at compile time
 - [Annotation declarations and attachments](https://ballerina.io/spec/lang/master/#section_9.1)
   - Supports source-only, runtime, marker and repeated annotations
   - Supports annotation values evaluated from constant and runtime expressions
