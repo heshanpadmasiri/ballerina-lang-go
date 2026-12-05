@@ -232,8 +232,8 @@ func FinalFieldReassigned(cx Context, access *ast.BLangFieldBaseAccess, compound
 	return "", false
 }
 
-// IsolatedObjectFieldTarget reports whether access is `self.f` for a field f
-// of the enclosing isolated class or service, assigned in its init method.
+// IsolatedObjectFieldTarget reports whether access is `self.f` for a field f,
+// declared or included, of the enclosing isolated class or service, assigned in its init method.
 // Only init needs the isolated-value rule (spec §6.8.1.5); other methods
 // access self in a lock, whose rules already govern the assigned value.
 func IsolatedObjectFieldTarget(cx Context, access *ast.BLangFieldBaseAccess) bool {
@@ -242,8 +242,10 @@ func IsolatedObjectFieldTarget(cx Context, access *ast.BLangFieldBaseAccess) boo
 	if !ok || !isRef || !fn.isSelf(receiver.Symbol()) || !fn.class.IsIsolated() || !fn.isClassInit() {
 		return false
 	}
-	_, found := fn.class.field(access.Field.GetValue())
-	return found
+	name := access.Field.GetValue()
+	return slices.ContainsFunc(fn.class.fieldDescriptors, func(field *model.FieldDescriptor) bool {
+		return field.MemberName() == name
+	})
 }
 
 // TargetIndex is a member of inner.
