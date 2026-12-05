@@ -1,0 +1,245 @@
+{
+ "run": "023fddc4b88ece02",
+ "unit": "ballerina-nutcracker/ballerina#1918",
+ "status": "ready",
+ "reason": "",
+ "base": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "branches": [
+  {
+   "pr": 1918,
+   "head": "ci/doc-links-raw-github",
+   "managed": "shepherd/ci/doc-links-raw-github",
+   "original": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+   "sha": "0890cae24a0cd1bfc2bd942b157e78166cd93ae7",
+   "tree": "d5fc7df8919fceb6ee83767f2b38c5d3897ffdb5",
+   "squashed_tree": "d5fc7df8919fceb6ee83767f2b38c5d3897ffdb5"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "c6329fe5",
+    "target": "337c76e9",
+    "branch": "shepherd/ci/doc-links-raw-github",
+    "why": "1918-1: make test_own_repo_encoded_user_content_prefix_is_dropped fail when the fragment is decoded twice (anchor a%41, link user-content-a%2541)."
+   },
+   {
+    "sha": "23ceba4a",
+    "target": "337c76e9",
+    "branch": "shepherd/ci/doc-links-raw-github",
+    "why": "1918-2: replace HTML_ANCHOR_RE with html.parser-based extraction for <a> tags (whitespace around '=', name and id on one element, quoted values) plus regression test."
+   },
+   {
+    "sha": "0890cae2",
+    "target": "337c76e9",
+    "branch": "shepherd/ci/doc-links-raw-github",
+    "why": "1918-3: accept id/name on any HTML element in Markdown (e.g. <h2 id=\"x\">), as the HTML path already does; regression test for relative and own-repo main links."
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1918,
+   "goals": [
+    "Stop the doc-links check from depending on github.com /blob/ pages, which intermittently return 503",
+    "Check links into this repo's main branch against the checkout, with the same heading/anchor check as relative links, without regressing links that previously passed against github.com",
+    "Fetch other github.com blob links from raw.githubusercontent.com and match Markdown fragments against raw headings",
+    "Retry 5xx/429/request errors with jittered backoff honouring Retry-After"
+   ],
+   "non_goals": [
+    "Container-aware Markdown parsing (headings in blockquotes/lists) - documented known limitation",
+    "Recognising own-repo links with other casing, old repo name, or refs other than main",
+    "Checking fragments of non-Markdown files",
+    "Unrelated changes to the doc-links workflow or other scripts"
+   ],
+   "source": "PR body (no closing issues)"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1918-1",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ABr9n",
+   "comment_id": 4809157402,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809157402",
+   "reviewer": "warunalakshitha",
+   "summary": "Test for user-content- prefix still passes if local_target's re-encoding is removed (fragment decoded twice).",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Mutation (drop urllib.parse.quote in local_target): original test passes; with the suggested a%41 / user-content-a%2541 data the mutant fails with \"no heading or anchor 'a%41'\" and the head passes.",
+   "fixup": "c6329fe5",
+   "reply": "[AI RESPONSE] Fixed in {fix:c6329fe5}: the test now uses anchor `a%41` and link `user-content-a%2541`, so it fails if the fragment is decoded twice."
+  },
+  {
+   "id": "1918-2",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "HTML_ANCHOR_RE misses `<a id = \"api\">`, matches id inside a quoted title value, and captures only one of name/id on an element.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "At 337c76e9: markdown_text_anchors('<a id = \"api\"></a>') -> set(); '<a title=\" id=\\'fake\\'\"></a>' -> {'fake'}; '<a name=\"api\" id=\"usage\"></a>' -> {'usage'}. In scope: the PR routes own-repo main links and raw github Markdown through this extractor instead of github.com's HTML (parsed by html.parser), so these links regress (valid link reported broken / broken link passes). Fixed by parsing with the existing AnchorCollector (html.parser); new test fails at 337c76e9 and passes after.",
+   "fixup": "23ceba4a",
+   "reply": "[AI RESPONSE] Fixed in {fix:23ceba4a}: Markdown HTML anchors are now parsed with html.parser instead of a regex, so whitespace around `=`, both `name` and `id` on one element, and attributes inside quoted values are handled; added a regression test."
+  },
+  {
+   "id": "1918-3",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyN",
+   "comment_id": 4809410839,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410839",
+   "reviewer": "coderabbitai",
+   "summary": "Local anchor extraction only sees ids on <a>, so an own-repo main link to `<h2 id=\"x\">` (previously passing via github.com HTML) is now reported broken.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "At 337c76e9: markdown_text_anchors('<h2 id=\"x\">Title</h2>') -> set(). New test with relative and own-repo main links to #x fails at 23ceba4a and passes at 0890cae2. Regression introduced by routing own-repo links through the local check.",
+   "fixup": "0890cae2",
+   "reply": "[AI RESPONSE] Fixed in {fix:0890cae2}: `id` and `name` attributes on any HTML element in Markdown now count as anchors, matching the HTML page check; added a regression test."
+  },
+  {
+   "id": "1918-g14",
+   "pr": 1918,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918",
+   "reviewer": "coderabbitai",
+   "summary": "Review body listing the four HTML-anchor findings of threads 1918-2 and 1918-3.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Duplicates inline threads 1918-2 and 1918-3; answered there.",
+   "fixup": "23ceba4a",
+   "reply": "[AI RESPONSE] Fixed in {fix:23ceba4a} and {fix:0890cae2}: HTML anchors in Markdown are parsed with html.parser, and ids on any element count; see the inline threads."
+  },
+  {
+   "id": "1918-g12",
+   "pr": 1918,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918",
+   "reviewer": "coderabbitai",
+   "summary": "Review body (on 5d65c8ae): require an attribute-name boundary before name/id.",
+   "status": "fixed-at-head",
+   "priority": "P1",
+   "evidence": "The regex at 337c76e9 already required whitespace before name/id; the regex is now replaced by html.parser, which only matches real attribute names.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in 337c76e9."
+  },
+  {
+   "id": "1918-g9",
+   "pr": 1918,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918",
+   "reviewer": "warunalakshitha",
+   "summary": "PR body Approach says markdown_anchors checks are unchanged, but heading-id and anchor rules changed.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Approach block line 'resolve_local_path / markdown_anchors (unchanged checks)' is stale: suffix skipping for repeated headings and HTML anchor parsing changed. Answered by pr_edits (no code change). The 'for a human' item in this summary (method spacing) was already answered by the author and is left alone.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Updated the PR body: the Approach now describes the changed heading-id and HTML anchor rules instead of calling markdown_anchors unchanged."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "squash dry-run: rebase -i --autosquash --exec 'go build ./... && python3 .github/scripts/test_check_doc_links.py'",
+   "ref": "9459e366..squashed",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "0890cae24a0cd1bfc2bd942b157e78166cd93ae7",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "python3 .github/scripts/test_check_doc_links.py (34 tests)",
+   "ref": "0890cae24a0cd1bfc2bd942b157e78166cd93ae7",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "python3 .github/scripts/check_doc_links.py --offline (859 links, 0 broken)",
+   "ref": "0890cae24a0cd1bfc2bd942b157e78166cd93ae7",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip '...' ./ast/... ... ./test_util/... (checks.full)",
+   "ref": "0890cae24a0cd1bfc2bd942b157e78166cd93ae7",
+   "exit": 0,
+   "seconds": 776
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Classified the HTML-anchor findings (1918-2, 1918-3) as in scope and fixed them",
+   "why": "The regex predates the PR for relative links, but the PR moves own-repo main links and raw github Markdown from github.com's HTML (html.parser, any element) onto it, so those links regress; the rubric forbids downgrading a regression introduced by the change. Fix stays in the PR's files and reuses the existing AnchorCollector.",
+   "alternative": "Mark out-of-scope as pre-existing and document as a known limitation in the PR body",
+   "confidence": "medium"
+  },
+  {
+   "what": "Split the anchor fix into two fixups (one per thread): html.parser restricted to <a>, then drop the restriction",
+   "why": "Owner rule: one review comment per fixup. The temporary tags parameter added in 23ceba4a is removed again in 0890cae2; the squashed diff has no tags parameter.",
+   "alternative": "One combined fixup",
+   "confidence": "high"
+  },
+  {
+   "what": "Parse HTML anchors per line, only for lines containing '<'",
+   "why": "Keeps the old line-based behaviour and cost; avoids a stray '<!--' or '<script' in prose hiding the rest of the file. A tag split across lines is not recognised (the old regex needed name/id on the '<a' line too); no Markdown file in the repo has any HTML id/name anchor.",
+   "alternative": "Feed the whole fenced-stripped document to one parser",
+   "confidence": "medium"
+  },
+  {
+   "what": "Skipped informational general comments 1918-g1..g8, g10, g11, g13",
+   "why": "Bot summaries, benchmark/codecov reports, CodeRabbit acknowledgements and review headers contain no review request.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "No rebase performed",
+   "why": "PR head 337c76e9 is already based on base_sha 9459e366.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "The squash dry-run command's explicit --update-refs moved shepherd/ci/doc-links-raw-github to the squashed commit; it was immediately reset to 0890cae2 from the reflog before any push",
+   "why": "An explicit --update-refs flag overrides -c rebase.updateRefs=false. The pushed branch is the unsquashed fixup history.",
+   "alternative": "",
+   "confidence": "high"
+  }
+ ],
+ "questions": [],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "  resolve_local_path / markdown_anchors (unchanged checks)",
+   "new": "  resolve_local_path / markdown_anchors   # headings skip suffixed ids already used (# Foo, # Foo, # Foo-1 → foo, foo-1, foo-1-1); HTML id/name on any element, parsed with html.parser",
+   "why": "Local anchor rules changed in this PR; the body called them unchanged.",
+   "comment": "1918-g9"
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "`test_check_doc_links.py` gets 20 new tests.",
+   "new": "`test_check_doc_links.py` gets 22 new tests.",
+   "why": "Two regression tests added for the HTML anchor fixes.",
+   "comment": ""
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "`python3 .github/scripts/test_check_doc_links.py`: 32 tests OK.",
+   "new": "`python3 .github/scripts/test_check_doc_links.py`: 34 tests OK.",
+   "why": "Test count after the HTML anchor fixes.",
+   "comment": ""
+  }
+ ]
+}
