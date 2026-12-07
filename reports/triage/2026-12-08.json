@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-07T23:41:59Z",
+  "upstream_main": "52eb59040c099057150c19f301d77acec1aef428",
+  "issues": [
+    {
+      "reproducible": true,
+      "issue_has_reproducer": true,
+      "sub_issues": [],
+      "valid": true,
+      "remove_triage": true,
+      "close": false,
+      "close_reason": "",
+      "duplicate_of": null,
+      "parent_issue": null,
+      "number": 1982,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/1982",
+      "title": "[Bug]: compiler panics when a dependently-typed function is used as a function value",
+      "type": "Type/Bug",
+      "reproducer": "import ballerina/io;\n\nfunction baz(int val, typedesc<anydata> retTy = <>) returns retTy = external;\n\npublic function main() {\n    any f = baz;\n    io:println(f is function); // @output true\n}\n",
+      "output": "panic: DependentlyTypedFunctionSymbol must be Monomorphized\n\ngoroutine 85 [running]:\ngithub.com/ballerina-nutcracker/ballerina/model.(*dependentlyTypedFunctionSymbol).Type(0x0?)\n\tmodel/symbol.go:1698\n...context.(*CompilerContext).SymbolType context/context.go:120\n...types.(*packageTypeResolver).symbolType semantics/internal/types/type_resolver.go:299\n...types.resolveSimpleVarRef type_resolver.go:6175",
+      "bir_ok": false,
+      "frontend_internal_error": true,
+      "edge_case": true,
+      "edge_case_reason": "Uses a user-declared external dependently-typed function (inferred typedesc default) as a first-class function value; a rare construct combination.",
+      "reasoning": "Reproduces on main: the type resolver panics (Go panic + stack trace) in resolveSimpleVarRef before any diagnostic or BIR is produced. Front-end crash, so frontend + frontend-crash. Spec allows referencing a function as a value; at worst a subset restriction should be a diagnostic. Searched for duplicates: #765 (closed) hit the same panic message via corpus validators, #1752 is a different panic; no open duplicate or parent.",
+      "labels_to_add": [
+        "frontend",
+        "frontend-crash"
+      ]
+    },
+    {
+      "reproducible": true,
+      "issue_has_reproducer": true,
+      "sub_issues": [],
+      "valid": true,
+      "remove_triage": true,
+      "close": false,
+      "close_reason": "",
+      "duplicate_of": null,
+      "parent_issue": null,
+      "number": 1983,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/1983",
+      "title": "[Bug]: panic in a listener's start()/gracefulStop() or a graceful-stop handler crashes the interpreter with a Go panic",
+      "type": "Type/Bug",
+      "reproducer": "import ballerina/io;\n\nclass L {\n    public function attach(service object {} svc, () attachPoint = ()) returns error? {\n        var _ = svc;\n        var _ = attachPoint;\n    }\n    public function detach(service object {} svc) returns error? { var _ = svc; }\n    public function 'start() returns error? {\n        io:println(\"start\");\n        panic error(\"start panic\");\n    }\n    public function gracefulStop() returns error? { }\n    public function immediateStop() returns error? { }\n}\n\nservice on new L() { }\n\npublic function main() {\n    io:println(\"main\"); // @output main\n    // @output start\n    // @panic start panic\n}\n",
+      "output": "main\nstart\npanic: (*values.Error) 0x63068a7a2a0\n\ngoroutine 1 [running]:\ngithub.com/ballerina-nutcracker/ballerina/runtime/internal/exec.execPanic(...)\n\truntime/internal/exec/terminators.go:404\n...exec.execTerminator executor.go:318\n...exec.dispatchMethodCall terminators.go:251",
+      "bir_ok": true,
+      "frontend_internal_error": false,
+      "edge_case": false,
+      "edge_case_reason": "",
+      "reasoning": "Reproduces on main: --dump-bir produces correct BIR (start() does println then panic), and the interpreter then dies with a raw Go panic (exit 2) when the Ballerina panic escapes the listener's start() during the listening phase, instead of terminating unsuccessfully with the error. Runtime crash. Related but not duplicate: #1940 (same listenAction path, different trigger: Go error from registerGracefulStopHandler), #1554 (test harness shutdown, still in triage), #1903 (error propagation semantics), #1808 (native listener panics feature). No parent issue.",
+      "labels_to_add": [
+        "runtime",
+        "runtime-crash"
+      ]
+    },
+    {
+      "reproducible": true,
+      "issue_has_reproducer": true,
+      "sub_issues": [],
+      "valid": true,
+      "remove_triage": true,
+      "close": false,
+      "close_reason": "",
+      "duplicate_of": null,
+      "parent_issue": null,
+      "number": 1994,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/1994",
+      "title": "[Bug]: syntax error before a regexp template leaves the lexer in regexp mode for the rest of the file",
+      "type": "Type/Bug",
+      "reproducer": "public function main() {\n    int x = = re ``; // @error\n    int y = 1;\n    int z = y + 1;\n}\n",
+      "output": "(TestRecovery ast fixture on main)\nerror[SYNTAX_ERROR]: invalid token  --> 2:13\nerror[SYNTAX_ERROR]: invalid token  --> 2:20 (span covers lines 2-6, rest of file)\nerror[SYNTAX_ERROR]: missing semicolon token --> 2:20\nfatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented\nAST: main body contains only var-def x (bad-expr-or-action template); y and z are missing.\n(`go run ./cli/cmd run` shows only the fatal[UNIMPLEMENTED_ERROR] Regexp parser not implemented.)",
+      "bir_ok": false,
+      "frontend_internal_error": false,
+      "edge_case": true,
+      "edge_case_reason": "Needs a syntax error immediately before a regexp template literal, an unusual combination.",
+      "reasoning": "Reproduces on main via a corpus/recovery/ast fixture: after the invalid token at 2:13 the lexer stays in regexp mode and swallows the remainder of the file as one invalid token, so y and z vanish from the AST. Parser/lexer recovery bug -> frontend. No crash. The UNIMPLEMENTED_ERROR 'Regexp parser not implemented' is a separate known gap (regexp content parsing) and not the subject of this issue, so frontend_internal_error=false (local job may revisit). Related open PR #1944 balances lexer modes around regexp content but the issue says it still reproduces at its head; #1943 is a different template-nesting bug. No duplicate/parent.",
+      "labels_to_add": [
+        "frontend"
+      ]
+    },
+    {
+      "reproducible": true,
+      "issue_has_reproducer": true,
+      "sub_issues": [],
+      "valid": true,
+      "remove_triage": true,
+      "close": false,
+      "close_reason": "",
+      "duplicate_of": null,
+      "parent_issue": null,
+      "number": 1995,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/1995",
+      "title": "[Bug]: query `let` clause ignores the declared type of the variable when typing its initializer",
+      "type": "Type/Bug",
+      "reproducer": "import ballerina/io;\n\npublic function main() {\n    int[] z = from int x in [1, 2]\n        let int[] & readonly w = [x]\n        select w[0];\n    io:println(z); // @output [1,2]\n}\n",
+      "output": "error[SEMANTIC_ERROR]: let clause variable type is incompatible with initializer expression\n --> r1995.bal:5:13\n5 |         let int[] & readonly w = [x]\n(also `let float f = 1` -> same error)",
+      "bir_ok": false,
+      "frontend_internal_error": false,
+      "edge_case": false,
+      "edge_case_reason": "",
+      "reasoning": "Reproduces on main: a valid program is rejected by the type checker; the let variable's declared type is not used as the initializer's contextually expected type (spec 6.2.2). Also reproduced with plain `let float f = 1`, which is ordinary code, so edge_case=false. Valid program rejected before BIR -> frontend. Related but distinct: #1149 (readonly expected type for the query expression itself), #1556 (action in let initializer panics). No duplicate/parent.",
+      "labels_to_add": [
+        "frontend"
+      ]
+    }
+  ],
+  "undetermined": [],
+  "skipped": [
+    1563,
+    1554,
+    1542,
+    1532,
+    1485,
+    1304
+  ],
+  "notes": "6 triage issues skipped (already reported, no updates since). All 4 new issues reproduce on upstream main 52eb5904 and already carry Type/Bug, so no Type label added. No sub-issues on any of them. Step 3 validity subagent not needed (all reproducible)."
+}
