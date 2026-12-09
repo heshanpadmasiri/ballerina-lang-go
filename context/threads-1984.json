@@ -1,0 +1,312 @@
+[
+ {
+  "id": "1984-1",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeP7",
+  "comment_id": 4823852435,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852435",
+  "path": "runtime/configurable/configurable.go",
+  "line": 159,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=root-var-named-like-submodule -->\n\n\ud83e\udd16 \ud83d\udd34 **Important** \u00b7 Correctness \u2014 **Root variable named like a submodule reads that module's `[pkg.mod]` table**\n\nMeasured: in package `probe` with submodule `probe.db`, `configurable int db = 7;` fails init once Config.toml has `[probe.db]`, because the spelling `probe.db` finds the submodule's table. jBallerina prints `7 1`. Suggested fix (prototyped; configurable tests pass): ignore a table under a qualified spelling unless the type admits a mapping.\n\n```ballerina\n// Ballerina.toml: org = \"testorg\", name = \"probe\"\n// modules/db/db.bal: public configurable int x = ?;\n// Config.toml:\n//   [probe.db]\n//   x = 1\nimport ballerina/io;\nimport probe.db;\n\nconfigurable int db = 7;\n\npublic function main() {\n    io:println(db, \" \", db:x); // @output 7 1\n}\n```\n\n<details><summary>Output</summary>\n\n```text\njBallerina: 7 1\nNutcracker: error: configurable variable 'db' is expected to be of type 'int', but found 'table'\n        at testorg/probe:init(main.bal:3)\n```\n</details>\n\n```suggestion\n\t\t\tif v, ok := lookup(document.root, spelling); ok && (len(spelling) == 1 || v.Kind() != tomlparser.KindTable || semtypes.ContainsBasicType(ty, semtypes.Mapping)) {\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852435"
+   }
+  ]
+ },
+ {
+  "id": "1984-2",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeQd",
+  "comment_id": 4823852483,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852483",
+  "path": "runtime/configurable/spelling.go",
+  "line": 29,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=same-org-dependency-keys -->\n\n\ud83e\udd16 \ud83d\udfe1 **Verify** \u00b7 Parity \u2014 **Same-org dependency keys `[pkgb]`, `-Cpkgb.y` are silently ignored**\n\nMeasured: in a workspace where `testorg/pkga` imports `testorg/pkgb` (`configurable int y = 0;`), Config.toml `[pkgb]`, env `BAL_CONFIG_VAR_PKGB_Y` and `-Cpkgb.y=8` are all ignored and `0` prints; jBallerina accepts each (`module.name` works for any root-org module). Is root-package-only intended (then the subset doc should say so)?\n\n<details><summary>Output</summary>\n\n```text\njBallerina: 5 (Config.toml), 7 (env), 8 (-C)\nNutcracker: 0 (all three)\n```\n</details>",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852483"
+   }
+  ]
+ },
+ {
+  "id": "1984-3",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeQl",
+  "comment_id": 4823852492,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852492",
+  "path": "runtime/configurable/configurable.go",
+  "line": 92,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=invalid-high-source-hides-valid -->\n\n\ud83e\udd16 \ud83d\udfe1 **Verify** \u00b7 Parity \u2014 **Bad env/`-C` value fails init even when a later source is valid**\n\nMeasured: `BAL_CONFIG_VAR_X=abc` with `-Cx=3` (and `x = 1` in Config.toml) for `configurable int x = ?;` fails init on Nutcracker; jBallerina prints `3` with a warning naming `BAL_CONFIG_VAR_X=abc`. Is failing on the first source's bad value intended, or should a lower source's valid value win with a warning?\n\n<details><summary>Output</summary>\n\n```text\njBallerina: 3\nwarning: [BAL_CONFIG_VAR_X=abc] configurable variable 'x' is expected to be of type 'int', but found 'abc'\nNutcracker: error: configurable variable 'x' is expected to be of type 'int', but found 'abc'\n```\n</details>",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852492"
+   }
+  ]
+ },
+ {
+  "id": "1984-4",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeQv",
+  "comment_id": 4823852503,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852503",
+  "path": "runtime/configurable/configurable.go",
+  "line": 112,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=empty-env-var-unset -->\n\n\ud83e\udd16 \ud83d\udfe1 **Verify** \u00b7 Parity \u2014 **Empty `BAL_CONFIG_VAR_S=` falls back to the default, `-Cs=` doesn't**\n\nMeasured: with `configurable string s = \"dflt\";`, `BAL_CONFIG_VAR_S=` prints `[dflt]` but `-Cs=` prints `[]`; jBallerina prints `[]` for the empty env variable (`pal.OS.ListEnv` can tell set-but-empty from unset). Is treating it as unset intended (then the subset doc should say so)?\n\n<details><summary>Output</summary>\n\n```text\njBallerina: []\nNutcracker: [dflt]\n```\n</details>",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852503"
+   }
+  ]
+ },
+ {
+  "id": "1984-5",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeQ3",
+  "comment_id": 4823852516,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852516",
+  "path": "runtime/configurable/parse_toml.go",
+  "line": 172,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=short-array-for-fixed-list -->\n\n\ud83e\udd16 \ud83d\udfe1 **Verify** \u00b7 Parity \u2014 **Short TOML array for `int[2]` fails here, jBallerina fills it**\n\nMeasured: the PR's fixtures `configurable-fixed-length-p` (`int[2]` from `[1]`) and `configurable-min-length-p` (`[int, int, int...]` from `[1]`) panic here, while jBallerina runs both and prints `1[1,0]`; the spec doesn't settle TOML conversion. Is the strict length check intended (then list it in the subset doc next to the record-field restriction)?\n\n<details><summary>Output</summary>\n\n```text\njBallerina: 1[1,0]\nNutcracker: error: configurable variable 'pair' is expected to have 2 members, but found 1\n```\n</details>",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852516"
+   }
+  ]
+ },
+ {
+  "id": "1984-6",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeQ8",
+  "comment_id": 4823852523,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852523",
+  "path": "runtime/configurable/sources.go",
+  "line": 91,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=toml-parse-error-detail-file -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Errors \u2014 **Config.toml syntax errors drop the parser's message**\n\nMeasured: `x = = 1` gives only `failed to parse configuration file 'Config.toml'`; jBallerina names the bad token. Wrapping `err` gives `...: TOML parse error: expected value but got \"=\"` (prototyped; update the expected messages in `TestInvalidConfigToml` and `TestCommandLineBeforeTOMLError`).\n\n```suggestion\n\t\treturn tomlDocument{}, fmt.Errorf(\"failed to parse configuration file '%s': %w\", path, err)\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852523"
+   }
+  ]
+ },
+ {
+  "id": "1984-7",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeRH",
+  "comment_id": 4823852539,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852539",
+  "path": "runtime/configurable/sources.go",
+  "line": 60,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=toml-parse-error-detail-data -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Errors \u2014 **`BAL_CONFIG_DATA` syntax errors drop the parser's message**\n\nRead: the parse error is replaced by a fixed string, so the user can't see what is wrong. Wrap it as for files (prototyped; update `TestTomlSources`).\n\n```suggestion\n\t\t\treturn nil, fmt.Errorf(\"failed to parse BAL_CONFIG_DATA: %w\", err)\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852539"
+   }
+  ]
+ },
+ {
+  "id": "1984-8",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeRx",
+  "comment_id": 4823852603,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852603",
+  "path": "runtime/configurable/config_toml_test.go",
+  "line": 25,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=invalid-config-toml-unit-test -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestInvalidConfigToml` can be corpus project tests**\n\nMeasured: a `corpus/project/configurable-toml-invalid-p` with Config.toml `x = = 1` and `configurable int x = ?; // @panic` prints `failed to parse configuration file 'Config.toml'`; with the parse error turned into not-found it prints `value not provided...` instead, so it catches the regression. The missing-file case is already `11-configurable/required-missing-p`.\n\n```ballerina\n// Config.toml: x = = 1\nimport ballerina/io;\n\nconfigurable int x = ?; // @panic\n\npublic function main() {\n    io:println(x);\n}\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852603"
+   }
+  ]
+ },
+ {
+  "id": "1984-9",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeR1",
+  "comment_id": 4823852607,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852607",
+  "path": "common/tomlparser/value_view_test.go",
+  "line": 25,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestValueView -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestValueView` should call `t.Parallel()`**\n\nRead: it only parses an in-memory string; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852607"
+   }
+  ]
+ },
+ {
+  "id": "1984-10",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeR8",
+  "comment_id": 4823852614,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852614",
+  "path": "corpus/cli_configurable_test.go",
+  "line": 29,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestBalCLIConfigurableArgs -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestBalCLIConfigurableArgs` should call `t.Parallel()`**\n\nRead: it uses its own temp dir and CLI build, like the parallel `TestBalCLI`; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852614"
+   }
+  ]
+ },
+ {
+  "id": "1984-11",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSA",
+  "comment_id": 4823852621,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852621",
+  "path": "runtime/configurable/command_line_test.go",
+  "line": 27,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestCommandLine -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestCommandLine` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852621"
+   }
+  ]
+ },
+ {
+  "id": "1984-12",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSL",
+  "comment_id": 4823852640,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852640",
+  "path": "runtime/configurable/config_files_test.go",
+  "line": 29,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestConfigFilesErrors -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestConfigFilesErrors` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852640"
+   }
+  ]
+ },
+ {
+  "id": "1984-13",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSR",
+  "comment_id": 4823852647,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852647",
+  "path": "runtime/configurable/config_toml_test.go",
+  "line": 25,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestInvalidConfigToml -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestInvalidConfigToml` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852647"
+   }
+  ]
+ },
+ {
+  "id": "1984-14",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSV",
+  "comment_id": 4823852654,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852654",
+  "path": "runtime/configurable/env_test.go",
+  "line": 26,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestEnvVariables -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestEnvVariables` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852654"
+   }
+  ]
+ },
+ {
+  "id": "1984-15",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSa",
+  "comment_id": 4823852661,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852661",
+  "path": "runtime/configurable/spellings_test.go",
+  "line": 27,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestSpellings -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestSpellings` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852661"
+   }
+  ]
+ },
+ {
+  "id": "1984-16",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSg",
+  "comment_id": 4823852671,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852671",
+  "path": "runtime/configurable/test_config_test.go",
+  "line": 33,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestTestConfig -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestTestConfig` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852671"
+   }
+  ]
+ },
+ {
+  "id": "1984-17",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7AkeSj",
+  "comment_id": 4823852678,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852678",
+  "path": "runtime/configurable/toml_sources_test.go",
+  "line": 26,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=parallel-TestTomlSources -->\n\n\ud83e\udd16 \ud83d\udd35 **Nit** \u00b7 Test \u2014 **`TestTomlSources` should call `t.Parallel()`**\n\nRead: it reads only a `fakePlatform`, no process state; the sibling precedence tests already call `t.Parallel()`.",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4823852678"
+   }
+  ]
+ },
+ {
+  "id": "1984-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#issuecomment-7472026950",
+  "author": "coderabbitai",
+  "body": "<!-- coderabbit-ai-generated:v1 -->\n\n<!-- This is an auto-generated comment: summarize by coderabbit.ai -->\n<!-- This is an auto-generated comment: rate limited by coderabbit.ai -->\n\n> [!IMPORTANT]\n> ## Review skipped\n> \n> Too many files!\n> \n> This PR contains 207 files, which is 107 over the limit of 100.\n> \n> To get a review, reduce the PR to 100 files or fewer by splitting it into smaller PRs or changing its base branch.\n> \n> Upgrade to a paid plan to raise the limit.\n> \n> This organization's CodeRabbit subscription is cancelled. Resubscribe in [Billing](https://app.coderabbit.ai/settings/billing?orgId=ad291728-6aa0-451f-96d7-a8222e985af4) to continue reviews beyond the free-tier limit.\n> \n> [Check out review usage here](https://app.coderabbit.ai/dashboard/review-capacity?orgId=ad291728-6aa0-451f-96d7-a8222e985af4).\n> \n> <details>\n> <summary><strong><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/cog-dark.svg\"><img src=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/cog.svg\" width=\"16\" height=\"16\" align=\"absmiddle\" alt=\"\"></picture> Run configuration</strong></summary>\n> <dl>\n> <dd>\n> <br>\n> \n> - **Source mode**: Auto\n> - **Repository**: [ballerina-nutcracker/ballerina](<https://github.com/ballerina-nutcracker/ballerina>)\n> - **Branch**: [feat/1742](<https://github.com/ballerina-nutcracker/ballerina/tree/feat%2F1742>)\n> - **File**: [.coderabbit.yaml](<https://github.com/ballerina-nutcracker/ballerina/blob/fe3e96c191d3a81ed43557b91aef9f681a5a8f99/.coderabbit.yaml>)\n> - **Commit**: [fe3e96c](<https://github.com/ballerina-nutcracker/ballerina/commit/fe3e96c191d3a81ed43557b91aef9f681a5a8f99>)\n> - **Layers**: Repository YAML\n> - **Review profile**: CHILL\n> - **Plan**: Advanced\n> - **Run ID**: `5bd931c4-3be5-4ec4-9223-f898ef380838`\n> \n> </dd>\n> </dl>\n> </details>\n> \n> <details>\n> <summary><strong><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/git-commit-horizontal-dark.svg\"><img src=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/git-commit-horizontal.svg\" width=\"16\" height=\"16\" align=\"absmiddle\" alt=\"\"></picture> Commits</strong></summary>\n> <dl>\n> <dd>\n> <br>\n> \n> Reviewing files that changed from the base of the PR and between c30d834be2ef53137a223879b28da3d9cc0c601b and fe3e96c191d3a81ed43557b91aef9f681a5a8f99.\n> \n> </dd>\n> </dl>\n> </details>\n> \n> <details>\n> <summary><strong><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/file-minus-corner-dark.svg\"><img src=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/file-minus-corner.svg\" width=\"16\" height=\"16\" align=\"absmiddle\" alt=\"\"></picture> Files ignored due to path filters: 21</strong></summary>\n> <dl>\n> <dd>\n> <br>\n> \n> * `corpus/ast/subset11/11-configurable/default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/ast/subset11/11-configurable/non-isolated-default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/ast/subset11/11-configurable/readonly-isolated-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/ast/subset11/11-configurable/required-missing-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/ast/subset11/11-configurable/required-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/bir/subset11/11-configurable/default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/bir/subset11/11-configurable/non-isolated-default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/bir/subset11/11-configurable/readonly-isolated-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/bir/subset11/11-configurable/required-missing-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/bir/subset11/11-configurable/required-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/cfg/subset11/11-configurable/default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/cfg/subset11/11-configurable/non-isolated-default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/cfg/subset11/11-configurable/readonly-isolated-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/cfg/subset11/11-configurable/required-missing-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/cfg/subset11/11-configurable/required-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/desugared/subset11/11-configurable/default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/desugared/subset11/11-configurable/non-isolated-default-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/desugared/subset11/11-configurable/readonly-isolated-v.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/desugared/subset11/11-configurable/required-missing-p.txt` is excluded by `!corpus/**/*.txt`\n> * `corpus/desugared/subset11/11-configurable/required-p.txt` is excluded by `!corpus/**/*.txt`\n> * `platform/go.sum` is excluded by `!**/*.sum`\n> \n> </dd>\n> </dl>\n> </details>\n> \n> <details>\n> <summary><strong><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/file-plus-corner-dark.svg\"><img src=\"https://storage.googleapis.com/coderabbit_public_assets/review-comment-icons-v1/file-plus-corner.svg\" width=\"16\" height=\"16\" align=\"absmiddle\" alt=\"\"></picture> Files selected for processing: 207</strong></summary>\n> <dl>\n> <dd>\n> <br>\n> \n> * `cli/cmd/bal.go`\n> * `cli/cmd/run.go`\n> * `cli/cmd/test.go`\n> * `cli/internal/balrt/main.go`\n> * `cli/internal/executable/embed.go`\n> * `common/tomlparser/internal/ast/float_value_node.go`\n> * `common/tomlparser/internal/ast/inline_table_node.go`\n> * `common/tomlparser/internal/ast/long_value_node.go`\n> * `common/tomlparser/internal/ast/table_node.go`\n> * `common/tomlparser/internal/parser/toml_parser.go`\n> * `common/tomlparser/toml.go`\n> * `common/tomlparser/value.go`\n> * `common/tomlparser/value_lexeme_test.go`\n> * `common/tomlparser/value_view_test.go`\n> * `corpus/bal/subset11/11-configurable/default-v.bal`\n> * `corpus/bal/subset11/11-configurable/non-isolated-default-v.bal`\n> * `corpus/bal/subset11/11-configurable/readonly-isolated-v.bal`\n> * `corpus/bal/subset11/11-configurable/required-missing-p.bal`\n> * `corpus/cli/output/test/projects/configurable-test-config.txtar`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/Ballerina.toml`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/main.bal`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/modules/util/tests/Config.toml`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/modules/util/tests/util_test.bal`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/modules/util/util.bal`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/tests/Config.toml`\n> * `corpus/cli/testdata/test/projects/configurable-test-config/tests/main_test.bal`\n> * `corpus/cli_configurable_test.go`\n> * `corpus/extern/extern_test.go`\n> * `corpus/integration/project/configurable-boolean-mismatch-p.txtar`\n> * `corpus/integration/project/configurable-byte-range-p.txtar`\n> * `corpus/integration/project/configurable-collections-v.txtar`\n> * `corpus/integration/project/configurable-decimal-inf-p.txtar`\n> * `corpus/integration/project/configurable-decimal-neg-inf-p.txtar`\n> * `corpus/integration/project/configurable-default-skipped-v.txtar`\n> * `corpus/integration/project/configurable-fixed-length-p.txtar`\n> * `corpus/integration/project/configurable-float-to-int-p.txtar`\n> * `corpus/integration/project/configurable-int-ambiguous-p.txtar`\n> * `corpus/integration/project/configurable-key-clash-p.txtar`\n> * `corpus/integration/project/configurable-key-not-table-v.txtar`\n> * `corpus/integration/project/configurable-keys-v.txtar`\n> * `corpus/integration/project/configurable-list-alternatives-v.txtar`\n> * `corpus/integration/project/configurable-member-path-p.txtar`\n> * `corpus/integration/project/configurable-min-length-p.txtar`\n> * `corpus/integration/project/configurable-readonly-mutation-v.txtar`\n> * `corpus/integration/project/configurable-record-extra-field-p.txtar`\n> * `corpus/integration/project/configurable-record-field-p.txtar`\n> * `corpus/integration/project/configurable-record-missing-field-p.txtar`\n> * `corpus/integration/project/configurable-record-union-p.txtar`\n> * `corpus/integration/project/configurable-record-v.txtar`\n> * `corpus/integration/project/configurable-scalars-v.txtar`\n> * `corpus/integration/project/configurable-submodule-v.txtar`\n> * `corpus/integration/project/configurable-table-dup-key-p.txtar`\n> * `corpus/integration/project/configurable-table-row-kind-p.txtar`\n> * `corpus/integration/project/configurable-table-v.txtar`\n> * `corpus/integration/project/configurable-type-mismatch-p.txtar`\n> * `corpus/integration/project/configurable-union-ambiguous-p.txtar`\n> * `corpus/integration/project/configurable-union-v.txtar`\n> * `corpus/integration/project/configurable-xml-malformed-p.txtar`\n> * `corpus/integration/project/configurable-xml-subtype-p.txtar`\n> * `corpus/integration/project/configurable-xml-v.txtar`\n> * `corpus/integration/subset11/11-configurable/default-p.txtar`\n> * `corpus/integration/subset11/11-configurable/default-v.txtar`\n> * `corpus/integration/subset11/11-configurable/non-isolated-default-p.txtar`\n> * `corpus/integration/subset11/11-configurable/non-isolated-default-v.txtar`\n> * `corpus/integration/subset11/11-configurable/readonly-isolated-p.txtar`\n> * `corpus/integration/subset11/11-configurable/readonly-isolated-v.txtar`\n> * `corpus/integration/subset11/11-configurable/required-missing-p.txtar`\n> * `corpus/integration/subset11/11-configurable/required-p.txtar`\n> * `corpus/integration_test.go`\n> * `corpus/project/configurable-boolean-mismatch-p/Ballerina.toml`\n> * `corpus/project/configurable-boolean-mismatch-p/Config.toml`\n> * `corpus/project/configurable-boolean-mismatch-p/main.bal`\n> * `corpus/project/configurable-byte-range-p/Ballerina.toml`\n> * `corpus/project/configurable-byte-range-p/Config.toml`\n> * `corpus/project/configurable-byte-range-p/main.bal`\n> * `corpus/project/configurable-collections-v/Ballerina.toml`\n> * `corpus/project/configurable-collections-v/Config.toml`\n> * `corpus/project/configurable-collections-v/main.bal`\n> * `corpus/project/configurable-decimal-inf-p/Ballerina.toml`\n> * `corpus/project/configurable-decimal-inf-p/Config.toml`\n> * `corpus/project/configurable-decimal-inf-p/main.bal`\n> * `corpus/project/configurable-decimal-neg-inf-p/Ballerina.toml`\n> * `corpus/project/configurable-decimal-neg-inf-p/Config.toml`\n> * `corpus/project/configurable-decimal-neg-inf-p/main.bal`\n> * `corpus/project/configurable-default-skipped-v/Ballerina.toml`\n> * `corpus/project/configurable-default-skipped-v/Config.toml`\n> * `corpus/project/configurable-default-skipped-v/main.bal`\n> * `corpus/project/configurable-fixed-length-p/Ballerina.toml`\n> * `corpus/project/configurable-fixed-length-p/Config.toml`\n> * `corpus/project/configurable-fixed-length-p/main.bal`\n> * `corpus/project/configurable-float-to-int-p/Ballerina.toml`\n> * `corpus/project/configurable-float-to-int-p/Config.toml`\n> * `corpus/project/configurable-float-to-int-p/main.bal`\n> * `corpus/project/configurable-int-ambiguous-p/Ballerina.toml`\n> * `corpus/project/configurable-int-ambiguous-p/Config.toml`\n> * `corpus/project/configurable-int-ambiguous-p/main.bal`\n> * `corpus/project/configurable-key-clash-p/Ballerina.toml`\n> * `corpus/project/configurable-key-clash-p/Config.toml`\n> * `corpus/project/configurable-key-clash-p/main.bal`\n> * `corpus/project/configurable-key-not-table-v/Ballerina.toml`\n> * `corpus/project/configurable-key-not-table-v/Config.toml`\n> * `corpus/project/configurable-key-not-table-v/main.bal`\n> * `corpus/project/configurable-keys-v/Ballerina.toml`\n> * `corpus/project/configurable-keys-v/Config.toml`\n> * `corpus/project/configurable-keys-v/main.bal`\n> * `corpus/project/configurable-list-alternatives-v/Ballerina.toml`\n> * `corpus/project/configurable-list-alternatives-v/Config.toml`\n> * `corpus/project/configurable-list-alternatives-v/main.bal`\n> * `corpus/project/configurable-member-path-p/Ballerina.toml`\n> * `corpus/project/configurable-member-path-p/Config.toml`\n> * `corpus/project/configurable-member-path-p/main.bal`\n> * `corpus/project/configurable-min-length-p/Ballerina.toml`\n> * `corpus/project/configurable-min-length-p/Config.toml`\n> * `corpus/project/configurable-min-length-p/main.bal`\n> * `corpus/project/configurable-readonly-mutation-v/Ballerina.toml`\n> * `corpus/project/configurable-readonly-mutation-v/Config.toml`\n> * `corpus/project/configurable-readonly-mutation-v/main.bal`\n> * `corpus/project/configurable-record-extra-field-p/Ballerina.toml`\n> * `corpus/project/configurable-record-extra-field-p/Config.toml`\n> * `corpus/project/configurable-record-extra-field-p/main.bal`\n> * `corpus/project/configurable-record-field-p/Ballerina.toml`\n> * `corpus/project/configurable-record-field-p/Config.toml`\n> * `corpus/project/configurable-record-field-p/main.bal`\n> * `corpus/project/configurable-record-missing-field-p/Ballerina.toml`\n> * `corpus/project/configurable-record-missing-field-p/Config.toml`\n> * `corpus/project/configurable-record-missing-field-p/main.bal`\n> * `corpus/project/configurable-record-union-p/Ballerina.toml`\n> * `corpus/project/configurable-record-union-p/Config.toml`\n> * `corpus/project/configurable-record-union-p/main.bal`\n> * `corpus/project/configurable-record-v/Ballerina.toml`\n> * `corpus/project/configurable-record-v/Config.toml`\n> * `corpus/project/configurable-record-v/main.bal`\n> * `corpus/project/configurable-scalars-v/Ballerina.toml`\n> * `corpus/project/configurable-scalars-v/Config.toml`\n> * `corpus/project/configurable-scalars-v/main.bal`\n> * `corpus/project/configurable-submodule-v/Ballerina.toml`\n> * `corpus/project/configurable-submodule-v/Config.toml`\n> * `corpus/project/configurable-submodule-v/main.bal`\n> * `corpus/project/configurable-submodule-v/modules/db/db.bal`\n> * `corpus/project/configurable-table-dup-key-p/Ballerina.toml`\n> * `corpus/project/configurable-table-dup-key-p/Config.toml`\n> * `corpus/project/configurable-table-dup-key-p/main.bal`\n> * `corpus/project/configurable-table-row-kind-p/Ballerina.toml`\n> * `corpus/project/configurable-table-row-kind-p/Config.toml`\n> * `corpus/project/configurable-table-row-kind-p/main.bal`\n> * `corpus/project/configurable-table-v/Ballerina.toml`\n> * `corpus/project/configurable-table-v/Config.toml`\n> * `corpus/project/configurable-table-v/main.bal`\n> * `corpus/project/configurable-type-mismatch-p/Ballerina.toml`\n> * `corpus/project/configurable-type-mismatch-p/Config.toml`\n> * `corpus/project/configurable-type-mismatch-p/main.bal`\n> * `corpus/project/configurable-union-ambiguous-p/Ballerina.toml`\n> * `corpus/project/configurable-union-ambiguous-p/Config.toml`\n> * `corpus/project/configurable-union-ambiguous-p/main.bal`\n> * `corpus/project/configurable-union-v/Ballerina.toml`\n> * `corpus/project/configurable-union-v/Config.toml`\n> * `corpus/project/configurable-union-v/main.bal`\n> * `corpus/project/configurable-xml-malformed-p/Ballerina.toml`\n> * `corpus/project/configurable-xml-malformed-p/Config.toml`\n> * `corpus/project/configurable-xml-malformed-p/main.bal`\n> * `corpus/project/configurable-xml-subtype-p/Ballerina.toml`\n> * `corpus/project/configurable-xml-subtype-p/Config.toml`\n> * `corpus/project/configurable-xml-subtype-p/main.bal`\n> * `corpus/project/configurable-xml-v/Ballerina.toml`\n> * `corpus/project/configurable-xml-v/Config.toml`\n> * `corpus/project/configurable-xml-v/main.bal`\n> * `desugar/desugar.go`\n> * `doc/lang/subset11.md`\n> * `lib/langlibs/ballerina/lang.__internal/0.0.1/any/lang.__internal.bal`\n> * `lib/langlibs/go/lang.__internal/internal.go`\n> * `lib/langlibs/go/lang.boolean/boolean.go`\n> * `lib/langlibs/go/lang.decimal/decimal.go`\n> * `lib/langlibs/go/lang.float/float.go`\n> * `lib/langlibs/go/lang.int/int.go`\n> * `lib/langlibs/go/lang.xml/xml.go`\n> * `lib/stdlibs/ballerina/http/0.0.1/go1.27/native/client_binding.go`\n> * `lib/stdlibs/ballerina/io/0.0.1/go1.27/native/character_channel.go`\n> * `lib/stdlibs/ballerina/io/0.0.1/go1.27/native/file_io.go`\n> * `lib/stdlibs/ballerina/mime/0.0.1/go1.27/native/mime.go`\n> * `platform/go.mod`\n> * `platform/pal/platform.go`\n> * `projects/module_context.go`\n> * `runtime/configurable/command_line_precedence_test.go`\n> * `runtime/configurable/command_line_test.go`\n> * `runtime/configurable/config_files_test.go`\n> * `runtime/configurable/config_toml_test.go`\n> * `runtime/configurable/configurable.go`\n> * `runtime/configurable/env_precedence_test.go`\n> * `runtime/configurable/env_test.go`\n> * `runtime/configurable/errors.go`\n> * `runtime/configurable/helpers_test.go`\n> * `runtime/configurable/parse_text.go`\n> * `runtime/configurable/parse_toml.go`\n> * `runtime/configurable/sources.go`\n> * `runtime/configurable/spelling.go`\n> * `runtime/configurable/spellings_test.go`\n> * `runtime/configurable/test_config_test.go`\n> * `runtime/configurable/toml_sources_test.go`\n> * `runtime/go.mod`\n> * `runtime/internal/exec/non_terminators.go`\n> * `test_util/testharness/test_harness.go`\n> * `test_util/testphases/phases.go`\n> * `values/convert.go`\n> * `values/convert_errors.go`\n> * `values/from_string.go`\n> * `values/table.go`\n> * `values/xml_parse.go`\n> \n> </dd>\n> </dl>\n> </details>\n> \n> You can disable this status message by setting the `reviews.review_status` to `false` in the CodeRabbit configuration file.\n\n<!-- end of auto-generated comment: rate limited by coderabbit.ai -->\n\n<!-- autopilot:start -->\n- [ ] <!-- {\"checkboxId\":\"2708ad07-9f24-4260-9c11-7dc76a49f2e3\"} --> <strong title=\"Keep fixing CodeRabbit findings and required CI, and resolving merge conflicts\">Autofix</strong> \u00b7 Keep fixing CodeRabbit findings and required CI, and resolving merge conflicts\n<!-- autopilot:end -->\n<!-- tips_start -->\n\n\n\nThanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&utm_medium=github&utm_campaign=ballerina-nutcracker/ballerina&utm_content=1984)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.\n\n<details>\n<summary><strong>Share</strong></summary>\n<dl>\n<dd>\n<br>\n\n- [X](https://twitter.com/intent/tweet?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A&url=https%3A//coderabbit.ai)\n- [Mastodon](https://mastodon.social/share?text=I%20just%20used%20%40coderabbitai%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20the%20proprietary%20code.%20Check%20it%20out%3A%20https%3A%2F%2Fcoderabbit.ai)\n- [Reddit](https://www.reddit.com/submit?title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&text=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code.%20Check%20it%20out%3A%20https%3A//coderabbit.ai)\n- [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcoderabbit.ai&mini=true&title=Great%20tool%20for%20code%20review%20-%20CodeRabbit&summary=I%20just%20used%20CodeRabbit%20for%20my%20code%20review%2C%20and%20it%27s%20fantastic%21%20It%27s%20free%20for%20OSS%20and%20offers%20a%20free%20trial%20for%20proprietary%20code)\n\n</dd>\n</dl>\n</details>\n\n<!-- tips_end -->"
+ },
+ {
+  "id": "1984-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#issuecomment-7478975149",
+  "author": "warunalakshitha",
+  "body": "<!-- pre-pr-review:summary pr=1984 diff=39d52e25 skill=c2fff577 tools=2fec00a6d fmt=2 text=7acb011e -->\n## \ud83e\udd16 PR review summary \u00b7 #1984\n\ud83d\udd34 **1 Important** \u00b7 \ud83d\udfe1 **4 Verify** \u00b7 \ud83d\udd35 **12 Nits** \u00b7 \ud83d\udcdd **1 Commit/PR** to fix before merge \u00b7 reviewed `9749a1f12`.\nStack: #1613 \u2192 #1614 \u2192 #1631 \u2192 #1626 \u2192 #1638 \u2192 #1639 \u2192 #1640 \u2192 #1641 \u2192 #1642 \u2192 #1647 \u2192 #1661 \u2192 #1662 \u2192 #1665 \u2192 #1666 \u2192 #1702 \u2192 #1739 \u2192 #1744 \u2192 #1860 \u2192 #1862 \u2192 #1868 \u2192 #1871 \u2192 #1897 \u2192 #1911 \u2192 #1912 \u2192 #1913 \u2192 #1922 \u2192 #1942 \u2192 #1944 \u2192 #1947 \u2192 #1949 \u2192 #1950 \u2192 #1966 \u2192 #1968 \u2192 #1970 \u2192 #1981 \u2192 **#1984** \u2192 #1996 \u00b7 reviewed as a unit at `9749a1f12`.\nChecked: jBallerina parity \u2714 \u00b7 each commit builds \u2714 \u00b7 -race -count=10 \u2714 \u00b7 patch coverage 95% \u2714\n\n- Subset doc: Updated: subset11 lists config sources, precedence and restrictions\n- \ud83d\udcdd **Commit/PR** \u00b7 PR description doesn't follow the PR template. **Fix:** use the Purpose/Approach/Checklist/Remarks sections <!-- pre-pr-review:finding id=pr-body-template -->\n  <details><summary>Details</summary>\n\n  Read: `check_pr_body.py` finds no `## Purpose`, `## Approach`, `## Checklist` or `## Remarks` section (`.github/pull_request_template.md`); the content is there under other headings.\n  </details>\n"
+ },
+ {
+  "id": "1984-g3",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#pullrequestreview-6219406161",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `9749a1f12`."
+ }
+]

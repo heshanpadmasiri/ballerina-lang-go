@@ -1,0 +1,462 @@
+ests (non-corpus)	2026-12-09T03:02:45.7361646Z                     "label": "fileWriteBlocksFromStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7361759Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7362306Z                     "detail": "isolated function(string, stream\u003c[int:Unsigned8...], nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7362513Z                     "insertText": "fileWriteBlocksFromStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7362592Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7362752Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7362904Z                     "label": "fileWriteBytes",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7363018Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7363454Z                     "detail": "isolated function(string, [int:Unsigned8...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7363623Z                     "insertText": "fileWriteBytes"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7363705Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7363782Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7363933Z                     "label": "fileWriteJson",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364047Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364326Z                     "detail": "isolated function(string, json) returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364493Z                     "insertText": "fileWriteJson"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364579Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364652Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364809Z                     "label": "fileWriteLines",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7364924Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7365330Z                     "detail": "isolated function(string, [string...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7365499Z                     "insertText": "fileWriteLines"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7365585Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7365660Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7365854Z                     "label": "fileWriteLinesFromStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7365971Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7366472Z                     "detail": "isolated function(string, stream\u003cstring, nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7366678Z                     "insertText": "fileWriteLinesFromStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7366849Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7366923Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7367083Z                     "label": "fileWriteString",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7367199Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7367582Z                     "detail": "isolated function(string, string, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7367758Z                     "insertText": "fileWriteString"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7367996Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7368076Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7368227Z                     "label": "fileWriteXml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7368335Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7368712Z                     "detail": "isolated function(string, xml, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7368875Z                     "insertText": "fileWriteXml"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7368952Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7369031Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7369168Z                     "label": "fprint",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7369278Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7369992Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7370146Z                     "insertText": "fprint"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7370224Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7370303Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7370442Z                     "label": "fprintln",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7370644Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7371354Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7371509Z                     "insertText": "fprintln"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7371586Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7371663Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7371828Z                     "label": "openReadableFile",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7371936Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7375298Z                     "detail": "isolated function(string) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7375565Z                     "insertText": "openReadableFile"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7375649Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7375722Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7375887Z                     "label": "openWritableFile",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7376004Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7377391Z                     "detail": "isolated function(string, \"APPEND\"|\"OVERWRITE\") returns error|object { isolated function attachFile(string, \"APPEND\"|\"OVERWRITE\") returns nil|error; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function write([int:Unsigned8...], int) returns int|error }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7377576Z                     "insertText": "openWritableFile"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7377656Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7377730Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7377999Z                     "label": "print",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7378112Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7378804Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7378950Z                     "insertText": "print"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7379034Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7379108Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7379248Z                     "label": "println",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7379363Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380055Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380204Z                     "insertText": "println"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380282Z                   }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380351Z                 ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380423Z               }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380490Z             ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7380752Z     --- FAIL: TestCorpus/completion/testdata/qualified-expression-import-overrides-prefix.json (0.04s)
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381060Z         corpus_test.go:130: transcript output mismatch
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381141Z             actual: [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381210Z               {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381334Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381420Z                 "id": 1,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381516Z                 "result": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381643Z                   "capabilities": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7381876Z                     "textDocumentSync": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382029Z                       "openClose": true,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382166Z                       "change": 2,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382290Z                       "save": true
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382382Z                     },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382544Z                     "completionProvider": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382699Z                       "triggerCharacters": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382807Z                         ":",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382905Z                         "."
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7382999Z                       ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383088Z                     },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383250Z                     "signatureHelpProvider": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383487Z                       "triggerCharacters": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383593Z                         "(",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383691Z                         ","
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383781Z                       ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383866Z                     }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7383949Z                   }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7384025Z                 }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7384093Z               },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7384164Z               {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7384284Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7384479Z                 "method": "textDocument/publishDiagnostics",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7384616Z                 "params": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7385272Z                   "uri": "file:///tmp/TestCorpuscompletiontestdataqualified-expression-import-overr1445105348/001/workspace%20with%20spaces/main.bal",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7385417Z                   "diagnostics": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7385660Z                     {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7385810Z                       "range": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7385984Z                         "start": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7386167Z                           "line": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7386338Z                           "character": 0
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7386507Z                         },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7386692Z                         "end": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7386851Z                           "line": 4,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7387080Z                           "character": 0
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7387198Z                         }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7387358Z                       },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7387545Z                       "severity": 1,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7387728Z                       "code": "SYNTAX_ERROR",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7388124Z                       "source": "ballerina",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7388381Z                       "message": "invalid expression statement"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7388517Z                     }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7388652Z                   ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7388802Z                 }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7388897Z               },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7389000Z               {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7389206Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7398619Z                 "id": 2,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7398743Z                 "result": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7398834Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7399029Z                     "label": "createReadableChannel",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7399152Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7402407Z                     "detail": "isolated function([int:Unsigned8...]) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7402745Z                     "insertText": "createReadableChannel"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7402833Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7402909Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7403100Z                     "label": "fileReadBlocksAsStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7403218Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7403730Z                     "detail": "isolated function(string, int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7403933Z                     "insertText": "fileReadBlocksAsStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7404020Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7404095Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7404254Z                     "label": "fileReadBytes",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7404445Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7404828Z                     "detail": "isolated function(string) returns error|readonly\u0026[int:Unsigned8...]",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7404999Z                     "insertText": "fileReadBytes"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7405084Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7405166Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7405321Z                     "label": "fileReadJson",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7405431Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7405929Z                     "detail": "isolated function(string) returns nil|boolean|int|float|decimal|string|error|[json...]|{| json... |}",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406097Z                     "insertText": "fileReadJson"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406177Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406259Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406414Z                     "label": "fileReadLines",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406525Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406822Z                     "detail": "isolated function(string) returns error|[string...]",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7406994Z                     "insertText": "fileReadLines"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7407075Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7407158Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7407342Z                     "label": "fileReadLinesAsStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7407457Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7407927Z                     "detail": "isolated function(string) returns error|stream\u003cstring, nil|error\u003e",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7408218Z                     "insertText": "fileReadLinesAsStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7408300Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7408380Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7408535Z                     "label": "fileReadString",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7408652Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7408928Z                     "detail": "isolated function(string) returns string|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409097Z                     "insertText": "fileReadString"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409185Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409264Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409409Z                     "label": "fileReadXml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409527Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409793Z                     "detail": "isolated function(string) returns error|xml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7409952Z                     "insertText": "fileReadXml"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7410036Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7410110Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7410312Z                     "label": "fileWriteBlocksFromStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7410428Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7410977Z                     "detail": "isolated function(string, stream\u003c[int:Unsigned8...], nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7411192Z                     "insertText": "fileWriteBlocksFromStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7411279Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7411357Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7411516Z                     "label": "fileWriteBytes",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7411632Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7412063Z                     "detail": "isolated function(string, [int:Unsigned8...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7412344Z                     "insertText": "fileWriteBytes"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7412428Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7412506Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7412664Z                     "label": "fileWriteJson",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7412778Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7413058Z                     "detail": "isolated function(string, json) returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7413227Z                     "insertText": "fileWriteJson"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7413311Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7413386Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7413545Z                     "label": "fileWriteLines",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7413741Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7414151Z                     "detail": "isolated function(string, [string...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7414321Z                     "insertText": "fileWriteLines"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7414404Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7414485Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7414679Z                     "label": "fileWriteLinesFromStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7414791Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7415299Z                     "detail": "isolated function(string, stream\u003cstring, nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7415506Z                     "insertText": "fileWriteLinesFromStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7415586Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7415669Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7415832Z                     "label": "fileWriteString",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7415943Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7416336Z                     "detail": "isolated function(string, string, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7416511Z                     "insertText": "fileWriteString"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7416589Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7416671Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7416820Z                     "label": "fileWriteXml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7416934Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7417314Z                     "detail": "isolated function(string, xml, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7417475Z                     "insertText": "fileWriteXml"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7417560Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7417640Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7417775Z                     "label": "fprint",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7418090Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7418809Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7418958Z                     "insertText": "fprint"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7419042Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7419123Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7419265Z                     "label": "fprintln",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7419381Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7420095Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7420245Z                     "insertText": "fprintln"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7420331Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7420412Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7420577Z                     "label": "openReadableFile",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7420697Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7423880Z                     "detail": "isolated function(string) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7424166Z                     "insertText": "openReadableFile"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7424244Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7424322Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7424490Z                     "label": "openWritableFile",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7424600Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7425897Z                     "detail": "isolated function(string, \"APPEND\"|\"OVERWRITE\") returns error|object { isolated function attachFile(string, \"APPEND\"|\"OVERWRITE\") returns nil|error; public isolated function close() returns nil|error; public isolated function write([int:Unsigned8...], int) returns int|error }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7426085Z                     "insertText": "openWritableFile"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7426163Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7426242Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7426378Z                     "label": "print",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7426488Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7427182Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7427331Z                     "insertText": "print"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7427409Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7427491Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7427631Z                     "label": "println",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7427742Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7428497Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7428655Z                     "insertText": "println"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7428731Z                   }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7428807Z                 ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7428882Z               }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7428945Z             ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429035Z             expected: [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429102Z               {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429221Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429314Z                 "id": 1,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429408Z                 "result": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429536Z                   "capabilities": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429684Z                     "textDocumentSync": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429836Z                       "openClose": true,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7429967Z                       "change": 2,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430095Z                       "save": true
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430180Z                     },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430346Z                     "completionProvider": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430501Z                       "triggerCharacters": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430612Z                         ":",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430714Z                         "."
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430801Z                       ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7430890Z                     },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431054Z                     "signatureHelpProvider": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431207Z                       "triggerCharacters": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431314Z                         "(",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431419Z                         ","
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431505Z                       ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431590Z                     }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431667Z                   }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431744Z                 }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431817Z               },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7431884Z               {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432006Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432204Z                 "method": "textDocument/publishDiagnostics",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432390Z                 "params": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432541Z                   "uri": "${root}/main.bal",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432670Z                   "diagnostics": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432752Z                     {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7432877Z                       "range": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433005Z                         "start": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433149Z                           "line": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433305Z                           "character": 0
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433402Z                         },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433529Z                         "end": {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433669Z                           "line": 4,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433899Z                           "character": 0
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7433999Z                         }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434094Z                       },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434224Z                       "severity": 1,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434390Z                       "code": "SYNTAX_ERROR",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434549Z                       "source": "ballerina",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434773Z                       "message": "invalid expression statement"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434861Z                     }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7434936Z                   ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435012Z                 }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435087Z               },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435153Z               {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435274Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435364Z                 "id": 2,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435456Z                 "result": [
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435534Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435712Z                     "label": "createReadableChannel",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7435834Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7439308Z                     "detail": "isolated function([int:Unsigned8...]) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7439516Z                     "insertText": "createReadableChannel"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7439604Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7439679Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7439869Z                     "label": "fileReadBlocksAsStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7439987Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7440497Z                     "detail": "isolated function(string, int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7440698Z                     "insertText": "fileReadBlocksAsStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7440780Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7440855Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441008Z                     "label": "fileReadBytes",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441118Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441497Z                     "detail": "isolated function(string) returns error|readonly\u0026[int:Unsigned8...]",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441666Z                     "insertText": "fileReadBytes"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441743Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441825Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7441979Z                     "label": "fileReadJson",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7442089Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7442584Z                     "detail": "isolated function(string) returns nil|boolean|int|float|decimal|string|error|[json...]|{| json... |}",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7442839Z                     "insertText": "fileReadJson"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7442918Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7442998Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7443155Z                     "label": "fileReadLines",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7443264Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7443558Z                     "detail": "isolated function(string) returns error|[string...]",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7443725Z                     "insertText": "fileReadLines"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7443803Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7443883Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7444061Z                     "label": "fileReadLinesAsStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7444293Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7444679Z                     "detail": "isolated function(string) returns error|stream\u003cstring, nil|error\u003e",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7444867Z                     "insertText": "fileReadLinesAsStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7444952Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445031Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445185Z                     "label": "fileReadString",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445301Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445575Z                     "detail": "isolated function(string) returns string|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445741Z                     "insertText": "fileReadString"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445825Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7445902Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446046Z                     "label": "fileReadXml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446159Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446420Z                     "detail": "isolated function(string) returns error|xml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446586Z                     "insertText": "fileReadXml"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446669Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446744Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7446945Z                     "label": "fileWriteBlocksFromStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7447060Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7447604Z                     "detail": "isolated function(string, stream\u003c[int:Unsigned8...], nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7447932Z                     "insertText": "fileWriteBlocksFromStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7448041Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7448117Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7448277Z                     "label": "fileWriteBytes",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7448391Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7448822Z                     "detail": "isolated function(string, [int:Unsigned8...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7448995Z                     "insertText": "fileWriteBytes"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449076Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449151Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449312Z                     "label": "fileWriteJson",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449428Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449710Z                     "detail": "isolated function(string, json) returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449881Z                     "insertText": "fileWriteJson"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7449961Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7450037Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7450189Z                     "label": "fileWriteLines",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7450308Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7450712Z                     "detail": "isolated function(string, [string...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7450876Z                     "insertText": "fileWriteLines"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7450956Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7451032Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7451223Z                     "label": "fileWriteLinesFromStream",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7451335Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7451834Z                     "detail": "isolated function(string, stream\u003cstring, nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7452138Z                     "insertText": "fileWriteLinesFromStream"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7452221Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7452295Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7452458Z                     "label": "fileWriteString",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7452571Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7452954Z                     "detail": "isolated function(string, string, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7453127Z                     "insertText": "fileWriteString"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7453212Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7453287Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7453440Z                     "label": "fileWriteXml",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7453640Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7454013Z                     "detail": "isolated function(string, xml, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7454180Z                     "insertText": "fileWriteXml"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7454268Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7454342Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7454478Z                     "label": "fprint",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7454588Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7455301Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7455451Z                     "insertText": "fprint"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7455532Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7455605Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7455743Z                     "label": "fprintln",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7455852Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7456564Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7456720Z                     "insertText": "fprintln"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7456797Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7456876Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7457043Z                     "label": "openReadableFile",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7457152Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7460659Z                     "detail": "isolated function(string) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7460854Z                     "insertText": "openReadableFile"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7460938Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7461015Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7461177Z                     "label": "openWritableFile",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7461290Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7462799Z                     "detail": "isolated function(string, \"APPEND\"|\"OVERWRITE\") returns error|object { isolated function attachFile(string, \"APPEND\"|\"OVERWRITE\") returns nil|error; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function write([int:Unsigned8...], int) returns int|error }",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7462982Z                     "insertText": "openWritableFile"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7463063Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7463236Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7463367Z                     "label": "print",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7463482Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7464175Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7464316Z                     "insertText": "print"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7464400Z                   },
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7464479Z                   {
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7464613Z                     "label": "println",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7464728Z                     "kind": 3,
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465414Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465645Z                     "insertText": "println"
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465724Z                   }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465799Z                 ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465873Z               }
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465939Z             ]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7465992Z FAIL
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7466155Z FAIL	github.com/ballerina-nutcracker/ballerina/ls/corpus	32.412s
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:45.7466326Z ?   	github.com/ballerina-nutcracker/ballerina/ls/protocol	[no test files]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:47.7965361Z ok  	github.com/ballerina-nutcracker/ballerina/ls/server	1.118s
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:47.7965989Z ?   	github.com/ballerina-nutcracker/ballerina/test_util	[no test files]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:47.7966539Z ?   	github.com/ballerina-nutcracker/ballerina/test_util/langlib	[no test files]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:48.0368374Z ok  	github.com/ballerina-nutcracker/ballerina/test_util/memfs	0.073s
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:48.0369073Z ?   	github.com/ballerina-nutcracker/ballerina/test_util/testharness	[no test files]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:48.1078467Z ?   	github.com/ballerina-nutcracker/ballerina/test_util/testphases	[no test files]
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:48.1078952Z FAIL
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:48.4118682Z make: *** [Makefile:120: test-wasm] Error 1
+Ubuntu WASM Build	Run WASM tests (non-corpus)	2026-12-09T03:02:48.4133296Z ##[error]Process completed with exit code 2.

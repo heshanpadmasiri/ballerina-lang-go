@@ -1,0 +1,512 @@
+-12-08T22:25:31.2853369Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2854395Z                     "detail": "isolated function(string) returns error|stream\u003cstring, nil|error\u003e",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2855126Z                     "insertText": "fileReadLinesAsStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2855479Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2855735Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2856151Z                     "label": "fileReadString",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2856549Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2857208Z                     "detail": "isolated function(string) returns string|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2857802Z                     "insertText": "fileReadString"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2858145Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2858402Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2858687Z                     "label": "fileReadXml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2858896Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2859394Z                     "detail": "isolated function(string) returns error|xml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2859701Z                     "insertText": "fileReadXml"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2859847Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2860005Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2860378Z                     "label": "fileWriteBlocksFromStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2860591Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2861676Z                     "detail": "isolated function(string, stream\u003c[int:Unsigned8...], nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2862084Z                     "insertText": "fileWriteBlocksFromStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2862224Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2862366Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2862677Z                     "label": "fileWriteBytes",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2862877Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2864130Z                     "detail": "isolated function(string, [int:Unsigned8...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2864498Z                     "insertText": "fileWriteBytes"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2864653Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2864788Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2865085Z                     "label": "fileWriteJson",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2865299Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2865841Z                     "detail": "isolated function(string, json) returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2866164Z                     "insertText": "fileWriteJson"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2866431Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2866638Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2867119Z                     "label": "fileWriteLines",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2867455Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2868296Z                     "detail": "isolated function(string, [string...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2868688Z                     "insertText": "fileWriteLines"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2868884Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2869174Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2869573Z                     "label": "fileWriteLinesFromStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2869847Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2870957Z                     "detail": "isolated function(string, stream\u003cstring, nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2871366Z                     "insertText": "fileWriteLinesFromStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2871664Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2871908Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2872283Z                     "label": "fileWriteString",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2872518Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2873385Z                     "detail": "isolated function(string, string, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2874400Z                     "insertText": "fileWriteString"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2874628Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2874802Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2875147Z                     "label": "fileWriteXml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2875563Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2876346Z                     "detail": "isolated function(string, xml, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2876729Z                     "insertText": "fileWriteXml"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2876941Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2877184Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2877484Z                     "label": "fprint",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2877760Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2879243Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2879577Z                     "insertText": "fprint"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2879836Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2893569Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2894061Z                     "label": "fprintln",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2894298Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2895700Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2895999Z                     "insertText": "fprintln"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2896148Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2896292Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2896605Z                     "label": "openReadableFile",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2896804Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2903648Z                     "detail": "isolated function(string) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2904421Z                     "insertText": "openReadableFile"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2904582Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2904722Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2905037Z                     "label": "openWritableFile",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2905239Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2907966Z                     "detail": "isolated function(string, \"APPEND\"|\"OVERWRITE\") returns error|object { isolated function attachFile(string, \"APPEND\"|\"OVERWRITE\") returns nil|error; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function write([int:Unsigned8...], int) returns int|error }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2908300Z                     "insertText": "openWritableFile"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2908443Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2908573Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2908816Z                     "label": "print",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2909019Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2910369Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2910632Z                     "insertText": "print"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2910957Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2911094Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2911343Z                     "label": "println",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2911548Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2912894Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2913168Z                     "insertText": "println"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2913299Z                   }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2913429Z                 ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2913547Z               }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2913654Z             ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2914528Z     --- FAIL: TestCorpus/completion/testdata/qualified-expression-import-overrides-prefix.json (0.08s)
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2914907Z         corpus_test.go:130: transcript output mismatch
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2915052Z             actual: [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2915173Z               {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2915393Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2915557Z                 "id": 1,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2915722Z                 "result": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2915953Z                   "capabilities": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2916231Z                     "textDocumentSync": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2916505Z                       "openClose": true,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2916735Z                       "change": 2,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2916964Z                       "save": true
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2917117Z                     },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2917400Z                     "completionProvider": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2917694Z                       "triggerCharacters": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2917883Z                         ":",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2918064Z                         "."
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2918217Z                       ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2918369Z                     },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2918674Z                     "signatureHelpProvider": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2918959Z                       "triggerCharacters": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2919149Z                         "(",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2919326Z                         ","
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2919478Z                       ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2919630Z                     }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2919905Z                   }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2920045Z                 }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2920165Z               },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2920284Z               {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2920501Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2920865Z                 "method": "textDocument/publishDiagnostics",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2921038Z                 "params": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2922153Z                   "uri": "file:///tmp/TestCorpuscompletiontestdataqualified-expression-import-overr3079774728/001/workspace%20with%20spaces/main.bal",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2922383Z                   "diagnostics": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2922530Z                     {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2922753Z                       "range": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2922985Z                         "start": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2923235Z                           "line": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2923519Z                           "character": 0
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2923820Z                         },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2924056Z                         "end": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2924304Z                           "line": 4,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2924584Z                           "character": 0
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2924757Z                         }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2924916Z                       },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2925158Z                       "severity": 1,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2925461Z                       "code": "SYNTAX_ERROR",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2925756Z                       "source": "ballerina",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2926173Z                       "message": "invalid expression statement"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2926325Z                     }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2926468Z                   ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2926590Z                 }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2926716Z               },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2926971Z               {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2927181Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2927341Z                 "id": 2,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2927509Z                 "result": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2927650Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2927990Z                     "label": "createReadableChannel",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2928195Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2934710Z                     "detail": "isolated function([int:Unsigned8...]) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2935102Z                     "insertText": "createReadableChannel"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2935248Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2935382Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2935731Z                     "label": "fileReadBlocksAsStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2935935Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2936929Z                     "detail": "isolated function(string, int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2937295Z                     "insertText": "fileReadBlocksAsStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2937438Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2937574Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2937857Z                     "label": "fileReadBytes",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2938066Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2938794Z                     "detail": "isolated function(string) returns error|readonly\u0026[int:Unsigned8...]",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2939109Z                     "insertText": "fileReadBytes"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2939367Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2939520Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2939805Z                     "label": "fileReadJson",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2940001Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2940949Z                     "detail": "isolated function(string) returns nil|boolean|int|float|decimal|string|error|[json...]|{| json... |}",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2941255Z                     "insertText": "fileReadJson"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2941396Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2941527Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2941811Z                     "label": "fileReadLines",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2942013Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2942567Z                     "detail": "isolated function(string) returns error|[string...]",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2942875Z                     "insertText": "fileReadLines"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2943017Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2943156Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2943494Z                     "label": "fileReadLinesAsStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2943895Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2944747Z                     "detail": "isolated function(string) returns error|stream\u003cstring, nil|error\u003e",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2945116Z                     "insertText": "fileReadLinesAsStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2945255Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2945394Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2945691Z                     "label": "fileReadString",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2945888Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2946407Z                     "detail": "isolated function(string) returns string|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2946726Z                     "insertText": "fileReadString"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2947020Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2947153Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2947431Z                     "label": "fileReadXml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2947800Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2948342Z                     "detail": "isolated function(string) returns error|xml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2948646Z                     "insertText": "fileReadXml"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2948801Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2948943Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2949310Z                     "label": "fileWriteBlocksFromStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2949516Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2950599Z                     "detail": "isolated function(string, stream\u003c[int:Unsigned8...], nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2951001Z                     "insertText": "fileWriteBlocksFromStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2951137Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2951272Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2951573Z                     "label": "fileWriteBytes",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2951776Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2952631Z                     "detail": "isolated function(string, [int:Unsigned8...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2952955Z                     "insertText": "fileWriteBytes"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2953100Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2953232Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2953526Z                     "label": "fileWriteJson",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2953982Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2954567Z                     "detail": "isolated function(string, json) returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2954893Z                     "insertText": "fileWriteJson"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2955043Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2955182Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2955473Z                     "label": "fileWriteLines",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2955679Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2956478Z                     "detail": "isolated function(string, [string...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2956791Z                     "insertText": "fileWriteLines"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2957092Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2957239Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2957614Z                     "label": "fileWriteLinesFromStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2957812Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2958802Z                     "detail": "isolated function(string, stream\u003cstring, nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2959196Z                     "insertText": "fileWriteLinesFromStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2959332Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2959469Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2959774Z                     "label": "fileWriteString",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2959976Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2960733Z                     "detail": "isolated function(string, string, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2961075Z                     "insertText": "fileWriteString"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2961220Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2961362Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2961644Z                     "label": "fileWriteXml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2961849Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2962584Z                     "detail": "isolated function(string, xml, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2962889Z                     "insertText": "fileWriteXml"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2963034Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2963172Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2963423Z                     "label": "fprint",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2963624Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2965160Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2965569Z                     "insertText": "fprint"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2965709Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2965847Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2966112Z                     "label": "fprintln",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2966317Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2967711Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2967999Z                     "insertText": "fprintln"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2968140Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2968279Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2968587Z                     "label": "openReadableFile",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2968795Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2975326Z                     "detail": "isolated function(string) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2975679Z                     "insertText": "openReadableFile"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2975827Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2975960Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2976268Z                     "label": "openWritableFile",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2976472Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2979004Z                     "detail": "isolated function(string, \"APPEND\"|\"OVERWRITE\") returns error|object { isolated function attachFile(string, \"APPEND\"|\"OVERWRITE\") returns nil|error; public isolated function close() returns nil|error; public isolated function write([int:Unsigned8...], int) returns int|error }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2979348Z                     "insertText": "openWritableFile"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2979497Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2979634Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2979885Z                     "label": "print",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2980086Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2981467Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2981737Z                     "insertText": "print"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2981874Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2982013Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2982276Z                     "label": "println",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2982481Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2984097Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2984400Z                     "insertText": "println"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2984541Z                   }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2984676Z                 ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2984793Z               }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2984911Z             ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2985063Z             expected: [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2985178Z               {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2985395Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2985556Z                 "id": 1,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2985720Z                 "result": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2985955Z                   "capabilities": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2986229Z                     "textDocumentSync": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2986652Z                       "openClose": true,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2986883Z                       "change": 2,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2987120Z                       "save": true
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2987277Z                     },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2987569Z                     "completionProvider": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2987867Z                       "triggerCharacters": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2988058Z                         ":",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2988241Z                         "."
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2988396Z                       ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2988555Z                     },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2988862Z                     "signatureHelpProvider": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2989149Z                       "triggerCharacters": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2989340Z                         "(",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2989519Z                         ","
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2989672Z                       ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2989823Z                     }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2989960Z                   }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2990093Z                 }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2990210Z               },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2990347Z               {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2990564Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2990950Z                 "method": "textDocument/publishDiagnostics",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2991118Z                 "params": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2991395Z                   "uri": "${root}/main.bal",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2991622Z                   "diagnostics": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2991764Z                     {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2991987Z                       "range": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2992224Z                         "start": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2992477Z                           "line": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2992751Z                           "character": 0
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2992925Z                         },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2993148Z                         "end": {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2993393Z                           "line": 4,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2993676Z                           "character": 0
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2994105Z                         }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2994272Z                       },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2994517Z                       "severity": 1,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2994950Z                       "code": "SYNTAX_ERROR",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2995250Z                       "source": "ballerina",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2995676Z                       "message": "invalid expression statement"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2995825Z                     }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2995961Z                   ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996085Z                 }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996207Z               },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996327Z               {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996538Z                 "jsonrpc": "2.0",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996689Z                 "id": 2,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996857Z                 "result": [
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2996994Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2997334Z                     "label": "createReadableChannel",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.2997540Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3004482Z                     "detail": "isolated function([int:Unsigned8...]) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3004858Z                     "insertText": "createReadableChannel"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3005132Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3005270Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3005617Z                     "label": "fileReadBlocksAsStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3005824Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3006831Z                     "detail": "isolated function(string, int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3007201Z                     "insertText": "fileReadBlocksAsStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3007346Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3007487Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3007776Z                     "label": "fileReadBytes",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3007976Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3008710Z                     "detail": "isolated function(string) returns error|readonly\u0026[int:Unsigned8...]",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3009024Z                     "insertText": "fileReadBytes"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3009160Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3009297Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3009584Z                     "label": "fileReadJson",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3009790Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3010746Z                     "detail": "isolated function(string) returns nil|boolean|int|float|decimal|string|error|[json...]|{| json... |}",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3011054Z                     "insertText": "fileReadJson"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3011198Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3011337Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3011619Z                     "label": "fileReadLines",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3011822Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3012381Z                     "detail": "isolated function(string) returns error|[string...]",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3012688Z                     "insertText": "fileReadLines"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3012831Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3012968Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3013310Z                     "label": "fileReadLinesAsStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3013511Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3014380Z                     "detail": "isolated function(string) returns error|stream\u003cstring, nil|error\u003e",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3014748Z                     "insertText": "fileReadLinesAsStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3015010Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3015157Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3015454Z                     "label": "fileReadString",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3015658Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3016175Z                     "detail": "isolated function(string) returns string|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3016499Z                     "insertText": "fileReadString"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3016645Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3016776Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3017055Z                     "label": "fileReadXml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3017263Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3017763Z                     "detail": "isolated function(string) returns error|xml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3018073Z                     "insertText": "fileReadXml"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3018217Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3018356Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3018731Z                     "label": "fileWriteBlocksFromStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3018949Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3020030Z                     "detail": "isolated function(string, stream\u003c[int:Unsigned8...], nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3020432Z                     "insertText": "fileWriteBlocksFromStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3020569Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3020708Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3021004Z                     "label": "fileWriteBytes",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3021203Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3022063Z                     "detail": "isolated function(string, [int:Unsigned8...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3022389Z                     "insertText": "fileWriteBytes"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3022706Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3022838Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3023139Z                     "label": "fileWriteJson",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3023347Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3024249Z                     "detail": "isolated function(string, json) returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3024582Z                     "insertText": "fileWriteJson"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3024740Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3024880Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3025168Z                     "label": "fileWriteLines",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3025371Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3026166Z                     "detail": "isolated function(string, [string...], \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3026486Z                     "insertText": "fileWriteLines"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3026626Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3026764Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3027140Z                     "label": "fileWriteLinesFromStream",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3027339Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3028341Z                     "detail": "isolated function(string, stream\u003cstring, nil|error\u003e, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3028733Z                     "insertText": "fileWriteLinesFromStream"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3028878Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3029010Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3029310Z                     "label": "fileWriteString",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3029512Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3030264Z                     "detail": "isolated function(string, string, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3030592Z                     "insertText": "fileWriteString"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3030736Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3030874Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3031151Z                     "label": "fileWriteXml",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3031361Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3032094Z                     "detail": "isolated function(string, xml, \"APPEND\"|\"OVERWRITE\") returns nil|error",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3032543Z                     "insertText": "fileWriteXml"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3032696Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3032837Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3033089Z                     "label": "fprint",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3033288Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3035062Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3035346Z                     "insertText": "fprint"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3035490Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3035622Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3035885Z                     "label": "fprintln",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3036088Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3037489Z                     "detail": "isolated function(1|2, nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3037778Z                     "insertText": "fprintln"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3037921Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3038062Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3038368Z                     "label": "openReadableFile",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3038574Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3045423Z                     "detail": "isolated function(string) returns error|object { isolated function attachBytes([int:Unsigned8...]) returns nil|error; isolated function attachFile(string) returns nil|error; public isolated function base64Decode() returns error|...; private isolated function base64DecodeBytes() returns error|[int:Unsigned8...]; public isolated function base64Encode() returns error|...; private isolated function base64EncodeBytes() returns error|[int:Unsigned8...]; public isolated function blockStream(int) returns error|stream\u003creadonly\u0026[int:Unsigned8...], nil|error\u003e; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function read(int) returns error|[int:Unsigned8...]; public isolated function readAll() returns error|readonly\u0026[int:Unsigned8...] }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3045974Z                     "insertText": "openReadableFile"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3046121Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3046263Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3046571Z                     "label": "openWritableFile",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3046783Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3049543Z                     "detail": "isolated function(string, \"APPEND\"|\"OVERWRITE\") returns error|object { isolated function attachFile(string, \"APPEND\"|\"OVERWRITE\") returns nil|error; public isolated function close() returns nil|error; public isolated function init() returns nil; public isolated function write([int:Unsigned8...], int) returns int|error }",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3049886Z                     "insertText": "openWritableFile"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3050024Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3050162Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3050419Z                     "label": "print",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3050618Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3051993Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3052264Z                     "insertText": "print"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3052407Z                   },
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3052541Z                   {
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3052798Z                     "label": "println",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3053007Z                     "kind": 3,
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3054486Z                     "detail": "isolated function(nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...) returns nil",
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3054768Z                     "insertText": "println"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3054909Z                   }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3055040Z                 ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3055279Z               }
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3055404Z             ]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3055510Z FAIL
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3055801Z FAIL	github.com/ballerina-nutcracker/ballerina/ls/corpus	105.157s
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:31.3056115Z ?   	github.com/ballerina-nutcracker/ballerina/ls/protocol	[no test files]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:34.6612428Z ok  	github.com/ballerina-nutcracker/ballerina/ls/server	1.849s
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:34.6613941Z ?   	github.com/ballerina-nutcracker/ballerina/test_util	[no test files]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:34.6615250Z ?   	github.com/ballerina-nutcracker/ballerina/test_util/langlib	[no test files]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.0235835Z ok  	github.com/ballerina-nutcracker/ballerina/test_util/memfs	0.127s
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.0236965Z ?   	github.com/ballerina-nutcracker/ballerina/test_util/testharness	[no test files]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.1363289Z ?   	github.com/ballerina-nutcracker/ballerina/test_util/testphases	[no test files]
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.1364056Z FAIL
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.4358827Z make: *** [Makefile:120: test-wasm] Error 1
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.4376299Z ##[error]Process completed with exit code 2.
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.4516696Z Post job cleanup.
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5469561Z [command]/usr/bin/git version
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5520129Z git version 2.56.1
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5563518Z Temporarily overriding HOME='/home/runner/work/_temp/d56b98de-391c-43d4-b07f-c9ff8dce2a08' before making global git config changes
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5565229Z Adding repository directory to the temporary git global config as a safe directory
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5569567Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ballerina/ballerina
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5610087Z Removing SSH command configuration
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5617992Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.5664023Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6052871Z Removing HTTP extra header
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6059588Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6112241Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6540560Z Removing includeIf entries pointing to credentials config files
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6561459Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6585943Z includeif.gitdir:/home/runner/work/ballerina/ballerina/.git.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6586872Z includeif.gitdir:/home/runner/work/ballerina/ballerina/.git/worktrees/*.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6587427Z includeif.gitdir:/github/workspace/.git.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6587901Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6601144Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/ballerina/ballerina/.git.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6631206Z /home/runner/work/_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6648196Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/ballerina/ballerina/.git.path /home/runner/work/_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6730827Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/ballerina/ballerina/.git/worktrees/*.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6764014Z /home/runner/work/_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6774510Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/ballerina/ballerina/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6814599Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6841932Z /github/runner_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6851764Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6891061Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6916802Z /github/runner_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6925969Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.6970704Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.7295668Z Removing credentials config '/home/runner/work/_temp/git-credentials-70a2a6bb-d6ac-4ab7-9645-146c18ce499e.config'
+Ubuntu WASM Build	UNKNOWN STEP	2026-12-08T22:25:35.7473274Z Cleaning up orphan processes
