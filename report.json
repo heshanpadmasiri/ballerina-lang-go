@@ -1,0 +1,331 @@
+{
+ "run": "8da578cfc300ff0f",
+ "unit": "ballerina-nutcracker/ballerina#1189",
+ "status": "ready",
+ "reason": "",
+ "base": "eda874400bd931ab80824df95255eba2153bd70e",
+ "branches": [
+  {
+   "pr": 1189,
+   "head": "feat/worker-msg-passing",
+   "managed": "shepherd/feat/worker-msg-passing",
+   "original": "fc5b78cdfa27ed370072250b3e9d23be84a28481",
+   "sha": "8188cbd58f5a43d5286f16f945781a582e7e833d",
+   "tree": "1ea618496205790e47b0159658f849d48621196d",
+   "squashed_tree": "1ea618496205790e47b0159658f849d48621196d"
+  },
+  {
+   "pr": 1221,
+   "head": "fix/worker-capture",
+   "managed": "shepherd/fix/worker-capture",
+   "original": "263871ca8b724b0554318d5266d78de56abe0027",
+   "sha": "048c8472a2f8762422f7826a7a87eb142d8324fe",
+   "tree": "9cf04da754834eccde8ebee0a097f36193753297",
+   "squashed_tree": "9cf04da754834eccde8ebee0a097f36193753297"
+  },
+  {
+   "pr": 1238,
+   "head": "feat/fork-stmt",
+   "managed": "shepherd/feat/fork-stmt",
+   "original": "ec6a411354e616e32056af7853c1ef2dca02ab8f",
+   "sha": "ac2bfb8a005143f88e80584b8a422aaba2db16c3",
+   "tree": "b9a850b347d743670012d78115defe13f6cf8011",
+   "squashed_tree": "b9a850b347d743670012d78115defe13f6cf8011"
+  },
+  {
+   "pr": 1933,
+   "head": "docs/spec-2024r1",
+   "managed": "shepherd/docs/spec-2024r1",
+   "original": "2d7daf3dccd0be3246d97fe33db0ba96eab013f4",
+   "sha": "11179a265be69ee4c7fdbba540b8a85ec47fab67",
+   "tree": "063ca1443061354fd2d1cef01ca9f8c277e9850f",
+   "squashed_tree": "063ca1443061354fd2d1cef01ca9f8c277e9850f"
+  },
+  {
+   "pr": 1934,
+   "head": "chore/semantics-sumtype-lint",
+   "managed": "shepherd/chore/semantics-sumtype-lint",
+   "original": "58d3d645eb3995700031736d22bfc9f79850aff3",
+   "sha": "58d3d645eb3995700031736d22bfc9f79850aff3",
+   "tree": "376a088059874bb61567a7bfcdbd9637d6516b82",
+   "squashed_tree": "376a088059874bb61567a7bfcdbd9637d6516b82"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "8188cbd58f5a43d5286f16f945781a582e7e833d",
+    "target": "e2367bd78ebc6fe5dc0126c9e6aa647ccecc8b12",
+    "branch": "shepherd/feat/worker-msg-passing",
+    "why": "1189-1: drop the duplicate gochecksumtype entry in .golangci/frontend.yml that the commit added"
+   },
+   {
+    "sha": "f0d1a21792cb302f44b202e57aaf0db441b49234",
+    "target": "ea1b902d48e8e6c76db85bbf7e036cb7ceec49fa",
+    "branch": "shepherd/feat/fork-stmt",
+    "why": "1238-1: point the lifecycle-constant comment at desugar's listenerMethodFor"
+   },
+   {
+    "sha": "ac2bfb8a005143f88e80584b8a422aaba2db16c3",
+    "target": "ea1b902d48e8e6c76db85bbf7e036cb7ceec49fa",
+    "branch": "shepherd/feat/fork-stmt",
+    "why": "1238-2: make lint-generated-names wait for lint-configs like the other lint gates"
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1189,
+   "goals": [
+    "Worker message passing between peer workers per spec 7.8: async send, sync send, single/multiple receive, flush",
+    "Peer resolution and send-receive correspondence analysis (7.8.4) with failure types",
+    "Runtime queues, Clone on send, panic/failure propagation"
+   ],
+   "non_goals": [
+    "Alternate receive",
+    "Fork statement (#931 / #1238)",
+    "Unrelated lint-tier changes"
+   ],
+   "source": "issue #932"
+  },
+  {
+   "pr": 1221,
+   "goals": [
+    "Worker wording in capture diagnostics for named workers in isolated functions",
+    "self implicitly final (assignment rejected), with narrowing of self surviving into capturing lambdas/workers",
+    "subset11.md note"
+   ],
+   "non_goals": [
+    "The capture rule itself (already in place since #978)",
+    "Isolation inference for lambdas/named workers (#938)"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1238,
+   "goals": [
+    "fork { named-worker-decl+ } per spec 7.5: parallel start, scope of worker names, peer set limited to fork workers",
+    "Captures, wait, message passing, isolation and locks for fork workers",
+    "Worker regions refactor shared by body and fork",
+    "Generated-name constants and their lint (included by the author's choice)"
+   ],
+   "non_goals": [
+    "transactional workers and on fail",
+    "Forks in module-level initializer lambdas, default params, field initializers",
+    "Alternate receive"
+   ],
+   "source": "issue #931 + PR body"
+  },
+  {
+   "pr": 1933,
+   "goals": [
+    "Point spec links in subset11.md, ARCHITECTURE.md and code comments at 2024R1",
+    "Fix the Iterable anchor",
+    "Record in AGENTS.md that Nutcracker follows 2024R1"
+   ],
+   "non_goals": [
+    "Released subset docs (subset1-10) and released corpus comments",
+    "Any behaviour change"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1934,
+   "goals": [
+    "Enable gochecksumtype in semantics/.golangci.yml"
+   ],
+   "non_goals": [
+    "Any behaviour change"
+   ],
+   "source": "PR body (not worked: owner is closing #1934)"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1189-1",
+   "pr": 1189,
+   "thread_id": "PRRT_kwDOPML5vs7BmQDp",
+   "comment_id": 4852423498,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#discussion_r4852423498",
+   "reviewer": "warunalakshitha",
+   "summary": "`gochecksumtype` is listed twice in `.golangci/frontend.yml`'s enable list; main already enables it.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "At the pinned head the PR's only change to .golangci/frontend.yml is `+    - gochecksumtype` at line 6, while main (188cc231 chore(lint): enforce module lint tiers) already lists it at line 12 with its settings block. The entry is a leftover from a rebase. Removing it leaves the PR with no change to the file, and lint behaviour is unchanged because golangci-lint de-duplicates enabled linters. Local golangci-lint (go1.25 build) cannot load the go1.27 config, so check_lint_configs.py could not be run here.",
+   "fixup": "8188cbd58f5a43d5286f16f945781a582e7e833d",
+   "reply": "[AI RESPONSE] Fixed in {fix:8188cbd58f5a43d5286f16f945781a582e7e833d}: dropped the duplicate `gochecksumtype` entry. main already enables it (with its settings) in `.golangci/frontend.yml`, so this PR no longer touches that file."
+  },
+  {
+   "id": "1189-g5",
+   "pr": 1189,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7542366144",
+   "reviewer": "warunalakshitha",
+   "summary": "Review-bot summary: 1 Important + 1 Nit open, and 5 items flagged for a human (flush-then-panic rule, failure type = peer's whole return type, return before send/flush rejected, strict-tier duplicate, unchecked //sumtype:decl in semantics).",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "The Nit is 1189-1 (fixed). The 'Important' finding is not among the unresolved threads in the context, so it could not be identified. The summary's 'Checked: -race message tests: still fails' line may point at it. The five human items each already have an author answer in their own (resolved) threads. Three of them turn on which spec version applies and how 7.8 failure typing works. That is a language-semantics decision, and the behaviour policy says to raise it with the owner. The strict-tier duplicate no longer exists (.golangci/strict.yml lists gochecksumtype once), and #1934 addresses the sumtype item.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1238-1",
+   "pr": 1238,
+   "thread_id": "PRRT_kwDOPML5vs7BmDz9",
+   "comment_id": 4852341113,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#discussion_r4852341113",
+   "reviewer": "warunalakshitha",
+   "summary": "Comment in common/constants/constants.go points at `desugar.ListenerMethodFor`, which no longer exists.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "desugar/desugar.go:854 defines the unexported `listenerMethodFor`, and `git grep ListenerMethodFor` matched only this comment, which ea1b902d introduced. I updated the comment to match the reviewer's suggested text.",
+   "fixup": "f0d1a21792cb302f44b202e57aaf0db441b49234",
+   "reply": "[AI RESPONSE] Fixed in {fix:f0d1a21792cb302f44b202e57aaf0db441b49234}: the comment now points at `listenerMethodFor` in desugar."
+  },
+  {
+   "id": "1238-2",
+   "pr": 1238,
+   "thread_id": "PRRT_kwDOPML5vs7BmD0P",
+   "comment_id": 4852341138,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#discussion_r4852341138",
+   "reviewer": "warunalakshitha",
+   "summary": "`lint-generated-names` doesn't take `lint-configs` as an order-only prerequisite like the other lint gates.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "At the pinned head, `make -n lint-generated-names` did not run check_lint_configs.py, while `make -n lint-walks` did. The PR added this target. After the fix, `make -n lint-generated-names` runs check_lint_configs.py first.",
+   "fixup": "ac2bfb8a005143f88e80584b8a422aaba2db16c3",
+   "reply": "[AI RESPONSE] Fixed in {fix:ac2bfb8a005143f88e80584b8a422aaba2db16c3}: `lint-generated-names` is added to the `| lint-configs` order-only rule alongside the other lint gates."
+  },
+  {
+   "id": "1238-g5",
+   "pr": 1238,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1238#issuecomment-7542172435",
+   "reviewer": "warunalakshitha",
+   "summary": "Review-bot summary: 2 Nits open (1238-1, 1238-2) and 4 items for a human (re-inlined innermostFunction walk, narrowing lost after an unwaited fork writer, generated-names lint bundled in this PR, the generatednames README).",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Both Nits are fixed. The author answered all four human items in their own threads (keeping current design/scope by choice). Whether to keep the generatednames lint and README in #1238 is a scope call for the owner and the reviewer.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./... (per_commit, squash dry-run over #1189..#1933)",
+   "ref": "tmp/docs/spec-2024r1 (squashed)",
+   "exit": 0,
+   "seconds": 136
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/worker-msg-passing",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/worker-capture",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/fork-stmt",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go test -count=1 ./compiler-tools/generatednames/...",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... ./st/... ./values/... ./corpus/... ./test_util/...",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 856
+  }
+ ],
+ "decisions": [
+  {
+   "what": "No rebase needed: base_sha is already the parent of the bottom commit of #1189 and every PR is stacked on the pinned head of the PR below it.",
+   "why": "merge-base(base_sha, each head) == base_sha; each pinned head is an ancestor of the next.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Left shepherd/chore/semantics-sumtype-lint exactly at its pinned head 58d3d645 and did not restack it onto the fixed #1933 branch. Its threads are unanswered and it was excluded from the squash dry-run and checks.",
+   "why": "owner_answers[1934]: the owner is closing #1934.",
+   "alternative": "Restack it onto shepherd/docs/spec-2024r1",
+   "confidence": "high"
+  },
+  {
+   "what": "Fixed 1189-1 even though the author earlier declined the same 'duplicate gochecksumtype' finding for the strict tier.",
+   "why": "Here the duplicate is a rebase leftover and is the PR's only change to frontend.yml. Removing it changes no behaviour and drops an unrelated file from the PR's diff. The strict-tier duplicate no longer exists at the pinned head either.",
+   "alternative": "Classify as invalid (style claim, no written rule against duplicate linter entries)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Did not classify bot status comments: benchmark reports (1189-g1..g3, 1221-g1..g3, 1238-g1..g3, 1933-g2..g4), codecov (1221-g4, 1933-g5), CodeRabbit rate-limit/summary/acknowledgement replies (1189-g4, 1221-g5, 1238-g4, 1933-g1, 1933-g6) and empty review-header bodies 'inline findings for <sha>' (1189-g6..g12, 1221-g6..g8, 1238-g6..g11). Also did not classify 1933-g7 (bot summary with 0 findings).",
+   "why": "They request no change. The benchmark deltas were measured on older heads, mostly fall within the noise the reports themselves describe, and the HTTP benchmark reports no significant regression.",
+   "alternative": "Classify each as invalid",
+   "confidence": "medium"
+  },
+  {
+   "what": "Did not address the 'changes requested' review on #1238 (pullrequestreview-6055635717) beyond its inline threads.",
+   "why": "That review's body is not in the context folder. The only unresolved inline threads on #1238 are 1238-1 and 1238-2, and both are fixed.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "The squash dry-run used the prescribed command with --update-refs. That moved the shepherd/* branches as well as tmp/*, because the shepherd and tmp branches pointed at the same commits. I restored every shepherd/* branch to its pre-dry-run SHA from the reflog and checked that its tree equals the recorded squashed_tree.",
+   "why": "Managed branches must keep the fixup commits unsquashed.",
+   "alternative": "",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 1189,
+   "question": "The review bot leaves three spec questions for a human: (a) should worker `a` panic after its flush already returned the error? (b) should the send/receive failure type be the peer's whole declared error type, or only the errors that can end the worker before the slot? (c) should a return before a send/flush be a compile error under the 7.8.4 send-set rule, given that the reviewer read spec master, which has no send sets? The author answered each one in its thread.",
+   "options": [
+    "Keep the author's answers (they follow 2024R1, which #1933 makes the documented reference)",
+    "Relax (b) and/or (c) toward a narrower failure type / allowing conditional sends, and update subset11.md"
+   ],
+   "recommendation": "Keep the author's answers. #1933 records 2024R1 as the reference spec, and the reviewer cited spec master (2022R4 preview), so the reply should point that out. If you agree, list (b) as a documented restriction in subset11.md, since the bot notes subset docs list no such restriction."
+  },
+  {
+   "pr": 1189,
+   "question": "The bot summary for #1189 still counts '1 Important' finding open and says 'Checked: -race message tests: still fails'. That finding is not among the unresolved threads given to this run. Is it resolved, or does it need work?",
+   "options": [
+    "Already resolved/answered; no action",
+    "Give the thread to a follow-up run"
+   ],
+   "recommendation": "Check the resolved threads on #1189 for the Important finding. If a -race failure in the message tests is still open, it should be fixed in #1189 before merge."
+  },
+  {
+   "pr": 1238,
+   "question": "Should the generated-names lint (compiler-tools/generatednames, its README and the common/constants move) stay in #1238 or be split out? The reviewer flagged it as unrelated to fork support. The author kept it by choice.",
+   "options": [
+    "Keep in #1238 (current)",
+    "Split into a separate PR stacked on #1238"
+   ],
+   "recommendation": "Keep in #1238 as the author decided. The PR body already states it under Approach."
+  }
+ ],
+ "reruns": [],
+ "pr_edits": []
+}
