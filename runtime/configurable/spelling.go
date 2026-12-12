@@ -16,7 +16,10 @@
 
 package configurable
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // spellingsFor returns the key paths that may name configurable variable name of module
 // (org, pkg, module), in the order they are tried and reported.
@@ -31,4 +34,15 @@ func spellingsFor(root RootModule, org, pkg, module, name string) [][]string {
 	default:
 		return [][]string{qualified}
 	}
+}
+
+// sharedModuleKey returns the name of the module of the program whose [module] table has a key of
+// configurable variable name of the root module (org, module): a module of the root package named
+// module.name. It returns "" when there is none.
+func sharedModuleKey(root RootModule, org, module, name string) string {
+	shared := module + "." + name
+	if org != root.Org || module != root.Module || !slices.Contains(root.PackageModules, shared) {
+		return ""
+	}
+	return shared
 }

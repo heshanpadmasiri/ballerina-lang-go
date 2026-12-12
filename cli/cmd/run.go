@@ -345,7 +345,7 @@ func compileAndRun(
 	pal, cleanupSignals := palnative.NewPlatform()
 	defer cleanupSignals()
 	root := birPkgs[len(birPkgs)-1].PackageID
-	pal.Config.Get = configurable.NewGet(pal.FS, pal.OS, programArgs, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
+	pal.Config.Get = configurable.NewGet(pal.FS, pal.OS, programArgs, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value(), PackageModules: configurable.PackageModules(birPkgs, root.OrgName.Value(), root.PkgName.Value())})
 	rt := runtime.NewRuntime(pal, tyEnv)
 	var initErr error
 	for _, birPkg := range birPkgs {

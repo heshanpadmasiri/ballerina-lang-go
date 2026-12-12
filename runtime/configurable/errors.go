@@ -29,6 +29,12 @@ func clashError(name, source string, spellings []string) error {
 	return fmt.Errorf("configurable variable '%s' is given more than once in %s: '%s'", name, source, strings.Join(spellings, "', '"))
 }
 
+// sharedModuleKeyError reports that key, a key of variable name in source, names a table that is
+// also the configuration of module.
+func sharedModuleKeyError(name, module, source, key string) error {
+	return fmt.Errorf("configurable variable '%s' and module '%s' share the key '%s' in %s", name, module, key, source)
+}
+
 // typeError reports that the value found for path, described by found, does not belong to ty.
 func typeError(tc semtypes.Context, ty semtypes.SemType, path, found string) error {
 	return fmt.Errorf("configurable variable '%s' is expected to be of type '%s', but found '%s'", path, semtypes.ToString(tc, ty), found)

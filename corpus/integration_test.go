@@ -352,7 +352,7 @@ func runInterpretPhase(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env, stdoutBuf,
 	}()
 	platform := pal.Platform()
 	root := birPkgs[len(birPkgs)-1].PackageID
-	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
+	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value(), PackageModules: configurable.PackageModules(birPkgs, root.OrgName.Value(), root.PkgName.Value())})
 	rt := runtime.NewRuntime(platform, tyEnv)
 	hasLifecycle := false
 	for _, birPkg := range birPkgs {
@@ -426,7 +426,7 @@ func runProjectInterpretPhase(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env, abs
 	platform := pal.Platform()
 	platform.FS.Getwd = func() (string, error) { return absProjectDir, nil }
 	root := birPkgs[len(birPkgs)-1].PackageID
-	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
+	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value(), PackageModules: configurable.PackageModules(birPkgs, root.OrgName.Value(), root.PkgName.Value())})
 	rt := runtime.NewRuntime(platform, tyEnv)
 	hasLifecycle := false
 	for _, birPkg := range birPkgs {

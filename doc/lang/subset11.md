@@ -23,6 +23,7 @@
   - A value from one source that is not valid for the variable's type makes initialization fail, even when a later source gives a valid value
   - Configuration keys that name no configurable variable are ignored
   - A configurable variable is named by `org.module.name`, where `module` is the full module name. The org may be left out only for a module of the root package, and both the org and the module only for the root module, so a variable of any other package, including one with the root package's org, is configured only under its org-qualified key
+  - A root-module configurable variable whose name is that of a module of the root package (for example `db` and the module `modname.db`) shares its module-qualified key (`[modname.db]`) with that module's variables. If that module is part of the program, the key names a table and the variable's type admits a mapping, the variable's initialization fails with a configuration error instead of taking the module's table
   - A TOML float for a type that admits both `float` and `decimal`, such as `anydata` or `json`, is rejected as ambiguous
   - A configured record value must give every field of the record, including fields that have a default value
   - A configured list value must give exactly as many members as a fixed-length list type has, and at least as many as the required members of a list type with a rest type; a shorter TOML array is rejected rather than filled with filler values

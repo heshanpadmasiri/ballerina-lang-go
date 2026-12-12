@@ -535,7 +535,7 @@ func Run(t testing.TB, tc test_util.TestCase, pal TestPal, externs []ExternRegis
 		platform.FS.Getwd = func() (string, error) { return filepath.Abs(tc.InputPath) }
 	}
 	root := birPkgs[len(birPkgs)-1].PackageID
-	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
+	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value(), PackageModules: configurable.PackageModules(birPkgs, root.OrgName.Value(), root.PkgName.Value())})
 	rt := runtime.NewRuntime(platform, tyEnv)
 	for _, e := range externs {
 		runtime.RegisterExternFunction(rt, e.Org, e.Module, e.FuncName, e.Impl)

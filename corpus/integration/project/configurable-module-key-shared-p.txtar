@@ -1,0 +1,4 @@
+-- stdout --
+-- stderr --
+error: configurable variable 'db' and module 'modshared.db' share the key 'modshared.db' in Config.toml
+        at testorg/modshared:init(main.bal:25)

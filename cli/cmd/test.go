@@ -571,7 +571,7 @@ func runTestsForModule(cmd *cobra.Command, opts *testCmdOptions, stderr io.Write
 	tyEnv := project.Environment().TypeEnv()
 	pal, cleanupSignals := palnative.NewPlatform()
 	defer cleanupSignals()
-	root := configurable.RootModule{Org: rootOrg, Package: pkgName, Module: moduleName}
+	root := configurable.RootModule{Org: rootOrg, Package: pkgName, Module: moduleName, PackageModules: configurable.PackageModules(birPkgs, rootOrg, pkgName)}
 	pal.Config.Get = configurable.NewTestGet(pal.FS, pal.OS, root, projectDir)
 	rt := runtime.NewRuntime(pal, tyEnv)
 	for _, birPkg := range birPkgs {

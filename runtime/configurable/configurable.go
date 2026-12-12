@@ -25,6 +25,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/common/tomlparser"
 	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
@@ -37,6 +38,20 @@ type RootModule struct {
 	Org     string
 	Package string
 	Module  string
+	// PackageModules are the names of the root package's modules that are part of the program.
+	PackageModules []string
+}
+
+// PackageModules returns the names of the modules of package (org, pkg) among birPkgs.
+func PackageModules(birPkgs []*bir.BIRPackage, org, pkg string) []string {
+	var modules []string
+	for _, birPkg := range birPkgs {
+		module := birPkg.PackageID.Name.Value()
+		if birPkg.PackageID.OrgName.Value() == org && (module == pkg || strings.HasPrefix(module, pkg+".")) {
+			modules = append(modules, module)
+		}
+	}
+	return modules
 }
 
 // NewGet returns a pal.Config.Get that reads configuration through fs and os and from args,
@@ -98,7 +113,7 @@ func getFrom(os pal.OS, args []string, root RootModule, readDocuments func() ([]
 		if documentsErr != nil {
 			return nil, false, documentsErr
 		}
-		return getFromTOML(tc, ty, name, spellings, documents)
+		return getFromTOML(tc, ty, name, spellings, sharedModuleKey(root, org, module, name), documents)
 	}
 }
 
@@ -152,8 +167,10 @@ func getFromText(tc semtypes.Context, ty semtypes.SemType, name string, source t
 }
 
 // getFromTOML returns the value of variable name given by one of spellings in the first of
-// documents that gives it, converted to ty.
-func getFromTOML(tc semtypes.Context, ty semtypes.SemType, name string, spellings [][]string, documents []tomlDocument) (values.BalValue, bool, error) {
+// documents that gives it, converted to ty. sharedModule, when not empty, is the module whose
+// [module] table a module-qualified spelling of the variable also names; such a table is an error
+// rather than the variable's value.
+func getFromTOML(tc semtypes.Context, ty semtypes.SemType, name string, spellings [][]string, sharedModule string, documents []tomlDocument) (values.BalValue, bool, error) {
 	for _, document := range documents {
 		var found []string
 		var value tomlparser.Value
@@ -161,6 +178,9 @@ func getFromTOML(tc semtypes.Context, ty semtypes.SemType, name string, spelling
 			// A table under a module-qualified spelling may be a module's section rather than
 			// the variable's value, so it gives a value only if ty admits a mapping.
 			if v, ok := lookup(document.root, spelling); ok && (len(spelling) == 1 || v.Kind() != tomlparser.KindTable || semtypes.ContainsBasicType(ty, semtypes.Mapping)) {
+				if sharedModule != "" && len(spelling) > 1 && v.Kind() == tomlparser.KindTable {
+					return nil, false, sharedModuleKeyError(name, sharedModule, document.name, strings.Join(spelling, "."))
+				}
 				found = append(found, strings.Join(spelling, "."))
 				value = v
 			}
