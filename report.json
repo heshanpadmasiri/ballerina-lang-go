@@ -1,0 +1,1623 @@
+{
+ "run": "0fff6b5465355af9",
+ "unit": "ballerina-nutcracker/ballerina#1626",
+ "status": "ready",
+ "reason": "",
+ "base": "f2999d6b81fe34d3f56ff4fcae4c8221e5faa956",
+ "branches": [
+  {
+   "pr": 1626,
+   "head": "fix/1561",
+   "managed": "shepherd/fix/1561",
+   "original": "9592ea4ebe7091b216e6abc546015ad20ff636de",
+   "sha": "6ba9c63835a3e53741f21b6319e9280bb7aa1fe9",
+   "tree": "668541d282ac796fc73be7a9ed630a5d831b7e85",
+   "squashed_tree": "668541d282ac796fc73be7a9ed630a5d831b7e85"
+  },
+  {
+   "pr": 1638,
+   "head": "fix/972",
+   "managed": "shepherd/fix/972",
+   "original": "ae306f411ceac6e329a99f18fac20faa31c2b1a7",
+   "sha": "8f86f6d87e4cc15e509fb1f050cbc1e4feeff9cb",
+   "tree": "59351f502fc3f293a3570d0c2e6ce7b4346ba06c",
+   "squashed_tree": "59351f502fc3f293a3570d0c2e6ce7b4346ba06c"
+  },
+  {
+   "pr": 1639,
+   "head": "fix/1278",
+   "managed": "shepherd/fix/1278",
+   "original": "707c6fa3f3c045f0d2be592db7905a1002fb61c3",
+   "sha": "95e68c24682e2d8c12fb680109d12d5c4c8f05f5",
+   "tree": "91919897ad4f06ca038a072072a7c30ad68c2dd2",
+   "squashed_tree": "91919897ad4f06ca038a072072a7c30ad68c2dd2"
+  },
+  {
+   "pr": 1640,
+   "head": "fix/1295",
+   "managed": "shepherd/fix/1295",
+   "original": "47203a3c414d7eef4b67dacd4ebc10d5fcb9354d",
+   "sha": "62ebde659f222a51c9d4a57b9b7ed17f99340367",
+   "tree": "8c23977993c288a0fbea2e4c369385b201f610fc",
+   "squashed_tree": "8c23977993c288a0fbea2e4c369385b201f610fc"
+  },
+  {
+   "pr": 1641,
+   "head": "fix/1279",
+   "managed": "shepherd/fix/1279",
+   "original": "aa2ee4e5a724cd96be82098d6aa701485ddfaa04",
+   "sha": "6fb14c54fdc287da54fe66649adc90a8c7fc7ebb",
+   "tree": "2812bfb3e865ddce3d2cbc6c6fa022356429525d",
+   "squashed_tree": "2812bfb3e865ddce3d2cbc6c6fa022356429525d"
+  },
+  {
+   "pr": 1642,
+   "head": "fix/1423",
+   "managed": "shepherd/fix/1423",
+   "original": "7a7694bbe6073bad99de3bbf177f3d72f53af3fd",
+   "sha": "a90a6e0b6c7056167d3823ad41e90da3073aa95c",
+   "tree": "ccd49794d7af527e905f0f79c963222fbc0b27fb",
+   "squashed_tree": "ccd49794d7af527e905f0f79c963222fbc0b27fb"
+  },
+  {
+   "pr": 1647,
+   "head": "fix/1151",
+   "managed": "shepherd/fix/1151",
+   "original": "40eea80a76441060a621becc6fff2f1ea735906b",
+   "sha": "772c6cabe9f00010fe2058066818202a08216108",
+   "tree": "f9273b2869ebca638c115af2bbf94ec9ebe12e30",
+   "squashed_tree": "f9273b2869ebca638c115af2bbf94ec9ebe12e30"
+  },
+  {
+   "pr": 1661,
+   "head": "fix/1556",
+   "managed": "shepherd/fix/1556",
+   "original": "3d084f85f3b9ea23306fc5772703d1db9b0dc458",
+   "sha": "76b041fd63eda748ed685311f195df7e75576d1b",
+   "tree": "130a821e331befb599684b9188cc119352f1b8e9",
+   "squashed_tree": "130a821e331befb599684b9188cc119352f1b8e9"
+  },
+  {
+   "pr": 1662,
+   "head": "fix/1294",
+   "managed": "shepherd/fix/1294",
+   "original": "421e2c1ca26320b02263279736d17bc88b3b589e",
+   "sha": "6a7bbeaa3f8aa325eafda5f5d4810120a3ab7f9a",
+   "tree": "b58b6d5fd9e544c5b996eaf3f63f1114bcc46cec",
+   "squashed_tree": "b58b6d5fd9e544c5b996eaf3f63f1114bcc46cec"
+  },
+  {
+   "pr": 1665,
+   "head": "fix/1454",
+   "managed": "shepherd/fix/1454",
+   "original": "659236a3b5b39419b9bde4d01ed5f6dc58992a6f",
+   "sha": "e6853e244c09fe322efd991666404e407a6d7de9",
+   "tree": "9f0e2187dc8d2e32526c430cea7ca1953003577c",
+   "squashed_tree": "9f0e2187dc8d2e32526c430cea7ca1953003577c"
+  },
+  {
+   "pr": 1666,
+   "head": "fix/1228",
+   "managed": "shepherd/fix/1228",
+   "original": "8dfdc4edb9c800ab04fedadfd00f77e160912f41",
+   "sha": "79a1034e5cef6bab681c9cb2a3508b3a09768fd6",
+   "tree": "a2d2dab635677a22fe56c6f52b46524cd3570f1d",
+   "squashed_tree": "a2d2dab635677a22fe56c6f52b46524cd3570f1d"
+  },
+  {
+   "pr": 1702,
+   "head": "fix/dupl",
+   "managed": "shepherd/fix/dupl",
+   "original": "df0413c51a2c332ba2bd3a7c3f137923e93e747b",
+   "sha": "1ed395eeaed1c83f5bf7092d979c99a51ed8150d",
+   "tree": "58e340bc604b45e00ddcbbae7a45d32e0412ad72",
+   "squashed_tree": "58e340bc604b45e00ddcbbae7a45d32e0412ad72"
+  },
+  {
+   "pr": 1739,
+   "head": "fix/1327",
+   "managed": "shepherd/fix/1327",
+   "original": "8a56b2415e5f185c594e25a5ed41d698ac4a9a23",
+   "sha": "4f3d95d282721a780f07f1df4794d5d4c326c5a5",
+   "tree": "df8b8a7733c59aa519cf52be2381424d64551d1f",
+   "squashed_tree": "df8b8a7733c59aa519cf52be2381424d64551d1f"
+  },
+  {
+   "pr": 1744,
+   "head": "fix/1618",
+   "managed": "shepherd/fix/1618",
+   "original": "b7bca6fc5c9774c122e730507c7e6a2e2c243dd1",
+   "sha": "143a5c44509c5ca30a935b6a390df982e14e38eb",
+   "tree": "d9fc14fe1d8df3f0f761fdde83474a3668df81de",
+   "squashed_tree": "d9fc14fe1d8df3f0f761fdde83474a3668df81de"
+  },
+  {
+   "pr": 1860,
+   "head": "fix/1741",
+   "managed": "shepherd/fix/1741",
+   "original": "e3d097dbc46b4939b8d9e8e0a4c71b45b2dda9a0",
+   "sha": "1b1d7a99ba29a36f260428c315997251ea3a0d53",
+   "tree": "474dfd5103b2949c6352dae33c2807f928ba5f31",
+   "squashed_tree": "474dfd5103b2949c6352dae33c2807f928ba5f31"
+  },
+  {
+   "pr": 1862,
+   "head": "claude/issue-1252-semtype-init-272fa1",
+   "managed": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "original": "906ffc37f8b1c505026e9c8c5f52d69e6c158c6b",
+   "sha": "61bda77b5c448697432fe7e3e60cffe8de782f02",
+   "tree": "f598bc7e78bf242365fd4e2175228b2c5dddd684",
+   "squashed_tree": "f598bc7e78bf242365fd4e2175228b2c5dddd684"
+  },
+  {
+   "pr": 1868,
+   "head": "fix/1253",
+   "managed": "shepherd/fix/1253",
+   "original": "024057398b1d2f9ed4461f35f75f4fcb2820526e",
+   "sha": "cdbf786255c0ed6904701c93f1f4b79b0cc20e89",
+   "tree": "be3e2d0fb0d3f690161f27d78a65b7c66aa8732e",
+   "squashed_tree": "be3e2d0fb0d3f690161f27d78a65b7c66aa8732e"
+  },
+  {
+   "pr": 1871,
+   "head": "claude/type-default-expr-interleaving-2f3b31",
+   "managed": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "original": "31d2bcf97dfde70e3d9828104110069b80f187b9",
+   "sha": "a650ae553def5a8bbc57e66c800951d1a46ef132",
+   "tree": "dd782b9c4e563ed6245b9ba04d1e529cdcd5c851",
+   "squashed_tree": "dd782b9c4e563ed6245b9ba04d1e529cdcd5c851"
+  },
+  {
+   "pr": 1897,
+   "head": "exp/parser-rewrite",
+   "managed": "shepherd/exp/parser-rewrite",
+   "original": "4c39e275dcd112de7774f9cbfdc2ffb351f6051e",
+   "sha": "587c49f4b4cec441ff21e1b4564e402cbdd73d3b",
+   "tree": "8782851658eedc8e9ecfc2ebd1e6dbb4051c2717",
+   "squashed_tree": "8782851658eedc8e9ecfc2ebd1e6dbb4051c2717"
+  },
+  {
+   "pr": 1911,
+   "head": "fix/1119",
+   "managed": "shepherd/fix/1119",
+   "original": "d06e928d35ff1c2006c502556a65af0a06607132",
+   "sha": "de86cbe317e83cb84d1c6cd36e273bb0a9e8f33f",
+   "tree": "fe0e007de4896f0fb0b2833f98f3e3f0c6b4d7fe",
+   "squashed_tree": "fe0e007de4896f0fb0b2833f98f3e3f0c6b4d7fe"
+  },
+  {
+   "pr": 1912,
+   "head": "fix/1215",
+   "managed": "shepherd/fix/1215",
+   "original": "a6dfc9bcb845358e2309437afb6a9306bab04061",
+   "sha": "bddfc7f2e3f0baac665a665c71f05f7353a54bae",
+   "tree": "29e28f651e4f2e05b769e3ae980f0f3ee45c7c01",
+   "squashed_tree": "29e28f651e4f2e05b769e3ae980f0f3ee45c7c01"
+  },
+  {
+   "pr": 1913,
+   "head": "fix/1905",
+   "managed": "shepherd/fix/1905",
+   "original": "439d10454d243be285f217031281b14c46385b30",
+   "sha": "648906a10324b8d01f697fb8720be1120866f247",
+   "tree": "32e8eb535c31d08b0d6890c5a63d876dc487b6d8",
+   "squashed_tree": "32e8eb535c31d08b0d6890c5a63d876dc487b6d8"
+  },
+  {
+   "pr": 1922,
+   "head": "fix/1226",
+   "managed": "shepherd/fix/1226",
+   "original": "f3f0ea60792ca6d12370245c8eeaaf760cf09d51",
+   "sha": "fe0554fca81fe11f42ff768503a6e349dd6202e3",
+   "tree": "df4eb5b58d83b9ef80cdab349abc6b6f78af411f",
+   "squashed_tree": "df4eb5b58d83b9ef80cdab349abc6b6f78af411f"
+  },
+  {
+   "pr": 1942,
+   "head": "feat/1673",
+   "managed": "shepherd/feat/1673",
+   "original": "08aa6d88494098896d07ffe1d6b17b44b1767c08",
+   "sha": "dda6e2fe5ce1014b9379adb6ac5b36bed809cb55",
+   "tree": "b06696b7564bd73fffbd514898e9c6ccb9f0bed5",
+   "squashed_tree": "b06696b7564bd73fffbd514898e9c6ccb9f0bed5"
+  },
+  {
+   "pr": 1944,
+   "head": "fix/1301",
+   "managed": "shepherd/fix/1301",
+   "original": "64406501b44abb86c40dbbe004c49c242b098390",
+   "sha": "a90cce1558b7b050c0073b30c64953305addfd21",
+   "tree": "f819b73863742e98d71f54fddff57b942810daa7",
+   "squashed_tree": "f819b73863742e98d71f54fddff57b942810daa7"
+  },
+  {
+   "pr": 1947,
+   "head": "fix/1223",
+   "managed": "shepherd/fix/1223",
+   "original": "8892629d3bfc90bbe83a41289a2e01d57896fda6",
+   "sha": "b845f7b56a6c4e66f3d63a65cf74533472ec95e6",
+   "tree": "1cc254c0ede88f0c0f668de6613f7233098b1fdb",
+   "squashed_tree": "1cc254c0ede88f0c0f668de6613f7233098b1fdb"
+  },
+  {
+   "pr": 1949,
+   "head": "fix/1091",
+   "managed": "shepherd/fix/1091",
+   "original": "070f729986ebd2befbeade1a1b753170fccd5560",
+   "sha": "cb1311a100bb70d883197786306a3abbd1311c49",
+   "tree": "bfbca4eac13d2fa89c8504ed20440004d01e3d03",
+   "squashed_tree": "bfbca4eac13d2fa89c8504ed20440004d01e3d03"
+  },
+  {
+   "pr": 1950,
+   "head": "fix/1126",
+   "managed": "shepherd/fix/1126",
+   "original": "e6e898a729c9d49b9f4fe724af2beee5ff050ad6",
+   "sha": "162aa766e6a1071c01d3ab35d0213d2d52b67027",
+   "tree": "e0951853409572d5b81c6a13d4ba4b6b95620131",
+   "squashed_tree": "e0951853409572d5b81c6a13d4ba4b6b95620131"
+  },
+  {
+   "pr": 1966,
+   "head": "codex/xml-member-access",
+   "managed": "shepherd/codex/xml-member-access",
+   "original": "c382e09042f0422aa8a609e53644b6f962bbefad",
+   "sha": "58c615f62f908a9b4f47b95f56ace3495f27a728",
+   "tree": "b96cb9cb9cc65701a05d7d8111f576226b368c4c",
+   "squashed_tree": "b96cb9cb9cc65701a05d7d8111f576226b368c4c"
+  },
+  {
+   "pr": 1968,
+   "head": "codex/fix-1251-enum-annotations",
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "original": "f4d088f697d736ba17268340738cec7f13f92642",
+   "sha": "b8c563594506aa37f57c4f4f4b47376990280ee8",
+   "tree": "880d4bf8d995a3638916d19fd0672eb6d60fe139",
+   "squashed_tree": "880d4bf8d995a3638916d19fd0672eb6d60fe139"
+  },
+  {
+   "pr": 1970,
+   "head": "claude/table-support-5efdde",
+   "managed": "shepherd/claude/table-support-5efdde",
+   "original": "47dce293ea0a4ad79afb11bb33a1784e8f7cf5cd",
+   "sha": "0dec54a6b0a93737d34150294131a71b767e93ea",
+   "tree": "632dc166eee1984d173b6c452b6a99953e29d477",
+   "squashed_tree": "632dc166eee1984d173b6c452b6a99953e29d477"
+  },
+  {
+   "pr": 1981,
+   "head": "feat/table-optim",
+   "managed": "shepherd/feat/table-optim",
+   "original": "63b84c669a245f1ace47ef9f2049a875a3ae9751",
+   "sha": "eb9a97c81570584ec4ad7620c0ed4c5f6743cb32",
+   "tree": "774f4c47515cb7f1fb716236edbb26600e2ce1d0",
+   "squashed_tree": "774f4c47515cb7f1fb716236edbb26600e2ce1d0"
+  },
+  {
+   "pr": 1984,
+   "head": "feat/1742",
+   "managed": "shepherd/feat/1742",
+   "original": "a62e71090a360a0f05dd18eada48915a4d5d067c",
+   "sha": "766bc7e3672fdc33f600e36b64953380024e261f",
+   "tree": "dc764899ee18c213f2b7b54600097a261dd28ca3",
+   "squashed_tree": "dc764899ee18c213f2b7b54600097a261dd28ca3"
+  },
+  {
+   "pr": 1996,
+   "head": "fix/1337",
+   "managed": "shepherd/fix/1337",
+   "original": "177f619650e125db3bcbbe0a4d007672e9ec924f",
+   "sha": "58c16b2b1c21a969e8a92cc8aa6464f204306dc7",
+   "tree": "49d149aa9830b63132c96d862bb94ede9bf12e64",
+   "squashed_tree": "49d149aa9830b63132c96d862bb94ede9bf12e64"
+  },
+  {
+   "pr": 1999,
+   "head": "fix/1149",
+   "managed": "shepherd/fix/1149",
+   "original": "1ef2b4321bfc6b501c38a34fa4a6e44909bc6520",
+   "sha": "dd5c08be89299280f0bcbf0498eb4eb8d9cfaa5a",
+   "tree": "69ac2b2d9b3b78bc01fcd933b4556570785db315",
+   "squashed_tree": "69ac2b2d9b3b78bc01fcd933b4556570785db315"
+  },
+  {
+   "pr": 2032,
+   "head": "fix/1250",
+   "managed": "shepherd/fix/1250",
+   "original": "baf5b7fcace940b7a94b88d3b772553eff76a6f9",
+   "sha": "1b9496ab8be1574cbcc507524f898db6afc9bc86",
+   "tree": "29b1c7678ef25dc63000e0499f202a1fd451301b",
+   "squashed_tree": "29b1c7678ef25dc63000e0499f202a1fd451301b"
+  },
+  {
+   "pr": 2034,
+   "head": "fix/1982",
+   "managed": "shepherd/fix/1982",
+   "original": "9fae465e3b83d75e30a543a088163ee244c31a42",
+   "sha": "e61d834e9437d1b857d849b549bbec8cd515264a",
+   "tree": "228c6ba03c79968a6607b2e616e22521cb747e98",
+   "squashed_tree": "228c6ba03c79968a6607b2e616e22521cb747e98"
+  },
+  {
+   "pr": 2035,
+   "head": "fix/1697",
+   "managed": "shepherd/fix/1697",
+   "original": "134b9b2e4b9f67256b15f79235177ccc313e051e",
+   "sha": "0c0a63edb0f922d303b3e5e301693419a576ae3c",
+   "tree": "5bc18f1cb954a4e44f451fe7c431966bd0035b83",
+   "squashed_tree": "5bc18f1cb954a4e44f451fe7c431966bd0035b83"
+  },
+  {
+   "pr": 2037,
+   "head": "chore/agent-cleanup",
+   "managed": "shepherd/chore/agent-cleanup",
+   "original": "5a6b7b11cfe41f7fa5e0f29c2533c2af9f352fad",
+   "sha": "e775d665b08b0de7c3ef613993a97d282953f280",
+   "tree": "6aae544bf78b1df9346a88ac27ff195a24dce13d",
+   "squashed_tree": "6aae544bf78b1df9346a88ac27ff195a24dce13d"
+  },
+  {
+   "pr": 2038,
+   "head": "feat/752",
+   "managed": "shepherd/feat/752",
+   "original": "92beb1bbd05c61003b9af492b36e9678c1847ea2",
+   "sha": "30f3361db69a677174ab00c67aba9ad6100e4fda",
+   "tree": "0bbf4bf8f32e2356f45dad5636721a43a05ade7c",
+   "squashed_tree": "0bbf4bf8f32e2356f45dad5636721a43a05ade7c"
+  },
+  {
+   "pr": 2039,
+   "head": "feat/753",
+   "managed": "shepherd/feat/753",
+   "original": "8c10df0933ba2959b4e26d82a92a2806b6c5c076",
+   "sha": "f0dea32fd88f1af28fa1808e3e5da09c9dead72a",
+   "tree": "9263ef832d58cf2faf17f885981c19c99bb9d32a",
+   "squashed_tree": "9263ef832d58cf2faf17f885981c19c99bb9d32a"
+  },
+  {
+   "pr": 2040,
+   "head": "feat/754",
+   "managed": "shepherd/feat/754",
+   "original": "04f9d5856f6f3ab10237ce903c1a708c500cef68",
+   "sha": "15cd913e814f4b80c085aa09e82f75baefcb82ca",
+   "tree": "40e67471bee4eaa1220254d1b9cc1ffe878c85b7",
+   "squashed_tree": "40e67471bee4eaa1220254d1b9cc1ffe878c85b7"
+  },
+  {
+   "pr": 2041,
+   "head": "fix/1241",
+   "managed": "shepherd/fix/1241",
+   "original": "bde8be0692535374bd76549d7f1f4e2a80facd42",
+   "sha": "e542c56bb681b917dab4c400174007bab97d5ec4",
+   "tree": "10fceac73d04db69bc72d531efb8fa89f5405fe9",
+   "squashed_tree": "10fceac73d04db69bc72d531efb8fa89f5405fe9"
+  }
+ ],
+ "rebase": {
+  "conflicts": [
+   {
+    "pr": 1662,
+    "commit": "421e2c1c",
+    "file": "nodebuilder/node_builder.go",
+    "base_commit": "57c9ca5e",
+    "cause": "Base made addObjectTypeMethod build the method name through createBLangIdentifier (so `_` is rejected and `'_` kept); the PR turned the remote-method `if` into a switch that also lowers resource methods.",
+    "resolution": "Kept the base's methodIdentifier.Value as the method name and the PR's switch over member kinds with accessor/resource lowering.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1665,
+    "commit": "659236a3",
+    "file": "Makefile",
+    "base_commit": "7a901b3f",
+    "cause": "Base added the lint-corpus-names target; the PR added lint-langlib-deps at the same lines.",
+    "resolution": "Kept both targets in .PHONY, in the lint prerequisites and as rule definitions.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1897,
+    "commit": "090f691b",
+    "file": "corpus/recovery/ast/minutiae-e.txtar, corpus/recovery/ast/names-e.txtar (+8 auto-merged recovery goldens)",
+    "base_commit": "57c9ca5e",
+    "cause": "Base changed `'_` to `_` in recovery fixture sources (shifting columns); the PR changed the AST dump to print every node's position.",
+    "resolution": "Regenerated the recovery goldens with `go test ./corpus -run TestRecovery -update` on the merged tree; TestRecovery passes.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1897,
+    "commit": "d5a7fac4",
+    "file": "nodebuilder/node_builder.go, nodebuilder/legacy/node_builder.go",
+    "base_commit": "57c9ca5e",
+    "cause": "Base changed `'_` identifier handling in the st-based node builder (createBLangIdentifierWith, createUnquotedBLangIdentifier, object field/method names, wait fields, xmlns prefix, error detail names, inferred params); the PR rewrote the builder on the flat cst tree and added a frozen legacy copy of the old builder.",
+    "resolution": "Ported each base change to the cst accessors (n.unit.Text, cst.Get* accessors, n.identifierTokenValue) and applied the base's nodebuilder diff to nodebuilder/legacy/node_builder.go so the legacy-vs-flat comparison test still compares like with like. quoted-wildcard fixtures produce the same AST in both builders.",
+    "confidence": "medium"
+   },
+   {
+    "pr": 2037,
+    "commit": "06c7eac9",
+    "file": ".agents/skills/manage-corpus-tests/SKILL.md, corpus/README.md",
+    "base_commit": "7a901b3f",
+    "cause": "Base documented `make lint-corpus-names`, CORPUS_BASE and the allowed renames in the corpus skill; the PR deletes that skill in favour of corpus/README.md.",
+    "resolution": "Kept the deletion and carried the base's added guidance (renames within the original subset, `make lint-corpus-names`, CORPUS_BASE) into corpus/README.md's opening paragraph.",
+    "confidence": "medium"
+   },
+   {
+    "pr": 2038,
+    "commit": "0f03585e",
+    "file": "corpus/recovery/declarations/{bad-names,enum-invalid-member,enum-invalid-name,malformed-typed-binding,names-types}-e.txtar",
+    "base_commit": "57c9ca5e",
+    "cause": "Base rewrote these recovery sources (`'_` no longer an error, so the fixtures use `_` or `'`); the PR changed their AST goldens for module-level list binding patterns.",
+    "resolution": "Regenerated the goldens on the merged tree with `go test ./corpus -run TestRecovery -update`; the result keeps the base sources and the PR's AST shape. TestRecovery passes.",
+    "confidence": "high"
+   }
+  ],
+  "stale_restacks": [
+   {
+    "pr": 1626,
+    "dropped": [
+     "b70a2b67 fix(analysis): require isolated values in isolated object field writes",
+     "b69ac6fc fix(analysis): treat conditionals with isolated operands as isolated"
+    ],
+    "why": "copies of #1631, merged to main as ed30dbbb and 49dc0aa9"
+   }
+  ],
+  "fixups": [
+   {
+    "sha": "61bda77b5c448697432fe7e3e60cffe8de782f02",
+    "target": "5d865adf6fe48a5e7f81a49f1dfa486a18a28c26",
+    "branch": "shepherd/claude/issue-1252-semtype-init-272fa1",
+    "why": "Regenerate BIR golden of base fixture isolated-class-nonprivate-final-isolated-object-v; init no longer appears in the object shape."
+   },
+   {
+    "sha": "761c9971a19a429faf5bb5a59e3968428d3a2f16",
+    "target": "2677dc3e8a2c5acb050490b20c4c137be3e00b6b",
+    "branch": "shepherd/exp/parser-rewrite",
+    "why": "Regenerate AST/desugared goldens of base-added fixtures for the new dump format."
+   },
+   {
+    "sha": "587c49f4b4cec441ff21e1b4564e402cbdd73d3b",
+    "target": "761c9971a19a429faf5bb5a59e3968428d3a2f16",
+    "branch": "shepherd/exp/parser-rewrite",
+    "why": "Regenerate CFG goldens of base-added fixtures for the new dump format."
+   },
+   {
+    "sha": "648906a10324b8d01f697fb8720be1120866f247",
+    "target": "38d8e7847510d4e0da04d0be5448df8cfd4c3823",
+    "branch": "shepherd/fix/1905",
+    "why": "Base fixture isolated-class-nonprivate-final-readonly-value-types-v used `int` as an expression, which this commit rejects; use a named type and regenerate goldens."
+   },
+   {
+    "sha": "766bc7e3672fdc33f600e36b64953380024e261f",
+    "target": "b3d6238d079777aed339dbee01a5d698ca5d0be5",
+    "branch": "shepherd/feat/1742",
+    "why": "Review 1984-1 (owner decision 2): configuration error when a root variable shares its key with a program submodule's table; subset11 doc and corpus tests."
+   },
+   {
+    "sha": "dd5c08be89299280f0bcbf0498eb4eb8d9cfaa5a",
+    "target": "8783fb46e8ea326d6facc4f650e53172617a5b89",
+    "branch": "shepherd/fix/1149",
+    "why": "Review 1999-1 (owner decision a): document the `readonly` query target reading in subset11."
+   },
+   {
+    "sha": "e61d834e9437d1b857d849b549bbec8cd515264a",
+    "target": "b0f92e17010081bb123d7e5aed6b9426dfd105e9",
+    "branch": "shepherd/fix/1982",
+    "why": "Review 2034-1: drop stale subset11 restriction; add monomorphized-call-new-union-v."
+   },
+   {
+    "sha": "30f3361db69a677174ab00c67aba9ad6100e4fda",
+    "target": "2d45619de9ce82b7e52e829aa7fb955b995bf66a",
+    "branch": "shepherd/feat/752",
+    "why": "Regenerate AST/desugared goldens of base-added fixtures (quoted-wildcard-enum-member, computed-key*, default-computed-key*, quoted-wildcard-service-path) for module var-defs."
+   }
+  ]
+ },
+ "ci": [
+  {
+   "pr": 1944,
+   "check": "Ubuntu Native Build",
+   "class": "unexplained",
+   "evidence": "CI log unavailable ('log not found: 148856780284'). CI's root-module command (run_native_tests.py test step for module '.', with coverage, -skip TestJBalUnitBIRTests) passes at the rebased tip a90cce15 (exit 0, 807s); TestLibIntegration and the request's full suite also pass at the top.",
+   "fixup": "",
+   "verified_by": "python3 .github/scripts/run_native_tests.py root-module step (go test -count=1 -timeout 2h -p 4 -skip TestJBalUnitBIRTests -coverpkg=... ./...) at a90cce15"
+  },
+  {
+   "pr": 1966,
+   "check": "Ubuntu Native Build",
+   "class": "unexplained",
+   "evidence": "Log tail shows only 'Failed: .: Command [go test ... -skip TestJBalUnitBIRTests -coverpkg=...]' and make test-coverage Error 1; the failing test is in the truncated part. The same root-module command passes locally at the pinned head c382e090 (exit 0, 643s) and at the rebased tip 58c615f6 (exit 0, 823s).",
+   "fixup": "",
+   "verified_by": "root-module test step of run_native_tests.py --with-coverage at c382e090 and 58c615f6"
+  }
+ ],
+ "scope": [
+  {
+   "pr": 1626,
+   "goals": [
+    "#1561: [Bug]: 'service on' an error value crashes with a Go interface conversion",
+    "When a `service on` clause names a module variable whose type includes `error` (for example `final L|error fe`), and the variable holds an error, module initialization now fails with that error. Spec §8.3.2 requires this. Today the runtime instead panics with `interface conversion: values.BalValue i"
+   ],
+   "non_goals": [
+    "A listener held in a non-`listener` variable is still not registered as a module listener, so it is never started. This is #1559.",
+    "A listener registered more than once is still started once per registration. This is #1560."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1638,
+   "goals": [
+    "#972: [Bug]: module variable can be read before it is definitely assigned",
+    "#1236: [Bug]: spurious \"variable may not be initialized\" in unreachable code when the function contains a foreach",
+    "A module variable declared without an initializer must be definitely assigned at each point `init` references it (spec §8.7). A read before that, including a compound assignment (§7.14.3), now reports `variable may not be initialized` at the read. Today such programs compile and the read observes th",
+    "Remove the spurious `variable may not be initialized` reported in unreachable code in functions that contain a `foreach` (#1236)."
+   ],
+   "non_goals": [
+    "A read in a function that `init` calls before the assignment is still accepted. This is #1637.",
+    "A read in another module variable's initializer (`int value; int other = value + 1;`) is still accepted. Module initializers are not in any function's CFG. This is #1636.",
+    "The existing check that `init` assigns the variable on every exit (the error at the declaration) is unchanged.",
+    "Class fields read through `self.<field>` before assignment are still not checked. This is #1395."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1639,
+   "goals": [
+    "#1278: fix: diagnose function names used as parameter types",
+    "A type reference that names a function or a variable is now a compile error, `Unknown type: <name>`, reported at the reference. Types share the main symbol space with functions and variables (spec §5.10.3), so the lookup can find a value, and a type reference must name a type (§5.7.1).",
+    "This removes a compiler crash. A function whose signature names itself as a type overflowed the Go stack:",
+    "It also rejects programs that compiled before, where the value's type was silently used as the type. For example `int v = 1; function f(v x) returns int` compiled with `x` typed as `int`."
+   ],
+   "non_goals": [
+    "No cycle guard is added for function symbols in type resolution. The check runs in symbol resolution, and an error there stops the pipeline before type resolution, so the recursive path is not reached.",
+    "A parameter is still accepted as a type reference at this stage, because a `typedesc` parameter can be named in a dependently-typed return type. Type resolution already rejects a parameter that is not a `typedesc`."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1640,
+   "goals": [
+    "#1295: fix: resolve recursive optional record fields without panic",
+    "#1708: [Bug]: compiler crash (nil pointer in semtypes.newFieldPairs) when an included method is overridden with a return type of the class itself",
+    "A recursive type definition in which a field or member that overrides an inclusion refers back to the definition no longer crashes the compiler. The override is valid when the overriding type is a subtype of the included one (spec §5.4.2.2 for records, §5.6.3.8 for objects). Today the subtype check ",
+    "The same crash is fixed for the two other subtype checks made while resolving a type descriptor: the stream completion type and the xml type constraint. A recursive type that violates either now gets its diagnostic."
+   ],
+   "non_goals": [
+    "The rules themselves are unchanged: which overrides, completion types and xml constraints are valid.",
+    "Checks made when the type env is ready still run immediately, as before."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1641,
+   "goals": [
+    "#1279: fix: diagnose overlapping object inclusion cycles without crashing",
+    "A definition that includes into an object inclusion cycle no longer crashes the compiler. It now gets the existing `invalid cycle detected for type definition <name>` diagnostic. Today symbol resolution recurses until the Go stack overflows:",
+    "The crash needs only a complete inclusion cycle and one more definition, resolved after the cycle, whose inclusions reach it. Overlapping cycles, as in the issue, are one instance."
+   ],
+   "non_goals": [
+    "No new diagnostic. Type resolution (stage 4) already reports inclusion cycles; symbol resolution only has to terminate so that stage is reached.",
+    "A lone cycle, or an includer resolved before the cycle is complete, was already diagnosed and is unchanged."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1642,
+   "goals": [
+    "#1423: [Bug]: annotation on a local variable declaration crashes the compiler (INTERNAL_ERROR: expression type not resolved for *ast.BLangLiteral)",
+    "An annotation on a local variable declaration no longer crashes the compiler (spec §7.11, §9.1). Today it reports `fatal[INTERNAL_ERROR]: expression type not resolved`, or panics with a nil-pointer dereference when the annotation has a value:",
+    "The same crash is fixed at two sibling sites that share the cause:",
+    "At all three sites the existing annotation checks now run: attach point, duplicate annotation, value on a marker annotation, constant value for a `const` annotation, and value type."
+   ],
+   "non_goals": [
+    "Annotation values at the two sibling sites are checked but not kept, so they are not visible at runtime. Runtime visibility of field annotations on anonymous and nested types is #1136.",
+    "Attachments the node builder rejects as unimplemented are unchanged: on a `let` variable declaration, a type-cast expression, a start action and the parameters of a function type descriptor.",
+    "Attachments the node builder parses and drops are still not checked: on an anonymous function expression itself and on tuple member type descriptors."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1647,
+   "goals": [
+    "#1151: [Bug]: anon function default reading a captured local crashes at runtime",
+    "#1643: [Bug]: object field is in scope without self in a method body",
+    "A parameter default of an anonymous function can read a variable of the enclosing function (spec §5.6.2, §6.18). Today the read crashes at runtime, or silently reads a module variable of the same name:",
+    "The same holds for the defaults of type descriptors in an anonymous function's signature, and for a call made from a nested function to a function whose defaults are local closures.",
+    "A method's parameter default can no longer refer to `self`. Spec §6.8.1.2 binds `self` only within a method body. Today such a default either panics at runtime or reports `fatal[INTERNAL_ERROR]: expression type not resolved`; it now reports `Unknown symbol: self`.",
+    "A method no longer sees the class's fields by bare name. A bare name in a method's signature or body now resolves in the scope enclosing the class, so a module variable is no longer shadowed by a field of the same name."
+   ],
+   "non_goals": [
+    "`self` in an anonymous function defined inside a method body still works: it captures the method body's `self`.",
+    "Field access through `self.<field>` is unchanged."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1661,
+   "goals": [
+    "#1556: [Bug]: action as a query let initializer panics the type resolver",
+    "A query `let` clause whose initializer is an action (`let future<int> f = start one()`, `let int x = c->get(i)`, `let int|error x = wait f`) compiles and runs. Before this change it panicked the compiler with `interface conversion: *ast.BLangStartAction is not ast.BLangExpression`.",
+    "Spec 2024R1 §7.1 allows this: `let-action-var-decl := [annots] typed-binding-pattern = action-or-expr`."
+   ],
+   "non_goals": [
+    "Actions in other query positions, which have separate causes:",
+    "Query actions (`from ... do { }`), which are not implemented.",
+    "Group-by key initializers. The parser rejects an action there, and the spec's grouping key is an `expression`, so those assertions are left as they are."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1662,
+   "goals": [
+    "#1294: fix: lower resource signatures in object type descriptors",
+    "Closes #1294",
+    "Lower resource method declarations in client/service object type descriptors instead of reporting an internal error.",
+    "Resolve their signatures and resource paths, and report ordinary semantic errors for invalid declarations and missing class implementations."
+   ],
+   "non_goals": [
+    "Enable resource invocation through object type descriptors, implementation of included resource declarations in classes, or structural matching of resource paths."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1665,
+   "goals": [
+    "#1454: [Bug]: range expression used as a value crashes the compiler (INTERNAL_ERROR: unexpected binary operator kind: ..<)",
+    "#1652: [Bug]: intersection with an isolated function type is not isolated (function qualifiers are unioned)",
+    "Support range expressions as values instead of crashing during BIR generation.",
+    "Preserve isolated qualifiers when intersecting function and method types."
+   ],
+   "non_goals": [
+    "Replace the existing counting-loop optimization for direct range expressions in `foreach`."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1666,
+   "goals": [
+    "#1228: [Bug]: final local without an initializer can't be initialized inside an anonymous function",
+    "Allow deferred initialization of final locals inside anonymous functions while continuing to reject possible reassignment.",
+    "Closes #1228"
+   ],
+   "non_goals": [
+    "Change final-variable assignment rules or definite-initialization rules."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1702,
+   "goals": [
+    "Lower the `dupl` lint threshold from the default 150 to 100 so smaller copy-pasted blocks are caught.",
+    "Remove every duplicate the lower threshold reports, by real deduplication rather than suppression."
+   ],
+   "non_goals": [
+    "Applying `dupl` to test files: tests are excluded, since table-like test setup is often intentionally repetitive.",
+    "Behaviour changes. Every refactor is meant to be behaviour-preserving, including diagnostic and internal-error messages."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1739,
+   "goals": [
+    "#1327: [Bug]: initializer cycle through an inferred module variable is reported as an internal error",
+    "Report a module-variable initializer cycle that mixes explicitly typed and inferred (`var`) globals as a single `error[SEMANTIC_ERROR]: invalid cycle detected for <name>`, in any declaration order and of any length. Previously such cycles passed semantic analysis and were first found by desugar, whi"
+   ],
+   "non_goals": [
+    "Desugar's own cycle check (`toplogicallySortInits`) is unchanged. It remains an internal invariant check: semantic analysis must now reject every cycle before desugar runs.",
+    "The diagnostic's wording and position are unchanged: the first global in declaration order that lies on the cycle.",
+    "Inferred-only cycles are still reported by `ensureResolved`'s in-progress check, which is also what stops type inference from recursing forever."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1744,
+   "goals": [
+    "#1618: [Bug]: compiler crashes (index out of range [-1]) on a function type with an unnamed parameter before a defaultable parameter",
+    "Compile and run function type descriptors that have an unnamed parameter before a defaultable parameter, such as `function (int, int b = 3) returns int`. Spec 5.6.2 lets a param-name be omitted only in a function-type-descriptor. Today these crash the compiler:",
+    "Calling through such a type fills in omitted arguments from the type's defaults, as the spec requires (\"The caller of the function uses the function's type descriptor to compute default values\"). `f(1)` with `F f = add;` calls `add(1, 3)`."
+   ],
+   "non_goals": [
+    "No synthetic names or symbols for unnamed parameters. An unnamed parameter cannot be referred to, so it is left out of default closures entirely.",
+    "No change to function definitions or methods. Their parameters are always named, so their default closures are unchanged.",
+    "No change to symbol resolution: unnamed function-type parameters still have no symbol.",
+    "No subset doc change. `doc/lang/subset10.md` has no entry for function type descriptor parameters and no restriction that this lifts."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1860,
+   "goals": [
+    "#1741: [New Feature]: Add frontend support for configurable variables",
+    "Closes #1741",
+    "`configurable T x = <default>;` and `configurable T x = ?;` are accepted at module level.",
+    "A configurable variable is implicitly `final`; its static type is `T & readonly`.",
+    "`T` must be a subtype of `anydata` and `T & readonly` must be non-empty.",
+    "It must be declared with an explicit type and a plain variable name (no `var`, no binding pattern).",
+    "Module init calls `lang.__internal:configurableValue(org, module, name, defaultSupplier, typedesc)`."
+   ],
+   "non_goals": [
+    "Reading configuration at runtime (TOML files, environment variables, CLI args). `configurableValue` currently always returns an error, so initializing any module with a configurable variable panics. This is recorded in `doc/lang/subset11.md`.",
+    "`check` in a configurable default: reported as unimplemented, like record field defaults and defaultable parameters."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1862,
+   "goals": [
+    "#1252: [Bug]: class init method is treated as part of the object type",
+    "Closes #1252",
+    "Remove `init`, both declared and default, from class object semtypes. Assignability, `is` and casts then ignore `init`.",
+    "Reject a method-decl named `init` in an object type descriptor (§5.6.3.3), and stop inclusion from copying one into a class.",
+    "Keep `new`, implicit `new` on a union, the isolated-`new` check and the object filler rule (§5.9.1) working by reading the init type from the class's method table instead of from the shape.",
+    "A class with no declared `init` keeps a default `init` that is not isolated, so it still cannot be constructed in an isolated function. Deciding when the default `init` can be isolated is left to #1076."
+   ],
+   "non_goals": [
+    "`self.init()` in a class with no declared `init` is still rejected (#1861).",
+    "`c.init()` on a receiver other than `self` (#1592).",
+    "`readonly & R r = new` and defaulted-init fillers (#1276). Both behave as they already do on `main`."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1868,
+   "goals": [
+    "#1253: [Bug]: nested list store on a mapping member is rejected at compile time",
+    "Closes #1253",
+    "Part of #1260",
+    "Type the operand of a nested field- or member-access lvexpr with its §7.15.1 lvexpr type, so the nested list stores above compile and run. In a compound assignment the operand is still read as an expression, so a nested compound store through a member that may be nil stays a compile error.",
+    "Reject an lvexpr whose container may be nil. Examples are a `map<map<int>?>` member, a `map<int>?` variable and an `S?` variable. These used to compile and then panic at runtime (`missing key`). This is the lvalue/store half of #1260, which is now rejected at compile time; the rvalue half is not add",
+    "Nilable list containers in an lvexpr get the same diagnostic as nilable mapping containers, for example `ml[\"k\"][0] = 1` with `map<int[]?> ml` and `r.xs[0] = 1` with an optional `int[]? xs?`.",
+    "Make the assignment statement the single source of whether an access is a store. The AST lexpr and compound-assignment flags are removed."
+   ],
+   "non_goals": [
+    "`m[\"k\"] = ()` for `map<int[]>` still compiles and then panics with `inherent type violation`. The outermost store type still includes `()`. That is a separate issue.",
+    "Assigning `()` to an optional, non-nilable field still deletes the field (`r.xs = ()`). This deliberate behaviour is unchanged.",
+    "The rvalue `m[\"k\"][0]` stays a compile error: member access on `int[]?` is not allowed.",
+    "The rvalue half of #1260 is not addressed.",
+    "No changes to stage 6, desugar, BIR generation or the runtime. BIR gen already strips `()` from the container and emits filling loads."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1871,
+   "goals": [
+    "#1325: [Bug]: record field default fails when the field's record type refers back to the enclosing record",
+    "#1326: [Bug]: inferred typedesc argument is not taken from the mapping constructor field type",
+    "#1475: [Bug]: record field default referring to its own type reports an invalid cycle",
+    "#1648: [Bug]: compiler stack overflow when a parameter default calls its own function",
+    "#1752: [Bug]: compiler panics (nil pointer in semtypes.mappingFormulaIsEmpty) on a recursive record whose field default calls a dependently-typed function",
+    "Closes #1325",
+    "Closes #1475",
+    "Closes #1752",
+    "Closes #1648",
+    "Closes #1326",
+    "Resolve every default expression (record field defaults, parameter defaults, function-type and object method-declaration parameter defaults) only after every symbol it can see has been resolved. §5.4.2.2 and §5.6.2 allow this: a default does not affect typing."
+   ],
+   "non_goals": [
+    "#1483: `var g = f(); function f(int x = g) returns int => x;` now compiles instead of reporting a cycle, as #1483 predicts; this PR does not close it.",
+    "#1295, #1527, #1204, #1622 and #1119, which have other causes.",
+    "Supporting inline types with defaults inside candidate trials (follow-up: #1870).",
+    "Changing how explicit lambdas are handled in trials, or which diagnostics a default reports."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1897,
+   "goals": [
+    "#1065: [Bug]: Diagnostics point to wrong location after a syntax node larger than 64 KiB",
+    "#1545: [Improvement]: lexer allocates new trivia nodes for every token",
+    "#1546: [Improvement]: AST build keeps every syntax-node facade alive for the whole compilation",
+    "#1732: [Bug]: XML template syntax-error columns shift left by 2 per quoted attribute in an earlier XML template",
+    "The parser builds a flat concrete syntax tree (`cst.Unit`): one pointer-free array of 16-byte entries per file. Tokens are values, and lookahead uses a fixed ring with no allocation per token.",
+    "The node builder, the import readers in `projects` and the language server read that tree through allocation-free `cst.Node` handles and generated accessors.",
+    "Positions are true source offsets. This fixes positions after an XML attribute quote, after a merged token, after bytes discarded during recovery, and after a construct of 64 KB or more.",
+    "AST, CFG and desugared dumps print the position of every node, so the goldens pin the positions the node builder computes.",
+    "The `st` module, the legacy parser and node builder copies, and `--dump-tokens` are removed."
+   ],
+   "non_goals": [
+    "No change to the AST, type resolution or later stages. The node builder produces the same AST, apart from positions and the one parsing fix below.",
+    "No comment-preserving tree. Minutiae are kept as widths, not nodes. Documentation comments are still parsed into nodes.",
+    "Not removing transient nodes or abandoned entries (see Open questions under Design)."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1911,
+   "goals": [
+    "#1119: [Bug]: method parameter defaults in object type descriptors are not analyzed",
+    "#1622: [Bug]: default expressions in function type descriptors are not type-checked or isolation-checked",
+    "Report `incompatible default value for parameter 'x'` when such a default's type is not a subtype of the parameter type, as function and method definitions already do (spec §5.6.3.3, §5.7).",
+    "When the function type or method-decl is `isolated`, hold its defaults to the requirements for an isolated function (spec §5.7, §7.3.5)."
+   ],
+   "non_goals": [
+    "Errors inside an anonymous function body used as a default (#1107, #1108).",
+    "`check` in the default of a non-isolated function type or method-decl is still accepted.",
+    "`isolated function f(int[] a, int n = a.length())` is still rejected with `invalid capture of mutable variable in isolated lambda`.",
+    "A function type in a named worker's return type descriptor is still not validated."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1912,
+   "goals": [
+    "#1215: [Bug]: runtime crash when taking a method value via field access",
+    "#1577: [Bug]: method reference 'self.f' as a function value fails with undefined member",
+    "> Briefly describe the problem or need driving this PR and how it resolves the issue. Include links to related issues if applicable.",
+    "Taking a method as a function value through field access (`function () returns int f = a.get; f()`) crashed at runtime with `interface conversion: values.BalValue is nil, not *values.Function`. Desugar lowered every non-optional field access to an index access, so `a.get` read a field named `get`, w"
+   ],
+   "non_goals": [],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1913,
+   "goals": [
+    "#1905: [Bug]: Builtin type keyword such as int is accepted as an expression",
+    "A builtin type keyword such as `int` is not an expression. Spec §6.9 says a variable reference yields a typedesc only when it names a module type definition (or a class). §4 says an unquoted reserved keyword is not an identifier. No other §6 production accepts a type descriptor. Nutcracker neverthel",
+    "Raised in the review of #1897 (`builtin-type-name-operand-v.bal`)."
+   ],
+   "non_goals": [],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1922,
+   "goals": [
+    "#1226: [Bug]: xml template rejects default namespace undeclaration xmlns=\"\"",
+    "XML templates reject `xmlns=\"\"`, which undeclares the default namespace, so XML that nutcracker itself prints cannot be pasted back into a template. Accept it, with the same result as `xml:fromString` on the same text.",
+    "Keep rejecting a prefixed empty declaration (`xmlns:p=\"\"`), which Namespaces in XML 1.0 §3 forbids."
+   ],
+   "non_goals": [
+    "The `xmlns \"\";` declaration statement keeps its error (`semantics/internal/types/type_resolver.go`). Spec §7.13 does not say whether an empty URI is allowed there.",
+    "No parser, AST, BIR or runtime change. Once the check passed, those stages already handled an empty default namespace."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1942,
+   "goals": [
+    "#1671: [Bug]: object subtyping ignores resource paths",
+    "#1673: [Bug]: resource method members are identified by accessor and ordinal instead of path",
+    "#1799: [Bug]: client resource access on a client object type is rejected",
+    "#1800: [Bug]: a class cannot implement resource methods it includes from an object type",
+    "Make a resource method's object member identity its accessor and path, as spec §5.6.3.5 says (\"uniquely identified within its object by its path and method name\"). Until now, a resource member's name was its accessor plus its position among its type's resource methods (`$resource$get$0`).",
+    "Fix the symptoms listed in #1673:",
+    "Restrict path parameter types to `int|string|float|boolean|decimal`, as jBallerina does, so every path type has a canonical name."
+   ],
+   "non_goals": [
+    "No covariant or contravariant matching of resource paths. A resource provides another only when its accessor, literal segments and path parameter types are equal up to type equality. jBallerina accepts `get [int x]` for `get [byte x]`; we do not (recorded in `subset11.md`).",
+    "HTTP service and client natives still match requests by path at runtime. Only the extern keys change.",
+    "Names that desugar generates (for example, worker closures) are not changed."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1944,
+   "goals": [
+    "#1301: [Bug]: parser recovery fails to finish regex and table inputs",
+    "Lex and parse source after a `re` template as ordinary code: one \"Regexp parser not implemented\" diagnostic per template, and no syntax errors for well-formed templates.",
+    "Parse the 13 jBallerina inputs that `TestJBalInputsParse` skipped because they hung."
+   ],
+   "non_goals": [
+    "Implementing the regular-expression grammar (#870). Templates still report the unimplemented diagnostic.",
+    "Speeding up the error-recovery search in `parser/error_handler.go`. Each recovery still costs tens of milliseconds; this change only removes the spurious errors that triggered them.",
+    "A template nested in an interpolation's braced content ending the enclosing template (#1943). That lexer defect affects string templates as well and is left as it is."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1947,
+   "goals": [
+    "#1223: [Bug]: init returning an error before field assignment reports field not initialized",
+    "Accept a terminal block that ends in `return E` where `E` is statically an error (a literal, a narrowed variable, a distinct error type).",
+    "Accept a terminal block that ends in an always-failing `check E;` statement where `E` is statically `error`.",
+    "Apply both to class fields and to module-level variables, which share the same analysis."
+   ],
+   "non_goals": [
+    "Exits that can return nil stay rejected: `return;`, `return e` with `e: error?`, `return check f()` with `f()` returning `error?`, and falling off the end.",
+    "`fail` and `on fail` are still unimplemented in the frontend, so they are out of scope."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1949,
+   "goals": [
+    "#1091: [Bug]: entity and char references in xml template text are not decoded without interpolation",
+    "Expand `&amp; &lt; &gt; &quot; &apos;`, `&#N;` and `&#xN;` in character data and attribute values of literal xml templates.",
+    "Report an undefined entity, or a character reference outside XML `Char` (including empty `&#;` / `&#x;`), as a compile-time error on both template paths. Before, the literal path accepted it silently and the interpolated path failed at runtime."
+   ],
+   "non_goals": [
+    "Comments, processing instructions and CDATA: references are not expanded there, per XML 1.0.",
+    "The interpolated path still relies on the runtime XML parser to expand references; it only gains the compile-time error.",
+    "Literal and interpolated templates still differ in namespace-attribute synthesis for prefixes declared on an ancestor (#1948)."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1950,
+   "goals": [
+    "#1126: [Bug]: Field access of an undefined object field is not reported",
+    "`k.zz` on `class K { int n = 1; }` is a compile error. It used to compile, print an empty line and type `k.zz` as `any|error`.",
+    "The check covers reads, stores (`k.zz = 4`) and compound stores, all of which go through the same branch.",
+    "For a union such as `A|B`, every alternative must declare the member."
+   ],
+   "non_goals": [
+    "False-branch narrowing still uses set difference, not the spec's `−ro` difference. As a result, `else` of `v is P` on `P|Q` narrows to `Q`.",
+    "Method access typing (`k.m`) is unchanged."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1966,
+   "goals": [
+    "#1132: [Bug]: member access on xml value is rejected at compile time",
+    "Support ordinary XML member reads so programs can select an XML constituent with one integer key. Reads preserve item identity, return empty XML at or above the length, and panic on negative indexes."
+   ],
+   "non_goals": [
+    "XML indexed assignment, multiple keys, or receivers with inhabited non-XML alternatives.",
+    "General XML sequence subtyping, XML langlib callback typing, and the shared evaluation-order correction tracked in #1634."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1968,
+   "goals": [
+    "#1251: [Bug]: annotations on an enum declaration are lost at runtime",
+    "Preserve annotations on enum declarations so the enum's typedesc supports runtime lookup, evaluates computed annotation values at module initialization, and enforces the `type` attachment point."
+   ],
+   "non_goals": [
+    "Enum-member annotation validation and annotation tag resolution."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1970,
+   "goals": [
+    "#294: Add frontend support for tables",
+    "#295: Add backend support for tables",
+    "Table type descriptors `table<R>`, `table<R> key(ks)`, `table<R> key<K>`, including readonly tables and recursive keyless rows.",
+    "Table constructors, with a contextually expected type and without one (the row type is inferred from the rows).",
+    "Constant, distinct key values in constructors (spec 6.7.3, compared with DeepEquals).",
+    "Member access by key `t[k]` / `t[k1, k2]`, typed `R?`.",
+    "`foreach` over a table, and `lang.table:toArray`, typed `R[]`.",
+    "Equality, `clone`, `toString`/`toBalString`, type tests and casts, `group by` on table keys."
+   ],
+   "non_goals": [
+    "Query expressions that build or iterate tables.",
+    "Other `lang.table` functions (`put`, `add`, `get`, `length`, ...): #577. Only `toArray` is added.",
+    "Table constructors in constant expressions (reported as unimplemented).",
+    "A key specifier on a row type that refers to itself through that table (reported as unimplemented).",
+    "Shape-based type tests on readonly values: #1044, same as maps and lists today.",
+    "Giving a type cast's operand the cast type as its expected type: #1557 (`<table<R>> table [...]` fails like `<R> {...}` does)."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1981,
+   "goals": [
+    "`t[k]` is a hash lookup when the table has one key field whose type is a subtype of `()|boolean|int|float|string`.",
+    "Compiled tables, tables built at runtime from a type, and clones all follow the same rule.",
+    "Lookup results do not change."
+   ],
+   "non_goals": [
+    "Tables with several key fields, or a key type outside that set (such as `decimal`). They keep the linear scan.",
+    "The pairwise duplicate-key check in `cloneWithType` / `fromJsonWithType`.",
+    "Table mutation (`put`, `add`, ...): #577."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1984,
+   "goals": [
+    "#1742: [New Feature]: Add runtime support for configurables",
+    "`BAL_CONFIG_VAR_<key>` environment variables, then `-Ckey=value` program arguments (after `--` in `bal run`), then TOML: files in `BAL_CONFIG_FILES`, else `BAL_CONFIG_DATA`, else `./Config.toml`.",
+    "TOML values for scalars, records, maps, lists, tuples, unions, `xml` (from strings) and tables (from arrays of tables), converted to the variable's type as readonly values.",
+    "`bal test` reads the tested module's `tests/Config.toml` (`modules/<name>/tests/Config.toml` for a non-default module).",
+    "Variables addressable as `name`, `module.name` or `org.module.name` depending on whether they are in the root module, the root package or a dependency."
+   ],
+   "non_goals": [
+    "Configuration keys that name no configurable variable are not reported.",
+    "Record fields with defaults still have to be given in TOML (see Foot guns)."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1996,
+   "goals": [
+    "#1337: feat: support lang.value clone() and cloneReadOnly()",
+    "Support `value:cloneReadOnly(v)`, the named argument `v = ...`, and `v.cloneReadOnly()`, typed `isolated function (T) returns T & readonly`.",
+    "Reject non-Cloneable arguments with the same diagnostic as `clone`.",
+    "Make a deep copy in which every newly constructed list, map/record, table and XML value is read-only: the readonly flag is on and the inherent type is `T & readonly`. Immutable values are returned as-is, and cycles and shared references are preserved.",
+    "A `cloneReadOnly` call is an isolated expression (§6.15)."
+   ],
+   "non_goals": [
+    "Other unsupported `lang.value` functions (`isReadOnly`, `toJson`, …).",
+    "Using `cloneReadOnly` as a function value. Like every opaque langlib function, it can only be called.",
+    "Changing the mutable `map<string>` attribute-map type of existing read-only XML elements. Only copies made by `cloneReadOnly` get a read-only attribute map.",
+    "Changing `clone`'s observable behaviour."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 1999,
+   "goals": [
+    "#1149: [Bug]: query expression rejects a readonly contextually expected type",
+    "List and `map` queries construct a read-only value, with a read-only static type, when the list or mapping part of the expected type is a subtype of `readonly`. This covers every supported clause, nested queries, `on conflict`, and targets such as `(int[] & readonly)|string` and `readonly`.",
+    "List constructors with spread members work when the list is read-only. `int[] & readonly r = [...a, 2];` panicked with `cannot mutate readonly value`, and so did `collect [x]`, which is lowered as a spread."
+   ],
+   "non_goals": [
+    "The element type of mutable list query results (#1899). Mutable queries are lowered as before.",
+    "The declared type of a query `let` variable is still not used for its initializer (#1995).",
+    "Mixed unions such as `int[]|(string[] & readonly)`. The query result stays mutable.",
+    "Read-only casts (`<int[] & readonly>[1]`) and checking a `=>` function body against its return type."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2032,
+   "goals": [
+    "#1250: [Bug]: annotation values with runtime expressions are not immutable",
+    "Annotation values evaluated at runtime are deep read-only copies, made when the module is initialized. This includes values from record defaults and constants that are not folded at compile time, such as xml templates.",
+    "The array of a repeated annotation (`annotation Info[] infos`) is read-only too, for runtime and constant values."
+   ],
+   "non_goals": [
+    "Initialization order through a function call. `@info {list: g()}`, where `g` returns a module variable, is still evaluated before that variable is initialized."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2034,
+   "goals": [
+    "#1982: [Bug]: compiler panics when a dependently-typed function is used as a function value",
+    "a dependently-typed function was used as a function value;",
+    "a dependently-typed or opaque langlib function appeared in the operands of a constructor or `new` expression with several candidate types. This included valid calls such as `new (value:clone(1))`.",
+    "Report `'x' cannot be used as a function value` for any reference to a dependently-typed function used as a value. This is the diagnostic langlib functions already get. It covers user-declared and langlib functions, module-level positions, and references to other modules.",
+    "Compile valid calls to these functions inside candidate trials: object `new` arguments, and mapping and list constructors with several candidate types.",
+    "Document the restriction in `doc/lang/subset11.md`."
+   ],
+   "non_goals": [
+    "Supporting dependently-typed functions as function values (#2031).",
+    "Changing method values: `any f = c.m` for a dependently-typed method already compiles, because the object type includes a synthesized member type for `m`."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2035,
+   "goals": [
+    "#1697: [Bug]: recursive type through an xml type parameter overflows the stack",
+    "**Why:** a type definition that refers to itself through an `xml`, `typedesc` or `error` type parameter crashed the compiler with a Go stack overflow. It now gets a diagnostic.",
+    "With no list, mapping, function, object, stream or future type in between, such a cycle reports the existing `invalid cycle detected for type definition X`. Examples: `type Y xml:Element|xml<Y>;`, `type T typedesc<T>;`, `type E error<E>;`.",
+    "Recursion through a list, mapping, function, object, stream or future type keeps working, for example `error<map<E>>`, `typedesc<T[]>` and `record {| typedesc<R>? t; |}`."
+   ],
+   "non_goals": [
+    "Accepting recursive `xml` or `typedesc` types. The specification allows them (§5.3.2, §8.5), but this PR rejects them and records the rejection as a deviation.",
+    "Reporting these cycles as `UNIMPLEMENTED_ERROR`, as proposed on the issue."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2037,
+   "goals": [
+    "Correct the stale claims in `ARCHITECTURE.md`, `DEVELOPING.md`, `CONTRIBUTING.md`, `PARSER_DESIGN.md`, the migration prompt and the `cst` `Entry` comment.",
+    "Cut `AGENTS.md` down to rules the code cannot show, and move the corpus test rules from an agent skill to `corpus/README.md`.",
+    "Enforce rules that were only written down: no `model.Symbol` map keys, license headers, no JavaScript files, the subset and names of new corpus fixtures, and repository paths in inline code.",
+    "Let `git commit --fixup` pass the commit hook, as `AGENTS.md` asks agents to use it.",
+    "Redraw the architecture diagram as an editable SVG that shows `cst/`, compiler plugins, PAL Net and Config, and `semtypes/` as shared by the compiler and the runtime.",
+    "Make the PR template ask for goals, non goals, design, blast radius, foot guns and tests."
+   ],
+   "non_goals": [
+    "Runtime, language library, standard library, project API and language server findings from the same audit.",
+    "Changing compiler or runtime behaviour. The only Go changes outside `compiler-tools/` are license headers on two `semtypes` tests."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2038,
+   "goals": [
+    "#752: Add support for list binding patterns",
+    "Local and module variable declarations, `foreach`, query `from` / `join` / `let`, and destructuring assignments (`[a, b] = [b, a];`).",
+    "Rest patterns (`[a, ...r]`), nested patterns and wildcards.",
+    "Irrefutability is checked against the matched type; each variable is typed by projection."
+   ],
+   "non_goals": [
+    "Mapping and error binding patterns: #753 and #754, stacked on this PR.",
+    "A rest pattern on a non-atomic list type (union, intersection, `readonly &`, a type narrowed by a type test) reports \"unimplemented\"; `doc/lang/subset11.md` lists the cases.",
+    "Match patterns."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2039,
+   "goals": [
+    "#753: Add support for mapping binding patterns",
+    "`{a, b: x}` and the varname form `{x}`, nested in any combination with list patterns.",
+    "`{a, ...rest}` binds a new mapping of the fields the pattern does not name."
+   ],
+   "non_goals": [
+    "Error binding patterns: #754, stacked on this PR.",
+    "A rest pattern on a non-atomic mapping type (union of records, `readonly` mapping, mapping constant, type narrowed by a type test) reports \"unimplemented\"."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2040,
+   "goals": [
+    "#754: Add support for error binding patterns",
+    "`error(m, c, code = k)`, `error E(m, ...)`, and `error(m, ...detail)` binding the unnamed detail fields."
+   ],
+   "non_goals": [
+    "A rest pattern whose detail type is not a single mapping type (for example a union of error types with different details) reports \"unimplemented\"."
+   ],
+   "source": "closing issues and PR body"
+  },
+  {
+   "pr": 2041,
+   "goals": [
+    "#1241: [Bug]: lock rejects assigning an isolated value to a variable declared outside it",
+    "Inside a lock, assigning an isolated value to a variable declared outside the lock was rejected with `access of mutable variable` on the variable itself when its type is not isolated, although spec 7.23 allows it."
+   ],
+   "non_goals": [
+    "The left-hand-side shape rule (only a plain variable name) and the isolated right-hand side rule are unchanged."
+   ],
+   "source": "closing issues and PR body"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1984-1",
+   "pr": 1984,
+   "thread_id": "PRRT_kwDOPML5vs7BpH2e",
+   "comment_id": 4853652456,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r4853652456",
+   "reviewer": "warunalakshitha",
+   "summary": "A root-module `configurable map<int> db` silently takes submodule `modname.db`'s `[modname.db]` table; should this be an error or documented?",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Owner decision (option 2). Before the fix, configurable-module-key-shared-p printed the submodule's table for the root map variable; after, init fails with \"configurable variable 'db' and module 'modshared.db' share the key 'modshared.db' in Config.toml\". configurable-module-key-unshared-v (no such module in the program) still reads [modunshared.db]; existing configurable-module-name-v (int variable, table not taken) unchanged. TestProjectIntegration/configurable-* and runtime/configurable tests pass.",
+   "fixup": "766bc7e3672fdc33f600e36b64953380024e261f",
+   "reply": "[AI RESPONSE] Fixed in {fix:766bc7e3672fdc33f600e36b64953380024e261f}: a root-module configurable variable named like a module of the root package that is part of the program now fails with a configuration error when that module's `[pkg.module]` table is present and the variable's type admits a mapping, instead of taking the module's table. Hosts pass the program's root-package modules to `configurable.RootModule`; documented in doc/lang/subset11.md, with corpus tests configurable-module-key-shared-p (error) and configurable-module-key-unshared-v (no such module, table is the variable's value)."
+  },
+  {
+   "id": "1999-1",
+   "pr": 1999,
+   "thread_id": "PRRT_kwDOPML5vs7Bl_nt",
+   "comment_id": 4852312881,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1999#discussion_r4852312881",
+   "reviewer": "warunalakshitha",
+   "summary": "Should a query with expected type `readonly` build a read-only list or be a compile error?",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "Owner decision (reading a). Behaviour kept: corpus/bal/subset11/11-bug/query-readonly-list-v.bal line 59-60 (`readonly top = from int x in [1, 2] select x;` -> `true[1,2]`) passes at the rebased tip. The interpretation was undocumented; added to doc/lang/subset11.md 'Deviations from jBallerina' as AGENTS.md requires for deviations.",
+   "fixup": "dd5c08be89299280f0bcbf0498eb4eb8d9cfaa5a",
+   "reply": "[AI RESPONSE] Fixed in {fix:dd5c08be89299280f0bcbf0498eb4eb8d9cfaa5a}: kept the current behaviour and documented the reading in doc/lang/subset11.md. With expected type `readonly`, narrowing leaves list, table, string and xml as candidate basic types for the query (spec §6.35); the spec does not make such a union an error, and only list fits the values a `select` emits, so the query builds a read-only list. jBallerina's compile error is not followed here. `query-readonly-list-v.bal` covers it."
+  },
+  {
+   "id": "2034-1",
+   "pr": 2034,
+   "thread_id": "PRRT_kwDOPML5vs7BvVsB",
+   "comment_id": 4856334021,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2034#discussion_r4856334021",
+   "reviewer": "warunalakshitha",
+   "summary": "subset11.md still lists calls to dependently-typed functions as unsupported arguments of `new` with a union-of-classes expected type, but the PR makes them work.",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "Reviewer's program run end to end: at the #2032 tip (below #2034) it panics in type resolution; at the #2034 tip it prints true/true/true. Dropped the stale bullet and added corpus/bal/subset11/11-bug/monomorphized-call-new-union-v.bal (with ast/cfg/desugared/bir/integration goldens), which fails below #2034 and passes at its tip.",
+   "fixup": "e61d834e9437d1b857d849b549bbec8cd515264a",
+   "reply": "[AI RESPONSE] Fixed in {fix:e61d834e9437d1b857d849b549bbec8cd515264a}: removed the 'Calls to dependently-typed functions, including nested calls' restriction for union-of-class `new` arguments from doc/lang/subset11.md, and added monomorphized-call-new-union-v.bal covering `new (value:clone(1))`, nested `cloneWithType` and `id(value:clone(3))`."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./...",
+   "ref": "6ba9c63835a3e53741f21b6319e9280bb7aa1fe9",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "8f86f6d87e4cc15e509fb1f050cbc1e4feeff9cb",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "95e68c24682e2d8c12fb680109d12d5c4c8f05f5",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "62ebde659f222a51c9d4a57b9b7ed17f99340367",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "6fb14c54fdc287da54fe66649adc90a8c7fc7ebb",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "a90a6e0b6c7056167d3823ad41e90da3073aa95c",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "772c6cabe9f00010fe2058066818202a08216108",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "76b041fd63eda748ed685311f195df7e75576d1b",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "6a7bbeaa3f8aa325eafda5f5d4810120a3ab7f9a",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e6853e244c09fe322efd991666404e407a6d7de9",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "79a1034e5cef6bab681c9cb2a3508b3a09768fd6",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "1ed395eeaed1c83f5bf7092d979c99a51ed8150d",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "4f3d95d282721a780f07f1df4794d5d4c326c5a5",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "143a5c44509c5ca30a935b6a390df982e14e38eb",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "1b1d7a99ba29a36f260428c315997251ea3a0d53",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "61bda77b5c448697432fe7e3e60cffe8de782f02",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "cdbf786255c0ed6904701c93f1f4b79b0cc20e89",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "a650ae553def5a8bbc57e66c800951d1a46ef132",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "587c49f4b4cec441ff21e1b4564e402cbdd73d3b",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "de86cbe317e83cb84d1c6cd36e273bb0a9e8f33f",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "bddfc7f2e3f0baac665a665c71f05f7353a54bae",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "648906a10324b8d01f697fb8720be1120866f247",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "fe0554fca81fe11f42ff768503a6e349dd6202e3",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "dda6e2fe5ce1014b9379adb6ac5b36bed809cb55",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "a90cce1558b7b050c0073b30c64953305addfd21",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "b845f7b56a6c4e66f3d63a65cf74533472ec95e6",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "cb1311a100bb70d883197786306a3abbd1311c49",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "162aa766e6a1071c01d3ab35d0213d2d52b67027",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "58c615f62f908a9b4f47b95f56ace3495f27a728",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "b8c563594506aa37f57c4f4f4b47376990280ee8",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "0dec54a6b0a93737d34150294131a71b767e93ea",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "eb9a97c81570584ec4ad7620c0ed4c5f6743cb32",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "766bc7e3672fdc33f600e36b64953380024e261f",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "58c16b2b1c21a969e8a92cc8aa6464f204306dc7",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "dd5c08be89299280f0bcbf0498eb4eb8d9cfaa5a",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "1b9496ab8be1574cbcc507524f898db6afc9bc86",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e61d834e9437d1b857d849b549bbec8cd515264a",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "0c0a63edb0f922d303b3e5e301693419a576ae3c",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e775d665b08b0de7c3ef613993a97d282953f280",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "30f3361db69a677174ab00c67aba9ad6100e4fda",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "f0dea32fd88f1af28fa1808e3e5da09c9dead72a",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "15cd913e814f4b80c085aa09e82f75baefcb82ca",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e542c56bb681b917dab4c400174007bab97d5ec4",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "e542c56bb681b917dab4c400174007bab97d5ec4",
+   "exit": 0,
+   "seconds": 502
+  },
+  {
+   "cmd": "GIT_SEQUENCE_EDITOR=: git -c rebase.updateRefs=false rebase -i --autosquash --update-refs --exec 'go build ./...' f2999d6b81fe34d3f56ff4fcae4c8221e5faa956 (separate clone)",
+   "ref": "e542c56bb681b917dab4c400174007bab97d5ec4",
+   "exit": 0,
+   "seconds": 1050
+  },
+  {
+   "cmd": "run_native_tests.py root-module test step with coverage (CI Ubuntu Native Build)",
+   "ref": "58c615f62f908a9b4f47b95f56ace3495f27a728",
+   "exit": 0,
+   "seconds": 823
+  },
+  {
+   "cmd": "run_native_tests.py root-module test step with coverage (CI Ubuntu Native Build)",
+   "ref": "c382e09042f0422aa8a609e53644b6f962bbefad",
+   "exit": 0,
+   "seconds": 643
+  },
+  {
+   "cmd": "run_native_tests.py root-module test step with coverage (CI Ubuntu Native Build)",
+   "ref": "a90cce1558b7b050c0073b30c64953305addfd21",
+   "exit": 0,
+   "seconds": 807
+  },
+  {
+   "cmd": "go test ./corpus -run TestLibIntegration",
+   "ref": "58c615f62f908a9b4f47b95f56ace3495f27a728",
+   "exit": 0,
+   "seconds": 14
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Applied owner answer keyed '1984-2' to thread 1984-1.",
+   "why": "threads-1984.json has a single inline thread (1984-1) and its content (root `db` vs module `modname.db` sharing `[modname.db]`) is exactly what the answer describes; the key looks renumbered from an earlier run.",
+   "alternative": "Leave 1984-1 as needs-decision.",
+   "confidence": "high"
+  },
+  {
+   "what": "#1984: the shared-key error fires only when the shared key names a table that the variable would otherwise take (its type admits a mapping) and the module is among the program's BIR packages; key absent or variable of non-mapping type stays as before.",
+   "why": "Least behaviour change that matches 'instead of giving the root variable the submodule's table'; keeps the PR's existing configurable-module-name-v (`int db` with [modname.db] present) valid. Applies to both module-qualified spellings ([pkg.mod] and [org.pkg.mod]); env and -C sources are not affected.",
+   "alternative": "Error whenever the shared key is present, regardless of type (would turn configurable-module-name-v into an error).",
+   "confidence": "medium"
+  },
+  {
+   "what": "#1984 fixup targets 458c5ee5-equivalent 'feat(runtime): read configurable values from BAL_CONFIG_VAR_ variables' (last commit of the PR touching configurable.go and the hosts).",
+   "why": "The TOML key logic was introduced in the -C commit, but the env commit rewrites the same lines (getFrom signature); targeting the earlier commit would make the autosquash conflict.",
+   "alternative": "Target 'read configurable values from -C program arguments' and resolve conflicts at squash.",
+   "confidence": "medium"
+  },
+  {
+   "what": "`configurable.PackageModules` matches root-package modules by module name (`pkg` or `pkg.` prefix) rather than BIR PkgName.",
+   "why": "BIR packages of submodules carry PkgName equal to the module name (e.g. 'modshared.db'), so PkgName cannot identify the package.",
+   "alternative": "Fix PackageID.PkgName for submodules (outside the PR's scope).",
+   "confidence": "medium"
+  },
+  {
+   "what": "Rebased #1626 onto main dropping its two copies of #1631's commits (now on main as ed30dbbb and 49dc0aa9).",
+   "why": "#1631 merged; the owner's note says to start from current heads.",
+   "alternative": "None.",
+   "confidence": "high"
+  },
+  {
+   "what": "Base-added fixtures whose goldens the stack's output changes were regenerated as fixups on the commit that changes the output: AST/desugar/CFG dump format (#1897 'print the position of every node'), object shape without init (#1862), module var-def wrapping (#2038 'list binding patterns in module declarations').",
+   "why": "Those goldens were written by base commits against the old output; each regeneration was checked to differ only in the way the target commit intends.",
+   "alternative": "One catch-all golden fixup on the top branch (breaks per-PR tests).",
+   "confidence": "high"
+  },
+  {
+   "what": "#1913 fixup rewrites base fixture isolated-class-nonprivate-final-readonly-value-types-v.bal from `typedesc<int> td = int;` to `type Int int;` / `= Int;`.",
+   "why": "#1913 deliberately rejects builtin type keywords as expressions (spec §6.9) and rewrote every existing test the same way; the fixture's purpose (final readonly-valued fields in an isolated class) is unchanged.",
+   "alternative": "Exempt typedesc initializers (contradicts #1913's decision).",
+   "confidence": "high"
+  },
+  {
+   "what": "While rebasing #1897, ported base 57c9ca5e's `'_` handling into the new cst node builder and applied the same diff to the frozen nodebuilder/legacy copy.",
+   "why": "Both builders must keep producing the same AST (legacy comparison test); legacy is deleted later in the same PR.",
+   "alternative": "Leave legacy at the pre-base state (comparison test fails for quoted-wildcard fixtures at that commit).",
+   "confidence": "medium"
+  },
+  {
+   "what": "The second #1897 golden fixup (CFG goldens) is titled 'fixup! fixup! feat(ast): print the position of every node in AST dumps'.",
+   "why": "Its subject was taken from the first fixup by mistake; autosquash still folds it (via the first fixup) into the same target commit, as the squash dry-run confirmed. Not reworded, since rewriting an existing commit after the rebase is not allowed.",
+   "alternative": "Reword to a single 'fixup!' prefix.",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 2037,
+   "question": "Base commit 7a901b3f added `make lint-corpus-names` (.github/scripts/check_corpus_names.py), and #2037's 'ci(corpus): check the subset and names of new fixtures' adds .github/scripts/check_new_fixtures.py with an overlapping check (latest subset, no leading zeros). Both now run. Keep both?",
+   "options": [
+    "Drop #2037's check_new_fixtures.py commit and point corpus/README.md at `make lint-corpus-names`",
+    "Keep check_new_fixtures.py and remove the base's lint-corpus-names",
+    "Keep both"
+   ],
+   "recommendation": "Drop #2037's duplicate in favour of the base's lint-corpus-names, which also checks suffixes and directory names; the rebase carried the base's guidance into corpus/README.md already."
+  }
+ ],
+ "reruns": [
+  {
+   "pr": 1944,
+   "check": "Ubuntu Native Build",
+   "reason": "Log unavailable; CI's root-module test command passes locally at the rebased tip."
+  },
+  {
+   "pr": 1966,
+   "check": "Ubuntu Native Build",
+   "reason": "Failing test not in the log tail; CI's root-module test command passes locally at both the pinned head and the rebased tip."
+  }
+ ],
+ "pr_edits": [
+  {
+   "pr": 1626,
+   "field": "body",
+   "old": "- `corpus/bal/subset10/10-bug/service-on-error-value1-p.bal`: the issue's reproducer",
+   "new": "- `corpus/bal/subset11/11-bug/service-on-error-value1-p.bal`: the issue's reproducer",
+   "why": "The test is added under subset11 (flagged in the review summary 1626-g6).",
+   "comment": "1626-g6"
+  },
+  {
+   "pr": 1626,
+   "field": "body",
+   "old": "- Stacked on #1631 (`fix/940`), which sits on top of the lint stack (#1607 → #1614). Until #1631 merges, this PR also carries its isolated-field changes; it should merge after #1631.",
+   "new": "- #1631 has merged; this PR now adds only the regression test on top of main.",
+   "why": "#1631 is merged and its commits are no longer in this PR.",
+   "comment": "1626-g6"
+  },
+  {
+   "pr": 1647,
+   "field": "body",
+   "old": "- New tests in `corpus/bal/subset10/10-bug/`:",
+   "new": "- New tests in `corpus/bal/subset11/11-bug/`:",
+   "why": "The tests live in subset11 at the PR head.",
+   "comment": ""
+  },
+  {
+   "pr": 1647,
+   "field": "body",
+   "old": "- New test `corpus/bal/subset10/10-dataflow/uninit-local-named-self-e.bal`",
+   "new": "- New test `corpus/bal/subset11/11-dataflow/uninit-local-named-self-e.bal`",
+   "why": "The test lives in subset11 at the PR head.",
+   "comment": ""
+  },
+  {
+   "pr": 1647,
+   "field": "body",
+   "old": "    - `corpus/desugared/subset10/10-bug/anon-func-annotation-v.txt`, `corpus/bir/subset10/10-bug/anon-func-annotation-v.txt`",
+   "new": "    - `corpus/desugared/subset11/11-bug/anon-func-annotation-v.txt`, `corpus/bir/subset11/11-bug/anon-func-annotation-v.txt`",
+   "why": "These goldens are under subset11 at the PR head.",
+   "comment": ""
+  }
+ ]
+}
