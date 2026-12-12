@@ -1,0 +1,255 @@
+{
+ "run": "b4bcfffbe4255602",
+ "unit": "ballerina-nutcracker/ballerina#2008",
+ "status": "ready",
+ "reason": "",
+ "base": "f2999d6b81fe34d3f56ff4fcae4c8221e5faa956",
+ "branches": [
+  {
+   "pr": 2008,
+   "head": "ci/nightly-perf-timeout",
+   "managed": "shepherd/ci/nightly-perf-timeout",
+   "original": "6af02cf571413bce80fbcd6ad28239c5a0fa1028",
+   "sha": "a118471e476e95b6a937df56585981f84877f2dd",
+   "tree": "d9b7475e9acb9b3a74cd9855f6e69220802cf24a",
+   "squashed_tree": "d9b7475e9acb9b3a74cd9855f6e69220802cf24a"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "018d2a5756124492af4c54a94b7034c5140a88c0",
+    "target": "6af02cf571413bce80fbcd6ad28239c5a0fa1028",
+    "branch": "shepherd/ci/nightly-perf-timeout",
+    "why": "Thread 2008-2: a deadline stop that leaves final.jsonl empty or with unterminated metadata was ingested as 'error' with the parser message; reconstruct now raises MissingFinalMetadata and ingest_results recovers the saved deadline result (shared helper with the missing-file recovery). Malformed newline-terminated metadata stays on the error path. Regression tests in test_nightly_perf.py."
+   },
+   {
+    "sha": "a118471e476e95b6a937df56585981f84877f2dd",
+    "target": "6af02cf571413bce80fbcd6ad28239c5a0fa1028",
+    "branch": "shepherd/ci/nightly-perf-timeout",
+    "why": "Thread 2008-1: add a deadline run whose plan fits (positive budget, no cap) and check reconstruct matches the saved result."
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 2008,
+   "goals": [
+    "Plan each suite's final phase to fit the time left after the pilot (shared even cap >= 12)",
+    "Stop final acquisition at the deadline from inside the suite and report a verdict for every case with enough pairs (partial verdicts), with ingestion/reporting carrying those results through"
+   ],
+   "non_goals": [
+    "Sharding suites across more runners",
+    "Round-robin case interleaving in the Go benchmark tool",
+    "A deadline on the pilot phase",
+    "Changing alert thresholds, alpha allocation or the decision rule"
+   ],
+   "source": "PR body (Goals / Non goals); no closing issues (Part of #1975)"
+  }
+ ],
+ "comments": [
+  {
+   "id": "2008-1",
+   "pr": 2008,
+   "thread_id": "PRRT_kwDOPML5vs7DN2nO",
+   "comment_id": 4897377884,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#discussion_r4897377884",
+   "reviewer": "warunalakshitha",
+   "summary": "No test reconstructs a deadline plan with a positive budget; mutating the budget computation survives the suite.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Mutating run.py budget to max(round(deadline - planning) - BUDGET_MARGIN_SECONDS, 0): test_run passes without the new test (OK), fails with it (ValueError: budget differs from recorded deadline and planning time). New test passes at the fixed tip.",
+   "fixup": "a118471e",
+   "reply": "[AI RESPONSE] Fixed in {fix:a118471e}: added the suggested run with `--deadline-seconds 86400.5` whose plan fits, asserting no cap, a positive budget and that `reconstruct` matches the saved result."
+  },
+  {
+   "id": "2008-2",
+   "pr": 2008,
+   "thread_id": "PRRT_kwDOPML5vs7DOYgN",
+   "comment_id": 4897602319,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#discussion_r4897602319",
+   "reviewer": "coderabbitai",
+   "summary": "A deadline stop with empty/unterminated final.jsonl metadata saves 'incomplete' with the deadline message, but nightly ingestion turns it into 'error' with the parser message.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "New test test_deadline_stop_before_final_metadata_keeps_saved_message failed at pinned head for b'' and b'{\"type\": \"metadata\"' (completion 'error' != 'incomplete'); passes after the fix. test_malformed_final_metadata_stays_an_error confirms newline-terminated bad metadata still yields 'error'. This is a state the PR itself introduced (run.py stopped-branch), so in scope.",
+   "fixup": "018d2a57",
+   "reply": "[AI RESPONSE] Fixed in {fix:018d2a57}: `reconstruct` now raises `MissingFinalMetadata` when `final.jsonl` exists without a newline-terminated metadata line, and ingestion recovers the saved deadline result (same identity/empty-case checks as the missing-file case); malformed terminated metadata stays an error."
+  },
+  {
+   "id": "2008-g3",
+   "pr": 2008,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#issuecomment-7646627002",
+   "reviewer": "warunalakshitha",
+   "summary": "Commit/PR item: PR body says the test_nightly_perf.py fixture gains two new runtime_estimate keys; it gains four. (Its Nit is thread 2008-1; its 'for a human' template item is already answered.)",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "test_nightly_perf.py fixture adds deadline_seconds, planning_elapsed_seconds, budget_seconds and cap.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Updated the PR description: the `test_nightly_perf.py` fixture is now described as gaining the four new `runtime_estimate` keys."
+  },
+  {
+   "id": "2008-g11",
+   "pr": 2008,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#pullrequestreview-6311768786",
+   "reviewer": "coderabbitai",
+   "summary": "Review body wrapping the inline finding of thread 2008-2.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Same item as 2008-2; answered in that thread.",
+   "fixup": "018d2a57",
+   "reply": ""
+  },
+  {
+   "id": "2008-g9",
+   "pr": 2008,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#pullrequestreview-6311251609",
+   "reviewer": "coderabbitai",
+   "summary": "Review body: escalate to SIGKILL if interrupted during the grace wait (run.py:85); treat deadline stop with absent/empty/unterminated metadata as incomplete (run.py:389).",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "At pinned head _command has an `except BaseException` that SIGKILLs, waits and re-raises during the grace wait, and run_suite uses _has_metadata for the stopped check. Inline threads are no longer unresolved.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2008-g8",
+   "pr": 2008,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#pullrequestreview-6258846862",
+   "reviewer": "coderabbitai",
+   "summary": "Review body: persist deadline and planning time and recompute the budget in reconstruct.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "runtime_estimate records deadline_seconds and planning_elapsed_seconds; reconstruct recomputes and validates budget_seconds and cap.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2008-g7",
+   "pr": 2008,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#pullrequestreview-6254332891",
+   "reviewer": "coderabbitai",
+   "summary": "Review body: keep the deadline result when final.jsonl is absent.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "run_suite saves incomplete+deadline message when final has no metadata; existing test test_deadline_stop_before_final_stream_keeps_saved_message covers ingestion.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2008-g6",
+   "pr": 2008,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2008#pullrequestreview-6240275405",
+   "reviewer": "coderabbitai",
+   "summary": "Review body (4 items): README option brackets; nonzero after deadline stop with complete stream; partial marker/inference count in reports; partial cases never no_regression.",
+   "status": "fixed-at-head",
+   "priority": "P2",
+   "evidence": "README example has no brackets; run_suite forces completion 'incomplete' on a stop after a complete stream; render/publish show 'partial' marker and inference_n; analyze reports inconclusive instead of no_regression for partial cases.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./... (per_commit, autosquash dry-run)",
+   "ref": "tmp/ci/nightly-perf-timeout -> 94e51432",
+   "exit": 0,
+   "seconds": 30
+  },
+  {
+   "cmd": "go build ./... (per_tip)",
+   "ref": "a118471e476e95b6a937df56585981f84877f2dd",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "python3 .github/scripts/test_nightly_perf.py",
+   "ref": "a118471e476e95b6a937df56585981f84877f2dd",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "python3 -m unittest discover -s compiler-tools/benchmark-stats -p 'test_*.py'",
+   "ref": "a118471e476e95b6a937df56585981f84877f2dd",
+   "exit": 0,
+   "seconds": 48
+  },
+  {
+   "cmd": "checks.full (go test ... per request)",
+   "ref": "a118471e476e95b6a937df56585981f84877f2dd",
+   "exit": 0,
+   "seconds": 754
+  }
+ ],
+ "decisions": [
+  {
+   "what": "No rebase needed: pinned head is already based on base_sha.",
+   "why": "merge-base(pinned, base) == base_sha",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Fixed thread 2008-2 by having reconstruct raise a dedicated MissingFinalMetadata (ValueError subclass) and recovering it in nightly_perf, instead of matching parser error strings.",
+   "why": "read_samples raises the same messages for pilot and final streams; a typed exception raised only for the final stream keeps pilot/plan failures and malformed terminated metadata on the error path. Both files are already touched by the PR.",
+   "alternative": "Detect by error text plus a check of final.jsonl in nightly_perf.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Left reply empty for CodeRabbit review bodies (g6-g9, g11) and skipped informational items (g1, g2, g4, g5, g10).",
+   "why": "Their inline threads are resolved or answered in thread 2008-2; posting PR comments for them adds noise.",
+   "alternative": "Post '[AI RESPONSE] Already fixed' comments for each.",
+   "confidence": "medium"
+  }
+ ],
+ "questions": [],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 2008,
+   "field": "body",
+   "old": "gains the two new `runtime_estimate` keys",
+   "new": "gains the four new `runtime_estimate` keys",
+   "why": "The fixture adds deadline_seconds, planning_elapsed_seconds, budget_seconds and cap.",
+   "comment": "2008-g3"
+  },
+  {
+   "pr": 2008,
+   "field": "body",
+   "old": "    - New: `DeadlineExceeded`.",
+   "new": "    - New: `DeadlineExceeded` and `MissingFinalMetadata`.",
+   "why": "Fixup 018d2a57 adds MissingFinalMetadata to run.py.",
+   "comment": "2008-2"
+  },
+  {
+   "pr": 2008,
+   "field": "body",
+   "old": "  - A deadline caps the plan, and reconstruction matches the saved result.",
+   "new": "  - A deadline caps the plan, and reconstruction matches the saved result, both when capped and when the plan fits within a positive budget.",
+   "why": "Fixup a118471e adds the positive-budget case.",
+   "comment": "2008-1"
+  },
+  {
+   "pr": 2008,
+   "field": "body",
+   "old": "and a partial regression shows its marker and inference count in the published report.",
+   "new": "a partial regression shows its marker and inference count in the published report, and a deadline stop that leaves the final stream without complete metadata keeps the saved deadline message while malformed metadata stays an error.",
+   "why": "Fixup 018d2a57 adds these ingestion tests.",
+   "comment": "2008-2"
+  }
+ ]
+}
