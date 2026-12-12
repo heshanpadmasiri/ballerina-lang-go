@@ -461,8 +461,27 @@ def _saved_cases_match(saved, rebuilt):
     )
 
 
+def _deadline_stop_message(directory: Path, manifest, suite):
+    """Return the deadline message run.py saved when it stopped the tool before
+    the final stream had metadata, or None if no such result was saved."""
+    try:
+        saved = _decode((directory / "result.json").read_text())
+    except Exception:
+        return None
+    if (
+        isinstance(saved, dict)
+        and saved.get("manifest") == manifest
+        and saved.get("suite") == suite
+        and saved.get("completion") == "incomplete"
+        and saved.get("cases") == []
+        and isinstance(saved.get("message"), str)
+    ):
+        return saved["message"]
+    return None
+
+
 def ingest_results(manifest, artifacts: Path, jobs):
-    from run import reconstruct
+    from run import MissingFinalMetadata, reconstruct
     from stats import SuiteResult
 
     expected_names = {
@@ -520,22 +539,9 @@ def ingest_results(manifest, artifacts: Path, jobs):
                 ) + message
         except FileNotFoundError as exc:
             message = f"missing artifact/raw data: {exc}"
-            saved_path = directory / "result.json"
-            if exc.filename == str(directory / "final.jsonl") and saved_path.exists():
+            if exc.filename == str(directory / "final.jsonl"):
                 # run.py stopped the tool at the deadline before it opened the stream.
-                try:
-                    saved = _decode(saved_path.read_text())
-                except Exception:
-                    saved = None
-                if (
-                    isinstance(saved, dict)
-                    and saved.get("manifest") == manifest
-                    and saved.get("suite") == suite
-                    and saved.get("completion") == "incomplete"
-                    and saved.get("cases") == []
-                    and isinstance(saved.get("message"), str)
-                ):
-                    message = saved["message"]
+                message = _deadline_stop_message(directory, manifest, suite) or message
             result = asdict(
                 SuiteResult(
                     1,
@@ -547,7 +553,19 @@ def ingest_results(manifest, artifacts: Path, jobs):
                 )
             )
         except Exception as exc:
-            result = asdict(SuiteResult(1, manifest, suite, "error", [], str(exc)))
+            # run.py stopped the tool at the deadline before it finished the
+            # stream's metadata line.
+            message = (
+                _deadline_stop_message(directory, manifest, suite)
+                if isinstance(exc, MissingFinalMetadata)
+                else None
+            )
+            if message is None:
+                result = asdict(SuiteResult(1, manifest, suite, "error", [], str(exc)))
+            else:
+                result = asdict(
+                    SuiteResult(1, manifest, suite, "incomplete", [], message)
+                )
         results.append(result)
     return results
 

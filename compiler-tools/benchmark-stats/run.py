@@ -47,6 +47,10 @@ class DeadlineExceeded(TimeoutError):
     pass
 
 
+class MissingFinalMetadata(ValueError):
+    """The final stream exists but lacks its newline-terminated metadata line."""
+
+
 def _environment():
     env = os.environ.copy()
     env.pop("GITHUB_TOKEN", None)
@@ -195,7 +199,10 @@ def reconstruct(suite: str, manifest: dict, output: Path) -> SuiteResult:
             or seconds != elapsed / (8 * len(plans)) * plans[case].planned_n
         ):
             raise ValueError("plan differs from independent pilot reconstruction")
-    final = read_samples(output / "final.jsonl", allow_partial=True)
+    path = output / "final.jsonl"
+    if path.exists() and not _has_metadata(path):
+        raise MissingFinalMetadata("missing or unterminated final stream metadata")
+    final = read_samples(path, allow_partial=True)
     validate_identity(final, suite, manifest, "final")
     result = analyze(final, plans)
     result.manifest = manifest
