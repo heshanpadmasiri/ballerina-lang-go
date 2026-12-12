@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: variable may not be initialized
+  --> uninit-local-self-type-default-e.bal:20:40
+   |
+20 |     final readonly & record {| int a = x.a; |} x = {a: 1}; // @error
+   |                                        ^

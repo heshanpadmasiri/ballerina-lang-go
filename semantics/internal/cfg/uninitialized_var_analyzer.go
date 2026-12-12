@@ -221,21 +221,19 @@ func (a *uninitVarAnalyzer) analyze() {
 func (a *uninitVarAnalyzer) analyzeNode(node ast.Node, state *initState) {
 	switch n := node.(type) {
 	case *ast.BLangVariableDef:
+		p := a.vars.Intern(n.Var.Symbol())
+		// The declared type's defaults and the initializer can name the variable itself, which is not yet initialized there
+		state.markTracked(p)
 		// A declared type can hold defaults, which are evaluated here
 		if tn := n.Var.TypeNode(); tn != nil {
 			ast.Walk(&varRefChecker{analyzer: a, state: state}, tn.(ast.BLangNode))
 		}
-		p := a.vars.Intern(n.Var.Symbol())
 		switch {
 		case n.Var.Expr != nil:
-			// The initializer can name the variable it initializes, which is not yet initialized there
-			state.markTracked(p)
 			a.checkExpression(n.Var.Expr, state)
 			state.markInitialized(p)
 		case a.loopVars[n]:
 			state.markInitialized(p)
-		default:
-			state.markTracked(p)
 		}
 	case *ast.BLangAssignment:
 		a.checkExpression(n.Expr, state)
