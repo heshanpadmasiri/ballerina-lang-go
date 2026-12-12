@@ -1,7 +1,7 @@
 -- stdout --
 -- stderr --
-error[SEMANTIC_ERROR]: duplicate key value in table constructor
-  --> key-value-nested-e.bal:24:29
+error[SEMANTIC_ERROR]: no applicable inherent type for list constructor
+  --> key-value-nested-e.bal:24:12
    |
 24 |     return [table [{id: 1}, {id: 0 + 1}], 1]; // @error
-   |                             ^^^^^^^^^^^
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

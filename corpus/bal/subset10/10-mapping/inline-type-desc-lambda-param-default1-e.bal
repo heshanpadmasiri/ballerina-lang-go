@@ -13,8 +13,10 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
-import ballerina/io;
 
+// Candidate trials do not resolve default expressions, so the default
+// `y.length()`, which is valid only when `y` is a string, does not rule out `C`:
+// both candidates are applicable.
 type C record {|
     function (int) returns boolean f;
 |};
@@ -25,10 +27,5 @@ type D record {|
 
 public function main() {
     any v = 1;
-    C|D r = {f: y => v is function (int p = y.length())};
-    io:println(r is D); // @output true
-    if r is D {
-        function (string) returns boolean f = r.f;
-        io:println(f("ab")); // @output false
-    }
+    C|D _ = {f: y => v is function (int p = y.length())}; // @error
 }

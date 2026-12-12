@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+  --> union-structured-key-e.bal:56:13
+   |
+56 |     A|B _ = {t: table [{k: [1, 2]}, {k: [1, 2]}], x: 1}; // @error
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+  --> union-structured-key-e.bal:60:13
+   |
+60 |     A|B _ = {t: table [{k: [...ONE]}, {k: [1]}], x: 1}; // @error
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+  --> union-structured-key-e.bal:64:13
+   |
+64 |     C|D _ = {t: table [{k: {a: 1}}, {k: {a: 1, b: 0}}], x: 1}; // @error
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

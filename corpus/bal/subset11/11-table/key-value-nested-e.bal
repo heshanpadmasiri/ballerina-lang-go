@@ -18,8 +18,8 @@ type A record {|
     readonly int id;
 |};
 
-// A duplicate key value is reported for a table constructor nested in a list
-// constructor with several candidate types (spec 6.7.3).
+// A duplicate key value rules out the `[table, int]` candidate (spec 6.7.3), and
+// `1` rules out `[table, string]`, so the list constructor has no applicable type.
 function duplicate() returns [table<A> key(id), int]|[table<A> key(id), string] {
     return [table [{id: 1}, {id: 0 + 1}], 1]; // @error
 }

@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+  --> union-duplicate-key-e.bal:36:13
+   |
+36 |     A|B _ = { // @error
+   |             ^^^^^^^^^^^
+37 |         t: table [
+   |         ^^^^^^^^^^
+38 |             {k: 1},
+   |             ^^^^^^^
+39 |             {k: 1}
+   |             ^^^^^^
+40 |         ],
+   |         ^^
+41 |         x: 1
+   |         ^^^^
+42 |     };
+   |     ^
