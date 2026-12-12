@@ -1,0 +1,16 @@
+[
+ {
+  "id": "2038-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7546548226",
+  "author": "coderabbitai",
+  "body": "<!-- coderabbit-ai-generated:v1 -->\n\n<!-- This is an auto-generated comment: summarize by coderabbit.ai -->\n<!-- walkthrough_start -->\n\n## Walkthrough\n\n> [!WARNING]\n> Review details and warnings were omitted to fit the comment limit.\n\n<!-- walkthrough_end -->"
+ },
+ {
+  "id": "2038-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7583675050",
+  "author": "codecov",
+  "body": "## [Codecov](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) Report\n:x: Patch coverage is `92.94118%` with `6 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) | Patch % | Lines |\n|---|---|---|\n| [birgen/bir\\_gen.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YmlyZ2VuL2Jpcl9nZW4uZ28=) | 42.85% | [4 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n| [ast/ast.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YXN0L2FzdC5nbw==) | 0.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n| [ast/binding\\_patterns.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YXN0L2JpbmRpbmdfcGF0dGVybnMuZ28=) | 95.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)"
+ }
+]
