@@ -280,6 +280,18 @@ class CoordinatorTests(unittest.TestCase):
         self.assertIsNone(uncapped["runtime_estimate"]["cap"])
         self.assertGreater(next(iter(uncapped["counts"].values())), 12)
 
+        self.output = self.root / "fits"
+        with patch.dict(os.environ, {"PERF_PILOT_NOISE": ".1"}):
+            self.assertEqual(
+                run.run_suite("time", self.manifest, self.output, self.tool, 86400.5), 0
+            )
+        fits = decode((self.output / "plan.json").read_text())["runtime_estimate"]
+        self.assertIsNone(fits["cap"])
+        self.assertGreater(fits["budget_seconds"], 0)
+        self.assertEqual(
+            asdict(run.reconstruct("time", self.manifest, self.output)), self.result()
+        )
+
         self.output = self.root / "capped"
         with patch.dict(os.environ, {"PERF_PILOT_NOISE": ".1"}):
             self.assertEqual(
