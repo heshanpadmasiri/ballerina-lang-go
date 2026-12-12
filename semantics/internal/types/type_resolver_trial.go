@@ -96,7 +96,6 @@ func (r *trialTypeResolver) expectedReturnType() semtypes.SemType {
 }
 func (r *trialTypeResolver) parent() typeResolver  { return r.parentResolver }
 func (r *trialTypeResolver) typeEnv() semtypes.Env { return r.parentResolver.typeEnv() }
-func (r *trialTypeResolver) isEphemeral() bool     { return true }
 
 func (r *trialTypeResolver) semanticError(string, diagnostics.Location) {}
 

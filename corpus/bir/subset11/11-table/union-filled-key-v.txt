@@ -1,0 +1,25 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad t
+    %2 = ConstantLoad k
+    %3 = ConstantLoad 1
+    %4 = ConstantLoad 0
+    %5 = ConstantLoad 2
+    %6 = newArray [int, int, never...][%5]{%3, %4}
+    %7 = newMap {| k: [int, int, never...], never... |}{%2=%6}
+    %8 = ConstantLoad k
+    %9 = ConstantLoad 1
+    %10 = ConstantLoad 0
+    %11 = ConstantLoad 2
+    %12 = newArray [int, int, never...][%11]{%9, %10}
+    %13 = newMap {| k: [int, int, never...], never... |}{%8=%12}
+    %14 = newGenericTable table<{| k: [int, int, never...], never... |}> key() [%7, %13]
+    %15 = newMap {| t: table<{| k: [int, int, never...], never... |}>, never... |}{%1=%14}
+    v = %15;
+    %17 = println(v) -> bb1;
+  }
+  bb1 {
+    return;
+  }
+}
