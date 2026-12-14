@@ -1,0 +1,66 @@
+{
+ "generated_at": "2026-12-14T23:20:56Z",
+ "upstream_main": "a5e0edb74edc0e5d56f0624ba440e5dfa6a17481",
+ "target": {
+  "anchor_pr": 1999,
+  "top_pr": 2041,
+  "branch": "fix/1241",
+  "sha": "bde8be0692535374bd76549d7f1f4e2a80facd42"
+ },
+ "stack_error": null,
+ "spec_fetch_ok": true,
+ "areas_explored": [
+  "bitwise/shift/unary operators and int subtypes",
+  "optional field access and nil lifting",
+  "client remote methods and resource access actions",
+  "function argument binding (named/default/rest/included-record)",
+  "lvalues and compound assignment",
+  "type cast expressions and numeric conversions",
+  "range expressions, foreach and while",
+  "closures and anonymous functions",
+  "object type inclusion, distinct and readonly classes, init",
+  "check/checkpanic/trap in various contexts",
+  "query group by/collect/join/order by/on conflict",
+  "lang.array functions and toStream (stopped early: candidate cap reached)",
+  "cross-feature Go crash hunting (stopped early: candidate cap reached)",
+  "isolated qualifier rules (stopped early: candidate cap reached)"
+ ],
+ "candidates": [
+  {
+   "action": "comment",
+   "existing_issue": 1895,
+   "title": "[Bug]: resource access through an object-type view ignores a literal path segment's priority and calls the parameter method",
+   "body": "Another reproducer for the same missing \u00a75.6.3.5 singleton-segment priority. This one uses a **static literal path** and a receiver whose static type is an **object type**, so it compiles without the \"ambiguous resource method dispatch\" fatal error and silently calls the wrong method at runtime.\n\nFound on PR #2041 at `bde8be0692535374bd76549d7f1f4e2a80facd42` (top of the stack based on #1999).\n\n```ballerina\nimport ballerina/io;\n\ntype T client object {\n    resource function get [string p]() returns string;\n};\n\nclient class C {\n    resource function get [string p]() returns string {\n        return \"param \" + p;\n    }\n    resource function get health() returns string {\n        return \"health\";\n    }\n}\n\npublic function main() {\n    T t = new C();\n    string r1 = t->/health;\n    io:println(r1); // @output health\n    string r2 = t->/other;\n    io:println(r2); // @output param other\n}\n```\n\n**Actual:**\n```\nparam health\nparam other\n```\n\n**Expected:** `health`, then `param other`.\n\n**Why (spec):**\n- \u00a75.6.3.5: \"A resource-path-segment that maps to a singleton string takes priority over other types ... T is narrowed to a type T' ... The resource-method-decl declares resources methods for resources that whose corresponding path segment belongs to the narrowed type T' rather than T.\" So in `C`, `get [string p]` only covers `string` minus `\"health\"`.\n- \u00a76.8.1.4: the operation \"looks up the function associated with the resource method name and resource path, and then invokes the function\". The lookup is on the object value (a `C`), not on the static type `T`, so `[\"health\"]` must reach `get health`.\n- `C` is a subtype of `T` (\u00a75.6.3.7), so `T t = new C()` is valid.\n\n**Related:**\n- With `C c = new; c->/health` the compiler reports `fatal[UNIMPLEMENTED_ERROR]: ambiguous resource method dispatch` (a documented subset limitation). Through an object-type view, the same call is accepted and dispatches wrongly.\n- The rest-param form (`get [string... path]` alongside `get health`) shows the same thing: it prints `rest [\"health\"]`. The spec's formal narrowing text only covers segment params, though.\n- Possibly related to #1673 (resource members of object types are identified by accessor and position).\n",
+   "crash": false
+  },
+  {
+   "action": "comment",
+   "existing_issue": 1232,
+   "title": "[Bug]: default in a function-type parameter type referencing an enclosing parameter crashes with a Go interface-conversion error",
+   "body": "Another trigger, with the function type used as a **parameter type** rather than a return type. The default in the function type refers to an earlier parameter of the enclosing function. It compiles, then crashes with a Go-level type-assertion error.\n\nFound on PR #2041 at `bde8be0692535374bd76549d7f1f4e2a80facd42` (top of the stack based on #1999).\n\n```ballerina\nimport ballerina/io;\n\nfunction apply(int base, function (int a, int b = base) returns int f) returns int { // @error base is not in scope here\n    return f(1);\n}\n\npublic function main() {\n    io:println(apply(5, function (int a, int b) returns int { return a + b; }));\n}\n```\n\n**Actual:**\n```\nerror: interface conversion: values.BalValue is nil, not int64\n        at apply(d8.bal:8)\n           apply(d8.bal:4)\n           main(d8.bal:8)\n```\n\n**Expected:** a compile error (\"undefined symbol base\"). At the very least, no host-language panic.\n- \u00a75.x (function types): a default \"expression may refer to previous parameters\", meaning previous parameters of the same param-list (here only `a`).\n- \u00a77.3.1: \"The parameters are in scope for the block-function-body\".\n\nAn undefined name in the same position (`b = zz`) is correctly rejected with `Unknown symbol: zz`. So `base` resolves to the enclosing parameter at compile time but has no value at runtime.\n\nThis is not one of the forms listed in #1232 (forward references, a function type in the return type #1227, resource path parameters).\n",
+   "crash": true
+  },
+  {
+   "action": "comment",
+   "existing_issue": 1896,
+   "title": "[Bug]: isolated anonymous function in a non-isolated method can capture and mutate `self`",
+   "body": "The same gap also shows up **outside isolated methods**. In a plain (non-isolated) method of a non-isolated class, an `isolated` anonymous function can capture `self` and **mutate** its fields. Capturing an alias of `self` is correctly rejected, so the \u00a77.3.5 capture check in isolated lambdas misses only `self`. A fix that only checks isolated methods would not catch this.\n\nFound on PR #2041 at `bde8be0692535374bd76549d7f1f4e2a80facd42` (top of the stack based on #1999).\n\n```ballerina\nimport ballerina/io;\n\nclass C {\n    int n = 1;\n    function get() returns isolated function () returns int {\n        return isolated function () returns int {\n            self.n += 1; // @error self is captured but C is neither readonly nor an isolated object\n            return self.n;\n        };\n    }\n}\n\npublic function main() {\n    C c = new;\n    var f = c.get();\n    io:println(f());\n}\n```\n\n**Actual:** compiles and prints `2`. An isolated function with no arguments mutates shared, unlocked object state.\n\n**Control case (correctly rejected):** with `C s = self;` and `return isolated function () returns int { return s.n; };`, the compiler reports `invalid capture of mutable variable in isolated lambda`.\n\n**Spec:**\n- \u00a77.3.5: \"A variable reference to a captured variable must refer to variables that are both final (either explicitly or implicitly) and have a static type that is a subtype of readonly|isolated object {}, where a variable reference is captured if it occurs within an anonymous-function-expr or named-worker-decl and refers to a variable declared within the function but outside of that anonymous-function-expr\".\n- \u00a76.8: \"Within a method-defn-body, ... the variable self is bound to the object.\"\n- `C` is not a subtype of `readonly|isolated object {}`.\n",
+   "crash": false
+  },
+  {
+   "action": "comment",
+   "existing_issue": 1707,
+   "title": "[Bug]: `trap checkpanic` in a query select/let clause crashes with a Go nil pointer dereference",
+   "body": "Another trigger for the same Go nil-pointer crash: `trap checkpanic` inside a **query clause** (`select` or `let`). This crashes even when the query is at the top level of `main`, with no surrounding `if`/`while`/`foreach` block.\n\nFound on PR #2041 at `bde8be0692535374bd76549d7f1f4e2a80facd42` (top of the stack based on #1999).\n\n```ballerina\nimport ballerina/io;\n\nfunction f(int i) returns int|error {\n    if i == 3 {\n        return error(\"three\");\n    }\n    return i;\n}\n\npublic function main() {\n    (int|error)[] ys = from int i in [1, 3, 4]\n        select trap checkpanic f(i);\n    io:println(ys); // @output [1,error(\"three\"),4]\n}\n```\n\n**Actual:**\n```\nerror: runtime error: invalid memory address or nil pointer dereference\n        at main(trap-checkpanic-select-v.bal:12)\n```\nThe `let` form crashes the same way: `let int|error v = trap checkpanic f(i)`.\n\n**Expected:** `[1,error(\"three\"),4]`.\n- \u00a76.33: \"if the checking-keyword is checkpanic, then the check-expression completes abruptly with a panic\".\n- \u00a76.34: \"If evaluation completes abruptly with panic with associated value e, then result of trap-exp is e\".\n\n**Controls:**\n- `trap p(i)` in a select clause, where `p` panics by itself, works.\n- `trap checkpanic` works in a worker body, an anonymous function, a class `init`, and at depth 0 outside queries.\n\nQuery clauses appear to be lowered at block depth > 0, so they hit the same path as the nested-block cases above. Possibly related: #1468.\n",
+   "crash": true
+  },
+  {
+   "action": "comment",
+   "existing_issue": 1218,
+   "title": "[Bug]: query from clause over a map mutated during iteration stores nil into an int[] result",
+   "body": "The same missing iterator mutation check also affects the **query `from` clause**, which is lowered separately from foreach. There, nil ends up stored in a typed query result: an `int[]` holds `null`.\n\nFound on PR #2041 at `bde8be0692535374bd76549d7f1f4e2a80facd42` (top of the stack based on #1999).\n\n```ballerina\nimport ballerina/io;\n\nmap<int> m = {a: 1, b: 2, c: 3};\n\nfunction rm(int v) returns boolean {\n    if v == 1 {\n        _ = m.remove(\"c\");\n    }\n    return true;\n}\n\npublic function main() {\n    int[] r = from var v in m where rm(v) select v; // @panic iterator next() after mutation\n    io:println(r);\n    io:println(r[2] is int);\n}\n```\n\n**Actual:**\n```\n[1,2,null]\nfalse\n```\nWith `select v + 1` (and adding a key) it fails with the internal message `unsupported type combination: <nil> + int64`. In the same setup, the join clause path panics with \"missing map key\".\n\n**Expected:** a panic when the from clause pulls the next frame after `\"c\"` was removed.\n- \u00a76.35.1 defines the from clause via the iterator (\"create an Iterator object i from c; ... call i.next()\").\n- \u00a76.35: \"Each clause in the pipeline is executed lazily, pulling input from its preceding clause\", so `where` runs for v=1 before the next `next()`.\n- \u00a75.8.1: \"A call to next() must panic if there has been any mutation to the structured value since the iterator was created other than the following: removing a member of the structured value that a preceding call to the iterator has already returned; changing the member associated with an existing key.\"\n\nEven under an eager reading, a list of static type `int[]` must never contain nil (\u00a76.35: \"every emitted value must belong to type T\").\n\nAppending to a list during `from var z in zs` (via a function in `where`) also completes silently instead of panicking. That matches the foreach behaviour reported above.\n",
+   "crash": false
+  }
+ ],
+ "notes": "Same tested sha as the previous run (bde8be06). The tracker is heavily populated: about 25 spec-confirmed findings this run were already filed and were dropped as duplicates, among them #1147, #1018, #1217, #1262, #1166, #1134, #1260, #1232/#1227, #1502, #1753, #1044, #1130, #1169, #1349, #1218, #1729, #1395, #1503, #1424 and #1047. All 5 candidates are comments on existing issues; no NEW issues were found. One more spec-confirmed comment was left out because of the 5-candidate cap: a query `from int i in empty join int j in check rhs() on ...` with an empty left input never evaluates the join's right side, so the check error is silently lost and the query returns [] (spec \u00a76.35.4 evaluates the right side once before the input loop). It would be a comment on #1047; reproducer is scratchpad a10/join-empty-check-v.bal (not persisted). Spec master fetched OK; note that the master URL apparently lacks group by/collect, so the query explorer used the 2024R1 spec for those clauses."
+}
