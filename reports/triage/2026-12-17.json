@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-16T23:37:36Z",
+  "upstream_main": "38c235159fc1558ae67965890deee0b1c838beb3",
+  "issues": [],
+  "undetermined": [
+    {
+      "number": 2070,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2070",
+      "reasoning": "Valid and confirmed on main: doc/lang/subset8.md:76, subset9.md:86, subset10.md:108 and subset11.md:119 still say \"Supports `list` and `map` as `query-constructor-type`\". The spec grammar is `query-construct-type := map | table key-specifier | stream`, so `list` is not a construct type. The issue's reproducer (`int[] xs = list from int x in [1, 2] select x;`) is rejected on main with SYNTAX_ERROR (missing semicolon), which is the correct behaviour. Only the docs are wrong (subset7.md:59 is already correct). This is a documentation bug, so none of langlib/library/frontend/runtime fits, and there are no Priority inputs. It already has Type/Bug. Suggest removing triage with no area label, or adding a documentation label if the team uses one. No duplicate found."
+    },
+    {
+      "number": 2071,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2071",
+      "reasoning": "Valid and reproduced on main: writeProxyModule in corpus/native_runner_test.go (around line 581) walks the root module, and its skip list (.agents, .git, .github, .pi, corpus, doc, target, testdata, vendor) does not include .cover. .github/scripts/run_native_tests.py:158 puts coverage dirs under <repo>/.cover. With a loop that keeps about 300 tmp.covmeta.N files rotating in .cover/root_codecov, `go test -v -count=3 -run '^TestBalCLI$/^BalBuildNativeDependency$' ./corpus` failed 1 of 3 runs with `cli_integration_test.go:4810: writing proxy zip for github.com/ballerina-nutcracker/ballerina: open .../.cover/root_codecov/tmp.covmeta.853: no such file or directory` (the issue reports 3 of 3; the rate depends on timing). This is a test-infrastructure flake, so none of langlib/library/frontend/runtime fits. It already has Type/Bug. Suggest removing triage with no area label (as for #2064). Related: closed #1834 (same test flaking on Windows, closed not_planned) and the flake list in #1803; neither is a duplicate."
+    }
+  ],
+  "skipped": [
+    2068,
+    2067,
+    2066,
+    2064,
+    2063,
+    2062,
+    2061,
+    2059,
+    2058,
+    2054,
+    2053,
+    2052,
+    2051,
+    2050,
+    2049,
+    2047,
+    2046,
+    2045,
+    2044,
+    2043,
+    2042,
+    2036,
+    2033,
+    2030,
+    2029,
+    2028,
+    2027,
+    2005,
+    2004,
+    2003,
+    2002,
+    2001,
+    2000,
+    1995,
+    1994,
+    1983,
+    1563,
+    1554,
+    1542,
+    1532,
+    1485,
+    1304
+  ],
+  "notes": "2 issues were new or updated since the last report (#2070, #2071). The other 42 had no change since their last report. Both new issues reproduce on main and already have Type/Bug. Neither is a language bug (one is a docs bug, one is a test-infra flake), so both are under undetermined with suggestions. No validity subagent was needed because both reproduced and are clear from the spec and the code. No duplicates were found."
+}
