@@ -1,0 +1,842 @@
+{
+ "run": "56156f612241da54",
+ "unit": "ballerina-nutcracker/ballerina#1641",
+ "status": "ready",
+ "reason": "",
+ "base": "e94a1859913e697b1e892ae85f8a3c3d66080b98",
+ "branches": [
+  {
+   "pr": 1641,
+   "head": "fix/1279",
+   "managed": "shepherd/fix/1279",
+   "original": "ff426820a131ec387a15a6f535004b36033eb791",
+   "sha": "ff426820a131ec387a15a6f535004b36033eb791",
+   "tree": "2812bfb3e865ddce3d2cbc6c6fa022356429525d",
+   "squashed_tree": "2812bfb3e865ddce3d2cbc6c6fa022356429525d"
+  },
+  {
+   "pr": 1642,
+   "head": "fix/1423",
+   "managed": "shepherd/fix/1423",
+   "original": "e107937b3850bbb542c1a5d7ce93941f533ced21",
+   "sha": "e107937b3850bbb542c1a5d7ce93941f533ced21",
+   "tree": "ccd49794d7af527e905f0f79c963222fbc0b27fb",
+   "squashed_tree": "ccd49794d7af527e905f0f79c963222fbc0b27fb"
+  },
+  {
+   "pr": 1647,
+   "head": "fix/1151",
+   "managed": "shepherd/fix/1151",
+   "original": "7f62fab9f2c0ac57eeb245da25d5b4aa549e9c45",
+   "sha": "7f62fab9f2c0ac57eeb245da25d5b4aa549e9c45",
+   "tree": "f9273b2869ebca638c115af2bbf94ec9ebe12e30",
+   "squashed_tree": "f9273b2869ebca638c115af2bbf94ec9ebe12e30"
+  },
+  {
+   "pr": 1661,
+   "head": "fix/1556",
+   "managed": "shepherd/fix/1556",
+   "original": "42d6ff0a671f158994488a1e3b2835eb96ed104e",
+   "sha": "42d6ff0a671f158994488a1e3b2835eb96ed104e",
+   "tree": "130a821e331befb599684b9188cc119352f1b8e9",
+   "squashed_tree": "130a821e331befb599684b9188cc119352f1b8e9"
+  },
+  {
+   "pr": 1662,
+   "head": "fix/1294",
+   "managed": "shepherd/fix/1294",
+   "original": "6d3c992fae7a54aa6ac56ab5bb4814ab0caec62b",
+   "sha": "6d3c992fae7a54aa6ac56ab5bb4814ab0caec62b",
+   "tree": "b58b6d5fd9e544c5b996eaf3f63f1114bcc46cec",
+   "squashed_tree": "b58b6d5fd9e544c5b996eaf3f63f1114bcc46cec"
+  },
+  {
+   "pr": 1665,
+   "head": "fix/1454",
+   "managed": "shepherd/fix/1454",
+   "original": "b48b4ea84ebcd6d4fe7c8f86f13d3e49e033b3ed",
+   "sha": "b48b4ea84ebcd6d4fe7c8f86f13d3e49e033b3ed",
+   "tree": "9f0e2187dc8d2e32526c430cea7ca1953003577c",
+   "squashed_tree": "9f0e2187dc8d2e32526c430cea7ca1953003577c"
+  },
+  {
+   "pr": 1666,
+   "head": "fix/1228",
+   "managed": "shepherd/fix/1228",
+   "original": "c0e6c393b0be844d69851f40344d5164b4844e77",
+   "sha": "c0e6c393b0be844d69851f40344d5164b4844e77",
+   "tree": "a2d2dab635677a22fe56c6f52b46524cd3570f1d",
+   "squashed_tree": "a2d2dab635677a22fe56c6f52b46524cd3570f1d"
+  },
+  {
+   "pr": 1702,
+   "head": "fix/dupl",
+   "managed": "shepherd/fix/dupl",
+   "original": "e40c13377db56171cf0970159d6e90624f788c66",
+   "sha": "e40c13377db56171cf0970159d6e90624f788c66",
+   "tree": "58e340bc604b45e00ddcbbae7a45d32e0412ad72",
+   "squashed_tree": "58e340bc604b45e00ddcbbae7a45d32e0412ad72"
+  },
+  {
+   "pr": 1739,
+   "head": "fix/1327",
+   "managed": "shepherd/fix/1327",
+   "original": "3f064d02f7cb1663a5422b86f48475d742d0309e",
+   "sha": "3f064d02f7cb1663a5422b86f48475d742d0309e",
+   "tree": "df8b8a7733c59aa519cf52be2381424d64551d1f",
+   "squashed_tree": "df8b8a7733c59aa519cf52be2381424d64551d1f"
+  },
+  {
+   "pr": 1744,
+   "head": "fix/1618",
+   "managed": "shepherd/fix/1618",
+   "original": "389508bc7f5400b3b87585cc8a190afd86cf6755",
+   "sha": "389508bc7f5400b3b87585cc8a190afd86cf6755",
+   "tree": "d9fc14fe1d8df3f0f761fdde83474a3668df81de",
+   "squashed_tree": "d9fc14fe1d8df3f0f761fdde83474a3668df81de"
+  },
+  {
+   "pr": 1860,
+   "head": "fix/1741",
+   "managed": "shepherd/fix/1741",
+   "original": "064eb0b53335cd78349c01a75b52af81f169aaab",
+   "sha": "064eb0b53335cd78349c01a75b52af81f169aaab",
+   "tree": "474dfd5103b2949c6352dae33c2807f928ba5f31",
+   "squashed_tree": "474dfd5103b2949c6352dae33c2807f928ba5f31"
+  },
+  {
+   "pr": 1862,
+   "head": "claude/issue-1252-semtype-init-272fa1",
+   "managed": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "original": "30354f9b33d4569acac2d9dc6027b1fa0c5e0da1",
+   "sha": "30354f9b33d4569acac2d9dc6027b1fa0c5e0da1",
+   "tree": "f598bc7e78bf242365fd4e2175228b2c5dddd684",
+   "squashed_tree": "f598bc7e78bf242365fd4e2175228b2c5dddd684"
+  },
+  {
+   "pr": 1868,
+   "head": "fix/1253",
+   "managed": "shepherd/fix/1253",
+   "original": "ed546c8fc20ac58a4babcf17945ba413183321e8",
+   "sha": "ed546c8fc20ac58a4babcf17945ba413183321e8",
+   "tree": "be3e2d0fb0d3f690161f27d78a65b7c66aa8732e",
+   "squashed_tree": "be3e2d0fb0d3f690161f27d78a65b7c66aa8732e"
+  },
+  {
+   "pr": 1871,
+   "head": "claude/type-default-expr-interleaving-2f3b31",
+   "managed": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "original": "de8b9b386462468b2a4911cd2574a8c275e64a97",
+   "sha": "de8b9b386462468b2a4911cd2574a8c275e64a97",
+   "tree": "dd782b9c4e563ed6245b9ba04d1e529cdcd5c851",
+   "squashed_tree": "dd782b9c4e563ed6245b9ba04d1e529cdcd5c851"
+  },
+  {
+   "pr": 1897,
+   "head": "exp/parser-rewrite",
+   "managed": "shepherd/exp/parser-rewrite",
+   "original": "c7b6724e2711e71f458bdeb4f52d73dcb9851ce5",
+   "sha": "c7b6724e2711e71f458bdeb4f52d73dcb9851ce5",
+   "tree": "7d578ce9c6f6a527dff75a1d5357f3816af3363f",
+   "squashed_tree": "7d578ce9c6f6a527dff75a1d5357f3816af3363f"
+  },
+  {
+   "pr": 1911,
+   "head": "fix/1119",
+   "managed": "shepherd/fix/1119",
+   "original": "c23017fd1866933a06adb54b7e06d84cba5fbcfc",
+   "sha": "c23017fd1866933a06adb54b7e06d84cba5fbcfc",
+   "tree": "85a1adcacc5cc76ba1715afdc07d86d3848d4231",
+   "squashed_tree": "85a1adcacc5cc76ba1715afdc07d86d3848d4231"
+  },
+  {
+   "pr": 1912,
+   "head": "fix/1215",
+   "managed": "shepherd/fix/1215",
+   "original": "08d2c434314c48bf300e0fb0d72ee489a8472e37",
+   "sha": "08d2c434314c48bf300e0fb0d72ee489a8472e37",
+   "tree": "0742196c704e98424cf5f46be7e924d38293d2e1",
+   "squashed_tree": "0742196c704e98424cf5f46be7e924d38293d2e1"
+  },
+  {
+   "pr": 1913,
+   "head": "fix/1905",
+   "managed": "shepherd/fix/1905",
+   "original": "b68dc507833e6ad6b2c5030d1ea48cd27a103541",
+   "sha": "b68dc507833e6ad6b2c5030d1ea48cd27a103541",
+   "tree": "cc1b3b36b2107d53d8855fd8781ab22f1485d480",
+   "squashed_tree": "cc1b3b36b2107d53d8855fd8781ab22f1485d480"
+  },
+  {
+   "pr": 1922,
+   "head": "fix/1226",
+   "managed": "shepherd/fix/1226",
+   "original": "3bbd2db271a9c101685ae8a69e199c6b027d44e0",
+   "sha": "3bbd2db271a9c101685ae8a69e199c6b027d44e0",
+   "tree": "8f9f8b9b1d2769a9ee0f022a22299890d73dabe2",
+   "squashed_tree": "8f9f8b9b1d2769a9ee0f022a22299890d73dabe2"
+  },
+  {
+   "pr": 1942,
+   "head": "feat/1673",
+   "managed": "shepherd/feat/1673",
+   "original": "d13193180f689482614847cfc477f2e34b4e47f0",
+   "sha": "d13193180f689482614847cfc477f2e34b4e47f0",
+   "tree": "ecb5057fa29f9a02f0488e4caec9507eb22a591e",
+   "squashed_tree": "ecb5057fa29f9a02f0488e4caec9507eb22a591e"
+  },
+  {
+   "pr": 1944,
+   "head": "fix/1301",
+   "managed": "shepherd/fix/1301",
+   "original": "5239d37a114bb7646ef795dca6a185339333eb1b",
+   "sha": "5239d37a114bb7646ef795dca6a185339333eb1b",
+   "tree": "0ca4e1d05c7e05b3f51c766403c122eb6a43cce2",
+   "squashed_tree": "0ca4e1d05c7e05b3f51c766403c122eb6a43cce2"
+  },
+  {
+   "pr": 1947,
+   "head": "fix/1223",
+   "managed": "shepherd/fix/1223",
+   "original": "f18f8d185666e0a90ef46d8b79c7de97169f7440",
+   "sha": "f18f8d185666e0a90ef46d8b79c7de97169f7440",
+   "tree": "835e7c0f8df04180a22e1ecd66f00d4f360e185f",
+   "squashed_tree": "835e7c0f8df04180a22e1ecd66f00d4f360e185f"
+  },
+  {
+   "pr": 1949,
+   "head": "fix/1091",
+   "managed": "shepherd/fix/1091",
+   "original": "c82297147d599b189b5841768d0a2df2c1e5c040",
+   "sha": "c82297147d599b189b5841768d0a2df2c1e5c040",
+   "tree": "2272fab3c3aa8c1821b52cbf82a2b27d7b0c10e1",
+   "squashed_tree": "2272fab3c3aa8c1821b52cbf82a2b27d7b0c10e1"
+  },
+  {
+   "pr": 1950,
+   "head": "fix/1126",
+   "managed": "shepherd/fix/1126",
+   "original": "06aa1bcda61d7f3a844e4cb71a2c1094777cebe0",
+   "sha": "06aa1bcda61d7f3a844e4cb71a2c1094777cebe0",
+   "tree": "34809cfbf8489d72bf65650ef1b1e32a37cbd129",
+   "squashed_tree": "34809cfbf8489d72bf65650ef1b1e32a37cbd129"
+  },
+  {
+   "pr": 1966,
+   "head": "codex/xml-member-access",
+   "managed": "shepherd/codex/xml-member-access",
+   "original": "0af6b801a1c4986003843af42984bda80aa28652",
+   "sha": "0af6b801a1c4986003843af42984bda80aa28652",
+   "tree": "6d2e3e57a473fb4a818d545183964c19f75d8ff5",
+   "squashed_tree": "6d2e3e57a473fb4a818d545183964c19f75d8ff5"
+  },
+  {
+   "pr": 1968,
+   "head": "codex/fix-1251-enum-annotations",
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "original": "f96c6b2e27719498abe091371092476be3acb023",
+   "sha": "f96c6b2e27719498abe091371092476be3acb023",
+   "tree": "00f6fd521ed730d6c2b6b8fa753bfc00bda5ce00",
+   "squashed_tree": "00f6fd521ed730d6c2b6b8fa753bfc00bda5ce00"
+  },
+  {
+   "pr": 1970,
+   "head": "claude/table-support-5efdde",
+   "managed": "shepherd/claude/table-support-5efdde",
+   "original": "a9f575431d5078143a8ab5d54d5c0a445dcfeaf1",
+   "sha": "a9f575431d5078143a8ab5d54d5c0a445dcfeaf1",
+   "tree": "c6746c3b99e3764f2c8dc9bf879ec939571b4cda",
+   "squashed_tree": "c6746c3b99e3764f2c8dc9bf879ec939571b4cda"
+  },
+  {
+   "pr": 1981,
+   "head": "feat/table-optim",
+   "managed": "shepherd/feat/table-optim",
+   "original": "d4ccc517fd95823a2ea7b188da5dfd71a9e61925",
+   "sha": "d4ccc517fd95823a2ea7b188da5dfd71a9e61925",
+   "tree": "cdd29966e4ce117e78c4ce5b5abeeae62ebb44e9",
+   "squashed_tree": "cdd29966e4ce117e78c4ce5b5abeeae62ebb44e9"
+  },
+  {
+   "pr": 1984,
+   "head": "feat/1742",
+   "managed": "shepherd/feat/1742",
+   "original": "96014245a2b1c760c82df4f0fbc76ef6eeca3cbc",
+   "sha": "96014245a2b1c760c82df4f0fbc76ef6eeca3cbc",
+   "tree": "469580448c5c00d01f2549e98722cda19f4f34af",
+   "squashed_tree": "469580448c5c00d01f2549e98722cda19f4f34af"
+  },
+  {
+   "pr": 1996,
+   "head": "fix/1337",
+   "managed": "shepherd/fix/1337",
+   "original": "189d11f25e3a44d14636f63e5866d011d9915621",
+   "sha": "189d11f25e3a44d14636f63e5866d011d9915621",
+   "tree": "43d31ed3aeca65fba840a3f51220b9d355ff120d",
+   "squashed_tree": "43d31ed3aeca65fba840a3f51220b9d355ff120d"
+  },
+  {
+   "pr": 1999,
+   "head": "fix/1149",
+   "managed": "shepherd/fix/1149",
+   "original": "27d806c3f86c784fa650b4ad2ea8af11d03ae6be",
+   "sha": "27d806c3f86c784fa650b4ad2ea8af11d03ae6be",
+   "tree": "12522b0428ad495fd340bf8af9a81368c874e408",
+   "squashed_tree": "12522b0428ad495fd340bf8af9a81368c874e408"
+  },
+  {
+   "pr": 2032,
+   "head": "fix/1250",
+   "managed": "shepherd/fix/1250",
+   "original": "18b8b46d5c57e312bb7dde219b52ca2a647a55e4",
+   "sha": "18b8b46d5c57e312bb7dde219b52ca2a647a55e4",
+   "tree": "da3cf5352f431cf6a2c5f660f42d7f9373679ecd",
+   "squashed_tree": "da3cf5352f431cf6a2c5f660f42d7f9373679ecd"
+  },
+  {
+   "pr": 2034,
+   "head": "fix/1982",
+   "managed": "shepherd/fix/1982",
+   "original": "d1f780121ee289e3ebd0e9a6fe5d7e23b068c9bf",
+   "sha": "d1f780121ee289e3ebd0e9a6fe5d7e23b068c9bf",
+   "tree": "1e1c0cd6d7575f6fef637ff74176e59ecef610be",
+   "squashed_tree": "1e1c0cd6d7575f6fef637ff74176e59ecef610be"
+  },
+  {
+   "pr": 2035,
+   "head": "fix/1697",
+   "managed": "shepherd/fix/1697",
+   "original": "f402c28a12e4e859d3976aadf2522b8e4ba66829",
+   "sha": "f402c28a12e4e859d3976aadf2522b8e4ba66829",
+   "tree": "519c5f333556b9e816e72785e76e47bf8604a583",
+   "squashed_tree": "519c5f333556b9e816e72785e76e47bf8604a583"
+  },
+  {
+   "pr": 2037,
+   "head": "chore/agent-cleanup",
+   "managed": "shepherd/chore/agent-cleanup",
+   "original": "de3c9469128ae835811a87181c1aa39613b8ff6a",
+   "sha": "de3c9469128ae835811a87181c1aa39613b8ff6a",
+   "tree": "9b0f31d6c3e28884301f8d2a99fe00acf064e3d8",
+   "squashed_tree": "9b0f31d6c3e28884301f8d2a99fe00acf064e3d8"
+  },
+  {
+   "pr": 2038,
+   "head": "feat/752",
+   "managed": "shepherd/feat/752",
+   "original": "e992912c15707106408909cc37611400e3648a85",
+   "sha": "e992912c15707106408909cc37611400e3648a85",
+   "tree": "b01ba4ba68c3f156ef6b195a9e33dd791c5dbb72",
+   "squashed_tree": "b01ba4ba68c3f156ef6b195a9e33dd791c5dbb72"
+  },
+  {
+   "pr": 2039,
+   "head": "feat/753",
+   "managed": "shepherd/feat/753",
+   "original": "0210c0bc248db1148c844208dc180c4efe1ec49b",
+   "sha": "5566a083c0e960c69e6343abbfec2fd634e307e3",
+   "tree": "1e7a2fc31bf23ad7493e329e0a03fc4c6ad56985",
+   "squashed_tree": "1e7a2fc31bf23ad7493e329e0a03fc4c6ad56985"
+  },
+  {
+   "pr": 2040,
+   "head": "feat/754",
+   "managed": "shepherd/feat/754",
+   "original": "98cef33e2fb520ab3330bdf900d3865bef0a1802",
+   "sha": "bb512b16659ea2b61e5d7862d35bb4b83a2c0fa9",
+   "tree": "e50f9d2488523cd76575b4ffbeb4e2994b137cb2",
+   "squashed_tree": "e50f9d2488523cd76575b4ffbeb4e2994b137cb2"
+  },
+  {
+   "pr": 2041,
+   "head": "fix/1241",
+   "managed": "shepherd/fix/1241",
+   "original": "10b17e23392399cb06d1a199a7fdb5c75eb3d5fd",
+   "sha": "8e0125acfc300dd0b4b0db38972e66c7ddfeb904",
+   "tree": "ae3f728b4fe9fa6d6cb3e205b50407e9adf753df",
+   "squashed_tree": "ae3f728b4fe9fa6d6cb3e205b50407e9adf753df"
+  },
+  {
+   "pr": 2065,
+   "head": "fix/1619",
+   "managed": "shepherd/fix/1619",
+   "original": "f027fc0e8b1f20802c9ae67d6867276a4a391642",
+   "sha": "569020909ba937e8ebf9ebf85376310a982c38a9",
+   "tree": "00c2fe74230ad6039185da629f02552afecbb330",
+   "squashed_tree": "00c2fe74230ad6039185da629f02552afecbb330"
+  },
+  {
+   "pr": 2069,
+   "head": "chore/review-guidelines",
+   "managed": "shepherd/chore/review-guidelines",
+   "original": "435d401c3bd371e32ed079c7cca422e447cdd9d6",
+   "sha": "d5f94f4a6487a67e874c76fe866c283afdc841df",
+   "tree": "9acbfd802a5c851a53bda01c89b3d9c65909b5a5",
+   "squashed_tree": "9acbfd802a5c851a53bda01c89b3d9c65909b5a5"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "5566a083c0e960c69e6343abbfec2fd634e307e3",
+    "target": "3427fe410a0f9bcdcc78c04cfb1f14b130652237",
+    "branch": "shepherd/feat/753",
+    "why": "#2039 leftover from run 92045f153dd5ea4b: for `type P record {| int[] a?; string city?; |}`, `var {a: [x], city} = p` reported the unimplemented absent-field error instead of the refutable-pattern error that `var {a: [x]} = p` reports. absentNonNilField now returns nil when any possibly-absent field makes the pattern refutable on its own (its pattern cannot match nil, or not every mapping alternative declares it), so the refutable-pattern error wins whatever the field order. Regression test corpus/bal/subset11/11-binding-pattern/mapping-optional-refutable2-e.bal covers both orders."
+   },
+   {
+    "sha": "d5f94f4a6487a67e874c76fe866c283afdc841df",
+    "target": "2b6adfb55d4c958ebce19b3bea684c0e66db3477",
+    "branch": "shepherd/chore/review-guidelines",
+    "why": "#2069 comment 2069-1: REVIEW.md step 1 named `spec.md`/`plan.md`, which nothing in the repository defines; removed them as the reviewer suggested."
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1981,
+   "goals": [
+    "`t[k]` is a hash lookup when the table has one key field whose type is a subtype of `()|boolean|int|float|string`",
+    "Compiled tables, runtime-built tables and clones follow the same rule",
+    "Lookup results do not change"
+   ],
+   "non_goals": [
+    "Tables with several key fields or other key types",
+    "Pairwise duplicate-key check in cloneWithType/fromJsonWithType",
+    "Table mutation (#577)",
+    "bal build / native stub cache compatibility (not touched by the PR; listed as a foot gun)"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2037,
+   "goals": [
+    "Correct stale claims in contributor docs",
+    "Cut AGENTS.md down and move the existing corpus test rules from the agent skill to corpus/README.md",
+    "Enforce written-only rules with tooling",
+    "Let fixup commits pass the commit hook",
+    "Redraw the architecture diagram",
+    "PR template sections"
+   ],
+   "non_goals": [
+    "Runtime, langlib, stdlib, project API and language server findings",
+    "Changing compiler or runtime behaviour",
+    "Documenting workflows the moved rules never covered (e.g. benchmark fixtures)"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2038,
+   "goals": [
+    "List binding patterns in every host the grammar allows",
+    "Rest, nested and wildcard patterns",
+    "Irrefutability checked against the matched type"
+   ],
+   "non_goals": [
+    "Mapping and error binding patterns (#753, #754)",
+    "Rest pattern on non-atomic list types",
+    "Match patterns"
+   ],
+   "source": "closing issue #752 and PR body"
+  },
+  {
+   "pr": 2039,
+   "goals": [
+    "Mapping binding patterns in every host the grammar allows",
+    "Refutable patterns reported as errors; absent optional non-nil fields bound by nil-matching patterns reported as unimplemented"
+   ],
+   "non_goals": [
+    "Match-statement var patterns",
+    "Rest patterns on non-atomic types"
+   ],
+   "source": "closing issue #753 and PR body"
+  },
+  {
+   "pr": 2069,
+   "goals": [
+    "Add a root REVIEW.md stating how to review, how to present findings and what to check",
+    "Make it the only place for review guidelines; AGENTS.md links to it"
+   ],
+   "non_goals": [
+    "CodeRabbit or Claude configuration",
+    "Coding rules (stay in AGENTS.md and CODING_STYLE.md)"
+   ],
+   "source": "PR body"
+  }
+ ],
+ "comments": [
+  {
+   "id": "2037-1",
+   "pr": 2037,
+   "thread_id": "PRRT_kwDOPML5vs7E6qAi",
+   "comment_id": 4944185305,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2037#discussion_r4944185305",
+   "reviewer": "coderabbitai",
+   "summary": "corpus/README.md should document how to update and verify benchmark fixture goldens (corpus/bench, corpus/bench-integration), since make update-fixture rejects them.",
+   "status": "out-of-scope",
+   "priority": "P3",
+   "evidence": "Claim is true: update_fixture.py rejects corpus/bench/** ('not a supported fixture'), BenchmarkIntegration has no -update path and goldens live in corpus/bench-integration. But neither the base's manage-corpus-tests skill nor any other doc at base e94a1859 mentions benchmark fixtures (git grep -i bench over .agents, AGENTS.md, CONTRIBUTING.md, DEVELOPING.md finds nothing), and README never claims update-fixture handles them. The PR's goal is to move the existing corpus rules; documenting a workflow they never covered widens it.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (goal: move the existing corpus test rules from the agent skill to corpus/README.md; the skill never covered benchmark fixtures). Worth a separate issue."
+  },
+  {
+   "id": "2038-1",
+   "pr": 2038,
+   "thread_id": "PRRT_kwDOPML5vs7Eyi14",
+   "comment_id": 4940673232,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r4940673232",
+   "reviewer": "warunalakshitha",
+   "summary": "subset11.md `never` list-binding-pattern bullet: scope, section and #1781 reference do not match; permanent deviation or temporary restriction?",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Already with the owner as '#2038 never bullet' (owner_answers note from run 92045f153dd5ea4b says not to act on or re-ask it). Left untouched.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2069-1",
+   "pr": 2069,
+   "thread_id": "PRRT_kwDOPML5vs7E1aDG",
+   "comment_id": 4941909778,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2069#discussion_r4941909778",
+   "reviewer": "warunalakshitha",
+   "summary": "REVIEW.md names spec.md and plan.md, which are not defined anywhere in the repository.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "git grep 'spec.md|plan.md' at the PR head finds them only in REVIEW.md (and unrelated jBallerina docs/spec/spec.md mentions in stdlib skills). Applied the reviewer's suggestion.",
+   "fixup": "d5f94f4a6487a67e874c76fe866c283afdc841df",
+   "reply": "[AI RESPONSE] Fixed in {fix:d5f94f4a6487a67e874c76fe866c283afdc841df}: dropped `spec.md`/`plan.md` from the scope step; scope now comes from the PR description, the linked issue and the `doc/` documentation the change edits."
+  },
+  {
+   "id": "1981-g4",
+   "pr": 1981,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1981#pullrequestreview-6364826270",
+   "reviewer": "coderabbitai",
+   "summary": "(1/2) bal build can commit a replacement executable whose selected runner (RuntimeStubPath override or stale target stub) cannot read the payload's new NEW_HASH_TABLE instruction.",
+   "status": "out-of-scope",
+   "priority": "P2",
+   "evidence": "True in principle for any BIR instruction added after a stub was built; the PR lists it as a foot gun ('A runtime without this change cannot read BIR that contains the new instruction kind'). The PR touches no build, stub selection or artifact-writing code (diff: birgen, executor, values, bir enum, corpus); a reader-compatibility check before committing the artifact is a build-tool change unrelated to the PR's goal (hash lookup for single-key tables).",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (goal: hash lookup for single-key tables; it does not touch bal build or stub selection, and lists BIR incompatibility with older runtimes as a foot gun). A builder-side check that the chosen runner can read the payload applies to any new instruction kind. Worth a separate issue."
+  },
+  {
+   "id": "1981-g4",
+   "pr": 1981,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1981#pullrequestreview-6364826270",
+   "reviewer": "coderabbitai",
+   "summary": "(2/2) native-stub cache fingerprint ignores the driver/reader source, so a stale cached stub with an older BIR reader can be reused after the compiler is updated.",
+   "status": "out-of-scope",
+   "priority": "P2",
+   "evidence": "Concerns the native runner cache fingerprint, which the PR does not touch; the staleness exists for any BIR format change, not because of this PR's code.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Out of scope for this PR (goal: hash lookup for single-key tables; the native-stub cache is not part of it). Invalidating the cache when the reader changes applies to any BIR format change. Worth a separate issue."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./...",
+   "ref": "ff426820a131ec387a15a6f535004b36033eb791",
+   "exit": 0,
+   "seconds": 43
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e107937b3850bbb542c1a5d7ce93941f533ced21",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "7f62fab9f2c0ac57eeb245da25d5b4aa549e9c45",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "42d6ff0a671f158994488a1e3b2835eb96ed104e",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "6d3c992fae7a54aa6ac56ab5bb4814ab0caec62b",
+   "exit": 0,
+   "seconds": 22
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "b48b4ea84ebcd6d4fe7c8f86f13d3e49e033b3ed",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "c0e6c393b0be844d69851f40344d5164b4844e77",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e40c13377db56171cf0970159d6e90624f788c66",
+   "exit": 0,
+   "seconds": 24
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "3f064d02f7cb1663a5422b86f48475d742d0309e",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "389508bc7f5400b3b87585cc8a190afd86cf6755",
+   "exit": 0,
+   "seconds": 25
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "064eb0b53335cd78349c01a75b52af81f169aaab",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "30354f9b33d4569acac2d9dc6027b1fa0c5e0da1",
+   "exit": 0,
+   "seconds": 22
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "ed546c8fc20ac58a4babcf17945ba413183321e8",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "de8b9b386462468b2a4911cd2574a8c275e64a97",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "c7b6724e2711e71f458bdeb4f52d73dcb9851ce5",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "c23017fd1866933a06adb54b7e06d84cba5fbcfc",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "08d2c434314c48bf300e0fb0d72ee489a8472e37",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "b68dc507833e6ad6b2c5030d1ea48cd27a103541",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "3bbd2db271a9c101685ae8a69e199c6b027d44e0",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "d13193180f689482614847cfc477f2e34b4e47f0",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "5239d37a114bb7646ef795dca6a185339333eb1b",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "f18f8d185666e0a90ef46d8b79c7de97169f7440",
+   "exit": 0,
+   "seconds": 8
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "c82297147d599b189b5841768d0a2df2c1e5c040",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "06aa1bcda61d7f3a844e4cb71a2c1094777cebe0",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "0af6b801a1c4986003843af42984bda80aa28652",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "f96c6b2e27719498abe091371092476be3acb023",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "a9f575431d5078143a8ab5d54d5c0a445dcfeaf1",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "d4ccc517fd95823a2ea7b188da5dfd71a9e61925",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "96014245a2b1c760c82df4f0fbc76ef6eeca3cbc",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "189d11f25e3a44d14636f63e5866d011d9915621",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "27d806c3f86c784fa650b4ad2ea8af11d03ae6be",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "18b8b46d5c57e312bb7dde219b52ca2a647a55e4",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "d1f780121ee289e3ebd0e9a6fe5d7e23b068c9bf",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "f402c28a12e4e859d3976aadf2522b8e4ba66829",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "de3c9469128ae835811a87181c1aa39613b8ff6a",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "e992912c15707106408909cc37611400e3648a85",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "5566a083c0e960c69e6343abbfec2fd634e307e3",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "bb512b16659ea2b61e5d7862d35bb4b83a2c0fa9",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "8e0125acfc300dd0b4b0db38972e66c7ddfeb904",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "569020909ba937e8ebf9ebf85376310a982c38a9",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "d5f94f4a6487a67e874c76fe866c283afdc841df",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "autosquash dry-run --exec 'go build ./...' (per_commit, every squashed commit of all 41 branches)",
+   "ref": "tmp/* from shepherd/chore/review-guidelines",
+   "exit": 0,
+   "seconds": 1080
+  },
+  {
+   "cmd": "checks.full (go test -count=1 -p $(nproc) -skip ... ./ast/... ... ./test_util/...)",
+   "ref": "d5f94f4a6487a67e874c76fe866c283afdc841df",
+   "exit": 0,
+   "seconds": 840
+  },
+  {
+   "cmd": "go test -count=1 ./semantics/... (with #2039 fix)",
+   "ref": "5566a083c0e960c69e6343abbfec2fd634e307e3",
+   "exit": 0,
+   "seconds": 431
+  }
+ ],
+ "decisions": [
+  {
+   "what": "No rebase: every PR head already descends from base_sha e94a1859 and from the PR below it.",
+   "why": "git merge-base checks at pin time",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "#2039 fix: refutable-pattern error takes precedence over the unimplemented absent-field error whenever any possibly-absent field makes the pattern refutable on its own (pattern cannot match nil, or field not declared by every mapping alternative). Optional fields whose type contains nil keep their previous handling.",
+   "why": "Spec: a field that may be absent is matched with nil, so a nil-rejecting sub-pattern makes the whole mapping binding pattern refutable regardless of other fields; the unimplemented error should only be the reason when nothing else rejects the program. Least behaviour change.",
+   "alternative": "Also treat nil-containing optional fields specially (currently reported as refutable); left alone as it is outside the leftover.",
+   "confidence": "medium"
+  },
+  {
+   "what": "1981-g4 split into two items, both out-of-scope.",
+   "why": "Both concern bal build/native stub cache code the PR does not touch; the PR already lists BIR reader incompatibility as a foot gun.",
+   "alternative": "needs-decision on whether the PR should add a BIR capability check",
+   "confidence": "medium"
+  },
+  {
+   "what": "2037-1 out-of-scope rather than to-fix.",
+   "why": "Benchmark fixture workflow was never documented in the rules the PR moved; adding it widens a docs-move PR.",
+   "alternative": "Add a short bench note to corpus/README.md",
+   "confidence": "medium"
+  },
+  {
+   "what": "Restacked #2040, #2041, #2065 and #2069 onto shepherd/feat/753 after the #2039 fixup (git rebase --update-refs; only shepherd/* refs moved; ancestry chain verified).",
+   "why": "Rule 4: fixup on the owning branch, then restack every branch above it.",
+   "alternative": "",
+   "confidence": "high"
+  }
+ ],
+ "questions": [],
+ "reruns": [],
+ "pr_edits": []
+}
