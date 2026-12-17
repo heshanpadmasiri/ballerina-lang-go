@@ -1,0 +1,1049 @@
+{
+ "run": "f8f3823955ba683c",
+ "unit": "ballerina-nutcracker/ballerina#1642",
+ "status": "ready",
+ "reason": "",
+ "base": "38c235159fc1558ae67965890deee0b1c838beb3",
+ "branches": [
+  {
+   "pr": 1642,
+   "head": "fix/1423",
+   "managed": "shepherd/fix/1423",
+   "original": "08859023ecbc6d8f769ced857881e88e61d599c9",
+   "sha": "08859023ecbc6d8f769ced857881e88e61d599c9",
+   "tree": "ccd49794d7af527e905f0f79c963222fbc0b27fb",
+   "squashed_tree": "ccd49794d7af527e905f0f79c963222fbc0b27fb"
+  },
+  {
+   "pr": 1647,
+   "head": "fix/1151",
+   "managed": "shepherd/fix/1151",
+   "original": "bd62395c2a25946c3c305917474a89b8d0ca6e37",
+   "sha": "bd62395c2a25946c3c305917474a89b8d0ca6e37",
+   "tree": "f9273b2869ebca638c115af2bbf94ec9ebe12e30",
+   "squashed_tree": "f9273b2869ebca638c115af2bbf94ec9ebe12e30"
+  },
+  {
+   "pr": 1661,
+   "head": "fix/1556",
+   "managed": "shepherd/fix/1556",
+   "original": "a2298d3970c7a6a92d62f7c65a5ba254047a689e",
+   "sha": "a2298d3970c7a6a92d62f7c65a5ba254047a689e",
+   "tree": "130a821e331befb599684b9188cc119352f1b8e9",
+   "squashed_tree": "130a821e331befb599684b9188cc119352f1b8e9"
+  },
+  {
+   "pr": 1662,
+   "head": "fix/1294",
+   "managed": "shepherd/fix/1294",
+   "original": "1e790d4d4df1b84b788733548dc5988733b40176",
+   "sha": "1e790d4d4df1b84b788733548dc5988733b40176",
+   "tree": "b58b6d5fd9e544c5b996eaf3f63f1114bcc46cec",
+   "squashed_tree": "b58b6d5fd9e544c5b996eaf3f63f1114bcc46cec"
+  },
+  {
+   "pr": 1665,
+   "head": "fix/1454",
+   "managed": "shepherd/fix/1454",
+   "original": "1188f4732bd7e1c0f931ba49ebe95560678fa23f",
+   "sha": "1188f4732bd7e1c0f931ba49ebe95560678fa23f",
+   "tree": "9f0e2187dc8d2e32526c430cea7ca1953003577c",
+   "squashed_tree": "9f0e2187dc8d2e32526c430cea7ca1953003577c"
+  },
+  {
+   "pr": 1666,
+   "head": "fix/1228",
+   "managed": "shepherd/fix/1228",
+   "original": "6d997f97affb3fcdba524a876150d503d7cbd872",
+   "sha": "6d997f97affb3fcdba524a876150d503d7cbd872",
+   "tree": "a2d2dab635677a22fe56c6f52b46524cd3570f1d",
+   "squashed_tree": "a2d2dab635677a22fe56c6f52b46524cd3570f1d"
+  },
+  {
+   "pr": 1702,
+   "head": "fix/dupl",
+   "managed": "shepherd/fix/dupl",
+   "original": "ed3c7d2b3ef592720e52305e4dca00b303e36e75",
+   "sha": "ed3c7d2b3ef592720e52305e4dca00b303e36e75",
+   "tree": "58e340bc604b45e00ddcbbae7a45d32e0412ad72",
+   "squashed_tree": "58e340bc604b45e00ddcbbae7a45d32e0412ad72"
+  },
+  {
+   "pr": 1739,
+   "head": "fix/1327",
+   "managed": "shepherd/fix/1327",
+   "original": "5afb4ce36f63080944f5a0db5f8ab05d3803e7e0",
+   "sha": "5afb4ce36f63080944f5a0db5f8ab05d3803e7e0",
+   "tree": "df8b8a7733c59aa519cf52be2381424d64551d1f",
+   "squashed_tree": "df8b8a7733c59aa519cf52be2381424d64551d1f"
+  },
+  {
+   "pr": 1744,
+   "head": "fix/1618",
+   "managed": "shepherd/fix/1618",
+   "original": "2473fbe56e70dd92cf72cea31875f461587891ff",
+   "sha": "2473fbe56e70dd92cf72cea31875f461587891ff",
+   "tree": "d9fc14fe1d8df3f0f761fdde83474a3668df81de",
+   "squashed_tree": "d9fc14fe1d8df3f0f761fdde83474a3668df81de"
+  },
+  {
+   "pr": 1860,
+   "head": "fix/1741",
+   "managed": "shepherd/fix/1741",
+   "original": "528ae7ae7c7a460a69eb420395fe829a60e16ae1",
+   "sha": "528ae7ae7c7a460a69eb420395fe829a60e16ae1",
+   "tree": "474dfd5103b2949c6352dae33c2807f928ba5f31",
+   "squashed_tree": "474dfd5103b2949c6352dae33c2807f928ba5f31"
+  },
+  {
+   "pr": 1862,
+   "head": "claude/issue-1252-semtype-init-272fa1",
+   "managed": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "original": "20e08e923970eff732d3023cb165d48850789396",
+   "sha": "20e08e923970eff732d3023cb165d48850789396",
+   "tree": "f598bc7e78bf242365fd4e2175228b2c5dddd684",
+   "squashed_tree": "f598bc7e78bf242365fd4e2175228b2c5dddd684"
+  },
+  {
+   "pr": 1868,
+   "head": "fix/1253",
+   "managed": "shepherd/fix/1253",
+   "original": "3eaa3957e0237e197517fd1f8756e0ba0137124c",
+   "sha": "3eaa3957e0237e197517fd1f8756e0ba0137124c",
+   "tree": "be3e2d0fb0d3f690161f27d78a65b7c66aa8732e",
+   "squashed_tree": "be3e2d0fb0d3f690161f27d78a65b7c66aa8732e"
+  },
+  {
+   "pr": 1871,
+   "head": "claude/type-default-expr-interleaving-2f3b31",
+   "managed": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "original": "38802292cdf5125bd94321acecaaeed10a954f8d",
+   "sha": "38802292cdf5125bd94321acecaaeed10a954f8d",
+   "tree": "dd782b9c4e563ed6245b9ba04d1e529cdcd5c851",
+   "squashed_tree": "dd782b9c4e563ed6245b9ba04d1e529cdcd5c851"
+  },
+  {
+   "pr": 1897,
+   "head": "exp/parser-rewrite",
+   "managed": "shepherd/exp/parser-rewrite",
+   "original": "a009c36e0f30d1c9571b8e989c431e0d3b289ea9",
+   "sha": "a009c36e0f30d1c9571b8e989c431e0d3b289ea9",
+   "tree": "7d578ce9c6f6a527dff75a1d5357f3816af3363f",
+   "squashed_tree": "7d578ce9c6f6a527dff75a1d5357f3816af3363f"
+  },
+  {
+   "pr": 1911,
+   "head": "fix/1119",
+   "managed": "shepherd/fix/1119",
+   "original": "4e6932fbab73ae88d03b0a8339b6f88b040b6fce",
+   "sha": "4e6932fbab73ae88d03b0a8339b6f88b040b6fce",
+   "tree": "85a1adcacc5cc76ba1715afdc07d86d3848d4231",
+   "squashed_tree": "85a1adcacc5cc76ba1715afdc07d86d3848d4231"
+  },
+  {
+   "pr": 1912,
+   "head": "fix/1215",
+   "managed": "shepherd/fix/1215",
+   "original": "e87ee521afbd6e3db9fd3fb6c9d3a94459df1ca6",
+   "sha": "e87ee521afbd6e3db9fd3fb6c9d3a94459df1ca6",
+   "tree": "0742196c704e98424cf5f46be7e924d38293d2e1",
+   "squashed_tree": "0742196c704e98424cf5f46be7e924d38293d2e1"
+  },
+  {
+   "pr": 1913,
+   "head": "fix/1905",
+   "managed": "shepherd/fix/1905",
+   "original": "88723b46e7f8d260681d83656ad785166002a9cc",
+   "sha": "88723b46e7f8d260681d83656ad785166002a9cc",
+   "tree": "cc1b3b36b2107d53d8855fd8781ab22f1485d480",
+   "squashed_tree": "cc1b3b36b2107d53d8855fd8781ab22f1485d480"
+  },
+  {
+   "pr": 1922,
+   "head": "fix/1226",
+   "managed": "shepherd/fix/1226",
+   "original": "1c0e05c81c3d5a94dfffbe432391c1aca008115f",
+   "sha": "1c0e05c81c3d5a94dfffbe432391c1aca008115f",
+   "tree": "8f9f8b9b1d2769a9ee0f022a22299890d73dabe2",
+   "squashed_tree": "8f9f8b9b1d2769a9ee0f022a22299890d73dabe2"
+  },
+  {
+   "pr": 1942,
+   "head": "feat/1673",
+   "managed": "shepherd/feat/1673",
+   "original": "aca8c349cef167409176be298f5058875e4601c9",
+   "sha": "aca8c349cef167409176be298f5058875e4601c9",
+   "tree": "ecb5057fa29f9a02f0488e4caec9507eb22a591e",
+   "squashed_tree": "ecb5057fa29f9a02f0488e4caec9507eb22a591e"
+  },
+  {
+   "pr": 1944,
+   "head": "fix/1301",
+   "managed": "shepherd/fix/1301",
+   "original": "d2dc6b0627c8c52fb166e44866b8d4b06f89e159",
+   "sha": "d2dc6b0627c8c52fb166e44866b8d4b06f89e159",
+   "tree": "0ca4e1d05c7e05b3f51c766403c122eb6a43cce2",
+   "squashed_tree": "0ca4e1d05c7e05b3f51c766403c122eb6a43cce2"
+  },
+  {
+   "pr": 1947,
+   "head": "fix/1223",
+   "managed": "shepherd/fix/1223",
+   "original": "763db240334b5eb700adc8577e1c9fc28338608b",
+   "sha": "763db240334b5eb700adc8577e1c9fc28338608b",
+   "tree": "835e7c0f8df04180a22e1ecd66f00d4f360e185f",
+   "squashed_tree": "835e7c0f8df04180a22e1ecd66f00d4f360e185f"
+  },
+  {
+   "pr": 1949,
+   "head": "fix/1091",
+   "managed": "shepherd/fix/1091",
+   "original": "3dae674a3f7af68a6c306f49b6d74bb942bc45e3",
+   "sha": "3dae674a3f7af68a6c306f49b6d74bb942bc45e3",
+   "tree": "2272fab3c3aa8c1821b52cbf82a2b27d7b0c10e1",
+   "squashed_tree": "2272fab3c3aa8c1821b52cbf82a2b27d7b0c10e1"
+  },
+  {
+   "pr": 1950,
+   "head": "fix/1126",
+   "managed": "shepherd/fix/1126",
+   "original": "41f7324ae281ce4ad4271438b74cdd7e81441ef0",
+   "sha": "41f7324ae281ce4ad4271438b74cdd7e81441ef0",
+   "tree": "34809cfbf8489d72bf65650ef1b1e32a37cbd129",
+   "squashed_tree": "34809cfbf8489d72bf65650ef1b1e32a37cbd129"
+  },
+  {
+   "pr": 1966,
+   "head": "codex/xml-member-access",
+   "managed": "shepherd/codex/xml-member-access",
+   "original": "cfd0c94c1607876a112559a101bf0358d5426c56",
+   "sha": "cfd0c94c1607876a112559a101bf0358d5426c56",
+   "tree": "6d2e3e57a473fb4a818d545183964c19f75d8ff5",
+   "squashed_tree": "6d2e3e57a473fb4a818d545183964c19f75d8ff5"
+  },
+  {
+   "pr": 1968,
+   "head": "codex/fix-1251-enum-annotations",
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "original": "61980452167109999b727da670becc21a5dc54ca",
+   "sha": "61980452167109999b727da670becc21a5dc54ca",
+   "tree": "00f6fd521ed730d6c2b6b8fa753bfc00bda5ce00",
+   "squashed_tree": "00f6fd521ed730d6c2b6b8fa753bfc00bda5ce00"
+  },
+  {
+   "pr": 1970,
+   "head": "claude/table-support-5efdde",
+   "managed": "shepherd/claude/table-support-5efdde",
+   "original": "6ad4db5a75d20766938ad1b8b11d2a8510950099",
+   "sha": "6ad4db5a75d20766938ad1b8b11d2a8510950099",
+   "tree": "c6746c3b99e3764f2c8dc9bf879ec939571b4cda",
+   "squashed_tree": "c6746c3b99e3764f2c8dc9bf879ec939571b4cda"
+  },
+  {
+   "pr": 1981,
+   "head": "feat/table-optim",
+   "managed": "shepherd/feat/table-optim",
+   "original": "f78a53590eeab6c6e232d170701bae22893beab9",
+   "sha": "f78a53590eeab6c6e232d170701bae22893beab9",
+   "tree": "cdd29966e4ce117e78c4ce5b5abeeae62ebb44e9",
+   "squashed_tree": "cdd29966e4ce117e78c4ce5b5abeeae62ebb44e9"
+  },
+  {
+   "pr": 1984,
+   "head": "feat/1742",
+   "managed": "shepherd/feat/1742",
+   "original": "f87e207fb3183cdac3e497eed7840deb30b1723e",
+   "sha": "f87e207fb3183cdac3e497eed7840deb30b1723e",
+   "tree": "2025faca3914f93c362f71147bb236326bdb6af7",
+   "squashed_tree": "2025faca3914f93c362f71147bb236326bdb6af7"
+  },
+  {
+   "pr": 1996,
+   "head": "fix/1337",
+   "managed": "shepherd/fix/1337",
+   "original": "e8dd837bacc5de38677f3427974b61541ab8ad48",
+   "sha": "e8dd837bacc5de38677f3427974b61541ab8ad48",
+   "tree": "06e4171c3063f46743678eacb5b8a688a92f33e6",
+   "squashed_tree": "06e4171c3063f46743678eacb5b8a688a92f33e6"
+  },
+  {
+   "pr": 1999,
+   "head": "fix/1149",
+   "managed": "shepherd/fix/1149",
+   "original": "e0e12e4cb1c943e69ac6ce73b6d9eb60631d531e",
+   "sha": "e0e12e4cb1c943e69ac6ce73b6d9eb60631d531e",
+   "tree": "9a10649fa9ec8cb49fa064dc1ae880be4beb11eb",
+   "squashed_tree": "9a10649fa9ec8cb49fa064dc1ae880be4beb11eb"
+  },
+  {
+   "pr": 2032,
+   "head": "fix/1250",
+   "managed": "shepherd/fix/1250",
+   "original": "286f46d5a2d9dffde4289ad86a0830cb87f81ed0",
+   "sha": "286f46d5a2d9dffde4289ad86a0830cb87f81ed0",
+   "tree": "051aee57353d87613696c55a4b160d74a3772864",
+   "squashed_tree": "051aee57353d87613696c55a4b160d74a3772864"
+  },
+  {
+   "pr": 2034,
+   "head": "fix/1982",
+   "managed": "shepherd/fix/1982",
+   "original": "39b0454a555d6a1a81f2ac31b17bb4eef89f6a39",
+   "sha": "39b0454a555d6a1a81f2ac31b17bb4eef89f6a39",
+   "tree": "988477cdfa20afabca291a36f86beafb72b15b34",
+   "squashed_tree": "988477cdfa20afabca291a36f86beafb72b15b34"
+  },
+  {
+   "pr": 2035,
+   "head": "fix/1697",
+   "managed": "shepherd/fix/1697",
+   "original": "64513b9c1a31ea78303b0213dc44d1309cdb4402",
+   "sha": "64513b9c1a31ea78303b0213dc44d1309cdb4402",
+   "tree": "d8e183f539cf332bca766bec600060791f41626e",
+   "squashed_tree": "d8e183f539cf332bca766bec600060791f41626e"
+  },
+  {
+   "pr": 2037,
+   "head": "chore/agent-cleanup",
+   "managed": "shepherd/chore/agent-cleanup",
+   "original": "f3c28103be90a2c21be3a70897737ce5063760a2",
+   "sha": "f3c28103be90a2c21be3a70897737ce5063760a2",
+   "tree": "098bf9454e394a0b38adff4ebdc53fcfbb03b145",
+   "squashed_tree": "098bf9454e394a0b38adff4ebdc53fcfbb03b145"
+  },
+  {
+   "pr": 2038,
+   "head": "feat/752",
+   "managed": "shepherd/feat/752",
+   "original": "5788b4833082f703e39561762c142eaad2edf76f",
+   "sha": "5788b4833082f703e39561762c142eaad2edf76f",
+   "tree": "673bdd4d7b9281e175cd799d66d1011c08826433",
+   "squashed_tree": "673bdd4d7b9281e175cd799d66d1011c08826433"
+  },
+  {
+   "pr": 2039,
+   "head": "feat/753",
+   "managed": "shepherd/feat/753",
+   "original": "84973220d839d79d5dd95fbb699cc53840f07dfa",
+   "sha": "84973220d839d79d5dd95fbb699cc53840f07dfa",
+   "tree": "c896e9fb46f0b0673aa81d0f4340caf492284ac4",
+   "squashed_tree": "c896e9fb46f0b0673aa81d0f4340caf492284ac4"
+  },
+  {
+   "pr": 2040,
+   "head": "feat/754",
+   "managed": "shepherd/feat/754",
+   "original": "6f35b791aa87540399faf6e88747a61d601d5775",
+   "sha": "6f35b791aa87540399faf6e88747a61d601d5775",
+   "tree": "1c7970f3412a7e7ea24f1f1382c23f8634adaf65",
+   "squashed_tree": "1c7970f3412a7e7ea24f1f1382c23f8634adaf65"
+  },
+  {
+   "pr": 2041,
+   "head": "fix/1241",
+   "managed": "shepherd/fix/1241",
+   "original": "c5a50d45a4410eaba4dc26f4e8ce5a7976b1387b",
+   "sha": "c5a50d45a4410eaba4dc26f4e8ce5a7976b1387b",
+   "tree": "381ecc3faaa8d326ae131cb1b5671da68f77dbd6",
+   "squashed_tree": "381ecc3faaa8d326ae131cb1b5671da68f77dbd6"
+  },
+  {
+   "pr": 2065,
+   "head": "fix/1619",
+   "managed": "shepherd/fix/1619",
+   "original": "7644bf1809a7b26664c832e96855675e3ca65bfa",
+   "sha": "7644bf1809a7b26664c832e96855675e3ca65bfa",
+   "tree": "bc080487a145c03fa337336aa4aa28037dbe1e76",
+   "squashed_tree": "bc080487a145c03fa337336aa4aa28037dbe1e76"
+  },
+  {
+   "pr": 2069,
+   "head": "chore/review-guidelines",
+   "managed": "shepherd/chore/review-guidelines",
+   "original": "7b70d69547a80557b9ed1f0e51cbac1f24979de0",
+   "sha": "7b70d69547a80557b9ed1f0e51cbac1f24979de0",
+   "tree": "0b4e034c21ded5c4d45d9d7705510e70f5262d3a",
+   "squashed_tree": "0b4e034c21ded5c4d45d9d7705510e70f5262d3a"
+  },
+  {
+   "pr": 2074,
+   "head": "fix/1205",
+   "managed": "shepherd/fix/1205",
+   "original": "8372d0b17847e50885b9482ce161582b8ebe7170",
+   "sha": "aa57fbbf36f9718d01a558d7485a0a46568a2c96",
+   "tree": "f5e4c58e42f083c157dfbdabcd6b28d598e20a59",
+   "squashed_tree": "f5e4c58e42f083c157dfbdabcd6b28d598e20a59"
+  },
+  {
+   "pr": 2075,
+   "head": "feat/869",
+   "managed": "shepherd/feat/869",
+   "original": "63ed96714474f500c4a5ea0557786e0653cf4dec",
+   "sha": "ae8e5bf230368b2cb68a8f785039244ef543018b",
+   "tree": "273ac2a72be1e2885e595f3c5ae72ad083bf5354",
+   "squashed_tree": "273ac2a72be1e2885e595f3c5ae72ad083bf5354"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [
+   {
+    "pr": 2075,
+    "old_base": "6cd76c14ae452ed7d6a3eeb6fc3df8e170862cb3",
+    "new_base": "shepherd/fix/1205",
+    "note": "#2075 was opened on the old #2074 head 6cd76c14 (and old copies of #2039-#2069). Rebased only its two own commits (7058447a, 63ed9671) onto the new #2074; no conflicts. This is the GitHub merge conflict listed in needs."
+   }
+  ],
+  "fixups": [
+   {
+    "sha": "1b9bde4c",
+    "target": "0064434c",
+    "branch": "shepherd/fix/1205",
+    "why": "amend!: 2074-2 - a duplicate table key value no longer rules out a candidate (skip the check in trials, spec 6.7.1/6.7.2); its own fixtures (key-value-nested-e, union-duplicate-key-e, union-structured-key-e, union-type-test-key-v) and the commit message updated."
+   },
+   {
+    "sha": "ec33aaa4",
+    "target": "c6d9e23c",
+    "branch": "shepherd/fix/1205",
+    "why": "amend!: 2074-2 - union-filled-key-v becomes union-filled-key-e (ambiguous mapping constructor); test list in the message updated. Split from 1b9bde4c because the fixture is introduced by c6d9e23c."
+   },
+   {
+    "sha": "cef45060",
+    "target": "8dc81086",
+    "branch": "shepherd/fix/1205",
+    "why": "amend! (reword): 2074-g2 - retype refactor(types) as fix(types); the commit changes a diagnostic, as its own message says."
+   },
+   {
+    "sha": "aceb6869",
+    "target": "0064434c",
+    "branch": "shepherd/fix/1205",
+    "why": "fixup!: CI lint (funcusage) - unexport common.ErrorPatternType, whose last outside caller 0064434c removed. Only resolves the lint error."
+   },
+   {
+    "sha": "aa57fbbf",
+    "target": "8dc81086",
+    "branch": "shepherd/fix/1205",
+    "why": "amend! (reword): corrects cef45060, whose message lacked the blank line between subject and body; autosquash applies it last, so the final message is fix(types) subject + original body."
+   },
+   {
+    "sha": "ae8e5bf2",
+    "target": "e631acc1",
+    "branch": "shepherd/feat/869",
+    "why": "fixup!: 2075-1 - decide the readonly byte-array literal on the list part of the expected type (spec 6.5); regression test readonly-union-v."
+   }
+  ]
+ },
+ "ci": [
+  {
+   "pr": 2074,
+   "check": "golangci-lint (make lint)",
+   "class": "fixed",
+   "evidence": "Reported by the shepherd session after the request: published 8372d0b1 fails funcusage: semantics/internal/common/binding_pattern.go:146:6 exported ErrorPatternType not used outside package. Cause: 0064434c (last run's acceptedType fixup) removed the outside caller. Fixed by unexporting it; make -k -j4 lint (golangci-lint v2.15.0 built with go1.27.1, CORPUS_BASE=7b70d695 = PR base as in CI) exits 0 at the #2074 tip.",
+   "fixup": "aceb6869",
+   "verified_by": "make -k -j4 lint at shepherd/fix/1205 (exit 0) and at shepherd/feat/869 (exit 0)"
+  }
+ ],
+ "scope": [
+  {
+   "pr": 2035,
+   "goals": [
+    "Report a type definition cycle through xml, typedesc or error type parameters as invalid cycle instead of crashing",
+    "Keep guarded recursion through list/mapping/function/object/stream/future working"
+   ],
+   "non_goals": [
+    "Accepting recursive xml or typedesc types (recorded as a deviation)",
+    "Reporting these cycles as UNIMPLEMENTED_ERROR"
+   ],
+   "source": "PR body (closes #1697, #2033)"
+  },
+  {
+   "pr": 2037,
+   "goals": [
+    "Correct stale contributor/agent docs",
+    "Enforce written rules with tooling (symbol map keys, license headers, no JS, repo paths)",
+    "Let fixup commits pass the commit hook",
+    "PR template sections"
+   ],
+   "non_goals": [
+    "Runtime/langlib/stdlib/project API/LS audit findings",
+    "Compiler or runtime behaviour changes"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2038,
+   "goals": [
+    "List binding patterns in every host the grammar allows (declarations, foreach, query from/join/let, destructuring assignment)",
+    "Rest, nested and wildcard patterns",
+    "Irrefutability check and projection typing"
+   ],
+   "non_goals": [
+    "Mapping and error binding patterns (#753, #754)",
+    "Rest pattern on non-atomic list types (unimplemented)",
+    "Match patterns"
+   ],
+   "source": "closing issue #752 and PR body"
+  },
+  {
+   "pr": 2069,
+   "goals": [
+    "Add root REVIEW.md as the only place for review guidelines, linked from AGENTS.md"
+   ],
+   "non_goals": [
+    "CodeRabbit/Claude configuration changes",
+    "Moving coding rules out of AGENTS.md/CODING_STYLE.md"
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2074,
+   "goals": [
+    "Select a fixed-length list union member that fillers complete (#1205, spec 6.7.1)",
+    "One definition of constructor fit in the type resolver, with and without a union",
+    "Candidate trials keep their own state and never write to the AST"
+   ],
+   "non_goals": [
+    "Listener attach-point selection (keeps ListAlternativeAllowsMembers)"
+   ],
+   "source": "closing issue #1205 and PR body"
+  },
+  {
+   "pr": 2075,
+   "goals": [
+    "Decode base16/base64 literals and give them the static and inherent types of spec 6.5",
+    "Construct the list at run time and fold it in constants, annotations and table keys"
+   ],
+   "non_goals": [
+    "Readonly singleton typing in a const-expr whose expected type is not readonly (#2046)",
+    "Parser content validation changes",
+    "A specialised byte-array value or BIR instruction"
+   ],
+   "source": "PR body (no closing issue)"
+  }
+ ],
+ "comments": [
+  {
+   "id": "2074-2",
+   "pr": 2074,
+   "thread_id": "PRRT_kwDOPML5vs7FbfUZ",
+   "comment_id": 4958525663,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2074#discussion_r4958525663",
+   "reviewer": "warunalakshitha",
+   "summary": "A duplicate table key rules out a union candidate, picking Unkeyed where spec 6.7.2 leaves the mapping constructor ambiguous; make union-filled-key an -e test.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Spec 6.7.2: union members are dropped only when inconsistent with the specific-field names, and it is an error if more than one mapping type remains; 6.7.1 selects list members by length; 6.7.3 makes a duplicate key a compile-time error of the table constructor whose inherent type is already fixed. 0064434c made checkDistinctTableKeyValues run inside trials (behaviour change in its message). With the check skipped in trials: union-filled-key reports 'ambiguous inherent type for mapping constructor'; union-duplicate-key-e, union-structured-key-e and key-value-nested-e report 'duplicate key value in table constructor' at the row (key-value-nested-e back to its base golden); union-type-test-key-v still prints its output. TestIntegration passes.",
+   "fixup": "1b9bde4c",
+   "reply": "[AI RESPONSE] Fixed in {fix:1b9bde4c}: a duplicate table key value no longer rules out a candidate (spec 6.7.1, 6.7.2), so it is reported as a duplicate once a member is selected; union-filled-key is now an -e test that reports the ambiguous mapping constructor ({fix:ec33aaa4})."
+  },
+  {
+   "id": "2074-1",
+   "pr": 2074,
+   "thread_id": "PRRT_kwDOPML5vs7FaBSk",
+   "comment_id": 4957898466,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2074#discussion_r4957898466",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit follow-up: keep untyped signature associations visible within a trial; asks to run the corpus test.",
+   "status": "fixed-at-head",
+   "priority": "P1",
+   "evidence": "Fixed in 0064434c (trial keeps signature associations in its own map). go test ./corpus -run TestIntegration passes at the #2074 tip, including 11-list/union-narrowed-named-call-v; the full requested test suite passes at the #2075 tip. Expected behaviour comes from the spec; per behavior_policy jBallerina output is not used.",
+   "fixup": "",
+   "reply": "[AI RESPONSE] Already fixed in 0064434c63. The corpus tests pass at the current head, including 11-list/union-narrowed-named-call-v; expected results come from the specification, so no jBallerina comparison is needed."
+  },
+  {
+   "id": "2074-g2",
+   "pr": 2074,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2074#issuecomment-7798246848",
+   "reviewer": "warunalakshitha",
+   "summary": "Review summary item 1: retype refactor commit 9392554 (now 8dc81086, 'own resolution state in trials') as fix(types), since it changes diagnostics.",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "The commit's own message has a 'Diagnostic change' paragraph ([int]|[string] l = [1, y]; var y = 1 + \"a\"; gains 'no applicable inherent type'). A refactor type claims no behaviour change. New subject validated with .github/scripts/validate_commits.py.",
+   "fixup": "cef45060",
+   "reply": "[AI RESPONSE] Fixed in {fix:cef45060}: the commit is now typed fix(types), since it changes a diagnostic."
+  },
+  {
+   "id": "2074-g2",
+   "pr": 2074,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2074#issuecomment-7798246848",
+   "reviewer": "warunalakshitha",
+   "summary": "Review summary item 2: squash the #1205 test commit (6cd76c1, now 8372d0b1) into the fix commit (now c6d9e23c).",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Verified: 8372d0b1 only adds 11-bug/union-list-filler-v, the reproducer for c6d9e23c; AGENTS.md asks each commit to carry its tests. Merging two existing commits is a history rewrite the shepherd rules forbid after the rebase, so it is left for publish.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2075-1",
+   "pr": 2075,
+   "thread_id": "PRRT_kwDOPML5vs7FacgP",
+   "comment_id": 4958079896,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2075#discussion_r4958079896",
+   "reviewer": "coderabbitai",
+   "summary": "Readonly byte-array literal selection should test the applicable (list) part of the expected type: (byte[] & readonly)|map<int> x = base16 `AB`; is rejected.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Spec 6.5: the literal is read-only when the applicable contextually expected type is a subtype of readonly; the applicable type is the list part of the expected type. Reproduced at the rebased tip: both base16 and base64 declarations fail with 'incompatible type: expected readonly&[int:Unsigned8...]|{| int... |}'. After the fix the new fixture readonly-union-v prints [171] true, [1,2] true and, for byte[]|(map<int> & readonly), [171] false; the existing byte-array fixtures are unchanged.",
+   "fixup": "ae8e5bf2",
+   "reply": "[AI RESPONSE] Fixed in {fix:ae8e5bf2}: the readonly decision now uses the list part of the expected type (spec 6.5), for base16 and base64 alike; new test readonly-union-v."
+  },
+  {
+   "id": "2038-1",
+   "pr": 2038,
+   "thread_id": "PRRT_kwDOPML5vs7Eyi14",
+   "comment_id": 4940673232,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r4940673232",
+   "reviewer": "warunalakshitha",
+   "summary": "never-typed list binding pattern bullet in subset11.md: scope, section and #1781 don't match; permanent deviation or temporary restriction?",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd note: '#2038 never bullet'); not acted on.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2035-g3",
+   "pr": 2035,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2035#pullrequestreview-6377359565",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit linked-issue check: #1697 expects `type Y xml:Element|xml<Y>;` to compile and print <a/>, but the PR rejects it; optionally also emit 'invalid error detail type' for #2033.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Accepting recursive xml/typedesc types is an explicit non-goal of #2035 (recorded as a deviation in subset11.md), yet the body says 'Closes #1697', whose acceptance is that the program compiles. Whether to close #1697 with a deviation or keep it open is an issue/scope call. The #2033 extra diagnostic is outside the stated goals (only the cycle diagnostic).",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2069-g2",
+   "pr": 2069,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2069#issuecomment-7757084722",
+   "reviewer": "warunalakshitha",
+   "summary": "Send this doc-only PR separately, without the stack.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd note: '#2069 unstacking'); not acted on.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "2037-g5",
+   "pr": 2037,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2037#issuecomment-7796600019",
+   "reviewer": "warunalakshitha",
+   "summary": "The license-check fix sits in the unrelated autosquash commit; fold it into the license-header commit.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd note: '#2037 moving the license-check hunks between commits'); not acted on.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1912-g8",
+   "pr": 1912,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1912#pullrequestreview-6347662531",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit: reuse method-value types to prevent permanent metadata growth.",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd note: '#1912 method-value type entries'); not acted on.",
+   "fixup": "",
+   "reply": ""
+  },
+  {
+   "id": "1942-g7",
+   "pr": 1942,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#pullrequestreview-6144263400",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit: restore quoting for keyword identifiers in display names (keyword path segments).",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd note: '#1942 keyword path segments'); not acted on.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1423",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1151",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1556",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1294",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1454",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1228",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/dupl",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1327",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1618",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1741",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1253",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/exp/parser-rewrite",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1119",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1215",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1905",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1226",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1673",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1301",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1223",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1091",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1126",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/xml-member-access",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/fix-1251-enum-annotations",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/table-support-5efdde",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/table-optim",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1742",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1337",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1149",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1250",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1982",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1697",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/agent-cleanup",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/752",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/753",
+   "exit": 0,
+   "seconds": 11
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/754",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1241",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1619",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/review-guidelines",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1205",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/869",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' <checks.full packages>",
+   "ref": "shepherd/feat/869",
+   "exit": 0,
+   "seconds": 742
+  },
+  {
+   "cmd": "make -k -j4 lint CORPUS_BASE=7b70d69547 (golangci-lint v2.15.0, go1.27.1)",
+   "ref": "shepherd/fix/1205",
+   "exit": 0,
+   "seconds": 413
+  },
+  {
+   "cmd": "make -k -j4 lint CORPUS_BASE=<shepherd/fix/1205 tip> (golangci-lint v2.15.0, go1.27.1)",
+   "ref": "shepherd/feat/869",
+   "exit": 0,
+   "seconds": 84
+  },
+  {
+   "cmd": "GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash --exec 'go build ./...' 7b70d695 (throwaway branch, #2074+#2075 commits)",
+   "ref": "tmp/feat/869",
+   "exit": 0,
+   "seconds": 38
+  },
+  {
+   "cmd": "go test ./corpus -run 'TestIntegration$'",
+   "ref": "shepherd/fix/1205",
+   "exit": 0,
+   "seconds": 33
+  }
+ ],
+ "decisions": [
+  {
+   "what": "2074-2 fix split into two amend! commits: the trial check change plus the fixtures 0064434c added go to 0064434c; converting union-filled-key-v (added by c6d9e23c) to -e goes to c6d9e23c.",
+   "why": "Each commit stays correct after squashing; both messages described the old behaviour and are updated.",
+   "alternative": "One fixup on c6d9e23c, leaving 0064434c's message and fixtures describing the reverted behaviour.",
+   "confidence": "high"
+  },
+  {
+   "what": "2074-2 restores the pre-0064434c behaviour (duplicate key check skipped in trials via t.inTrial()) rather than adding a new selection rule.",
+   "why": "Spec 6.7.1/6.7.2 select by length/field names; least behaviour change; the PR body's 'duplicate table key rules out a candidate' effect is dropped (pr_edits).",
+   "alternative": "Keep ruling out on duplicates and document a deviation.",
+   "confidence": "high"
+  },
+  {
+   "what": "The reword amend! cef45060 lacked a blank line after the subject; corrected with a second reword amend! (aa57fbbf) instead of rewriting cef45060.",
+   "why": "Owner rule: the rebase is the only rewrite.",
+   "alternative": "Rewrite cef45060 in place.",
+   "confidence": "high"
+  },
+  {
+   "what": "Squash dry-run with per-commit build ran on the changed range only (#2074 and #2075 commits, onto the unchanged #2069 tip 7b70d695), and without --update-refs.",
+   "why": "The first dry-run with --update-refs also moved shepherd/fix/1205 and shepherd/feat/869 (they pointed into the range); both were restored from the reflog before any push. Branches #1642-#2069 are byte-identical to their pinned heads with no fixups, so their squashed trees equal their trees.",
+   "alternative": "Run go build at all 115 commits.",
+   "confidence": "medium"
+  },
+  {
+   "what": "lint-corpus-names run with CORPUS_BASE set to the PR base SHA, as .github/workflows/golangci-lint.yml does.",
+   "why": "Against upstream/main it flags two subset10 fixtures added lower in the stack (f4d1d55c, 0064434c); with the PR base, as CI runs it, it reports 0 errors at the pinned and the new #2074 head.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Owner-held items #1897 (?: operand change), #2034 (repeated unimplemented errors) and #2074 (out-of-memory filler allocation) are not listed in comments.",
+   "why": "No open thread or summary entry for them exists in this request's context, so there is no item id to attach; they remain with the owner.",
+   "alternative": "",
+   "confidence": "medium"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 2074,
+   "question": "Squash the #1205 test commit (8372d0b1 'test(types): cover filled list members of unions') into c6d9e23c, as the reviewer asks (2074-g2)?",
+   "options": [
+    "Squash at publish with git rebase -i (fixup 8372d0b1 into c6d9e23c)",
+    "Keep the separate test commit and reply why"
+   ],
+   "recommendation": "Squash at publish; AGENTS.md asks each commit to carry its own tests."
+  },
+  {
+   "pr": 2035,
+   "question": "#2035 rejects recursive xml/typedesc types as a recorded deviation but says 'Closes #1697', whose acceptance is that `type Y xml:Element|xml<Y>;` compiles (2035-g3). Keep closing #1697?",
+   "options": [
+    "Change 'Closes #1697' to 'Refs #1697' and leave the issue open for support",
+    "Keep 'Closes #1697' and update the issue's acceptance criteria to the deviation"
+   ],
+   "recommendation": "Change to 'Refs #1697': the PR fixes the crash (#2033) but not what #1697 asks for."
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 2074,
+   "field": "body",
+   "old": "  - A duplicate table key rules out a candidate, so the error can be \"no applicable inherent type\" instead of the duplicate key error.\n",
+   "new": "",
+   "why": "A duplicate table key no longer rules out a candidate (2074-2).",
+   "comment": "2074-2"
+  },
+  {
+   "pr": 2074,
+   "field": "body",
+   "old": "  - `key-value-nested-e` has a new message for a duplicate key.\n",
+   "new": "",
+   "why": "key-value-nested-e is back to its base message (2074-2).",
+   "comment": "2074-2"
+  },
+  {
+   "pr": 2075,
+   "field": "body",
+   "old": "+   ├─ expected type ⊆ readonly → readonly singleton, e.g. readonly & [72, 105]",
+   "new": "+   ├─ list part of expected type ⊆ readonly → readonly singleton, e.g. readonly & [72, 105]",
+   "why": "The readonly decision now uses the applicable (list) part of the expected type (2075-1).",
+   "comment": "2075-1"
+  }
+ ]
+}
