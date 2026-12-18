@@ -8057,7 +8057,8 @@ func resolveClientResourceAccessAction(t typeResolver, chain *binding, expr *ast
 		return expressionResult{}, false
 	}
 	if table.Owner.IsEmpty() {
-		t.internalError("client receiver method table has no owner", expr.GetPosition())
+		// Inline object type descriptors have no owner, so their resource declarations are not registered for access.
+		t.unimplemented("client resource access through an object type descriptor", expr.GetPosition())
 		return expressionResult{}, false
 	}
 	networkSym, ok := t.getSymbol(table.Owner).(*model.NetworkClassSymbol)
