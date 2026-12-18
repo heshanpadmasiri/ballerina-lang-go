@@ -1,0 +1,1224 @@
+{
+ "run": "09bd49444a0c1733",
+ "unit": "ballerina-nutcracker/ballerina#1662",
+ "status": "ready",
+ "reason": "",
+ "base": "3596f04c57a0b1cf757c1134648a4b8a556ed06f",
+ "branches": [
+  {
+   "pr": 1662,
+   "head": "fix/1294",
+   "managed": "shepherd/fix/1294",
+   "original": "e92d263565776f7850547a7d7d240a7810424fca",
+   "sha": "5042acc193cd0292cef5f2c85e0d17b93d89758c",
+   "tree": "ac82e37616736f7b205cbd340c7d104b34500c7a",
+   "squashed_tree": "ac82e37616736f7b205cbd340c7d104b34500c7a"
+  },
+  {
+   "pr": 1665,
+   "head": "fix/1454",
+   "managed": "shepherd/fix/1454",
+   "original": "ed65e5e3bd6d51a6cc806b4c825b5f1a2f55f5d8",
+   "sha": "30ac1b76348719011a8bf0c337a85b7a4d3fc19e",
+   "tree": "82dcdd82563790fb97a0ae4bee1f46f6cdb88395",
+   "squashed_tree": "82dcdd82563790fb97a0ae4bee1f46f6cdb88395"
+  },
+  {
+   "pr": 1666,
+   "head": "fix/1228",
+   "managed": "shepherd/fix/1228",
+   "original": "77ddfc6be07a65c9c09b605af141592961f6dc32",
+   "sha": "6440f06299acf52e69b389ac3e260db5f20a0a06",
+   "tree": "bb0e4dba49cff44a07ac16b93e956d1297856477",
+   "squashed_tree": "bb0e4dba49cff44a07ac16b93e956d1297856477"
+  },
+  {
+   "pr": 1702,
+   "head": "fix/dupl",
+   "managed": "shepherd/fix/dupl",
+   "original": "348820ce7ea9a39461f4bb85404852366036bd3f",
+   "sha": "a6c78f49ea39a0b1c84c368ab9f2cf2e17487880",
+   "tree": "832f6448181905f5b0a14beef17523801419f6f7",
+   "squashed_tree": "832f6448181905f5b0a14beef17523801419f6f7"
+  },
+  {
+   "pr": 1739,
+   "head": "fix/1327",
+   "managed": "shepherd/fix/1327",
+   "original": "0645af9cb6f4c6e74242bf3f254dbc85e5a637d6",
+   "sha": "d030b53fd5f0a73aa5fd662f10cae6bcff1865db",
+   "tree": "3aa95ec9c611cab0df81d30ebac57b3c8b4eecac",
+   "squashed_tree": "3aa95ec9c611cab0df81d30ebac57b3c8b4eecac"
+  },
+  {
+   "pr": 1744,
+   "head": "fix/1618",
+   "managed": "shepherd/fix/1618",
+   "original": "64ca27ec6880e0cef4b34fa0eef748a538e51c21",
+   "sha": "eb7fc56aca65c72a2494f4c2bd99fd2ce706175e",
+   "tree": "c549b23c8150076c9e2b2c7a486a11c18a787392",
+   "squashed_tree": "c549b23c8150076c9e2b2c7a486a11c18a787392"
+  },
+  {
+   "pr": 1860,
+   "head": "fix/1741",
+   "managed": "shepherd/fix/1741",
+   "original": "41bce608e15d6088879573d99734d83a509dfa9c",
+   "sha": "9f6ff382f344a05d29822b0dd83861629a81e252",
+   "tree": "1713ff799d18261e5ce6cea511fc4b669c0ca688",
+   "squashed_tree": "1713ff799d18261e5ce6cea511fc4b669c0ca688"
+  },
+  {
+   "pr": 1862,
+   "head": "claude/issue-1252-semtype-init-272fa1",
+   "managed": "shepherd/claude/issue-1252-semtype-init-272fa1",
+   "original": "ce552d8dd3c55eb51b1497b48a7ed93719abbba0",
+   "sha": "9bd77efee982ce4d136ea4b71482c529d273c3ff",
+   "tree": "6c7433acc977f5d81cac7aba821ea2d2b55d61f8",
+   "squashed_tree": "6c7433acc977f5d81cac7aba821ea2d2b55d61f8"
+  },
+  {
+   "pr": 1868,
+   "head": "fix/1253",
+   "managed": "shepherd/fix/1253",
+   "original": "ac0c6381a139a63805e92efc0acb24b09b02eedc",
+   "sha": "95e21ba2cc9fceec60351fea2ee967c0c653d02a",
+   "tree": "5ed34d20543db90df8039aaa66ad515f6f1dd99b",
+   "squashed_tree": "5ed34d20543db90df8039aaa66ad515f6f1dd99b"
+  },
+  {
+   "pr": 1871,
+   "head": "claude/type-default-expr-interleaving-2f3b31",
+   "managed": "shepherd/claude/type-default-expr-interleaving-2f3b31",
+   "original": "01976c146517d94532fe971cf7c1acdd2dafc4a5",
+   "sha": "ae1f132a4b8dadff6eb84fdc2cb5af300354300d",
+   "tree": "50d17a55fcb874e0fd3084c935a0390d533e85c9",
+   "squashed_tree": "50d17a55fcb874e0fd3084c935a0390d533e85c9"
+  },
+  {
+   "pr": 1897,
+   "head": "exp/parser-rewrite",
+   "managed": "shepherd/exp/parser-rewrite",
+   "original": "8fd9ec6d76e4634902750444ac581b1a84bfdaea",
+   "sha": "9b0deceb2c50bf7a8aacb053fea1184c5181739a",
+   "tree": "f508013154984764693e7a3760e1afad651cfdd1",
+   "squashed_tree": "f508013154984764693e7a3760e1afad651cfdd1"
+  },
+  {
+   "pr": 1911,
+   "head": "fix/1119",
+   "managed": "shepherd/fix/1119",
+   "original": "1f2d45443566c1e391d61027ef6d5daa8778e5e4",
+   "sha": "31937f1b28bfca9bf17ca50ba88b8c53bfa7a801",
+   "tree": "3bc158fa4f6c4ffbe9fbc5e475c1fd46e5f4acbf",
+   "squashed_tree": "3bc158fa4f6c4ffbe9fbc5e475c1fd46e5f4acbf"
+  },
+  {
+   "pr": 1912,
+   "head": "fix/1215",
+   "managed": "shepherd/fix/1215",
+   "original": "b88c6b22ee940c673db3f8630e041b7089e84f3a",
+   "sha": "321be0e3b53b9d97e99402c0866898cf2d5042b8",
+   "tree": "d6f839c032a9f591820d6b1f4ca81366bec823ec",
+   "squashed_tree": "d6f839c032a9f591820d6b1f4ca81366bec823ec"
+  },
+  {
+   "pr": 1913,
+   "head": "fix/1905",
+   "managed": "shepherd/fix/1905",
+   "original": "22d6526a75fa3c2da565370f4162cdb0637f1740",
+   "sha": "4776340591d4e348cc3215f02c54f252d3751e7b",
+   "tree": "aef1092806e9e3b91fb81d678dd7c75e0d6f4363",
+   "squashed_tree": "aef1092806e9e3b91fb81d678dd7c75e0d6f4363"
+  },
+  {
+   "pr": 1922,
+   "head": "fix/1226",
+   "managed": "shepherd/fix/1226",
+   "original": "071a725e22bf29de5255cc4b3e671e26340f1794",
+   "sha": "286f4e364722ea3bceaabe792cdd270ef3e5f4bc",
+   "tree": "7e58862417082c8dbe1f1fd547e8b64b6f75d1ee",
+   "squashed_tree": "7e58862417082c8dbe1f1fd547e8b64b6f75d1ee"
+  },
+  {
+   "pr": 1942,
+   "head": "feat/1673",
+   "managed": "shepherd/feat/1673",
+   "original": "44a9e5cb8e38bc3e6a3ed714a593ce4f30e0227f",
+   "sha": "eb48f7e10fd96d9df986fb9de54fcdf09f79a6d9",
+   "tree": "ce9504d20b0752061745f50f3aa45b1f0e0e4618",
+   "squashed_tree": "ce9504d20b0752061745f50f3aa45b1f0e0e4618"
+  },
+  {
+   "pr": 1944,
+   "head": "fix/1301",
+   "managed": "shepherd/fix/1301",
+   "original": "c61f4f46d881235d2d1b7bd9bceb4dac40f8e16b",
+   "sha": "d6cb6b9d0ea3da51daecbb1e08416839847f077e",
+   "tree": "eeae8b987a74587a2eada69a245fb2ef14bb855a",
+   "squashed_tree": "eeae8b987a74587a2eada69a245fb2ef14bb855a"
+  },
+  {
+   "pr": 1947,
+   "head": "fix/1223",
+   "managed": "shepherd/fix/1223",
+   "original": "5943281a7b037986b2f922c8ac91262533029da2",
+   "sha": "b10b968564530ca1ad65f23b4f81a0b3fcf67b01",
+   "tree": "e571c26e33b279acc714e571e00be951ae6e7a58",
+   "squashed_tree": "e571c26e33b279acc714e571e00be951ae6e7a58"
+  },
+  {
+   "pr": 1949,
+   "head": "fix/1091",
+   "managed": "shepherd/fix/1091",
+   "original": "2e33b0955f5dbe21516746e6c521d6429a992984",
+   "sha": "1623e121ceb28722f88c53c0eb0af962ae33b4d0",
+   "tree": "ae96fa0df3ec7a37a574d1444269bdf29d9cd63c",
+   "squashed_tree": "ae96fa0df3ec7a37a574d1444269bdf29d9cd63c"
+  },
+  {
+   "pr": 1950,
+   "head": "fix/1126",
+   "managed": "shepherd/fix/1126",
+   "original": "5ec2b93492644bf5398f90642e97e6f9dfc83423",
+   "sha": "4f72754e13b0b8e9e6f97ed6b4c42148fc9474a6",
+   "tree": "7fced94ad64a8b00c35b657eff4d692853f2b3bd",
+   "squashed_tree": "7fced94ad64a8b00c35b657eff4d692853f2b3bd"
+  },
+  {
+   "pr": 1966,
+   "head": "codex/xml-member-access",
+   "managed": "shepherd/codex/xml-member-access",
+   "original": "7b95986f2b7d1cbe6ec821a3a8ba82cce1ea9e81",
+   "sha": "d222af3e0b3e7e93b12596d8b62f1a492969d1aa",
+   "tree": "0c8215bfc6982b18ecd0465f153c4adf47006a3e",
+   "squashed_tree": "0c8215bfc6982b18ecd0465f153c4adf47006a3e"
+  },
+  {
+   "pr": 1968,
+   "head": "codex/fix-1251-enum-annotations",
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "original": "382b62506a8a7263cb586f8bc49073560c773dc7",
+   "sha": "7c5465527b744e1865d0d1f16577f95222551300",
+   "tree": "5bd2818be0ad700b89c94483a6c14a297cb39dae",
+   "squashed_tree": "5bd2818be0ad700b89c94483a6c14a297cb39dae"
+  },
+  {
+   "pr": 1970,
+   "head": "claude/table-support-5efdde",
+   "managed": "shepherd/claude/table-support-5efdde",
+   "original": "c967ea9d6a1fb9d96b62808e80b47ffe73bd820c",
+   "sha": "755345586d73e89b2e42f09bcb53fdc0a9ef5fed",
+   "tree": "440bcde4ba98720b02df697a3c846e55d17760bd",
+   "squashed_tree": "440bcde4ba98720b02df697a3c846e55d17760bd"
+  },
+  {
+   "pr": 1981,
+   "head": "feat/table-optim",
+   "managed": "shepherd/feat/table-optim",
+   "original": "0aec677b0fc5f494be3f50421c426574ef13ec1e",
+   "sha": "876342ea1ff3ca48cf239e9bce990b3422d79f67",
+   "tree": "a98f618b4ff901efd7652335aac3526929c3cafd",
+   "squashed_tree": "a98f618b4ff901efd7652335aac3526929c3cafd"
+  },
+  {
+   "pr": 1984,
+   "head": "feat/1742",
+   "managed": "shepherd/feat/1742",
+   "original": "e345a0291e00c9c4f9791c69ea0c0124145414f8",
+   "sha": "24d0b4466b7d00ca2c5d352ba4c57d95c3a69a1d",
+   "tree": "966d1dfa1c394069e23897f0c554fcec53396c33",
+   "squashed_tree": "966d1dfa1c394069e23897f0c554fcec53396c33"
+  },
+  {
+   "pr": 1996,
+   "head": "fix/1337",
+   "managed": "shepherd/fix/1337",
+   "original": "1d0669ba59099520e6ab055ecf02845e0a4bedd4",
+   "sha": "c9b89105eadbf96c8dca2dede743f45210e8b48d",
+   "tree": "7e2edca473668f633f5661a29bfde9a436969d7f",
+   "squashed_tree": "7e2edca473668f633f5661a29bfde9a436969d7f"
+  },
+  {
+   "pr": 1999,
+   "head": "fix/1149",
+   "managed": "shepherd/fix/1149",
+   "original": "b37d3c2beb7373dd4f68299a02dc53abacb0d009",
+   "sha": "a5e040f0b340de38e004ca71ce8b62dbb0f90db4",
+   "tree": "bcc692f0b68b2714b4b4c66a29799d96385b8758",
+   "squashed_tree": "bcc692f0b68b2714b4b4c66a29799d96385b8758"
+  },
+  {
+   "pr": 2032,
+   "head": "fix/1250",
+   "managed": "shepherd/fix/1250",
+   "original": "fbe02b81473b0144e34ddbdf269efb9a976b7b35",
+   "sha": "c7d0e5153c0d554f57c83249b41f2fb03fa449db",
+   "tree": "ad5463f196d177fbf507b79eef0d4c9048553071",
+   "squashed_tree": "ad5463f196d177fbf507b79eef0d4c9048553071"
+  },
+  {
+   "pr": 2034,
+   "head": "fix/1982",
+   "managed": "shepherd/fix/1982",
+   "original": "27ec881c93667d0778cec8abfdf2efa6b7ecf9ff",
+   "sha": "dd9033d5f5c0b232fa5f53f53a8ae3b08c7113f5",
+   "tree": "0e9633a7c08f9ac0a4d7c737e7368738242718b8",
+   "squashed_tree": "0e9633a7c08f9ac0a4d7c737e7368738242718b8"
+  },
+  {
+   "pr": 2035,
+   "head": "fix/1697",
+   "managed": "shepherd/fix/1697",
+   "original": "b3dfab5e3d0238c425dc79947a38383c1d52807c",
+   "sha": "d39f5c98452f49089b7affae59d4dceb7deaab1c",
+   "tree": "23154dc8e2485473217a85b1382b01807921aee8",
+   "squashed_tree": "23154dc8e2485473217a85b1382b01807921aee8"
+  },
+  {
+   "pr": 2037,
+   "head": "chore/agent-cleanup",
+   "managed": "shepherd/chore/agent-cleanup",
+   "original": "767d5d350e6a796ac3928f9b1d7919b20d62e38f",
+   "sha": "28a40b6179cc0e7f9daee6a3671e93696f6b683b",
+   "tree": "5a50380e449eb995e934c075b82472717bcae100",
+   "squashed_tree": "5a50380e449eb995e934c075b82472717bcae100"
+  },
+  {
+   "pr": 2038,
+   "head": "feat/752",
+   "managed": "shepherd/feat/752",
+   "original": "a555001173ff100b947abf62aee80a0139f8d837",
+   "sha": "0872f533cba0888da3fd0fbb2711092eee900626",
+   "tree": "175ba2cfd84f700814ea0eb102dea83b17e2fdd0",
+   "squashed_tree": "175ba2cfd84f700814ea0eb102dea83b17e2fdd0"
+  },
+  {
+   "pr": 2039,
+   "head": "feat/753",
+   "managed": "shepherd/feat/753",
+   "original": "9cb7ee543accf233bf2d028704b1d44c4d3287c6",
+   "sha": "a67cc84e9cc253a04182efc5d7ea76dddccf8d15",
+   "tree": "6214900bc8dbdb7b03fde6d032736e0fc0d43e98",
+   "squashed_tree": "6214900bc8dbdb7b03fde6d032736e0fc0d43e98"
+  },
+  {
+   "pr": 2040,
+   "head": "feat/754",
+   "managed": "shepherd/feat/754",
+   "original": "e9400e795b34e35f7da773e0b684a81eb4054207",
+   "sha": "e4a7016248786852f7e8635c248de256b5f15c75",
+   "tree": "44407153435166625f75f17ca4d032c43fa85399",
+   "squashed_tree": "44407153435166625f75f17ca4d032c43fa85399"
+  },
+  {
+   "pr": 2041,
+   "head": "fix/1241",
+   "managed": "shepherd/fix/1241",
+   "original": "d7b96ebc56737d73c2b5a6b6c830fdf3afe06fe6",
+   "sha": "ce9d5e8f48d3b289dee3bbe7413c51bce28e0cdc",
+   "tree": "84e66054295a963b7dea1c9768c89ea2a033a8a0",
+   "squashed_tree": "84e66054295a963b7dea1c9768c89ea2a033a8a0"
+  },
+  {
+   "pr": 2065,
+   "head": "fix/1619",
+   "managed": "shepherd/fix/1619",
+   "original": "802c3462d9578fd61ad7f57efb052919447221d6",
+   "sha": "7e2cb7fb70d98c4ea5abb65a0c009e8f10545d94",
+   "tree": "f094c2ee0a8dd97794f1efc728e7b5972e36b8c6",
+   "squashed_tree": "f094c2ee0a8dd97794f1efc728e7b5972e36b8c6"
+  },
+  {
+   "pr": 2069,
+   "head": "chore/review-guidelines",
+   "managed": "shepherd/chore/review-guidelines",
+   "original": "bbded1dd1806146b56058f34aeee47aa468ae4d1",
+   "sha": "959ef4304a70f95d22953fe9e1f284a79921c218",
+   "tree": "6e1a90089c7228a2774e0f8d718a0f57d075facc",
+   "squashed_tree": "6e1a90089c7228a2774e0f8d718a0f57d075facc"
+  },
+  {
+   "pr": 2074,
+   "head": "fix/1205",
+   "managed": "shepherd/fix/1205",
+   "original": "fde9796599b073737883afacae715980c8cef198",
+   "sha": "6d2a369af0d7c64a5ec6490114f2aba3c257d7b6",
+   "tree": "70dea9807e4557e2e13d2808359fdeb656eca33b",
+   "squashed_tree": "70dea9807e4557e2e13d2808359fdeb656eca33b"
+  },
+  {
+   "pr": 2075,
+   "head": "feat/869",
+   "managed": "shepherd/feat/869",
+   "original": "d95c0931615030a119f9148c8f57443a1872413f",
+   "sha": "b5dd7656352f61528cf863b07d1873315adfc6ce",
+   "tree": "9829ccf381f54ef67275f7cb51efffa1bd7074c3",
+   "squashed_tree": "9829ccf381f54ef67275f7cb51efffa1bd7074c3"
+  },
+  {
+   "pr": 2085,
+   "head": "fix/1636",
+   "managed": "shepherd/fix/1636",
+   "original": "fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60",
+   "sha": "39dec47f7ebe1542827fbacee8a4d1b924687ccf",
+   "tree": "d32d33f7f9cae01b4482af3c2eea78ccbc9a4339",
+   "squashed_tree": "d32d33f7f9cae01b4482af3c2eea78ccbc9a4339"
+  }
+ ],
+ "rebase": {
+  "conflicts": [
+   {
+    "pr": 1942,
+    "commit": "44a9e5cb (feat(types): access client resources through object types) -> eb48f7e10fd96d9df986fb9de54fcdf09f79a6d9",
+    "file": "semantics/internal/types/type_resolver.go",
+    "base_commit": "5042acc193cd0292cef5f2c85e0d17b93d89758c",
+    "cause": "Restack onto the #1662 fixup: the fixup turned the empty-owner internal error into an unimplemented diagnostic, while #1942 deletes the whole owner-based lookup to support access through object types.",
+    "resolution": "Kept #1942's side (owner lookup removed). Also deleted the fixup's resource-signatures-access-inline-fv.bal and its integration golden inside the #1942 commit, since #1942 makes that access work and covers the inline-parameter case in resource-path-access2-v.bal:26 (same treatment #1942 gives resource-signatures-access-fv). Tree of #1942 and every branch above is identical to the pinned tree.",
+    "confidence": "high"
+   }
+  ],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "5042acc193cd0292cef5f2c85e0d17b93d89758c",
+    "target": "e92d263565776f7850547a7d7d240a7810424fca",
+    "branch": "shepherd/fix/1294",
+    "why": "1662-4: report unimplemented instead of INTERNAL_ERROR for resource access through an inline (ownerless) client object type descriptor, with regression fixture"
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1662,
+   "goals": [
+    "Lower resource method declarations in client/service object type descriptors instead of an internal error (#1294)",
+    "Resolve their signatures and resource paths; report ordinary semantic errors for invalid declarations and missing class implementations"
+   ],
+   "non_goals": [
+    "Resource invocation through object type descriptors",
+    "Implementation of included resource declarations in classes",
+    "Structural matching of resource paths",
+    "Pre-existing resource-path identifier handling shared with class resources"
+   ],
+   "source": "pr-1662.md (Purpose, Non goals) and #1294"
+  },
+  {
+   "pr": 1665,
+   "goals": [
+    "fix(types): support range expressions used as values (closes #1454, #1652)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1666,
+   "goals": [
+    "fix(semantics): allow deferred final initialization in lambdas (closes #1228)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1702,
+   "goals": [
+    "refactor: lower dupl threshold to 100 and remove duplicates"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1739,
+   "goals": [
+    "fix(types): report initializer cycles through inferred module variables (closes #1327)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1744,
+   "goals": [
+    "fix(desugar): pass only named params to function type default closures (closes #1618)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1860,
+   "goals": [
+    "feat: support configurable module variables in the front end (closes #1741)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1862,
+   "goals": [
+    "fix(types): keep class init out of the object shape (closes #1252)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1868,
+   "goals": [
+    "fix(types): type nested lvexpr operands as lvalues, not reads (closes #1253)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1871,
+   "goals": [
+    "test(types): cover defaults resolved after their declarations (closes #1325, #1326, #1475, #1648, #1752)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1897,
+   "goals": [
+    "feat(parser): build a flat concrete syntax tree (closes #1065, #1545, #1546, #1732)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1911,
+   "goals": [
+    "fix(analysis): check defaults of method-decls and function types (closes #1119, #1622)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1912,
+   "goals": [
+    "fix(runtime): support method values taken through field access (closes #1215, #1577)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1913,
+   "goals": [
+    "fix(nodebuilder): reject a type descriptor used as an expression (closes #1905)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1922,
+   "goals": [
+    "fix(symbols): accept xmlns=\"\" default namespace undeclarations (closes #1226)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1942,
+   "goals": [
+    "feat(types): identify resource methods by path (closes #1671, #1673, #1799, #1800)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1944,
+   "goals": [
+    "fix(parser): balance lexer modes around regexp template content (closes #1301)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1947,
+   "goals": [
+    "fix(cfg): let init return an error before assigning fields (closes #1223, #1656)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1949,
+   "goals": [
+    "fix(nodebuilder): decode references in xml template literals (closes #1091)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1950,
+   "goals": [
+    "fix(types): report field access of undefined object members (closes #1126)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1966,
+   "goals": [
+    "feat(xml): support XML member access (closes #1132)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1968,
+   "goals": [
+    "fix(nodebuilder): preserve enum declaration annotations (closes #1251)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1970,
+   "goals": [
+    "feat(types): support table values (closes #294, #295)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1981,
+   "goals": [
+    "perf(values): look up single-key table members by hash"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1984,
+   "goals": [
+    "feat(runtime): read configurable variable values at run time (closes #1742)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1996,
+   "goals": [
+    "feat(langlib): support lang.value cloneReadOnly (closes #1337)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 1999,
+   "goals": [
+    "fix(query): construct read-only values for readonly expected types (closes #1149)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2032,
+   "goals": [
+    "fix(annotations): make runtime annotation values immutable (closes #1250)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2034,
+   "goals": [
+    "fix(types): reject dependently-typed function values without panicking (closes #1982)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2035,
+   "goals": [
+    "fix(types): report cycles through xml, typedesc and error type params (closes #1697, #2033)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2037,
+   "goals": [
+    "chore: clean up contributor docs, agent rules and repository checks"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2038,
+   "goals": [
+    "List binding patterns in every host the grammar allows (#752): var decls, foreach, query from/join/let, destructuring assignment",
+    "Rest, nested and wildcard patterns; irrefutability against the matched type"
+   ],
+   "non_goals": [
+    "Mapping and error binding patterns (#753, #754)",
+    "Rest pattern on non-atomic list types",
+    "Match patterns"
+   ],
+   "source": "pr-2038.md (Goals, Non goals)"
+  },
+  {
+   "pr": 2039,
+   "goals": [
+    "feat(semantics): support mapping binding patterns (closes #753)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2040,
+   "goals": [
+    "feat(semantics): support error binding patterns (closes #754)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2041,
+   "goals": [
+    "fix(semantics): do not treat an assigned variable as read in a lock (closes #1241)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2065,
+   "goals": [
+    "fix(parser): accept only ASCII digits in literals and escapes (closes #1619)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2069,
+   "goals": [
+    "docs: add review guidelines"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2074,
+   "goals": [
+    "Select union list members that fillers complete (#1205, spec 6.7.1)",
+    "One definition of list/mapping constructor fit, with and without a union",
+    "Candidate trials keep their own state and never write to the AST"
+   ],
+   "non_goals": [
+    "Listener attach-point selection via ListAlternativeAllowsMembers"
+   ],
+   "source": "pr-2074.md (Goals, Non goals)"
+  },
+  {
+   "pr": 2075,
+   "goals": [
+    "feat(compiler): support byte-array literals (closes #869)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  },
+  {
+   "pr": 2085,
+   "goals": [
+    "fix(cfg): reject module variable and field reads before initialization (closes #1636, #1637)"
+   ],
+   "non_goals": [],
+   "source": "title/closing issues (no review items acted on for this PR this run)"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1662-1",
+   "pr": 1662,
+   "thread_id": "PRRT_kwDOPML5vs7FtiuI",
+   "comment_id": 4966359751,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1662#discussion_r4966359751",
+   "reviewer": "warunalakshitha",
+   "summary": "Resource declarations in object types skip the resource-method return-type check (function / client-object return types accepted).",
+   "status": "needs-decision",
+   "priority": "P1",
+   "fixup": "",
+   "reply": "",
+   "evidence": "Held owner decision 1662-1 (shepherd-note-held): the fix touches semantics/internal/analysis files that #1662 does not change. Not acted on."
+  },
+  {
+   "id": "1662-2",
+   "pr": 1662,
+   "thread_id": "PRRT_kwDOPML5vs7GCePO",
+   "comment_id": 4975459305,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1662#discussion_r4975459305",
+   "reviewer": "coderabbitai",
+   "summary": "Apply resource return-type validation to resource declarations too (same finding as 1662-1).",
+   "status": "needs-decision",
+   "priority": "P1",
+   "fixup": "",
+   "reply": "",
+   "evidence": "Repeats 1662-1; owner note says classify needs-decision. Fix would touch semantics/internal/analysis/types.go and functions.go, which #1662 does not change."
+  },
+  {
+   "id": "1662-3",
+   "pr": 1662,
+   "thread_id": "PRRT_kwDOPML5vs7GCePX",
+   "comment_id": 4975459323,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1662#discussion_r4975459323",
+   "reviewer": "coderabbitai",
+   "summary": "createResourcePathSegments stores raw node text, so `foo` and `'foo` path segments differ and bypass duplicate detection.",
+   "status": "out-of-scope",
+   "priority": "P2",
+   "fixup": "",
+   "evidence": "Reproduced: `type S service object { resource function get foo() returns int; resource function get 'foo() returns int; };` compiles at the #1662 tip. But the raw-text segment comes from the pre-existing helper (node_builder.go:2719 is unchanged since base 3596f04c): at base a service class with `get foo` and `get 'foo` also compiles, and `c->/foo` fails to match `resource function get 'foo()` both at base and at the PR tip. Fixing the helper changes class/service resource behaviour beyond the object-type lowering this PR delivers.",
+   "reply": "[AI RESPONSE] Out of scope for this PR (goal: lower resource declarations in object type descriptors; the raw-text path segment comes from the existing `createResourcePathSegments`, which already gives class resources the same `foo`/`'foo` mismatch on main). Worth a separate issue."
+  },
+  {
+   "id": "1662-4",
+   "pr": 1662,
+   "thread_id": "PRRT_kwDOPML5vs7GCePg",
+   "comment_id": 4975459338,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1662#discussion_r4975459338",
+   "reviewer": "coderabbitai",
+   "summary": "`c->/name` on an inline client object type descriptor parameter reports INTERNAL_ERROR (method table has no owner).",
+   "status": "to-fix",
+   "priority": "P0",
+   "fixup": "5042acc193cd0292cef5f2c85e0d17b93d89758c",
+   "evidence": "Reproduced at the #1662 tip: `function f(client object { resource function get name() returns string; } c) returns string { return c->/name; }` -> `fatal[INTERNAL_ERROR]: client receiver method table has no owner`. At base the same program also failed with an internal error (in the node builder); #1662 moves it to the type resolver. Fix reports the existing unimplemented diagnostic instead; regression fixture corpus/bal/subset11/11-bug/resource-signatures-access-inline-fv.bal fails without the fix. #1942 later implements this access and the fixture is dropped there (covered by resource-path-access2-v.bal).",
+   "reply": "[AI RESPONSE] Fixed in {fix:5042acc193cd0292cef5f2c85e0d17b93d89758c}: resource access through an ownerless (inline) object type descriptor now reports the existing unimplemented diagnostic instead of an internal error, with a regression test."
+  },
+  {
+   "id": "1662-g11#1",
+   "pr": 1662,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1662#pullrequestreview-6407904302",
+   "reviewer": "coderabbitai",
+   "summary": "Architecture finding: a direct resource and an included resource with the same accessor and ordinal but different paths are accepted as an override, while the named type keeps both descriptors, so a later inclusion fails.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "fixup": "",
+   "reply": "",
+   "evidence": "Reproduced at the #1662 tip: `type A service object { resource function get foo() returns int; }; type B service object { *A; resource function get bar() returns int; }; type D service object { *B; };` -> B accepted, D rejected with \"included member 'get' declared in multiple type inclusions must be overridden\". Per spec B has both resource methods and D is valid. subset11 documents that structural matching of resource paths is not supported, so the choice is between rejecting the composition as unsupported and path-aware member identity."
+  },
+  {
+   "id": "1662-g11#2",
+   "pr": 1662,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1662#pullrequestreview-6407904302",
+   "reviewer": "coderabbitai",
+   "summary": "Unverified: `type P object { *C; }` where client object C declares a resource is accepted; included members bypass the client/service qualifier check.",
+   "status": "out-of-scope",
+   "priority": "P2",
+   "fixup": "",
+   "evidence": "Pre-existing and not specific to resources: at base 3596f04c, `type C client object { remote function foo() returns int; }; type P object { *C; };` is accepted too. Not a regression from #1662.",
+   "reply": "[AI RESPONSE] Out of scope for this PR (goal: lower resource declarations in object type descriptors; a non-client object including a client object is already accepted on main for remote methods). Worth a separate issue."
+  },
+  {
+   "id": "2038-1",
+   "pr": 2038,
+   "thread_id": "PRRT_kwDOPML5vs7Eyi14",
+   "comment_id": 4940673232,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r4940673232",
+   "reviewer": "warunalakshitha",
+   "summary": "`never`-typed list binding pattern bullet in subset11.md: scope, section and #1781 reference don't match.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "fixup": "",
+   "reply": "",
+   "evidence": "Held owner decision (#2038 never-typed list binding bullet, shepherd-note-held). Not acted on."
+  },
+  {
+   "id": "2074-1",
+   "pr": 2074,
+   "thread_id": "PRRT_kwDOPML5vs7FaBSk",
+   "comment_id": 4957898466,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2074#discussion_r4957898466",
+   "reviewer": "coderabbitai",
+   "summary": "CodeRabbit accepts the fix but asks for the REVIEW.md:151 jBallerina cross-check of every added/edited -v corpus file (incl. union-narrowed-named-call-v) before marking the thread addressed.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "fixup": "",
+   "reply": "",
+   "evidence": "Code claim already answered (fixed at 50519d0eae); remaining ask is a process step from REVIEW.md (added in #2069 in this stack). No jBallerina installation in this environment (run-jballerina skill requires one), and the behaviour policy says expected results come from the spec. -v files #2074 adds or edits: 11-bug/monomorphized-call-candidate-v, 11-bug/union-list-filler-v, 11-list/union-error-pattern-query-v, 11-list/union-filler-nested-v, 11-list/union-filler-select-v, 11-list/union-filler-unavailable-v, 11-list/union-isolated-langlib-call-v, 11-list/union-narrowed-named-call-v, 11-mapping/union-xml-step-v, 11-table/union-type-test-key-v."
+  },
+  {
+   "id": "2085-2",
+   "pr": 2085,
+   "thread_id": "PRRT_kwDOPML5vs7GFx2F",
+   "comment_id": 4976878275,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2085#discussion_r4976878275",
+   "reviewer": "warunalakshitha",
+   "summary": "Data race: noFunctionType (uninitialized_var_analyzer.go) defines recursive list/mapping atoms in the shared semtypes env during stage 8 while another module's type resolution reads rec*AtomCount unlocked via env.IsReady.",
+   "status": "needs-decision",
+   "priority": "P1",
+   "fixup": "",
+   "reply": "",
+   "evidence": "Verified. `timeout 900 go test -race -count=10 ./corpus -run 'TestIntegration/subset11/11-bug/(module-init|class-init|module-var-read)'`: shepherd/fix/1636 (#2085 tip) exit 1 with 2 DATA RACE reports (write semtypes/env.go:267 recMappingAtom <- uninitialized_var_analyzer.go:65 noFunctionType <- :83 newModuleInit; read env.go:113/117 <- env.go:290 IsReady <- type_resolver.go:632); shepherd/feat/869 (#2075 tip, below) exit 0 with no races. So #2085 introduces it. No fix fits inside #2085's files (context/context.go, semantics/internal/cfg/*, doc): the type is recursive, so building it at any time during the concurrent stages appends rec atoms; a fix needs semtypes/env.go (lock the three rec*AtomCount reads) or the pipeline driver (projects/package_compilation.go and test_util/testphases/phases.go: build the type before modules run concurrently)."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "GIT_SEQUENCE_EDITOR=: git -c rebase.updateRefs=false rebase -i --autosquash --update-refs --exec 'go build ./...' 3596f04c57a0b1cf757c1134648a4b8a556ed06f",
+   "ref": "tmp/fix/1636 (all 107 squashed commits)",
+   "exit": 0,
+   "seconds": 634
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1294 5042acc193cd0292cef5f2c85e0d17b93d89758c",
+   "exit": 0,
+   "seconds": 28
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1454 30ac1b76348719011a8bf0c337a85b7a4d3fc19e",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1228 6440f06299acf52e69b389ac3e260db5f20a0a06",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/dupl a6c78f49ea39a0b1c84c368ab9f2cf2e17487880",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1327 d030b53fd5f0a73aa5fd662f10cae6bcff1865db",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1618 eb7fc56aca65c72a2494f4c2bd99fd2ce706175e",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1741 9f6ff382f344a05d29822b0dd83861629a81e252",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/issue-1252-semtype-init-272fa1 9bd77efee982ce4d136ea4b71482c529d273c3ff",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1253 95e21ba2cc9fceec60351fea2ee967c0c653d02a",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/type-default-expr-interleaving-2f3b31 ae1f132a4b8dadff6eb84fdc2cb5af300354300d",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/exp/parser-rewrite 9b0deceb2c50bf7a8aacb053fea1184c5181739a",
+   "exit": 0,
+   "seconds": 20
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1119 31937f1b28bfca9bf17ca50ba88b8c53bfa7a801",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1215 321be0e3b53b9d97e99402c0866898cf2d5042b8",
+   "exit": 0,
+   "seconds": 21
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1905 4776340591d4e348cc3215f02c54f252d3751e7b",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1226 286f4e364722ea3bceaabe792cdd270ef3e5f4bc",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1673 eb48f7e10fd96d9df986fb9de54fcdf09f79a6d9",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1301 d6cb6b9d0ea3da51daecbb1e08416839847f077e",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1223 b10b968564530ca1ad65f23b4f81a0b3fcf67b01",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1091 1623e121ceb28722f88c53c0eb0af962ae33b4d0",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1126 4f72754e13b0b8e9e6f97ed6b4c42148fc9474a6",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/xml-member-access d222af3e0b3e7e93b12596d8b62f1a492969d1aa",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/fix-1251-enum-annotations 7c5465527b744e1865d0d1f16577f95222551300",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/table-support-5efdde 755345586d73e89b2e42f09bcb53fdc0a9ef5fed",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/table-optim 876342ea1ff3ca48cf239e9bce990b3422d79f67",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1742 24d0b4466b7d00ca2c5d352ba4c57d95c3a69a1d",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1337 c9b89105eadbf96c8dca2dede743f45210e8b48d",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1149 a5e040f0b340de38e004ca71ce8b62dbb0f90db4",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1250 c7d0e5153c0d554f57c83249b41f2fb03fa449db",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1982 dd9033d5f5c0b232fa5f53f53a8ae3b08c7113f5",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1697 d39f5c98452f49089b7affae59d4dceb7deaab1c",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/agent-cleanup 28a40b6179cc0e7f9daee6a3671e93696f6b683b",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/752 0872f533cba0888da3fd0fbb2711092eee900626",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/753 a67cc84e9cc253a04182efc5d7ea76dddccf8d15",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/754 e4a7016248786852f7e8635c248de256b5f15c75",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1241 ce9d5e8f48d3b289dee3bbe7413c51bce28e0cdc",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1619 7e2cb7fb70d98c4ea5abb65a0c009e8f10545d94",
+   "exit": 0,
+   "seconds": 8
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/review-guidelines 959ef4304a70f95d22953fe9e1f284a79921c218",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1205 6d2a369af0d7c64a5ec6490114f2aba3c257d7b6",
+   "exit": 0,
+   "seconds": 19
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/869 b5dd7656352f61528cf863b07d1873315adfc6ce",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1636 39dec47f7ebe1542827fbacee8a4d1b924687ccf",
+   "exit": 0,
+   "seconds": 18
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "shepherd/fix/1636",
+   "exit": 0,
+   "seconds": 882
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "shepherd/fix/1294",
+   "exit": 0,
+   "seconds": 686
+  },
+  {
+   "cmd": "timeout 900 go test -race -count=10 ./corpus -run 'TestIntegration/subset11/11-bug/(module-init|class-init|module-var-read)'",
+   "ref": "shepherd/fix/1636",
+   "exit": 1,
+   "seconds": 97
+  },
+  {
+   "cmd": "timeout 900 go test -race -count=10 ./corpus -run 'TestIntegration/subset11/11-bug/(module-init|class-init|module-var-read)'",
+   "ref": "shepherd/feat/869",
+   "exit": 0,
+   "seconds": 92
+  },
+  {
+   "cmd": "go test ./corpus -run 'TestIntegration/subset11/11-bug/resource-signatures-access-inline'",
+   "ref": "shepherd/fix/1294 without the fix (fixture only)",
+   "exit": 1,
+   "seconds": 1
+  },
+  {
+   "cmd": "go test ./corpus -run 'TestIntegration/subset11/11-bug/resource-'",
+   "ref": "#1942 commit during conflict resolution",
+   "exit": 0,
+   "seconds": 1
+  }
+ ],
+ "decisions": [
+  {
+   "what": "No rebase onto base",
+   "why": "base_sha 3596f04c is already the parent of #1662's commit and every PR head contains the pinned head of the PR below it; no stale copies.",
+   "alternative": "none",
+   "confidence": "high"
+  },
+  {
+   "what": "Classified 1662-3 out-of-scope instead of fixing createResourcePathSegments",
+   "why": "The raw-text segment is pre-existing (unchanged since base) and also affects class/service resource definitions and access matching; fixing it changes behaviour outside the object-type lowering #1662 delivers.",
+   "alternative": "Normalize segment names via the identifier-value handling in #1662 (changes class resource behaviour too)",
+   "confidence": "medium"
+  },
+  {
+   "what": "1662-4 fix uses the existing unimplemented diagnostic rather than implementing access",
+   "why": "Access through object type descriptors is an explicit #1662 non-goal and is implemented by #1942 later in the stack.",
+   "alternative": "none",
+   "confidence": "high"
+  },
+  {
+   "what": "Squash dry-run moved shepherd/* refs; restored",
+   "why": "`git rebase --update-refs` on tmp/* also moved the shepherd/* branches pointing at the same commits. Each shepherd/* branch was reset to its pre-dry-run reflog entry (@{1}); ancestry, commit counts and trees were rechecked (top tree equals the pinned #2085 tree).",
+   "alternative": "Run the dry-run in a separate clone",
+   "confidence": "high"
+  },
+  {
+   "what": "2074-1 left as needs-decision",
+   "why": "Only the jBallerina cross-check request remains; no jBallerina is installed here and the request's behaviour policy and REVIEW.md:151 pull in different directions.",
+   "alternative": "Reply citing the behaviour policy without running jBallerina",
+   "confidence": "medium"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 1662,
+   "question": "1662-1 / 1662-2: apply the resource-method return-type restriction (no function or client-object types) to resource declarations in object types? It needs changes in semantics/internal/analysis, which #1662 does not touch.",
+   "options": [
+    "Add it to #1662 (validate in dispatchObjectMember for resource BMethodDecls, plus an -e test)",
+    "Separate follow-up PR/issue"
+   ],
+   "recommendation": "Add to #1662: the PR newly admits these declarations, so accepting invalid return types is a gap it opens."
+  },
+  {
+   "pr": 1662,
+   "question": "1662-g11#1: a direct resource and an included resource with the same accessor/ordinal but different paths are merged as an override, and a later inclusion of that type is then rejected. How should #1662 handle it?",
+   "options": [
+    "Report the composition as unimplemented until path-aware overrides exist",
+    "Make resource member identity include the path",
+    "Leave as is under the documented restriction"
+   ],
+   "recommendation": "Report it as unimplemented in #1662 (smallest change, consistent with the documented restriction)."
+  },
+  {
+   "pr": 2038,
+   "question": "2038-1 (held): `never`-typed list binding pattern bullet in subset11.md \u2014 permanent deviation or temporary restriction with its own issue?",
+   "options": [
+    "Keep as deviation and apply the reviewer's suggested wording",
+    "Move to Subset restrictions and open an issue"
+   ],
+   "recommendation": "Owner's call (held decision)."
+  },
+  {
+   "pr": 2085,
+   "question": "2085-2: #2085 introduces a data race (stage-8 noFunctionType defines recursive atoms in the shared env while another module's type resolution reads rec atom counts unlocked). The fix needs a file #2085 does not touch. Which fix?",
+   "options": [
+    "Lock the three rec*AtomCount reads in semtypes/env.go (fixup on #2085's cfg commit, smallest change; IsReady also becomes race-free for any future concurrent definer)",
+    "Build the no-function type once before modules run concurrently (projects/package_compilation.go and test_util/testphases/phases.go) and pass it into the analysis",
+    "Both"
+   ],
+   "recommendation": "Lock the reads in semtypes/env.go: three one-line changes that remove the unsynchronised read regardless of who defines types concurrently."
+  },
+  {
+   "pr": 2074,
+   "question": "2074-1: CodeRabbit asks for the REVIEW.md:151 jBallerina cross-check of the -v files #2074 adds or edits before it marks the thread addressed. Run it?",
+   "options": [
+    "Run run-jballerina on the 10 listed -v files on the owner's machine and reply with any spec-vs-jBallerina disagreement",
+    "Reply that expected results come from the spec per the project's behaviour policy and resolve"
+   ],
+   "recommendation": "Run the cross-check (REVIEW.md in this stack requires it) and report disagreements resolved by the spec."
+  }
+ ],
+ "reruns": [],
+ "pr_edits": []
+}
