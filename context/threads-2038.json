@@ -1,0 +1,54 @@
+[
+ {
+  "id": "2038-1",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7Eyi14",
+  "comment_id": 4940673232,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r4940673232",
+  "path": "doc/lang/subset11.md",
+  "line": 194,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=never-bullet-scope-and-issue -->\n\n\ud83e\udd16 \ud83d\udfe1 **Verify** \u00b7 Docs \u2014 **`never` pattern bullet: scope, section and #1781 don't match**\n\nMeasured: `var [_, ...r] = stop();` compiles too, but `[int, int] [a, b] = stop();` is rejected, so it's the pattern's type, not the value. Read: #1781 keeps `never _ = expr` accepted on purpose and covers only no-init declarations, and this section is for intentional departures. Is it permanent (suggestion) or temporary (move to Subset restrictions, own issue)?\n\n```ballerina\nfunction stop() returns never {\n    panic error(\"stop\");\n}\n\npublic function main() {\n    var [_, ...r] = stop(); // @error\n    never _ = r;\n}\n```\n\n<details><summary>Output</summary>\n\n```text\njBallerina: ERROR [v1.bal:(6:21,6:27)] invalid list binding pattern: attempted to infer a list type, but found 'never'\nNutcracker: error: stop\n        at stop(v1.bal:2)\n           main(v1.bal:6)\n```\n</details>\n\n```suggestion\n- A [`list-binding-pattern`](https://ballerina.io/spec/lang/master/#list-binding-pattern) whose type is `never`, written as `never` or inferred with `var` from an initializer of type `never`, compiles, such as `never [_, ...r] = stop();` where `stop()` returns `never`, although the specification makes a `never` type descriptor in a [typed binding pattern](https://ballerina.io/spec/lang/master/#typed-binding-pattern) an error, and an expression of static type `never` an error outside the contexts that allow it; jBallerina reports a compile-time error.\n```",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r4940673232"
+   }
+  ]
+ },
+ {
+  "id": "2038-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7546548226",
+  "author": "coderabbitai",
+  "body": "<!-- coderabbit-ai-generated:v1 -->\n\n<!-- This is an auto-generated comment: summarize by coderabbit.ai -->\n<!-- walkthrough_start -->\n\n## Walkthrough\n\n> [!WARNING]\n> Review details and warnings were omitted to fit the comment limit.\n\n<!-- walkthrough_end -->"
+ },
+ {
+  "id": "2038-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7583675050",
+  "author": "codecov",
+  "body": "## [Codecov](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) Report\n:x: Patch coverage is `92.94118%` with `6 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) | Patch % | Lines |\n|---|---|---|\n| [birgen/bir\\_gen.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YmlyZ2VuL2Jpcl9nZW4uZ28=) | 42.85% | [4 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n| [ast/ast.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YXN0L2FzdC5nbw==) | 0.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n| [ast/binding\\_patterns.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YXN0L2JpbmRpbmdfcGF0dGVybnMuZ28=) | 95.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)"
+ },
+ {
+  "id": "2038-g3",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7758918872",
+  "author": "warunalakshitha",
+  "body": "<!-- pre-pr-review:summary pr=2038 diff=e4975bcd skill=43ef4827 tools=9fb77e51a fmt=2 text=5dd52764 -->\n<!-- pre-pr-review:answered ids=never-typed-pattern-fixture,pr-closes-752-partial -->\n## \ud83e\udd16 PR review summary \u00b7 #2038\n\ud83d\udfe1 **1 Verify** (2 fixed, 1 answered) \u00b7 \ud83d\udc64 2 for a human \u00b7 reviewed `74e941f38`.\nStack: #1641 \u2192 #1642 \u2192 #1647 \u2192 #1661 \u2192 #1662 \u2192 #1665 \u2192 #1666 \u2192 #1702 \u2192 #1739 \u2192 #1744 \u2192 #1860 \u2192 #1862 \u2192 #1868 \u2192 #1871 \u2192 #1897 \u2192 #1911 \u2192 #1912 \u2192 #1913 \u2192 #1922 \u2192 #1942 \u2192 #1944 \u2192 #1947 \u2192 #1949 \u2192 #1950 \u2192 #1966 \u2192 #1968 \u2192 #1970 \u2192 #1981 \u2192 #1984 \u2192 #1996 \u2192 #1999 \u2192 #2032 \u2192 #2034 \u2192 #2035 \u2192 #2037 \u2192 **#2038** \u2192 #2039 \u2192 #2040 \u2192 #2041 \u2192 #2065 \u2192 #2069 \u00b7 reviewed as a unit at `7721082d5`.\nChecked: jBallerina parity, new doc bullet \u2714 \u00b7 earlier answers rerun \u2714\n\n- Read line by line: semantics/internal/{types/*, common/binding_pattern.go, analysis/**, cfg/*}, semtypes/list_proj.go\n- Subset doc: Updated: list binding patterns, the rest-pattern restriction and a `never` pattern deviation in doc/lang/subset11.md\n- \ud83d\udc64 **For a human** \u00b7 Should a `never`-typed declaration be pinned as passing?: kept the `-p` fixture and documented it in subset11.md as a temporary deviation until #1781 \u00b7 [answer](https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r4940029938)\n- \ud83d\udc64 **For a human** \u00b7 `Closes #752` closes an issue whose let and match cases still fail: kept, since `let` and match `var` patterns are unimplemented even without a binding pattern \u00b7 [answer](https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7757254486)\n"
+ },
+ {
+  "id": "2038-g4",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#pullrequestreview-6347129743",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `4313777e7`."
+ },
+ {
+  "id": "2038-g5",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#pullrequestreview-6364716518",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `1501701ca`."
+ }
+]
