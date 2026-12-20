@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-12-20T23:29:10Z",
+  "upstream_main": "0885596aebaa26197c6e4294a8db977f2b1b2511",
+  "target": {
+    "anchor_pr": 1999,
+    "top_pr": 2085,
+    "branch": "fix/1636",
+    "sha": "fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60"
+  },
+  "stack_error": null,
+  "spec_fetch_ok": true,
+  "areas_explored": [
+    "anonymous functions, closures and function-typed values",
+    "classes and objects (init, fields, final, inclusion)",
+    "constants, enums and singleton/finite types",
+    "value:clone / cloneWithType / fromJsonWithType",
+    "XML templates, navigation and lang.xml",
+    "query expressions (join, limit, order by, group by, collect, on conflict)",
+    "named workers, start/wait actions and lock statement",
+    "assignment, compound assignment and lvexpr",
+    "float/decimal arithmetic and langlib",
+    "value:toString/toBalString, string templates and match statement",
+    "foreach over iterables/ranges/maps, array and string langlib",
+    "records and mapping constructors (defaults, spread, included-record params)",
+    "annotations (stopped early, limit reached)",
+    "client/service classes and resource access (stopped early, limit reached)",
+    "error constructor, check/trap (stopped early, limit reached)",
+    "type narrowing, type tests and casts (stopped early, limit reached)"
+  ],
+  "candidates": [
+    {
+      "action": "file",
+      "existing_issue": null,
+      "title": "[Bug]: toString/toBalString drop all other members of a list whose first member is the list itself",
+      "body": "### Description\n\nWhen a list's first member is the list itself, `toString()` and `toBalString()` render the whole list as `[...]` and drop every other member. A self-reference anywhere else keeps the other members (e.g. `[1,2,[...]]`), and the map equivalent keeps its other fields.\n\nFound on PR #2085 (top of the PR #1999 stack) at fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60.\n\n### Steps to Reproduce\n\n`tostring-cycle-first-elem-v.bal`:\n\n```ballerina\nimport ballerina/io;\n\npublic function main() {\n    anydata[] x = [];\n    x.push(x);\n    x.push(5);\n    x.push(\"tail\");\n    io:println(x.length()); // @output 3\n    io:println(x.toBalString()); // @output [[...],5,\"tail\"]\n    io:println(x.toString()); // @output [[...],5,\"tail\"]\n\n    map<anydata> m = {};\n    m[\"a\"] = m;\n    m[\"b\"] = 7;\n    io:println(m.toBalString()); // @output {\"a\":{...},\"b\":7}\n}\n```\n\nRun `go run ./cli/cmd run tostring-cycle-first-elem-v.bal`.\n\n**Actual:**\n```\n3\n[...]\n[...]\n{\"a\":{...},\"b\":7}\n```\n\n**Expected:**\n```\n3\n[[...],5,\"tail\"]\n[[...],5,\"tail\"]\n{\"a\":{...},\"b\":7}\n```\n\n**Spec:**\n- §5.9.5 ToString table: an array renders as `[X,Y]`, with each member converted. The \"cycle detected\" row (`...[N]` in expression style, `...` in informal/direct style) replaces only the back-reference at the point where the cycle is detected, here `x[0]`. It does not replace the root container.\n- Strictly by the spec, the outputs are `[...[0],5,\"tail\"]` (toBalString) and `[...,5,\"tail\"]` (toString). The expected output above keeps nutcracker's current `[...]` back-reference notation, which #1701 tracks separately. This issue is only about the missing members `5` and `\"tail\"`.\n\n### Affected Version(s)\n\nnutcracker PR #2085 at `fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60` (stack on top of PR #1999; upstream `main` at `0885596aebaa26197c6e4294a8db977f2b1b2511`).\n\n### OS, DB, other environment details and versions\n\nLinux, Go toolchain from `go.mod`.\n\n### Related issue(s) (optional)\n\n- #1701: cycle back-reference notation. Different issue: there the other members are kept.\n",
+      "crash": false
+    },
+    {
+      "action": "file",
+      "existing_issue": null,
+      "title": "[Bug]: named argument accepted into an included record's rest descriptor although the record has another individual field",
+      "body": "### Description\n\nA named argument is accepted into an included record parameter's rest descriptor even though that record also declares an individual field (`int y = 3`) that is neither `never` nor optional. §6.15 allows a named arg to go to the rest descriptor only when the record has no other individual field descriptors.\n\nFound on PR #2085 (top of the PR #1999 stack) at fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60.\n\n### Steps to Reproduce\n\n`included-rest-named-arg-e.bal`:\n\n```ballerina\nimport ballerina/io;\n\ntype Extra record {|\n    never x?;\n    never e?;\n    int y = 3;\n    int...;\n|};\n\nfunction f(int x, *Extra e) returns string {\n    return x.toString() + \" \" + e.toString();\n}\n\npublic function main() {\n    io:println(f(1, foo = 2)); // @error named arg `foo` may not go to the rest descriptor: Extra has another individual field `y`\n}\n```\n\nRun `go run ./cli/cmd run included-rest-named-arg-e.bal`.\n\n**Actual:**\n```\n1 {\"foo\":2,\"y\":3}\n```\n\n**Expected:**\n```\na compile-time error on the `foo = 2` named argument\n```\n\n**Spec:**\n§6.15 Function call expression, named-args: \"Each named-arg must correspond to either a parameter that is not a rest-param or to a field of an included-record-param. In the latter case, there are two possibilities. ... The field is described by a record-rest-descriptor ... In this case: for every parameter name and every individual-field-descriptor of an included-record-param with a type that is not never, the record-type-descriptor must include an individual-field-descriptor that has type never and is optional ...; **the record-type-descriptor must not include any other individual-field-descriptor**; and there must be no other included-record-param with a record-rest-descriptor.\"\n\n`foo` is neither a parameter nor an individual field of `Extra`, so the rest-descriptor route is the only one left. `int y = 3;` rules that route out. Without `y` (or with `never y?;`), the call would be valid.\n\n### Affected Version(s)\n\nnutcracker PR #2085 at `fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60` (stack on top of PR #1999; upstream `main` at `0885596aebaa26197c6e4294a8db977f2b1b2511`).\n\n### OS, DB, other environment details and versions\n\nLinux, Go toolchain from `go.mod`.\n\n### Related issue(s) (optional)\n\n- #1573, #488: the opposite problem, where valid named args to a rest descriptor are rejected. The same named-arg → rest-descriptor mapping code is probably involved.\n",
+      "crash": false
+    },
+    {
+      "action": "comment",
+      "existing_issue": 1129,
+      "title": "[Bug]: query limit expression resolves a shadowed module variable to the from-clause variable",
+      "body": "Another valid program, beyond the `-e` cases above, that compiles and silently gives the wrong result. A from-clause variable shadows a module-level variable, and `limit` resolves to the frame variable when it should see the module variable. Found on PR #2085 (top of the PR #1999 stack) at fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60.\n\n```ballerina\nimport ballerina/io;\n\nint n = 1;\n\npublic function main() {\n    io:println(n); // @output 1\n    int[] xs = [3, 4, 5];\n    // Frame variables are not in scope in the limit expression, so `n` here is\n    // the module-level variable (1), not the from-clause variable.\n    int[] r = from var n in xs\n        limit n\n        select n;\n    io:println(r); // @output [3]\n}\n```\n\n**Actual:** `1`, then `[3,4,5]`. **Expected:** `1`, then `[3]`.\n\nThe spec allows shadowing a module-scope variable with a block-scope declaration: \"the block-scope declaration will hide the module-scope declaration for the region where the block-scope declaration is in scope\". The limit clause says \"variable bindings from input frames are not in scope for this evaluation\". So in `limit n`, `n` must resolve to the module variable (1). A fix that only reports \"undefined symbol\" for frame variables would miss this case: the resolver has to skip the frame bindings and find the outer variable. This would make a good regression test.",
+      "crash": false
+    },
+    {
+      "action": "comment",
+      "existing_issue": 1047,
+      "title": "[Bug]: join `in` expression and right side of `equals` resolve a shadowed module variable to a let-clause variable",
+      "body": "Another valid program, beyond the existing `join var y in [x]` / `on x equals x` cases, that compiles and silently gives the wrong result. A `let` variable shadows a module-level variable, and both the join's `in` expression and the right side of `equals` resolve to the `let` binding when they should see the module variable. Found on PR #2085 (top of the PR #1999 stack) at fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60.\n\n```ballerina\nimport ballerina/io;\n\nint k = 100;\n\npublic function main() {\n    io:println(k); // @output 100\n    int[] xs = [3, 4, 5];\n    // Variables bound by previous clauses are not in scope for the expression\n    // following `in` of a join, so `k` is the module-level variable (100).\n    int[] r1 = from var x in xs\n        let int k = x\n        join var y in [k]\n        on x equals y\n        select y;\n    io:println(r1); // @output []\n    // Nor are they in scope for the expression to the right of `equals`.\n    int[] r2 = from var x in xs\n        let int k = x\n        join var y in [100, 3]\n        on x equals y - k + 3\n        select y;\n    io:println(r2); // @output [100]\n}\n```\n\n**Actual:** `100`, `[3,4,5]`, `[3]`. **Expected:** `100`, `[]`, `[100]`.\n\n§6.35.4: \"Variables bound by previous clauses are not in scope for the expression following in, nor for the expression on the right of equals.\" Shadowing a module-scope variable with a block-scope one is allowed (\"the block-scope declaration will hide the module-scope declaration for the region where the block-scope declaration is in scope\"). So `k` in `[k]` and in `y - k + 3` is the module `k` (100). With that, r1 has no match. In r2, y=100 gives key 3, which matches x=3, so r2 = `[100]`. A fix that only reports \"undefined symbol\" would miss this case.",
+      "crash": false
+    },
+    {
+      "action": "comment",
+      "existing_issue": 1282,
+      "title": "[Bug]: module initializer order ignores dependencies through record field defaults (Go interface-conversion panic)",
+      "body": "Another path the initializer sort misses: **record field default values** reached through a mapping constructor. There is no cycle, no function call and no `init` function, and the variables are `final`. The result is a crash, not just a wrong value. Found on PR #2085 (top of the PR #1999 stack) at fa9f4cc1bce0fdf2fe5a339a971ca540a5554e60.\n\n```ballerina\nimport ballerina/io;\n\ntype R record {|\n    string[] s = names;\n    int n = base * 2;\n|};\n\nR r0 = {};\n\nfinal string[] & readonly names = [\"x\"];\nfinal int base = 21;\n\npublic function main() {\n    io:println(r0); // @output {\"s\":[\"x\"],\"n\":42}\n    io:println(r0.s.length()); // @output 1\n}\n```\n\n**Actual:**\n```\n{\"s\":null,\"n\":0}\nerror: interface conversion: values.BalValue is nil, not *values.List\n        at main(bug-default-init-order-v.bal:15)\n```\n**Expected:**\n```\n{\"s\":[\"x\"],\"n\":42}\n1\n```\n\n`r0`'s initializer runs before `names` and `base`. Its `string[]` field ends up holding nil, which breaks its declared type, and the next use leaks a Go interface-conversion panic. With a direct dependency (`R r0 = {s: names};`), the order is correct. §5.4.2.2 says the default closure \"is evaluated to create a field value each time the default is used in the construction of a mapping value\", so `{}` depends on `names` and `base` through `R`'s defaults, and the dependency walk needs to follow into them. Related: the last comment on #1483 (a cycle through a record field default).",
+      "crash": true
+    }
+  ],
+  "notes": "Spec fetched with curl from ballerina.io/spec/lang/master (that URL serves the 2022R4 preview; 2024R1 was also fetched to check query group by/collect, and the relevant text is identical). lib.ballerina.io was unreachable (DNS); langlib doc comments were read from the spec page's embedded sources. Duplicate rate was very high: 27 discrepancies reproduced but were dropped as already filed, including #1281/#1469, #1861, #1018, #1592, #1710, #1699, #2050, #1471, #1134, #1513, #1587, #1588, #1262, #1457, #1394, #1093, #1217, #1044, #1899, #1511, #1347, #1668, #2001 (decimal literal exponent >6111, matched but not searched separately), #1168, #1939, #1169, #1218, #1522. #1899 (query-built lists have inherent type (any|error)[]) also reproduces with a `json` contextual type and through .clone(); an optional extra comment, not recorded as a candidate. Stopped at the 5-candidate limit about 30 minutes into the run, and four hunters (annotations, clients/services, errors, type narrowing) were stopped before reporting. Reproducer files were in the session scratchpad and are inlined in the bodies."
+}
