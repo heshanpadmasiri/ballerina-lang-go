@@ -15,13 +15,13 @@ KIND, either express or implied.  See the License for the
 specific language governing permissions and limitations
 under the License.
 -/
-import DefiniteAssignment.Core
+import DefiniteAssignment.Constructs
 
 /-!
-# Soundness of the static rule
+# Soundness of F
 
-Both theorems are by induction on the construct, so they hold for every construct that `C` can build, of any size
-and nesting. No program is enumerated.
+`F_sound` is the statement: for every construct `c`, any variable in the result of `F` is in all the sets of `G`.
+It is proved by induction on `c`, so it holds for every construct the grammar can build.
 -/
 
 namespace DA
@@ -30,95 +30,263 @@ open VSet
 
 variable {V : Type}
 
-/-- The static rule never drops a variable: whatever is definitely assigned before a construct is definitely
-assigned at each of its exits. -/
-theorem F_ext (c : C V) : ∀ s, Ext s (F c s) := by
+/-- `F` never drops a variable, whichever way the construct is left. -/
+theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
   induction c with
-  | leaf => intro s; exact Ext.leave .normal s
-  | ref v => intro s; exact Ext.ref v s
-  | op e ih =>
+  | none => intro s; exact Ext.leave .normal s
+  | sequence first rest ih₁ ih₂ => intro s; exact Ext.bind .normal (ih₁ s) (ih₂ _)
+  | unchanged p => intro s; exact Ext.leave .normal s
+  | variableReferenceExpr v => intro s; exact Ext.leave .normal s
+  | deferred p parts _ => intro s; exact Ext.leave .normal s
+  | wrapper p part ih => intro s; exact ih s
+  | operation p parts ih => intro s; exact Ext.op (ih s)
+  | letExpr vs value body ihv ihb =>
     intro s
-    exact Ext.bind .normal (ih s) (Ext.meet (Ext.leave .normal _) (Ext.leave .panic _))
-  | seq c₁ c₂ ih₁ ih₂ => intro s; exact Ext.bind .normal (ih₁ s) (ih₂ _)
-  | alt c₁ c₂ ih₁ ih₂ => intro s; exact Ext.meet (ih₁ s) (ih₂ s)
-  | ite k e c₁ c₂ ihe ih₁ ih₂ =>
+    exact Ext.restore vs (Ext.bind .normal (ihv _) (Ext.mono (sub_union_left _ _) (ihb _)))
+  | logicalExpr a b iha ihb =>
+    intro s; exact Ext.bind .normal (iha s) (Ext.optional (sub_refl _) (ihb _))
+  | nilConditionalExpr a b iha ihb =>
+    intro s; exact Ext.bind .normal (iha s) (Ext.optional (sub_refl _) (ihb _))
+  | ternaryConditionalExpr c a b ihc iha ihb =>
+    intro s; exact Ext.bind .normal (ihc s) (Ext.meet (iha _) (ihb _))
+  | checkExpr e ih => intro s; exact Ext.check (ih s)
+  | trapExpr e ih => intro s; exact Ext.bind .panic (ih s) (Ext.leave .normal _)
+  | fromClause vs e rest ihe ihr => intro s; exact Ext.bind .normal (ihe s) (Ext.each vs ihr)
+  | whereClause e rest ihe ihr =>
+    intro s; exact Ext.bind .normal (ihe s) (Ext.optional (sub_refl _) (ihr _))
+  | letClause vs e rest ihe ihr =>
     intro s
-    exact Ext.bind .normal (ihe s)
-      (Ext.meet (Ext.mono (k.sub_onTrue _) (ih₁ _)) (Ext.mono (k.sub_onFalse _) (ih₂ _)))
-  | loop k e c ihe ihc => intro s; exact Ext.loop k (ihe s) (ihc _)
-  | brk => intro s; exact Ext.leave .brk s
-  | cont => intro s; exact Ext.leave .cont s
-  | ret e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .ret _)
-  | panic e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .panic _)
-  | fail e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .fail _)
-  | check e ih =>
+    exact Ext.restore vs (Ext.bind .normal (ihe _) (Ext.mono (sub_union_left _ _) (ihr _)))
+  | joinClause vs e l r rest ihe ihl ihr ihrest =>
     intro s
-    exact Ext.bind .normal (ih s) (Ext.meet (Ext.leave .normal _) (Ext.leave .fail _))
-  | trap e ih => intro s; exact Ext.bind .panic (ih s) (Ext.leave .normal _)
-  | onFail c h ihc ihh => intro s; exact Ext.bind .fail (ihc s) (ihh _)
-  | retry c ih => intro s; exact ih s
-  | decl vs c ih => intro s; exact Ext.restore vs (ih _)
-  | assign vs e ih =>
+    exact Ext.bind .normal (ihe s) (Ext.each vs fun m =>
+      Ext.bind .normal (Ext.op (Ext.bind .normal (ihl m) (ihr _)))
+        (Ext.optional (sub_refl _) (ihrest _)))
+  | groupByClause vs keys rest ihk ihr =>
+    intro s; exact Ext.bind .normal (Ext.op (ihk s)) (Ext.bound vs (ihr _))
+  | localInitVarDeclStmt vs e rest ihe ihr =>
+    intro s
+    exact Ext.restore vs (Ext.bind .normal (ihe _) (Ext.mono (sub_union_left _ _) (ihr _)))
+  | localNoInitVarDeclStmt v rest ih => intro s; exact Ext.restore [v] (ih _)
+  | assignmentStmt v e ih =>
     intro s
     exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
-  | closure c _ => intro s; exact Ext.closure s _
+  | compoundAssignmentStmt v e ih =>
+    intro s
+    exact Ext.bind .normal (Ext.op (ih s)) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+  | destructuringAssignmentStmt vs e ih =>
+    intro s
+    exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+  | ifElseStmt k e thenBlock elseBlock ihe iht ihf =>
+    intro s
+    exact Ext.bind .normal (ihe s)
+      (Ext.meet (Ext.mono (k.sub_onTrue _) (iht _)) (Ext.mono (k.sub_onFalse _) (ihf _)))
+  | matchStmt e clauses ihe ihc => intro s; exact Ext.bind .normal (ihe s) (ihc _)
+  | matchClause vs guard body rest ihg ihb ihr =>
+    intro s
+    exact Ext.meet (Ext.bound vs (Ext.bind .normal (ihg _) (ihb _)))
+      (Ext.bind .normal (Ext.optional (sub_refl s) (Ext.bound vs (ihg _))) (ihr _))
+  | foreachStmt vs e body ihe ihb => intro s; exact Ext.bind .normal (ihe s) (Ext.each vs ihb)
+  | whileStmt k e body ihe ihb => intro s; exact Ext.loop k (ihe s) (ihb _)
+  | breakStmt => intro s; exact Ext.leave .brk s
+  | continueStmt => intro s; exact Ext.leave .cont s
+  | panicStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .panic _)
+  | returnStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .ret _)
+  | failStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .fail _)
+  | retryStmt args body iha ihb => intro s; exact Ext.bind .normal (iha s) (ihb _)
+  | retryTransactionStmt args body iha ihb => intro s; exact Ext.bind .normal (iha s) (ihb _)
+  | stmtWithOnFail stmt vs handler ihs ihh =>
+    intro s; exact Ext.bind .fail (ihs s) (Ext.bound vs (ihh _))
 
-/-- **Soundness.** If every variable the compiler takes as definitely assigned before `c` has a value when `c`
-starts, then the static result for `c` is sound for everything `c` can do at runtime. -/
-theorem sound (c : C V) : ∀ s x, s ⊆ x → Sound (F c s) (G c x) := by
+/-- Soundness for every way of leaving a construct. -/
+theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx c x) := by
   induction c with
-  | leaf => intro s x h; exact Sound.leave .normal h
-  | ref v => intro s x h; exact Sound.ref v h
-  | op e ih =>
+  | none => intro s x h; exact Sound.leave .normal h
+  | sequence first rest ih₁ ih₂ =>
+    intro s x h; exact Sound.bind .normal (ih₁ s x h) fun y hy => ih₂ _ y hy
+  | unchanged p => intro s x h; exact Sound.leave .normal h
+  | variableReferenceExpr v => intro s x h; exact Sound.leave .normal h
+  | deferred p parts _ => intro s x h; exact Sound.leave .normal h
+  | wrapper p part ih => intro s x h; exact ih s x h
+  | operation p parts ih => intro s x h; exact Sound.op (ih s x h)
+  | letExpr vs value body ihv ihb =>
     intro s x h
-    exact Sound.bind .normal (ih s x h) fun y hy =>
-      Sound.meet (Sound.leave .normal hy) (Sound.leave .panic hy)
-  | seq c₁ c₂ ih₁ ih₂ =>
+    exact Sound.restore vs h (Sound.bind .normal (ihv _ _ (diff_sub_diff _ h)) fun y hy =>
+      ihb _ _ (union_sub_union _ hy))
+  | logicalExpr a b iha ihb =>
     intro s x h
-    exact Sound.bind .normal (ih₁ s x h) fun y hy => ih₂ _ y hy
-  | alt c₁ c₂ ih₁ ih₂ => intro s x h; exact Sound.meet (ih₁ s x h) (ih₂ s x h)
-  | ite k e c₁ c₂ ihe ih₁ ih₂ =>
+    exact Sound.bind .normal (iha s x h) fun y hy => Sound.optional hy (ihb _ y hy)
+  | nilConditionalExpr a b iha ihb =>
+    intro s x h
+    exact Sound.bind .normal (iha s x h) fun y hy => Sound.optional hy (ihb _ y hy)
+  | ternaryConditionalExpr c a b ihc iha ihb =>
+    intro s x h
+    exact Sound.bind .normal (ihc s x h) fun y hy => Sound.meet (iha _ y hy) (ihb _ y hy)
+  | checkExpr e ih => intro s x h; exact Sound.check (ih s x h)
+  | trapExpr e ih =>
+    intro s x h; exact Sound.bind .panic (ih s x h) fun y hy => Sound.leave .normal hy
+  | fromClause vs e rest ihe ihr =>
+    intro s x h
+    exact Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs (Fx_ext rest) ihr hy
+  | whereClause e rest ihe ihr =>
+    intro s x h
+    exact Sound.bind .normal (ihe s x h) fun y hy => Sound.optional hy (ihr _ y hy)
+  | letClause vs e rest ihe ihr =>
+    intro s x h
+    exact Sound.restore vs h (Sound.bind .normal (ihe _ _ (diff_sub_diff _ h)) fun y hy =>
+      ihr _ _ (union_sub_union _ hy))
+  | joinClause vs e l r rest ihe ihl ihr ihrest =>
+    intro s x h
+    refine Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs ?_ ?_ hy
+    · intro m
+      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal (Sound.op (Sound.bind .normal (ihl s' x' h') fun y₂ hy₂ => ihr _ y₂ hy₂))
+        fun p hp => Sound.optional hp (ihrest _ p hp)
+  | groupByClause vs keys rest ihk ihr =>
+    intro s x h
+    exact Sound.bind .normal (Sound.op (ihk s x h)) fun y hy => Sound.bound vs hy ihr
+  | localInitVarDeclStmt vs e rest ihe ihr =>
+    intro s x h
+    exact Sound.restore vs h (Sound.bind .normal (ihe _ _ (diff_sub_diff _ h)) fun y hy =>
+      ihr _ _ (union_sub_union _ hy))
+  | localNoInitVarDeclStmt v rest ih =>
+    intro s x h; exact Sound.restore [v] h (ih _ _ (diff_sub_diff _ h))
+  | assignmentStmt v e ih =>
+    intro s x h
+    exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
+  | compoundAssignmentStmt v e ih =>
+    intro s x h
+    exact Sound.bind .normal (Sound.op (ih s x h)) fun y hy =>
+      Sound.leave .normal (union_sub_union _ hy)
+  | destructuringAssignmentStmt vs e ih =>
+    intro s x h
+    exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
+  | ifElseStmt k e thenBlock elseBlock ihe iht ihf =>
     intro s x h
     refine Sound.bind .normal (ihe s x h) fun y hy => Sound.meet ?_ ?_
-    · refine Sound.guard _ fun hk => ih₁ _ y ?_
+    · refine Sound.guard _ fun hk => iht _ y ?_
       rw [Cond.onTrue_of_ne hk]
       exact hy
-    · refine Sound.guard _ fun hk => ih₂ _ y ?_
+    · refine Sound.guard _ fun hk => ihf _ y ?_
       rw [Cond.onFalse_of_ne hk]
       exact hy
-  | loop k e c ihe ihc =>
+  | matchStmt e clauses ihe ihc =>
+    intro s x h; exact Sound.bind .normal (ihe s x h) fun y hy => ihc _ y hy
+  | matchClause vs guard body rest ihg ihb ihr =>
     intro s x h
-    exact Sound.loop (F_ext e s .normal) (F_ext c _) (ihe s) (ihc _) x h
-  | brk => intro s x h; exact Sound.leave .brk h
-  | cont => intro s x h; exact Sound.leave .cont h
-  | ret e ih => intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .ret hy
-  | panic e ih => intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .panic hy
-  | fail e ih => intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .fail hy
-  | check e ih =>
+    exact Sound.meet
+      (Sound.bound vs h fun s' x' h' => Sound.bind .normal (ihg s' x' h') fun y hy => ihb _ y hy)
+      (Sound.bind .normal (Sound.optional h (Sound.bound vs h ihg)) fun y hy => ihr _ y hy)
+  | foreachStmt vs e body ihe ihb =>
     intro s x h
-    exact Sound.bind .normal (ih s x h) fun y hy =>
-      Sound.meet (Sound.leave .normal hy) (Sound.leave .fail hy)
-  | trap e ih => intro s x h; exact Sound.bind .panic (ih s x h) fun y hy => Sound.leave .normal hy
-  | onFail c h ihc ihh =>
-    intro s x hsx
-    exact Sound.bind .fail (ihc s x hsx) fun y hy => ihh _ y hy
-  | retry c ih => intro s x h; exact Sound.retry (F_ext c s .fail) (ih s) x h
-  | decl vs c ih => intro s x h; exact Sound.restore vs h (ih _ _ (diff_sub_diff _ h))
-  | assign vs e ih =>
+    exact Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs (Fx_ext body) ihb hy
+  | whileStmt k e body ihe ihb =>
     intro s x h
-    exact Sound.bind .normal (ih s x h) fun y hy =>
-      Sound.leave .normal fun v hv => hv.elim (fun hv => Or.inl (hy v hv)) Or.inr
-  | closure c ih => intro s x h; exact Sound.closure h (ih s)
+    exact Sound.loop (Fx_ext e s .normal) (Fx_ext body _) (ihe s) (ihb _) x h
+  | breakStmt => intro s x h; exact Sound.leave .brk h
+  | continueStmt => intro s x h; exact Sound.leave .cont h
+  | panicStmt e ih =>
+    intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .panic hy
+  | returnStmt e ih =>
+    intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .ret hy
+  | failStmt e ih =>
+    intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .fail hy
+  | retryStmt args body iha ihb =>
+    intro s x h
+    exact Sound.bind .normal (iha s x h) fun y hy =>
+      Sound.retry (Fx_ext body _ .fail) (ihb _) y hy
+  | retryTransactionStmt args body iha ihb =>
+    intro s x h
+    exact Sound.bind .normal (iha s x h) fun y hy =>
+      Sound.retry (Fx_ext body _ .fail) (ihb _) y hy
+  | stmtWithOnFail stmt vs handler ihs ihh =>
+    intro s x h
+    exact Sound.bind .fail (ihs s x h) fun y hy => Sound.bound vs hy ihh
 
-/-- At every exit, a variable the compiler says is definitely assigned has a value in every execution that
-leaves that way. -/
-theorem definitely_assigned {c : C V} {s x y : VSet V} {e : Exit}
-    (h : s ⊆ x) (hy : (G c x).out e y) : (F c s).out e ⊆ y :=
-  (sound c s x h).1 e y hy
+/-- **F is sound.** For every construct `c`: if every variable in `s` has a value before `c` runs, then any
+variable in the result of `F` is in all the sets of `G`. -/
+theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
+    ∀ y, G c x y → ∀ v, v ∈ F c s → v ∈ y :=
+  fun y hy => Fx_sound c s x h .normal y hy
 
-/-- If the compiler accepts `c`, no execution of `c` reads a variable that has no value. -/
-theorem no_uninitialized_read {c : C V} {s x : VSet V}
-    (h : s ⊆ x) (hok : (F c s).ok) : ¬ (G c x).bad :=
-  (sound c s x h).2 hok
+/-! ## The rules in the form they were first written down -/
+
+/-- `F: (a then b) s = F: b (F: a s)`. -/
+theorem F_sequence (a b : C V) (s : VSet V) : F (.sequence a b) s = F b (F a s) := by
+  simp [F, Fx, Fs.bind]
+
+/-- `F: while s = F: conditional-expr s`. -/
+theorem F_while (e body : C V) (s : VSet V) : Same (F (.whileStmt .any e body) s) (F e s) :=
+  ⟨inter_sub_left _ _, sub_inter (sub_refl _) (Fx_ext body _ .brk)⟩
+
+/-- `F: if-else s = F: cond s | (F: if-true (F: cond s) & F: if-false (F: cond s))`. -/
+theorem F_ifElse (e thenBlock elseBlock : C V) (s : VSet V) :
+    Same (F (.ifElseStmt .any e thenBlock elseBlock) s)
+      (F e s ∪ (F thenBlock (F e s) ∩ F elseBlock (F e s))) := by
+  have heq : F (.ifElseStmt .any e thenBlock elseBlock) s
+      = F thenBlock (F e s) ∩ F elseBlock (F e s) := by
+    simp [F, Fx, Fs.bind, Fs.meet, Cond.onTrue, Cond.onFalse]
+  rw [heq]
+  exact ⟨fun v hv => Or.inr hv, fun v hv =>
+    hv.elim (fun hn => ⟨Fx_ext thenBlock _ .normal v hn, Fx_ext elseBlock _ .normal v hn⟩) id⟩
+
+/-- `F: foreach s = F: collection s`: like `while`, a `foreach` adds nothing that holds on every path. -/
+theorem F_foreach (vs : List V) (e body : C V) (s : VSet V) :
+    Same (F (.foreachStmt vs e body) s) (F e s) := by
+  have heq : F (.foreachStmt vs e body) s = Fs.each vs (F e s) (Fx body) .normal := by
+    simp [F, Fx, Fs.bind]
+  rw [heq]
+  exact ⟨inter_sub_left _ _, sub_inter (sub_refl _) (Ext.bound vs (Fx_ext body _) .brk)⟩
+
+/-- `F: (v = e) s = F: e s | {v}`. -/
+theorem F_assignment (v : V) (e : C V) (s : VSet V) :
+    F (.assignmentStmt v e) s = F e s ∪ ofList [v] := by
+  simp [F, Fx, Fs.bind, Fs.leave]
+
+/-- `F: break s` is the universal set, and `G: break x` has no set. -/
+theorem F_break (s : VSet V) : F (.breakStmt : C V) s = univ := by
+  simp [F, Fx, Fs.leave]
+
+theorem G_break (x y : VSet V) : ¬ G (.breakStmt : C V) x y := by
+  intro h
+  exact absurd h.1 (by decide)
+
+/-- `G: (a then b) x` is every set of `G: b y₁`, for each `y₁` in `G: a x`. -/
+theorem G_sequence (a b : C V) (x y : VSet V) :
+    G (.sequence a b) x y ↔ ∃ y₁, G a x y₁ ∧ G b y₁ y := by
+  constructor
+  · intro h
+    cases h with
+    | inl h => exact absurd rfl h.1
+    | inr h => exact h
+  · exact Or.inr
+
+/-- `G: if-else x = [G: if-true (G: cond x), G: if-false (G: cond x)]`. -/
+theorem G_ifElse (e thenBlock elseBlock : C V) (x y : VSet V) :
+    G (.ifElseStmt .any e thenBlock elseBlock) x y ↔
+      ∃ y₁, G e x y₁ ∧ (G thenBlock y₁ y ∨ G elseBlock y₁ y) := by
+  constructor
+  · intro h
+    cases h with
+    | inl h => exact absurd rfl h.1
+    | inr h =>
+      obtain ⟨y₁, h₁, h₂⟩ := h
+      exact ⟨y₁, h₁, h₂.elim (fun h => Or.inl h.2) (fun h => Or.inr h.2)⟩
+  · rintro ⟨y₁, h₁, h₂⟩
+    exact Or.inr ⟨y₁, h₁, h₂.elim (fun h => Or.inl ⟨by decide, h⟩) (fun h => Or.inr ⟨by decide, h⟩)⟩
+
+/-- `G: while x` has the sets of `G: cond x`: the loop that runs no iteration. -/
+theorem G_while_zero (e body : C V) (x y : VSet V) (h : G e x y) : G (.whileStmt .any e body) x y :=
+  Gs.loop.done (by decide) h
+
+/-- `G: while x` has the sets reached after one more iteration: if the condition gives `y₁`, the body then gives
+`y₂`, and the loop from `y₂` gives `y`, then the loop from `x` gives `y`. So it has the sets for every number of
+iterations. -/
+theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V)
+    (h₁ : G e x y₁) (h₂ : G body y₁ y₂) (h₃ : G (.whileStmt .any e body) y₂ y) :
+    G (.whileStmt .any e body) x y :=
+  Gs.loop.next (by decide) h₁ (Or.inl h₂) h₃
 
 end DA

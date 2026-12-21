@@ -1,4 +1,3 @@
 import DefiniteAssignment.Basic
-import DefiniteAssignment.Core
+import DefiniteAssignment.Constructs
 import DefiniteAssignment.Sound
-import DefiniteAssignment.Ballerina

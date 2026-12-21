@@ -17,12 +17,15 @@ under the License.
 -/
 
 /-!
-# Sets of variables, exits and the two result domains
+# Sets of variables and the operations the rules are built from
 
-`F` (the static rule) and `G` (the runtime behaviour) are both defined by recursion over the constructs of the
-language. This file defines what each of them returns, and the operations that the rules are built from. Every
-operation on the static side has a counterpart on the runtime side, and each pair is proved sound here once, so
-the proof for a construct only combines the proofs for the operations its two rules use.
+`F` gives a set of variables and `G` gives the possible sets of variables. A construct can also be left by a jump
+(`break`, `continue`, `fail`, `return`, a panic), so both are computed for each way of leaving. `F` and `G` as
+used in the soundness statement are the values for leaving normally.
+
+A way of leaving that no execution takes has the universal set on the static side and no possible set on the
+runtime side. This file defines the operations that the rules in `Constructs.lean` use, on both sides, and proves
+each pair sound once.
 -/
 
 namespace DA
@@ -40,11 +43,14 @@ instance : Inter (VSet V) := ⟨fun a b v => v ∈ a ∧ v ∈ b⟩
 instance : Union (VSet V) := ⟨fun a b v => v ∈ a ∨ v ∈ b⟩
 instance : SDiff (VSet V) := ⟨fun a b v => v ∈ a ∧ ¬ v ∈ b⟩
 
-/-- The universal set: every variable. It is what the static rule gives for a point no execution reaches. -/
+/-- The universal set: every variable. -/
 def univ : VSet V := fun _ => True
 
 /-- The variables in a list. -/
 def ofList (vs : List V) : VSet V := fun v => v ∈ vs
+
+/-- Two sets have the same members. -/
+def Same (a b : VSet V) : Prop := a ⊆ b ∧ b ⊆ a
 
 theorem sub_refl (a : VSet V) : a ⊆ a := fun _ h => h
 
@@ -59,6 +65,12 @@ theorem inter_sub_right (a b : VSet V) : a ∩ b ⊆ b := fun _ h => h.2
 theorem sub_inter {a b c : VSet V} (h₁ : a ⊆ b) (h₂ : a ⊆ c) : a ⊆ b ∩ c := fun v h => ⟨h₁ v h, h₂ v h⟩
 
 theorem sub_union_left (a b : VSet V) : a ⊆ a ∪ b := fun _ h => Or.inl h
+
+theorem union_sub_union {a b : VSet V} (c : VSet V) (h : a ⊆ b) : a ∪ c ⊆ b ∪ c :=
+  fun v hv => hv.elim (fun hv => Or.inl (h v hv)) Or.inr
+
+theorem diff_sub_diff {s x : VSet V} (b : VSet V) (h : s ⊆ x) : s \ b ⊆ x \ b :=
+  fun v hv => ⟨h v hv.1, hv.2⟩
 
 /-- Leaving the scope of `vs` keeps the order between a static set and a runtime set. -/
 theorem restore_sub {s x a y : VSet V} (vs : List V) (hsx : s ⊆ x) (hay : a ⊆ y) :
@@ -76,16 +88,13 @@ theorem sub_restore {s a : VSet V} (vs : List V) (h : s \ ofList vs ⊆ a) :
   | inl hin => exact Or.inr ⟨hv, hin⟩
   | inr hout => exact Or.inl ⟨h v ⟨hv, hout⟩, hout⟩
 
-theorem diff_sub_diff {s x : VSet V} (b : VSet V) (h : s ⊆ x) : s \ b ⊆ x \ b :=
-  fun v hv => ⟨h v hv.1, hv.2⟩
-
 end VSet
 
 open VSet
 
 /-- The ways execution can leave a construct. -/
 inductive Exit where
-  /-- Execution continues with whatever follows the construct. -/
+  /-- Execution reaches the end of the construct. -/
   | normal
   /-- A `break` leaves the nearest enclosing loop. -/
   | brk
@@ -145,186 +154,217 @@ theorem sub_onFalse (k : Cond) (n : VSet V) : n ⊆ k.onFalse n := by
 
 end Cond
 
-/-! ## The static domain: what `F` returns -/
+/-- The static side: for each way of leaving, the set of variables definitely assigned there. -/
+abbrev Fs (V : Type) : Type := Exit → VSet V
 
-/-- The result of the static rule for a construct. -/
-structure FR (V : Type) where
-  /-- Every variable reference in the construct is to a variable that is definitely assigned there. -/
-  ok : Prop
-  /-- For each exit, the variables that are definitely assigned when the construct is left that way. -/
-  out : Exit → VSet V
+/-- The runtime side: for each way of leaving, the possible sets of variables that have a value there. -/
+abbrev Gs (V : Type) : Type := Exit → VSet V → Prop
 
-namespace FR
+namespace Fs
 
 variable {V : Type}
 
-/-- Leave by exit `t` with `s`. No other exit is reachable, so each of them has every variable. -/
-def leave (t : Exit) (s : VSet V) : FR V :=
-  ⟨True, fun e => if e = t then s else univ⟩
+/-- Leave by `t` with `s`. No other way of leaving is taken, so each has the universal set. -/
+def leave (t : Exit) (s : VSet V) : Fs V :=
+  fun e => if e = t then s else univ
 
-/-- Read variable `v`. -/
-def ref (v : V) (s : VSet V) : FR V :=
-  ⟨v ∈ s, (leave .normal s).out⟩
+/-- `A`, then `k` from where `A` leaves by `t`. -/
+def bind (t : Exit) (A : Fs V) (k : VSet V → Fs V) : Fs V :=
+  fun e => if e = t then k (A t) t else A e ∩ k (A t) e
 
-/-- Run `A`, then run `k` from the place where `A` leaves by exit `t`. -/
-def bind (t : Exit) (A : FR V) (k : VSet V → FR V) : FR V :=
-  ⟨A.ok ∧ (k (A.out t)).ok,
-   fun e => if e = t then (k (A.out t)).out t else A.out e ∩ (k (A.out t)).out e⟩
+/-- Either `A` or `B`. -/
+def meet (A B : Fs V) : Fs V :=
+  fun e => A e ∩ B e
 
-/-- Run either `A` or `B`. -/
-def meet (A B : FR V) : FR V :=
-  ⟨A.ok ∧ B.ok, fun e => A.out e ∩ B.out e⟩
+/-- `A`, or nothing, starting from `n`. -/
+def optional (n : VSet V) (A : Fs V) : Fs V :=
+  fun e =>
+    match e with
+    | .normal => A .normal ∩ n
+    | e => A e
+
+/-- `A`, after which the operation completes or panics. -/
+def op (A : Fs V) : Fs V :=
+  fun e =>
+    match e with
+    | .panic => A .panic ∩ A .normal
+    | e => A e
+
+/-- `A`, after which the check passes or fails. -/
+def check (A : Fs V) : Fs V :=
+  fun e =>
+    match e with
+    | .fail => A .fail ∩ A .normal
+    | e => A e
 
 /-- Leave the scope of the variables `vs`, which was entered with `s`. -/
-def restore (vs : List V) (s : VSet V) (A : FR V) : FR V :=
-  ⟨A.ok, fun e => (A.out e \ ofList vs) ∪ (s ∩ ofList vs)⟩
+def restore (vs : List V) (s : VSet V) (A : Fs V) : Fs V :=
+  fun e => (A e \ ofList vs) ∪ (s ∩ ofList vs)
+
+/-- `k` in the scope of the variables `vs`, which have a value there. -/
+def bound (vs : List V) (s : VSet V) (k : VSet V → Fs V) : Fs V :=
+  restore vs s (k ((s \ ofList vs) ∪ ofList vs))
 
 /-- A loop with condition `A` and body `B`. -/
-def loop (k : Cond) (A B : FR V) : FR V :=
-  ⟨A.ok ∧ B.ok, fun e =>
+def loop (k : Cond) (A B : Fs V) : Fs V :=
+  fun e =>
     match e with
-    | .normal => k.onFalse (A.out .normal) ∩ B.out .brk
-    | .brk => A.out .brk
-    | .cont => A.out .cont
-    | e => A.out e ∩ B.out e⟩
+    | .normal => k.onFalse (A .normal) ∩ B .brk
+    | .brk => A .brk
+    | .cont => A .cont
+    | e => A e ∩ B e
 
-/-- Create a function or worker whose body is `A`. The body runs later, so it changes nothing here. -/
-def closure (s : VSet V) (A : FR V) : FR V :=
-  ⟨A.ok, (leave .normal s).out⟩
+/-- Fetching the next member of a collection: it completes, panics or fails, and assigns nothing. -/
+def step (n : VSet V) : Fs V :=
+  fun e =>
+    match e with
+    | .normal => n
+    | .panic => n
+    | .fail => n
+    | _ => univ
 
-end FR
+/-- `k` once for each member of a collection, with `vs` bound to the member. -/
+def each (vs : List V) (n : VSet V) (k : VSet V → Fs V) : Fs V :=
+  loop .any (step n) (bound vs n k)
 
-/-! ## The runtime domain: what `G` returns -/
+end Fs
 
-/-- The possible behaviours of a construct at runtime. -/
-structure GR (V : Type) where
-  /-- Some execution reads a variable that has no value. -/
-  bad : Prop
-  /-- `out e y`: some execution leaves the construct by exit `e` with exactly the variables in `y` assigned. -/
-  out : Exit → VSet V → Prop
-
-namespace GR
+namespace Gs
 
 variable {V : Type}
 
-/-- Leave by exit `t` with `x`. -/
-def leave (t : Exit) (x : VSet V) : GR V :=
-  ⟨False, fun e y => e = t ∧ y = x⟩
+/-- Leave by `t` with `x`. -/
+def leave (t : Exit) (x : VSet V) : Gs V :=
+  fun e y => e = t ∧ y = x
 
-/-- Read variable `v`. -/
-def ref (v : V) (x : VSet V) : GR V :=
-  ⟨¬ v ∈ x, (leave .normal x).out⟩
+/-- `R`, then `k` from each place where `R` leaves by `t`. -/
+def bind (t : Exit) (R : Gs V) (k : VSet V → Gs V) : Gs V :=
+  fun e z => (e ≠ t ∧ R e z) ∨ ∃ y, R t y ∧ k y e z
 
-/-- Run `R`, then run `k` from each place where `R` leaves by exit `t`. -/
-def bind (t : Exit) (R : GR V) (k : VSet V → GR V) : GR V :=
-  ⟨R.bad ∨ ∃ y, R.out t y ∧ (k y).bad,
-   fun e z => (e ≠ t ∧ R.out e z) ∨ ∃ y, R.out t y ∧ (k y).out e z⟩
+/-- Either `R` or `S`. -/
+def join (R S : Gs V) : Gs V :=
+  fun e y => R e y ∨ S e y
 
-/-- Run either `R` or `S`. -/
-def join (R S : GR V) : GR V :=
-  ⟨R.bad ∨ S.bad, fun e y => R.out e y ∨ S.out e y⟩
+/-- `R`, but only if `p` holds. -/
+def guard (p : Prop) (R : Gs V) : Gs V :=
+  fun e y => p ∧ R e y
 
-/-- Run `R`, but only if `p` holds. -/
-def guard (p : Prop) (R : GR V) : GR V :=
-  ⟨p ∧ R.bad, fun e y => p ∧ R.out e y⟩
+/-- `R`, or nothing, starting from `x`. -/
+def optional (x : VSet V) (R : Gs V) : Gs V :=
+  fun e y => R e y ∨ (e = .normal ∧ y = x)
+
+/-- `R`, after which the operation completes or panics. -/
+def op (R : Gs V) : Gs V :=
+  fun e y => R e y ∨ (e = .panic ∧ R .normal y)
+
+/-- `R`, after which the check passes or fails. -/
+def check (R : Gs V) : Gs V :=
+  fun e y => R e y ∨ (e = .fail ∧ R .normal y)
 
 /-- Leave the scope of the variables `vs`, which was entered with `x`. -/
-def restore (vs : List V) (x : VSet V) (R : GR V) : GR V :=
-  ⟨R.bad, fun e z => ∃ y, R.out e y ∧ z = (y \ ofList vs) ∪ (x ∩ ofList vs)⟩
+def restore (vs : List V) (x : VSet V) (R : Gs V) : Gs V :=
+  fun e z => ∃ y, R e y ∧ z = (y \ ofList vs) ∪ (x ∩ ofList vs)
 
-/-- The exits of a loop that starts an iteration with `x`. `Ge` is the condition and `Gc` the body. -/
-inductive LoopOut (k : Cond) (Ge Gc : VSet V → GR V) : VSet V → Exit → VSet V → Prop where
+/-- `k` in the scope of the variables `vs`, which have a value there. -/
+def bound (vs : List V) (x : VSet V) (k : VSet V → Gs V) : Gs V :=
+  restore vs x (k ((x \ ofList vs) ∪ ofList vs))
+
+/-- A loop that starts an iteration with `x`, over any number of iterations. `Ge` is the condition and `Gc` the
+body. -/
+inductive loop (k : Cond) (Ge Gc : VSet V → Gs V) : VSet V → Exit → VSet V → Prop where
   /-- The condition does not complete normally. -/
-  | condAbrupt {x e y} : e ≠ .normal → (Ge x).out e y → LoopOut k Ge Gc x e y
+  | condJump {x e y} : e ≠ .normal → Ge x e y → loop k Ge Gc x e y
   /-- The condition is false. -/
-  | done {x y} : k ≠ .tt → (Ge x).out .normal y → LoopOut k Ge Gc x .normal y
+  | done {x y} : k ≠ .tt → Ge x .normal y → loop k Ge Gc x .normal y
   /-- The body breaks. -/
-  | brk {x x₁ y} : k ≠ .ff → (Ge x).out .normal x₁ → (Gc x₁).out .brk y → LoopOut k Ge Gc x .normal y
+  | brk {x x₁ y} : k ≠ .ff → Ge x .normal x₁ → Gc x₁ .brk y → loop k Ge Gc x .normal y
   /-- The body fails, returns or panics. -/
-  | bodyAbrupt {x x₁ e y} : k ≠ .ff → (Ge x).out .normal x₁ → e ≠ .normal → e ≠ .brk → e ≠ .cont →
-      (Gc x₁).out e y → LoopOut k Ge Gc x e y
-  /-- The body completes normally or continues, and the loop goes round again. -/
-  | next {x x₁ x₂ e y} : k ≠ .ff → (Ge x).out .normal x₁ →
-      ((Gc x₁).out .normal x₂ ∨ (Gc x₁).out .cont x₂) → LoopOut k Ge Gc x₂ e y → LoopOut k Ge Gc x e y
+  | bodyJump {x x₁ e y} : k ≠ .ff → Ge x .normal x₁ → e ≠ .normal → e ≠ .brk → e ≠ .cont →
+      Gc x₁ e y → loop k Ge Gc x e y
+  /-- The body completes or continues, and the loop goes round again. -/
+  | next {x x₁ x₂ e y} : k ≠ .ff → Ge x .normal x₁ → (Gc x₁ .normal x₂ ∨ Gc x₁ .cont x₂) →
+      loop k Ge Gc x₂ e y → loop k Ge Gc x e y
 
-/-- A loop that starts an iteration with `x` reads a variable that has no value. -/
-inductive LoopBad (k : Cond) (Ge Gc : VSet V → GR V) : VSet V → Prop where
-  | cond {x} : (Ge x).bad → LoopBad k Ge Gc x
-  | body {x x₁} : k ≠ .ff → (Ge x).out .normal x₁ → (Gc x₁).bad → LoopBad k Ge Gc x
-  | next {x x₁ x₂} : k ≠ .ff → (Ge x).out .normal x₁ →
-      ((Gc x₁).out .normal x₂ ∨ (Gc x₁).out .cont x₂) → LoopBad k Ge Gc x₂ → LoopBad k Ge Gc x
-
-/-- A loop with condition `Ge` and body `Gc`, over any number of iterations. -/
-def loop (k : Cond) (Ge Gc : VSet V → GR V) (x : VSet V) : GR V :=
-  ⟨LoopBad k Ge Gc x, LoopOut k Ge Gc x⟩
-
-/-- The exits of a `retry` whose current attempt starts with `x`. -/
-inductive RetryOut (Gc : VSet V → GR V) : VSet V → Exit → VSet V → Prop where
+/-- A `retry` whose current attempt starts with `x`, over any number of attempts. -/
+inductive retry (Gc : VSet V → Gs V) : VSet V → Exit → VSet V → Prop where
   /-- This attempt is the last one, whichever way it leaves. -/
-  | last {x e y} : (Gc x).out e y → RetryOut Gc x e y
-  /-- This attempt fails and the body is run again. -/
-  | again {x x₁ e y} : (Gc x).out .fail x₁ → RetryOut Gc x₁ e y → RetryOut Gc x e y
+  | last {x e y} : Gc x e y → retry Gc x e y
+  /-- This attempt fails and the body runs again. -/
+  | again {x x₁ e y} : Gc x .fail x₁ → retry Gc x₁ e y → retry Gc x e y
 
-/-- A `retry` whose current attempt starts with `x` reads a variable that has no value. -/
-inductive RetryBad (Gc : VSet V → GR V) : VSet V → Prop where
-  | here {x} : (Gc x).bad → RetryBad Gc x
-  | again {x x₁} : (Gc x).out .fail x₁ → RetryBad Gc x₁ → RetryBad Gc x
+/-- Fetching the next member of a collection: it completes, panics or fails, and assigns nothing. -/
+def step (x : VSet V) : Gs V :=
+  fun e y => (e = .normal ∨ e = .panic ∨ e = .fail) ∧ y = x
 
-/-- A `retry` with body `Gc`, over any number of attempts. -/
-def retry (Gc : VSet V → GR V) (x : VSet V) : GR V :=
-  ⟨RetryBad Gc x, RetryOut Gc x⟩
+/-- `k` once for each member of a collection, with `vs` bound to the member. -/
+def each (vs : List V) (x : VSet V) (k : VSet V → Gs V) : Gs V :=
+  loop .any step (fun x₁ => bound vs x₁ k) x
 
-/-- Create a function or worker with body `Gc`. The body runs later, when at least `x` is assigned. -/
-def closure (Gc : VSet V → GR V) (x : VSet V) : GR V :=
-  ⟨∃ x', x ⊆ x' ∧ (Gc x').bad, (leave .normal x).out⟩
-
-end GR
+end Gs
 
 /-! ## Soundness of each operation -/
 
 variable {V : Type}
 
-/-- The static result `A` is sound for the runtime behaviour `R`: at every exit, each variable `A` says is
-definitely assigned is assigned in every execution that leaves that way, and if `A` accepts the construct then no
-execution reads a variable that has no value. -/
-def Sound (A : FR V) (R : GR V) : Prop :=
-  (∀ e y, R.out e y → A.out e ⊆ y) ∧ (A.ok → ¬ R.bad)
+/-- `A` is sound for `R`: for each way of leaving, every possible runtime set contains the static set. -/
+def Sound (A : Fs V) (R : Gs V) : Prop :=
+  ∀ e y, R e y → A e ⊆ y
 
-/-- The static result `A` keeps every variable of `s` at every exit. -/
-def Ext (s : VSet V) (A : FR V) : Prop :=
-  ∀ e, s ⊆ A.out e
+/-- `A` keeps every variable of `s`, whichever way the construct is left. -/
+def Ext (s : VSet V) (A : Fs V) : Prop :=
+  ∀ e, s ⊆ A e
 
-theorem Ext.mono {s s' : VSet V} {A : FR V} (h : s' ⊆ s) (hA : Ext s A) : Ext s' A :=
+theorem Ext.mono {s s' : VSet V} {A : Fs V} (h : s' ⊆ s) (hA : Ext s A) : Ext s' A :=
   fun e => sub_trans h (hA e)
 
-theorem Ext.leave (t : Exit) (s : VSet V) : Ext s (FR.leave t s) := by
+theorem Ext.leave (t : Exit) (s : VSet V) : Ext s (Fs.leave t s) := by
   intro e
   show s ⊆ (if e = t then s else univ)
   split
   · exact sub_refl s
   · exact sub_univ s
 
-theorem Ext.ref (v : V) (s : VSet V) : Ext s (FR.ref v s) :=
-  Ext.leave .normal s
-
-theorem Ext.bind {s : VSet V} {A : FR V} {k : VSet V → FR V} (t : Exit)
-    (hA : Ext s A) (hk : Ext (A.out t) (k (A.out t))) : Ext s (A.bind t k) := by
+theorem Ext.bind {s : VSet V} {A : Fs V} {k : VSet V → Fs V} (t : Exit)
+    (hA : Ext s A) (hk : Ext (A t) (k (A t))) : Ext s (A.bind t k) := by
   intro e
-  show s ⊆ (if e = t then (k (A.out t)).out t else A.out e ∩ (k (A.out t)).out e)
+  show s ⊆ (if e = t then k (A t) t else A e ∩ k (A t) e)
   split
   · exact sub_trans (hA t) (hk t)
   · exact sub_inter (hA e) (sub_trans (hA t) (hk e))
 
-theorem Ext.meet {s : VSet V} {A B : FR V} (hA : Ext s A) (hB : Ext s B) : Ext s (A.meet B) :=
+theorem Ext.meet {s : VSet V} {A B : Fs V} (hA : Ext s A) (hB : Ext s B) : Ext s (A.meet B) :=
   fun e => sub_inter (hA e) (hB e)
 
-theorem Ext.restore {s : VSet V} {A : FR V} (vs : List V) (hA : Ext (s \ ofList vs) A) :
+theorem Ext.optional {s n : VSet V} {A : Fs V} (hn : s ⊆ n) (hA : Ext s A) : Ext s (A.optional n) := by
+  intro e
+  cases e
+  · exact sub_inter (hA .normal) hn
+  all_goals exact hA _
+
+theorem Ext.op {s : VSet V} {A : Fs V} (hA : Ext s A) : Ext s A.op := by
+  intro e
+  cases e
+  case panic => exact sub_inter (hA .panic) (hA .normal)
+  all_goals exact hA _
+
+theorem Ext.check {s : VSet V} {A : Fs V} (hA : Ext s A) : Ext s A.check := by
+  intro e
+  cases e
+  case fail => exact sub_inter (hA .fail) (hA .normal)
+  all_goals exact hA _
+
+theorem Ext.restore {s : VSet V} {A : Fs V} (vs : List V) (hA : Ext (s \ ofList vs) A) :
     Ext s (A.restore vs s) :=
   fun e => sub_restore vs (hA e)
 
-theorem Ext.loop {s : VSet V} {A B : FR V} (k : Cond)
-    (hA : Ext s A) (hB : Ext (k.onTrue (A.out .normal)) B) : Ext s (FR.loop k A B) := by
-  have hsB : ∀ e, s ⊆ B.out e :=
+theorem Ext.bound {s : VSet V} {k : VSet V → Fs V} (vs : List V)
+    (hk : Ext ((s \ ofList vs) ∪ ofList vs) (k ((s \ ofList vs) ∪ ofList vs))) :
+    Ext s (Fs.bound vs s k) :=
+  Ext.restore vs (Ext.mono (sub_union_left _ _) hk)
+
+theorem Ext.loop {s : VSet V} {A B : Fs V} (k : Cond)
+    (hA : Ext s A) (hB : Ext (k.onTrue (A .normal)) B) : Ext s (Fs.loop k A B) := by
+  have hsB : ∀ e, s ⊆ B e :=
     fun e => sub_trans (hA .normal) (sub_trans (k.sub_onTrue _) (hB e))
   intro e
   cases e
@@ -335,161 +375,180 @@ theorem Ext.loop {s : VSet V} {A B : FR V} (k : Cond)
   · exact sub_inter (hA .ret) (hsB .ret)
   · exact sub_inter (hA .panic) (hsB .panic)
 
-theorem Ext.closure (s : VSet V) (A : FR V) : Ext s (FR.closure s A) :=
-  Ext.leave .normal s
+theorem Ext.step (n : VSet V) : Ext n (Fs.step n) := by
+  intro e
+  cases e
+  case normal => exact sub_refl n
+  case panic => exact sub_refl n
+  case fail => exact sub_refl n
+  all_goals exact sub_univ n
 
-theorem Sound.leave {s x : VSet V} (t : Exit) (h : s ⊆ x) : Sound (FR.leave t s) (GR.leave t x) := by
-  refine ⟨?_, fun _ hbad => hbad⟩
+theorem Ext.each {n : VSet V} {k : VSet V → Fs V} (vs : List V) (hk : ∀ m, Ext m (k m)) :
+    Ext n (Fs.each vs n k) :=
+  Ext.loop .any (Ext.step n) (Ext.bound vs (hk _))
+
+theorem Sound.leave {s x : VSet V} (t : Exit) (h : s ⊆ x) : Sound (Fs.leave t s) (Gs.leave t x) := by
   rintro e y ⟨rfl, hy⟩
   show (if e = e then s else univ) ⊆ y
   rw [if_pos rfl, hy]
   exact h
 
-theorem Sound.ref {s x : VSet V} (v : V) (h : s ⊆ x) : Sound (FR.ref v s) (GR.ref v x) :=
-  ⟨(Sound.leave .normal h).1, fun hok hbad => hbad (h v hok)⟩
-
-theorem Sound.bind {A : FR V} {R : GR V} {kF : VSet V → FR V} {kG : VSet V → GR V} (t : Exit)
-    (hA : Sound A R) (hk : ∀ y, A.out t ⊆ y → Sound (kF (A.out t)) (kG y)) :
+theorem Sound.bind {A : Fs V} {R : Gs V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (t : Exit)
+    (hA : Sound A R) (hk : ∀ y, A t ⊆ y → Sound (kF (A t)) (kG y)) :
     Sound (A.bind t kF) (R.bind t kG) := by
-  constructor
-  · intro e z h
-    show (if e = t then (kF (A.out t)).out t else A.out e ∩ (kF (A.out t)).out e) ⊆ z
-    cases h with
-    | inl h =>
-      rw [if_neg h.1]
-      exact sub_trans (inter_sub_left _ _) (hA.1 e z h.2)
-    | inr h =>
-      obtain ⟨y, hy, hz⟩ := h
-      have hB := (hk y (hA.1 t y hy)).1 e z hz
-      split
-      · next heq => subst heq; exact hB
-      · exact sub_trans (inter_sub_right _ _) hB
-  · intro hok hbad
-    cases hbad with
-    | inl h => exact hA.2 hok.1 h
-    | inr h =>
-      obtain ⟨y, hy, hb⟩ := h
-      exact (hk y (hA.1 t y hy)).2 hok.2 hb
+  intro e z h
+  show (if e = t then kF (A t) t else A e ∩ kF (A t) e) ⊆ z
+  cases h with
+  | inl h =>
+    rw [if_neg h.1]
+    exact sub_trans (inter_sub_left _ _) (hA e z h.2)
+  | inr h =>
+    obtain ⟨y, hy, hz⟩ := h
+    have hB := hk y (hA t y hy) e z hz
+    split
+    · next heq => subst heq; exact hB
+    · exact sub_trans (inter_sub_right _ _) hB
 
-theorem Sound.meet {A B : FR V} {R S : GR V} (hA : Sound A R) (hB : Sound B S) :
+theorem Sound.meet {A B : Fs V} {R S : Gs V} (hA : Sound A R) (hB : Sound B S) :
     Sound (A.meet B) (R.join S) := by
-  constructor
-  · intro e y h
-    cases h with
-    | inl h => exact sub_trans (inter_sub_left _ _) (hA.1 e y h)
-    | inr h => exact sub_trans (inter_sub_right _ _) (hB.1 e y h)
-  · intro hok hbad
-    cases hbad with
-    | inl h => exact hA.2 hok.1 h
-    | inr h => exact hB.2 hok.2 h
+  intro e y h
+  cases h with
+  | inl h => exact sub_trans (inter_sub_left _ _) (hA e y h)
+  | inr h => exact sub_trans (inter_sub_right _ _) (hB e y h)
 
-theorem Sound.guard {A : FR V} {R : GR V} (p : Prop) (h : p → Sound A R) : Sound A (R.guard p) :=
-  ⟨fun e y hout => (h hout.1).1 e y hout.2, fun hok hbad => (h hbad.1).2 hok hbad.2⟩
+theorem Sound.guard {A : Fs V} {R : Gs V} (p : Prop) (h : p → Sound A R) : Sound A (R.guard p) :=
+  fun e y hout => h hout.1 e y hout.2
 
-theorem Sound.restore {s x : VSet V} {A : FR V} {R : GR V} (vs : List V) (hsx : s ⊆ x) (h : Sound A R) :
+theorem Sound.optional {n x : VSet V} {A : Fs V} {R : Gs V} (hn : n ⊆ x) (hA : Sound A R) :
+    Sound (A.optional n) (R.optional x) := by
+  intro e y h
+  cases h with
+  | inl h =>
+    have := hA e y h
+    cases e
+    · exact sub_trans (inter_sub_left _ _) this
+    all_goals exact this
+  | inr h =>
+    obtain ⟨rfl, rfl⟩ := h
+    exact sub_trans (inter_sub_right _ _) hn
+
+theorem Sound.op {A : Fs V} {R : Gs V} (hA : Sound A R) : Sound A.op R.op := by
+  intro e y h
+  cases h with
+  | inl h =>
+    have := hA e y h
+    cases e
+    case panic => exact sub_trans (inter_sub_left _ _) this
+    all_goals exact this
+  | inr h =>
+    obtain ⟨rfl, h⟩ := h
+    exact sub_trans (inter_sub_right _ _) (hA .normal y h)
+
+theorem Sound.check {A : Fs V} {R : Gs V} (hA : Sound A R) : Sound A.check R.check := by
+  intro e y h
+  cases h with
+  | inl h =>
+    have := hA e y h
+    cases e
+    case fail => exact sub_trans (inter_sub_left _ _) this
+    all_goals exact this
+  | inr h =>
+    obtain ⟨rfl, h⟩ := h
+    exact sub_trans (inter_sub_right _ _) (hA .normal y h)
+
+theorem Sound.restore {s x : VSet V} {A : Fs V} {R : Gs V} (vs : List V) (hsx : s ⊆ x) (h : Sound A R) :
     Sound (A.restore vs s) (R.restore vs x) := by
-  refine ⟨?_, h.2⟩
   rintro e z ⟨y, hy, rfl⟩
-  exact restore_sub vs hsx (h.1 e y hy)
+  exact restore_sub vs hsx (h e y hy)
 
-theorem Sound.loop {k : Cond} {s : VSet V} {A B : FR V} {Ge Gc : VSet V → GR V}
-    (hsA : s ⊆ A.out .normal)
-    (hB : Ext (k.onTrue (A.out .normal)) B)
+theorem Sound.bound {s x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (vs : List V) (hsx : s ⊆ x)
+    (hk : ∀ s' x', s' ⊆ x' → Sound (kF s') (kG x')) :
+    Sound (Fs.bound vs s kF) (Gs.bound vs x kG) :=
+  Sound.restore vs hsx (hk _ _ (union_sub_union _ (diff_sub_diff _ hsx)))
+
+theorem Sound.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V}
+    (hsA : s ⊆ A .normal)
+    (hB : Ext (k.onTrue (A .normal)) B)
     (hE : ∀ x, s ⊆ x → Sound A (Ge x))
-    (hC : ∀ x, k.onTrue (A.out .normal) ⊆ x → Sound B (Gc x))
+    (hC : ∀ x, k.onTrue (A .normal) ⊆ x → Sound B (Gc x))
     (x : VSet V) (hx : s ⊆ x) :
-    Sound (FR.loop k A B) (GR.loop k Ge Gc x) := by
-  -- A state that the body can hand to the next iteration still has every variable of `s`.
-  have hnext : ∀ {x x₁ x₂ : VSet V}, s ⊆ x → k ≠ .ff → (Ge x).out .normal x₁ →
-      ((Gc x₁).out .normal x₂ ∨ (Gc x₁).out .cont x₂) → s ⊆ x₂ := by
-    intro x x₁ x₂ hx hk he hc
-    have h₁ : k.onTrue (A.out .normal) ⊆ x₁ := by
-      rw [Cond.onTrue_of_ne hk]
-      exact (hE x hx).1 .normal x₁ he
-    have hs : s ⊆ k.onTrue (A.out .normal) := sub_trans hsA (k.sub_onTrue _)
-    cases hc with
-    | inl hc => exact sub_trans hs (sub_trans (hB .normal) ((hC x₁ h₁).1 .normal x₂ hc))
-    | inr hc => exact sub_trans hs (sub_trans (hB .cont) ((hC x₁ h₁).1 .cont x₂ hc))
-  have hbody : ∀ {x x₁ : VSet V}, s ⊆ x → k ≠ .ff → (Ge x).out .normal x₁ → Sound B (Gc x₁) := by
+    Sound (Fs.loop k A B) (Gs.loop k Ge Gc x) := by
+  have hbody : ∀ {x x₁ : VSet V}, s ⊆ x → k ≠ .ff → Ge x .normal x₁ → Sound B (Gc x₁) := by
     intro x x₁ hx hk he
     apply hC
     rw [Cond.onTrue_of_ne hk]
-    exact (hE x hx).1 .normal x₁ he
-  constructor
-  · intro e y h
-    have key : ∀ x e y, GR.LoopOut k Ge Gc x e y → s ⊆ x → (FR.loop k A B).out e ⊆ y := by
-      intro x e y h
-      induction h with
-      | condAbrupt hne ho =>
-        intro hx
-        have hA := (hE _ hx).1 _ _ ho
-        rename_i e y
-        cases e
-        · exact absurd rfl hne
-        · exact hA
-        · exact hA
-        · exact sub_trans (inter_sub_left _ _) hA
-        · exact sub_trans (inter_sub_left _ _) hA
-        · exact sub_trans (inter_sub_left _ _) hA
-      | done hk ho =>
-        intro hx
-        have hA := (hE _ hx).1 _ _ ho
-        show k.onFalse (A.out .normal) ∩ B.out .brk ⊆ _
-        rw [Cond.onFalse_of_ne hk]
-        exact sub_trans (inter_sub_left _ _) hA
-      | brk hk he hb =>
-        intro hx
-        exact sub_trans (inter_sub_right _ _) ((hbody hx hk he).1 _ _ hb)
-      | bodyAbrupt hk he hn hb hc ho =>
-        intro hx
-        have hBe := (hbody hx hk he).1 _ _ ho
-        rename_i e y
-        cases e
-        · exact absurd rfl hn
-        · exact absurd rfl hb
-        · exact absurd rfl hc
-        · exact sub_trans (inter_sub_right _ _) hBe
-        · exact sub_trans (inter_sub_right _ _) hBe
-        · exact sub_trans (inter_sub_right _ _) hBe
-      | next hk he hc _ ih =>
-        intro hx
-        exact ih (hnext hx hk he hc)
-    exact key x e y h hx
-  · intro hok hbad
-    have key : ∀ x, GR.LoopBad k Ge Gc x → s ⊆ x → False := by
-      intro x h
-      induction h with
-      | cond hb => intro hx; exact (hE _ hx).2 hok.1 hb
-      | body hk he hb => intro hx; exact (hbody hx hk he).2 hok.2 hb
-      | next hk he hc _ ih => intro hx; exact ih (hnext hx hk he hc)
-    exact key x hbad hx
+    exact hE x hx .normal x₁ he
+  -- A state that the body hands to the next iteration still has every variable of `s`.
+  have hnext : ∀ {x x₁ x₂ : VSet V}, s ⊆ x → k ≠ .ff → Ge x .normal x₁ →
+      (Gc x₁ .normal x₂ ∨ Gc x₁ .cont x₂) → s ⊆ x₂ := by
+    intro x x₁ x₂ hx hk he hc
+    have hs : s ⊆ k.onTrue (A .normal) := sub_trans hsA (k.sub_onTrue _)
+    cases hc with
+    | inl hc => exact sub_trans hs (sub_trans (hB .normal) (hbody hx hk he .normal x₂ hc))
+    | inr hc => exact sub_trans hs (sub_trans (hB .cont) (hbody hx hk he .cont x₂ hc))
+  intro e y h
+  have key : ∀ x e y, Gs.loop k Ge Gc x e y → s ⊆ x → Fs.loop k A B e ⊆ y := by
+    intro x e y h
+    induction h with
+    | condJump hne ho =>
+      intro hx
+      have hA := hE _ hx _ _ ho
+      rename_i e y
+      cases e
+      · exact absurd rfl hne
+      · exact hA
+      · exact hA
+      · exact sub_trans (inter_sub_left _ _) hA
+      · exact sub_trans (inter_sub_left _ _) hA
+      · exact sub_trans (inter_sub_left _ _) hA
+    | done hk ho =>
+      intro hx
+      have hA := hE _ hx _ _ ho
+      show k.onFalse (A .normal) ∩ B .brk ⊆ _
+      rw [Cond.onFalse_of_ne hk]
+      exact sub_trans (inter_sub_left _ _) hA
+    | brk hk he hb =>
+      intro hx
+      exact sub_trans (inter_sub_right _ _) (hbody hx hk he _ _ hb)
+    | bodyJump hk he hn hb hc ho =>
+      intro hx
+      have hBe := hbody hx hk he _ _ ho
+      rename_i e y
+      cases e
+      · exact absurd rfl hn
+      · exact absurd rfl hb
+      · exact absurd rfl hc
+      · exact sub_trans (inter_sub_right _ _) hBe
+      · exact sub_trans (inter_sub_right _ _) hBe
+      · exact sub_trans (inter_sub_right _ _) hBe
+    | next hk he hc _ ih =>
+      intro hx
+      exact ih (hnext hx hk he hc)
+  exact key x e y h hx
 
-theorem Sound.retry {s : VSet V} {A : FR V} {Gc : VSet V → GR V}
-    (hsA : s ⊆ A.out .fail)
+theorem Sound.retry {s : VSet V} {A : Fs V} {Gc : VSet V → Gs V}
+    (hsA : s ⊆ A .fail)
     (hC : ∀ x, s ⊆ x → Sound A (Gc x))
     (x : VSet V) (hx : s ⊆ x) :
-    Sound A (GR.retry Gc x) := by
-  constructor
-  · intro e y h
-    have key : ∀ x e y, GR.RetryOut Gc x e y → s ⊆ x → A.out e ⊆ y := by
-      intro x e y h
-      induction h with
-      | last ho => intro hx; exact (hC _ hx).1 _ _ ho
-      | again hf _ ih => intro hx; exact ih (sub_trans hsA ((hC _ hx).1 _ _ hf))
-    exact key x e y h hx
-  · intro hok hbad
-    have key : ∀ x, GR.RetryBad Gc x → s ⊆ x → False := by
-      intro x h
-      induction h with
-      | here hb => intro hx; exact (hC _ hx).2 hok hb
-      | again hf _ ih => intro hx; exact ih (sub_trans hsA ((hC _ hx).1 _ _ hf))
-    exact key x hbad hx
+    Sound A (Gs.retry Gc x) := by
+  intro e y h
+  have key : ∀ x e y, Gs.retry Gc x e y → s ⊆ x → A e ⊆ y := by
+    intro x e y h
+    induction h with
+    | last ho => intro hx; exact hC _ hx _ _ ho
+    | again hf _ ih => intro hx; exact ih (sub_trans hsA (hC _ hx _ _ hf))
+  exact key x e y h hx
 
-theorem Sound.closure {s x : VSet V} {A : FR V} {Gc : VSet V → GR V}
-    (hsx : s ⊆ x) (hC : ∀ x', s ⊆ x' → Sound A (Gc x')) :
-    Sound (FR.closure s A) (GR.closure Gc x) := by
-  refine ⟨(Sound.leave .normal hsx).1, ?_⟩
-  rintro hok ⟨x', hx', hb⟩
-  exact (hC x' (sub_trans hsx hx')).2 hok hb
+theorem Sound.step {n x : VSet V} (h : n ⊆ x) : Sound (Fs.step n) (Gs.step x) := by
+  rintro e y ⟨he, rfl⟩
+  rcases he with rfl | rfl | rfl <;> exact h
+
+theorem Sound.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (vs : List V)
+    (hke : ∀ m, Ext m (kF m))
+    (hk : ∀ s' x', s' ⊆ x' → Sound (kF s') (kG x'))
+    (hnx : n ⊆ x) :
+    Sound (Fs.each vs n kF) (Gs.each vs x kG) :=
+  Sound.loop (sub_refl n) (Ext.bound vs (hke _)) (fun _ h => Sound.step h)
+    (fun _ h => Sound.bound vs h hk) x hnx
 
 end DA
