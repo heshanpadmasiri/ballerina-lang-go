@@ -31,7 +31,7 @@ LINT_MODULE_TARGETS := $(addprefix lint-module/,$(LINT_MODULES))
 TEST_RUNNER = .github/scripts/run_native_tests.py
 
 .PHONY: build vet lint lint-configs lint-walks lint-node-bases lint-func-usage lint-shallow lint-corpus-names force test test-coverage test-race check update-testdata release install-hooks \
-	test-wasm test-wasm-corpus-light test-wasm-corpus-integration benchmark-corpus
+	test-wasm test-wasm-corpus-light test-wasm-corpus-integration benchmark-corpus fuzz
 
 force:
 
@@ -147,3 +147,10 @@ test-wasm-corpus-integration:
 
 benchmark-corpus:
 	go test -run='^$$' -bench=. -benchtime=1x -timeout 2h ./corpus
+
+# Fuzz one target, e.g. `make fuzz FUZZ_TARGET=FuzzFrontendText FUZZTIME=10m`. A failing input is saved under
+# corpus/testdata/fuzz/<target>/.
+FUZZ_TARGET ?= FuzzFrontendText
+FUZZTIME ?= 10m
+fuzz:
+	go test ./corpus -run='^$$' -fuzz='^$(FUZZ_TARGET)$$' -fuzztime=$(FUZZTIME)

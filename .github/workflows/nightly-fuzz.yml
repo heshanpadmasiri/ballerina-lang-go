@@ -1,0 +1,53 @@
+name: Nightly Fuzz
+
+on:
+  schedule:
+    # 04:00 UTC every day, after the nightly flake sniffer starts
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      fuzztime:
+        description: Time budget per fuzz target, as a Go duration
+        default: 30m
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ FuzzFrontendText ]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.1'
+
+      - name: Locate fuzz cache
+        id: fuzzcache
+        run: echo "dir=$(go env GOCACHE)/fuzz" >> "$GITHUB_OUTPUT"
+
+      # The fuzzer keeps the inputs it found interesting in GOCACHE/fuzz. Carrying them between runs lets each night
+      # start from the coverage the previous ones reached.
+      - name: Restore fuzz corpus
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.fuzzcache.outputs.dir }}
+          key: fuzz-${{ matrix.target }}-${{ github.run_id }}
+          restore-keys: fuzz-${{ matrix.target }}-
+
+      - name: Fuzz
+        run: make fuzz FUZZ_TARGET=${{ matrix.target }} FUZZTIME=${{ inputs.fuzztime || '30m' }}
+
+      - name: Upload failing input
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-failure-${{ matrix.target }}
+          path: corpus/testdata/fuzz/${{ matrix.target }}/
