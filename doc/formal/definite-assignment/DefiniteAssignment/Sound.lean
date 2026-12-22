@@ -28,7 +28,7 @@ namespace DA
 
 open VSet
 
-variable {V : Type} {rd : Defined → VSet V}
+variable {V : Type} {κ : V → VarKind}
 
 /-- `F` never drops a variable, whichever way the construct is left. -/
 theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
@@ -128,7 +128,7 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     intro s; exact Ext.bind .fail (ihs s) (Ext.bound vs (ihh _))
 
 /-- Soundness for every way of leaving a construct. -/
-theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := by
+theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := by
   induction c with
   | none => intro s x h; exact Sound.leave .normal h
   | sequence first rest ih₁ ih₂ =>
@@ -136,7 +136,7 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
   | unchanged p =>
     intro s x h
     show Sound (match p.target with | some _ => Fs.read s | none => Fs.leave .normal s)
-      (match p.target with | some t => Gs.readsAny (rd t) x | none => Gs.leave .normal x)
+      (match p.target with | some t => Gs.readsAny (rdOf κ t) x | none => Gs.leave .normal x)
     split
     · exact Sound.readsAny _ h
     · exact Sound.leave .normal h
@@ -151,7 +151,7 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
     show Sound (match p.target with
         | some _ => ((Fx parts s).bind .normal Fs.read).op | none => (Fx parts s).op)
       (match p.target with
-        | some t => ((Gx rd parts x).bind .normal (Gs.readsAny (rd t))).op | none => (Gx rd parts x).op)
+        | some t => ((Gx κ parts x).bind .normal (Gs.readsAny (rdOf κ t))).op | none => (Gx κ parts x).op)
     split
     · exact Sound.op (Sound.bind .normal (ih s x h) fun y hy => Sound.readsAny _ hy)
     · exact Sound.op (ih s x h)
@@ -268,7 +268,7 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
 /-- **F is sound.** For every construct `c`: if every variable in `s` has a value before `c` runs, then any
 variable in the result of `F` is in all the sets of `G`. -/
 theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
-    ∀ y, G rd c x y → ∀ v, v ∈ F c s → v ∈ y :=
+    ∀ y, G κ c x y → ∀ v, v ∈ F c s → v ∈ y :=
   fun y hy => Fx_sound c s x h .normal y hy
 
 /-! ## The rules in the form they were first written down -/
@@ -318,13 +318,13 @@ theorem F_moduleAssign (v : V) (e : C V) (s : VSet V) :
 theorem F_break (s : VSet V) : F (.breakStmt : C V) s = univ := by
   simp [F, Fx, Fs.leave]
 
-theorem G_break (x y : VSet V) : ¬ G rd (.breakStmt : C V) x y := by
+theorem G_break (x y : VSet V) : ¬ G κ (.breakStmt : C V) x y := by
   intro h
   exact absurd h.1 (by decide)
 
 /-- `G: (a then b) x` is every set of `G: b y₁`, for each `y₁` in `G: a x`. -/
 theorem G_sequence (a b : C V) (x y : VSet V) :
-    G rd (.sequence a b) x y ↔ ∃ y₁, G rd a x y₁ ∧ G rd b y₁ y := by
+    G κ (.sequence a b) x y ↔ ∃ y₁, G κ a x y₁ ∧ G κ b y₁ y := by
   constructor
   · intro h
     cases h with
@@ -334,8 +334,8 @@ theorem G_sequence (a b : C V) (x y : VSet V) :
 
 /-- `G: if-else x = [G: if-true (G: cond x), G: if-false (G: cond x)]`. -/
 theorem G_ifElse (e thenBlock elseBlock : C V) (x y : VSet V) (hk : condOf e = .any) :
-    G rd (.ifElseStmt e thenBlock elseBlock) x y ↔
-      ∃ y₁, G rd e x y₁ ∧ (G rd thenBlock y₁ y ∨ G rd elseBlock y₁ y) := by
+    G κ (.ifElseStmt e thenBlock elseBlock) x y ↔
+      ∃ y₁, G κ e x y₁ ∧ (G κ thenBlock y₁ y ∨ G κ elseBlock y₁ y) := by
   constructor
   · intro h
     cases h with
@@ -347,16 +347,16 @@ theorem G_ifElse (e thenBlock elseBlock : C V) (x y : VSet V) (hk : condOf e = .
     exact Or.inr ⟨y₁, h₁, h₂.elim (fun h => Or.inl ⟨by rw [← condOf_eq_runCond, hk]; decide, h⟩) (fun h => Or.inr ⟨by rw [← condOf_eq_runCond, hk]; decide, h⟩)⟩
 
 /-- `G: while x` has the sets of `G: cond x`: the loop that runs no iteration. -/
-theorem G_while_zero (e body : C V) (x y : VSet V) (hk : condOf e = .any) (h : G rd e x y) :
-    G rd (.whileStmt e body) x y :=
+theorem G_while_zero (e body : C V) (x y : VSet V) (hk : condOf e = .any) (h : G κ e x y) :
+    G κ (.whileStmt e body) x y :=
   Gs.loop.done (by rw [← condOf_eq_runCond, hk]; decide) h
 
 /-- `G: while x` has the sets reached after one more iteration: if the condition gives `y₁`, the body then gives
 `y₂`, and the loop from `y₂` gives `y`, then the loop from `x` gives `y`. So it has the sets for every number of
 iterations. -/
 theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V) (hk : condOf e = .any)
-    (h₁ : G rd e x y₁) (h₂ : G rd body y₁ y₂) (h₃ : G rd (.whileStmt e body) y₂ y) :
-    G rd (.whileStmt e body) x y :=
+    (h₁ : G κ e x y₁) (h₂ : G κ body y₁ y₂) (h₃ : G κ (.whileStmt e body) y₂ y) :
+    G κ (.whileStmt e body) x y :=
   Gs.loop.next (by rw [← condOf_eq_runCond, hk]; decide) h₁ (Or.inl h₂) h₃
 
 end DA

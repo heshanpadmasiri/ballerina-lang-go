@@ -145,8 +145,15 @@ MUTATIONS = [
         "call: reads nothing at runtime",
         "at runtime a call, reference, start, new or record with defaults reads no variable",
         "DefiniteAssignment/Constructs.lean",
-        "      | some t => ((Gx rd parts x).bind .normal (Gs.readsAny (rd t))).op",
-        "      | some t => (Gx rd parts x).op",
+        "      | some t => ((Gx κ parts x).bind .normal (Gs.readsAny (rdOf κ t))).op",
+        "      | some t => (Gx κ parts x).op",
+    ),
+    (
+        "call: code of this module reads nothing",
+        "the declaration table gives code of this module no variable to read, as a free `rd` could",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .here => fun v => κ v ≠ .local",
+        "  | .here => fun _ => False",
     ),
 ]
 

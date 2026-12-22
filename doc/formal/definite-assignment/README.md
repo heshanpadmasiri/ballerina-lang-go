@@ -49,10 +49,12 @@ A function call, a method call, a method reference, a `start`, a `new` and a cli
 their target is defined: in this module (`here`) or in an imported one (`imported`). A call through a
 function value is its own kind, `functionValueCallExpr`, whose target is `unknown`: the function it runs is not
 known where it is called. `G` does not run the target's
-body. It models the call as code that may read any one variable of `rd t`, where `t` is where the target is
+body. It models the call as code that may read any one variable of `rdOf κ t`, where `t` is where the target is
 defined, the same way a read is modelled: for each such variable that has no value, there is a run that reads it.
-The check requires every variable of `rd t` to be in the set where the call runs. For a function body, `rd .here`
-is this module's variables and `rd .imported` is other modules' variables, so the requirement holds.
+`G` takes the declaration table `κ`, not a free parameter, so what code may read at runtime is fixed by the
+declarations. The check requires every variable of `rdOf κ t` to be in the set where the call runs. For a function
+body, `rdOf κ .here` is every variable that is not local and `rdOf κ .imported` is other modules' variables, so the
+requirement holds.
 
 A `mapping-constructor-expr` that builds a record is `recordConstructorExpr k`, with three kinds: a record type of
 an imported module, a record type of this module that leaves out fields with a default, and a record type of this
@@ -87,19 +89,24 @@ was proved safe while tagged "true or false" it read `v` with no value.
 
 ```lean
 theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
-    ∀ y, G rd c x y → ∀ v, v ∈ F c s → v ∈ y
+    ∀ y, G κ c x y → ∀ v, v ∈ F c s → v ∈ y
 
-theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked rd c s) :
-    ¬ ReadsUnassigned rd c x
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked (rdOf κ) c s) :
+    ¬ ReadsUnassigned κ c x
 ```
 
-- `F_sound`: for every construct `c` and every `rd`, any variable in the result of `F` is in all the sets of `G`.
+- `F_sound`: for every construct `c` and every declaration table `κ`, any variable in the result of `F` is in all
+  the sets of `G`.
 - `no_unassigned_read`: if `c` passes the check starting from `s`, and every variable in `s` has a value when `c`
   starts, then no execution of `c` reads a variable that has no value. For a function body, `s` holds its
   parameters, the module variables, the fields of `self` in a method, and the variables of other modules.
 
 `ignoring_calls_unsound` shows that the requirement on calls is needed: the check that takes every call to read
 nothing accepts `f()` from a set where a variable that `f` may read has no value, and `G` has a run that reads it.
+
+Before this change `G` and the check shared a free parameter `rd` for what code may read, so `no_unassigned_read`
+taken at an `rd` that gives nothing certified `f()` from a set where the module's variable has no value. Now `G`
+reads it from the declaration table, and the check must use `rdOf κ` for the theorem to apply.
 
 Both proofs are by induction on `c`, so they hold for every construct the grammar can build. They use no `sorry`
 and only Lean's three standard axioms.
@@ -157,7 +164,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers sixteen
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers seventeen
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.

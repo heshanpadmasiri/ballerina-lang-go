@@ -29,7 +29,7 @@ namespace DA
 
 open VSet
 
-variable {V : Type} {rd : Defined → VSet V}
+variable {V : Type} {rd : Defined → VSet V} {κ : V → VarKind}
 
 /-- **The check.** Every read of a variable in `c` is at a point where the variable is in the set that `F`
 gives for that point, when `s` is the set before `c`. -/
@@ -93,8 +93,8 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
 
 /-- **An unassigned read.** Some execution of `c` reads a variable that has no value, when exactly the
 variables in `x` have a value before `c`. -/
-def ReadsUnassigned (rd : Defined → VSet V) (c : C V) (x : VSet V) : Prop :=
-  ∃ y, Gx rd c x .unassignedRead y
+def ReadsUnassigned (κ : V → VarKind) (c : C V) (x : VSet V) : Prop :=
+  ∃ y, Gx κ c x .unassignedRead y
 
 /-! ## No unassigned read, for each operation -/
 
@@ -223,7 +223,7 @@ theorem Safe.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (
 /-! ## No unassigned read, for every construct -/
 
 /-- A checked construct is safe from every runtime set that has the variables of the static set. -/
-theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (Gx rd c x) := by
+theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → Safe (Gx κ c x) := by
   induction c with
   | none => intro s x _ _; exact Safe.leave x (by decide)
   | sequence first rest ih₁ ih₂ =>
@@ -232,7 +232,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
       ih₂ _ y (Fx_sound first s x h .normal y hy) hc.2
   | unchanged p =>
     intro s x h hc
-    show Safe (match p.target with | some t => Gs.readsAny (rd t) x | none => Gs.leave .normal x)
+    show Safe (match p.target with | some t => Gs.readsAny (rdOf κ t) x | none => Gs.leave .normal x)
     split
     · next t ht => exact Safe.readsAny (sub_trans (hc t ht) h)
     · exact Safe.leave x (by decide)
@@ -248,7 +248,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
   | operation p parts ih =>
     intro s x h hc
     show Safe (match p.target with
-      | some t => ((Gx rd parts x).bind .normal (Gs.readsAny (rd t))).op | none => (Gx rd parts x).op)
+      | some t => ((Gx κ parts x).bind .normal (Gs.readsAny (rdOf κ t))).op | none => (Gx κ parts x).op)
     split
     · next t ht =>
       exact Safe.op (Safe.bind (ih s x h hc.1) fun y hy =>
@@ -301,13 +301,13 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
         (Ext.optional (sub_refl _) (Fx_ext rest _))
     · intro s' x' h'
       exact Sound.bind .normal
-        (Sound.op (Sound.bind .normal (Fx_sound (rd := rd) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
+        (Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
         fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
     · intro x' hx'
-      have hlr := Sound.op (Sound.bind .normal (Fx_sound (rd := rd) l _ x' hx') fun y₂ hy₂ => Fx_sound (rd := rd) r _ y₂ hy₂)
+      have hlr := Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l _ x' hx') fun y₂ hy₂ => Fx_sound (κ := κ) r _ y₂ hy₂)
       refine Safe.bind
         (Safe.op (Safe.bind (ihl _ x' hx' hc.2.1) fun y₂ hy₂ =>
-          ihr _ y₂ (Fx_sound (rd := rd) l _ x' hx' .normal y₂ hy₂) hc.2.2.1))
+          ihr _ y₂ (Fx_sound (κ := κ) l _ x' hx' .normal y₂ hy₂) hc.2.2.1))
         fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2)
       have := hlr .normal p hp
       simpa [F, Fs.op, Fs.bind] using this
@@ -414,18 +414,9 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
 for a function body, its parameters, the module variables and object fields, and the variables of other
 modules. If every variable in `s` has a value when `c` starts, and `c` passes the check, then no execution of
 `c` reads a variable that has no value. -/
-theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked rd c s) :
-    ¬ ReadsUnassigned rd c x :=
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked (rdOf κ) c s) :
+    ¬ ReadsUnassigned κ c x :=
   fun ⟨y, hy⟩ => checked_safe c s x h hc y hy
-
-/-- **What code may read, by the kinds of the variables.** `κ` gives the kind of each variable, from its
-declaration. Code of this module may read this module's variables, the fields of its objects and other modules'
-variables; code of an imported module only variables of other modules, since imports have no cycles; a function
-value may hold either. -/
-def rdOf (κ : V → VarKind) : Defined → VSet V
-  | .here => fun v => κ v ≠ .local
-  | .imported => fun v => κ v = .external
-  | .unknown => fun v => κ v ≠ .local
 
 /-- The set a method body starts from: every variable that is not local, and its parameters `ps`. -/
 def bodyStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => κ v ≠ .local ∨ v ∈ ps
@@ -433,21 +424,22 @@ def bodyStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => κ v ≠ .
 /-- **A body never reads a variable that has no value**, when every variable that is not local, and every
 parameter, has a value as it starts. -/
 theorem body_no_unassigned_read (κ : V → VarKind) (ps : List V) (c : C V) (x : VSet V)
-    (h : bodyStart κ ps ⊆ x) (hc : Checked (rdOf κ) c (bodyStart κ ps)) : ¬ ReadsUnassigned (rdOf κ) c x :=
+    (h : bodyStart κ ps ⊆ x) (hc : Checked (rdOf κ) c (bodyStart κ ps)) : ¬ ReadsUnassigned κ c x :=
   no_unassigned_read c _ x h hc
 
 /-- **A check that ignores calls is unsound.** The check with `rd` giving no variable for every target is the
-check that ignores what a call may read. `f()`, where `f` is defined in this module and may read the module's one
+check that ignores what a call may read. `G` does not take `rd`: what code may read at runtime comes from the
+declaration table `κ`, here one module variable. `f()`, where `f` is defined in this module and may read the module's one
 variable, passes it from a set where that variable has no value, and some run of it reads the variable. The real
 check rejects it. -/
 theorem ignoring_calls_unsound :
-    ∃ (rd : Defined → VSet Unit) (c : C Unit),
-      Checked (fun _ _ => False) c (fun _ => False) ∧ ReadsUnassigned rd c (fun _ => False) ∧
-        ¬ Checked rd c (fun _ => False) :=
-  ⟨fun _ _ => True, .operation .functionCallHere .none,
+    ∃ (κ : Unit → VarKind) (c : C Unit),
+      Checked (fun _ _ => False) c (fun _ => False) ∧ ReadsUnassigned κ c (fun _ => False) ∧
+        ¬ Checked (rdOf κ) c (fun _ => False) :=
+  ⟨fun _ => .module, .operation .functionCallHere .none,
     ⟨trivial, fun _ _ _ h => h.elim⟩,
-    ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), trivial, id⟩, rfl⟩⟩)⟩,
-    fun h => h.2 .here rfl () trivial⟩
+    ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), (fun h => by cases h), id⟩, rfl⟩⟩)⟩,
+    fun h => h.2 .here rfl () (fun h => by cases h)⟩
 
 namespace CondExample
 
@@ -458,16 +450,16 @@ def noVars : VSet Unit := fun _ => False
 def readInElse (c : C Unit) : C Unit := .ifElseStmt c .none (.localRef ())
 
 /-- **The construct decides the branches, not a tag.** With a literal other than `true` as the condition, `G` has a
-run that takes the else branch and reads `v` with no value, for every `rd`. -/
-theorem literal_cond_reads (rd : Defined → VSet Unit) :
-    ReadsUnassigned rd (readInElse (.unchanged .literal)) noVars :=
+run that takes the else branch and reads `v` with no value, whatever the declaration table. -/
+theorem literal_cond_reads (κ : Unit → VarKind) :
+    ReadsUnassigned κ (readInElse (.unchanged .literal)) noVars :=
   ⟨noVars, Or.inr ⟨noVars, by simp [Gx, Gs.leave, Unchanged.target],
     Or.inr ⟨by decide, Or.inr ⟨rfl, fun h => h⟩, rfl⟩⟩⟩
 
 /-- So the check rejects it. -/
-theorem literal_cond_not_checked (rd : Defined → VSet Unit) :
-    ¬ Checked rd (readInElse (.unchanged .literal)) noVars :=
-  fun h => no_unassigned_read _ noVars noVars (fun _ h => h) h (literal_cond_reads rd)
+theorem literal_cond_not_checked (κ : Unit → VarKind) :
+    ¬ Checked (rdOf κ) (readInElse (.unchanged .literal)) noVars :=
+  fun h => no_unassigned_read _ noVars noVars (fun _ h => h) h (literal_cond_reads κ)
 
 /-- With the literal `true` as the condition, the else branch never runs, and the check accepts it. -/
 theorem true_cond_checked (rd : Defined → VSet Unit) :
