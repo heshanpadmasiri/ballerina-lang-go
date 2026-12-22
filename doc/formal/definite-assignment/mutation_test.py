@@ -37,6 +37,13 @@ ROOT = Path(__file__).resolve().parent
 # (name, what the wrong rule says, file, text to replace, replacement)
 MUTATIONS = [
     (
+        "module init: configurables not assigned at the start",
+        "module initialization starts without the configurable variables",
+        "DefiniteAssignment/Init.lean",
+        "def initStart (κ : V → VarKind) : VSet V := fun v => κ v = .external ∨ κ v = .configurable",
+        "def initStart (κ : V → VarKind) : VSet V := fun v => κ v = .external",
+    ),
+    (
         "if-else: either branch",
         "a variable assigned on one branch of if-else counts as assigned",
         "DefiniteAssignment/Constructs.lean",

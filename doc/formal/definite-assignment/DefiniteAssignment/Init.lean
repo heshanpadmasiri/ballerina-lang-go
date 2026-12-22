@@ -88,7 +88,7 @@ end InitUnit
 
 /-- The set module initialization starts from: the variables of other modules, which initialized first. No
 variable of this module has a value yet, whether or not a declaration lists it. -/
-def initStart (κ : V → VarKind) : VSet V := fun v => κ v = .external
+def initStart (κ : V → VarKind) : VSet V := fun v => κ v = .external ∨ κ v = .configurable
 
 /-- The variables of this module, by the declaration table: every one must have a value when `init` ends. -/
 def moduleVars (κ : V → VarKind) : VSet V := fun v => κ v = .module
@@ -160,6 +160,7 @@ def ReadsDirect (v : V) : C V → Prop
   | .moduleRef w => w = v
   | .fieldRef w => w = v
   | .externalRef _ => False
+  | .configurableRef _ => False
   | .deferred _ _ _ => False
   | .wrapper _ part => ReadsDirect v part
   | .operation _ parts => ReadsDirect v parts
@@ -383,6 +384,7 @@ def ImportsOnly : C V → Prop
   | .moduleRef _ => True
   | .fieldRef _ => True
   | .externalRef _ => True
+  | .configurableRef _ => True
   | .deferred _ _ body => ImportsOnly body
   | .wrapper _ part => ImportsOnly part
   | .operation p parts => p.target ≠ some .here ∧ p.target ≠ some .unknown ∧ ImportsOnly parts
@@ -530,7 +532,7 @@ def callLast : InitUnit MV :=
     .sequence initB (.sequence (.moduleAssign .a one) callHere)⟩
 
 theorem empty_start : initStart κM = empty :=
-  funext fun _ => propext ⟨fun h => (by cases h), fun h => h.elim⟩
+  funext fun _ => propext ⟨fun h => (by rcases h with h | h <;> cases h), fun h => h.elim⟩
 
 theorem lit_ok (rd : Defined → VSet MV) (s : VSet MV) : Checked rd one s := by
   intro _ h; simp [one, Unchanged.target] at h
@@ -622,13 +624,13 @@ theorem viaRecordAllGiven_importsOnly : ImportsOnlyInit κM viaRecordAllGiven :=
 
 /-- The real check rejects all three. -/
 theorem direct_not_checked : ¬ CheckedInit κM direct :=
-  fun h => init_no_unassigned_read κM direct empty (fun _ h => by cases h) h direct_reads_unassigned
+  fun h => init_no_unassigned_read κM direct empty (fun _ h => by rcases h with h | h <;> cases h) h direct_reads_unassigned
 
 theorem viaCall_not_checked : ¬ CheckedInit κM viaCall :=
-  fun h => init_no_unassigned_read κM viaCall empty (fun _ h => by cases h) h viaCall_reads_unassigned
+  fun h => init_no_unassigned_read κM viaCall empty (fun _ h => by rcases h with h | h <;> cases h) h viaCall_reads_unassigned
 
 theorem viaRecord_not_checked : ¬ CheckedInit κM viaRecord :=
-  fun h => init_no_unassigned_read κM viaRecord empty (fun _ h => by cases h) h viaRecord_reads_unassigned
+  fun h => init_no_unassigned_read κM viaRecord empty (fun _ h => by rcases h with h | h <;> cases h) h viaRecord_reads_unassigned
 
 /-- The imports-only rule rejects `int a = f();` and `R a = {};`: both run code of this module. -/
 theorem viaCall_not_importsOnly : ¬ ImportsOnlyInit κM viaCall :=
@@ -675,7 +677,7 @@ def kindMiss : InitUnit MC := ⟨[⟨.a, some (.moduleRef .c)⟩], .none⟩
 
 /-- `int a = c;` reads `c` when it has no value. -/
 theorem kindMiss_reads_unassigned : ReadsUnassigned κC kindMiss.toC (initStart κC) :=
-  ⟨_, Or.inl ⟨by decide, Or.inl ⟨by decide, ⟨Or.inr ⟨rfl, fun h => by cases h⟩, rfl⟩⟩⟩⟩
+  ⟨_, Or.inl ⟨by decide, Or.inl ⟨by decide, ⟨Or.inr ⟨rfl, fun h => by rcases h with h | h <;> cases h⟩, rfl⟩⟩⟩⟩
 
 /-- **The kinds decide it.** `c` is a module variable, so it is not in the set initialization starts from, and
 the check rejects `int a = c;`, though no declaration lists `c`. -/
@@ -721,7 +723,7 @@ theorem orderBA_reads_unassigned : ReadsUnassigned κM (runAll orderBA orderMod.
 /-- The two-stage rule rejects the module: `b`'s initializer reads `a` in its body, and `a` is not in the set
 stage one assumes for `b`, because `b` does not read `a` directly. -/
 theorem orderMod_not_twoStage : ¬ TwoStage κM orderMod :=
-  fun h => (twoStage_sound κM orderMod h orderBA orderBA_valid empty (fun _ h => by cases h)).1
+  fun h => (twoStage_sound κM orderMod h orderBA orderBA_valid empty (fun _ h => by rcases h with h | h <;> cases h)).1
     orderBA_reads_unassigned
 
 /-- `int b; function () g = f; function init() { b = 1; }`, where `f` is a function of this module: `g`'s
@@ -843,5 +845,34 @@ theorem weakInit_unsound :
     WeakCheckedInit InitExample.κM InitExample.direct ∧
       ReadsUnassigned InitExample.κM InitExample.direct.toC InitExample.empty :=
   ⟨InitExample.weak_accepts _, InitExample.direct_reads_unassigned⟩
+
+namespace CfgExample
+/-- `configurable int c = ?;` and `int a = c;`. -/
+inductive CV where | c | a deriving DecidableEq
+/-- `c` is configurable, `a` a module variable. -/
+def κ : CV → VarKind | .c => .configurable | .a => .module
+/-- `int a = c;`, with no `init`. -/
+def u : InitUnit CV := ⟨[⟨.a, some (.configurableRef .c)⟩], .none⟩
+/-- **A configurable has its value when the module starts.** The check accepts `int a = c;`. -/
+theorem configurable_checked : CheckedInit κ u := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [u, InitUnit.toC, runAll, Decl.run, Checked]
+    exact Or.inr rfl
+  · intro v hv
+    simp [u, InitUnit.toC, runAll, Decl.run, F, Fx, Fs.bind, Fs.leave]
+    cases v with
+    | a => exact Or.inr (List.mem_singleton.mpr rfl)
+    | c => cases hv
+  · intro v _
+    simp [u, InitUnit.toC, runAll, Decl.run, Fx, Fs.bind, Fs.leave]
+    repeat' constructor
+/-- The old start set, other modules' variables only. -/
+def oldStart : VSet CV := fun v => κ v = .external
+/-- **Failure first.** From the start set before configurables, other modules' variables only, the same read of
+`c` is rejected, though `c` has its value before the module initializes. -/
+theorem configurable_rejected_by_old_start : ¬ Checked (rdOf κ) u.toC oldStart := by
+  simp [u, InitUnit.toC, runAll, Decl.run, Checked]
+  intro h; cases h
+end CfgExample
 
 end DA

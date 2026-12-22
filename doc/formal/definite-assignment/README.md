@@ -36,6 +36,7 @@ compound assignments are split the same way.
 | `moduleRef v` | `x` | A variable of this module. In a function body it is in the starting set; in module initialization it is not. `moduleAssign` assigns it. |
 | `fieldRef v` | `self.x` | A field of the object a method runs on, in the starting set of a method. `fieldAssign` assigns it. |
 | `externalRef v` | `m:x` | A variable of another module, initialized before this one, so in every starting set. |
+| `configurableRef v` | `x` | A `configurable` variable of this module. It has its value before the module initializes, so it is in every starting set, the start of module initialization included. Its default is not checked as an initializer. |
 
 A declaration table `κ : V → VarKind` gives the kind of every variable. It decides the starting sets
 (`bodyStart`, and `initStart` in module initialization) and what code may read at a call (`rdOf κ`): code of this
@@ -173,8 +174,10 @@ followed by its `init` function. Class initialization is in `Class.lean`, below.
 
 `F` and `G` are those above. The module runs as a construct: each initializer as an assignment of its variable,
 then the `init` body. The difference from a function body is the starting set, `initStart κ`: only the variables
-of other modules, by the declaration table, so no variable of this module has a value at the start, whether or not
-a declaration lists it. `init` must assign every variable of the module, `moduleVars κ`, on every path, and code
+of other modules and this module's configurable variables, by the declaration table, so no other variable of this
+module has a value at the start, whether or not a declaration lists it. `configurable_checked` accepts
+`int a = c;` with `c` configurable; `configurable_rejected_by_old_start` shows that the start set without
+configurables rejects it. `init` must assign every variable of the module, `moduleVars κ`, on every path, and code
 of this module may run only where every one has a value.
 
 | Theorem | Statement |
@@ -302,7 +305,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers forty-eight
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers fifty
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
