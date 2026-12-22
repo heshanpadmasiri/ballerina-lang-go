@@ -52,12 +52,15 @@ type (
 		CalleePkg *model.PackageID
 		LookupKey string
 		Args      []BIROperand
+		// Rest is option (a) of the rest-argument sketch, nil when the call has no rest argument.
+		Rest *RestArgument
 	}
 
 	// FunctionValueInvocation calls the function value held by Function.
 	FunctionValueInvocation struct {
 		Function BIROperand
 		Args     []BIROperand
+		Rest     *RestArgument
 	}
 
 	// MethodInvocation calls the method the receiver's class declares under Name. A remote method's Name is
@@ -66,6 +69,7 @@ type (
 		Receiver BIROperand
 		Name     model.Name
 		Args     []BIROperand
+		Rest     *RestArgument
 	}
 
 	// ResourceInvocation calls the receiver's resource method whose object member name is MemberName
@@ -76,6 +80,7 @@ type (
 		MethodName   string
 		MemberName   string
 		Args         []BIROperand
+		Rest         *RestArgument
 	}
 
 	// CalleeCache is the callee a call instruction resolved on an earlier execution. At most one field is set.

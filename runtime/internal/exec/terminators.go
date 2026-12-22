@@ -18,6 +18,7 @@ package exec
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/model"
@@ -46,10 +47,10 @@ func bootstrapCall(ctx *extern.Context, invocation bir.Invocation, frame *Frame)
 	var err error
 	switch invocation := invocation.(type) {
 	case *bir.FunctionInvocation:
-		args = extractArgs(ctx, invocation.Args, frame)
+		args = callArgs(ctx, invocation.Args, invocation.Rest, frame)
 		handle, err = newLookupKeyHandle(ctx.Env, invocation.LookupKey, nil)
 	case *bir.FunctionValueInvocation:
-		args = extractArgs(ctx, invocation.Args, frame)
+		args = callArgs(ctx, invocation.Args, invocation.Rest, frame)
 		fn := getOperandValue(ctx, &invocation.Function, frame).(*values.Function)
 		handle, err = NewFunctionValueHandle(ctx.Env, fn)
 	case *bir.MethodInvocation:
@@ -58,7 +59,7 @@ func bootstrapCall(ctx *extern.Context, invocation bir.Invocation, frame *Frame)
 	case *bir.ResourceInvocation:
 		receiver := getOperandValue(ctx, &invocation.Receiver, frame).(*values.Object)
 		path := extractArgs(ctx, invocation.PathSegments, frame)
-		args = extractArgs(ctx, invocation.Args, frame)
+		args = callArgs(ctx, invocation.Args, invocation.Rest, frame)
 		handle = lookupSelectedResourceMethod(ctx, receiver, invocation, path)
 	default:
 		panic(fmt.Sprintf("unexpected invocation type: %T", invocation))
@@ -193,7 +194,7 @@ func execBranch(ctx *extern.Context, branchTerm *bir.Branch, frame *Frame) *bir.
 }
 
 func execFunctionCall(ctx *extern.Context, call *bir.FunctionCall, frame *Frame) *bir.BIRBasicBlock {
-	args := extractArgs(ctx, call.Invocation.Args, frame)
+	args := callArgs(ctx, call.Invocation.Args, call.Invocation.Rest, frame)
 	var result values.BalValue
 	if call.Cached.IsSet() {
 		result = executeCached(ctx, &call.Cached, args)
@@ -270,7 +271,7 @@ func execResourceCall(ctx *extern.Context, call *bir.ResourceCall, frame *Frame)
 	receiver := getOperandValue(ctx, &call.Invocation.Receiver, frame).(*values.Object)
 	path := extractArgs(ctx, call.Invocation.PathSegments, frame)
 	method := lookupSelectedResourceMethod(ctx, receiver, &call.Invocation, path)
-	args := extractArgs(ctx, call.Invocation.Args, frame)
+	args := callArgs(ctx, call.Invocation.Args, call.Invocation.Rest, frame)
 	result, err := method.invoke(ctx, args)
 	if err != nil {
 		panicWithExternError(err)
@@ -367,7 +368,7 @@ func buildResourceCallArgs(ctx *extern.Context, receiver *values.Object, match *
 }
 
 func execFunctionValueCall(ctx *extern.Context, call *bir.FunctionValueCall, frame *Frame) *bir.BIRBasicBlock {
-	args := extractArgs(ctx, call.Invocation.Args, frame)
+	args := callArgs(ctx, call.Invocation.Args, call.Invocation.Rest, frame)
 	fnValue := getOperandValue(ctx, &call.Invocation.Function, frame).(*values.Function)
 	args = withReceiver(fnValue, args)
 	lookupKey := fnValue.LookupKey
@@ -387,9 +388,22 @@ func execFunctionValueCall(ctx *extern.Context, call *bir.FunctionValueCall, fra
 
 // extractMethodArgs returns the receiver followed by the arguments of invocation.
 func extractMethodArgs(ctx *extern.Context, invocation *bir.MethodInvocation, frame *Frame) []values.BalValue {
+	if invocation.Rest != nil {
+		receiver := getOperandValue(ctx, &invocation.Receiver, frame)
+		return slices.Insert(callArgs(ctx, invocation.Args, invocation.Rest, frame), 0, receiver)
+	}
 	args := make([]values.BalValue, 1+len(invocation.Args))
 	args[0] = getOperandValue(ctx, &invocation.Receiver, frame)
 	extractArgsInto(ctx, args[1:], invocation.Args, frame)
+	return args
+}
+
+// callArgs returns the arguments of a call: operands, then what rest binds after them.
+func callArgs(ctx *extern.Context, operands []bir.BIROperand, rest *bir.RestArgument, frame *Frame) []values.BalValue {
+	args := extractArgs(ctx, operands, frame)
+	if rest != nil {
+		args = bindRestArgument(ctx, args, rest, frame)
+	}
 	return args
 }
 
