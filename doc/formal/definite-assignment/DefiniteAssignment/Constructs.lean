@@ -33,7 +33,7 @@ namespace DA
 
 open VSet
 
-/-- Where the target of a call, a function reference or a `new` is defined. -/
+/-- Where the target of a call, a method reference, a `start` or a `new` is defined. -/
 inductive Defined where
   /-- In the module that contains the construct. -/
   | here
@@ -234,13 +234,13 @@ inductive VarKind where
   | external
   deriving Repr, DecidableEq
 
-/-- Where the code that `p` runs is defined, if it runs any. -/
+/-- Where the code that `p` runs is defined, if it runs any. None does: taking a reference to a function runs
+nothing and reads nothing, because a function always has a value. Calling that value later is a function-value
+call, `functionValueCallExpr`, which is a construct of its own. -/
 def Unchanged.target : Unchanged → Option Defined
-  | .functionReferenceHere => some .here
-  | .functionReferenceImported => some .imported
   | _ => none
 
-/-- Where the code that `p` runs is defined, if it runs any: the target of a call, a method or function reference,
+/-- Where the code that `p` runs is defined, if it runs any: the target of a call, a method reference,
 a `start`, a `new` or a client action, and the defaults of a record type. -/
 def Operation.target : Operation → Option Defined
   | .newHere => some .here

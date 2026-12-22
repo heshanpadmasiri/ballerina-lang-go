@@ -45,7 +45,7 @@ A read assigns nothing whatever its kind, so `F` and `G` treat the four alike; e
 check, so a wrong rule for one kind can be written and is caught.
 A field access on anything other than `self` is not a variable reference: it is an operation on a value.
 
-A function call, a method call, a function or method reference, a `start`, a `new` and a client action say where
+A function call, a method call, a method reference, a `start`, a `new` and a client action say where
 their target is defined: in this module (`here`) or in an imported one (`imported`). A call through a
 function value is its own kind, `functionValueCallExpr`, whose target is `unknown`: the function it runs is not
 known where it is called. `G` does not run the target's
@@ -58,6 +58,9 @@ A `mapping-constructor-expr` that builds a record is `recordConstructorExpr k`, 
 an imported module, a record type of this module that leaves out fields with a default, and a record type of this
 module with every field given. The first runs code of an imported module, the second runs code of this module,
 the defaults, and both are modelled as a call is. The third runs no code.
+
+A function reference, `functionReferenceHere` or `functionReferenceImported`, runs no code and reads nothing:
+a function always has a value. Calling that value later is a function-value call.
 
 `Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
 set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
