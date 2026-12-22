@@ -39,6 +39,8 @@ inductive Defined where
   | here
   /-- In a module that this module imports. -/
   | imported
+  /-- Not known: the target of a call through a function value, which is whatever function the value holds. -/
+  | unknown
   deriving Repr, DecidableEq
 
 /-- The three ways to build a record value, by where its type is defined and whether a field default runs. -/
@@ -141,6 +143,9 @@ inductive Operation where
   | functionCallExpr (t : Defined)
   /-- `method-call-expr` of a method defined where `t` says. -/
   | methodCallExpr (t : Defined)
+  /-- A `function-call-expr` whose function is a value, such as a variable of a function type: the function it
+  runs is not known where it is called. -/
+  | functionValueCallExpr
   /-- A `field-access-expr` that names a method, giving a function value: a method defined where `t` says. -/
   | methodReference (t : Defined)
   /-- `error-constructor-expr`. -/
@@ -230,6 +235,7 @@ def Operation.target : Operation → Option Defined
   | .newExpr t => some t
   | .functionCallExpr t => some t
   | .methodCallExpr t => some t
+  | .functionValueCallExpr => some .unknown
   | .methodReference t => some t
   | .startAction t => some t
   | .clientRemoteMethodCallAction t => some t

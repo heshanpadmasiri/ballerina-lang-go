@@ -41,7 +41,9 @@ kind `k`, and so do `v = e` and `v += e`:
 A field access on anything other than `self` is not a variable reference: it is an operation on a value.
 
 A function call, a method call, a function or method reference, a `start`, a `new` and a client action say where
-their target is defined: in this module (`here`) or in an imported one (`imported`). `G` does not run the target's
+their target is defined: in this module (`here`) or in an imported one (`imported`). A call through a
+function value is its own kind, `functionValueCallExpr`, whose target is `unknown`: the function it runs is not
+known where it is called. `G` does not run the target's
 body. It models the call as code that may read any one variable of `rd t`, where `t` is where the target is
 defined, the same way a read is modelled: for each such variable that has no value, there is a run that reads it.
 The check requires every variable of `rd t` to be in the set where the call runs. For a function body, `rd .here`
