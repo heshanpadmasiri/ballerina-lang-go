@@ -61,6 +61,9 @@ structure InitUnit (V : Type) where
   /-- The body of `init`. -/
   body : C V
 
+/-- The variables of `ds` that have an initializer. -/
+def initsOf (ds : List (Decl V)) : List V := ds.filterMap fun d => d.init.map fun _ => d.v
+
 /-- What a declaration does when its initializer runs: it assigns the module variable, or does nothing. -/
 def Decl.run : Decl V → C V
   | ⟨_, none⟩ => .none
@@ -80,7 +83,7 @@ def toC (u : InitUnit V) : C V := runAll u.decls u.body
 def vars (u : InitUnit V) : List V := u.decls.map (·.v)
 
 /-- The declared variables that have an initializer. -/
-def initialized (u : InitUnit V) : List V := u.decls.filterMap fun d => d.init.map fun _ => d.v
+def initialized (u : InitUnit V) : List V := initsOf u.decls
 
 end InitUnit
 
@@ -137,6 +140,228 @@ def WeakCheckedInit (κ : V → VarKind) (u : InitUnit V) : Prop :=
   Checked (rdOf κ) u.body (initStart κ ∪ ofList u.initialized) ∧
     moduleVars κ ⊆ F u.body (initStart κ ∪ ofList u.initialized) ∧
     moduleVars κ ⊆ Fx u.body (initStart κ ∪ ofList u.initialized) .ret
+
+/-! ## Two stages: the initializers in any valid order, then `init`
+
+The initializers run in an order the compiler picks: any order in which each comes after every initialized
+variable that its expression reads directly. Such an order exists, because a cycle is rejected before this
+analysis. `G` has the runs of every such order, as it has the runs of both branches of an `if`.
+
+Stage one checks each initializer from the variables of other modules and the initialized variables it reads
+directly, which every valid order has assigned before it. Stage two checks `init` as a function body whose
+starting set has, of this module's variables, only those that have an initializer. -/
+
+/-- `c` reads the module variable `v` directly: a `moduleRef v`, or `v op= e` to it, outside a body that runs
+later. -/
+def ReadsDirect (v : V) : C V → Prop
+  | .none => False
+  | .sequence first rest => ReadsDirect v first ∨ ReadsDirect v rest
+  | .unchanged _ => False
+  | .localRef _ => False
+  | .moduleRef w => w = v
+  | .fieldRef _ => False
+  | .externalRef _ => False
+  | .deferred _ _ _ => False
+  | .wrapper _ part => ReadsDirect v part
+  | .operation _ parts => ReadsDirect v parts
+  | .letExpr _ value body => ReadsDirect v value ∨ ReadsDirect v body
+  | .logicalExpr a b => ReadsDirect v a ∨ ReadsDirect v b
+  | .nilConditionalExpr a b => ReadsDirect v a ∨ ReadsDirect v b
+  | .ternaryConditionalExpr c a b => ReadsDirect v c ∨ ReadsDirect v a ∨ ReadsDirect v b
+  | .checkExpr e => ReadsDirect v e
+  | .trapExpr e => ReadsDirect v e
+  | .fromClause _ e rest => ReadsDirect v e ∨ ReadsDirect v rest
+  | .whereClause e rest => ReadsDirect v e ∨ ReadsDirect v rest
+  | .letClause _ e rest => ReadsDirect v e ∨ ReadsDirect v rest
+  | .joinClause _ e l r rest => ReadsDirect v e ∨ ReadsDirect v l ∨ ReadsDirect v r ∨ ReadsDirect v rest
+  | .groupByClause _ keys rest => ReadsDirect v keys ∨ ReadsDirect v rest
+  | .localInitVarDeclStmt _ e rest => ReadsDirect v e ∨ ReadsDirect v rest
+  | .localNoInitVarDeclStmt _ rest => ReadsDirect v rest
+  | .localAssign _ e => ReadsDirect v e
+  | .moduleAssign _ e => ReadsDirect v e
+  | .fieldAssign _ e => ReadsDirect v e
+  | .localCompound _ e => ReadsDirect v e
+  | .moduleCompound w e => w = v ∨ ReadsDirect v e
+  | .fieldCompound _ e => ReadsDirect v e
+  | .destructuringAssignmentStmt _ e => ReadsDirect v e
+  | .ifElseStmt _ e thenBlock elseBlock => ReadsDirect v e ∨ ReadsDirect v thenBlock ∨ ReadsDirect v elseBlock
+  | .matchStmt e clauses => ReadsDirect v e ∨ ReadsDirect v clauses
+  | .matchClause _ guard body rest => ReadsDirect v guard ∨ ReadsDirect v body ∨ ReadsDirect v rest
+  | .foreachStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
+  | .whileStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
+  | .breakStmt => False
+  | .continueStmt => False
+  | .panicStmt e => ReadsDirect v e
+  | .returnStmt e => ReadsDirect v e
+  | .failStmt e => ReadsDirect v e
+  | .retryStmt args body => ReadsDirect v args ∨ ReadsDirect v body
+  | .retryTransactionStmt args body => ReadsDirect v args ∨ ReadsDirect v body
+  | .stmtWithOnFail stmt _ handler => ReadsDirect v stmt ∨ ReadsDirect v handler
+
+/-- `ds` is an order the initializers may run in: each declaration comes after every initialized variable of the
+module that its initializer reads directly. `done` is the variables that the initializers before it assigned. -/
+def Respects (u : InitUnit V) : List V → List (Decl V) → Prop
+  | _, [] => True
+  | done, d :: ds =>
+      (∀ e, d.init = some e → ∀ w, ReadsDirect w e → w ∈ u.initialized → w ∈ done) ∧
+        Respects u (done ++ initsOf [d]) ds
+
+/-- An order of the declarations that respects direct reads. -/
+def ValidOrder (u : InitUnit V) (ds : List (Decl V)) : Prop := ds.Perm u.decls ∧ Respects u [] ds
+
+/-- What stage one may assume for the initializer `e`: the variables of other modules, and the initialized
+variables `e` reads directly. -/
+def stage1Set (κ : V → VarKind) (u : InitUnit V) (e : C V) : VSet V :=
+  fun v => v ∈ initStart κ ∨ (v ∈ u.initialized ∧ ReadsDirect v e)
+
+/-- The set stage two starts `init` from: the variables of other modules and the initialized variables. -/
+def stage2Set (κ : V → VarKind) (u : InitUnit V) : VSet V := initStart κ ∪ ofList u.initialized
+
+/-- **The two-stage rule.** Stage one: each initializer passes the check from `stage1Set`, and is an expression,
+which never returns. Stage two: `init` passes the check from `stage2Set`, and every variable of the module is
+assigned when it completes or returns. -/
+def TwoStage (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) : Prop :=
+  (∀ d ∈ u.decls, ∀ e, d.init = some e → Checked rd e (stage1Set κ u e) ∧ ∀ s, Fx e s .ret = univ) ∧
+    Checked rd u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
+    moduleVars κ ⊆ Fx u.body (stage2Set κ u) .ret
+
+/-- `R` never reads a variable that has no value, and every variable of `T` has a value where it completes or
+returns. -/
+def SafeEnds (R : Gs V) (T : VSet V) : Prop := Safe R ∧ ∀ y, R .normal y ∨ R .ret y → T ⊆ y
+
+theorem twoStage_run (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) (hc : TwoStage rd κ u) :
+    ∀ (ds : List (Decl V)) (done : List V) (x : VSet V),
+      (∀ d ∈ ds, d ∈ u.decls) → Respects u done ds →
+      (∀ v, v ∈ u.initialized → v ∈ done ∨ v ∈ initsOf ds) →
+      initStart κ ∪ ofList done ⊆ x → SafeEnds (Gx rd (runAll ds u.body) x) (moduleVars κ) := by
+  intro ds
+  induction ds with
+  | nil =>
+    intro done x _ _ hcov hx
+    have h2 : stage2Set κ u ⊆ x := by
+      intro v hv
+      cases hv with
+      | inl hv => exact hx v (Or.inl hv)
+      | inr hv =>
+        rcases hcov v hv with hd | hd
+        · exact hx v (Or.inr hd)
+        · simp [initsOf] at hd
+    refine ⟨checked_safe u.body _ x h2 hc.2.1, fun y hy => ?_⟩
+    rcases hy with hy | hy
+    · exact sub_trans hc.2.2.1 (Fx_sound u.body _ x h2 .normal y hy)
+    · exact sub_trans hc.2.2.2 (Fx_sound u.body _ x h2 .ret y hy)
+  | cons d ds ih =>
+    intro done x hmem hr hcov hx
+    obtain ⟨v, i⟩ := d
+    cases i with
+    | none =>
+      have hrest := ih done x (fun d hd => hmem d (List.mem_cons_of_mem _ hd))
+        (by simpa [initsOf] using hr.2)
+        (fun w hw => by simpa [initsOf] using hcov w hw) hx
+      refine ⟨Safe.bind (Safe.leave x (by decide)) fun y hy => by rw [hy.2]; exact hrest.1, ?_⟩
+      intro y hy
+      rcases hy with (⟨hne, he⟩ | ⟨y₁, hy₁, hy⟩) | (⟨_, he⟩ | ⟨y₁, hy₁, hy⟩)
+      · exact absurd rfl hne
+      · rw [hy₁.2] at hy; exact hrest.2 y (Or.inl hy)
+      · exact absurd he.1 (by decide)
+      · rw [hy₁.2] at hy; exact hrest.2 y (Or.inr hy)
+    | some e =>
+      have hd : (⟨v, some e⟩ : Decl V) ∈ u.decls := hmem _ (List.mem_cons_self)
+      obtain ⟨hce, hre⟩ := hc.1 _ hd e rfl
+      have h1 : stage1Set κ u e ⊆ x := by
+        intro w hw
+        cases hw with
+        | inl hw => exact hx w (Or.inl hw)
+        | inr hw => exact hx w (Or.inr (hr.1 e rfl w hw.2 hw.1))
+      have hS : ∀ y, Gx rd (.moduleAssign v e) x .normal y → initStart κ ∪ ofList (done ++ [v]) ⊆ y := by
+        intro y hy w hw
+        have hF := Fx_sound (rd := rd) (.moduleAssign v e) (initStart κ ∪ ofList done) x hx .normal y hy
+        apply hF
+        show w ∈ F (.moduleAssign v e) _
+        rw [F_moduleAssign]
+        rcases hw with hw | hw
+        · exact Or.inl (Fx_ext e _ .normal w (Or.inl hw))
+        · rcases List.mem_append.mp hw with hw | hw
+          · exact Or.inl (Fx_ext e _ .normal w (Or.inr hw))
+          · exact Or.inr hw
+      have hrest : ∀ y, Gx rd (.moduleAssign v e) x .normal y →
+          SafeEnds (Gx rd (runAll ds u.body) y) (moduleVars κ) := fun y hy =>
+        ih (done ++ [v]) y (fun d hd => hmem d (List.mem_cons_of_mem _ hd))
+          (by simpa [initsOf] using hr.2)
+          (fun w hw => by
+            rcases hcov w hw with h | h
+            · exact Or.inl (List.mem_append_left _ h)
+            · simp [initsOf] at h
+              rcases h with h | h
+              · exact Or.inl (List.mem_append_right _ (by simp [h]))
+              · exact Or.inr (by simpa [initsOf] using h))
+          (hS y hy)
+      refine ⟨Safe.bind (Safe.bind (checked_safe e _ x h1 hce) fun _ _ => Safe.leave _ (by decide))
+        fun y hy => (hrest y hy).1, ?_⟩
+      intro y hy
+      rcases hy with (⟨hne, _⟩ | ⟨y₁, hy₁, hy⟩) | (⟨_, he⟩ | ⟨y₁, hy₁, hy⟩)
+      · exact absurd rfl hne
+      · exact (hrest y₁ hy₁).2 y (Or.inl hy)
+      · rcases he with ⟨_, he⟩ | ⟨_, _, he⟩
+        · have := Fx_sound (rd := rd) e (initStart κ ∪ ofList done) x hx .ret y he
+          rw [hre] at this
+          exact fun w _ => this w trivial
+        · exact absurd he.1 (by decide)
+      · exact (hrest y₁ hy₁).2 y (Or.inr hy)
+
+/-- **The two-stage rule gives definite assignment, in every valid order.** If the module passes it, then for
+every order the initializers may run in, no execution reads a variable that has no value, and when `init`
+completes or returns every module variable has a value. -/
+theorem twoStage_sound (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) (hc : TwoStage rd κ u)
+    (ds : List (Decl V)) (hds : ValidOrder u ds) (x : VSet V) (hx : initStart κ ⊆ x) :
+    ¬ ReadsUnassigned rd (runAll ds u.body) x ∧
+      ∀ y, G rd (runAll ds u.body) x y ∨ Gx rd (runAll ds u.body) x .ret y → moduleVars κ ⊆ y := by
+  have h := twoStage_run rd κ u hc ds [] x (fun d hd => hds.1.mem_iff.mp hd) hds.2
+    (fun v hv => Or.inr ((hds.1.filterMap _).mem_iff.mpr hv)) (fun v hv => hv.elim (hx v) (fun h => by cases h))
+  exact ⟨fun ⟨y, hy⟩ => h.1 y hy, h.2⟩
+
+/-! ## A variable without an initializer as a local of `init` -/
+
+/-- `body` with the variables `vs` declared as its locals, without an initializer. -/
+def asLocals : List V → C V → C V
+  | [], body => body
+  | v :: vs, body => .localNoInitVarDeclStmt v (asLocals vs body)
+
+/-- **For the reads, yes.** Declaring the variables without an initializer as locals of `init` gives the same
+check, since they are not in the starting set. -/
+theorem asLocals_checked (rd : Defined → VSet V) (body : C V) :
+    ∀ (vs : List V) (s : VSet V), (∀ v ∈ vs, ¬ v ∈ s) → (Checked rd (asLocals vs body) s ↔ Checked rd body s) := by
+  intro vs
+  induction vs with
+  | nil => intro s _; exact Iff.rfl
+  | cons v vs ih =>
+    intro s h
+    have hs : s \ ofList [v] = s := by
+      funext w
+      exact propext ⟨fun hw => hw.1, fun hw => ⟨hw, fun hv => by
+        have : w = v := List.mem_singleton.mp hv
+        subst this; exact h w (List.mem_cons_self) hw⟩⟩
+    show Checked rd (asLocals vs body) (s \ ofList [v]) ↔ _
+    rw [hs]
+    exact ih s (fun w hw => h w (List.mem_cons_of_mem _ hw))
+
+/-- **For the end, no.** A local leaves its scope when `init` ends, so `F` at every exit of `init` has none of
+them: that each is assigned when `init` completes or returns has to be required of the body itself, as
+`TwoStage` does. -/
+theorem asLocals_drops (body : C V) :
+    ∀ (vs : List V) (s : VSet V) (v : V), v ∈ vs → ¬ v ∈ s → ∀ e, ¬ v ∈ Fx (asLocals vs body) s e := by
+  intro vs
+  induction vs with
+  | nil => intro s v hv; cases hv
+  | cons w vs ih =>
+    intro s v hv hs e h
+    show False
+    have h' : v ∈ (Fx (asLocals vs body) (s \ ofList [w]) e \ ofList [w]) ∪ (s ∩ ofList [w]) := h
+    rcases h' with ⟨h₁, h₂⟩ | ⟨h₁, _⟩
+    · rcases List.mem_cons.mp hv with rfl | hv
+      · exact h₂ (List.mem_singleton.mpr rfl)
+      · exact ih _ v hv (fun h => hs h.1) e h₁
+    · exact hs h₁
 
 /-! ## The imports-only rule for module initialization -/
 
@@ -441,7 +666,56 @@ the check rejects `int a = c;`, though no declaration lists `c`. -/
 theorem kindMiss_not_checked : ¬ CheckedInit κC kindMiss :=
   fun h => init_no_unassigned_read κC kindMiss _ (sub_refl _) h kindMiss_reads_unassigned
 
+/-- `int a = 1; function () returns int g = function () returns int { return a; };` -/
+def lam : C MV := .deferred .explicitAnonymousFunctionExpr [] (.moduleRef .a)
+
+def orderMod : InitUnit MV := ⟨[⟨.a, some one⟩, ⟨.b, some lam⟩], .none⟩
+
+/-- `b` (the variable `g` above) is initialized first: `b`'s initializer reads `a` only in a body that runs later,
+not directly, so this order is valid. -/
+def orderBA : List (Decl MV) := [⟨.b, some lam⟩, ⟨.a, some one⟩]
+
+theorem orderBA_valid : ValidOrder orderMod orderBA :=
+  ⟨List.Perm.swap _ _ _, (fun _ h _ hw => by cases h; simp [ReadsDirect, lam] at hw),
+    (fun _ h _ hw => by cases h; simp [ReadsDirect, one] at hw), trivial⟩
+
+/-- **The check in written order misses an order.** It accepts the module: in written order `a` has a value
+when the anonymous function is made. -/
+theorem orderMod_checked : CheckedInit κM orderMod := by
+  refine ⟨⟨lit_ok _ _, ?_, trivial⟩, ?_, ?_⟩
+  · show Checked rdM (.moduleRef .a) (((F one (initStart κM) ∪ ofList [MV.a]) \ ofList []) ∪ ofList [])
+    exact Or.inl ⟨Or.inr (List.mem_singleton.mpr rfl), fun h => by cases h⟩
+  · intro v _
+    simp [orderMod, InitUnit.toC, runAll, Decl.run, F, Fx, Fs.bind, Fs.leave, Fs.later, one, lam,
+      Unchanged.target]
+    cases v with
+    | a => exact Or.inl (Or.inr (List.mem_singleton.mpr rfl))
+    | b => exact Or.inr (List.mem_singleton.mpr rfl)
+  · intro v _
+    simp [orderMod, InitUnit.toC, runAll, Decl.run, Fx, Fs.bind, Fs.leave, Fs.later, one, lam,
+      Unchanged.target]
+    repeat' constructor
+
+/-- But in the valid order `b`, `a`, the function is made before `a` has a value, and `G` lets its body run from
+any later state that has at least that one: a run reads `a` with no value. -/
+theorem orderBA_reads_unassigned : ReadsUnassigned rdM (runAll orderBA orderMod.body) empty :=
+  ⟨_, Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inr ⟨rfl, empty, sub_refl _,
+    ⟨_, ⟨Or.inr ⟨rfl, fun h => h.elim (fun h => h.1) (fun h => nomatch h)⟩, rfl⟩, rfl⟩⟩⟩⟩⟩
+
+/-- The two-stage rule rejects the module: `b`'s initializer reads `a` in its body, and `a` is not in the set
+stage one assumes for `b`, because `b` does not read `a` directly. -/
+theorem orderMod_not_twoStage : ¬ TwoStage rdM κM orderMod :=
+  fun h => (twoStage_sound rdM κM orderMod h orderBA orderBA_valid empty (fun _ h => by cases h)).1
+    orderBA_reads_unassigned
+
 end InitExample
+
+/-- **The written order is not enough.** The check in written order accepts a module that, in another order the
+initializers may run in, reads a variable that has no value. -/
+theorem writtenOrder_unsound :
+    CheckedInit InitExample.κM InitExample.orderMod ∧ ValidOrder InitExample.orderMod InitExample.orderBA ∧
+      ReadsUnassigned InitExample.rdM (runAll InitExample.orderBA InitExample.orderMod.body) InitExample.empty :=
+  ⟨InitExample.orderMod_checked, InitExample.orderBA_valid, InitExample.orderBA_reads_unassigned⟩
 
 /-- **The weak rule is unsound.** It accepts `int b; int a = b; function init() { b = 1; }`, whose initialization
 reads `b` before it has a value. -/

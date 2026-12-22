@@ -139,6 +139,25 @@ check that takes code of this module to read nothing.
 | `int b; int a = m:f(); function init() { b = 1; }`, `m:f` imported | | | accepts | accepts | |
 | `int b; int a = m:pick()(); function init() { b = 1; }`, a call through a function value | | accepts | rejects | rejects | a run of the value's function reads `b` |
 
+## Two stages and the order of the initializers
+
+The initializers run in an order the compiler picks: any order in which each comes after every initialized
+variable that its expression reads directly, outside a body that runs later (`ValidOrder`). An order always
+exists, since a cycle is rejected before this analysis. `twoStage_sound` holds for every valid order.
+
+`TwoStage` checks module initialization in two stages. Stage one checks each initializer from the variables of
+other modules and the initialized variables it reads directly. Stage two checks `init` as a function body that
+starts from the variables of other modules and the module variables that have an initializer, and requires every
+module variable to be assigned when `init` completes or returns.
+
+| Theorem | Statement |
+|---|---|
+| `writtenOrder_unsound` | The check in written order accepts `int a = 1; var g = function () { return a; };`, and in the valid order with `g` first a run reads `a` with no value. |
+| `twoStage_sound` | Under `TwoStage`, for every valid order, no unassigned read, and every module variable assigned at the end. |
+| `orderMod_not_twoStage` | `TwoStage` rejects that module. |
+| `asLocals_checked` | Declaring the variables without an initializer as locals of `init` gives the same check of reads. |
+| `asLocals_drops` | But a local leaves its scope when `init` ends, so `F` at init's exits never has it: that each is assigned there has to be required of the body itself. |
+
 ## Parameter defaults
 
 `Defaults.lean` checks a function's parameter defaults with its body. The parameters run in order: one without a
@@ -188,7 +207,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-four
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-seven
 wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
@@ -206,8 +225,6 @@ python3 mutation_test.py
 - That variables of other modules have a value before a module initializes is taken as given. That a module's
   variables have one before a function body runs follows from `CheckedInit`, by `body_safe_after_init`. Class
   initialization and `final` variables are not covered.
-- The initializers run in the order of the declarations. Whether that is the order Ballerina runs them in is not
-  modelled.
 - The construct used for a reference or a call, and the declaration table, are taken to agree with the program.
 - A variable is identified by its declaration, so a local variable is never the same variable as a module
   variable. It is not proved that a reference to a variable in the starting set always passes the check.

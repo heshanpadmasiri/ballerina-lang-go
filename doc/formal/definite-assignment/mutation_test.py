@@ -283,6 +283,29 @@ MUTATIONS = [
         "  Checked rd (paramsRun ps body) (s \\ ofList (ps.map (·.v)))",
         "  Checked rd (paramsRun ps body) (s ∪ ofList (ps.map (·.v)))",
     ),
+    (
+        "two stages: initializer assumes every initialized variable",
+        "an initializer may read any variable that has an initializer, not only those it reads directly",
+        "DefiniteAssignment/Init.lean",
+        "  fun v => v ∈ initStart κ ∨ (v ∈ u.initialized ∧ ReadsDirect v e)",
+        "  fun v => v ∈ initStart κ ∨ v ∈ u.initialized",
+    ),
+    (
+        "two stages: order ignores direct reads",
+        "the initializers may run in any order, whatever they read directly",
+        "DefiniteAssignment/Init.lean",
+        "      (∀ e, d.init = some e → ∀ w, ReadsDirect w e → w ∈ u.initialized → w ∈ done) ∧",
+        "      True ∧",
+    ),
+    (
+        "two stages: return from init not checked",
+        "a module variable need not be assigned when init returns early",
+        "DefiniteAssignment/Init.lean",
+        """    Checked rd u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
+    moduleVars κ ⊆ Fx u.body (stage2Set κ u) .ret""",
+        """    Checked rd u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
+    True""",
+    ),
 ]
 
 
