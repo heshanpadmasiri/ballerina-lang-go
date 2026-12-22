@@ -206,6 +206,83 @@ MUTATIONS = [
         "  | .here => fun v => κ v ≠ .local",
         "  | .here => fun _ => False",
     ),
+    (
+        "init: initializers count as assigned",
+        "a module variable with an initializer counts as assigned from the start, and only init is checked",
+        "DefiniteAssignment/Init.lean",
+        """  Checked rd u.toC (initStart κ) ∧ moduleVars κ ⊆ F u.toC (initStart κ) ∧
+    moduleVars κ ⊆ Fx u.toC (initStart κ) .ret""",
+        """  Checked rd u.body (initStart κ ∪ ofList u.initialized) ∧
+    moduleVars κ ⊆ F u.body (initStart κ ∪ ofList u.initialized) ∧
+    moduleVars κ ⊆ Fx u.body (initStart κ ∪ ofList u.initialized) .ret""",
+    ),
+    (
+        "init: module variables in the starting set",
+        "initialization starts with the module variables assigned, as a function body does",
+        "DefiniteAssignment/Init.lean",
+        "def initStart (κ : V → VarKind) : VSet V := fun v => κ v = .external",
+        "def initStart (κ : V → VarKind) : VSet V := fun v => κ v ≠ .local",
+    ),
+    (
+        "init: return not checked",
+        "a variable need not be assigned when init returns early",
+        "DefiniteAssignment/Init.lean",
+        """  Checked rd u.toC (initStart κ) ∧ moduleVars κ ⊆ F u.toC (initStart κ) ∧
+    moduleVars κ ⊆ Fx u.toC (initStart κ) .ret""",
+        """  Checked rd u.toC (initStart κ) ∧ moduleVars κ ⊆ F u.toC (initStart κ) ∧
+    True""",
+    ),
+    (
+        "init: only declared variables must be assigned",
+        "init must assign the variables that a declaration lists, not every variable of the module",
+        "DefiniteAssignment/Init.lean",
+        """  Checked rd u.toC (initStart κ) ∧ moduleVars κ ⊆ F u.toC (initStart κ) ∧
+    moduleVars κ ⊆ Fx u.toC (initStart κ) .ret""",
+        """  Checked rd u.toC (initStart κ) ∧ ofList u.vars ⊆ F u.toC (initStart κ) ∧
+    ofList u.vars ⊆ Fx u.toC (initStart κ) .ret""",
+    ),
+    (
+        "record: defaults run no code",
+        "building a record of this module with its defaults runs no code of this module",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .recordHereWithDefaults => some .here",
+        "  | .recordHereWithDefaults => none",
+    ),
+    (
+        "imports-only: rule dropped",
+        "the imports-only rule without its restriction: only the check that takes this module's code to read nothing",
+        "DefiniteAssignment/Init.lean",
+        "  ImportsOnly u.toC ∧ CheckedInitWith (noHere (rdOf κ)) κ u",
+        "  True ∧ CheckedInitWith (noHere (rdOf κ)) κ u",
+    ),
+    (
+        "imports-only: code of this module allowed",
+        "a call, new or record with defaults of this module may run during initialization",
+        "DefiniteAssignment/Init.lean",
+        "  | .operation p parts => p.target ≠ some .here ∧ p.target ≠ some .unknown ∧ ImportsOnly parts",
+        "  | .operation p parts => True ∧ p.target ≠ some .unknown ∧ ImportsOnly parts",
+    ),
+    (
+        "imports-only: function-value calls allowed",
+        "init may call through a function value",
+        "DefiniteAssignment/Init.lean",
+        "  | .operation p parts => p.target ≠ some .here ∧ p.target ≠ some .unknown ∧ ImportsOnly parts",
+        "  | .operation p parts => p.target ≠ some .here ∧ True ∧ ImportsOnly parts",
+    ),
+    (
+        "imports-only: initializers not checked",
+        "with only imported code, the initializers need not be checked",
+        "DefiniteAssignment/Init.lean",
+        "  ImportsOnly u.toC ∧ CheckedInitWith (noHere (rdOf κ)) κ u",
+        "  ImportsOnly u.toC ∧ WeakCheckedInit κ u",
+    ),
+    (
+        "parameter default: later parameters",
+        "a parameter default is checked with every parameter assigned",
+        "DefiniteAssignment/Defaults.lean",
+        "  Checked rd (paramsRun ps body) (s \\ ofList (ps.map (·.v)))",
+        "  Checked rd (paramsRun ps body) (s ∪ ofList (ps.map (·.v)))",
+    ),
 ]
 
 

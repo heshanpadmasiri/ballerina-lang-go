@@ -3,3 +3,5 @@ import DefiniteAssignment.Constructs
 import DefiniteAssignment.Sound
 import DefiniteAssignment.References
 import DefiniteAssignment.Mutation
+import DefiniteAssignment.Init
+import DefiniteAssignment.Defaults

@@ -36,7 +36,6 @@ compound assignments are split the same way.
 | `moduleRef v` | `x` | A variable of this module. In a function body it is in the starting set; in module initialization it is not. `moduleAssign` assigns it. |
 | `fieldRef v` | `self.x` | A field of the object a method runs on, in the starting set of a method. `fieldAssign` assigns it. |
 | `externalRef v` | `m:x` | A variable of another module, initialized before this one, so in every starting set. |
-| `configurableRef v` | `x` | A `configurable` variable of this module. Its value is supplied before the module initializes, so it is in every starting set; its default is not checked as an initializer. |
 
 A declaration table `κ : V → VarKind` gives the kind of every variable. It decides the starting sets
 (`bodyStart`, and `initStart` in module initialization) and what code may read at a call (`rdOf κ`): code of this
@@ -50,12 +49,10 @@ A function call, a method call, a method reference, a `start`, a `new` and a cli
 their target is defined: in this module (`here`) or in an imported one (`imported`). A call through a
 function value is its own kind, `functionValueCallExpr`, whose target is `unknown`: the function it runs is not
 known where it is called. `G` does not run the target's
-body. It models the call as code that may read any one variable of `rdOf κ t`, where `t` is where the target is
+body. It models the call as code that may read any one variable of `rd t`, where `t` is where the target is
 defined, the same way a read is modelled: for each such variable that has no value, there is a run that reads it.
-`G` takes the declaration table `κ`, not a free parameter, so what code may read at runtime is fixed by the
-declarations. The check requires every variable of `rdOf κ t` to be in the set where the call runs. For a function
-body, `rdOf κ .here` is every variable that is not local and `rdOf κ .imported` is other modules' variables, so the
-requirement holds.
+The check requires every variable of `rd t` to be in the set where the call runs. For a function body, `rd .here`
+is this module's variables and `rd .imported` is other modules' variables, so the requirement holds.
 
 A `mapping-constructor-expr` that builds a record is `recordConstructorExpr k`, with three kinds: a record type of
 an imported module, a record type of this module that leaves out fields with a default, and a record type of this
@@ -70,71 +67,23 @@ set `F` gives for that point. It is defined by recursion on `c`. A body that run
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
 is checked like a reference.
 
-## Declarations
-
-`int v;` takes away any value `v` had: in a loop the declaration runs again on each iteration, while `v` still holds
-the previous iteration's value. `redeclared_reads_unassigned` proves that `int v; use(v);` reads `v` with no value
-even where `v` had one, and `redeclared_not_checked` that the check rejects it. Before these examples, a `G` that kept
-the old value at a declaration passed every theorem once two proof steps were reworded, so nothing tested the rule.
-
-## Objects
-
-An `object-constructor-expr` runs code of this module: its field initializers are its parts, and building the
-object runs its `init`, so it is code with target `here`. `foreach` over an iterable object calls the object's
-`iterator()` method and then the iterator's `next()` before each iteration. It is a construct of its own for where
-the object's class is defined, `foreachObjectHere` or `foreachObjectImported`, and both calls are modelled as code
-that may read `rdOf κ t`. `iter_reads_unassigned` shows that `foreach` over an object of this module has a run that
-reads a module variable with no value, and `iter_not_checked` that the check rejects it.
-`from` and `join` clauses over an iterable object are modelled the same way, as `fromObjectHere`,
-`fromObjectImported`, `joinObjectHere` and `joinObjectImported`; `from_reads_unassigned` and
-`join_reads_unassigned` show the read.
-
-## Retry
-
-`retry<T>(args) { body }` builds its retry manager first, as `new T(args)`, which runs the `init` of `T`. After each
-attempt that fails it calls the manager's `shouldRetry`, and then runs the body again or fails. Both are
-constructs of their own in `retryStmt manager shouldRetry body`, so they are calls with a target like any other:
-`newHere` and `methodCallHere` when `T` is a class of this module, the imported ones otherwise. The check checks
-`shouldRetry` from the set where an attempt fails.
-
-## Conditions
-
-`if` and `while` carry no tag. Which branches `G` runs is read from the condition's construct, by `runCond`: the
-literal `true` always evaluates to true, the literal `false` to false, and any other construct can evaluate to
-either, so `G` joins both branches. `F` and the check use `condOf`, what the compiler knows from the condition's
-static type, and `condOf_eq_runCond` proves the two agree.
-
-| Theorem | What it proves |
-|---|---|
-| `literal_cond_reads` | `if 1 { } else { use(v); }` has a run that takes the else branch and reads `v` with no value. |
-| `literal_cond_not_checked` | So the check rejects it. |
-| `true_cond_checked` | `if true { } else { use(v); }` passes: the else branch never runs. |
-
-Before this change `if` carried a tag that both `F` and `G` trusted, so the same condition tagged "always true"
-was proved safe while tagged "true or false" it read `v` with no value.
-
 ## Theorems
 
 ```lean
 theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
-    ∀ y, G κ c x y → ∀ v, v ∈ F c s → v ∈ y
+    ∀ y, G rd c x y → ∀ v, v ∈ F c s → v ∈ y
 
-theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked (rdOf κ) c s) :
-    ¬ ReadsUnassigned κ c x
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked rd c s) :
+    ¬ ReadsUnassigned rd c x
 ```
 
-- `F_sound`: for every construct `c` and every declaration table `κ`, any variable in the result of `F` is in all
-  the sets of `G`.
+- `F_sound`: for every construct `c` and every `rd`, any variable in the result of `F` is in all the sets of `G`.
 - `no_unassigned_read`: if `c` passes the check starting from `s`, and every variable in `s` has a value when `c`
   starts, then no execution of `c` reads a variable that has no value. For a function body, `s` holds its
   parameters, the module variables, the fields of `self` in a method, and the variables of other modules.
 
 `ignoring_calls_unsound` shows that the requirement on calls is needed: the check that takes every call to read
 nothing accepts `f()` from a set where a variable that `f` may read has no value, and `G` has a run that reads it.
-
-Before this change `G` and the check shared a free parameter `rd` for what code may read, so `no_unassigned_read`
-taken at an `rd` that gives nothing certified `f()` from a set where the module's variable has no value. Now `G`
-reads it from the declaration table, and the check must use `rdOf κ` for the theorem to apply.
 
 Both proofs are by induction on `c`, so they hold for every construct the grammar can build. They use no `sorry`
 and only Lean's three standard axioms.
@@ -143,8 +92,8 @@ and only Lean's three standard axioms.
 
 | Theorem | Statement |
 |---|---|
-| `F_while` | `F: while s = F: cond s`, for a condition that can be true or false |
-| `F_ifElse` | `F: if-else s = F: cond s \| (F: if-true (F: cond s) & F: if-false (F: cond s))`, for such a condition |
+| `F_while` | `F: while s = F: cond s` |
+| `F_ifElse` | `F: if-else s = F: cond s \| (F: if-true (F: cond s) & F: if-false (F: cond s))` |
 | `F_foreach` | `F: foreach s = F: collection s` |
 | `F_sequence` | `F: (a then b) s = F: b (F: a s)` |
 | `F_assignment` | `F: (v = e) s = F: e s \| {v}` |
@@ -152,6 +101,51 @@ and only Lean's three standard axioms.
 | `G_sequence` | `G: (a then b) x` is the sets of `G: b y` for each `y` in `G: a x` |
 | `G_ifElse` | `G: if-else x` is the sets of `G: if-true y` and `G: if-false y` for each `y` in `G: cond x` |
 | `G_while_zero`, `G_while_next` | `G: while x` has the sets for every number of iterations |
+
+## Module initialization
+
+`Init.lean` covers module initialization: the module's variable initializers, in the order of the declarations,
+followed by its `init` function. Class initialization uses the same definitions with kind `field`; its rule is
+left for later.
+
+`F` and `G` are those above. The module runs as a construct: each initializer as an assignment of its variable,
+then the `init` body. The difference from a function body is the starting set, `initStart κ`: only the variables
+of other modules, by the declaration table, so no variable of this module has a value at the start, whether or not
+a declaration lists it. `init` must assign every variable of the module, `moduleVars κ`, on every path, and code
+of this module may run only where every one has a value.
+
+| Theorem | Statement |
+|---|---|
+| `init_no_unassigned_read` | If the module passes `CheckedInit`, no execution of its initializers and `init` reads a variable that has no value. |
+| `init_assigns_all` | When `init` completes or returns, every module variable has a value. |
+| `kindMiss_not_checked` | `int a = c;` is rejected when `c` is a module variable, though no declaration lists it: the kinds decide the starting set. |
+| `body_safe_after_init` | A function body checked with the module variables in its starting set reads no variable that has no value after initialization. |
+| `checked_of_importsOnly` | Where no code of this module runs or is referred to, the check that takes such code to read nothing is the real check. |
+| `importsOnly_sound` | The imports-only rule gives no unassigned read and every module variable assigned, for every `rd`. Its proof uses the rule, through `checked_of_importsOnly`. |
+| `ignoring_here_unsound` | A check that takes code of this module to read nothing accepts `int a = f();` and `R a = {};`, and each has a run that reads `b` with no value. |
+| `weakInit_unsound` | The weak rule, which counts every variable with an initializer as assigned, accepts a module that reads `b` with no value. |
+
+The imports-only rule: no call, method call, function or method reference, `start`, `new` or client action has a
+target in this module, no call goes through a function value, and a record is of an imported type or gives every
+field. Under it, the module passes the
+check that takes code of this module to read nothing.
+
+| Module | Weak rule | Ignoring this module's code | Real check | Imports-only | At runtime |
+|---|---|---|---|---|---|
+| `int b; int a = b; function init() { b = 1; }` | accepts | | rejects | rejects | reads `b` with no value |
+| `int b; int a = f(); function init() { b = 1; }`, `f` of this module | accepts | accepts | rejects | rejects | a run of `f` reads `b` |
+| `int b; type R record {\| int x = b; \|}; R a = {}; function init() { b = 1; }` | | accepts | rejects | rejects | a run of the default reads `b` |
+| `int b; R a = {x: 1}; function init() { b = 1; }` | | | accepts | accepts | |
+| `int b; int a = m:f(); function init() { b = 1; }`, `m:f` imported | | | accepts | accepts | |
+| `int b; int a = m:pick()(); function init() { b = 1; }`, a call through a function value | | accepts | rejects | rejects | a run of the value's function reads `b` |
+
+## Parameter defaults
+
+`Defaults.lean` checks a function's parameter defaults with its body. The parameters run in order: one without a
+default is assigned by the caller, and one with a default is assigned by the caller or by the default, as the two
+branches of an `if-else`. So a default can read the parameters before it and not those after it
+(`later_not_checked`). `fn_no_unassigned_read` proves that no call reads an unassigned variable. The file also
+states a rule for record field defaults, `RecordDefaultOk`, as a proposal only.
 
 ## Files
 
@@ -162,6 +156,8 @@ and only Lean's three standard axioms.
 | [Sound.lean](DefiniteAssignment/Sound.lean) | `F_sound` and the theorems above. |
 | [References.lean](DefiniteAssignment/References.lean) | `Checked`, `ReadsUnassigned` and `no_unassigned_read`. |
 | [Mutation.lean](DefiniteAssignment/Mutation.lean) | The relaxed `if-else` rule, proved unsound. |
+| [Init.lean](DefiniteAssignment/Init.lean) | Module initialization, the imports-only rule, and the weak rule and the check that ignores this module's code, proved unsound. |
+| [Defaults.lean](DefiniteAssignment/Defaults.lean) | Parameter defaults, run in order with the body. |
 | [mutation_test.py](mutation_test.py) | Makes each rule wrong in turn and expects the build to fail. |
 
 ## Constructs with a shared rule
@@ -193,8 +189,10 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
 `mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-four
-wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
-assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
+wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
+assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
+build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
+`checked_of_importsOnly` itself. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.
 
 ```bash
@@ -205,9 +203,12 @@ python3 mutation_test.py
 
 - The theorems relate `F` and the check to `G`. That `G` describes what a Ballerina program really does is argued
   by reading its equations; Lean has no model of the Ballerina runtime to check it against.
-- That module variables, object fields and variables of other modules have a value before a function body runs is
-  taken as given. The rules for module initialization, for an `init` method assigning fields, and for `final`
-  variables are not covered.
+- That variables of other modules have a value before a module initializes is taken as given. That a module's
+  variables have one before a function body runs follows from `CheckedInit`, by `body_safe_after_init`. Class
+  initialization and `final` variables are not covered.
+- The initializers run in the order of the declarations. Whether that is the order Ballerina runs them in is not
+  modelled.
+- The construct used for a reference or a call, and the declaration table, are taken to agree with the program.
 - A variable is identified by its declaration, so a local variable is never the same variable as a module
   variable. It is not proved that a reference to a variable in the starting set always passes the check.
 - It is not proved that the compiler's analysis in `semantics/internal/cfg` computes `F`.
