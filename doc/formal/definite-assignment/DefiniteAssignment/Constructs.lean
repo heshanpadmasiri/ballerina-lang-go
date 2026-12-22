@@ -218,6 +218,26 @@ inductive VarKind where
   | external
   deriving Repr, DecidableEq
 
+/-- Where the code that `p` runs is defined, if it runs any: the target of a call, a reference, a `start` or a
+`new`. -/
+def Unchanged.target : Unchanged → Option Defined
+  | .functionReference t => some t
+  | _ => none
+
+/-- Where the code that `p` runs is defined, if it runs any: the target of a call, a method or function reference,
+a `start`, a `new` or a client action, and for a record of this module built with defaults, the defaults. -/
+def Operation.target : Operation → Option Defined
+  | .newExpr t => some t
+  | .functionCallExpr t => some t
+  | .methodCallExpr t => some t
+  | .methodReference t => some t
+  | .startAction t => some t
+  | .clientRemoteMethodCallAction t => some t
+  | .clientResourceAccessAction t => some t
+  | .recordConstructorExpr .imported => some .imported
+  | .recordConstructorExpr .hereWithDefaults => some .here
+  | _ => none
+
 /-- A Ballerina construct. `V` is the type of variables. -/
 inductive C (V : Type) : Type where
   /-- An empty list, an empty `statement-block`, or an optional part that is absent. -/
@@ -308,11 +328,17 @@ variable {V : Type}
 def Fx : C V → VSet V → Fs V
   | .none, s => .leave .normal s
   | .sequence first rest, s => (Fx first s).bind .normal (Fx rest)
-  | .unchanged _, s => .leave .normal s
+  | .unchanged p, s =>
+      match p.target with
+      | some _ => .read s
+      | none => .leave .normal s
   | .variableReferenceExpr _ _, s => .read s
   | .deferred _ vs body, s => .later s (.bound vs s (Fx body))
   | .wrapper _ part, s => Fx part s
-  | .operation _ parts, s => (Fx parts s).op
+  | .operation p parts, s =>
+      match p.target with
+      | some _ => ((Fx parts s).bind .normal Fs.read).op
+      | none => (Fx parts s).op
   | .letExpr vs value body, s =>
       ((Fx value (s \ ofList vs)).bind .normal fun n => Fx body (n ∪ ofList vs)).restore vs s
   | .logicalExpr a b, s => (Fx a s).bind .normal fun n => (Fx b n).optional n
@@ -353,55 +379,63 @@ def Fx : C V → VSet V → Fs V
   | .retryTransactionStmt args body, s => (Fx args s).bind .normal (Fx body)
   | .stmtWithOnFail stmt vs handler, s => (Fx stmt s).bind .fail fun f => .bound vs f (Fx handler)
 
-/-- The runtime behaviour for every way of leaving `c`. `G` is its value for leaving normally. -/
-def Gx : C V → VSet V → Gs V
+/-- The runtime behaviour for every way of leaving `c`. `G` is its value for leaving normally. `rd t` is the
+variables that code defined where `t` says may read: a call, a reference, a `start`, a `new`, a client action or a
+record built with the defaults of this module may read any one of them. -/
+def Gx (rd : Defined → VSet V) : C V → VSet V → Gs V
   | .none, x => .leave .normal x
-  | .sequence first rest, x => (Gx first x).bind .normal (Gx rest)
-  | .unchanged _, x => .leave .normal x
+  | .sequence first rest, x => (Gx rd first x).bind .normal (Gx rd rest)
+  | .unchanged p, x =>
+      match p.target with
+      | some t => Gs.readsAny (rd t) x
+      | none => .leave .normal x
   | .variableReferenceExpr _ v, x => .read v x
-  | .deferred _ vs body, x => .later x fun x' => .bound vs x' (Gx body)
-  | .wrapper _ part, x => Gx part x
-  | .operation _ parts, x => (Gx parts x).op
+  | .deferred _ vs body, x => .later x fun x' => .bound vs x' (Gx rd body)
+  | .wrapper _ part, x => Gx rd part x
+  | .operation p parts, x =>
+      match p.target with
+      | some t => ((Gx rd parts x).bind .normal (Gs.readsAny (rd t))).op
+      | none => (Gx rd parts x).op
   | .letExpr vs value body, x =>
-      ((Gx value (x \ ofList vs)).bind .normal fun y => Gx body (y ∪ ofList vs)).restore vs x
-  | .logicalExpr a b, x => (Gx a x).bind .normal fun y => (Gx b y).optional y
-  | .nilConditionalExpr a b, x => (Gx a x).bind .normal fun y => (Gx b y).optional y
-  | .ternaryConditionalExpr c a b, x => (Gx c x).bind .normal fun y => (Gx a y).join (Gx b y)
-  | .checkExpr e, x => (Gx e x).check
-  | .trapExpr e, x => (Gx e x).bind .panic (.leave .normal)
-  | .fromClause vs e rest, x => (Gx e x).bind .normal fun y => .each vs y (Gx rest)
-  | .whereClause e rest, x => (Gx e x).bind .normal fun y => (Gx rest y).optional y
+      ((Gx rd value (x \ ofList vs)).bind .normal fun y => Gx rd body (y ∪ ofList vs)).restore vs x
+  | .logicalExpr a b, x => (Gx rd a x).bind .normal fun y => (Gx rd b y).optional y
+  | .nilConditionalExpr a b, x => (Gx rd a x).bind .normal fun y => (Gx rd b y).optional y
+  | .ternaryConditionalExpr c a b, x => (Gx rd c x).bind .normal fun y => (Gx rd a y).join (Gx rd b y)
+  | .checkExpr e, x => (Gx rd e x).check
+  | .trapExpr e, x => (Gx rd e x).bind .panic (.leave .normal)
+  | .fromClause vs e rest, x => (Gx rd e x).bind .normal fun y => .each vs y (Gx rd rest)
+  | .whereClause e rest, x => (Gx rd e x).bind .normal fun y => (Gx rd rest y).optional y
   | .letClause vs e rest, x =>
-      ((Gx e (x \ ofList vs)).bind .normal fun y => Gx rest (y ∪ ofList vs)).restore vs x
+      ((Gx rd e (x \ ofList vs)).bind .normal fun y => Gx rd rest (y ∪ ofList vs)).restore vs x
   | .joinClause vs e l r rest, x =>
-      (Gx e x).bind .normal fun y =>
+      (Gx rd e x).bind .normal fun y =>
         .each vs y fun m =>
-          ((Gx l m).bind .normal (Gx r)).op.bind .normal fun p => (Gx rest p).optional p
-  | .groupByClause vs keys rest, x => (Gx keys x).op.bind .normal fun y => .bound vs y (Gx rest)
+          ((Gx rd l m).bind .normal (Gx rd r)).op.bind .normal fun p => (Gx rd rest p).optional p
+  | .groupByClause vs keys rest, x => (Gx rd keys x).op.bind .normal fun y => .bound vs y (Gx rd rest)
   | .localInitVarDeclStmt vs e rest, x =>
-      ((Gx e (x \ ofList vs)).bind .normal fun y => Gx rest (y ∪ ofList vs)).restore vs x
-  | .localNoInitVarDeclStmt v rest, x => (Gx rest (x \ ofList [v])).restore [v] x
-  | .assignmentStmt _ v e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
+      ((Gx rd e (x \ ofList vs)).bind .normal fun y => Gx rd rest (y ∪ ofList vs)).restore vs x
+  | .localNoInitVarDeclStmt v rest, x => (Gx rd rest (x \ ofList [v])).restore [v] x
+  | .assignmentStmt _ v e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
   | .compoundAssignmentStmt _ v e, x =>
-      ((Gs.read v x).bind .normal (Gx e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
-  | .destructuringAssignmentStmt vs e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList vs)
+      ((Gs.read v x).bind .normal (Gx rd e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .destructuringAssignmentStmt vs e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, x =>
-      (Gx e x).bind .normal fun y =>
-        ((Gx thenBlock y).guard (k ≠ .ff)).join ((Gx elseBlock y).guard (k ≠ .tt))
-  | .matchStmt e clauses, x => (Gx e x).bind .normal (Gx clauses)
+      (Gx rd e x).bind .normal fun y =>
+        ((Gx rd thenBlock y).guard (k ≠ .ff)).join ((Gx rd elseBlock y).guard (k ≠ .tt))
+  | .matchStmt e clauses, x => (Gx rd e x).bind .normal (Gx rd clauses)
   | .matchClause vs guard body rest, x =>
-      (Gs.bound vs x fun y => (Gx guard y).bind .normal (Gx body)).join
-        (((Gs.bound vs x (Gx guard)).optional x).bind .normal (Gx rest))
-  | .foreachStmt vs e body, x => (Gx e x).bind .normal fun y => .each vs y (Gx body)
-  | .whileStmt k e body, x => .loop k (Gx e) (Gx body) x
+      (Gs.bound vs x fun y => (Gx rd guard y).bind .normal (Gx rd body)).join
+        (((Gs.bound vs x (Gx rd guard)).optional x).bind .normal (Gx rd rest))
+  | .foreachStmt vs e body, x => (Gx rd e x).bind .normal fun y => .each vs y (Gx rd body)
+  | .whileStmt k e body, x => .loop k (Gx rd e) (Gx rd body) x
   | .breakStmt, x => .leave .brk x
   | .continueStmt, x => .leave .cont x
-  | .panicStmt e, x => (Gx e x).bind .normal (.leave .panic)
-  | .returnStmt e, x => (Gx e x).bind .normal (.leave .ret)
-  | .failStmt e, x => (Gx e x).bind .normal (.leave .fail)
-  | .retryStmt args body, x => (Gx args x).bind .normal (.retry (Gx body))
-  | .retryTransactionStmt args body, x => (Gx args x).bind .normal (.retry (Gx body))
-  | .stmtWithOnFail stmt vs handler, x => (Gx stmt x).bind .fail fun f => .bound vs f (Gx handler)
+  | .panicStmt e, x => (Gx rd e x).bind .normal (.leave .panic)
+  | .returnStmt e, x => (Gx rd e x).bind .normal (.leave .ret)
+  | .failStmt e, x => (Gx rd e x).bind .normal (.leave .fail)
+  | .retryStmt args body, x => (Gx rd args x).bind .normal (.retry (Gx rd body))
+  | .retryTransactionStmt args body, x => (Gx rd args x).bind .normal (.retry (Gx rd body))
+  | .stmtWithOnFail stmt vs handler, x => (Gx rd stmt x).bind .fail fun f => .bound vs f (Gx rd handler)
 
 /-- **F.** The set of variables definitely assigned at the end of `c`, when the variables in `s` are definitely
 assigned before it. It is the universal set when `c` never reaches its end. -/
@@ -410,7 +444,7 @@ def F (c : C V) (s : VSet V) : VSet V :=
 
 /-- **G.** The possible sets of variables that have a value at the end of `c`, when exactly the variables in `x`
 have a value before it. `G c x y` says that `y` is one of them. There is none when `c` never reaches its end. -/
-def G (c : C V) (x : VSet V) : VSet V → Prop :=
-  Gx c x .normal
+def G (rd : Defined → VSet V) (c : C V) (x : VSet V) : VSet V → Prop :=
+  Gx rd c x .normal
 
 end DA

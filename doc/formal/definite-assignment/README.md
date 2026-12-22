@@ -40,14 +40,17 @@ kind `k`, and so do `v = e` and `v += e`:
 `F`, `G` and the check have the same rule for every kind: what differs is which variables the starting set has.
 A field access on anything other than `self` is not a variable reference: it is an operation on a value.
 
-A function call, a method call, a function or method reference, a `start` and a `new` say where their target is
-defined: in this module (`here`) or in an imported one (`imported`). `F`, `G` and the check do not use it, because
-they do not model the body of the target; module initialization does.
+A function call, a method call, a function or method reference, a `start`, a `new` and a client action say where
+their target is defined: in this module (`here`) or in an imported one (`imported`). `G` does not run the target's
+body. It models the call as code that may read any one variable of `rd t`, where `t` is where the target is
+defined, the same way a read is modelled: for each such variable that has no value, there is a run that reads it.
+The check requires every variable of `rd t` to be in the set where the call runs. For a function body, `rd .here`
+is this module's variables and `rd .imported` is other modules' variables, so the requirement holds.
 
 A `mapping-constructor-expr` that builds a record is `recordConstructorExpr k`, with three kinds: a record type of
 an imported module, a record type of this module that leaves out fields with a default, and a record type of this
-module with every field given. Only the second runs a default of this module; its parts include those defaults,
-so their reads are reads of the construction.
+module with every field given. The first runs code of an imported module, the second runs code of this module,
+the defaults, and both are modelled as a call is. The third runs no code.
 
 `Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
 set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
@@ -58,16 +61,19 @@ is checked like a reference.
 
 ```lean
 theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
-    ∀ y, G c x y → ∀ v, v ∈ F c s → v ∈ y
+    ∀ y, G rd c x y → ∀ v, v ∈ F c s → v ∈ y
 
-theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked c s) :
-    ¬ ReadsUnassigned c x
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked rd c s) :
+    ¬ ReadsUnassigned rd c x
 ```
 
-- `F_sound`: for every construct `c`, any variable in the result of `F` is in all the sets of `G`.
+- `F_sound`: for every construct `c` and every `rd`, any variable in the result of `F` is in all the sets of `G`.
 - `no_unassigned_read`: if `c` passes the check starting from `s`, and every variable in `s` has a value when `c`
   starts, then no execution of `c` reads a variable that has no value. For a function body, `s` holds its
   parameters, the module variables, the fields of `self` in a method, and the variables of other modules.
+
+`ignoring_calls_unsound` shows that the requirement on calls is needed: the check that takes every call to read
+nothing accepts `f()` from a set where a variable that `f` may read has no value, and `G` has a run that reads it.
 
 Both proofs are by induction on `c`, so they hold for every construct the grammar can build. They use no `sorry`
 and only Lean's three standard axioms.
@@ -125,9 +131,9 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers eight
-wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, references and compound
-assignment, and the build rejects all of them. A failed build shows that the proof does not go through for the
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers ten
+wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, references, compound
+assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.
 
 ```bash

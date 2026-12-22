@@ -327,6 +327,11 @@ def each (vs : List V) (x : VSet V) (k : VSet V → Gs V) : Gs V :=
 def read (v : V) (x : VSet V) : Gs V :=
   fun e y => (e = .normal ∨ (e = .unassignedRead ∧ ¬ v ∈ x)) ∧ y = x
 
+/-- Running code that may read any variable of `r`, and assigns nothing. If some variable of `r` has no value,
+some run reads it: an unassigned read. -/
+def readsAny (r : VSet V) (x : VSet V) : Gs V :=
+  fun e y => (e = .normal ∨ (e = .unassignedRead ∧ ∃ v, v ∈ r ∧ ¬ v ∈ x)) ∧ y = x
+
 /-- A body `k` that runs later or on another strand. Where it appears nothing is assigned. When it runs, every
 variable that had a value where it appeared still has one. Only an unassigned read in it is recorded. -/
 def later (x : VSet V) (k : VSet V → Gs V) : Gs V :=
@@ -601,6 +606,10 @@ theorem Sound.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} 
     (fun _ h => Sound.bound vs h hk) x hnx
 
 theorem Sound.read {s x : VSet V} (v : V) (h : s ⊆ x) : Sound (Fs.read s) (Gs.read v x) := by
+  rintro e y ⟨he, rfl⟩
+  rcases he with rfl | ⟨rfl, _⟩ <;> exact h
+
+theorem Sound.readsAny {s x : VSet V} (r : VSet V) (h : s ⊆ x) : Sound (Fs.read s) (Gs.readsAny r x) := by
   rintro e y ⟨he, rfl⟩
   rcases he with rfl | ⟨rfl, _⟩ <;> exact h
 

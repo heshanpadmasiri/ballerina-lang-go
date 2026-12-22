@@ -29,64 +29,64 @@ namespace DA
 
 open VSet
 
-variable {V : Type}
+variable {V : Type} {rd : Defined → VSet V}
 
 /-- **The check.** Every read of a variable in `c` is at a point where the variable is in the set that `F`
 gives for that point, when `s` is the set before `c`. -/
-def Checked : C V → VSet V → Prop
+def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .none, _ => True
-  | .sequence first rest, s => Checked first s ∧ Checked rest (F first s)
-  | .unchanged _, _ => True
+  | .sequence first rest, s => Checked rd first s ∧ Checked rd rest (F first s)
+  | .unchanged p, s => ∀ t, p.target = some t → rd t ⊆ s
   | .variableReferenceExpr _ v, s => v ∈ s
-  | .deferred _ vs body, s => Checked body ((s \ ofList vs) ∪ ofList vs)
-  | .wrapper _ part, s => Checked part s
-  | .operation _ parts, s => Checked parts s
+  | .deferred _ vs body, s => Checked rd body ((s \ ofList vs) ∪ ofList vs)
+  | .wrapper _ part, s => Checked rd part s
+  | .operation p parts, s => Checked rd parts s ∧ ∀ t, p.target = some t → rd t ⊆ F parts s
   | .letExpr vs value body, s =>
-      Checked value (s \ ofList vs) ∧ Checked body (F value (s \ ofList vs) ∪ ofList vs)
-  | .logicalExpr a b, s => Checked a s ∧ Checked b (F a s)
-  | .nilConditionalExpr a b, s => Checked a s ∧ Checked b (F a s)
-  | .ternaryConditionalExpr c a b, s => Checked c s ∧ Checked a (F c s) ∧ Checked b (F c s)
-  | .checkExpr e, s => Checked e s
-  | .trapExpr e, s => Checked e s
-  | .fromClause vs e rest, s => Checked e s ∧ Checked rest ((F e s \ ofList vs) ∪ ofList vs)
-  | .whereClause e rest, s => Checked e s ∧ Checked rest (F e s)
+      Checked rd value (s \ ofList vs) ∧ Checked rd body (F value (s \ ofList vs) ∪ ofList vs)
+  | .logicalExpr a b, s => Checked rd a s ∧ Checked rd b (F a s)
+  | .nilConditionalExpr a b, s => Checked rd a s ∧ Checked rd b (F a s)
+  | .ternaryConditionalExpr c a b, s => Checked rd c s ∧ Checked rd a (F c s) ∧ Checked rd b (F c s)
+  | .checkExpr e, s => Checked rd e s
+  | .trapExpr e, s => Checked rd e s
+  | .fromClause vs e rest, s => Checked rd e s ∧ Checked rd rest ((F e s \ ofList vs) ∪ ofList vs)
+  | .whereClause e rest, s => Checked rd e s ∧ Checked rd rest (F e s)
   | .letClause vs e rest, s =>
-      Checked e (s \ ofList vs) ∧ Checked rest (F e (s \ ofList vs) ∪ ofList vs)
+      Checked rd e (s \ ofList vs) ∧ Checked rd rest (F e (s \ ofList vs) ∪ ofList vs)
   | .joinClause vs e l r rest, s =>
-      Checked e s ∧ Checked l ((F e s \ ofList vs) ∪ ofList vs) ∧
-        Checked r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
-        Checked rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
+      Checked rd e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
+        Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
+        Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
   | .groupByClause vs keys rest, s =>
-      Checked keys s ∧ Checked rest ((F keys s \ ofList vs) ∪ ofList vs)
+      Checked rd keys s ∧ Checked rd rest ((F keys s \ ofList vs) ∪ ofList vs)
   | .localInitVarDeclStmt vs e rest, s =>
-      Checked e (s \ ofList vs) ∧ Checked rest (F e (s \ ofList vs) ∪ ofList vs)
-  | .localNoInitVarDeclStmt v rest, s => Checked rest (s \ ofList [v])
-  | .assignmentStmt _ _ e, s => Checked e s
-  | .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked e s
-  | .destructuringAssignmentStmt _ e, s => Checked e s
+      Checked rd e (s \ ofList vs) ∧ Checked rd rest (F e (s \ ofList vs) ∪ ofList vs)
+  | .localNoInitVarDeclStmt v rest, s => Checked rd rest (s \ ofList [v])
+  | .assignmentStmt _ _ e, s => Checked rd e s
+  | .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked rd e s
+  | .destructuringAssignmentStmt _ e, s => Checked rd e s
   | .ifElseStmt k e thenBlock elseBlock, s =>
-      Checked e s ∧ Checked thenBlock (k.onTrue (F e s)) ∧ Checked elseBlock (k.onFalse (F e s))
-  | .matchStmt e clauses, s => Checked e s ∧ Checked clauses (F e s)
+      Checked rd e s ∧ Checked rd thenBlock (k.onTrue (F e s)) ∧ Checked rd elseBlock (k.onFalse (F e s))
+  | .matchStmt e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)
   | .matchClause vs guard body rest, s =>
-      Checked guard ((s \ ofList vs) ∪ ofList vs) ∧
-        Checked body (F guard ((s \ ofList vs) ∪ ofList vs)) ∧
-        Checked rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
-  | .foreachStmt vs e body, s => Checked e s ∧ Checked body ((F e s \ ofList vs) ∪ ofList vs)
-  | .whileStmt k e body, s => Checked e s ∧ Checked body (k.onTrue (F e s))
+      Checked rd guard ((s \ ofList vs) ∪ ofList vs) ∧
+        Checked rd body (F guard ((s \ ofList vs) ∪ ofList vs)) ∧
+        Checked rd rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
+  | .foreachStmt vs e body, s => Checked rd e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
+  | .whileStmt k e body, s => Checked rd e s ∧ Checked rd body (k.onTrue (F e s))
   | .breakStmt, _ => True
   | .continueStmt, _ => True
-  | .panicStmt e, s => Checked e s
-  | .returnStmt e, s => Checked e s
-  | .failStmt e, s => Checked e s
-  | .retryStmt args body, s => Checked args s ∧ Checked body (F args s)
-  | .retryTransactionStmt args body, s => Checked args s ∧ Checked body (F args s)
+  | .panicStmt e, s => Checked rd e s
+  | .returnStmt e, s => Checked rd e s
+  | .failStmt e, s => Checked rd e s
+  | .retryStmt args body, s => Checked rd args s ∧ Checked rd body (F args s)
+  | .retryTransactionStmt args body, s => Checked rd args s ∧ Checked rd body (F args s)
   | .stmtWithOnFail stmt vs handler, s =>
-      Checked stmt s ∧ Checked handler ((Fx stmt s .fail \ ofList vs) ∪ ofList vs)
+      Checked rd stmt s ∧ Checked rd handler ((Fx stmt s .fail \ ofList vs) ∪ ofList vs)
 
 /-- **An unassigned read.** Some execution of `c` reads a variable that has no value, when exactly the
 variables in `x` have a value before `c`. -/
-def ReadsUnassigned (c : C V) (x : VSet V) : Prop :=
-  ∃ y, Gx c x .unassignedRead y
+def ReadsUnassigned (rd : Defined → VSet V) (c : C V) (x : VSet V) : Prop :=
+  ∃ y, Gx rd c x .unassignedRead y
 
 /-! ## No unassigned read, for each operation -/
 
@@ -128,6 +128,12 @@ theorem Safe.restore {R : Gs V} (vs : List V) (x : VSet V) (hR : Safe R) : Safe 
 theorem Safe.bound {k : VSet V → Gs V} (vs : List V) (x : VSet V)
     (hk : Safe (k ((x \ ofList vs) ∪ ofList vs))) : Safe (Gs.bound vs x k) :=
   Safe.restore vs x hk
+
+theorem Safe.readsAny {r x : VSet V} (h : r ⊆ x) : Safe (Gs.readsAny r x) := by
+  rintro y ⟨he, _⟩
+  rcases he with he | ⟨_, v, hv, hn⟩
+  · exact absurd he (by decide)
+  · exact hn (h v hv)
 
 theorem Safe.read {v : V} {x : VSet V} (h : v ∈ x) : Safe (Gs.read v x) := by
   rintro y ⟨he, _⟩
@@ -209,21 +215,34 @@ theorem Safe.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (
 /-! ## No unassigned read, for every construct -/
 
 /-- A checked construct is safe from every runtime set that has the variables of the static set. -/
-theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked c s → Safe (Gx c x) := by
+theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (Gx rd c x) := by
   induction c with
   | none => intro s x _ _; exact Safe.leave x (by decide)
   | sequence first rest ih₁ ih₂ =>
     intro s x h hc
     exact Safe.bind (ih₁ s x h hc.1) fun y hy =>
       ih₂ _ y (Fx_sound first s x h .normal y hy) hc.2
-  | unchanged p => intro s x _ _; exact Safe.leave x (by decide)
+  | unchanged p =>
+    intro s x h hc
+    show Safe (match p.target with | some t => Gs.readsAny (rd t) x | none => Gs.leave .normal x)
+    split
+    · next t ht => exact Safe.readsAny (sub_trans (hc t ht) h)
+    · exact Safe.leave x (by decide)
   | variableReferenceExpr k v => intro s x h hc; exact Safe.read (h v hc)
   | deferred p vs body ih =>
     intro s x h hc
     exact Safe.later fun x' hx' =>
       Safe.bound vs x' (ih _ _ (union_sub_union _ (diff_sub_diff _ (sub_trans h hx'))) hc)
   | wrapper p part ih => intro s x h hc; exact ih s x h hc
-  | operation p parts ih => intro s x h hc; exact Safe.op (ih s x h hc)
+  | operation p parts ih =>
+    intro s x h hc
+    show Safe (match p.target with
+      | some t => ((Gx rd parts x).bind .normal (Gs.readsAny (rd t))).op | none => (Gx rd parts x).op)
+    split
+    · next t ht =>
+      exact Safe.op (Safe.bind (ih s x h hc.1) fun y hy =>
+        Safe.readsAny (sub_trans (hc.2 t ht) (Fx_sound parts s x h .normal y hy)))
+    · exact Safe.op (ih s x h hc.1)
   | letExpr vs value body ihv ihb =>
     intro s x h hc
     have hd := diff_sub_diff (ofList vs) h
@@ -271,13 +290,13 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked c s → Safe (Gx c
         (Ext.optional (sub_refl _) (Fx_ext rest _))
     · intro s' x' h'
       exact Sound.bind .normal
-        (Sound.op (Sound.bind .normal (Fx_sound l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
+        (Sound.op (Sound.bind .normal (Fx_sound (rd := rd) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
         fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
     · intro x' hx'
-      have hlr := Sound.op (Sound.bind .normal (Fx_sound l _ x' hx') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂)
+      have hlr := Sound.op (Sound.bind .normal (Fx_sound (rd := rd) l _ x' hx') fun y₂ hy₂ => Fx_sound (rd := rd) r _ y₂ hy₂)
       refine Safe.bind
         (Safe.op (Safe.bind (ihl _ x' hx' hc.2.1) fun y₂ hy₂ =>
-          ihr _ y₂ (Fx_sound l _ x' hx' .normal y₂ hy₂) hc.2.2.1))
+          ihr _ y₂ (Fx_sound (rd := rd) l _ x' hx' .normal y₂ hy₂) hc.2.2.1))
         fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2)
       have := hlr .normal p hp
       simpa [F, Fs.op, Fs.bind] using this
@@ -366,8 +385,21 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked c s → Safe (Gx c
 for a function body, its parameters, the module variables and object fields, and the variables of other
 modules. If every variable in `s` has a value when `c` starts, and `c` passes the check, then no execution of
 `c` reads a variable that has no value. -/
-theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked c s) :
-    ¬ ReadsUnassigned c x :=
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked rd c s) :
+    ¬ ReadsUnassigned rd c x :=
   fun ⟨y, hy⟩ => checked_safe c s x h hc y hy
+
+/-- **A check that ignores calls is unsound.** The check with `rd` giving no variable for every target is the
+check that ignores what a call may read. `f()`, where `f` is defined in this module and may read the module's one
+variable, passes it from a set where that variable has no value, and some run of it reads the variable. The real
+check rejects it. -/
+theorem ignoring_calls_unsound :
+    ∃ (rd : Defined → VSet Unit) (c : C Unit),
+      Checked (fun _ _ => False) c (fun _ => False) ∧ ReadsUnassigned rd c (fun _ => False) ∧
+        ¬ Checked rd c (fun _ => False) :=
+  ⟨fun _ _ => True, .operation (.functionCallExpr .here) .none,
+    ⟨trivial, fun _ _ _ h => h.elim⟩,
+    ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), trivial, id⟩, rfl⟩⟩)⟩,
+    fun h => h.2 .here rfl () trivial⟩
 
 end DA

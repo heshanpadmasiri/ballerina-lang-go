@@ -89,8 +89,22 @@ MUTATIONS = [
         "compound assignment: read not checked",
         "`v += e` is accepted when v is not assigned",
         "DefiniteAssignment/References.lean",
-        "| .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked e s",
-        "| .compoundAssignmentStmt _ _ e, s => True ∧ Checked e s",
+        "| .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked rd e s",
+        "| .compoundAssignmentStmt _ _ e, s => True ∧ Checked rd e s",
+    ),
+    (
+        "call: what it may read not checked",
+        "a call, reference, start, new or record with defaults is accepted whatever its code may read",
+        "DefiniteAssignment/References.lean",
+        "  | .operation p parts, s => Checked rd parts s ∧ ∀ t, p.target = some t → rd t ⊆ F parts s",
+        "  | .operation p parts, s => Checked rd parts s",
+    ),
+    (
+        "call: reads nothing at runtime",
+        "at runtime a call, reference, start, new or record with defaults reads no variable",
+        "DefiniteAssignment/Constructs.lean",
+        "      | some t => ((Gx rd parts x).bind .normal (Gs.readsAny (rd t))).op",
+        "      | some t => (Gx rd parts x).op",
     ),
 ]
 
