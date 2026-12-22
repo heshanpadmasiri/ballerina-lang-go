@@ -135,6 +135,13 @@ MUTATIONS = [
         "| .externalRef _, _ => True",
     ),
     (
+        "configurable reference: not checked",
+        "a reference to a configurable variable is accepted wherever it appears",
+        "DefiniteAssignment/References.lean",
+        "  | .configurableRef v, s => v ∈ s",
+        "  | .configurableRef v, s => True",
+    ),
+    (
         "module compound assignment: read not checked",
         "`x += e` to a module variable is accepted when x is not assigned",
         "DefiniteAssignment/References.lean",

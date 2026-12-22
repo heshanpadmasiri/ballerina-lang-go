@@ -45,6 +45,7 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
   | moduleRef v => intro s; exact Ext.read s
   | fieldRef v => intro s; exact Ext.read s
   | externalRef v => intro s; exact Ext.read s
+  | configurableRef v => intro s; exact Ext.read s
   | deferred p vs body ih => intro s; exact Ext.later (Ext.bound vs (ih _))
   | wrapper p part ih => intro s; exact ih s
   | operation p parts ih =>
@@ -160,6 +161,7 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
   | moduleRef v => intro s x h; exact Sound.read v h
   | fieldRef v => intro s x h; exact Sound.read v h
   | externalRef v => intro s x h; exact Sound.read v h
+  | configurableRef v => intro s x h; exact Sound.read v h
   | deferred p vs body ih => intro s x h; exact Sound.later h fun x' hx' => Sound.bound vs hx' ih
   | wrapper p part ih => intro s x h; exact ih s x h
   | operation p parts ih =>

@@ -41,6 +41,7 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .moduleRef v, s => v ∈ s
   | .fieldRef v, s => v ∈ s
   | .externalRef v, s => v ∈ s
+  | .configurableRef v, s => v ∈ s
   | .deferred _ vs body, s => Checked rd body ((s \ ofList vs) ∪ ofList vs)
   | .wrapper _ part, s => Checked rd part s
   | .operation p parts, s => Checked rd parts s ∧ ∀ t, p.target = some t → rd t ⊆ F parts s
@@ -276,6 +277,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
   | moduleRef v => intro s x h hc; exact Safe.read (h v hc)
   | fieldRef v => intro s x h hc; exact Safe.read (h v hc)
   | externalRef v => intro s x h hc; exact Safe.read (h v hc)
+  | configurableRef v => intro s x h hc; exact Safe.read (h v hc)
   | deferred p vs body ih =>
     intro s x h hc
     exact Safe.later fun x' hx' =>

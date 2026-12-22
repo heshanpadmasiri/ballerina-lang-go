@@ -36,6 +36,7 @@ compound assignments are split the same way.
 | `moduleRef v` | `x` | A variable of this module. In a function body it is in the starting set; in module initialization it is not. `moduleAssign` assigns it. |
 | `fieldRef v` | `self.x` | A field of the object a method runs on, in the starting set of a method. `fieldAssign` assigns it. |
 | `externalRef v` | `m:x` | A variable of another module, initialized before this one, so in every starting set. |
+| `configurableRef v` | `x` | A `configurable` variable of this module. Its value is supplied before the module initializes, so it is in every starting set; its default is not checked as an initializer. |
 
 A declaration table `κ : V → VarKind` gives the kind of every variable. It decides the starting sets
 (`bodyStart`, and `initStart` in module initialization) and what code may read at a call (`rdOf κ`): code of this
@@ -191,7 +192,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-three
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-four
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.

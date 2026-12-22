@@ -237,6 +237,8 @@ inductive VarKind where
   | field
   /-- A variable of another module: `m:x`. -/
   | external
+  /-- A `configurable` module variable of this module. It has its value before the module initializes. -/
+  | configurable
   deriving Repr, DecidableEq
 
 /-- Where the code that `p` runs is defined, if it runs any. None does: taking a reference to a function runs
@@ -284,6 +286,8 @@ inductive C (V : Type) : Type where
   | fieldRef (v : V)
   /-- `variable-reference-expr` `m:x` for a variable `v` of another module. -/
   | externalRef (v : V)
+  /-- `variable-reference-expr` `x` for a `configurable` variable `v` of this module. -/
+  | configurableRef (v : V)
   /-- A production whose body runs later or on another strand. `vs` is its parameters, which have a value in
   the body. -/
   | deferred (p : Deferred) (vs : List V) (body : C V)
@@ -413,6 +417,7 @@ def Fx : C V → VSet V → Fs V
   | .moduleRef _, s => .read s
   | .fieldRef _, s => .read s
   | .externalRef _, s => .read s
+  | .configurableRef _, s => .read s
   | .deferred _ vs body, s => .later s (.bound vs s (Fx body))
   | .wrapper _ part, s => Fx part s
   | .operation p parts, s =>
@@ -500,6 +505,7 @@ def Gx (κ : V → VarKind) : C V → VSet V → Gs V
   | .moduleRef v, x => .read v x
   | .fieldRef v, x => .read v x
   | .externalRef v, x => .read v x
+  | .configurableRef v, x => .read v x
   | .deferred _ vs body, x => .later x fun x' => .bound vs x' (Gx κ body)
   | .wrapper _ part, x => Gx κ part x
   | .operation p parts, x =>
