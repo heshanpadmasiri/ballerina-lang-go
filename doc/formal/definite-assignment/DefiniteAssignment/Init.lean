@@ -187,6 +187,8 @@ def ReadsDirect (v : V) : C V → Prop
   | .matchStmt e clauses => ReadsDirect v e ∨ ReadsDirect v clauses
   | .matchClause _ guard body rest => ReadsDirect v guard ∨ ReadsDirect v body ∨ ReadsDirect v rest
   | .foreachStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
+  | .foreachObjectHere _ e body => ReadsDirect v e ∨ ReadsDirect v body
+  | .foreachObjectImported _ e body => ReadsDirect v e ∨ ReadsDirect v body
   | .whileStmt e body => ReadsDirect v e ∨ ReadsDirect v body
   | .breakStmt => False
   | .continueStmt => False
@@ -403,6 +405,8 @@ def ImportsOnly : C V → Prop
   | .matchStmt e clauses => ImportsOnly e ∧ ImportsOnly clauses
   | .matchClause _ guard body rest => ImportsOnly guard ∧ ImportsOnly body ∧ ImportsOnly rest
   | .foreachStmt _ e body => ImportsOnly e ∧ ImportsOnly body
+  | .foreachObjectHere _ _ _ => False
+  | .foreachObjectImported _ e body => ImportsOnly e ∧ ImportsOnly body
   | .whileStmt e body => ImportsOnly e ∧ ImportsOnly body
   | .breakStmt => True
   | .continueStmt => True
@@ -434,6 +438,8 @@ theorem checked_of_importsOnly (rd : Defined → VSet V) (c : C V) :
     | here => exact absurd ht hi.1
     | imported => exact hc.2 .imported ht
     | unknown => exact absurd ht hi.2.1
+  case foreachObjectImported vs e body ihe ihb =>
+    exact ⟨ihe s hi.1 hc.1, hc.2.1, ihb _ hi.2 hc.2.2⟩
   all_goals simp_all [ImportsOnly, Checked]
 
 /-- **The imports-only rule for a module.** The initializers and `init` run and refer to no code of this module
@@ -754,6 +760,39 @@ theorem viaRetryImported_importsOnly : ImportsOnlyInit κM viaRetryImported := b
     simp [viaRetryImported, InitUnit.toC, runAll, Decl.run, Fx, Fs.bind, Fs.leave, Fs.op, Fs.read, initB, one,
       Unchanged.target, Operation.target]
     repeat' constructor
+
+/-- `int b; object {} a = object { function init() { _ = b; } }; function init() { b = 1; }`: the object
+constructor's `init` is code of this module. -/
+def viaObject : InitUnit MV := ⟨[⟨.b, none⟩, ⟨.a, some (.operation .objectConstructorExpr .none)⟩], initB⟩
+
+/-- Building the object has a run that reads `b` before `init` assigns it. -/
+theorem viaObject_reads_unassigned : ReadsUnassigned κM viaObject.toC empty :=
+  ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩,
+    Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl (Or.inr ⟨empty, ⟨rfl, rfl⟩,
+      ⟨Or.inr ⟨rfl, .b, (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩⟩⟩
+
+/-- The imports-only rule rejects it. -/
+theorem viaObject_not_importsOnly : ¬ ImportsOnlyInit κM viaObject :=
+  fun h => h.1.2.1.1 rfl
+
+/-- `int b; int a = 1; function init() { foreach var _ in a { } b = 1; }`, iterating over an object of a class
+of this module, whose `iterator()` may read `b`. -/
+def viaIter : InitUnit MV :=
+  ⟨[⟨.b, none⟩, ⟨.a, some one⟩], .sequence (.foreachObjectHere [] (.moduleRef .a) .none) initB⟩
+
+/-- The call of `iterator()` has a run that reads `b` before `init` assigns it. -/
+theorem viaIter_reads_unassigned : ReadsUnassigned κM viaIter.toC empty := by
+  refine ⟨_, Or.inr ⟨empty, ⟨rfl, rfl⟩, Or.inr ⟨empty ∪ VSet.ofList [MV.a], Or.inr ⟨empty, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩,
+    Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨Or.inl rfl, rfl⟩,
+      ⟨Or.inr ⟨rfl, .b, (fun h => by cases h), ?_⟩, rfl⟩⟩)⟩⟩⟩⟩⟩
+  rintro (h | h)
+  · exact h
+  · cases h with
+    | tail _ h => cases h
+
+/-- The imports-only rule rejects it: the object's class is of this module. -/
+theorem viaIter_not_importsOnly : ¬ ImportsOnlyInit κM viaIter :=
+  fun h => h.1.2.2.1.elim
 
 end InitExample
 

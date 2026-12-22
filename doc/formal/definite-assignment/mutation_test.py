@@ -325,6 +325,20 @@ MUTATIONS = [
         "  True ∧ CheckedClassWith (noHere (rdOf κ)) κ u",
     ),
     (
+        "object constructor: runs no code",
+        "an `object-constructor-expr` runs no code of this module, as before",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .objectConstructorExpr => some .here\n",
+        "",
+    ),
+    (
+        "imports-only: foreach over an object of this module allowed",
+        "the imports-only rule lets `foreach` iterate over an object of a class of this module",
+        "DefiniteAssignment/Init.lean",
+        "  | .foreachObjectHere _ _ _ => False",
+        "  | .foreachObjectHere _ e body => ImportsOnly e ∧ ImportsOnly body",
+    ),
+    (
         "parameter default: later parameters",
         "a parameter default is checked with every parameter assigned",
         "DefiniteAssignment/Defaults.lean",
