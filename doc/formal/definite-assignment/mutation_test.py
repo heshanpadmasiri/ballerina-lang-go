@@ -280,8 +280,8 @@ MUTATIONS = [
         "parameter default: later parameters",
         "a parameter default is checked with every parameter assigned",
         "DefiniteAssignment/Defaults.lean",
-        "  Checked rd (paramsRun ps body) (s \\ ofList (ps.map (·.v)))",
-        "  Checked rd (paramsRun ps body) (s ∪ ofList (ps.map (·.v)))",
+        "  Checked (rdOf κ) (paramsRun ps body) (s \\ ofList (ps.map (·.v)))",
+        "  Checked (rdOf κ) (paramsRun ps body) (s ∪ ofList (ps.map (·.v)))",
     ),
     (
         "two stages: initializer assumes every initialized variable",
@@ -301,9 +301,9 @@ MUTATIONS = [
         "two stages: return from init not checked",
         "a module variable need not be assigned when init returns early",
         "DefiniteAssignment/Init.lean",
-        """    Checked rd u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
+        """    Checked (rdOf κ) u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
     moduleVars κ ⊆ Fx u.body (stage2Set κ u) .ret""",
-        """    Checked rd u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
+        """    Checked (rdOf κ) u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
     True""",
     ),
 ]

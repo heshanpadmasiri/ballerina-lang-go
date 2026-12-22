@@ -37,7 +37,7 @@ namespace DA
 
 open VSet
 
-variable {V : Type} {rd : Defined → VSet V}
+variable {V : Type} {κ : V → VarKind}
 
 /-- A parameter, with its default if it has one. -/
 structure Param (V : Type) where
@@ -58,26 +58,26 @@ def paramsRun : List (Param V) → C V → C V
 
 /-- **The check for a function with defaults.** The defaults and the body are checked in order from `s`, the set
 for the body, without the parameters. -/
-def CheckedFn (rd : Defined → VSet V) (ps : List (Param V)) (body : C V) (s : VSet V) : Prop :=
-  Checked rd (paramsRun ps body) (s \ ofList (ps.map (·.v)))
+def CheckedFn (κ : V → VarKind) (ps : List (Param V)) (body : C V) (s : VSet V) : Prop :=
+  Checked (rdOf κ) (paramsRun ps body) (s \ ofList (ps.map (·.v)))
 
 /-- **Parameter defaults read only assigned variables.** If the function passes the check, no call of it, with
 or without the defaults, reads a variable that has no value, in a default or in the body. -/
 theorem fn_no_unassigned_read (ps : List (Param V)) (body : C V) (s x : VSet V)
-    (h : s \ ofList (ps.map (·.v)) ⊆ x) (hc : CheckedFn rd ps body s) :
-    ¬ ReadsUnassigned rd (paramsRun ps body) x :=
+    (h : s \ ofList (ps.map (·.v)) ⊆ x) (hc : CheckedFn κ ps body s) :
+    ¬ ReadsUnassigned κ (paramsRun ps body) x :=
   no_unassigned_read _ _ x h hc
 
 /-- **The proposed rule for a record field's default.** `e` reads no variable outside `s` without the module's
 variables `ms`, and calls only what imported modules define. `s` is the set for a function body of the module. -/
-def RecordDefaultOk (rd : Defined → VSet V) (ms : List V) (e : C V) (s : VSet V) : Prop :=
-  ImportsOnly e ∧ Checked rd e (s \ ofList ms)
+def RecordDefaultOk (κ : V → VarKind) (ms : List V) (e : C V) (s : VSet V) : Prop :=
+  ImportsOnly e ∧ Checked (rdOf κ) e (s \ ofList ms)
 
 /-- **A record field's default is safe wherever it runs.** If it passes the proposed rule, it reads no variable
 that has no value at any point where the variables of `s` other than the module's have a value: during module
 initialization, and after it. -/
 theorem recordDefault_safe (ms : List V) (e : C V) (s x : VSet V) (h : s \ ofList ms ⊆ x)
-    (hc : RecordDefaultOk rd ms e s) : ¬ ReadsUnassigned rd e x :=
+    (hc : RecordDefaultOk κ ms e s) : ¬ ReadsUnassigned κ e x :=
   no_unassigned_read e _ x h hc.2
 
 namespace DefaultExample
@@ -98,18 +98,18 @@ def earlier : List (Param PV) := [⟨.a, none⟩, ⟨.b, some (.localRef .a)⟩]
 def later : List (Param PV) := [⟨.b, some (.localRef .a)⟩, ⟨.a, some (.unchanged .literal)⟩]
 
 /-- A default can read an earlier parameter. -/
-theorem earlier_checked (rd : Defined → VSet PV) : CheckedFn rd earlier .none empty := by
+theorem earlier_checked (κ : PV → VarKind) : CheckedFn κ earlier .none empty := by
   refine ⟨trivial, ⟨trivial, trivial, ?_⟩, trivial⟩
   exact Or.inr (List.mem_singleton.mpr rfl)
 
 /-- When `b` takes its default, it reads `a` before `a` has a value. -/
-theorem later_reads_unassigned (rd : Defined → VSet PV) : ReadsUnassigned rd (paramsRun later .none) (empty \ ofList (later.map (·.v))) :=
+theorem later_reads_unassigned (κ : PV → VarKind) : ReadsUnassigned κ (paramsRun later .none) (empty \ ofList (later.map (·.v))) :=
   ⟨_, Or.inl ⟨by decide, Or.inr ⟨_, ⟨rfl, rfl⟩, Or.inr ⟨by decide,
     Or.inl ⟨by decide, ⟨Or.inr ⟨rfl, fun h => h.1⟩, rfl⟩⟩⟩⟩⟩⟩
 
 /-- So the check rejects a default that reads a later parameter. -/
-theorem later_not_checked (rd : Defined → VSet PV) : ¬ CheckedFn rd later .none empty :=
-  fun h => fn_no_unassigned_read later .none empty _ (sub_refl _) h (later_reads_unassigned rd)
+theorem later_not_checked (κ : PV → VarKind) : ¬ CheckedFn κ later .none empty :=
+  fun h => fn_no_unassigned_read later .none empty _ (sub_refl _) h (later_reads_unassigned κ)
 
 end DefaultExample
 

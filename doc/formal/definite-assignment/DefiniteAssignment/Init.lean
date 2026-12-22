@@ -33,11 +33,11 @@ a local variable declared without one: the `init` body must assign it on every p
 variable of the unit is checked like a reference to a local variable.
 
 `G` models a call, a reference, a `start`, a `new`, a client action, or a record built with the defaults of
-this module as code that may read any variable that `rd` gives for where it is defined: `rd .here` for this
-module, `rd .imported` for an imported one. For module initialization `rd .here` holds the module's variables and
-`rd .imported` none of them, since imports have no cycles. The check requires every variable that such code may
-read to be assigned where it runs. The imports-only rule forbids code of this module instead, and its proof uses
-that to drop the requirement for `rd .here`.
+this module as code that may read any variable that `rdOf κ` gives for where it is defined, from the declaration
+table `κ`: `rdOf κ .here` for this module, `rdOf κ .imported` for an imported one. For module initialization
+`rdOf κ .here` holds the module's variables and `rdOf κ .imported` none of them, since imports have no cycles. The
+check requires every variable that such code may read to be assigned where it runs. The imports-only rule forbids
+code of this module instead, and its proof uses that to drop the requirement for `rdOf κ .here`.
 -/
 
 namespace DA
@@ -107,14 +107,14 @@ def CheckedInit (κ : V → VarKind) (u : InitUnit V) : Prop := CheckedInitWith 
 /-- **No unassigned read during initialization.** When the module starts to initialize, the variables of other
 modules have a value. -/
 theorem init_no_unassigned_read (κ : V → VarKind) (u : InitUnit V) (x : VSet V) (h : initStart κ ⊆ x)
-    (hc : CheckedInit κ u) : ¬ ReadsUnassigned (rdOf κ) u.toC x :=
+    (hc : CheckedInit κ u) : ¬ ReadsUnassigned κ u.toC x :=
   no_unassigned_read u.toC (initStart κ) x h hc.1
 
 /-- **Initialization assigns every variable of the module**, declared or not, when `init` completes or returns. -/
-theorem init_assigns_all (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) (x : VSet V)
+theorem init_assigns_all (κ : V → VarKind) (u : InitUnit V) (x : VSet V)
     (h : initStart κ ⊆ x) (y : VSet V)
     (hF : moduleVars κ ⊆ F u.toC (initStart κ) ∧ moduleVars κ ⊆ Fx u.toC (initStart κ) .ret)
-    (hy : G rd u.toC x y ∨ Gx rd u.toC x .ret y) : moduleVars κ ⊆ y :=
+    (hy : G κ u.toC x y ∨ Gx κ u.toC x .ret y) : moduleVars κ ⊆ y :=
   hy.elim (fun hy => sub_trans hF.1 (Fx_sound u.toC (initStart κ) x h .normal y hy))
     (fun hy => sub_trans hF.2 (Fx_sound u.toC (initStart κ) x h .ret y hy))
 
@@ -122,8 +122,8 @@ theorem init_assigns_all (rd : Defined → VSet V) (κ : V → VarKind) (u : Ini
 function of the module starts from before its parameters are added, reads no variable that has no value when it
 runs from where initialization ended. -/
 theorem body_safe_after_init (κ : V → VarKind) (u : InitUnit V) (x y : VSet V) (h : initStart κ ⊆ x)
-    (hc : CheckedInit κ u) (hy : G (rdOf κ) u.toC x y ∨ Gx (rdOf κ) u.toC x .ret y) (c : C V)
-    (hb : Checked (rdOf κ) c (initStart κ ∪ moduleVars κ)) : ¬ ReadsUnassigned (rdOf κ) c y := by
+    (hc : CheckedInit κ u) (hy : G κ u.toC x y ∨ Gx κ u.toC x .ret y) (c : C V)
+    (hb : Checked (rdOf κ) c (initStart κ ∪ moduleVars κ)) : ¬ ReadsUnassigned κ c y := by
   refine no_unassigned_read c _ y ?_ hb
   have hext : ∀ e, initStart κ ⊆ Fx u.toC (initStart κ) e := Fx_ext u.toC (initStart κ)
   intro v hv
@@ -131,7 +131,7 @@ theorem body_safe_after_init (κ : V → VarKind) (u : InitUnit V) (x y : VSet V
   | inl hv =>
     exact hy.elim (fun hy => Fx_sound u.toC _ x h .normal y hy v (hext .normal v hv))
       (fun hy => Fx_sound u.toC _ x h .ret y hy v (hext .ret v hv))
-  | inr hv => exact init_assigns_all _ κ u x h y hc.2 hy v hv
+  | inr hv => exact init_assigns_all κ u x h y hc.2 hy v hv
 
 /-- **The weak rule.** Every variable that has an initializer counts as assigned from the start, the initializers
 are not checked, and the `init` body is checked as a function body in which the other variables are declared
@@ -220,20 +220,20 @@ def stage2Set (κ : V → VarKind) (u : InitUnit V) : VSet V := initStart κ ∪
 /-- **The two-stage rule.** Stage one: each initializer passes the check from `stage1Set`, and is an expression,
 which never returns. Stage two: `init` passes the check from `stage2Set`, and every variable of the module is
 assigned when it completes or returns. -/
-def TwoStage (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) : Prop :=
-  (∀ d ∈ u.decls, ∀ e, d.init = some e → Checked rd e (stage1Set κ u e) ∧ ∀ s, Fx e s .ret = univ) ∧
-    Checked rd u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
+def TwoStage (κ : V → VarKind) (u : InitUnit V) : Prop :=
+  (∀ d ∈ u.decls, ∀ e, d.init = some e → Checked (rdOf κ) e (stage1Set κ u e) ∧ ∀ s, Fx e s .ret = univ) ∧
+    Checked (rdOf κ) u.body (stage2Set κ u) ∧ moduleVars κ ⊆ F u.body (stage2Set κ u) ∧
     moduleVars κ ⊆ Fx u.body (stage2Set κ u) .ret
 
 /-- `R` never reads a variable that has no value, and every variable of `T` has a value where it completes or
 returns. -/
 def SafeEnds (R : Gs V) (T : VSet V) : Prop := Safe R ∧ ∀ y, R .normal y ∨ R .ret y → T ⊆ y
 
-theorem twoStage_run (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) (hc : TwoStage rd κ u) :
+theorem twoStage_run (κ : V → VarKind) (u : InitUnit V) (hc : TwoStage κ u) :
     ∀ (ds : List (Decl V)) (done : List V) (x : VSet V),
       (∀ d ∈ ds, d ∈ u.decls) → Respects u done ds →
       (∀ v, v ∈ u.initialized → v ∈ done ∨ v ∈ initsOf ds) →
-      initStart κ ∪ ofList done ⊆ x → SafeEnds (Gx rd (runAll ds u.body) x) (moduleVars κ) := by
+      initStart κ ∪ ofList done ⊆ x → SafeEnds (Gx κ (runAll ds u.body) x) (moduleVars κ) := by
   intro ds
   induction ds with
   | nil =>
@@ -273,9 +273,9 @@ theorem twoStage_run (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUni
         cases hw with
         | inl hw => exact hx w (Or.inl hw)
         | inr hw => exact hx w (Or.inr (hr.1 e rfl w hw.2 hw.1))
-      have hS : ∀ y, Gx rd (.moduleAssign v e) x .normal y → initStart κ ∪ ofList (done ++ [v]) ⊆ y := by
+      have hS : ∀ y, Gx κ (.moduleAssign v e) x .normal y → initStart κ ∪ ofList (done ++ [v]) ⊆ y := by
         intro y hy w hw
-        have hF := Fx_sound (rd := rd) (.moduleAssign v e) (initStart κ ∪ ofList done) x hx .normal y hy
+        have hF := Fx_sound (κ := κ) (.moduleAssign v e) (initStart κ ∪ ofList done) x hx .normal y hy
         apply hF
         show w ∈ F (.moduleAssign v e) _
         rw [F_moduleAssign]
@@ -284,8 +284,8 @@ theorem twoStage_run (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUni
         · rcases List.mem_append.mp hw with hw | hw
           · exact Or.inl (Fx_ext e _ .normal w (Or.inr hw))
           · exact Or.inr hw
-      have hrest : ∀ y, Gx rd (.moduleAssign v e) x .normal y →
-          SafeEnds (Gx rd (runAll ds u.body) y) (moduleVars κ) := fun y hy =>
+      have hrest : ∀ y, Gx κ (.moduleAssign v e) x .normal y →
+          SafeEnds (Gx κ (runAll ds u.body) y) (moduleVars κ) := fun y hy =>
         ih (done ++ [v]) y (fun d hd => hmem d (List.mem_cons_of_mem _ hd))
           (by simpa [initsOf] using hr.2)
           (fun w hw => by
@@ -303,7 +303,7 @@ theorem twoStage_run (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUni
       · exact absurd rfl hne
       · exact (hrest y₁ hy₁).2 y (Or.inl hy)
       · rcases he with ⟨_, he⟩ | ⟨_, _, he⟩
-        · have := Fx_sound (rd := rd) e (initStart κ ∪ ofList done) x hx .ret y he
+        · have := Fx_sound (κ := κ) e (initStart κ ∪ ofList done) x hx .ret y he
           rw [hre] at this
           exact fun w _ => this w trivial
         · exact absurd he.1 (by decide)
@@ -312,11 +312,11 @@ theorem twoStage_run (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUni
 /-- **The two-stage rule gives definite assignment, in every valid order.** If the module passes it, then for
 every order the initializers may run in, no execution reads a variable that has no value, and when `init`
 completes or returns every module variable has a value. -/
-theorem twoStage_sound (rd : Defined → VSet V) (κ : V → VarKind) (u : InitUnit V) (hc : TwoStage rd κ u)
+theorem twoStage_sound (κ : V → VarKind) (u : InitUnit V) (hc : TwoStage κ u)
     (ds : List (Decl V)) (hds : ValidOrder u ds) (x : VSet V) (hx : initStart κ ⊆ x) :
-    ¬ ReadsUnassigned rd (runAll ds u.body) x ∧
-      ∀ y, G rd (runAll ds u.body) x y ∨ Gx rd (runAll ds u.body) x .ret y → moduleVars κ ⊆ y := by
-  have h := twoStage_run rd κ u hc ds [] x (fun d hd => hds.1.mem_iff.mp hd) hds.2
+    ¬ ReadsUnassigned κ (runAll ds u.body) x ∧
+      ∀ y, G κ (runAll ds u.body) x y ∨ Gx κ (runAll ds u.body) x .ret y → moduleVars κ ⊆ y := by
+  have h := twoStage_run κ u hc ds [] x (fun d hd => hds.1.mem_iff.mp hd) hds.2
     (fun v hv => Or.inr ((hds.1.filterMap _).mem_iff.mpr hv)) (fun v hv => hv.elim (hx v) (fun h => by cases h))
   exact ⟨fun ⟨y, hy⟩ => h.1 y hy, h.2⟩
 
@@ -448,11 +448,11 @@ initializers and `init` reads a variable that has no value, and when `init` comp
 variable has a value. -/
 theorem importsOnly_sound (κ : V → VarKind) (u : InitUnit V) (x : VSet V) (h : initStart κ ⊆ x)
     (hc : ImportsOnlyInit κ u) :
-    ¬ ReadsUnassigned (rdOf κ) u.toC x ∧
-      ∀ y, G (rdOf κ) u.toC x y ∨ Gx (rdOf κ) u.toC x .ret y → moduleVars κ ⊆ y :=
+    ¬ ReadsUnassigned κ u.toC x ∧
+      ∀ y, G κ u.toC x y ∨ Gx κ u.toC x .ret y → moduleVars κ ⊆ y :=
   have hreal : CheckedInit κ u :=
     ⟨checked_of_importsOnly (rdOf κ) u.toC _ hc.1 hc.2.1, hc.2.2.1, hc.2.2.2⟩
-  ⟨init_no_unassigned_read κ u x h hreal, fun y hy => init_assigns_all _ κ u x h y hreal.2 hy⟩
+  ⟨init_no_unassigned_read κ u x h hreal, fun y hy => init_assigns_all κ u x h y hreal.2 hy⟩
 
 /-! ## Examples -/
 
@@ -530,18 +530,18 @@ theorem weak_accepts (e : C MV) : WeakCheckedInit κM ⟨[⟨.b, none⟩, ⟨.a,
     exact ⟨by simp [one, Fx, Fs.leave, Unchanged.target]; trivial, trivial⟩
 
 /-- `int a = b;` reads `b` before `init` assigns it. -/
-theorem direct_reads_unassigned : ReadsUnassigned rdM direct.toC empty :=
+theorem direct_reads_unassigned : ReadsUnassigned κM direct.toC empty :=
   ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩,
     Or.inl ⟨by decide, Or.inl ⟨by decide, ⟨Or.inr ⟨rfl, id⟩, rfl⟩⟩⟩⟩⟩
 
 /-- `int a = f();` has a run in which `f` reads `b` before `init` assigns it. -/
-theorem viaCall_reads_unassigned : ReadsUnassigned rdM viaCall.toC empty :=
+theorem viaCall_reads_unassigned : ReadsUnassigned κM viaCall.toC empty :=
   ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩,
     Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl (Or.inr ⟨empty, ⟨rfl, rfl⟩,
       ⟨Or.inr ⟨rfl, .b, (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩⟩⟩
 
 /-- `R a = {};` has a run in which the default of `x` reads `b` before `init` assigns it. -/
-theorem viaRecord_reads_unassigned : ReadsUnassigned rdM viaRecord.toC empty :=
+theorem viaRecord_reads_unassigned : ReadsUnassigned κM viaRecord.toC empty :=
   ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩,
     Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl (Or.inr ⟨empty, ⟨rfl, rfl⟩,
       ⟨Or.inr ⟨rfl, .b, (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩⟩⟩
@@ -574,8 +574,8 @@ theorem univ_inter_univ : (univ ∩ univ : VSet MV) = univ :=
 /-- **A check that ignores code of this module is unsound.** It accepts `int a = f();` and `R a = {};`, and each
 has a run that reads `b` before `init` assigns it. -/
 theorem ignoring_here_unsound :
-    CheckedInitWith (noHere rdM) κM viaCall ∧ ReadsUnassigned rdM viaCall.toC empty ∧
-      CheckedInitWith (noHere rdM) κM viaRecord ∧ ReadsUnassigned rdM viaRecord.toC empty :=
+    CheckedInitWith (noHere rdM) κM viaCall ∧ ReadsUnassigned κM viaCall.toC empty ∧
+      CheckedInitWith (noHere rdM) κM viaRecord ∧ ReadsUnassigned κM viaRecord.toC empty :=
   ⟨withInit_checked _ _ (here_ok _ rfl) (fun _ => by
       simp [callHere, Fx, Fs.op, Fs.bind, Fs.leave, Fs.read, Operation.target, univ_inter_univ]),
     viaCall_reads_unassigned,
@@ -620,7 +620,7 @@ theorem viaRecord_not_importsOnly : ¬ ImportsOnlyInit κM viaRecord :=
   fun h => h.1.2.1.1 rfl
 
 /-- The call through the function value has a run that reads `b` before `init` assigns it. -/
-theorem viaValue_reads_unassigned : ReadsUnassigned rdM viaValue.toC empty :=
+theorem viaValue_reads_unassigned : ReadsUnassigned κM viaValue.toC empty :=
   ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩,
     Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl (Or.inr ⟨empty,
       Or.inl (Or.inr ⟨empty, ⟨rfl, rfl⟩, ⟨Or.inl rfl, rfl⟩⟩),
@@ -633,7 +633,7 @@ theorem viaValue_ret (s : VSet MV) :
 /-- **A call through a function value needs the ban.** The module calls no function of this module, and passes
 the check that takes unknown code to read nothing, yet it reads `b` with no value. -/
 theorem ignoring_value_calls_unsound :
-    CheckedInitWith (noHere rdM) κM viaValue ∧ ReadsUnassigned rdM viaValue.toC empty := by
+    CheckedInitWith (noHere rdM) κM viaValue ∧ ReadsUnassigned κM viaValue.toC empty := by
   refine ⟨withInit_checked _ _ ?_ viaValue_ret, viaValue_reads_unassigned⟩
   intro s
   refine ⟨⟨trivial, fun t ht v hv => ?_⟩, fun t ht v hv => ?_⟩
@@ -656,7 +656,7 @@ def κC : MC → VarKind := fun _ => .module
 def kindMiss : InitUnit MC := ⟨[⟨.a, some (.moduleRef .c)⟩], .none⟩
 
 /-- `int a = c;` reads `c` when it has no value. -/
-theorem kindMiss_reads_unassigned : ReadsUnassigned (rdOf κC) kindMiss.toC (initStart κC) :=
+theorem kindMiss_reads_unassigned : ReadsUnassigned κC kindMiss.toC (initStart κC) :=
   ⟨_, Or.inl ⟨by decide, Or.inl ⟨by decide, ⟨Or.inr ⟨rfl, fun h => by cases h⟩, rfl⟩⟩⟩⟩
 
 /-- **The kinds decide it.** `c` is a module variable, so it is not in the set initialization starts from, and
@@ -696,14 +696,14 @@ theorem orderMod_checked : CheckedInit κM orderMod := by
 
 /-- But in the valid order `b`, `a`, the function is made before `a` has a value, and `G` lets its body run from
 any later state that has at least that one: a run reads `a` with no value. -/
-theorem orderBA_reads_unassigned : ReadsUnassigned rdM (runAll orderBA orderMod.body) empty :=
+theorem orderBA_reads_unassigned : ReadsUnassigned κM (runAll orderBA orderMod.body) empty :=
   ⟨_, Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inr ⟨rfl, empty, sub_refl _,
     ⟨_, ⟨Or.inr ⟨rfl, fun h => h.elim (fun h => h.1) (fun h => nomatch h)⟩, rfl⟩, rfl⟩⟩⟩⟩⟩
 
 /-- The two-stage rule rejects the module: `b`'s initializer reads `a` in its body, and `a` is not in the set
 stage one assumes for `b`, because `b` does not read `a` directly. -/
-theorem orderMod_not_twoStage : ¬ TwoStage rdM κM orderMod :=
-  fun h => (twoStage_sound rdM κM orderMod h orderBA orderBA_valid empty (fun _ h => by cases h)).1
+theorem orderMod_not_twoStage : ¬ TwoStage κM orderMod :=
+  fun h => (twoStage_sound κM orderMod h orderBA orderBA_valid empty (fun _ h => by cases h)).1
     orderBA_reads_unassigned
 
 /-- `int b; function () g = f; function init() { b = 1; }`, where `f` is a function of this module: `g`'s
@@ -722,14 +722,14 @@ end InitExample
 initializers may run in, reads a variable that has no value. -/
 theorem writtenOrder_unsound :
     CheckedInit InitExample.κM InitExample.orderMod ∧ ValidOrder InitExample.orderMod InitExample.orderBA ∧
-      ReadsUnassigned InitExample.rdM (runAll InitExample.orderBA InitExample.orderMod.body) InitExample.empty :=
+      ReadsUnassigned InitExample.κM (runAll InitExample.orderBA InitExample.orderMod.body) InitExample.empty :=
   ⟨InitExample.orderMod_checked, InitExample.orderBA_valid, InitExample.orderBA_reads_unassigned⟩
 
 /-- **The weak rule is unsound.** It accepts `int b; int a = b; function init() { b = 1; }`, whose initialization
 reads `b` before it has a value. -/
 theorem weakInit_unsound :
     WeakCheckedInit InitExample.κM InitExample.direct ∧
-      ReadsUnassigned InitExample.rdM InitExample.direct.toC InitExample.empty :=
+      ReadsUnassigned InitExample.κM InitExample.direct.toC InitExample.empty :=
   ⟨InitExample.weak_accepts _, InitExample.direct_reads_unassigned⟩
 
 end DA
