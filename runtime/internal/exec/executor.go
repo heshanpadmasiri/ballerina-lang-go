@@ -339,15 +339,12 @@ func execTerminator(ctx *extern.Context, term bir.BIRTerminator, frame *Frame) *
 		return execAlternateWaitAction(ctx, v, frame)
 	case *bir.MultipleWaitAction:
 		return execMultipleWaitAction(ctx, v, frame)
-	case *bir.Call:
-		switch v.GetKind() {
-		case bir.InstructionKindCall:
-			return execCall(ctx, v, frame)
-		case bir.InstructionKindFPCall:
-			return execFpCall(ctx, v, frame)
-		default:
-			fmt.Printf("UNKNOWN_CALL_INSTRUCTION_KIND(%d)\n", v.GetKind())
-		}
+	case *bir.FunctionCall:
+		return execFunctionCall(ctx, v, frame)
+	case *bir.MethodCall:
+		return execMethodCall(ctx, v, frame)
+	case *bir.FunctionValueCall:
+		return execFunctionValueCall(ctx, v, frame)
 	case *bir.Return:
 		return nil
 	case *bir.LockStart:
@@ -356,7 +353,7 @@ func execTerminator(ctx *extern.Context, term bir.BIRTerminator, frame *Frame) *
 	case *bir.LockEnd:
 		ctx.ReleaseLock()
 		return v.ThenBB
-	case *bir.ResourceFunctionCall:
+	case *bir.ResourceCall:
 		return execResourceCall(ctx, v, frame)
 	default:
 		fmt.Printf("UNKNOWN_TERMINATOR_TYPE(%T)\n", term)

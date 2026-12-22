@@ -403,7 +403,19 @@ func (br *birReader) readFunction() *bir.BIRFunction {
 				if target, ok := bbMap[t.FalseBB.ID.Value()]; ok {
 					t.FalseBB = target
 				}
-			case *bir.Call:
+			case *bir.FunctionCall:
+				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
+					t.ThenBB = target
+				}
+			case *bir.FunctionValueCall:
+				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
+					t.ThenBB = target
+				}
+			case *bir.MethodCall:
+				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
+					t.ThenBB = target
+				}
+			case *bir.ResourceCall:
 				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
 					t.ThenBB = target
 				}
@@ -430,10 +442,6 @@ func (br *birReader) readFunction() *bir.BIRFunction {
 					t.ThenBB = target
 				}
 			case *bir.LockEnd:
-				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
-					t.ThenBB = target
-				}
-			case *bir.ResourceFunctionCall:
 				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
 					t.ThenBB = target
 				}
@@ -886,16 +894,18 @@ func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) b
 				ID: falseBBId,
 			},
 		}
-	case bir.InstructionKindCall, bir.InstructionKindFPCall:
-		call := br.readCallSite(varMap)
+	case bir.InstructionKindCall, bir.InstructionKindFPCall, bir.InstructionKindMethodCall, bir.InstructionKindResourceCall:
+		invocation := br.readInvocation(termInstructionKind, varMap)
 		lhsOp, thenBB := br.readCallContinuation(varMap)
-		return bir.NewCall(call, thenBB, lhsOp, pos)
+		return bir.NewCall(invocation, thenBB, lhsOp, pos)
 	case bir.InstructionKindAsyncCall:
-		call := br.readCallSite(varMap)
+		var callKind uint8
+		br.read(&callKind)
+		invocation := br.readInvocation(bir.InstructionKind(callKind), varMap)
 		var isolated bool
 		br.read(&isolated)
 		lhsOp, thenBB := br.readCallContinuation(varMap)
-		return bir.NewStartAction(call, isolated, thenBB, lhsOp, pos)
+		return bir.NewStartAction(invocation, isolated, thenBB, lhsOp, pos)
 	case bir.InstructionKindWait:
 		future := br.readOperand(varMap)
 		lhsOp := br.readOperand(varMap)
@@ -936,10 +946,6 @@ func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) b
 			ThenBB:  &bir.BIRBasicBlock{ID: thenBBId},
 			LockKey: string(key),
 		}
-	case bir.InstructionKindResourceCall:
-		call := br.readCallSite(varMap)
-		lhsOp, thenBB := br.readCallContinuation(varMap)
-		return bir.NewResourceFunctionCall(call, thenBB, lhsOp, pos)
 	case bir.InstructionKindUnlock:
 		key := br.readStringCPEntry()
 		thenBBId := br.readStringCPEntry()
@@ -953,58 +959,46 @@ func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) b
 	}
 }
 
-func (br *birReader) readCallSite(varMap map[int32]*bir.BIRLocalVariableDcl) bir.CallSite {
-	var rawKind uint8
-	br.read(&rawKind)
-	kind := bir.CallKind(rawKind)
-	argCount := br.readLength()
-	args := make([]bir.BIROperand, argCount)
-	for i := range args {
-		args[i] = *br.readOperand(varMap)
-	}
-	switch kind {
-	case bir.CallKindFunction, bir.CallKindFunctionPointer, bir.CallKindMethod:
-		pkg := br.readPackageCPEntry()
-		name := br.readStringCPEntry()
-		lookupKey := br.readStringCPEntry()
-		var fpOperand, receiver *bir.BIROperand
-		switch kind {
-		case bir.CallKindFunctionPointer:
-			fpOperand = br.readOperand(varMap)
-		case bir.CallKindMethod:
-			receiver = br.readOperand(varMap)
-		case bir.CallKindFunction,
-			bir.CallKindResource:
+// readInvocation reads the invocation of the call instruction callKind.
+func (br *birReader) readInvocation(callKind bir.InstructionKind, varMap map[int32]*bir.BIRLocalVariableDcl) bir.Invocation {
+	switch callKind {
+	case bir.InstructionKindCall:
+		return &bir.FunctionInvocation{
+			CalleePkg: br.readPackageCPEntry(),
+			Name:      br.readStringCPEntry(),
+			LookupKey: string(br.readStringCPEntry()),
+			Args:      br.readOperands(varMap),
 		}
-		return bir.CallSite{
-			Kind:              kind,
-			Args:              args,
-			CalleePkg:         pkg,
-			Name:              name,
-			FunctionLookupKey: lookupKey.Value(),
-			FpOperand:         fpOperand,
-			Receiver:          receiver,
+	case bir.InstructionKindFPCall:
+		return &bir.FunctionValueInvocation{
+			Function: *br.readOperand(varMap),
+			Args:     br.readOperands(varMap),
 		}
-	case bir.CallKindResource:
-		receiver := br.readOperand(varMap)
-		methodName := br.readStringCPEntry()
-		memberName := br.readStringCPEntry()
-		segCount := br.readLength()
-		segments := make([]bir.BIROperand, segCount)
-		for i := range segments {
-			segments[i] = *br.readOperand(varMap)
+	case bir.InstructionKindMethodCall:
+		return &bir.MethodInvocation{
+			Receiver: *br.readOperand(varMap),
+			Name:     br.readStringCPEntry(),
+			Args:     br.readOperands(varMap),
 		}
-		return bir.CallSite{
-			Kind:         bir.CallKindResource,
-			Args:         args,
-			Receiver:     receiver,
-			MethodName:   methodName.Value(),
-			MemberName:   memberName.Value(),
-			PathSegments: segments,
+	case bir.InstructionKindResourceCall:
+		return &bir.ResourceInvocation{
+			Receiver:     *br.readOperand(varMap),
+			PathSegments: br.readOperands(varMap),
+			MethodName:   string(br.readStringCPEntry()),
+			MemberName:   string(br.readStringCPEntry()),
+			Args:         br.readOperands(varMap),
 		}
 	default:
-		panic(fmt.Sprintf("unsupported call site kind: %d", kind))
+		panic(fmt.Sprintf("unsupported call instruction kind: %d", callKind))
 	}
+}
+
+func (br *birReader) readOperands(varMap map[int32]*bir.BIRLocalVariableDcl) []bir.BIROperand {
+	operands := make([]bir.BIROperand, br.readLength())
+	for i := range operands {
+		operands[i] = *br.readOperand(varMap)
+	}
+	return operands
 }
 
 func (br *birReader) readCallContinuation(varMap map[int32]*bir.BIRLocalVariableDcl) (*bir.BIROperand, *bir.BIRBasicBlock) {

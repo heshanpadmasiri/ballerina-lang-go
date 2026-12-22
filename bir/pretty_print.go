@@ -206,8 +206,12 @@ func (p *PrettyPrinter) PrintInstruction(instruction BIRInstruction) string {
 		return p.PrintConstantLoad(instruction)
 	case *Goto:
 		return p.PrintGoto(instruction)
-	case *Call:
-		return p.PrintCall(instruction)
+	case *FunctionCall:
+		return p.printCall(instruction.LhsOp, &instruction.Invocation, instruction.ThenBB)
+	case *FunctionValueCall:
+		return p.printCall(instruction.LhsOp, &instruction.Invocation, instruction.ThenBB)
+	case *MethodCall:
+		return p.printCall(instruction.LhsOp, &instruction.Invocation, instruction.ThenBB)
 	case *Return:
 		return p.PrintReturn(instruction)
 	case *Branch:
@@ -232,8 +236,8 @@ func (p *PrettyPrinter) PrintInstruction(instruction BIRInstruction) string {
 		return p.PrintLockStart(instruction)
 	case *LockEnd:
 		return p.PrintLockEnd(instruction)
-	case *ResourceFunctionCall:
-		return p.PrintResourceFunctionCall(instruction)
+	case *ResourceCall:
+		return p.printCall(instruction.LhsOp, &instruction.Invocation, instruction.ThenBB)
 	case *StartAction:
 		return p.PrintStartAction(instruction)
 	case *SingleWaitAction:
@@ -487,12 +491,8 @@ func (p *PrettyPrinter) PrintGoto(g *Goto) string {
 	return fmt.Sprintf("GOTO %s;", g.ThenBB.ID.Value())
 }
 
-func (p *PrettyPrinter) PrintResourceFunctionCall(call *ResourceFunctionCall) string {
-	return fmt.Sprintf("%s = %s -> %s;", p.PrintOperand(*call.LhsOp), p.printCallSite(call.CallSite), call.ThenBB.ID.Value())
-}
-
 func (p *PrettyPrinter) PrintStartAction(action *StartAction) string {
-	return fmt.Sprintf("%s = start %s isolated=%t -> %s;", p.PrintOperand(*action.LhsOp), p.printCallSite(action.Call), action.IsIsolated, action.ThenBB.ID.Value())
+	return fmt.Sprintf("%s = start %s isolated=%t -> %s;", p.PrintOperand(*action.LhsOp), p.printInvocation(action.Invocation), action.IsIsolated, action.ThenBB.ID.Value())
 }
 
 func (p *PrettyPrinter) PrintSingleWaitAction(action *SingleWaitAction) string {
@@ -523,26 +523,22 @@ func (p *PrettyPrinter) PrintMultipleWaitAction(action *MultipleWaitAction) stri
 	return fmt.Sprintf("%s = wait {%s} -> %s;", p.PrintOperand(*action.LhsOp), fields.String(), action.ThenBB.ID.Value())
 }
 
-func (p *PrettyPrinter) PrintCall(call *Call) string {
-	return fmt.Sprintf("%s = %s -> %s;", p.PrintOperand(*call.LhsOp), p.printCallSite(call.CallSite), call.ThenBB.ID.Value())
+func (p *PrettyPrinter) printCall(lhsOp *BIROperand, invocation Invocation, thenBB *BIRBasicBlock) string {
+	return fmt.Sprintf("%s = %s -> %s;", p.PrintOperand(*lhsOp), p.printInvocation(invocation), thenBB.ID.Value())
 }
 
-func (p *PrettyPrinter) printCallSite(call CallSite) string {
-	switch call.Kind {
-	case CallKindFunction:
-		return fmt.Sprintf("%s(%s)", call.Name.Value(), p.printOperands(call.Args))
-	case CallKindFunctionPointer:
-		name := call.Name.Value()
-		if call.FpOperand != nil {
-			name = p.PrintOperand(*call.FpOperand)
-		}
-		return fmt.Sprintf("%s(%s)", name, p.printOperands(call.Args))
-	case CallKindMethod:
-		return fmt.Sprintf("%s.%s(%s)", p.PrintOperand(*call.Receiver), call.Name.Value(), p.printOperands(call.Args[1:]))
-	case CallKindResource:
-		return fmt.Sprintf("%s->[%s].%s(%s)", p.PrintOperand(*call.Receiver), p.printOperands(call.PathSegments), call.MemberName, p.printOperands(call.Args))
+func (p *PrettyPrinter) printInvocation(invocation Invocation) string {
+	switch invocation := invocation.(type) {
+	case *FunctionInvocation:
+		return fmt.Sprintf("%s(%s)", invocation.Name.Value(), p.printOperands(invocation.Args))
+	case *FunctionValueInvocation:
+		return fmt.Sprintf("%s(%s)", p.PrintOperand(invocation.Function), p.printOperands(invocation.Args))
+	case *MethodInvocation:
+		return fmt.Sprintf("%s.%s(%s)", p.PrintOperand(invocation.Receiver), invocation.Name.Value(), p.printOperands(invocation.Args))
+	case *ResourceInvocation:
+		return fmt.Sprintf("%s->[%s].%s(%s)", p.PrintOperand(invocation.Receiver), p.printOperands(invocation.PathSegments), invocation.MemberName, p.printOperands(invocation.Args))
 	default:
-		panic(fmt.Sprintf("unexpected call kind: %d", call.Kind))
+		panic(fmt.Sprintf("unexpected invocation type: %T", invocation))
 	}
 }
 
@@ -665,6 +661,8 @@ func (p *PrettyPrinter) PrintInstructionKind(kind InstructionKind) string {
 		return "unlock"
 	case InstructionKindResourceCall:
 		return "resourceCall"
+	case InstructionKindMethodCall:
+		return "methodCall"
 	case InstructionKindAlternateWait:
 		return "alternateWait"
 	case InstructionKindMove:

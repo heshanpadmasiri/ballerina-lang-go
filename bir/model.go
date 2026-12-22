@@ -319,6 +319,7 @@ const (
 	// InstructionKindNewHashTable builds a table that indexes its members by the value of its single key field (see
 	// values.NewHashTable).
 	InstructionKindNewHashTable
+	InstructionKindMethodCall
 )
 
 func BB(number int) BIRBasicBlock {

@@ -17,6 +17,8 @@
 package bir
 
 import (
+	"fmt"
+
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
@@ -24,14 +26,14 @@ import (
 
 type BIRTerminator = BIRInstruction
 
-type CallKind uint8
-
-const (
-	CallKindFunction CallKind = iota
-	CallKindFunctionPointer
-	CallKindMethod
-	CallKindResource
-)
+// Invocation is what to call and with which arguments, without how the calling strand continues. Each call
+// instruction holds the invocation it executes by value; StartAction holds any of them.
+//
+// The implementations are *FunctionInvocation, *FunctionValueInvocation, *MethodInvocation and
+// *ResourceInvocation.
+type Invocation interface {
+	isInvocation()
+}
 
 type (
 	birTerminatorBase struct {
@@ -43,29 +45,68 @@ type (
 		birTerminatorBase
 	}
 
-	CallSite struct {
-		Kind              CallKind
-		Args              []BIROperand
-		Name              model.Name
-		CalleePkg         *model.PackageID
-		FunctionLookupKey string
-		FpOperand         *BIROperand
-		Receiver          *BIROperand
-		MethodName        string
-		// MemberName is the object member name (semtypes.ResourceMemberName) of the resource method a
-		// resource call statically selected; the call dispatches to the receiver's resource of that name.
-		MemberName   string
-		PathSegments []BIROperand
+	// FunctionInvocation calls a function known at compile time. Whether LookupKey names a BIR function, a native
+	// function or a runtime builtin is only known at run time.
+	FunctionInvocation struct {
+		Name      model.Name
+		CalleePkg *model.PackageID
+		LookupKey string
+		Args      []BIROperand
 	}
 
-	Call struct {
+	// FunctionValueInvocation calls the function value held by Function.
+	FunctionValueInvocation struct {
+		Function BIROperand
+		Args     []BIROperand
+	}
+
+	// MethodInvocation calls the method the receiver's class declares under Name. A remote method's Name is
+	// mangled by model.RemoteMethodName. Args excludes the receiver.
+	MethodInvocation struct {
+		Receiver BIROperand
+		Name     model.Name
+		Args     []BIROperand
+	}
+
+	// ResourceInvocation calls the receiver's resource method whose object member name is MemberName
+	// (semtypes.ResourceMemberName), selected at compile time. Args excludes the receiver and the path.
+	ResourceInvocation struct {
+		Receiver     BIROperand
+		PathSegments []BIROperand
+		MethodName   string
+		MemberName   string
+		Args         []BIROperand
+	}
+
+	// CalleeCache is the callee a call instruction resolved on an earlier execution. At most one field is set.
+	CalleeCache struct {
+		BIRFunc    *BIRFunction
+		NativeFunc extern.NativeFunc
+	}
+
+	FunctionCall struct {
 		birTerminatorBase
-		CallSite
-		CachedBIRFunc *BIRFunction
-		// CachedMethodLookupKey is used only for method calls. It ensures CachedBIRFunc
-		// matches the receiver object's resolved method lookup key for this call site.
-		CachedMethodLookupKey string
-		CachedNativeFunc      extern.NativeFunc
+		Invocation FunctionInvocation
+		Cached     CalleeCache
+	}
+
+	FunctionValueCall struct {
+		birTerminatorBase
+		Invocation FunctionValueInvocation
+	}
+
+	MethodCall struct {
+		birTerminatorBase
+		Invocation MethodInvocation
+		Cached     CalleeCache
+		// CachedLookupKey is the method lookup key Cached was resolved from. The receiver's class can differ
+		// between executions, so Cached applies only to receivers that resolve to this key.
+		CachedLookupKey string
+	}
+
+	ResourceCall struct {
+		birTerminatorBase
+		Invocation ResourceInvocation
 	}
 
 	Return struct {
@@ -94,14 +135,9 @@ type (
 		LockKey string
 	}
 
-	ResourceFunctionCall struct {
-		birTerminatorBase
-		CallSite
-	}
-
 	StartAction struct {
 		birTerminatorBase
-		Call       CallSite
+		Invocation Invocation
 		IsIsolated bool
 	}
 
@@ -125,17 +161,24 @@ type (
 
 var (
 	_ BIRTerminator        = &Goto{}
-	_ BIRAssignInstruction = &Call{}
+	_ BIRAssignInstruction = &FunctionCall{}
+	_ BIRAssignInstruction = &FunctionValueCall{}
+	_ BIRAssignInstruction = &MethodCall{}
+	_ BIRAssignInstruction = &ResourceCall{}
 	_ BIRTerminator        = &Return{}
 	_ BIRTerminator        = &Branch{}
 	_ BIRTerminator        = &Panic{}
 	_ BIRTerminator        = &LockStart{}
 	_ BIRTerminator        = &LockEnd{}
-	_ BIRAssignInstruction = &ResourceFunctionCall{}
 	_ BIRAssignInstruction = &StartAction{}
 	_ BIRAssignInstruction = &SingleWaitAction{}
 	_ BIRAssignInstruction = &AlternateWaitAction{}
 	_ BIRAssignInstruction = &MultipleWaitAction{}
+
+	_ Invocation = &FunctionInvocation{}
+	_ Invocation = &FunctionValueInvocation{}
+	_ Invocation = &MethodInvocation{}
+	_ Invocation = &ResourceInvocation{}
 )
 
 func (g *Goto) GetKind() InstructionKind {
@@ -155,23 +198,38 @@ func NewGoto(thenBB *BIRBasicBlock, pos Location) *Goto {
 	}
 }
 
-func (c *Call) GetKind() InstructionKind {
-	if c.Kind == CallKindFunctionPointer {
-		return InstructionKindFPCall
-	}
-	return InstructionKindCall
-}
+func (*FunctionInvocation) isInvocation()      {}
+func (*FunctionValueInvocation) isInvocation() {}
+func (*MethodInvocation) isInvocation()        {}
+func (*ResourceInvocation) isInvocation()      {}
 
-func (c *Call) GetLhsOperand() *BIROperand {
-	return c.LhsOp
-}
+func (c *CalleeCache) IsSet() bool { return c.BIRFunc != nil || c.NativeFunc != nil }
 
-func NewCall(call CallSite, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *Call {
-	return &Call{
-		Pos:      pos,
-		LhsOp:    lhsOp,
-		ThenBB:   thenBB,
-		CallSite: call,
+func (c *FunctionCall) GetKind() InstructionKind   { return InstructionKindCall }
+func (c *FunctionCall) GetLhsOperand() *BIROperand { return c.LhsOp }
+
+func (c *FunctionValueCall) GetKind() InstructionKind   { return InstructionKindFPCall }
+func (c *FunctionValueCall) GetLhsOperand() *BIROperand { return c.LhsOp }
+
+func (c *MethodCall) GetKind() InstructionKind   { return InstructionKindMethodCall }
+func (c *MethodCall) GetLhsOperand() *BIROperand { return c.LhsOp }
+
+func (c *ResourceCall) GetKind() InstructionKind   { return InstructionKindResourceCall }
+func (c *ResourceCall) GetLhsOperand() *BIROperand { return c.LhsOp }
+
+// NewCall returns the call instruction that executes invocation, stores its result in lhsOp and continues at thenBB.
+func NewCall(invocation Invocation, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) BIRTerminator {
+	switch invocation := invocation.(type) {
+	case *FunctionInvocation:
+		return &FunctionCall{Pos: pos, LhsOp: lhsOp, ThenBB: thenBB, Invocation: *invocation}
+	case *FunctionValueInvocation:
+		return &FunctionValueCall{Pos: pos, LhsOp: lhsOp, ThenBB: thenBB, Invocation: *invocation}
+	case *MethodInvocation:
+		return &MethodCall{Pos: pos, LhsOp: lhsOp, ThenBB: thenBB, Invocation: *invocation}
+	case *ResourceInvocation:
+		return &ResourceCall{Pos: pos, LhsOp: lhsOp, ThenBB: thenBB, Invocation: *invocation}
+	default:
+		panic(fmt.Sprintf("unexpected invocation type: %T", invocation))
 	}
 }
 
@@ -218,32 +276,15 @@ func NewPanic(errorOp *BIROperand, pos Location) *Panic {
 	}
 }
 
-func (r *ResourceFunctionCall) GetKind() InstructionKind {
-	return InstructionKindResourceCall
-}
-
-func (r *ResourceFunctionCall) GetLhsOperand() *BIROperand {
-	return r.LhsOp
-}
-
-func NewResourceFunctionCall(call CallSite, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *ResourceFunctionCall {
-	return &ResourceFunctionCall{
-		Pos:      pos,
-		LhsOp:    lhsOp,
-		ThenBB:   thenBB,
-		CallSite: call,
-	}
-}
-
 func (s *StartAction) GetKind() InstructionKind   { return InstructionKindAsyncCall }
 func (s *StartAction) GetLhsOperand() *BIROperand { return s.LhsOp }
 
-func NewStartAction(call CallSite, isolated bool, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *StartAction {
+func NewStartAction(invocation Invocation, isolated bool, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *StartAction {
 	return &StartAction{
 		Pos:        pos,
 		LhsOp:      lhsOp,
 		ThenBB:     thenBB,
-		Call:       call,
+		Invocation: invocation,
 		IsIsolated: isolated,
 	}
 }
