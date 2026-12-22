@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+"""Mutation test for the definite assignment proof.
+
+Each mutation makes one rule wrong in a temporary copy of the project and runs `lake build`. The proof is doing
+its job only if the build then fails. The unchanged project must build.
+
+A failed build shows that the proof does not go through for the wrong rule. It does not by itself show that the
+wrong rule is unsound: `DefiniteAssignment/Mutation.lean` proves that, for the relaxed if-else rule.
+
+Usage: python3 mutation_test.py
+"""
+
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+# (name, what the wrong rule says, file, text to replace, replacement)
+MUTATIONS = [
+    (
+        "if-else: either branch",
+        "a variable assigned on one branch of if-else counts as assigned",
+        "DefiniteAssignment/Constructs.lean",
+        "(Fx e s).bind .normal fun n => (Fx thenBlock (k.onTrue n)).meet (Fx elseBlock (k.onFalse n))",
+        "(Fx e s).bind .normal fun n => fun x => Fx thenBlock (k.onTrue n) x ∪ Fx elseBlock (k.onFalse n) x",
+    ),
+    (
+        "declaration: keeps old value",
+        "a declaration without an initializer does not clear the variable",
+        "DefiniteAssignment/Constructs.lean",
+        "| .localNoInitVarDeclStmt v rest, s => (Fx rest (s \\ ofList [v])).restore [v] s",
+        "| .localNoInitVarDeclStmt v rest, s => (Fx rest (s ∪ ofList [v])).restore [v] s",
+    ),
+    (
+        "while: ignores break",
+        "after `while true`, every variable counts as assigned, whatever the breaks did",
+        "DefiniteAssignment/Basic.lean",
+        "| .normal => k.onFalse (A .normal) ∩ B .brk",
+        "| .normal => k.onFalse (A .normal)",
+    ),
+    (
+        "foreach: body always runs",
+        "variables assigned in a foreach body count as assigned after the loop",
+        "DefiniteAssignment/Constructs.lean",
+        "| .foreachStmt vs e body, s => (Fx e s).bind .normal fun n => .each vs n (Fx body)",
+        "| .foreachStmt vs e body, s => (Fx e s).bind .normal fun n => .bound vs n (Fx body)",
+    ),
+    (
+        "trap: ignores the panic",
+        "after `trap e`, everything e assigns before its end counts as assigned",
+        "DefiniteAssignment/Constructs.lean",
+        "| .trapExpr e, s => (Fx e s).bind .panic (.leave .normal)",
+        "| .trapExpr e, s => Fx e s",
+    ),
+    (
+        "scope exit: keeps the variable",
+        "a variable assigned in a block still counts as assigned after its scope ends",
+        "DefiniteAssignment/Basic.lean",
+        "fun e => (A e \\ ofList vs) ∪ (s ∩ ofList vs)",
+        "fun e => A e ∪ s",
+    ),
+    (
+        "reference: not checked",
+        "a variable reference is accepted wherever it appears",
+        "DefiniteAssignment/References.lean",
+        "| .variableReferenceExpr v, s => v ∈ s",
+        "| .variableReferenceExpr _, _ => True",
+    ),
+    (
+        "compound assignment: read not checked",
+        "`v += e` is accepted when v is not assigned",
+        "DefiniteAssignment/References.lean",
+        "| .compoundAssignmentStmt v e, s => v ∈ s ∧ Checked e s",
+        "| .compoundAssignmentStmt _ e, s => True ∧ Checked e s",
+    ),
+]
+
+
+def build(project: Path) -> tuple[bool, str]:
+    result = subprocess.run(["lake", "build"], cwd=project, capture_output=True, text=True, check=False)
+    return result.returncode == 0, result.stdout + result.stderr
+
+
+def failing_theorems(output: str) -> str:
+    """The theorems whose proofs no longer check, in the order Lean reports them."""
+    names = []
+    for match in re.finditer(r"error: \S*?(DefiniteAssignment/\w+\.lean):(\d+):\d+:", output):
+        path, line = match.group(1), int(match.group(2))
+        lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+        for text in reversed(lines[:line]):
+            found = re.match(r"theorem (\S+)", text)
+            if found:
+                if found.group(1) not in names:
+                    names.append(found.group(1))
+                break
+    return ", ".join(names) if names else "the build"
+
+
+def main() -> int:
+    ok, output = build(ROOT)
+    if not ok:
+        print("The unchanged project does not build:")
+        print(output)
+        return 1
+    print("unchanged project: builds")
+    failed = False
+    for name, meaning, path, old, new in MUTATIONS:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            shutil.copytree(ROOT, project, symlinks=True)
+            target = project / path
+            source = target.read_text(encoding="utf-8")
+            if source.count(old) != 1:
+                print(f"{name}: the text to mutate was not found exactly once in {path}")
+                failed = True
+                continue
+            target.write_text(source.replace(old, new), encoding="utf-8")
+            ok, output = build(project)
+        if ok:
+            print(f"{name}: NOT CAUGHT, the build still passes with: {meaning}")
+            failed = True
+        else:
+            print(f"{name}: rejected, fails in {failing_theorems(output)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

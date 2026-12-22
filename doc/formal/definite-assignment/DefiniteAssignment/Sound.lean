@@ -36,8 +36,8 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
   | none => intro s; exact Ext.leave .normal s
   | sequence first rest ih₁ ih₂ => intro s; exact Ext.bind .normal (ih₁ s) (ih₂ _)
   | unchanged p => intro s; exact Ext.leave .normal s
-  | variableReferenceExpr v => intro s; exact Ext.leave .normal s
-  | deferred p parts _ => intro s; exact Ext.leave .normal s
+  | variableReferenceExpr v => intro s; exact Ext.read s
+  | deferred p vs body ih => intro s; exact Ext.later (Ext.bound vs (ih _))
   | wrapper p part ih => intro s; exact ih s
   | operation p parts ih => intro s; exact Ext.op (ih s)
   | letExpr vs value body ihv ihb =>
@@ -73,7 +73,8 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
   | compoundAssignmentStmt v e ih =>
     intro s
-    exact Ext.bind .normal (Ext.op (ih s)) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+    exact Ext.bind .normal (Ext.op (Ext.bind .normal (Ext.read s) (ih s)))
+      (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
   | destructuringAssignmentStmt vs e ih =>
     intro s
     exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
@@ -105,8 +106,8 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx c x) := by
   | sequence first rest ih₁ ih₂ =>
     intro s x h; exact Sound.bind .normal (ih₁ s x h) fun y hy => ih₂ _ y hy
   | unchanged p => intro s x h; exact Sound.leave .normal h
-  | variableReferenceExpr v => intro s x h; exact Sound.leave .normal h
-  | deferred p parts _ => intro s x h; exact Sound.leave .normal h
+  | variableReferenceExpr v => intro s x h; exact Sound.read v h
+  | deferred p vs body ih => intro s x h; exact Sound.later h fun x' hx' => Sound.bound vs hx' ih
   | wrapper p part ih => intro s x h; exact ih s x h
   | operation p parts ih => intro s x h; exact Sound.op (ih s x h)
   | letExpr vs value body ihv ihb =>
@@ -158,8 +159,8 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx c x) := by
     exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
   | compoundAssignmentStmt v e ih =>
     intro s x h
-    exact Sound.bind .normal (Sound.op (ih s x h)) fun y hy =>
-      Sound.leave .normal (union_sub_union _ hy)
+    exact Sound.bind .normal (Sound.op (Sound.bind .normal (Sound.read v h) fun y hy => ih s y hy))
+      fun y hy => Sound.leave .normal (union_sub_union _ hy)
   | destructuringAssignmentStmt vs e ih =>
     intro s x h
     exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)

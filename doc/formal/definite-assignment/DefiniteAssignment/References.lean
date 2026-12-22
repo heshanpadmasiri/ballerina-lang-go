@@ -1,0 +1,373 @@
+/-
+Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+
+WSO2 LLC. licenses this file to you under the Apache License,
+Version 2.0 (the "License"); you may not use this file except
+in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-/
+import DefiniteAssignment.Sound
+
+/-!
+# References: a checked program never reads a variable that has no value
+
+`G` records a read of a variable that has no value as a way of leaving a construct. `Checked c s` is the rule
+the compiler enforces: every variable reference in `c` is at a point where the variable is in the set `F` gives
+for that point. `no_unassigned_read` proves that a checked construct never reads a variable that has no value.
+-/
+
+namespace DA
+
+open VSet
+
+variable {V : Type}
+
+/-- **The check.** Every read of a variable in `c` is at a point where the variable is in the set that `F`
+gives for that point, when `s` is the set before `c`. -/
+def Checked : C V → VSet V → Prop
+  | .none, _ => True
+  | .sequence first rest, s => Checked first s ∧ Checked rest (F first s)
+  | .unchanged _, _ => True
+  | .variableReferenceExpr v, s => v ∈ s
+  | .deferred _ vs body, s => Checked body ((s \ ofList vs) ∪ ofList vs)
+  | .wrapper _ part, s => Checked part s
+  | .operation _ parts, s => Checked parts s
+  | .letExpr vs value body, s =>
+      Checked value (s \ ofList vs) ∧ Checked body (F value (s \ ofList vs) ∪ ofList vs)
+  | .logicalExpr a b, s => Checked a s ∧ Checked b (F a s)
+  | .nilConditionalExpr a b, s => Checked a s ∧ Checked b (F a s)
+  | .ternaryConditionalExpr c a b, s => Checked c s ∧ Checked a (F c s) ∧ Checked b (F c s)
+  | .checkExpr e, s => Checked e s
+  | .trapExpr e, s => Checked e s
+  | .fromClause vs e rest, s => Checked e s ∧ Checked rest ((F e s \ ofList vs) ∪ ofList vs)
+  | .whereClause e rest, s => Checked e s ∧ Checked rest (F e s)
+  | .letClause vs e rest, s =>
+      Checked e (s \ ofList vs) ∧ Checked rest (F e (s \ ofList vs) ∪ ofList vs)
+  | .joinClause vs e l r rest, s =>
+      Checked e s ∧ Checked l ((F e s \ ofList vs) ∪ ofList vs) ∧
+        Checked r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
+        Checked rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
+  | .groupByClause vs keys rest, s =>
+      Checked keys s ∧ Checked rest ((F keys s \ ofList vs) ∪ ofList vs)
+  | .localInitVarDeclStmt vs e rest, s =>
+      Checked e (s \ ofList vs) ∧ Checked rest (F e (s \ ofList vs) ∪ ofList vs)
+  | .localNoInitVarDeclStmt v rest, s => Checked rest (s \ ofList [v])
+  | .assignmentStmt _ e, s => Checked e s
+  | .compoundAssignmentStmt v e, s => v ∈ s ∧ Checked e s
+  | .destructuringAssignmentStmt _ e, s => Checked e s
+  | .ifElseStmt k e thenBlock elseBlock, s =>
+      Checked e s ∧ Checked thenBlock (k.onTrue (F e s)) ∧ Checked elseBlock (k.onFalse (F e s))
+  | .matchStmt e clauses, s => Checked e s ∧ Checked clauses (F e s)
+  | .matchClause vs guard body rest, s =>
+      Checked guard ((s \ ofList vs) ∪ ofList vs) ∧
+        Checked body (F guard ((s \ ofList vs) ∪ ofList vs)) ∧
+        Checked rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
+  | .foreachStmt vs e body, s => Checked e s ∧ Checked body ((F e s \ ofList vs) ∪ ofList vs)
+  | .whileStmt k e body, s => Checked e s ∧ Checked body (k.onTrue (F e s))
+  | .breakStmt, _ => True
+  | .continueStmt, _ => True
+  | .panicStmt e, s => Checked e s
+  | .returnStmt e, s => Checked e s
+  | .failStmt e, s => Checked e s
+  | .retryStmt args body, s => Checked args s ∧ Checked body (F args s)
+  | .retryTransactionStmt args body, s => Checked args s ∧ Checked body (F args s)
+  | .stmtWithOnFail stmt vs handler, s =>
+      Checked stmt s ∧ Checked handler ((Fx stmt s .fail \ ofList vs) ∪ ofList vs)
+
+/-- **An unassigned read.** Some execution of `c` reads a variable that has no value, when exactly the
+variables in `x` have a value before `c`. -/
+def ReadsUnassigned (c : C V) (x : VSet V) : Prop :=
+  ∃ y, Gx c x .unassignedRead y
+
+/-! ## No unassigned read, for each operation -/
+
+/-- No execution described by `R` reads a variable that has no value. -/
+def Safe (R : Gs V) : Prop :=
+  ∀ y, ¬ R .unassignedRead y
+
+theorem Safe.leave {t : Exit} (x : VSet V) (ht : t ≠ .unassignedRead) : Safe (Gs.leave t x) :=
+  fun _ h => ht h.1.symm
+
+theorem Safe.bind {R : Gs V} {k : VSet V → Gs V} {t : Exit}
+    (hR : Safe R) (hk : ∀ y, R t y → Safe (k y)) : Safe (R.bind t k) := by
+  intro z h
+  cases h with
+  | inl h => exact hR z h.2
+  | inr h =>
+    obtain ⟨y, hy, hz⟩ := h
+    exact hk y hy z hz
+
+theorem Safe.join {R S : Gs V} (hR : Safe R) (hS : Safe S) : Safe (R.join S) :=
+  fun y h => h.elim (hR y) (hS y)
+
+theorem Safe.guard {R : Gs V} {p : Prop} (h : p → Safe R) : Safe (R.guard p) :=
+  fun y hout => h hout.1 y hout.2
+
+theorem Safe.optional {R : Gs V} (x : VSet V) (hR : Safe R) : Safe (R.optional x) :=
+  fun y h => h.elim (hR y) fun h => absurd h.1 (by decide)
+
+theorem Safe.op {R : Gs V} (hR : Safe R) : Safe R.op :=
+  fun y h => h.elim (hR y) fun h => absurd h.1 (by decide)
+
+theorem Safe.check {R : Gs V} (hR : Safe R) : Safe R.check :=
+  fun y h => h.elim (hR y) fun h => absurd h.1 (by decide)
+
+theorem Safe.restore {R : Gs V} (vs : List V) (x : VSet V) (hR : Safe R) : Safe (R.restore vs x) := by
+  rintro z ⟨y, hy, _⟩
+  exact hR y hy
+
+theorem Safe.bound {k : VSet V → Gs V} (vs : List V) (x : VSet V)
+    (hk : Safe (k ((x \ ofList vs) ∪ ofList vs))) : Safe (Gs.bound vs x k) :=
+  Safe.restore vs x hk
+
+theorem Safe.read {v : V} {x : VSet V} (h : v ∈ x) : Safe (Gs.read v x) := by
+  rintro y ⟨he, _⟩
+  rcases he with he | ⟨_, hv⟩
+  · exact absurd he (by decide)
+  · exact hv h
+
+theorem Safe.later {x : VSet V} {k : VSet V → Gs V} (hk : ∀ x', x ⊆ x' → Safe (k x')) :
+    Safe (Gs.later x k) := by
+  intro y h
+  cases h with
+  | inl h => exact absurd h.1 (by decide)
+  | inr h =>
+    obtain ⟨_, x', hx', hy⟩ := h
+    exact hk x' hx' y hy
+
+theorem Safe.step (x : VSet V) : Safe (Gs.step x) := by
+  rintro y ⟨he, _⟩
+  rcases he with he | he | he <;> exact absurd he (by decide)
+
+/-- A loop is safe if its condition and body are safe from every set that an iteration can start with. The
+first four hypotheses are those of `Sound.loop`: they show that every iteration starts with at least `s`. -/
+theorem Safe.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V}
+    (hsA : s ⊆ A .normal)
+    (hB : Ext (k.onTrue (A .normal)) B)
+    (hE : ∀ x, s ⊆ x → Sound A (Ge x))
+    (hC : ∀ x, k.onTrue (A .normal) ⊆ x → Sound B (Gc x))
+    (sE : ∀ x, s ⊆ x → Safe (Ge x))
+    (sC : ∀ x, k.onTrue (A .normal) ⊆ x → Safe (Gc x))
+    (x : VSet V) (hx : s ⊆ x) :
+    Safe (Gs.loop k Ge Gc x) := by
+  have hstart : ∀ {x x₁ : VSet V}, s ⊆ x → k ≠ .ff → Ge x .normal x₁ → k.onTrue (A .normal) ⊆ x₁ := by
+    intro x x₁ hx hk he
+    rw [Cond.onTrue_of_ne hk]
+    exact hE x hx .normal x₁ he
+  have hnext : ∀ {x x₁ x₂ : VSet V}, s ⊆ x → k ≠ .ff → Ge x .normal x₁ →
+      (Gc x₁ .normal x₂ ∨ Gc x₁ .cont x₂) → s ⊆ x₂ := by
+    intro x x₁ x₂ hx hk he hc
+    have hs : s ⊆ k.onTrue (A .normal) := sub_trans hsA (k.sub_onTrue _)
+    have hbody := hC x₁ (hstart hx hk he)
+    cases hc with
+    | inl hc => exact sub_trans hs (sub_trans (hB .normal) (hbody .normal x₂ hc))
+    | inr hc => exact sub_trans hs (sub_trans (hB .cont) (hbody .cont x₂ hc))
+  have key : ∀ x e y, Gs.loop k Ge Gc x e y → e = .unassignedRead → s ⊆ x → False := by
+    intro x e y h
+    induction h with
+    | condJump _ ho => intro he hx; subst he; exact sE _ hx _ ho
+    | done _ _ => intro he; exact absurd he (by decide)
+    | brk _ _ _ => intro he; exact absurd he (by decide)
+    | bodyJump hk hc _ _ _ ho => intro he hx; subst he; exact sC _ (hstart hx hk hc) _ ho
+    | next hk hc hn _ ih => intro he hx; exact ih he (hnext hx hk hc hn)
+  intro y h
+  exact key x _ y h rfl hx
+
+theorem Safe.retry {s : VSet V} {A : Fs V} {Gc : VSet V → Gs V}
+    (hsA : s ⊆ A .fail)
+    (hC : ∀ x, s ⊆ x → Sound A (Gc x))
+    (sC : ∀ x, s ⊆ x → Safe (Gc x))
+    (x : VSet V) (hx : s ⊆ x) :
+    Safe (Gs.retry Gc x) := by
+  have key : ∀ x e y, Gs.retry Gc x e y → e = .unassignedRead → s ⊆ x → False := by
+    intro x e y h
+    induction h with
+    | last ho => intro he hx; subst he; exact sC _ hx _ ho
+    | again hf _ ih => intro he hx; exact ih he (sub_trans hsA (hC _ hx _ _ hf))
+  intro y h
+  exact key x _ y h rfl hx
+
+theorem Safe.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (vs : List V)
+    (hke : ∀ m, Ext m (kF m))
+    (hk : ∀ s' x', s' ⊆ x' → Sound (kF s') (kG x'))
+    (sk : ∀ x', (n \ ofList vs) ∪ ofList vs ⊆ x' → Safe (kG x'))
+    (hnx : n ⊆ x) :
+    Safe (Gs.each vs x kG) :=
+  Safe.loop (k := .any) (A := Fs.step n) (B := Fs.bound vs n kF) (sub_refl n) (Ext.bound vs (hke _))
+    (fun _ h => Sound.step h) (fun _ h => Sound.bound vs h hk) (fun x _ => Safe.step x)
+    (fun x' h => Safe.bound vs x' (sk _ (union_sub_union _ (diff_sub_diff _ h)))) x hnx
+
+/-! ## No unassigned read, for every construct -/
+
+/-- A checked construct is safe from every runtime set that has the variables of the static set. -/
+theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked c s → Safe (Gx c x) := by
+  induction c with
+  | none => intro s x _ _; exact Safe.leave x (by decide)
+  | sequence first rest ih₁ ih₂ =>
+    intro s x h hc
+    exact Safe.bind (ih₁ s x h hc.1) fun y hy =>
+      ih₂ _ y (Fx_sound first s x h .normal y hy) hc.2
+  | unchanged p => intro s x _ _; exact Safe.leave x (by decide)
+  | variableReferenceExpr v => intro s x h hc; exact Safe.read (h v hc)
+  | deferred p vs body ih =>
+    intro s x h hc
+    exact Safe.later fun x' hx' =>
+      Safe.bound vs x' (ih _ _ (union_sub_union _ (diff_sub_diff _ (sub_trans h hx'))) hc)
+  | wrapper p part ih => intro s x h hc; exact ih s x h hc
+  | operation p parts ih => intro s x h hc; exact Safe.op (ih s x h hc)
+  | letExpr vs value body ihv ihb =>
+    intro s x h hc
+    have hd := diff_sub_diff (ofList vs) h
+    exact Safe.restore vs x (Safe.bind (ihv _ _ hd hc.1) fun y hy =>
+      ihb _ _ (union_sub_union _ (Fx_sound value _ _ hd .normal y hy)) hc.2)
+  | logicalExpr a b iha ihb =>
+    intro s x h hc
+    exact Safe.bind (iha s x h hc.1) fun y hy =>
+      Safe.optional y (ihb _ y (Fx_sound a s x h .normal y hy) hc.2)
+  | nilConditionalExpr a b iha ihb =>
+    intro s x h hc
+    exact Safe.bind (iha s x h hc.1) fun y hy =>
+      Safe.optional y (ihb _ y (Fx_sound a s x h .normal y hy) hc.2)
+  | ternaryConditionalExpr c a b ihc iha ihb =>
+    intro s x h hc
+    exact Safe.bind (ihc s x h hc.1) fun y hy =>
+      have hsy := Fx_sound c s x h .normal y hy
+      Safe.join (iha _ y hsy hc.2.1) (ihb _ y hsy hc.2.2)
+  | checkExpr e ih => intro s x h hc; exact Safe.check (ih s x h hc)
+  | trapExpr e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave y (by decide)
+  | fromClause vs e rest ihe ihr =>
+    intro s x h hc
+    exact Safe.bind (ihe s x h hc.1) fun y hy =>
+      Safe.each vs (Fx_ext rest) (Fx_sound rest) (fun x' hx' => ihr _ x' hx' hc.2)
+        (Fx_sound e s x h .normal y hy)
+  | whereClause e rest ihe ihr =>
+    intro s x h hc
+    exact Safe.bind (ihe s x h hc.1) fun y hy =>
+      Safe.optional y (ihr _ y (Fx_sound e s x h .normal y hy) hc.2)
+  | letClause vs e rest ihe ihr =>
+    intro s x h hc
+    have hd := diff_sub_diff (ofList vs) h
+    exact Safe.restore vs x (Safe.bind (ihe _ _ hd hc.1) fun y hy =>
+      ihr _ _ (union_sub_union _ (Fx_sound e _ _ hd .normal y hy)) hc.2)
+  | joinClause vs e l r rest ihe ihl ihr ihrest =>
+    intro s x h hc
+    refine Safe.bind (ihe s x h hc.1) fun y hy =>
+      Safe.each vs
+        (kF := fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p)
+        ?_ ?_ ?_ (Fx_sound e s x h .normal y hy)
+    · intro m
+      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal
+        (Sound.op (Sound.bind .normal (Fx_sound l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
+        fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
+    · intro x' hx'
+      have hlr := Sound.op (Sound.bind .normal (Fx_sound l _ x' hx') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂)
+      refine Safe.bind
+        (Safe.op (Safe.bind (ihl _ x' hx' hc.2.1) fun y₂ hy₂ =>
+          ihr _ y₂ (Fx_sound l _ x' hx' .normal y₂ hy₂) hc.2.2.1))
+        fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2)
+      have := hlr .normal p hp
+      simpa [F, Fs.op, Fs.bind] using this
+  | groupByClause vs keys rest ihk ihr =>
+    intro s x h hc
+    exact Safe.bind (Safe.op (ihk s x h hc.1)) fun y hy =>
+      Safe.bound vs y (ihr _ _
+        (union_sub_union _ (diff_sub_diff _ (Sound.op (Fx_sound keys s x h) .normal y hy))) hc.2)
+  | localInitVarDeclStmt vs e rest ihe ihr =>
+    intro s x h hc
+    have hd := diff_sub_diff (ofList vs) h
+    exact Safe.restore vs x (Safe.bind (ihe _ _ hd hc.1) fun y hy =>
+      ihr _ _ (union_sub_union _ (Fx_sound e _ _ hd .normal y hy)) hc.2)
+  | localNoInitVarDeclStmt v rest ih =>
+    intro s x h hc; exact Safe.restore [v] x (ih _ _ (diff_sub_diff _ h) hc)
+  | assignmentStmt v e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
+  | compoundAssignmentStmt v e ih =>
+    intro s x h hc
+    exact Safe.bind
+      (Safe.op (Safe.bind (Safe.read (h v hc.1)) fun y hy =>
+        ih s y (Sound.read v h .normal y hy) hc.2))
+      fun y _ => Safe.leave _ (by decide)
+  | destructuringAssignmentStmt vs e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
+  | ifElseStmt k e thenBlock elseBlock ihe iht ihf =>
+    intro s x h hc
+    refine Safe.bind (ihe s x h hc.1) fun y hy => Safe.join ?_ ?_
+    · refine Safe.guard fun hk => iht _ y ?_ hc.2.1
+      rw [Cond.onTrue_of_ne hk]
+      exact Fx_sound e s x h .normal y hy
+    · refine Safe.guard fun hk => ihf _ y ?_ hc.2.2
+      rw [Cond.onFalse_of_ne hk]
+      exact Fx_sound e s x h .normal y hy
+  | matchStmt e clauses ihe ihc =>
+    intro s x h hc
+    exact Safe.bind (ihe s x h hc.1) fun y hy =>
+      ihc _ y (Fx_sound e s x h .normal y hy) hc.2
+  | matchClause vs guard body rest ihg ihb ihr =>
+    intro s x h hc
+    have hb := union_sub_union (ofList vs) (diff_sub_diff (ofList vs) h)
+    refine Safe.join ?_ ?_
+    · exact Safe.bound vs x (Safe.bind (ihg _ _ hb hc.1) fun y hy =>
+        ihb _ y (Fx_sound guard _ _ hb .normal y hy) hc.2.1)
+    · exact Safe.bind (Safe.optional x (Safe.bound vs x (ihg _ _ hb hc.1))) fun y hy =>
+        ihr _ y (Sound.optional h (Sound.bound vs h (Fx_sound guard)) .normal y hy) hc.2.2
+  | foreachStmt vs e body ihe ihb =>
+    intro s x h hc
+    exact Safe.bind (ihe s x h hc.1) fun y hy =>
+      Safe.each vs (Fx_ext body) (Fx_sound body) (fun x' hx' => ihb _ x' hx' hc.2)
+        (Fx_sound e s x h .normal y hy)
+  | whileStmt k e body ihe ihb =>
+    intro s x h hc
+    exact Safe.loop (Fx_ext e s .normal) (Fx_ext body _) (Fx_sound e s) (Fx_sound body _)
+      (fun x' hx' => ihe s x' hx' hc.1) (fun x' hx' => ihb _ x' hx' hc.2) x h
+  | breakStmt => intro s x _ _; exact Safe.leave x (by decide)
+  | continueStmt => intro s x _ _; exact Safe.leave x (by decide)
+  | panicStmt e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave y (by decide)
+  | returnStmt e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave y (by decide)
+  | failStmt e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave y (by decide)
+  | retryStmt args body iha ihb =>
+    intro s x h hc
+    exact Safe.bind (iha s x h hc.1) fun y hy =>
+      Safe.retry (Fx_ext body _ .fail) (Fx_sound body _) (fun x' hx' => ihb _ x' hx' hc.2) y
+        (Fx_sound args s x h .normal y hy)
+  | retryTransactionStmt args body iha ihb =>
+    intro s x h hc
+    exact Safe.bind (iha s x h hc.1) fun y hy =>
+      Safe.retry (Fx_ext body _ .fail) (Fx_sound body _) (fun x' hx' => ihb _ x' hx' hc.2) y
+        (Fx_sound args s x h .normal y hy)
+  | stmtWithOnFail stmt vs handler ihs ihh =>
+    intro s x h hc
+    exact Safe.bind (ihs s x h hc.1) fun y hy =>
+      Safe.bound vs y (ihh _ _
+        (union_sub_union _ (diff_sub_diff _ (Fx_sound stmt s x h .fail y hy))) hc.2)
+
+/-- **A checked construct never reads a variable that has no value.** `s` is the set the analysis starts from:
+for a function body, its parameters, the module variables and object fields, and the variables of other
+modules. If every variable in `s` has a value when `c` starts, and `c` passes the check, then no execution of
+`c` reads a variable that has no value. -/
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked c s) :
+    ¬ ReadsUnassigned c x :=
+  fun ⟨y, hy⟩ => checked_safe c s x h hc y hy
+
+end DA

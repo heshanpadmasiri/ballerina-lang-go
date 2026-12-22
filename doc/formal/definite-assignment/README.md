@@ -22,16 +22,41 @@ A construct that never reaches its end, such as `break` or `return`, has the uni
 each `break`, `continue`, `fail`, `return` and panic that leaves a construct. In Lean these are `Fx` and `Gx`, and
 `F` and `G` are their values at the end of the construct.
 
-## Theorem
+## References
+
+A `variable-reference-expr` reads a variable. It assigns nothing, so `F c s = s` and `G c x = [x]`. `G` also
+records the read when the variable has no value: that is an unassigned read, and nothing catches it.
+
+There are three kinds of variable, by where the variable is declared:
+
+| Kind | Where its value comes from |
+|---|---|
+| Local variable | Declared by a construct that encloses the reference. The declaration removes it from the set; an initializer or an assignment adds it. |
+| Module variable, object field | Declared outside the function body and assigned before it runs, so it is in the set that `F` and `G` start from. |
+| Variable of another module | The same: it is in the set that `F` and `G` start from. |
+
+`Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
+set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
+method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
+is checked like a reference.
+
+## Theorems
 
 ```lean
 theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
     ∀ y, G c x y → ∀ v, v ∈ F c s → v ∈ y
+
+theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked c s) :
+    ¬ ReadsUnassigned c x
 ```
 
-For every construct `c`, any variable in the result of `F` is in all the sets of `G`. The proof is by induction on
-`c`, so it holds for every construct the grammar can build. It uses no `sorry` and only Lean's three standard
-axioms.
+- `F_sound`: for every construct `c`, any variable in the result of `F` is in all the sets of `G`.
+- `no_unassigned_read`: if `c` passes the check starting from `s`, and every variable in `s` has a value when `c`
+  starts, then no execution of `c` reads a variable that has no value. For a function body, `s` holds its
+  parameters, the module variables and object fields, and the variables of other modules.
+
+Both proofs are by induction on `c`, so they hold for every construct the grammar can build. They use no `sorry`
+and only Lean's three standard axioms.
 
 `Sound.lean` also proves that the rules agree with these forms:
 
@@ -54,6 +79,9 @@ axioms.
 | [Basic.lean](DefiniteAssignment/Basic.lean) | Sets of variables, and the operations the rules are written with, each proved sound once. |
 | [Constructs.lean](DefiniteAssignment/Constructs.lean) | The constructs `C`, and `F` and `G`. |
 | [Sound.lean](DefiniteAssignment/Sound.lean) | `F_sound` and the theorems above. |
+| [References.lean](DefiniteAssignment/References.lean) | `Checked`, `ReadsUnassigned` and `no_unassigned_read`. |
+| [Mutation.lean](DefiniteAssignment/Mutation.lean) | The relaxed `if-else` rule, proved unsound. |
+| [mutation_test.py](mutation_test.py) | Makes each rule wrong in turn and expects the build to fail. |
 
 ## Constructs with a shared rule
 
@@ -61,20 +89,46 @@ Most productions use one of four shared rules.
 
 | Rule | `F` and `G` | Productions |
 |---|---|---|
-| Unchanged | `F c s = s`, `G c x = [x]` | literals, variable references, `transactional`, `xmlns` and `client` declarations |
-| Deferred | `F c s = s`, `G c x = [x]` | anonymous functions, method definitions, named workers, stream queries: the body runs later |
+| Unchanged | `F c s = s`, `G c x = [x]` | literals, `transactional`, `xmlns` and `client` declarations |
+| Deferred | `F c s = s`, `G c x = [x]` | anonymous functions, method definitions, named workers, stream queries: the body runs later, from a set that has at least `x` and its parameters |
 | Wrapper | `F c s = F part s`, `G c x = G part x` | parenthesized expressions, action, call and checking statements, `do`, `lock`, `transaction`, `fork`, a query and its `do` clause |
 | Operation | `F c s = F parts s`, `G c x = G parts x`, and it can panic after its parts | every other expression and action that only evaluates its parts in order |
 
 Every other construct has its own equation in `Constructs.lean`.
 
+## Mutation test
+
+To show the theorems are not empty, a rule is made wrong and the proof must fail.
+
+`Mutation.lean` relaxes the `if-else` rule so that a variable counts as assigned if either branch assigns it, and
+proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
+
+| Theorem | Statement |
+|---|---|
+| `relaxedIfElse_unsound` | There is an execution where the relaxed rule gives a variable that has no value at the end of the `if-else`. |
+| `relaxed_says_v_assigned` | The relaxed rule says `v` is assigned after the `if-else`, so it would accept `use(v)`. |
+| `program_reads_unassigned` | The program reads `v` when it has no value. |
+| `program_not_checked` | The real check rejects the program. |
+| `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
+
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers eight
+wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, references and compound
+assignment, and the build rejects all of them. A failed build shows that the proof does not go through for the
+wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.
+
+```bash
+python3 mutation_test.py
+```
+
 ## Limits
 
-- `F_sound` relates `F` to `G`. That `G` describes what a Ballerina program really does is argued by reading its
-  equations; Lean has no model of the Ballerina runtime to check it against.
-- The rule for a reference, that the variable must be in the set where the reference appears, is not part of `F`
-  or `G`.
-- Object fields in an `init` method and `final` variables are not covered.
+- The theorems relate `F` and the check to `G`. That `G` describes what a Ballerina program really does is argued
+  by reading its equations; Lean has no model of the Ballerina runtime to check it against.
+- That module variables, object fields and variables of other modules have a value before a function body runs is
+  taken as given. The rules for module initialization, for an `init` method assigning fields, and for `final`
+  variables are not covered.
+- A variable is identified by its declaration, so a local variable is never the same variable as a module
+  variable. It is not proved that a reference to a variable in the starting set always passes the check.
 - It is not proved that the compiler's analysis in `semantics/internal/cfg` computes `F`.
 
 ## Checking the proof

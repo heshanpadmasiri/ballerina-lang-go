@@ -23,6 +23,10 @@ under the License.
 (`break`, `continue`, `fail`, `return`, a panic), so both are computed for each way of leaving. `F` and `G` as
 used in the soundness statement are the values for leaving normally.
 
+On the runtime side a construct is also left when it reads a variable that has no value. That is the event
+definite assignment exists to rule out, and `References.lean` proves that it never happens in a program that
+passes the check.
+
 A way of leaving that no execution takes has the universal set on the static side and no possible set on the
 runtime side. This file defines the operations that the rules in `Constructs.lean` use, on both sides, and proves
 each pair sound once.
@@ -106,6 +110,8 @@ inductive Exit where
   | ret
   /-- A panic goes to the nearest enclosing `trap`. -/
   | panic
+  /-- A variable that has no value is read. Nothing catches this. -/
+  | unassignedRead
   deriving DecidableEq, Repr
 
 /-- What the compiler knows about a condition from its static type. -/
@@ -227,6 +233,23 @@ def step (n : VSet V) : Fs V :=
 def each (vs : List V) (n : VSet V) (k : VSet V → Fs V) : Fs V :=
   loop .any (step n) (bound vs n k)
 
+/-- A read of a variable. It assigns nothing. -/
+def read (s : VSet V) : Fs V :=
+  fun e =>
+    match e with
+    | .normal => s
+    | .unassignedRead => s
+    | _ => univ
+
+/-- A body `A` that runs later or on another strand. Where it appears nothing is assigned, and none of its
+jumps leaves it. -/
+def later (s : VSet V) (A : Fs V) : Fs V :=
+  fun e =>
+    match e with
+    | .normal => s
+    | .unassignedRead => A .unassignedRead
+    | _ => univ
+
 end Fs
 
 namespace Gs
@@ -299,6 +322,15 @@ def step (x : VSet V) : Gs V :=
 /-- `k` once for each member of a collection, with `vs` bound to the member. -/
 def each (vs : List V) (x : VSet V) (k : VSet V → Gs V) : Gs V :=
   loop .any step (fun x₁ => bound vs x₁ k) x
+
+/-- A read of the variable `v`. It assigns nothing. If `v` has no value, it is an unassigned read. -/
+def read (v : V) (x : VSet V) : Gs V :=
+  fun e y => (e = .normal ∨ (e = .unassignedRead ∧ ¬ v ∈ x)) ∧ y = x
+
+/-- A body `k` that runs later or on another strand. Where it appears nothing is assigned. When it runs, every
+variable that had a value where it appeared still has one. Only an unassigned read in it is recorded. -/
+def later (x : VSet V) (k : VSet V → Gs V) : Gs V :=
+  fun e y => (e = .normal ∧ y = x) ∨ (e = .unassignedRead ∧ ∃ x', x ⊆ x' ∧ k x' .unassignedRead y)
 
 end Gs
 
@@ -374,6 +406,7 @@ theorem Ext.loop {s : VSet V} {A B : Fs V} (k : Cond)
   · exact sub_inter (hA .fail) (hsB .fail)
   · exact sub_inter (hA .ret) (hsB .ret)
   · exact sub_inter (hA .panic) (hsB .panic)
+  · exact sub_inter (hA .unassignedRead) (hsB .unassignedRead)
 
 theorem Ext.step (n : VSet V) : Ext n (Fs.step n) := by
   intro e
@@ -386,6 +419,20 @@ theorem Ext.step (n : VSet V) : Ext n (Fs.step n) := by
 theorem Ext.each {n : VSet V} {k : VSet V → Fs V} (vs : List V) (hk : ∀ m, Ext m (k m)) :
     Ext n (Fs.each vs n k) :=
   Ext.loop .any (Ext.step n) (Ext.bound vs (hk _))
+
+theorem Ext.read (s : VSet V) : Ext s (Fs.read s) := by
+  intro e
+  cases e
+  case normal => exact sub_refl s
+  case unassignedRead => exact sub_refl s
+  all_goals exact sub_univ s
+
+theorem Ext.later {s : VSet V} {A : Fs V} (hA : Ext s A) : Ext s (Fs.later s A) := by
+  intro e
+  cases e
+  case normal => exact sub_refl s
+  case unassignedRead => exact hA .unassignedRead
+  all_goals exact sub_univ s
 
 theorem Sound.leave {s x : VSet V} (t : Exit) (h : s ⊆ x) : Sound (Fs.leave t s) (Gs.leave t x) := by
   rintro e y ⟨rfl, hy⟩
@@ -501,6 +548,7 @@ theorem Sound.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V
       · exact sub_trans (inter_sub_left _ _) hA
       · exact sub_trans (inter_sub_left _ _) hA
       · exact sub_trans (inter_sub_left _ _) hA
+      · exact sub_trans (inter_sub_left _ _) hA
     | done hk ho =>
       intro hx
       have hA := hE _ hx _ _ ho
@@ -518,6 +566,7 @@ theorem Sound.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V
       · exact absurd rfl hn
       · exact absurd rfl hb
       · exact absurd rfl hc
+      · exact sub_trans (inter_sub_right _ _) hBe
       · exact sub_trans (inter_sub_right _ _) hBe
       · exact sub_trans (inter_sub_right _ _) hBe
       · exact sub_trans (inter_sub_right _ _) hBe
@@ -550,5 +599,20 @@ theorem Sound.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} 
     Sound (Fs.each vs n kF) (Gs.each vs x kG) :=
   Sound.loop (sub_refl n) (Ext.bound vs (hke _)) (fun _ h => Sound.step h)
     (fun _ h => Sound.bound vs h hk) x hnx
+
+theorem Sound.read {s x : VSet V} (v : V) (h : s ⊆ x) : Sound (Fs.read s) (Gs.read v x) := by
+  rintro e y ⟨he, rfl⟩
+  rcases he with rfl | ⟨rfl, _⟩ <;> exact h
+
+theorem Sound.later {s x : VSet V} {A : Fs V} {k : VSet V → Gs V} (h : s ⊆ x)
+    (hk : ∀ x', s ⊆ x' → Sound A (k x')) : Sound (Fs.later s A) (Gs.later x k) := by
+  intro e y hout
+  cases hout with
+  | inl hout =>
+    obtain ⟨rfl, rfl⟩ := hout
+    exact h
+  | inr hout =>
+    obtain ⟨rfl, x', hx', hy⟩ := hout
+    exact hk x' (sub_trans h hx') .unassignedRead y hy
 
 end DA

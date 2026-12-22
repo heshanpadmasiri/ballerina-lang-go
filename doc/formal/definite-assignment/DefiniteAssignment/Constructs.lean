@@ -188,10 +188,14 @@ inductive C (V : Type) : Type where
   | sequence (first rest : C V)
   /-- A production that leaves the set unchanged. -/
   | unchanged (p : Unchanged)
-  /-- `variable-reference-expr`. -/
+  /-- `variable-reference-expr`: a read of the variable `v`. There are three kinds, by where `v` is declared.
+  A local variable is declared by a construct that encloses the reference. A module variable or an object field,
+  and a variable of another module, are declared outside the function body: they have a value before the body
+  runs, so they are in the set that `F` and `G` start from. -/
   | variableReferenceExpr (v : V)
-  /-- A production whose body runs later or on another strand. -/
-  | deferred (p : Deferred) (parts : C V)
+  /-- A production whose body runs later or on another strand. `vs` is its parameters, which have a value in
+  the body. -/
+  | deferred (p : Deferred) (vs : List V) (body : C V)
   /-- A production with the rule of its one part. -/
   | wrapper (p : Wrapper) (part : C V)
   /-- A production that evaluates its parts in order and then performs an operation that can panic. -/
@@ -226,7 +230,7 @@ inductive C (V : Type) : Type where
   | localNoInitVarDeclStmt (v : V) (rest : C V)
   /-- `assignment-stmt` whose `lvexpr` is the variable `v`. -/
   | assignmentStmt (v : V) (e : C V)
-  /-- `compound-assignment-stmt` whose `lvexpr` is the variable `v`. -/
+  /-- `compound-assignment-stmt` whose `lvexpr` is the variable `v`. It reads `v` and then assigns it. -/
   | compoundAssignmentStmt (v : V) (e : C V)
   /-- `destructuring-assignment-stmt`, assigning to the variables `vs` of its binding pattern. -/
   | destructuringAssignmentStmt (vs : List V) (e : C V)
@@ -266,8 +270,8 @@ def Fx : C V → VSet V → Fs V
   | .none, s => .leave .normal s
   | .sequence first rest, s => (Fx first s).bind .normal (Fx rest)
   | .unchanged _, s => .leave .normal s
-  | .variableReferenceExpr _, s => .leave .normal s
-  | .deferred _ _, s => .leave .normal s
+  | .variableReferenceExpr _, s => .read s
+  | .deferred _ vs body, s => .later s (.bound vs s (Fx body))
   | .wrapper _ part, s => Fx part s
   | .operation _ parts, s => (Fx parts s).op
   | .letExpr vs value body, s =>
@@ -290,7 +294,8 @@ def Fx : C V → VSet V → Fs V
       ((Fx e (s \ ofList vs)).bind .normal fun n => Fx rest (n ∪ ofList vs)).restore vs s
   | .localNoInitVarDeclStmt v rest, s => (Fx rest (s \ ofList [v])).restore [v] s
   | .assignmentStmt v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
-  | .compoundAssignmentStmt v e, s => (Fx e s).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .compoundAssignmentStmt v e, s =>
+      ((Fs.read s).bind .normal (Fx e)).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, s =>
       (Fx e s).bind .normal fun n => (Fx thenBlock (k.onTrue n)).meet (Fx elseBlock (k.onFalse n))
@@ -314,8 +319,8 @@ def Gx : C V → VSet V → Gs V
   | .none, x => .leave .normal x
   | .sequence first rest, x => (Gx first x).bind .normal (Gx rest)
   | .unchanged _, x => .leave .normal x
-  | .variableReferenceExpr _, x => .leave .normal x
-  | .deferred _ _, x => .leave .normal x
+  | .variableReferenceExpr v, x => .read v x
+  | .deferred _ vs body, x => .later x fun x' => .bound vs x' (Gx body)
   | .wrapper _ part, x => Gx part x
   | .operation _ parts, x => (Gx parts x).op
   | .letExpr vs value body, x =>
@@ -338,7 +343,8 @@ def Gx : C V → VSet V → Gs V
       ((Gx e (x \ ofList vs)).bind .normal fun y => Gx rest (y ∪ ofList vs)).restore vs x
   | .localNoInitVarDeclStmt v rest, x => (Gx rest (x \ ofList [v])).restore [v] x
   | .assignmentStmt v e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
-  | .compoundAssignmentStmt v e, x => (Gx e x).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .compoundAssignmentStmt v e, x =>
+      ((Gs.read v x).bind .normal (Gx e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, x =>
       (Gx e x).bind .normal fun y =>
