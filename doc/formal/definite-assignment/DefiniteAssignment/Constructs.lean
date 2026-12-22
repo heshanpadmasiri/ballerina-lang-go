@@ -103,7 +103,8 @@ inductive Operation where
   | objectConstructorExpr
   /-- `new-expr`: explicit and implicit. -/
   | newExpr
-  /-- `field-access-expr`. -/
+  /-- `field-access-expr` that is not a field of `self`. `self.x` is a `variableReferenceExpr` of kind
+  `field`. -/
   | fieldAccessExpr
   /-- `optional-field-access-expr`. -/
   | optionalFieldAccessExpr
@@ -167,8 +168,8 @@ inductive Operation where
   | commitAction
   /-- `rollback-stmt`. -/
   | rollbackStmt
-  /-- `assignment-stmt` and `compound-assignment-stmt` whose `lvexpr` is a `field-access-lvexpr` or a
-  `member-access-lvexpr`. They assign to no variable. -/
+  /-- `assignment-stmt` and `compound-assignment-stmt` whose `lvexpr` is a `member-access-lvexpr`, or a
+  `field-access-lvexpr` that is not a field of `self`. They assign to no variable. -/
   | memberAssignmentStmt
   /-- `order-by-clause`. -/
   | orderByClause
@@ -180,6 +181,18 @@ inductive Operation where
   | collectClause
   deriving Repr
 
+/-- The four kinds of variable reference, by where the variable is declared. -/
+inductive VarKind where
+  /-- A local variable, declared by a construct that encloses the reference: `x`. -/
+  | local
+  /-- A variable of this module, declared at module level: `x`. -/
+  | module
+  /-- A field of the object the method runs on: `self.x`. -/
+  | field
+  /-- A variable of another module: `m:x`. -/
+  | external
+  deriving Repr, DecidableEq
+
 /-- A Ballerina construct. `V` is the type of variables. -/
 inductive C (V : Type) : Type where
   /-- An empty list, an empty `statement-block`, or an optional part that is absent. -/
@@ -188,11 +201,11 @@ inductive C (V : Type) : Type where
   | sequence (first rest : C V)
   /-- A production that leaves the set unchanged. -/
   | unchanged (p : Unchanged)
-  /-- `variable-reference-expr`: a read of the variable `v`. There are three kinds, by where `v` is declared.
-  A local variable is declared by a construct that encloses the reference. A module variable or an object field,
-  and a variable of another module, are declared outside the function body: they have a value before the body
-  runs, so they are in the set that `F` and `G` start from. -/
-  | variableReferenceExpr (v : V)
+  /-- A read of the variable `v`, of kind `k`: a `variable-reference-expr` for a local variable, a module
+  variable or a variable of another module, and a `field-access-expr` `self.x` for a field. A module variable,
+  a field and a variable of another module are declared outside the function body: they have a value before
+  the body runs, so they are in the set that `F` and `G` start from. The rule is the same for every kind. -/
+  | variableReferenceExpr (k : VarKind) (v : V)
   /-- A production whose body runs later or on another strand. `vs` is its parameters, which have a value in
   the body. -/
   | deferred (p : Deferred) (vs : List V) (body : C V)
@@ -228,10 +241,11 @@ inductive C (V : Type) : Type where
   | localInitVarDeclStmt (vs : List V) (e rest : C V)
   /-- `local-no-init-var-decl-stmt`, declaring `v`. `rest` is the statements that follow it in its block. -/
   | localNoInitVarDeclStmt (v : V) (rest : C V)
-  /-- `assignment-stmt` whose `lvexpr` is the variable `v`. -/
-  | assignmentStmt (v : V) (e : C V)
-  /-- `compound-assignment-stmt` whose `lvexpr` is the variable `v`. It reads `v` and then assigns it. -/
-  | compoundAssignmentStmt (v : V) (e : C V)
+  /-- `assignment-stmt` whose `lvexpr` is the variable `v` of kind `k`: `x = e`, or `self.x = e` for a field. -/
+  | assignmentStmt (k : VarKind) (v : V) (e : C V)
+  /-- `compound-assignment-stmt` whose `lvexpr` is the variable `v` of kind `k`. It reads `v` and then assigns
+  it. -/
+  | compoundAssignmentStmt (k : VarKind) (v : V) (e : C V)
   /-- `destructuring-assignment-stmt`, assigning to the variables `vs` of its binding pattern. -/
   | destructuringAssignmentStmt (vs : List V) (e : C V)
   /-- `if-else-stmt`. `k` is what the static type of `e` says about it. A missing `else` is `none`, and
@@ -270,7 +284,7 @@ def Fx : C V → VSet V → Fs V
   | .none, s => .leave .normal s
   | .sequence first rest, s => (Fx first s).bind .normal (Fx rest)
   | .unchanged _, s => .leave .normal s
-  | .variableReferenceExpr _, s => .read s
+  | .variableReferenceExpr _ _, s => .read s
   | .deferred _ vs body, s => .later s (.bound vs s (Fx body))
   | .wrapper _ part, s => Fx part s
   | .operation _ parts, s => (Fx parts s).op
@@ -293,8 +307,8 @@ def Fx : C V → VSet V → Fs V
   | .localInitVarDeclStmt vs e rest, s =>
       ((Fx e (s \ ofList vs)).bind .normal fun n => Fx rest (n ∪ ofList vs)).restore vs s
   | .localNoInitVarDeclStmt v rest, s => (Fx rest (s \ ofList [v])).restore [v] s
-  | .assignmentStmt v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
-  | .compoundAssignmentStmt v e, s =>
+  | .assignmentStmt _ v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .compoundAssignmentStmt _ v e, s =>
       ((Fs.read s).bind .normal (Fx e)).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, s =>
@@ -319,7 +333,7 @@ def Gx : C V → VSet V → Gs V
   | .none, x => .leave .normal x
   | .sequence first rest, x => (Gx first x).bind .normal (Gx rest)
   | .unchanged _, x => .leave .normal x
-  | .variableReferenceExpr v, x => .read v x
+  | .variableReferenceExpr _ v, x => .read v x
   | .deferred _ vs body, x => .later x fun x' => .bound vs x' (Gx body)
   | .wrapper _ part, x => Gx part x
   | .operation _ parts, x => (Gx parts x).op
@@ -342,8 +356,8 @@ def Gx : C V → VSet V → Gs V
   | .localInitVarDeclStmt vs e rest, x =>
       ((Gx e (x \ ofList vs)).bind .normal fun y => Gx rest (y ∪ ofList vs)).restore vs x
   | .localNoInitVarDeclStmt v rest, x => (Gx rest (x \ ofList [v])).restore [v] x
-  | .assignmentStmt v e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
-  | .compoundAssignmentStmt v e, x =>
+  | .assignmentStmt _ v e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .compoundAssignmentStmt _ v e, x =>
       ((Gs.read v x).bind .normal (Gx e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, x => (Gx e x).bind .normal fun y => .leave .normal (y ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, x =>

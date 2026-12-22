@@ -37,7 +37,7 @@ def Checked : C V → VSet V → Prop
   | .none, _ => True
   | .sequence first rest, s => Checked first s ∧ Checked rest (F first s)
   | .unchanged _, _ => True
-  | .variableReferenceExpr v, s => v ∈ s
+  | .variableReferenceExpr _ v, s => v ∈ s
   | .deferred _ vs body, s => Checked body ((s \ ofList vs) ∪ ofList vs)
   | .wrapper _ part, s => Checked part s
   | .operation _ parts, s => Checked parts s
@@ -61,8 +61,8 @@ def Checked : C V → VSet V → Prop
   | .localInitVarDeclStmt vs e rest, s =>
       Checked e (s \ ofList vs) ∧ Checked rest (F e (s \ ofList vs) ∪ ofList vs)
   | .localNoInitVarDeclStmt v rest, s => Checked rest (s \ ofList [v])
-  | .assignmentStmt _ e, s => Checked e s
-  | .compoundAssignmentStmt v e, s => v ∈ s ∧ Checked e s
+  | .assignmentStmt _ _ e, s => Checked e s
+  | .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked e s
   | .destructuringAssignmentStmt _ e, s => Checked e s
   | .ifElseStmt k e thenBlock elseBlock, s =>
       Checked e s ∧ Checked thenBlock (k.onTrue (F e s)) ∧ Checked elseBlock (k.onFalse (F e s))
@@ -217,7 +217,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked c s → Safe (Gx c
     exact Safe.bind (ih₁ s x h hc.1) fun y hy =>
       ih₂ _ y (Fx_sound first s x h .normal y hy) hc.2
   | unchanged p => intro s x _ _; exact Safe.leave x (by decide)
-  | variableReferenceExpr v => intro s x h hc; exact Safe.read (h v hc)
+  | variableReferenceExpr k v => intro s x h hc; exact Safe.read (h v hc)
   | deferred p vs body ih =>
     intro s x h hc
     exact Safe.later fun x' hx' =>
@@ -293,10 +293,10 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked c s → Safe (Gx c
       ihr _ _ (union_sub_union _ (Fx_sound e _ _ hd .normal y hy)) hc.2)
   | localNoInitVarDeclStmt v rest ih =>
     intro s x h hc; exact Safe.restore [v] x (ih _ _ (diff_sub_diff _ h) hc)
-  | assignmentStmt v e ih =>
+  | assignmentStmt k v e ih =>
     intro s x h hc
     exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
-  | compoundAssignmentStmt v e ih =>
+  | compoundAssignmentStmt k v e ih =>
     intro s x h hc
     exact Safe.bind
       (Safe.op (Safe.bind (Safe.read (h v hc.1)) fun y hy =>

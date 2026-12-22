@@ -24,16 +24,21 @@ each `break`, `continue`, `fail`, `return` and panic that leaves a construct. In
 
 ## References
 
-A `variable-reference-expr` reads a variable. It assigns nothing, so `F c s = s` and `G c x = [x]`. `G` also
-records the read when the variable has no value: that is an unassigned read, and nothing catches it.
+A variable reference reads a variable. It assigns nothing, so `F c s = s` and `G c x = [x]`. `G` also records
+the read when the variable has no value: that is an unassigned read, and nothing catches it.
 
-There are three kinds of variable, by where the variable is declared:
+There are four kinds of reference, by where the variable is declared. `variableReferenceExpr k v` carries its
+kind `k`, and so do `v = e` and `v += e`:
 
-| Kind | Where its value comes from |
-|---|---|
-| Local variable | Declared by a construct that encloses the reference. The declaration removes it from the set; an initializer or an assignment adds it. |
-| Module variable, object field | Declared outside the function body and assigned before it runs, so it is in the set that `F` and `G` start from. |
-| Variable of another module | The same: it is in the set that `F` and `G` start from. |
+| Kind | Reference | Where its value comes from |
+|---|---|---|
+| `local` | `x` | Declared by a construct that encloses the reference. The declaration removes it from the set; an initializer or an assignment adds it. |
+| `module` | `x` | Declared at module level, and assigned before any function body runs, so it is in the set that `F` and `G` start from. |
+| `field` | `self.x` | A field of the object a method runs on, assigned before the method runs, so it is in the set that `F` and `G` start from. `self.x = e` assigns it. |
+| `external` | `m:x` | A variable of another module, initialized before this one, so it is in the set that `F` and `G` start from. |
+
+`F`, `G` and the check have the same rule for every kind: what differs is which variables the starting set has.
+A field access on anything other than `self` is not a variable reference: it is an operation on a value.
 
 `Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
 set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
@@ -53,7 +58,7 @@ theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked 
 - `F_sound`: for every construct `c`, any variable in the result of `F` is in all the sets of `G`.
 - `no_unassigned_read`: if `c` passes the check starting from `s`, and every variable in `s` has a value when `c`
   starts, then no execution of `c` reads a variable that has no value. For a function body, `s` holds its
-  parameters, the module variables and object fields, and the variables of other modules.
+  parameters, the module variables, the fields of `self` in a method, and the variables of other modules.
 
 Both proofs are by induction on `c`, so they hold for every construct the grammar can build. They use no `sorry`
 and only Lean's three standard axioms.

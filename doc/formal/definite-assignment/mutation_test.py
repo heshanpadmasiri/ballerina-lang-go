@@ -82,15 +82,15 @@ MUTATIONS = [
         "reference: not checked",
         "a variable reference is accepted wherever it appears",
         "DefiniteAssignment/References.lean",
-        "| .variableReferenceExpr v, s => v ∈ s",
-        "| .variableReferenceExpr _, _ => True",
+        "| .variableReferenceExpr _ v, s => v ∈ s",
+        "| .variableReferenceExpr _ _, _ => True",
     ),
     (
         "compound assignment: read not checked",
         "`v += e` is accepted when v is not assigned",
         "DefiniteAssignment/References.lean",
-        "| .compoundAssignmentStmt v e, s => v ∈ s ∧ Checked e s",
-        "| .compoundAssignmentStmt _ e, s => True ∧ Checked e s",
+        "| .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked e s",
+        "| .compoundAssignmentStmt _ _ e, s => True ∧ Checked e s",
     ),
 ]
 
