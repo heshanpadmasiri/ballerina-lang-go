@@ -69,6 +69,22 @@ set `F` gives for that point. It is defined by recursion on `c`. A body that run
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
 is checked like a reference.
 
+## Conditions
+
+`if` and `while` carry no tag. Which branches `G` runs is read from the condition's construct, by `runCond`: the
+literal `true` always evaluates to true, the literal `false` to false, and any other construct can evaluate to
+either, so `G` joins both branches. `F` and the check use `condOf`, what the compiler knows from the condition's
+static type, and `condOf_eq_runCond` proves the two agree.
+
+| Theorem | What it proves |
+|---|---|
+| `literal_cond_reads` | `if 1 { } else { use(v); }` has a run that takes the else branch and reads `v` with no value. |
+| `literal_cond_not_checked` | So the check rejects it. |
+| `true_cond_checked` | `if true { } else { use(v); }` passes: the else branch never runs. |
+
+Before this change `if` carried a tag that both `F` and `G` trusted, so the same condition tagged "always true"
+was proved safe while tagged "true or false" it read `v` with no value.
+
 ## Theorems
 
 ```lean
@@ -94,8 +110,8 @@ and only Lean's three standard axioms.
 
 | Theorem | Statement |
 |---|---|
-| `F_while` | `F: while s = F: cond s` |
-| `F_ifElse` | `F: if-else s = F: cond s \| (F: if-true (F: cond s) & F: if-false (F: cond s))` |
+| `F_while` | `F: while s = F: cond s`, for a condition that can be true or false |
+| `F_ifElse` | `F: if-else s = F: cond s \| (F: if-true (F: cond s) & F: if-false (F: cond s))`, for such a condition |
 | `F_foreach` | `F: foreach s = F: collection s` |
 | `F_sequence` | `F: (a then b) s = F: b (F: a s)` |
 | `F_assignment` | `F: (v = e) s = F: e s \| {v}` |
@@ -209,8 +225,8 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-seven
-wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-nine
+wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
 `checked_of_importsOnly` itself. A failed build shows that the proof does not go through for the

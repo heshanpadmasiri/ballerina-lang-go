@@ -49,7 +49,7 @@ structure Param (V : Type) where
 /-- What a parameter does when the function is called: the caller gives it a value, or its default does. -/
 def Param.run : Param V → C V
   | ⟨p, none⟩ => .localAssign p .none
-  | ⟨p, some e⟩ => .ifElseStmt .any .none (.localAssign p .none) (.localAssign p e)
+  | ⟨p, some e⟩ => .ifElseStmt .none (.localAssign p .none) (.localAssign p e)
 
 /-- The parameters in order, then `body`. -/
 def paramsRun : List (Param V) → C V → C V

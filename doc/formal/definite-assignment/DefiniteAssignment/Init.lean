@@ -184,11 +184,11 @@ def ReadsDirect (v : V) : C V → Prop
   | .moduleCompound w e => w = v ∨ ReadsDirect v e
   | .fieldCompound _ e => ReadsDirect v e
   | .destructuringAssignmentStmt _ e => ReadsDirect v e
-  | .ifElseStmt _ e thenBlock elseBlock => ReadsDirect v e ∨ ReadsDirect v thenBlock ∨ ReadsDirect v elseBlock
+  | .ifElseStmt e thenBlock elseBlock => ReadsDirect v e ∨ ReadsDirect v thenBlock ∨ ReadsDirect v elseBlock
   | .matchStmt e clauses => ReadsDirect v e ∨ ReadsDirect v clauses
   | .matchClause _ guard body rest => ReadsDirect v guard ∨ ReadsDirect v body ∨ ReadsDirect v rest
   | .foreachStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
-  | .whileStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
+  | .whileStmt e body => ReadsDirect v e ∨ ReadsDirect v body
   | .breakStmt => False
   | .continueStmt => False
   | .panicStmt e => ReadsDirect v e
@@ -400,11 +400,11 @@ def ImportsOnly : C V → Prop
   | .moduleCompound _ e => ImportsOnly e
   | .fieldCompound _ e => ImportsOnly e
   | .destructuringAssignmentStmt _ e => ImportsOnly e
-  | .ifElseStmt _ e thenBlock elseBlock => ImportsOnly e ∧ ImportsOnly thenBlock ∧ ImportsOnly elseBlock
+  | .ifElseStmt e thenBlock elseBlock => ImportsOnly e ∧ ImportsOnly thenBlock ∧ ImportsOnly elseBlock
   | .matchStmt e clauses => ImportsOnly e ∧ ImportsOnly clauses
   | .matchClause _ guard body rest => ImportsOnly guard ∧ ImportsOnly body ∧ ImportsOnly rest
   | .foreachStmt _ e body => ImportsOnly e ∧ ImportsOnly body
-  | .whileStmt _ e body => ImportsOnly e ∧ ImportsOnly body
+  | .whileStmt e body => ImportsOnly e ∧ ImportsOnly body
   | .breakStmt => True
   | .continueStmt => True
   | .panicStmt e => ImportsOnly e
