@@ -122,8 +122,12 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
   | panicStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .panic _)
   | returnStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .ret _)
   | failStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .fail _)
-  | retryStmt args body iha ihb => intro s; exact Ext.bind .normal (iha s) (ihb _)
-  | retryTransactionStmt args body iha ihb => intro s; exact Ext.bind .normal (iha s) (ihb _)
+  | retryStmt m q body ihm ihq ihb =>
+    intro s
+    exact Ext.bind .normal (ihm s) (Ext.bind .fail (ihb _) (Ext.bind .normal (ihq _) (Ext.leave .fail _)))
+  | retryTransactionStmt m q body ihm ihq ihb =>
+    intro s
+    exact Ext.bind .normal (ihm s) (Ext.bind .fail (ihb _) (Ext.bind .normal (ihq _) (Ext.leave .fail _)))
   | stmtWithOnFail stmt vs handler ihs ihh =>
     intro s; exact Ext.bind .fail (ihs s) (Ext.bound vs (ihh _))
 
@@ -253,14 +257,18 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
     intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .ret hy
   | failStmt e ih =>
     intro s x h; exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .fail hy
-  | retryStmt args body iha ihb =>
+  | retryStmt m q body ihm ihq ihb =>
     intro s x h
-    exact Sound.bind .normal (iha s x h) fun y hy =>
-      Sound.retry (Fx_ext body _ .fail) (ihb _) y hy
-  | retryTransactionStmt args body iha ihb =>
+    exact Sound.bind .normal (ihm s x h) fun y hy =>
+      Sound.retry ((Ext.bind .fail (Fx_ext body _) (Ext.bind .normal (Fx_ext q _) (Ext.leave .fail _))) .fail)
+        (fun x' hx' => Sound.bind .fail (ihb _ x' hx') fun f hf =>
+          Sound.bind .normal (ihq _ f hf) fun z hz => Sound.leave .fail hz) y hy
+  | retryTransactionStmt m q body ihm ihq ihb =>
     intro s x h
-    exact Sound.bind .normal (iha s x h) fun y hy =>
-      Sound.retry (Fx_ext body _ .fail) (ihb _) y hy
+    exact Sound.bind .normal (ihm s x h) fun y hy =>
+      Sound.retry ((Ext.bind .fail (Fx_ext body _) (Ext.bind .normal (Fx_ext q _) (Ext.leave .fail _))) .fail)
+        (fun x' hx' => Sound.bind .fail (ihb _ x' hx') fun f hf =>
+          Sound.bind .normal (ihq _ f hf) fun z hz => Sound.leave .fail hz) y hy
   | stmtWithOnFail stmt vs handler ihs ihh =>
     intro s x h
     exact Sound.bind .fail (ihs s x h) fun y hy => Sound.bound vs hy ihh
@@ -276,6 +284,18 @@ theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
 /-- `F: (a then b) s = F: b (F: a s)`. -/
 theorem F_sequence (a b : C V) (s : VSet V) : F (.sequence a b) s = F b (F a s) := by
   simp [F, Fx, Fs.bind]
+
+/-- One attempt of a `retry`: the body, then, if it fails, the call of `shouldRetry`, after which the attempt
+fails. -/
+theorem attempt_ext (body q : C V) (n : VSet V) :
+    n ⊆ ((Fx body n).bind .fail fun f => (Fx q f).bind .normal (.leave .fail)) .fail :=
+  (Ext.bind .fail (Fx_ext body n) (Ext.bind .normal (Fx_ext q _) (Ext.leave .fail _))) .fail
+
+theorem attempt_sound (body q : C V) (n : VSet V) :
+    ∀ x, n ⊆ x → Sound ((Fx body n).bind .fail fun f => (Fx q f).bind .normal (.leave .fail))
+      ((Gx κ body x).bind .fail fun f => (Gx κ q f).bind .normal (.leave .fail)) :=
+  fun x hx => Sound.bind .fail (Fx_sound body n x hx) fun f hf =>
+    Sound.bind .normal (Fx_sound q _ f hf) fun _ hz => Sound.leave .fail hz
 
 /-- `F: while s = F: conditional-expr s`, for a condition that can be true or false. -/
 theorem F_while (e body : C V) (s : VSet V) (hk : condOf e = .any) :

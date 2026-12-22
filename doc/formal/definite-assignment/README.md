@@ -69,6 +69,14 @@ set `F` gives for that point. It is defined by recursion on `c`. A body that run
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
 is checked like a reference.
 
+## Retry
+
+`retry<T>(args) { body }` builds its retry manager first, as `new T(args)`, which runs the `init` of `T`. After each
+attempt that fails it calls the manager's `shouldRetry`, and then runs the body again or fails. Both are
+constructs of their own in `retryStmt manager shouldRetry body`, so they are calls with a target like any other:
+`newHere` and `methodCallHere` when `T` is a class of this module, the imported ones otherwise. The check checks
+`shouldRetry` from the set where an attempt fails.
+
 ## Conditions
 
 `if` and `while` carry no tag. Which branches `G` runs is read from the condition's construct, by `runCond`: the
@@ -164,7 +172,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers seventeen
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers eighteen
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.

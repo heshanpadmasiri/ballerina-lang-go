@@ -86,8 +86,9 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .panicStmt e, s => Checked rd e s
   | .returnStmt e, s => Checked rd e s
   | .failStmt e, s => Checked rd e s
-  | .retryStmt args body, s => Checked rd args s ∧ Checked rd body (F args s)
-  | .retryTransactionStmt args body, s => Checked rd args s ∧ Checked rd body (F args s)
+  | .retryStmt m q body, s => Checked rd m s ∧ Checked rd body (F m s) ∧ Checked rd q (Fx body (F m s) .fail)
+  | .retryTransactionStmt m q body, s =>
+      Checked rd m s ∧ Checked rd body (F m s) ∧ Checked rd q (Fx body (F m s) .fail)
   | .stmtWithOnFail stmt vs handler, s =>
       Checked rd stmt s ∧ Checked rd handler ((Fx stmt s .fail \ ofList vs) ∪ ofList vs)
 
@@ -394,16 +395,20 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
   | failStmt e ih =>
     intro s x h hc
     exact Safe.bind (ih s x h hc) fun y _ => Safe.leave y (by decide)
-  | retryStmt args body iha ihb =>
+  | retryStmt m q body ihm ihq ihb =>
     intro s x h hc
-    exact Safe.bind (iha s x h hc.1) fun y hy =>
-      Safe.retry (Fx_ext body _ .fail) (Fx_sound body _) (fun x' hx' => ihb _ x' hx' hc.2) y
-        (Fx_sound args s x h .normal y hy)
-  | retryTransactionStmt args body iha ihb =>
+    exact Safe.bind (ihm s x h hc.1) fun y hy =>
+      Safe.retry (attempt_ext body q _) (attempt_sound body q _)
+        (fun x' hx' => Safe.bind (ihb _ x' hx' hc.2.1) fun f hf =>
+          Safe.bind (ihq _ f (Fx_sound body _ x' hx' .fail f hf) hc.2.2) fun z _ => Safe.leave z (by decide))
+        y (Fx_sound m s x h .normal y hy)
+  | retryTransactionStmt m q body ihm ihq ihb =>
     intro s x h hc
-    exact Safe.bind (iha s x h hc.1) fun y hy =>
-      Safe.retry (Fx_ext body _ .fail) (Fx_sound body _) (fun x' hx' => ihb _ x' hx' hc.2) y
-        (Fx_sound args s x h .normal y hy)
+    exact Safe.bind (ihm s x h hc.1) fun y hy =>
+      Safe.retry (attempt_ext body q _) (attempt_sound body q _)
+        (fun x' hx' => Safe.bind (ihb _ x' hx' hc.2.1) fun f hf =>
+          Safe.bind (ihq _ f (Fx_sound body _ x' hx' .fail f hf) hc.2.2) fun z _ => Safe.leave z (by decide))
+        y (Fx_sound m s x h .normal y hy)
   | stmtWithOnFail stmt vs handler ihs ihh =>
     intro s x h hc
     exact Safe.bind (ihs s x h hc.1) fun y hy =>

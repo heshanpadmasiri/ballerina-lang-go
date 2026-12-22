@@ -135,6 +135,13 @@ MUTATIONS = [
         "| .moduleCompound _ e, s => True ∧ Checked rd e s",
     ),
     (
+        "retry: shouldRetry not checked",
+        "the call of the retry manager's `shouldRetry` after a failed attempt is not checked",
+        "DefiniteAssignment/References.lean",
+        "  | .retryStmt m q body, s => Checked rd m s ∧ Checked rd body (F m s) ∧ Checked rd q (Fx body (F m s) .fail)",
+        "  | .retryStmt m q body, s => Checked rd m s ∧ Checked rd body (F m s)",
+    ),
+    (
         "call: what it may read not checked",
         "a call, reference, start, new or record with defaults is accepted whatever its code may read",
         "DefiniteAssignment/References.lean",

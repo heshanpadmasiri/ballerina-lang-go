@@ -352,10 +352,13 @@ inductive C (V : Type) : Type where
   | returnStmt (e : C V)
   /-- `fail-stmt`. -/
   | failStmt (e : C V)
-  /-- `retry-stmt`. `args` is the arguments of its `retry-spec`. -/
-  | retryStmt (args body : C V)
-  /-- `retry-transaction-stmt`. -/
-  | retryTransactionStmt (args body : C V)
+  /-- `retry-stmt`. `manager` builds the retry manager of its `retry-spec`, as the `new` of the manager's class
+  with the spec's arguments, so it runs that class's `init`. `shouldRetry` is the call of the manager's
+  `shouldRetry` method, which runs after each attempt that fails. Each is the construct for where the class is
+  defined: `newHere` and `methodCallHere` for a class of this module, the imported ones otherwise. -/
+  | retryStmt (manager shouldRetry body : C V)
+  /-- `retry-transaction-stmt`, with `manager` and `shouldRetry` as for `retry-stmt`. -/
+  | retryTransactionStmt (manager shouldRetry body : C V)
   /-- `stmt-with-on-fail`: a statement with an `on-fail-clause` that declares `vs` for the error. -/
   | stmtWithOnFail (stmt : C V) (vs : List V) (handler : C V)
 
@@ -443,8 +446,10 @@ def Fx : C V → VSet V → Fs V
   | .panicStmt e, s => (Fx e s).bind .normal (.leave .panic)
   | .returnStmt e, s => (Fx e s).bind .normal (.leave .ret)
   | .failStmt e, s => (Fx e s).bind .normal (.leave .fail)
-  | .retryStmt args body, s => (Fx args s).bind .normal (Fx body)
-  | .retryTransactionStmt args body, s => (Fx args s).bind .normal (Fx body)
+  | .retryStmt m q body, s =>
+      (Fx m s).bind .normal fun n => (Fx body n).bind .fail fun f => (Fx q f).bind .normal (.leave .fail)
+  | .retryTransactionStmt m q body, s =>
+      (Fx m s).bind .normal fun n => (Fx body n).bind .fail fun f => (Fx q f).bind .normal (.leave .fail)
   | .stmtWithOnFail stmt vs handler, s => (Fx stmt s).bind .fail fun f => .bound vs f (Fx handler)
 
 /-- **What code may read, by the kinds of the variables.** `κ` gives the kind of each variable, from its
@@ -520,8 +525,12 @@ def Gx (κ : V → VarKind) : C V → VSet V → Gs V
   | .panicStmt e, x => (Gx κ e x).bind .normal (.leave .panic)
   | .returnStmt e, x => (Gx κ e x).bind .normal (.leave .ret)
   | .failStmt e, x => (Gx κ e x).bind .normal (.leave .fail)
-  | .retryStmt args body, x => (Gx κ args x).bind .normal (.retry (Gx κ body))
-  | .retryTransactionStmt args body, x => (Gx κ args x).bind .normal (.retry (Gx κ body))
+  | .retryStmt m q body, x =>
+      (Gx κ m x).bind .normal (.retry fun y =>
+        (Gx κ body y).bind .fail fun f => (Gx κ q f).bind .normal (.leave .fail))
+  | .retryTransactionStmt m q body, x =>
+      (Gx κ m x).bind .normal (.retry fun y =>
+        (Gx κ body y).bind .fail fun f => (Gx κ q f).bind .normal (.leave .fail))
   | .stmtWithOnFail stmt vs handler, x => (Gx κ stmt x).bind .fail fun f => .bound vs f (Gx κ handler)
 
 /-- **F.** The set of variables definitely assigned at the end of `c`, when the variables in `s` are definitely
