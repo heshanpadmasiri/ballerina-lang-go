@@ -41,6 +41,16 @@ inductive Defined where
   | imported
   deriving Repr, DecidableEq
 
+/-- The three ways to build a record value, by where its type is defined and whether a field default runs. -/
+inductive RecordCons where
+  /-- A record type of an imported module. Its defaults can read no variable of this module. -/
+  | imported
+  /-- A record type of this module, leaving out fields that have a default, so the defaults run. -/
+  | hereWithDefaults
+  /-- A record type of this module, with every field given, so no default runs. -/
+  | hereAllGiven
+  deriving Repr, DecidableEq
+
 /-- Productions that leave the set unchanged, because nothing in them assigns. -/
 inductive Unchanged where
   /-- `literal`. -/
@@ -107,8 +117,11 @@ inductive Operation where
   | listConstructorExpr
   /-- `table-constructor-expr`. -/
   | tableConstructorExpr
-  /-- `mapping-constructor-expr`. -/
+  /-- `mapping-constructor-expr` that builds a map. -/
   | mappingConstructorExpr
+  /-- `mapping-constructor-expr` that builds a record value. Its parts are the fields it gives and, when `k` is
+  `hereWithDefaults`, the default expressions of the fields it leaves out, which run when the value is built. -/
+  | recordConstructorExpr (k : RecordCons)
   /-- `object-constructor-expr`: its field initializers, then its method definitions. -/
   | objectConstructorExpr
   /-- `new-expr`, explicit and implicit, of a class defined where `t` says. -/

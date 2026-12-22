@@ -44,6 +44,11 @@ A function call, a method call, a function or method reference, a `start` and a 
 defined: in this module (`here`) or in an imported one (`imported`). `F`, `G` and the check do not use it, because
 they do not model the body of the target; module initialization does.
 
+A `mapping-constructor-expr` that builds a record is `recordConstructorExpr k`, with three kinds: a record type of
+an imported module, a record type of this module that leaves out fields with a default, and a record type of this
+module with every field given. Only the second runs a default of this module; its parts include those defaults,
+so their reads are reads of the construction.
+
 `Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
 set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
