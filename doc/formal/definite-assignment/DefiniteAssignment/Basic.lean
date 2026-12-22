@@ -241,6 +241,11 @@ def read (s : VSet V) : Fs V :=
     | .unassignedRead => s
     | _ => univ
 
+/-- `foreach` over an object: `E` gives the object, then its `iterator()` method runs, then `k` once for each
+member, each fetched by a call of the iterator's `next()` method. The two calls read, and may panic. -/
+def overObject (E : Fs V) (vs : List V) (k : VSet V → Fs V) : Fs V :=
+  ((E.bind .normal read).op).bind .normal fun n => each vs n fun m => (read m).op.bind .normal k
+
 /-- A body `A` that runs later or on another strand. Where it appears nothing is assigned, and none of its
 jumps leaves it. -/
 def later (s : VSet V) (A : Fs V) : Fs V :=
@@ -331,6 +336,11 @@ def read (v : V) (x : VSet V) : Gs V :=
 some run reads it: an unassigned read. -/
 def readsAny (r : VSet V) (x : VSet V) : Gs V :=
   fun e y => (e = .normal ∨ (e = .unassignedRead ∧ ∃ v, v ∈ r ∧ ¬ v ∈ x)) ∧ y = x
+
+/-- `foreach` over an object whose class is defined where `r` says code may read: `R` gives the object, then its
+`iterator()` method runs, then `k` once for each member, each fetched by a call of `next()`. -/
+def overObject (r : VSet V) (R : Gs V) (vs : List V) (k : VSet V → Gs V) : Gs V :=
+  ((R.bind .normal (readsAny r)).op).bind .normal fun y => each vs y fun y' => (readsAny r y').op.bind .normal k
 
 /-- A body `k` that runs later or on another strand. Where it appears nothing is assigned. When it runs, every
 variable that had a value where it appeared still has one. Only an unassigned read in it is recorded. -/
@@ -612,6 +622,18 @@ theorem Sound.read {s x : VSet V} (v : V) (h : s ⊆ x) : Sound (Fs.read s) (Gs.
 theorem Sound.readsAny {s x : VSet V} (r : VSet V) (h : s ⊆ x) : Sound (Fs.read s) (Gs.readsAny r x) := by
   rintro e y ⟨he, rfl⟩
   rcases he with rfl | ⟨rfl, _⟩ <;> exact h
+
+theorem Ext.overObject {s : VSet V} {E : Fs V} {k : VSet V → Fs V} (vs : List V) (hE : Ext s E)
+    (hk : ∀ m, Ext m (k m)) : Ext s (Fs.overObject E vs k) :=
+  Ext.bind .normal (Ext.op (Ext.bind .normal hE (Ext.read _)))
+    (Ext.each vs fun m => Ext.bind .normal (Ext.op (Ext.read m)) (hk _))
+
+theorem Sound.overObject {E : Fs V} {R : Gs V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (r : VSet V)
+    (vs : List V) (hE : Sound E R) (hke : ∀ m, Ext m (kF m)) (hk : ∀ s' x', s' ⊆ x' → Sound (kF s') (kG x')) :
+    Sound (Fs.overObject E vs kF) (Gs.overObject r R vs kG) :=
+  Sound.bind .normal (Sound.op (Sound.bind .normal hE fun _ hy => Sound.readsAny r hy)) fun _ hy =>
+    Sound.each vs (fun m => Ext.bind .normal (Ext.op (Ext.read m)) (hke _))
+      (fun _ _ h' => Sound.bind .normal (Sound.op (Sound.readsAny r h')) fun _ hz => hk _ _ hz) hy
 
 theorem Sound.later {s x : VSet V} {A : Fs V} {k : VSet V → Gs V} (h : s ⊆ x)
     (hk : ∀ x', s ⊆ x' → Sound A (k x')) : Sound (Fs.later s A) (Gs.later x k) := by

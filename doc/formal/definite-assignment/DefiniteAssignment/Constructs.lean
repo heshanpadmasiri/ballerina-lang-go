@@ -126,7 +126,8 @@ inductive Operation where
   /-- `mapping-constructor-expr` that builds a value of a record type of this module with every field given, so no
   default runs. -/
   | recordHereAllGiven
-  /-- `object-constructor-expr`: its field initializers, then its method definitions. -/
+  /-- `object-constructor-expr`: its field initializers are its parts, and building the object runs its `init`
+  method, code of this module, since the object's class is defined where the expression is. -/
   | objectConstructorExpr
   /-- `new-expr`, explicit and implicit, of a class of this module. -/
   | newHere
@@ -264,6 +265,7 @@ def Operation.target : Operation → Option Defined
   | .clientResourceAccessImported => some .imported
   | .recordImported => some .imported
   | .recordHereWithDefaults => some .here
+  | .objectConstructorExpr => some .here
   | _ => none
 
 /-- A Ballerina construct. `V` is the type of variables. -/
@@ -338,8 +340,13 @@ inductive C (V : Type) : Type where
   /-- `match-clause` whose patterns declare `vs`. A missing `match-guard` is `none`. `rest` is the clauses that
   follow. -/
   | matchClause (vs : List V) (guard body rest : C V)
-  /-- `foreach-stmt`, declaring `vs`. -/
+  /-- `foreach-stmt`, declaring `vs`, over a list, map, table, string, XML value, stream or range. -/
   | foreachStmt (vs : List V) (e body : C V)
+  /-- `foreach-stmt` over an object of a class of this module that is iterable: it calls the object's
+  `iterator()` method, then the iterator's `next()` method before each iteration. -/
+  | foreachObjectHere (vs : List V) (e body : C V)
+  /-- `foreach-stmt` over an iterable object of a class of an imported module. -/
+  | foreachObjectImported (vs : List V) (e body : C V)
   /-- `while-stmt`. -/
   | whileStmt (e body : C V)
   /-- `break-stmt`. -/
@@ -440,6 +447,8 @@ def Fx : C V → VSet V → Fs V
       (Fs.bound vs s fun n => (Fx guard n).bind .normal (Fx body)).meet
         (((Fs.bound vs s (Fx guard)).optional s).bind .normal (Fx rest))
   | .foreachStmt vs e body, s => (Fx e s).bind .normal fun n => .each vs n (Fx body)
+  | .foreachObjectHere vs e body, s => .overObject (Fx e s) vs (Fx body)
+  | .foreachObjectImported vs e body, s => .overObject (Fx e s) vs (Fx body)
   | .whileStmt e body, s => .loop (condOf e) (Fx e s) (Fx body ((condOf e).onTrue (Fx e s .normal)))
   | .breakStmt, s => .leave .brk s
   | .continueStmt, s => .leave .cont s
@@ -519,6 +528,8 @@ def Gx (κ : V → VarKind) : C V → VSet V → Gs V
       (Gs.bound vs x fun y => (Gx κ guard y).bind .normal (Gx κ body)).join
         (((Gs.bound vs x (Gx κ guard)).optional x).bind .normal (Gx κ rest))
   | .foreachStmt vs e body, x => (Gx κ e x).bind .normal fun y => .each vs y (Gx κ body)
+  | .foreachObjectHere vs e body, x => .overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ body)
+  | .foreachObjectImported vs e body, x => .overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ body)
   | .whileStmt e body, x => .loop (runCond e) (Gx κ e) (Gx κ body) x
   | .breakStmt, x => .leave .brk x
   | .continueStmt, x => .leave .cont x

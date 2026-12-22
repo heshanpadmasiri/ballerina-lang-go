@@ -116,6 +116,8 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     exact Ext.meet (Ext.bound vs (Ext.bind .normal (ihg _) (ihb _)))
       (Ext.bind .normal (Ext.optional (sub_refl s) (Ext.bound vs (ihg _))) (ihr _))
   | foreachStmt vs e body ihe ihb => intro s; exact Ext.bind .normal (ihe s) (Ext.each vs ihb)
+  | foreachObjectHere vs e body ihe ihb => intro s; exact Ext.overObject vs (ihe s) ihb
+  | foreachObjectImported vs e body ihe ihb => intro s; exact Ext.overObject vs (ihe s) ihb
   | whileStmt e body ihe ihb => intro s; exact Ext.loop (condOf e) (ihe s) (ihb _)
   | breakStmt => intro s; exact Ext.leave .brk s
   | continueStmt => intro s; exact Ext.leave .cont s
@@ -247,6 +249,10 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
   | foreachStmt vs e body ihe ihb =>
     intro s x h
     exact Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs (Fx_ext body) ihb hy
+  | foreachObjectHere vs e body ihe ihb =>
+    intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext body) ihb
+  | foreachObjectImported vs e body ihe ihb =>
+    intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext body) ihb
   | whileStmt e body ihe ihb =>
     intro s x h
     exact Sound.loop (Fx_ext e s .normal) (Fx_ext body _) (ihe s) (ihb _) x h

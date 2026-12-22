@@ -80,6 +80,10 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
         Checked rd body (F guard ((s \ ofList vs) ∪ ofList vs)) ∧
         Checked rd rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
   | .foreachStmt vs e body, s => Checked rd e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
+  | .foreachObjectHere vs e body, s =>
+      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
+  | .foreachObjectImported vs e body, s =>
+      Checked rd e s ∧ rd .imported ⊆ F e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
   | .whileStmt e body, s => Checked rd e s ∧ Checked rd body ((condOf e).onTrue (F e s))
   | .breakStmt, _ => True
   | .continueStmt, _ => True
@@ -222,6 +226,25 @@ theorem Safe.each {n x : VSet V} {kF : VSet V → Fs V} {kG : VSet V → Gs V} (
     (fun x' h => Safe.bound vs x' (sk _ (union_sub_union _ (diff_sub_diff _ h)))) x hnx
 
 /-! ## No unassigned read, for every construct -/
+
+theorem Safe.overObject {r : VSet V} {E : Fs V} {R : Gs V} {kF : VSet V → Fs V} {kG : VSet V → Gs V}
+    (vs : List V) (hE : Sound E R) (sE : Safe R) (hr : r ⊆ E .normal) (hke : ∀ m, Ext m (kF m))
+    (hk : ∀ s' x', s' ⊆ x' → Sound (kF s') (kG x'))
+    (sk : ∀ x', (E .normal \ ofList vs) ∪ ofList vs ⊆ x' → Safe (kG x')) :
+    Safe (Gs.overObject r R vs kG) := by
+  have hA := Sound.op (Sound.bind .normal hE fun _ hy => Sound.readsAny r hy)
+  refine Safe.bind (Safe.op (Safe.bind sE fun y hy => Safe.readsAny (sub_trans hr (hE _ _ hy)))) fun y hy => ?_
+  refine Safe.each (n := E .normal) vs (fun m => Ext.bind .normal (Ext.op (Ext.read m)) (hke _))
+    (fun _ _ h' => Sound.bind .normal (Sound.op (Sound.readsAny r h')) fun _ hz => hk _ _ hz)
+    (fun x' hx' => ?_) (hA .normal y hy)
+  have hrx : r ⊆ x' := fun v hv => by
+    by_cases hm : v ∈ ofList vs
+    · exact hx' v (Or.inr hm)
+    · exact hx' v (Or.inl ⟨hr v hv, hm⟩)
+  refine Safe.bind (Safe.op (Safe.readsAny hrx)) fun z hz => sk z ?_
+  rcases hz with ⟨_, rfl⟩ | ⟨h, _⟩
+  · exact hx'
+  · cases h
 
 /-- A checked construct is safe from every runtime set that has the variables of the static set. -/
 theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → Safe (Gx κ c x) := by
@@ -381,6 +404,14 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
     exact Safe.bind (ihe s x h hc.1) fun y hy =>
       Safe.each vs (Fx_ext body) (Fx_sound body) (fun x' hx' => ihb _ x' hx' hc.2)
         (Fx_sound e s x h .normal y hy)
+  | foreachObjectHere vs e body ihe ihb =>
+    intro s x h hc
+    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext body) (Fx_sound body)
+      (fun x' hx' => ihb _ x' hx' hc.2.2)
+  | foreachObjectImported vs e body ihe ihb =>
+    intro s x h hc
+    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext body) (Fx_sound body)
+      (fun x' hx' => ihb _ x' hx' hc.2.2)
   | whileStmt e body ihe ihb =>
     intro s x h hc
     exact Safe.loop (Fx_ext e s .normal) (Fx_ext body _) (Fx_sound e s) (Fx_sound body _)
@@ -490,5 +521,24 @@ theorem redeclared_not_checked (κ : Unit → VarKind) : ¬ Checked (rdOf κ) re
   fun h => no_unassigned_read _ univ univ (sub_refl _) h (redeclared_reads_unassigned κ)
 
 end DeclExample
+
+namespace IterExample
+
+/-- No variable has a value. -/
+def noVars : VSet Unit := fun _ => False
+
+/-- **`foreach` over an object calls its methods.** `foreach var _ in obj { }`, where `obj` is an object of a
+class of this module and the module's one variable has no value: the call of `iterator()` has a run that reads it.
+-/
+theorem iter_reads_unassigned :
+    ReadsUnassigned (fun _ => .module) (.foreachObjectHere [] .none .none : C Unit) noVars :=
+  ⟨_, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩
+
+/-- So the check rejects it. -/
+theorem iter_not_checked :
+    ¬ Checked (rdOf (fun _ => .module)) (.foreachObjectHere [] .none .none : C Unit) noVars :=
+  fun h => no_unassigned_read _ noVars noVars (fun _ h => h) h iter_reads_unassigned
+
+end IterExample
 
 end DA

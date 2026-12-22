@@ -76,6 +76,15 @@ the previous iteration's value. `redeclared_reads_unassigned` proves that `int v
 even where `v` had one, and `redeclared_not_checked` that the check rejects it. Before these examples, a `G` that kept
 the old value at a declaration passed every theorem once two proof steps were reworded, so nothing tested the rule.
 
+## Objects
+
+An `object-constructor-expr` runs code of this module: its field initializers are its parts, and building the
+object runs its `init`, so it is code with target `here`. `foreach` over an iterable object calls the object's
+`iterator()` method and then the iterator's `next()` before each iteration. It is a construct of its own for where
+the object's class is defined, `foreachObjectHere` or `foreachObjectImported`, and both calls are modelled as code
+that may read `rdOf κ t`. `iter_reads_unassigned` shows that `foreach` over an object of this module has a run that
+reads a module variable with no value, and `iter_not_checked` that the check rejects it.
+
 ## Retry
 
 `retry<T>(args) { body }` builds its retry manager first, as `new T(args)`, which runs the `init` of `T`. After each
@@ -179,7 +188,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers nineteen
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-one
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.

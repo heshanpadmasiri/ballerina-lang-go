@@ -149,6 +149,20 @@ MUTATIONS = [
         "  | .retryStmt m q body, s => Checked rd m s ∧ Checked rd body (F m s)",
     ),
     (
+        "foreach over an object: methods read nothing",
+        "at runtime `foreach` over an object of this module calls no `iterator()` or `next()`",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .foreachObjectHere vs e body, x => .overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ body)",
+        "  | .foreachObjectHere vs e body, x => .overObject (fun _ => False) (Gx κ e x) vs (Gx κ body)",
+    ),
+    (
+        "foreach over an object: method reads not checked",
+        "the check of `foreach` over an object of this module ignores what `iterator()` and `next()` read",
+        "DefiniteAssignment/References.lean",
+        "      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd body ((F e s \\ ofList vs) ∪ ofList vs)",
+        "      Checked rd e s ∧ True ∧ Checked rd body ((F e s \\ ofList vs) ∪ ofList vs)",
+    ),
+    (
         "call: what it may read not checked",
         "a call, reference, start, new or record with defaults is accepted whatever its code may read",
         "DefiniteAssignment/References.lean",
