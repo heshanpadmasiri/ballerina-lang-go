@@ -277,6 +277,24 @@ MUTATIONS = [
         "  ImportsOnly u.toC ∧ WeakCheckedInit κ u",
     ),
     (
+        "retry: the manager runs no code",
+        "building a `retry` manager and calling its `shouldRetry` run nothing, as before they were constructs",
+        "DefiniteAssignment/Constructs.lean",
+        """  | .retryStmt m q body, x =>
+      (Gx κ m x).bind .normal (.retry fun y =>
+        (Gx κ body y).bind .fail fun f => (Gx κ q f).bind .normal (.leave .fail))""",
+        """  | .retryStmt m q body, x =>
+      (Gs.leave .normal x).bind .normal (.retry fun y =>
+        (Gx κ body y).bind .fail fun f => (Gs.leave .normal f).bind .normal (.leave .fail))""",
+    ),
+    (
+        "imports-only: retry manager not covered",
+        "the imports-only rule looks only at the body of a `retry`",
+        "DefiniteAssignment/Init.lean",
+        "  | .retryStmt m q body => ImportsOnly m ∧ ImportsOnly q ∧ ImportsOnly body",
+        "  | .retryStmt m q body => ImportsOnly body",
+    ),
+    (
         "parameter default: later parameters",
         "a parameter default is checked with every parameter assigned",
         "DefiniteAssignment/Defaults.lean",

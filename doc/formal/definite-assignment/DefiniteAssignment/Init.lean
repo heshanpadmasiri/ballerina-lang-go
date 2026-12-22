@@ -194,8 +194,8 @@ def ReadsDirect (v : V) : C V → Prop
   | .panicStmt e => ReadsDirect v e
   | .returnStmt e => ReadsDirect v e
   | .failStmt e => ReadsDirect v e
-  | .retryStmt args body => ReadsDirect v args ∨ ReadsDirect v body
-  | .retryTransactionStmt args body => ReadsDirect v args ∨ ReadsDirect v body
+  | .retryStmt m q body => ReadsDirect v m ∨ ReadsDirect v q ∨ ReadsDirect v body
+  | .retryTransactionStmt m q body => ReadsDirect v m ∨ ReadsDirect v q ∨ ReadsDirect v body
   | .stmtWithOnFail stmt _ handler => ReadsDirect v stmt ∨ ReadsDirect v handler
 
 /-- `ds` is an order the initializers may run in: each declaration comes after every initialized variable of the
@@ -410,8 +410,8 @@ def ImportsOnly : C V → Prop
   | .panicStmt e => ImportsOnly e
   | .returnStmt e => ImportsOnly e
   | .failStmt e => ImportsOnly e
-  | .retryStmt args body => ImportsOnly args ∧ ImportsOnly body
-  | .retryTransactionStmt args body => ImportsOnly args ∧ ImportsOnly body
+  | .retryStmt m q body => ImportsOnly m ∧ ImportsOnly q ∧ ImportsOnly body
+  | .retryTransactionStmt m q body => ImportsOnly m ∧ ImportsOnly q ∧ ImportsOnly body
   | .stmtWithOnFail stmt _ handler => ImportsOnly stmt ∧ ImportsOnly handler
 
 /-- What the imports-only rule checks: code of this module is taken to read nothing, so the check needs no
@@ -715,6 +715,46 @@ and calling the value is a function-value call, which is a construct of its own.
 theorem viaFnRef_checked : CheckedInit κM viaFnRef :=
   withInit_checked _ _ (fun s t ht => by simp [Unchanged.target] at ht)
     (fun _ => by simp [Fx, Fs.leave, Unchanged.target])
+
+/-- `int b; int a = 1; function init() { retry<R> () { b = 1; } }`, where `R` is a retry manager class of this
+module, whose `init` may read `b`. -/
+def viaRetry : InitUnit MV :=
+  ⟨[⟨.b, none⟩, ⟨.a, some one⟩],
+    .retryStmt (.operation .newHere .none) (.operation .methodCallHere .none) initB⟩
+
+/-- Building `R` has a run that reads `b` before the body of the `retry` assigns it. -/
+theorem viaRetry_reads_unassigned : ReadsUnassigned κM viaRetry.toC empty := by
+  refine ⟨_, Or.inr ⟨empty, ⟨rfl, rfl⟩, Or.inr ⟨empty ∪ VSet.ofList [MV.a], Or.inr ⟨empty, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩,
+    Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, .b, (fun h => by cases h), ?_⟩, rfl⟩⟩)⟩⟩⟩⟩
+  rintro (h | h)
+  · exact h
+  · cases h with
+    | tail _ h => cases h
+
+/-- The imports-only rule rejects it: building `R` is a `new` of a class of this module. -/
+theorem viaRetry_not_importsOnly : ¬ ImportsOnlyInit κM viaRetry :=
+  fun h => h.1.2.2.1.1 rfl
+
+/-- The same with a retry manager class of an imported module. -/
+def viaRetryImported : InitUnit MV :=
+  ⟨[⟨.b, none⟩, ⟨.a, some one⟩],
+    .retryStmt (.operation .newImported .none) (.operation .methodCallImported .none) initB⟩
+
+theorem viaRetryImported_importsOnly : ImportsOnlyInit κM viaRetryImported := by
+  refine ⟨by simp [ImportsOnly, viaRetryImported, InitUnit.toC, runAll, Decl.run, one, initB, Operation.target,
+    Unchanged.target], ?_, ?_, ?_⟩
+  · simp [Checked, viaRetryImported, InitUnit.toC, runAll, Decl.run, one, initB, Unchanged.target,
+      Operation.target, noHere, rdOf, κM]
+    exact ⟨fun _ h => h.elim, fun _ h => h.elim⟩
+  · intro v _
+    cases v <;> simp [viaRetryImported, InitUnit.toC, runAll, Decl.run, F, Fx, Fs.bind, Fs.leave, Fs.op, Fs.read,
+      initB, one, Unchanged.target, Operation.target, initStart]
+    · exact ⟨Or.inl (Or.inr (List.mem_singleton.mpr rfl)), trivial⟩
+    · exact ⟨Or.inr (List.mem_singleton.mpr rfl), trivial⟩
+  · intro v _
+    simp [viaRetryImported, InitUnit.toC, runAll, Decl.run, Fx, Fs.bind, Fs.leave, Fs.op, Fs.read, initB, one,
+      Unchanged.target, Operation.target]
+    repeat' constructor
 
 end InitExample
 

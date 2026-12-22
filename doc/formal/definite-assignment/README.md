@@ -71,6 +71,19 @@ set `F` gives for that point. It is defined by recursion on `c`. A body that run
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
 is checked like a reference.
 
+## Retry
+
+`retry<T>(args) { body }` builds its retry manager first, as `new T(args)`, which runs the `init` of `T`. After each
+attempt that fails it calls the manager's `shouldRetry`, and then runs the body again or fails. Both are
+constructs of their own in `retryStmt manager shouldRetry body`, so they are calls with a target like any other:
+`newHere` and `methodCallHere` when `T` is a class of this module, the imported ones otherwise. The check checks
+`shouldRetry` from the set where an attempt fails.
+
+In module init, `viaRetry_reads_unassigned` shows that `int b; int a = 1; function init() { retry<R> () { b = 1; } }`,
+with `R` a class of this module, has a run that reads `b` while `R` is built, and `viaRetry_not_importsOnly` shows
+the imports-only rule rejects it. With `R` imported, `viaRetryImported_importsOnly` accepts it. Before this change
+`retry` had no construct for its manager, and the imports-only rule accepted the first module.
+
 ## Conditions
 
 `if` and `while` carry no tag. Which branches `G` runs is read from the condition's construct, by `runCond`: the
@@ -232,7 +245,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers thirty
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers thirty-three
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
