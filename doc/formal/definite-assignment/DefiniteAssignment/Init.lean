@@ -150,15 +150,15 @@ Stage one checks each initializer from the variables of other modules and the in
 directly, which every valid order has assigned before it. Stage two checks `init` as a function body whose
 starting set has, of this module's variables, only those that have an initializer. -/
 
-/-- `c` reads the module variable `v` directly: a `moduleRef v`, or `v op= e` to it, outside a body that runs
-later. -/
+/-- `c` reads the module variable or field `v` directly: a `moduleRef v` or `fieldRef v`, or `v op= e` to it,
+outside a body that runs later. -/
 def ReadsDirect (v : V) : C V → Prop
   | .none => False
   | .sequence first rest => ReadsDirect v first ∨ ReadsDirect v rest
   | .unchanged _ => False
   | .localRef _ => False
   | .moduleRef w => w = v
-  | .fieldRef _ => False
+  | .fieldRef w => w = v
   | .externalRef _ => False
   | .deferred _ _ _ => False
   | .wrapper _ part => ReadsDirect v part
@@ -181,7 +181,7 @@ def ReadsDirect (v : V) : C V → Prop
   | .fieldAssign _ e => ReadsDirect v e
   | .localCompound _ e => ReadsDirect v e
   | .moduleCompound w e => w = v ∨ ReadsDirect v e
-  | .fieldCompound _ e => ReadsDirect v e
+  | .fieldCompound w e => w = v ∨ ReadsDirect v e
   | .destructuringAssignmentStmt _ e => ReadsDirect v e
   | .ifElseStmt e thenBlock elseBlock => ReadsDirect v e ∨ ReadsDirect v thenBlock ∨ ReadsDirect v elseBlock
   | .matchStmt e clauses => ReadsDirect v e ∨ ReadsDirect v clauses

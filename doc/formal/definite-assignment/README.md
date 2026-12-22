@@ -223,17 +223,26 @@ module variable to be assigned when `init` completes or returns.
 
 ## Class initialization
 
-`Class.lean` covers building an object: the field initializers in order, as `self.x = e`, then `init`. The
-starting set, `classStart`, has the parameters of `init` and every variable that is neither local nor a field, and
-no field. `init` must assign every field, `fieldVars κ`, where it completes or returns. Code of this module may read
-fields, so the imports-only rule for class init forbids calls, method calls (`self.m()` among them), method
-references, `new`, `start`, client actions and records with defaults that target this module, and calls through a
-function value.
+`Class.lean` covers building an object: the field initializers, as `self.x = e`, then the call of `init`, which
+binds its parameters for its body. The field initializers run before `init` is called, so they start from
+`fieldStart`: every variable that is neither local nor a field, with no parameter of `init` and no field. `init`
+must assign every field, `fieldVars κ`, where it completes or returns. Code of this module may read fields, so the
+imports-only rule for class init forbids calls, method calls (`self.m()` among them), method references, `new`,
+`start`, client actions and records with defaults that target this module, and calls through a function value.
+
+A field initializer may read other fields, so the initializers may run in any order that puts each one after the
+fields it reads directly. The two-stage rule, `TwoStageClass`, checks each initializer from `fieldStart` plus the
+initialized fields it reads directly, and the call of `init` from `fieldStart` plus every initialized field.
+`twoStageClass_sound` proves it for every such order.
 
 | Theorem | What it proves |
 |---|---|
+| `paramRead_reads_unassigned`, `paramRead_not_checked`, `paramRead_not_twoStage` | `int x = p;` with `p` a parameter of `init` reads `p` with no value, and both checks reject it. Before this change the check started the initializers with the parameters of `init` and accepted it. |
+| `classWrittenOrder_unsound` | `int x = 1; function () f = function () { _ = self.x; };` passes the check in written order, but initializing `f` first is also valid and reads `self.x` with no value. |
+| `orderClass_not_twoStage` | The two-stage rule rejects it. |
+| `twoStageClass_sound` | The two-stage rule gives no unassigned read and every field assigned, for every valid order. |
 | `readFirst_passes_from_method_start` | `self.y = self.x; self.x = 1;` passes when `init` is checked from a method's starting set, which has every field. |
-| `readFirst_reads_unassigned`, `readFirst_not_checked` | It reads `self.x` with no value, and the check from `classStart` rejects it. |
+| `readFirst_reads_unassigned`, `readFirst_not_checked` | It reads `self.x` with no value, and the check from `fieldStart` rejects it. |
 | `callsMethod_passes_ignoring_here` | `self.x = 1; self.m(); self.y = 1;` passes the check that takes this module's code to read nothing. |
 | `callsMethod_reads_unassigned`, `callsMethod_not_importsOnly` | `self.m()` has a run that reads `self.y` with no value, and the imports-only rule rejects it. |
 | `callsImported_importsOnly` | With a method of an imported object instead, the rule accepts it. |
@@ -293,7 +302,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers forty-five
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers forty-eight
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or

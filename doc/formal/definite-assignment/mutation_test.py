@@ -305,17 +305,38 @@ MUTATIONS = [
         "class init: starts with the fields assigned",
         "class init starts from the set a method starts from, with every field",
         "DefiniteAssignment/Class.lean",
-        "def classStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => (κ v ≠ .local ∧ κ v ≠ .field) ∨ v ∈ ps",
-        "def classStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => κ v ≠ .local ∨ v ∈ ps",
+        "def fieldStart (κ : V → VarKind) : VSet V := fun v => κ v ≠ .local ∧ κ v ≠ .field",
+        "def fieldStart (κ : V → VarKind) : VSet V := fun v => κ v ≠ .local",
     ),
     (
         "class init: return not checked",
         "a field need not be assigned when `init` returns early",
         "DefiniteAssignment/Class.lean",
-        """  Checked rd u.toC (classStart κ u.params) ∧ fieldVars κ ⊆ F u.toC (classStart κ u.params) ∧
-    fieldVars κ ⊆ Fx u.toC (classStart κ u.params) .ret""",
-        """  Checked rd u.toC (classStart κ u.params) ∧ fieldVars κ ⊆ F u.toC (classStart κ u.params) ∧
+        """  Checked rd u.toC (fieldStart κ) ∧ fieldVars κ ⊆ F u.toC (fieldStart κ) ∧
+    fieldVars κ ⊆ Fx u.toC (fieldStart κ) .ret""",
+        """  Checked rd u.toC (fieldStart κ) ∧ fieldVars κ ⊆ F u.toC (fieldStart κ) ∧
     True""",
+    ),
+    (
+        "class init: initializers see init's parameters",
+        "the parameters of `init` are bound before the field initializers run",
+        "DefiniteAssignment/Class.lean",
+        "def ClassUnit.toC (u : ClassUnit V) : C V := runFields u.fields u.initCall",
+        "def ClassUnit.toC (u : ClassUnit V) : C V := .localInitVarDeclStmt u.params .none (runFields u.fields u.body)",
+    ),
+    (
+        "class two stages: initializer assumes every initialized field",
+        "stage one lets a field initializer assume every field that has an initializer",
+        "DefiniteAssignment/Class.lean",
+        "  fun v => v ∈ fieldStart κ ∨ (v ∈ ofList u.initialized ∧ ReadsDirect v e)",
+        "  fun v => v ∈ fieldStart κ ∨ v ∈ ofList u.initialized",
+    ),
+    (
+        "class two stages: order ignores direct reads",
+        "any order of the field initializers counts as valid",
+        "DefiniteAssignment/Class.lean",
+        "      (∀ e, d.init = some e → ∀ w, ReadsDirect w e → w ∈ u.initialized → w ∈ done) ∧\n        RespectsC u",
+        "      True ∧\n        RespectsC u",
     ),
     (
         "class imports-only: rule dropped",
