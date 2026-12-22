@@ -302,6 +302,29 @@ MUTATIONS = [
         "  True ∧ Checked (noHere (rdOf κ)) e (s \\ ofList ms)",
     ),
     (
+        "class init: starts with the fields assigned",
+        "class init starts from the set a method starts from, with every field",
+        "DefiniteAssignment/Class.lean",
+        "def classStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => (κ v ≠ .local ∧ κ v ≠ .field) ∨ v ∈ ps",
+        "def classStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => κ v ≠ .local ∨ v ∈ ps",
+    ),
+    (
+        "class init: return not checked",
+        "a field need not be assigned when `init` returns early",
+        "DefiniteAssignment/Class.lean",
+        """  Checked rd u.toC (classStart κ u.params) ∧ fieldVars κ ⊆ F u.toC (classStart κ u.params) ∧
+    fieldVars κ ⊆ Fx u.toC (classStart κ u.params) .ret""",
+        """  Checked rd u.toC (classStart κ u.params) ∧ fieldVars κ ⊆ F u.toC (classStart κ u.params) ∧
+    True""",
+    ),
+    (
+        "class imports-only: rule dropped",
+        "class init may call this module's code, checked as if that code read nothing",
+        "DefiniteAssignment/Class.lean",
+        "  ImportsOnly u.toC ∧ CheckedClassWith (noHere (rdOf κ)) κ u",
+        "  True ∧ CheckedClassWith (noHere (rdOf κ)) κ u",
+    ),
+    (
         "parameter default: later parameters",
         "a parameter default is checked with every parameter assigned",
         "DefiniteAssignment/Defaults.lean",

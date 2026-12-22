@@ -5,3 +5,4 @@ import DefiniteAssignment.References
 import DefiniteAssignment.Mutation
 import DefiniteAssignment.Init
 import DefiniteAssignment.Defaults
+import DefiniteAssignment.Class

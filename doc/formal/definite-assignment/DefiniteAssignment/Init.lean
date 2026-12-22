@@ -23,8 +23,7 @@ import DefiniteAssignment.References
 A function body starts with the module variables and the fields of `self` in its starting set: they have a value
 before the body runs. This file proves that for the code that gives them their values: a module's variable
 initializers followed by its `init` function, and a class's field initializers followed by its `init` method.
-Both are an `InitUnit`. Module initialization is the case worked out here; class initialization uses the same
-definitions with kind `field`, and its rule is left for later.
+Module initialization is worked out here; class initialization is in `Class.lean`.
 
 `F` and `G` are unchanged. The unit runs as a construct: each initializer, as an assignment of the variable it
 initializes, in the order of `decls`, and then the `init` body. The only difference from a function body is the

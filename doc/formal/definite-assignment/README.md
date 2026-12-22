@@ -150,8 +150,7 @@ and only Lean's three standard axioms.
 ## Module initialization
 
 `Init.lean` covers module initialization: the module's variable initializers, in the order of the declarations,
-followed by its `init` function. Class initialization uses the same definitions with kind `field`; its rule is
-left for later.
+followed by its `init` function. Class initialization is in `Class.lean`, below.
 
 `F` and `G` are those above. The module runs as a construct: each initializer as an assignment of its variable,
 then the `init` body. The difference from a function body is the starting set, `initStart κ`: only the variables
@@ -203,6 +202,25 @@ module variable to be assigned when `init` completes or returns.
 | `asLocals_checked` | Declaring the variables without an initializer as locals of `init` gives the same check of reads. |
 | `asLocals_drops` | But a local leaves its scope when `init` ends, so `F` at init's exits never has it: that each is assigned there has to be required of the body itself. |
 
+## Class initialization
+
+`Class.lean` covers building an object: the field initializers in order, as `self.x = e`, then `init`. The
+starting set, `classStart`, has the parameters of `init` and every variable that is neither local nor a field, and
+no field. `init` must assign every field, `fieldVars κ`, where it completes or returns. Code of this module may read
+fields, so the imports-only rule for class init forbids calls, method calls (`self.m()` among them), method
+references, `new`, `start`, client actions and records with defaults that target this module, and calls through a
+function value.
+
+| Theorem | What it proves |
+|---|---|
+| `readFirst_passes_from_method_start` | `self.y = self.x; self.x = 1;` passes when `init` is checked from a method's starting set, which has every field. |
+| `readFirst_reads_unassigned`, `readFirst_not_checked` | It reads `self.x` with no value, and the check from `classStart` rejects it. |
+| `callsMethod_passes_ignoring_here` | `self.x = 1; self.m(); self.y = 1;` passes the check that takes this module's code to read nothing. |
+| `callsMethod_reads_unassigned`, `callsMethod_not_importsOnly` | `self.m()` has a run that reads `self.y` with no value, and the imports-only rule rejects it. |
+| `callsImported_importsOnly` | With a method of an imported object instead, the rule accepts it. |
+| `importsOnlyClass_sound` | The imports-only rule gives no unassigned read and every field assigned. Its proof uses the rule. |
+| `method_safe_after_init` | A method body checked from a method's starting set is safe after `init`. |
+
 ## Parameter defaults
 
 `Defaults.lean` checks a function's parameter defaults with its body. The parameters run in order: one without a
@@ -225,6 +243,7 @@ with `f` of this module, passes that check and reads a module variable with no v
 | [Mutation.lean](DefiniteAssignment/Mutation.lean) | The relaxed `if-else` rule, proved unsound. |
 | [Init.lean](DefiniteAssignment/Init.lean) | Module initialization, the imports-only rule, and the weak rule and the check that ignores this module's code, proved unsound. |
 | [Defaults.lean](DefiniteAssignment/Defaults.lean) | Parameter defaults, run in order with the body. |
+| [Class.lean](DefiniteAssignment/Class.lean) | Class initialization and its imports-only rule. |
 | [mutation_test.py](mutation_test.py) | Makes each rule wrong in turn and expects the build to fail. |
 
 ## Constructs with a shared rule
@@ -255,7 +274,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers thirty-five
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers thirty-eight
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
@@ -271,8 +290,12 @@ python3 mutation_test.py
 - The theorems relate `F` and the check to `G`. That `G` describes what a Ballerina program really does is argued
   by reading its equations; Lean has no model of the Ballerina runtime to check it against.
 - That variables of other modules have a value before a module initializes is taken as given. That a module's
-  variables have one before a function body runs follows from `CheckedInit`, by `body_safe_after_init`. Class
-  initialization and `final` variables are not covered.
+  variables have one before a function body runs follows from `CheckedInit`, by `body_safe_after_init`, and that
+  fields have one before a method runs follows from `CheckedClass`, by `method_safe_after_init`. `final` variables
+  are treated as ordinary variables. Configurable variables are not modelled yet.
+- During module initialization the imports-only rule forbids `new` of a class of this module, so no such class's
+  `init` runs then. An `object-constructor-expr` is still modelled as an operation that runs no code, so an
+  object constructor whose `init` method reads a module variable is not caught.
 - The construct used for a reference or a call, and the declaration table, are taken to agree with the program.
 - A variable is identified by its declaration, so a local variable is never the same variable as a module
   variable. It is not proved that a reference to a variable in the starting set always passes the check.
