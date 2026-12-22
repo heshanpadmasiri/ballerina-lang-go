@@ -59,6 +59,18 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
       Checked rd e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
         Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
         Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
+  | .fromObjectHere vs e rest, s =>
+      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd rest ((F e s \ ofList vs) ∪ ofList vs)
+  | .joinObjectHere vs e l r rest, s =>
+      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
+        Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
+        Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
+  | .fromObjectImported vs e rest, s =>
+      Checked rd e s ∧ rd .imported ⊆ F e s ∧ Checked rd rest ((F e s \ ofList vs) ∪ ofList vs)
+  | .joinObjectImported vs e l r rest, s =>
+      Checked rd e s ∧ rd .imported ⊆ F e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
+        Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
+        Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
   | .groupByClause vs keys rest, s =>
       Checked rd keys s ∧ Checked rd rest ((F keys s \ ofList vs) ∪ ofList vs)
   | .localInitVarDeclStmt vs e rest, s =>
@@ -335,6 +347,54 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
         fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2)
       have := hlr .normal p hp
       simpa [F, Fs.op, Fs.bind] using this
+  | fromObjectHere vs e rest ihe ihr =>
+    intro s x h hc
+    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext rest) (Fx_sound rest)
+      (fun x' hx' => ihr _ x' hx' hc.2.2)
+  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
+    intro s x h hc
+    refine Safe.overObject vs
+        (kF := fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p)
+        (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 ?_ ?_ ?_
+    · intro m
+      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal
+        (Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
+        fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
+    · intro x' hx'
+      have hlr := Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l _ x' hx') fun y₂ hy₂ => Fx_sound (κ := κ) r _ y₂ hy₂)
+      refine Safe.bind
+        (Safe.op (Safe.bind (ihl _ x' hx' hc.2.2.1) fun y₂ hy₂ =>
+          ihr _ y₂ (Fx_sound (κ := κ) l _ x' hx' .normal y₂ hy₂) hc.2.2.2.1))
+        fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2.2)
+      have := hlr .normal p hp
+      simpa [F, Fs.op, Fs.bind] using this
+  | fromObjectImported vs e rest ihe ihr =>
+    intro s x h hc
+    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext rest) (Fx_sound rest)
+      (fun x' hx' => ihr _ x' hx' hc.2.2)
+  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
+    intro s x h hc
+    refine Safe.overObject vs
+        (kF := fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p)
+        (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 ?_ ?_ ?_
+    · intro m
+      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal
+        (Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
+        fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
+    · intro x' hx'
+      have hlr := Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l _ x' hx') fun y₂ hy₂ => Fx_sound (κ := κ) r _ y₂ hy₂)
+      refine Safe.bind
+        (Safe.op (Safe.bind (ihl _ x' hx' hc.2.2.1) fun y₂ hy₂ =>
+          ihr _ y₂ (Fx_sound (κ := κ) l _ x' hx' .normal y₂ hy₂) hc.2.2.2.1))
+        fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2.2)
+      have := hlr .normal p hp
+      simpa [F, Fs.op, Fs.bind] using this
   | groupByClause vs keys rest ihk ihr =>
     intro s x h hc
     exact Safe.bind (Safe.op (ihk s x h hc.1)) fun y hy =>
@@ -538,6 +598,16 @@ theorem iter_reads_unassigned :
 theorem iter_not_checked :
     ¬ Checked (rdOf (fun _ => .module)) (.foreachObjectHere [] .none .none : C Unit) noVars :=
   fun h => no_unassigned_read _ noVars noVars (fun _ h => h) h iter_reads_unassigned
+
+/-- `from var _ in obj` over an object of a class of this module calls `iterator()` too. -/
+theorem from_reads_unassigned :
+    ReadsUnassigned (fun _ => .module) (.fromObjectHere [] .none .none : C Unit) noVars :=
+  ⟨_, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩
+
+/-- And so does `join var _ in obj on l equals r`. -/
+theorem join_reads_unassigned :
+    ReadsUnassigned (fun _ => .module) (.joinObjectHere [] .none .none .none .none : C Unit) noVars :=
+  ⟨_, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩
 
 end IterExample
 

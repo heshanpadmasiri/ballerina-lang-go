@@ -84,6 +84,9 @@ object runs its `init`, so it is code with target `here`. `foreach` over an iter
 the object's class is defined, `foreachObjectHere` or `foreachObjectImported`, and both calls are modelled as code
 that may read `rdOf κ t`. `iter_reads_unassigned` shows that `foreach` over an object of this module has a run that
 reads a module variable with no value, and `iter_not_checked` that the check rejects it.
+`from` and `join` clauses over an iterable object are modelled the same way, as `fromObjectHere`,
+`fromObjectImported`, `joinObjectHere` and `joinObjectImported`; `from_reads_unassigned` and
+`join_reads_unassigned` show the read.
 
 ## Retry
 
@@ -188,7 +191,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-one
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers twenty-three
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.

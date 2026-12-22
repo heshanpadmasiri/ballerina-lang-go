@@ -76,6 +76,16 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     exact Ext.bind .normal (ihe s) (Ext.each vs fun m =>
       Ext.bind .normal (Ext.op (Ext.bind .normal (ihl m) (ihr _)))
         (Ext.optional (sub_refl _) (ihrest _)))
+  | fromObjectHere vs e rest ihe ihr => intro s; exact Ext.overObject vs (ihe s) ihr
+  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
+    intro s
+    exact Ext.overObject vs (ihe s) fun m =>
+      Ext.bind .normal (Ext.op (Ext.bind .normal (ihl m) (ihr _))) (Ext.optional (sub_refl _) (ihrest _))
+  | fromObjectImported vs e rest ihe ihr => intro s; exact Ext.overObject vs (ihe s) ihr
+  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
+    intro s
+    exact Ext.overObject vs (ihe s) fun m =>
+      Ext.bind .normal (Ext.op (Ext.bind .normal (ihl m) (ihr _))) (Ext.optional (sub_refl _) (ihrest _))
   | groupByClause vs keys rest ihk ihr =>
     intro s; exact Ext.bind .normal (Ext.op (ihk s)) (Ext.bound vs (ihr _))
   | localInitVarDeclStmt vs e rest ihe ihr =>
@@ -190,6 +200,28 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
   | joinClause vs e l r rest ihe ihl ihr ihrest =>
     intro s x h
     refine Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs ?_ ?_ hy
+    · intro m
+      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal (Sound.op (Sound.bind .normal (ihl s' x' h') fun y₂ hy₂ => ihr _ y₂ hy₂))
+        fun p hp => Sound.optional hp (ihrest _ p hp)
+  | fromObjectHere vs e rest ihe ihr =>
+    intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext rest) ihr
+  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
+    intro s x h
+    refine Sound.overObject _ vs (ihe s x h) ?_ ?_
+    · intro m
+      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal (Sound.op (Sound.bind .normal (ihl s' x' h') fun y₂ hy₂ => ihr _ y₂ hy₂))
+        fun p hp => Sound.optional hp (ihrest _ p hp)
+  | fromObjectImported vs e rest ihe ihr =>
+    intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext rest) ihr
+  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
+    intro s x h
+    refine Sound.overObject _ vs (ihe s x h) ?_ ?_
     · intro m
       exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
         (Ext.optional (sub_refl _) (Fx_ext rest _))

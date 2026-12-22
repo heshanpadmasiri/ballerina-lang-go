@@ -311,6 +311,15 @@ inductive C (V : Type) : Type where
   | letClause (vs : List V) (e rest : C V)
   /-- `join-clause`: `join vs in e on l equals r`. -/
   | joinClause (vs : List V) (e l r rest : C V)
+  /-- `from-clause` over an iterable object of a class of this module: it calls the object's `iterator()`, then
+  the iterator's `next()` before each member. -/
+  | fromObjectHere (vs : List V) (e rest : C V)
+  /-- `from-clause` over an iterable object of a class of an imported module. -/
+  | fromObjectImported (vs : List V) (e rest : C V)
+  /-- `join-clause` over an iterable object of a class of this module, calling `iterator()` and `next()`. -/
+  | joinObjectHere (vs : List V) (e l r rest : C V)
+  /-- `join-clause` over an iterable object of a class of an imported module. -/
+  | joinObjectImported (vs : List V) (e l r rest : C V)
   /-- A `group by` clause, declaring `vs` for its keys. The compiler accepts it; the specification does not
   have it. -/
   | groupByClause (vs : List V) (keys rest : C V)
@@ -425,6 +434,12 @@ def Fx : C V → VSet V → Fs V
       (Fx e s).bind .normal fun n =>
         .each vs n fun m =>
           ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p
+  | .fromObjectHere vs e rest, s => .overObject (Fx e s) vs (Fx rest)
+  | .fromObjectImported vs e rest, s => .overObject (Fx e s) vs (Fx rest)
+  | .joinObjectHere vs e l r rest, s =>
+      .overObject (Fx e s) vs fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p
+  | .joinObjectImported vs e l r rest, s =>
+      .overObject (Fx e s) vs fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p
   | .groupByClause vs keys rest, s => (Fx keys s).op.bind .normal fun n => .bound vs n (Fx rest)
   | .localInitVarDeclStmt vs e rest, s =>
       ((Fx e (s \ ofList vs)).bind .normal fun n => Fx rest (n ∪ ofList vs)).restore vs s
@@ -506,6 +521,14 @@ def Gx (κ : V → VarKind) : C V → VSet V → Gs V
       (Gx κ e x).bind .normal fun y =>
         .each vs y fun m =>
           ((Gx κ l m).bind .normal (Gx κ r)).op.bind .normal fun p => (Gx κ rest p).optional p
+  | .fromObjectHere vs e rest, x => .overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ rest)
+  | .fromObjectImported vs e rest, x => .overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ rest)
+  | .joinObjectHere vs e l r rest, x =>
+      .overObject (rdOf κ .here) (Gx κ e x) vs fun m =>
+        ((Gx κ l m).bind .normal (Gx κ r)).op.bind .normal fun p => (Gx κ rest p).optional p
+  | .joinObjectImported vs e l r rest, x =>
+      .overObject (rdOf κ .imported) (Gx κ e x) vs fun m =>
+        ((Gx κ l m).bind .normal (Gx κ r)).op.bind .normal fun p => (Gx κ rest p).optional p
   | .groupByClause vs keys rest, x => (Gx κ keys x).op.bind .normal fun y => .bound vs y (Gx κ rest)
   | .localInitVarDeclStmt vs e rest, x =>
       ((Gx κ e (x \ ofList vs)).bind .normal fun y => Gx κ rest (y ∪ ofList vs)).restore vs x
