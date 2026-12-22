@@ -86,6 +86,11 @@ object runs its `init`, so it is code with target `here`. `foreach` over an iter
 the object's class is defined, `foreachObjectHere` or `foreachObjectImported`, and both calls are modelled as code
 that may read `rdOf κ t`. `iter_reads_unassigned` shows that `foreach` over an object of this module has a run that
 reads a module variable with no value, and `iter_not_checked` that the check rejects it.
+`from` and `join` clauses over an iterable object are modelled the same way, as `fromObjectHere`,
+`fromObjectImported`, `joinObjectHere` and `joinObjectImported`; `from_reads_unassigned` and
+`join_reads_unassigned` show the read. In module init, `viaFromObject_reads_unassigned` shows such a read before
+`init` assigns `b`, and the imports-only rule rejects `from` and `join` over an object of this module
+(`viaFromObject_not_importsOnly`, `viaJoinObject_not_importsOnly`). Before this change both passed it.
 
 In module init, `viaObject_reads_unassigned` and `viaIter_reads_unassigned` show that an object constructor whose
 `init` reads `b`, and `foreach` over an object of this module whose `iterator()` reads `b`, each have a run that
@@ -288,7 +293,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers forty-two
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers forty-five
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
@@ -309,8 +314,6 @@ python3 mutation_test.py
   are treated as ordinary variables. Configurable variables are not modelled yet.
 - During module initialization the imports-only rule forbids `new` of a class of this module and an
   `object-constructor-expr`, so no `init` of this module's classes runs then.
-- `from` and `join` clauses over an iterable object still run no `iterator()` or `next()` code; only `foreach` is
-  modelled that way.
 - The construct used for a reference or a call, and the declaration table, are taken to agree with the program.
 - A variable is identified by its declaration, so a local variable is never the same variable as a module
   variable. It is not proved that a reference to a variable in the starting set always passes the check.

@@ -339,6 +339,17 @@ MUTATIONS = [
         "  | .foreachObjectHere _ e body => ImportsOnly e ∧ ImportsOnly body",
     ),
     (
+        "imports-only: from and join over an object of this module allowed",
+        "the imports-only rule lets a query iterate over an object of a class of this module",
+        "DefiniteAssignment/Init.lean",
+        """  | .fromObjectHere _ _ _ => False
+  | .fromObjectImported _ e rest => ImportsOnly e ∧ ImportsOnly rest
+  | .joinObjectHere _ _ _ _ _ => False""",
+        """  | .fromObjectHere _ e rest => ImportsOnly e ∧ ImportsOnly rest
+  | .fromObjectImported _ e rest => ImportsOnly e ∧ ImportsOnly rest
+  | .joinObjectHere _ e l r rest => ImportsOnly e ∧ ImportsOnly l ∧ ImportsOnly r ∧ ImportsOnly rest""",
+    ),
+    (
         "parameter default: later parameters",
         "a parameter default is checked with every parameter assigned",
         "DefiniteAssignment/Defaults.lean",

@@ -189,6 +189,11 @@ def ReadsDirect (v : V) : C V → Prop
   | .foreachStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
   | .foreachObjectHere _ e body => ReadsDirect v e ∨ ReadsDirect v body
   | .foreachObjectImported _ e body => ReadsDirect v e ∨ ReadsDirect v body
+  | .fromObjectHere _ e rest => ReadsDirect v e ∨ ReadsDirect v rest
+  | .fromObjectImported _ e rest => ReadsDirect v e ∨ ReadsDirect v rest
+  | .joinObjectHere _ e l r rest => ReadsDirect v e ∨ ReadsDirect v l ∨ ReadsDirect v r ∨ ReadsDirect v rest
+  | .joinObjectImported _ e l r rest =>
+      ReadsDirect v e ∨ ReadsDirect v l ∨ ReadsDirect v r ∨ ReadsDirect v rest
   | .whileStmt e body => ReadsDirect v e ∨ ReadsDirect v body
   | .breakStmt => False
   | .continueStmt => False
@@ -407,6 +412,10 @@ def ImportsOnly : C V → Prop
   | .foreachStmt _ e body => ImportsOnly e ∧ ImportsOnly body
   | .foreachObjectHere _ _ _ => False
   | .foreachObjectImported _ e body => ImportsOnly e ∧ ImportsOnly body
+  | .fromObjectHere _ _ _ => False
+  | .fromObjectImported _ e rest => ImportsOnly e ∧ ImportsOnly rest
+  | .joinObjectHere _ _ _ _ _ => False
+  | .joinObjectImported _ e l r rest => ImportsOnly e ∧ ImportsOnly l ∧ ImportsOnly r ∧ ImportsOnly rest
   | .whileStmt e body => ImportsOnly e ∧ ImportsOnly body
   | .breakStmt => True
   | .continueStmt => True
@@ -440,6 +449,10 @@ theorem checked_of_importsOnly (rd : Defined → VSet V) (c : C V) :
     | unknown => exact absurd ht hi.2.1
   case foreachObjectImported vs e body ihe ihb =>
     exact ⟨ihe s hi.1 hc.1, hc.2.1, ihb _ hi.2 hc.2.2⟩
+  case fromObjectImported vs e rest ihe ihr =>
+    exact ⟨ihe s hi.1 hc.1, hc.2.1, ihr _ hi.2 hc.2.2⟩
+  case joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
+    exact ⟨ihe s hi.1 hc.1, hc.2.1, ihl _ hi.2.1 hc.2.2.1, ihr _ hi.2.2.1 hc.2.2.2.1, ihrest _ hi.2.2.2 hc.2.2.2.2⟩
   all_goals simp_all [ImportsOnly, Checked]
 
 /-- **The imports-only rule for a module.** The initializers and `init` run and refer to no code of this module
@@ -793,6 +806,27 @@ theorem viaIter_reads_unassigned : ReadsUnassigned κM viaIter.toC empty := by
 /-- The imports-only rule rejects it: the object's class is of this module. -/
 theorem viaIter_not_importsOnly : ¬ ImportsOnlyInit κM viaIter :=
   fun h => h.1.2.2.1.elim
+
+/-- `int b; int[] a = from var _ in obj select 1; function init() { b = 1; }`, where `obj` is an iterable object
+of a class of this module whose `iterator()` may read `b`. -/
+def viaFromObject : InitUnit MV := withInit (.fromObjectHere [] one .none)
+
+/-- The call of `iterator()` has a run that reads `b` before `init` assigns it. -/
+theorem viaFromObject_reads_unassigned : ReadsUnassigned κM viaFromObject.toC empty :=
+  ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩,
+    Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl ⟨by decide, Or.inl (Or.inr ⟨empty, ⟨rfl, rfl⟩,
+      ⟨Or.inr ⟨rfl, .b, (fun h => by cases h), id⟩, rfl⟩⟩)⟩⟩⟩⟩⟩
+
+/-- The imports-only rule rejects it. -/
+theorem viaFromObject_not_importsOnly : ¬ ImportsOnlyInit κM viaFromObject :=
+  fun h => h.1.2.1.elim
+
+/-- The same with `join var _ in obj on 1 equals 1` in the query. -/
+def viaJoinObject : InitUnit MV := withInit (.fromClause [] one (.joinObjectHere [] one one one .none))
+
+/-- The imports-only rule rejects it. -/
+theorem viaJoinObject_not_importsOnly : ¬ ImportsOnlyInit κM viaJoinObject :=
+  fun h => h.1.2.1.2.elim
 
 end InitExample
 
