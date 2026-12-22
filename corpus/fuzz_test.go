@@ -20,6 +20,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime/debug"
@@ -30,6 +31,7 @@ import (
 	"time"
 
 	"github.com/ballerina-nutcracker/ballerina/projects"
+	"github.com/ballerina-nutcracker/ballerina/test_util/balgen"
 )
 
 // fuzzSeedStride picks every n-th corpus file as a fuzz seed. A plain `go test` replays every seed, so the sample
@@ -62,6 +64,29 @@ func FuzzFrontendText(f *testing.F) {
 			t.Skip("input too large")
 		}
 		checkFrontend(t, src)
+	})
+}
+
+// FuzzFrontendGen compiles programs generated from the grammar, one decision per rule read from tape, and checks that
+// the compiler rejects every invalid one with diagnostics rather than a crash. Run it with
+// `go test ./corpus -run='^$' -fuzz=FuzzFrontendGen -fuzztime=10m`.
+func FuzzFrontendGen(f *testing.F) {
+	random := rand.New(rand.NewPCG(1, 2))
+	for range 8 {
+		tape := make([]byte, 64+random.IntN(1024))
+		for i := range tape {
+			tape[i] = byte(random.IntN(256))
+		}
+		f.Add(tape)
+	}
+	f.Fuzz(func(t *testing.T, tape []byte) {
+		src := balgen.Module(balgen.NewTape(tape))
+		ignored := ignoredFuzzBuckets()
+		for _, failure := range compileLikeBalRun(t, src) {
+			if !slices.Contains(ignored, failure.bucket) {
+				t.Errorf("bucket: %s\n%s\nprogram:\n%s", failure.bucket, failure.message, src)
+			}
+		}
 	})
 }
 
