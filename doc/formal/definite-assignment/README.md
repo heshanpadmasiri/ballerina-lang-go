@@ -40,6 +40,10 @@ kind `k`, and so do `v = e` and `v += e`:
 `F`, `G` and the check have the same rule for every kind: what differs is which variables the starting set has.
 A field access on anything other than `self` is not a variable reference: it is an operation on a value.
 
+A function call, a method call, a function or method reference, a `start` and a `new` say where their target is
+defined: in this module (`here`) or in an imported one (`imported`). `F`, `G` and the check do not use it, because
+they do not model the body of the target; module initialization does.
+
 `Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
 set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it

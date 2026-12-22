@@ -33,6 +33,14 @@ namespace DA
 
 open VSet
 
+/-- Where the target of a call, a function reference or a `new` is defined. -/
+inductive Defined where
+  /-- In the module that contains the construct. -/
+  | here
+  /-- In a module that this module imports. -/
+  | imported
+  deriving Repr, DecidableEq
+
 /-- Productions that leave the set unchanged, because nothing in them assigns. -/
 inductive Unchanged where
   /-- `literal`. -/
@@ -43,6 +51,8 @@ inductive Unchanged where
   | xmlnsDeclStmt
   /-- `client-decl-stmt`. -/
   | clientDeclStmt
+  /-- A `variable-reference-expr` that names a function, defined where `t` says. -/
+  | functionReference (t : Defined)
   deriving Repr
 
 /-- Productions whose body runs later or on another strand, so the body changes nothing where they appear. -/
@@ -101,8 +111,8 @@ inductive Operation where
   | mappingConstructorExpr
   /-- `object-constructor-expr`: its field initializers, then its method definitions. -/
   | objectConstructorExpr
-  /-- `new-expr`: explicit and implicit. -/
-  | newExpr
+  /-- `new-expr`, explicit and implicit, of a class defined where `t` says. -/
+  | newExpr (t : Defined)
   /-- `field-access-expr` that is not a field of `self`. `self.x` is a `variableReferenceExpr` of kind
   `field`. -/
   | fieldAccessExpr
@@ -114,10 +124,12 @@ inductive Operation where
   | annotAccessExpr
   /-- `member-access-expr`. -/
   | memberAccessExpr
-  /-- `function-call-expr`. -/
-  | functionCallExpr
-  /-- `method-call-expr`. -/
-  | methodCallExpr
+  /-- `function-call-expr` of a function defined where `t` says. -/
+  | functionCallExpr (t : Defined)
+  /-- `method-call-expr` of a method defined where `t` says. -/
+  | methodCallExpr (t : Defined)
+  /-- A `field-access-expr` that names a method, giving a function value: a method defined where `t` says. -/
+  | methodReference (t : Defined)
   /-- `error-constructor-expr`. -/
   | errorConstructorExpr
   /-- `type-cast-expr` and `type-cast-action-or-expr`. -/
@@ -150,8 +162,8 @@ inductive Operation where
   | xmlFilterExpr
   /-- `xml-step-expr`. -/
   | xmlStepExpr
-  /-- `start-action`. -/
-  | startAction
+  /-- `start-action`, of a function or method defined where `t` says. -/
+  | startAction (t : Defined)
   /-- `wait-action`: single, multiple and alternate. -/
   | waitAction
   /-- `send-action`: synchronous and asynchronous. -/
@@ -160,10 +172,10 @@ inductive Operation where
   | receiveAction
   /-- `flush-action`. -/
   | flushAction
-  /-- `client-remote-method-call-action`. -/
-  | clientRemoteMethodCallAction
-  /-- `client-resource-access-action`. -/
-  | clientResourceAccessAction
+  /-- `client-remote-method-call-action`, of a method defined where `t` says. -/
+  | clientRemoteMethodCallAction (t : Defined)
+  /-- `client-resource-access-action`, of a resource method defined where `t` says. -/
+  | clientResourceAccessAction (t : Defined)
   /-- `commit-action`. -/
   | commitAction
   /-- `rollback-stmt`. -/
