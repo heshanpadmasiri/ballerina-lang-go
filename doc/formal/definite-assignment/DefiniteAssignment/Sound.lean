@@ -41,7 +41,10 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     split
     · exact Ext.read s
     · exact Ext.leave .normal s
-  | variableReferenceExpr k v => intro s; exact Ext.read s
+  | localRef v => intro s; exact Ext.read s
+  | moduleRef v => intro s; exact Ext.read s
+  | fieldRef v => intro s; exact Ext.read s
+  | externalRef v => intro s; exact Ext.read s
   | deferred p vs body ih => intro s; exact Ext.later (Ext.bound vs (ih _))
   | wrapper p part ih => intro s; exact ih s
   | operation p parts ih =>
@@ -79,10 +82,24 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     intro s
     exact Ext.restore vs (Ext.bind .normal (ihe _) (Ext.mono (sub_union_left _ _) (ihr _)))
   | localNoInitVarDeclStmt v rest ih => intro s; exact Ext.restore [v] (ih _)
-  | assignmentStmt k v e ih =>
+  | localAssign v e ih =>
     intro s
     exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
-  | compoundAssignmentStmt k v e ih =>
+  | moduleAssign v e ih =>
+    intro s
+    exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+  | fieldAssign v e ih =>
+    intro s
+    exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+  | localCompound v e ih =>
+    intro s
+    exact Ext.bind .normal (Ext.op (Ext.bind .normal (Ext.read s) (ih s)))
+      (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+  | moduleCompound v e ih =>
+    intro s
+    exact Ext.bind .normal (Ext.op (Ext.bind .normal (Ext.read s) (ih s)))
+      (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
+  | fieldCompound v e ih =>
     intro s
     exact Ext.bind .normal (Ext.op (Ext.bind .normal (Ext.read s) (ih s)))
       (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
@@ -123,7 +140,10 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
     split
     · exact Sound.readsAny _ h
     · exact Sound.leave .normal h
-  | variableReferenceExpr k v => intro s x h; exact Sound.read v h
+  | localRef v => intro s x h; exact Sound.read v h
+  | moduleRef v => intro s x h; exact Sound.read v h
+  | fieldRef v => intro s x h; exact Sound.read v h
+  | externalRef v => intro s x h; exact Sound.read v h
   | deferred p vs body ih => intro s x h; exact Sound.later h fun x' hx' => Sound.bound vs hx' ih
   | wrapper p part ih => intro s x h; exact ih s x h
   | operation p parts ih =>
@@ -179,10 +199,24 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
       ihr _ _ (union_sub_union _ hy))
   | localNoInitVarDeclStmt v rest ih =>
     intro s x h; exact Sound.restore [v] h (ih _ _ (diff_sub_diff _ h))
-  | assignmentStmt k v e ih =>
+  | localAssign v e ih =>
     intro s x h
     exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
-  | compoundAssignmentStmt k v e ih =>
+  | moduleAssign v e ih =>
+    intro s x h
+    exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
+  | fieldAssign v e ih =>
+    intro s x h
+    exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
+  | localCompound v e ih =>
+    intro s x h
+    exact Sound.bind .normal (Sound.op (Sound.bind .normal (Sound.read v h) fun y hy => ih s y hy))
+      fun y hy => Sound.leave .normal (union_sub_union _ hy)
+  | moduleCompound v e ih =>
+    intro s x h
+    exact Sound.bind .normal (Sound.op (Sound.bind .normal (Sound.read v h) fun y hy => ih s y hy))
+      fun y hy => Sound.leave .normal (union_sub_union _ hy)
+  | fieldCompound v e ih =>
     intro s x h
     exact Sound.bind .normal (Sound.op (Sound.bind .normal (Sound.read v h) fun y hy => ih s y hy))
       fun y hy => Sound.leave .normal (union_sub_union _ hy)
@@ -267,8 +301,13 @@ theorem F_foreach (vs : List V) (e body : C V) (s : VSet V) :
   exact ⟨inter_sub_left _ _, sub_inter (sub_refl _) (Ext.bound vs (Fx_ext body _) .brk)⟩
 
 /-- `F: (v = e) s = F: e s | {v}`. -/
-theorem F_assignment (k : VarKind) (v : V) (e : C V) (s : VSet V) :
-    F (.assignmentStmt k v e) s = F e s ∪ ofList [v] := by
+theorem F_assignment (v : V) (e : C V) (s : VSet V) :
+    F (.localAssign v e) s = F e s ∪ ofList [v] := by
+  simp [F, Fx, Fs.bind, Fs.leave]
+
+/-- `F: (v = e) s = F: e s | {v}` for a module variable `v`. -/
+theorem F_moduleAssign (v : V) (e : C V) (s : VSet V) :
+    F (.moduleAssign v e) s = F e s ∪ ofList [v] := by
   simp [F, Fx, Fs.bind, Fs.leave]
 
 /-- `F: break s` is the universal set, and `G: break x` has no set. -/

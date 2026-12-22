@@ -57,13 +57,13 @@ def empty : VSet Unit := fun _ => False
 def cond : C Unit := .unchanged .literal
 
 /-- `v = 1;` -/
-def assign : C Unit := .assignmentStmt .local v (.unchanged .literal)
+def assign : C Unit := .localAssign v (.unchanged .literal)
 
 /-- `if cond { v = 1; } else { }` -/
 def ifElse : C Unit := .ifElseStmt .any cond assign .none
 
 /-- `int v; if cond { v = 1; } else { } use(v);` -/
-def program : C Unit := .localNoInitVarDeclStmt v (.sequence ifElse (.variableReferenceExpr .local v))
+def program : C Unit := .localNoInitVarDeclStmt v (.sequence ifElse (.localRef v))
 
 /-- At runtime the `if-else` can end with `v` still having no value: the else branch. -/
 theorem ifElse_can_leave_v_unassigned : G rd ifElse empty empty :=
@@ -73,7 +73,7 @@ theorem ifElse_can_leave_v_unassigned : G rd ifElse empty empty :=
 theorem relaxed_says_v_assigned : v ∈ relaxedIfElse cond assign .none empty := by
   refine Or.inl ?_
   show v ∈ F assign (F cond empty)
-  rw [show assign = C.assignmentStmt .local v (.unchanged .literal) from rfl, F_assignment]
+  rw [show assign = C.localAssign v (.unchanged .literal) from rfl, F_assignment]
   exact Or.inr (List.mem_singleton.mpr rfl)
 
 /-- The real rule does not. -/
@@ -87,7 +87,7 @@ theorem program_reads_unassigned : ReadsUnassigned rd program empty := by
     funext u
     exact propext ⟨fun h => h.1, fun h => absurd h id⟩
   refine ⟨_, empty, ?_, rfl⟩
-  show Gx rd (.sequence ifElse (.variableReferenceExpr .local v)) (empty \ ofList [v]) .unassignedRead empty
+  show Gx rd (.sequence ifElse (.localRef v)) (empty \ ofList [v]) .unassignedRead empty
   rw [hx]
   exact Or.inr ⟨empty, ifElse_can_leave_v_unassigned, Or.inr ⟨rfl, id⟩, rfl⟩
 
@@ -96,13 +96,13 @@ theorem program_not_checked : ¬ Checked rd program empty :=
   fun h => no_unassigned_read program empty empty (sub_refl _) h program_reads_unassigned
 
 /-- `int v; v = 1; use(v);` -/
-def fixedProgram : C Unit := .localNoInitVarDeclStmt v (.sequence assign (.variableReferenceExpr .local v))
+def fixedProgram : C Unit := .localNoInitVarDeclStmt v (.sequence assign (.localRef v))
 
 /-- The real check accepts the program once `v` is assigned on every path. -/
 theorem fixedProgram_checked : Checked rd fixedProgram empty := by
   refine ⟨by intro _ h; simp [Unchanged.target] at h, ?_⟩
   show v ∈ F assign (empty \ ofList [v])
-  rw [show assign = C.assignmentStmt .local v (.unchanged .literal) from rfl, F_assignment]
+  rw [show assign = C.localAssign v (.unchanged .literal) from rfl, F_assignment]
   exact Or.inr (List.mem_singleton.mpr rfl)
 
 end Example

@@ -43,16 +43,6 @@ inductive Defined where
   | unknown
   deriving Repr, DecidableEq
 
-/-- The three ways to build a record value, by where its type is defined and whether a field default runs. -/
-inductive RecordCons where
-  /-- A record type of an imported module. Its defaults can read no variable of this module. -/
-  | imported
-  /-- A record type of this module, leaving out fields that have a default, so the defaults run. -/
-  | hereWithDefaults
-  /-- A record type of this module, with every field given, so no default runs. -/
-  | hereAllGiven
-  deriving Repr, DecidableEq
-
 /-- Productions that leave the set unchanged, because nothing in them assigns. -/
 inductive Unchanged where
   /-- `literal`. -/
@@ -63,8 +53,10 @@ inductive Unchanged where
   | xmlnsDeclStmt
   /-- `client-decl-stmt`. -/
   | clientDeclStmt
-  /-- A `variable-reference-expr` that names a function, defined where `t` says. -/
-  | functionReference (t : Defined)
+  /-- A `variable-reference-expr` that names a function of this module. -/
+  | functionReferenceHere
+  /-- A `variable-reference-expr` that names a function of an imported module. -/
+  | functionReferenceImported
   deriving Repr
 
 /-- Productions whose body runs later or on another strand, so the body changes nothing where they appear. -/
@@ -121,15 +113,22 @@ inductive Operation where
   | tableConstructorExpr
   /-- `mapping-constructor-expr` that builds a map. -/
   | mappingConstructorExpr
-  /-- `mapping-constructor-expr` that builds a record value. Its parts are the fields it gives and, when `k` is
-  `hereWithDefaults`, the default expressions of the fields it leaves out, which run when the value is built. -/
-  | recordConstructorExpr (k : RecordCons)
+  /-- `mapping-constructor-expr` that builds a value of a record type of an imported module. Its defaults run
+  imported code. -/
+  | recordImported
+  /-- `mapping-constructor-expr` that builds a value of a record type of this module and leaves out fields that
+  have a default, so the defaults, code of this module, run. -/
+  | recordHereWithDefaults
+  /-- `mapping-constructor-expr` that builds a value of a record type of this module with every field given, so no
+  default runs. -/
+  | recordHereAllGiven
   /-- `object-constructor-expr`: its field initializers, then its method definitions. -/
   | objectConstructorExpr
-  /-- `new-expr`, explicit and implicit, of a class defined where `t` says. -/
-  | newExpr (t : Defined)
-  /-- `field-access-expr` that is not a field of `self`. `self.x` is a `variableReferenceExpr` of kind
-  `field`. -/
+  /-- `new-expr`, explicit and implicit, of a class of this module. -/
+  | newHere
+  /-- `new-expr`, explicit and implicit, of a class of an imported module. -/
+  | newImported
+  /-- `field-access-expr` that is not a field of `self`. `self.x` is a `fieldRef`. -/
   | fieldAccessExpr
   /-- `optional-field-access-expr`. -/
   | optionalFieldAccessExpr
@@ -139,15 +138,21 @@ inductive Operation where
   | annotAccessExpr
   /-- `member-access-expr`. -/
   | memberAccessExpr
-  /-- `function-call-expr` of a function defined where `t` says. -/
-  | functionCallExpr (t : Defined)
-  /-- `method-call-expr` of a method defined where `t` says. -/
-  | methodCallExpr (t : Defined)
+  /-- `function-call-expr` of a function of this module. -/
+  | functionCallHere
+  /-- `function-call-expr` of a function of an imported module. -/
+  | functionCallImported
+  /-- `method-call-expr` of a method of a class of this module. -/
+  | methodCallHere
+  /-- `method-call-expr` of a method of a class of an imported module. -/
+  | methodCallImported
   /-- A `function-call-expr` whose function is a value, such as a variable of a function type: the function it
   runs is not known where it is called. -/
   | functionValueCallExpr
-  /-- A `field-access-expr` that names a method, giving a function value: a method defined where `t` says. -/
-  | methodReference (t : Defined)
+  /-- A `field-access-expr` that names a method of a class of this module, giving a function value. -/
+  | methodReferenceHere
+  /-- A `field-access-expr` that names a method of a class of an imported module, giving a function value. -/
+  | methodReferenceImported
   /-- `error-constructor-expr`. -/
   | errorConstructorExpr
   /-- `type-cast-expr` and `type-cast-action-or-expr`. -/
@@ -180,8 +185,10 @@ inductive Operation where
   | xmlFilterExpr
   /-- `xml-step-expr`. -/
   | xmlStepExpr
-  /-- `start-action`, of a function or method defined where `t` says. -/
-  | startAction (t : Defined)
+  /-- `start-action` of a function or method of this module. -/
+  | startHere
+  /-- `start-action` of a function or method of an imported module. -/
+  | startImported
   /-- `wait-action`: single, multiple and alternate. -/
   | waitAction
   /-- `send-action`: synchronous and asynchronous. -/
@@ -190,10 +197,14 @@ inductive Operation where
   | receiveAction
   /-- `flush-action`. -/
   | flushAction
-  /-- `client-remote-method-call-action`, of a method defined where `t` says. -/
-  | clientRemoteMethodCallAction (t : Defined)
-  /-- `client-resource-access-action`, of a resource method defined where `t` says. -/
-  | clientResourceAccessAction (t : Defined)
+  /-- `client-remote-method-call-action` of a method of a class of this module. -/
+  | clientRemoteMethodCallHere
+  /-- `client-remote-method-call-action` of a method of a class of an imported module. -/
+  | clientRemoteMethodCallImported
+  /-- `client-resource-access-action` of a resource method of a class of this module. -/
+  | clientResourceAccessHere
+  /-- `client-resource-access-action` of a resource method of a class of an imported module. -/
+  | clientResourceAccessImported
   /-- `commit-action`. -/
   | commitAction
   /-- `rollback-stmt`. -/
@@ -223,25 +234,32 @@ inductive VarKind where
   | external
   deriving Repr, DecidableEq
 
-/-- Where the code that `p` runs is defined, if it runs any: the target of a call, a reference, a `start` or a
-`new`. -/
+/-- Where the code that `p` runs is defined, if it runs any. -/
 def Unchanged.target : Unchanged → Option Defined
-  | .functionReference t => some t
+  | .functionReferenceHere => some .here
+  | .functionReferenceImported => some .imported
   | _ => none
 
 /-- Where the code that `p` runs is defined, if it runs any: the target of a call, a method or function reference,
-a `start`, a `new` or a client action, and for a record of this module built with defaults, the defaults. -/
+a `start`, a `new` or a client action, and the defaults of a record type. -/
 def Operation.target : Operation → Option Defined
-  | .newExpr t => some t
-  | .functionCallExpr t => some t
-  | .methodCallExpr t => some t
+  | .newHere => some .here
+  | .newImported => some .imported
+  | .functionCallHere => some .here
+  | .functionCallImported => some .imported
   | .functionValueCallExpr => some .unknown
-  | .methodReference t => some t
-  | .startAction t => some t
-  | .clientRemoteMethodCallAction t => some t
-  | .clientResourceAccessAction t => some t
-  | .recordConstructorExpr .imported => some .imported
-  | .recordConstructorExpr .hereWithDefaults => some .here
+  | .methodCallHere => some .here
+  | .methodCallImported => some .imported
+  | .methodReferenceHere => some .here
+  | .methodReferenceImported => some .imported
+  | .startHere => some .here
+  | .startImported => some .imported
+  | .clientRemoteMethodCallHere => some .here
+  | .clientRemoteMethodCallImported => some .imported
+  | .clientResourceAccessHere => some .here
+  | .clientResourceAccessImported => some .imported
+  | .recordImported => some .imported
+  | .recordHereWithDefaults => some .here
   | _ => none
 
 /-- A Ballerina construct. `V` is the type of variables. -/
@@ -252,11 +270,14 @@ inductive C (V : Type) : Type where
   | sequence (first rest : C V)
   /-- A production that leaves the set unchanged. -/
   | unchanged (p : Unchanged)
-  /-- A read of the variable `v`, of kind `k`: a `variable-reference-expr` for a local variable, a module
-  variable or a variable of another module, and a `field-access-expr` `self.x` for a field. A module variable,
-  a field and a variable of another module are declared outside the function body: they have a value before
-  the body runs, so they are in the set that `F` and `G` start from. The rule is the same for every kind. -/
-  | variableReferenceExpr (k : VarKind) (v : V)
+  /-- `variable-reference-expr` `x` for a local variable `v`, declared by a construct that encloses it. -/
+  | localRef (v : V)
+  /-- `variable-reference-expr` `x` for a variable `v` of this module. -/
+  | moduleRef (v : V)
+  /-- `field-access-expr` `self.x` for a field `v` of the object a method runs on. -/
+  | fieldRef (v : V)
+  /-- `variable-reference-expr` `m:x` for a variable `v` of another module. -/
+  | externalRef (v : V)
   /-- A production whose body runs later or on another strand. `vs` is its parameters, which have a value in
   the body. -/
   | deferred (p : Deferred) (vs : List V) (body : C V)
@@ -292,11 +313,18 @@ inductive C (V : Type) : Type where
   | localInitVarDeclStmt (vs : List V) (e rest : C V)
   /-- `local-no-init-var-decl-stmt`, declaring `v`. `rest` is the statements that follow it in its block. -/
   | localNoInitVarDeclStmt (v : V) (rest : C V)
-  /-- `assignment-stmt` whose `lvexpr` is the variable `v` of kind `k`: `x = e`, or `self.x = e` for a field. -/
-  | assignmentStmt (k : VarKind) (v : V) (e : C V)
-  /-- `compound-assignment-stmt` whose `lvexpr` is the variable `v` of kind `k`. It reads `v` and then assigns
-  it. -/
-  | compoundAssignmentStmt (k : VarKind) (v : V) (e : C V)
+  /-- `assignment-stmt` `x = e` to a local variable `v`. -/
+  | localAssign (v : V) (e : C V)
+  /-- `assignment-stmt` `x = e` to a variable `v` of this module. -/
+  | moduleAssign (v : V) (e : C V)
+  /-- `assignment-stmt` `self.x = e` to a field `v`. -/
+  | fieldAssign (v : V) (e : C V)
+  /-- `compound-assignment-stmt` `x op= e` to a local variable `v`. It reads `v` and then assigns it. -/
+  | localCompound (v : V) (e : C V)
+  /-- `compound-assignment-stmt` `x op= e` to a variable `v` of this module. -/
+  | moduleCompound (v : V) (e : C V)
+  /-- `compound-assignment-stmt` `self.x op= e` to a field `v`. -/
+  | fieldCompound (v : V) (e : C V)
   /-- `destructuring-assignment-stmt`, assigning to the variables `vs` of its binding pattern. -/
   | destructuringAssignmentStmt (vs : List V) (e : C V)
   /-- `if-else-stmt`. `k` is what the static type of `e` says about it. A missing `else` is `none`, and
@@ -338,7 +366,10 @@ def Fx : C V → VSet V → Fs V
       match p.target with
       | some _ => .read s
       | none => .leave .normal s
-  | .variableReferenceExpr _ _, s => .read s
+  | .localRef _, s => .read s
+  | .moduleRef _, s => .read s
+  | .fieldRef _, s => .read s
+  | .externalRef _, s => .read s
   | .deferred _ vs body, s => .later s (.bound vs s (Fx body))
   | .wrapper _ part, s => Fx part s
   | .operation p parts, s =>
@@ -364,8 +395,14 @@ def Fx : C V → VSet V → Fs V
   | .localInitVarDeclStmt vs e rest, s =>
       ((Fx e (s \ ofList vs)).bind .normal fun n => Fx rest (n ∪ ofList vs)).restore vs s
   | .localNoInitVarDeclStmt v rest, s => (Fx rest (s \ ofList [v])).restore [v] s
-  | .assignmentStmt _ v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
-  | .compoundAssignmentStmt _ v e, s =>
+  | .localAssign v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .moduleAssign v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .fieldAssign v e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .localCompound v e, s =>
+      ((Fs.read s).bind .normal (Fx e)).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .moduleCompound v e, s =>
+      ((Fs.read s).bind .normal (Fx e)).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
+  | .fieldCompound v e, s =>
       ((Fs.read s).bind .normal (Fx e)).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, s =>
@@ -395,7 +432,10 @@ def Gx (rd : Defined → VSet V) : C V → VSet V → Gs V
       match p.target with
       | some t => Gs.readsAny (rd t) x
       | none => .leave .normal x
-  | .variableReferenceExpr _ v, x => .read v x
+  | .localRef v, x => .read v x
+  | .moduleRef v, x => .read v x
+  | .fieldRef v, x => .read v x
+  | .externalRef v, x => .read v x
   | .deferred _ vs body, x => .later x fun x' => .bound vs x' (Gx rd body)
   | .wrapper _ part, x => Gx rd part x
   | .operation p parts, x =>
@@ -421,8 +461,14 @@ def Gx (rd : Defined → VSet V) : C V → VSet V → Gs V
   | .localInitVarDeclStmt vs e rest, x =>
       ((Gx rd e (x \ ofList vs)).bind .normal fun y => Gx rd rest (y ∪ ofList vs)).restore vs x
   | .localNoInitVarDeclStmt v rest, x => (Gx rd rest (x \ ofList [v])).restore [v] x
-  | .assignmentStmt _ v e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
-  | .compoundAssignmentStmt _ v e, x =>
+  | .localAssign v e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .moduleAssign v e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .fieldAssign v e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .localCompound v e, x =>
+      ((Gs.read v x).bind .normal (Gx rd e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .moduleCompound v e, x =>
+      ((Gs.read v x).bind .normal (Gx rd e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
+  | .fieldCompound v e, x =>
       ((Gs.read v x).bind .normal (Gx rd e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList vs)
   | .ifElseStmt k e thenBlock elseBlock, x =>

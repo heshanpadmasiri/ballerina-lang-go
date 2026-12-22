@@ -27,17 +27,22 @@ each `break`, `continue`, `fail`, `return` and panic that leaves a construct. In
 A variable reference reads a variable. It assigns nothing, so `F c s = s` and `G c x = [x]`. `G` also records
 the read when the variable has no value: that is an unassigned read, and nothing catches it.
 
-There are four kinds of reference, by where the variable is declared. `variableReferenceExpr k v` carries its
-kind `k`, and so do `v = e` and `v += e`:
+There are four kinds of reference, each its own construct, by where the variable is declared. Assignments and
+compound assignments are split the same way.
 
-| Kind | Reference | Where its value comes from |
+| Construct | Reference | Where its value comes from |
 |---|---|---|
-| `local` | `x` | Declared by a construct that encloses the reference. The declaration removes it from the set; an initializer or an assignment adds it. |
-| `module` | `x` | Declared at module level, and assigned before any function body runs, so it is in the set that `F` and `G` start from. |
-| `field` | `self.x` | A field of the object a method runs on, assigned before the method runs, so it is in the set that `F` and `G` start from. `self.x = e` assigns it. |
-| `external` | `m:x` | A variable of another module, initialized before this one, so it is in the set that `F` and `G` start from. |
+| `localRef v` | `x` | Declared by a construct that encloses the reference. The declaration removes it from the set; an initializer or an assignment (`localAssign`) adds it. |
+| `moduleRef v` | `x` | A variable of this module. In a function body it is in the starting set; in module initialization it is not. `moduleAssign` assigns it. |
+| `fieldRef v` | `self.x` | A field of the object a method runs on, in the starting set of a method. `fieldAssign` assigns it. |
+| `externalRef v` | `m:x` | A variable of another module, initialized before this one, so in every starting set. |
 
-`F`, `G` and the check have the same rule for every kind: what differs is which variables the starting set has.
+A declaration table `κ : V → VarKind` gives the kind of every variable. It decides the starting sets
+(`bodyStart`, and `initStart` in module initialization) and what code may read at a call (`rdOf κ`): code of this
+module may read every variable that is not local, imported code only other modules' variables.
+
+A read assigns nothing whatever its kind, so `F` and `G` treat the four alike; each has its own equation in the
+check, so a wrong rule for one kind can be written and is caught.
 A field access on anything other than `self` is not a variable reference: it is an operation on a value.
 
 A function call, a method call, a function or method reference, a `start`, a `new` and a client action say where
@@ -133,8 +138,8 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers ten
-wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, references, compound
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers fourteen
+wrong rules, in `if-else`, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.
 

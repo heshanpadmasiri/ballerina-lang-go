@@ -37,7 +37,10 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .none, _ => True
   | .sequence first rest, s => Checked rd first s ∧ Checked rd rest (F first s)
   | .unchanged p, s => ∀ t, p.target = some t → rd t ⊆ s
-  | .variableReferenceExpr _ v, s => v ∈ s
+  | .localRef v, s => v ∈ s
+  | .moduleRef v, s => v ∈ s
+  | .fieldRef v, s => v ∈ s
+  | .externalRef v, s => v ∈ s
   | .deferred _ vs body, s => Checked rd body ((s \ ofList vs) ∪ ofList vs)
   | .wrapper _ part, s => Checked rd part s
   | .operation p parts, s => Checked rd parts s ∧ ∀ t, p.target = some t → rd t ⊆ F parts s
@@ -61,8 +64,12 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .localInitVarDeclStmt vs e rest, s =>
       Checked rd e (s \ ofList vs) ∧ Checked rd rest (F e (s \ ofList vs) ∪ ofList vs)
   | .localNoInitVarDeclStmt v rest, s => Checked rd rest (s \ ofList [v])
-  | .assignmentStmt _ _ e, s => Checked rd e s
-  | .compoundAssignmentStmt _ v e, s => v ∈ s ∧ Checked rd e s
+  | .localAssign _ e, s => Checked rd e s
+  | .moduleAssign _ e, s => Checked rd e s
+  | .fieldAssign _ e, s => Checked rd e s
+  | .localCompound v e, s => v ∈ s ∧ Checked rd e s
+  | .moduleCompound v e, s => v ∈ s ∧ Checked rd e s
+  | .fieldCompound v e, s => v ∈ s ∧ Checked rd e s
   | .destructuringAssignmentStmt _ e, s => Checked rd e s
   | .ifElseStmt k e thenBlock elseBlock, s =>
       Checked rd e s ∧ Checked rd thenBlock (k.onTrue (F e s)) ∧ Checked rd elseBlock (k.onFalse (F e s))
@@ -228,7 +235,10 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
     split
     · next t ht => exact Safe.readsAny (sub_trans (hc t ht) h)
     · exact Safe.leave x (by decide)
-  | variableReferenceExpr k v => intro s x h hc; exact Safe.read (h v hc)
+  | localRef v => intro s x h hc; exact Safe.read (h v hc)
+  | moduleRef v => intro s x h hc; exact Safe.read (h v hc)
+  | fieldRef v => intro s x h hc; exact Safe.read (h v hc)
+  | externalRef v => intro s x h hc; exact Safe.read (h v hc)
   | deferred p vs body ih =>
     intro s x h hc
     exact Safe.later fun x' hx' =>
@@ -312,10 +322,28 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
       ihr _ _ (union_sub_union _ (Fx_sound e _ _ hd .normal y hy)) hc.2)
   | localNoInitVarDeclStmt v rest ih =>
     intro s x h hc; exact Safe.restore [v] x (ih _ _ (diff_sub_diff _ h) hc)
-  | assignmentStmt k v e ih =>
+  | localAssign v e ih =>
     intro s x h hc
     exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
-  | compoundAssignmentStmt k v e ih =>
+  | moduleAssign v e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
+  | fieldAssign v e ih =>
+    intro s x h hc
+    exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
+  | localCompound v e ih =>
+    intro s x h hc
+    exact Safe.bind
+      (Safe.op (Safe.bind (Safe.read (h v hc.1)) fun y hy =>
+        ih s y (Sound.read v h .normal y hy) hc.2))
+      fun y _ => Safe.leave _ (by decide)
+  | moduleCompound v e ih =>
+    intro s x h hc
+    exact Safe.bind
+      (Safe.op (Safe.bind (Safe.read (h v hc.1)) fun y hy =>
+        ih s y (Sound.read v h .normal y hy) hc.2))
+      fun y _ => Safe.leave _ (by decide)
+  | fieldCompound v e ih =>
     intro s x h hc
     exact Safe.bind
       (Safe.op (Safe.bind (Safe.read (h v hc.1)) fun y hy =>
@@ -389,6 +417,24 @@ theorem no_unassigned_read (c : C V) (s x : VSet V) (h : s ⊆ x) (hc : Checked 
     ¬ ReadsUnassigned rd c x :=
   fun ⟨y, hy⟩ => checked_safe c s x h hc y hy
 
+/-- **What code may read, by the kinds of the variables.** `κ` gives the kind of each variable, from its
+declaration. Code of this module may read this module's variables, the fields of its objects and other modules'
+variables; code of an imported module only variables of other modules, since imports have no cycles; a function
+value may hold either. -/
+def rdOf (κ : V → VarKind) : Defined → VSet V
+  | .here => fun v => κ v ≠ .local
+  | .imported => fun v => κ v = .external
+  | .unknown => fun v => κ v ≠ .local
+
+/-- The set a method body starts from: every variable that is not local, and its parameters `ps`. -/
+def bodyStart (κ : V → VarKind) (ps : List V) : VSet V := fun v => κ v ≠ .local ∨ v ∈ ps
+
+/-- **A body never reads a variable that has no value**, when every variable that is not local, and every
+parameter, has a value as it starts. -/
+theorem body_no_unassigned_read (κ : V → VarKind) (ps : List V) (c : C V) (x : VSet V)
+    (h : bodyStart κ ps ⊆ x) (hc : Checked (rdOf κ) c (bodyStart κ ps)) : ¬ ReadsUnassigned (rdOf κ) c x :=
+  no_unassigned_read c _ x h hc
+
 /-- **A check that ignores calls is unsound.** The check with `rd` giving no variable for every target is the
 check that ignores what a call may read. `f()`, where `f` is defined in this module and may read the module's one
 variable, passes it from a set where that variable has no value, and some run of it reads the variable. The real
@@ -397,7 +443,7 @@ theorem ignoring_calls_unsound :
     ∃ (rd : Defined → VSet Unit) (c : C Unit),
       Checked (fun _ _ => False) c (fun _ => False) ∧ ReadsUnassigned rd c (fun _ => False) ∧
         ¬ Checked rd c (fun _ => False) :=
-  ⟨fun _ _ => True, .operation (.functionCallExpr .here) .none,
+  ⟨fun _ _ => True, .operation .functionCallHere .none,
     ⟨trivial, fun _ _ _ h => h.elim⟩,
     ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), trivial, id⟩, rfl⟩⟩)⟩,
     fun h => h.2 .here rfl () trivial⟩
