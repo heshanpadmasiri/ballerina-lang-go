@@ -34,6 +34,10 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/test_util/balgen"
 )
 
+// Every input that made a fuzz target fail is kept under testdata/fuzz/<target>/, so a plain `go test` replays it as
+// a regression test. Commit each new failing input the fuzzer writes there. A FuzzFrontendGen input is a tape whose
+// program changes when the generator does, so also add the failing program as a FuzzFrontendText input.
+
 // fuzzSeedStride picks every n-th corpus file as a fuzz seed. A plain `go test` replays every seed, so the sample
 // stays small.
 const fuzzSeedStride = 75

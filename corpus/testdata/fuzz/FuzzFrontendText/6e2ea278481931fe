@@ -1,0 +1,2 @@
+go test fuzz v1
+string("public function main() {\n    map<int> p = {};\n    p[{}] = 1;\n}\n")
