@@ -60,7 +60,9 @@ module with every field given. The first runs code of an imported module, the se
 the defaults, and both are modelled as a call is. The third runs no code.
 
 A function reference, `functionReferenceHere` or `functionReferenceImported`, runs no code and reads nothing:
-a function always has a value. Calling that value later is a function-value call.
+a function always has a value. Calling that value later is a function-value call. So the imports-only rule allows
+a function reference, and `viaFnRef_checked` shows that `int b; function () g = f; function init() { b = 1; }`
+passes. A method reference still has a target and is modelled as code that may read `rd t`.
 
 `Checked c s` is the rule the compiler enforces: every reference in `c` is at a point where the variable is in the
 set `F` gives for that point. It is defined by recursion on `c`. A body that runs later (an anonymous function, a
@@ -125,7 +127,7 @@ of this module may run only where every one has a value.
 | `ignoring_here_unsound` | A check that takes code of this module to read nothing accepts `int a = f();` and `R a = {};`, and each has a run that reads `b` with no value. |
 | `weakInit_unsound` | The weak rule, which counts every variable with an initializer as assigned, accepts a module that reads `b` with no value. |
 
-The imports-only rule: no call, method call, function or method reference, `start`, `new` or client action has a
+The imports-only rule: no call, method call, method reference, `start`, `new` or client action has a
 target in this module, no call goes through a function value, and a record is of an imported type or gives every
 field. Under it, the module passes the
 check that takes code of this module to read nothing.

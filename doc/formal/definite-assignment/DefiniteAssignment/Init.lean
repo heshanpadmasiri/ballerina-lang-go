@@ -366,12 +366,13 @@ theorem asLocals_drops (body : C V) :
 /-! ## The imports-only rule for module initialization -/
 
 /-- No code in `c` that is defined in this module runs or is referred to, and no call goes through a function
-value: every call, method call, function or method reference, `start`, client action and `new` has an imported
-target, and every record is of an imported type or gives every field. -/
+value: every call, method call, method reference, `start`, client action and `new` has an imported target, and
+every record is of an imported type or gives every field. A function reference is allowed: it runs nothing and
+reads nothing. -/
 def ImportsOnly : C V → Prop
   | .none => True
   | .sequence first rest => ImportsOnly first ∧ ImportsOnly rest
-  | .unchanged p => p.target ≠ some .here ∧ p.target ≠ some .unknown
+  | .unchanged _ => True
   | .localRef _ => True
   | .moduleRef _ => True
   | .fieldRef _ => True
@@ -427,10 +428,7 @@ theorem checked_of_importsOnly (rd : Defined → VSet V) (c : C V) :
   induction c <;> intro s hi hc
   case unchanged p =>
     intro t ht
-    cases t with
-    | here => exact absurd ht hi.1
-    | imported => exact hc .imported ht
-    | unknown => exact absurd ht hi.2
+    simp [Unchanged.target] at ht
   case operation p parts ih =>
     refine ⟨ih s hi.2.2 hc.1, fun t ht => ?_⟩
     cases t with
@@ -707,6 +705,16 @@ stage one assumes for `b`, because `b` does not read `a` directly. -/
 theorem orderMod_not_twoStage : ¬ TwoStage rdM κM orderMod :=
   fun h => (twoStage_sound rdM κM orderMod h orderBA orderBA_valid empty (fun _ h => by cases h)).1
     orderBA_reads_unassigned
+
+/-- `int b; function () g = f; function init() { b = 1; }`, where `f` is a function of this module: `g`'s
+initializer takes a reference to `f` and calls nothing. -/
+def viaFnRef : InitUnit MV := ⟨[⟨.b, none⟩, ⟨.a, some (.unchanged .functionReferenceHere)⟩], initB⟩
+
+/-- **Taking a reference to a function reads nothing.** The check accepts `g = f`: a function always has a value,
+and calling the value is a function-value call, which is a construct of its own. -/
+theorem viaFnRef_checked : CheckedInit κM viaFnRef :=
+  withInit_checked _ _ (fun s t ht => by simp [Unchanged.target] at ht)
+    (fun _ => by simp [Fx, Fs.leave, Unchanged.target])
 
 end InitExample
 
