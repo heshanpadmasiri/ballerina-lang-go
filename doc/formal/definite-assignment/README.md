@@ -69,6 +69,13 @@ set `F` gives for that point. It is defined by recursion on `c`. A body that run
 method, a worker) is checked from the set where it appears, with its parameters added. `v += e` reads `v`, so it
 is checked like a reference.
 
+## Declarations
+
+`int v;` takes away any value `v` had: in a loop the declaration runs again on each iteration, while `v` still holds
+the previous iteration's value. `redeclared_reads_unassigned` proves that `int v; use(v);` reads `v` with no value
+even where `v` had one, and `redeclared_not_checked` that the check rejects it. Before these examples, a `G` that kept
+the old value at a declaration passed every theorem once two proof steps were reworded, so nothing tested the rule.
+
 ## Retry
 
 `retry<T>(args) { body }` builds its retry manager first, as `new T(args)`, which runs the `init` of `T`. After each
@@ -172,7 +179,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers eighteen
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers nineteen
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment and calls, and the build rejects all of them. A failed build shows that the proof does not go through for the
 wrong rule; it is weaker evidence than the counterexample in `Mutation.lean`.

@@ -58,11 +58,18 @@ MUTATIONS = [
         "def runCond : C V → Cond\n  | .unchanged .literal => .tt\n  | .unchanged .trueLiteral => .tt",
     ),
     (
-        "declaration: keeps old value",
-        "a declaration without an initializer does not clear the variable",
+        "declaration: counts as assigning",
+        "a declaration without an initializer gives the variable a value",
         "DefiniteAssignment/Constructs.lean",
         "| .localNoInitVarDeclStmt v rest, s => (Fx rest (s \\ ofList [v])).restore [v] s",
         "| .localNoInitVarDeclStmt v rest, s => (Fx rest (s ∪ ofList [v])).restore [v] s",
+    ),
+    (
+        "declaration: runtime keeps the old value",
+        "at runtime a declaration without an initializer leaves the value the variable had, as on the next iteration of a loop",
+        "DefiniteAssignment/Constructs.lean",
+        "| .localNoInitVarDeclStmt v rest, x => (Gx κ rest (x \\ ofList [v])).restore [v] x",
+        "| .localNoInitVarDeclStmt v rest, x => (Gx κ rest x).restore [v] x",
     ),
     (
         "while: ignores break",

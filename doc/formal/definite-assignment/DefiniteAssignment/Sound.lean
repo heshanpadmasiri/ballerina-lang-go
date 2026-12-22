@@ -202,7 +202,8 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
     exact Sound.restore vs h (Sound.bind .normal (ihe _ _ (diff_sub_diff _ h)) fun y hy =>
       ihr _ _ (union_sub_union _ hy))
   | localNoInitVarDeclStmt v rest ih =>
-    intro s x h; exact Sound.restore [v] h (ih _ _ (diff_sub_diff _ h))
+    intro s x h
+    exact Sound.restore [v] h (ih _ _ (by first | exact diff_sub_diff _ h | exact fun u hu => h u hu.1))
   | localAssign v e ih =>
     intro s x h
     exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)

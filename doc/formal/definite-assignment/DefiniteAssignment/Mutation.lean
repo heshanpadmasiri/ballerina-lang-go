@@ -87,8 +87,7 @@ theorem program_reads_unassigned : ReadsUnassigned κ program empty := by
     funext u
     exact propext ⟨fun h => h.1, fun h => absurd h id⟩
   refine ⟨_, empty, ?_, rfl⟩
-  show Gx κ (.sequence ifElse (.localRef v)) (empty \ ofList [v]) .unassignedRead empty
-  rw [hx]
+  try (show Gx κ (.sequence ifElse (.localRef v)) (empty \ ofList [v]) .unassignedRead empty; rw [hx])
   exact Or.inr ⟨empty, ifElse_can_leave_v_unassigned, Or.inr ⟨rfl, id⟩, rfl⟩
 
 /-- The real check rejects the program. -/

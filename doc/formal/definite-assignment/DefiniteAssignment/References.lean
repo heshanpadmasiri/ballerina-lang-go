@@ -323,7 +323,8 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
     exact Safe.restore vs x (Safe.bind (ihe _ _ hd hc.1) fun y hy =>
       ihr _ _ (union_sub_union _ (Fx_sound e _ _ hd .normal y hy)) hc.2)
   | localNoInitVarDeclStmt v rest ih =>
-    intro s x h hc; exact Safe.restore [v] x (ih _ _ (diff_sub_diff _ h) hc)
+    intro s x h hc
+    exact Safe.restore [v] x (ih _ _ (by first | exact diff_sub_diff _ h | exact fun u hu => h u hu.1) hc)
   | localAssign v e ih =>
     intro s x h hc
     exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
@@ -472,5 +473,22 @@ theorem true_cond_checked (rd : Defined → VSet Unit) :
   ⟨fun t ht => by simp [Unchanged.target] at ht, trivial, trivial⟩
 
 end CondExample
+
+namespace DeclExample
+
+/-- `int v; use(v);`, run where `v` still has a value: in a loop, the declaration runs again on each iteration,
+and `v` holds the value the previous iteration gave it. -/
+def redeclared : C Unit := .localNoInitVarDeclStmt () (.localRef ())
+
+/-- **A declaration without an initializer takes the value away.** Even where `v` had a value before, `use(v)`
+right after `int v;` reads `v` with no value. -/
+theorem redeclared_reads_unassigned (κ : Unit → VarKind) : ReadsUnassigned κ redeclared univ :=
+  ⟨_, _, ⟨Or.inr ⟨rfl, fun h => h.2 (List.mem_singleton.mpr rfl)⟩, rfl⟩, rfl⟩
+
+/-- So the check rejects it, even from a set where `v` is assigned. -/
+theorem redeclared_not_checked (κ : Unit → VarKind) : ¬ Checked (rdOf κ) redeclared univ :=
+  fun h => no_unassigned_read _ univ univ (sub_refl _) h (redeclared_reads_unassigned κ)
+
+end DeclExample
 
 end DA
