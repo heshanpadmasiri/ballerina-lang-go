@@ -60,14 +60,14 @@ def cond : C Unit := .unchanged .literal
 def assign : C Unit := .localAssign v (.unchanged .literal)
 
 /-- `if cond { v = 1; } else { }` -/
-def ifElse : C Unit := .ifElseStmt .any cond assign .none
+def ifElse : C Unit := .ifElseStmt cond assign .none
 
 /-- `int v; if cond { v = 1; } else { } use(v);` -/
 def program : C Unit := .localNoInitVarDeclStmt v (.sequence ifElse (.localRef v))
 
 /-- At runtime the `if-else` can end with `v` still having no value: the else branch. -/
 theorem ifElse_can_leave_v_unassigned : G rd ifElse empty empty :=
-  (G_ifElse _ _ _ _ _).mpr ⟨empty, ⟨rfl, rfl⟩, Or.inr ⟨rfl, rfl⟩⟩
+  (G_ifElse _ _ _ _ _ rfl).mpr ⟨empty, ⟨rfl, rfl⟩, Or.inr ⟨rfl, rfl⟩⟩
 
 /-- The relaxed rule says `v` is assigned after the `if-else`. -/
 theorem relaxed_says_v_assigned : v ∈ relaxedIfElse cond assign .none empty := by
@@ -111,7 +111,7 @@ end Example
 rule gives a variable that has no value at the end. -/
 theorem relaxedIfElse_unsound :
     ∃ (e thenBlock elseBlock : C Unit) (s x y : VSet Unit),
-      s ⊆ x ∧ G rd (.ifElseStmt .any e thenBlock elseBlock) x y ∧ ¬ relaxedIfElse e thenBlock elseBlock s ⊆ y :=
+      s ⊆ x ∧ G rd (.ifElseStmt e thenBlock elseBlock) x y ∧ ¬ relaxedIfElse e thenBlock elseBlock s ⊆ y :=
   ⟨Example.cond, Example.assign, .none, Example.empty, Example.empty, Example.empty, sub_refl _,
     Example.ifElse_can_leave_v_unassigned, fun h => h Example.v Example.relaxed_says_v_assigned⟩
 

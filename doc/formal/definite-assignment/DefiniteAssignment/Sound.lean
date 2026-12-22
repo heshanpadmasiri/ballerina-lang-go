@@ -106,17 +106,17 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
   | destructuringAssignmentStmt vs e ih =>
     intro s
     exact Ext.bind .normal (ih s) (Ext.mono (sub_union_left _ _) (Ext.leave .normal _))
-  | ifElseStmt k e thenBlock elseBlock ihe iht ihf =>
+  | ifElseStmt e thenBlock elseBlock ihe iht ihf =>
     intro s
     exact Ext.bind .normal (ihe s)
-      (Ext.meet (Ext.mono (k.sub_onTrue _) (iht _)) (Ext.mono (k.sub_onFalse _) (ihf _)))
+      (Ext.meet (Ext.mono ((condOf e).sub_onTrue _) (iht _)) (Ext.mono ((condOf e).sub_onFalse _) (ihf _)))
   | matchStmt e clauses ihe ihc => intro s; exact Ext.bind .normal (ihe s) (ihc _)
   | matchClause vs guard body rest ihg ihb ihr =>
     intro s
     exact Ext.meet (Ext.bound vs (Ext.bind .normal (ihg _) (ihb _)))
       (Ext.bind .normal (Ext.optional (sub_refl s) (Ext.bound vs (ihg _))) (ihr _))
   | foreachStmt vs e body ihe ihb => intro s; exact Ext.bind .normal (ihe s) (Ext.each vs ihb)
-  | whileStmt k e body ihe ihb => intro s; exact Ext.loop k (ihe s) (ihb _)
+  | whileStmt e body ihe ihb => intro s; exact Ext.loop (condOf e) (ihe s) (ihb _)
   | breakStmt => intro s; exact Ext.leave .brk s
   | continueStmt => intro s; exact Ext.leave .cont s
   | panicStmt e ih => intro s; exact Ext.bind .normal (ih s) (Ext.leave .panic _)
@@ -223,14 +223,14 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
   | destructuringAssignmentStmt vs e ih =>
     intro s x h
     exact Sound.bind .normal (ih s x h) fun y hy => Sound.leave .normal (union_sub_union _ hy)
-  | ifElseStmt k e thenBlock elseBlock ihe iht ihf =>
+  | ifElseStmt e thenBlock elseBlock ihe iht ihf =>
     intro s x h
     refine Sound.bind .normal (ihe s x h) fun y hy => Sound.meet ?_ ?_
     · refine Sound.guard _ fun hk => iht _ y ?_
-      rw [Cond.onTrue_of_ne hk]
+      rw [condOf_eq_runCond, Cond.onTrue_of_ne hk]
       exact hy
     · refine Sound.guard _ fun hk => ihf _ y ?_
-      rw [Cond.onFalse_of_ne hk]
+      rw [condOf_eq_runCond, Cond.onFalse_of_ne hk]
       exact hy
   | matchStmt e clauses ihe ihc =>
     intro s x h; exact Sound.bind .normal (ihe s x h) fun y hy => ihc _ y hy
@@ -242,7 +242,7 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx rd c x) := 
   | foreachStmt vs e body ihe ihb =>
     intro s x h
     exact Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs (Fx_ext body) ihb hy
-  | whileStmt k e body ihe ihb =>
+  | whileStmt e body ihe ihb =>
     intro s x h
     exact Sound.loop (Fx_ext e s .normal) (Fx_ext body _) (ihe s) (ihb _) x h
   | breakStmt => intro s x h; exact Sound.leave .brk h
@@ -277,17 +277,21 @@ theorem F_sound (c : C V) (s x : VSet V) (h : s ⊆ x) :
 theorem F_sequence (a b : C V) (s : VSet V) : F (.sequence a b) s = F b (F a s) := by
   simp [F, Fx, Fs.bind]
 
-/-- `F: while s = F: conditional-expr s`. -/
-theorem F_while (e body : C V) (s : VSet V) : Same (F (.whileStmt .any e body) s) (F e s) :=
-  ⟨inter_sub_left _ _, sub_inter (sub_refl _) (Fx_ext body _ .brk)⟩
+/-- `F: while s = F: conditional-expr s`, for a condition that can be true or false. -/
+theorem F_while (e body : C V) (s : VSet V) (hk : condOf e = .any) :
+    Same (F (.whileStmt e body) s) (F e s) := by
+  have heq : F (.whileStmt e body) s = Fs.loop .any (Fx e s) (Fx body (Fx e s .normal)) .normal := by
+    simp [F, Fx, hk, Cond.onTrue]
+  rw [heq]
+  exact ⟨inter_sub_left _ _, sub_inter (sub_refl _) (Fx_ext body _ .brk)⟩
 
 /-- `F: if-else s = F: cond s | (F: if-true (F: cond s) & F: if-false (F: cond s))`. -/
-theorem F_ifElse (e thenBlock elseBlock : C V) (s : VSet V) :
-    Same (F (.ifElseStmt .any e thenBlock elseBlock) s)
+theorem F_ifElse (e thenBlock elseBlock : C V) (s : VSet V) (hk : condOf e = .any) :
+    Same (F (.ifElseStmt e thenBlock elseBlock) s)
       (F e s ∪ (F thenBlock (F e s) ∩ F elseBlock (F e s))) := by
-  have heq : F (.ifElseStmt .any e thenBlock elseBlock) s
+  have heq : F (.ifElseStmt e thenBlock elseBlock) s
       = F thenBlock (F e s) ∩ F elseBlock (F e s) := by
-    simp [F, Fx, Fs.bind, Fs.meet, Cond.onTrue, Cond.onFalse]
+    simp [F, Fx, Fs.bind, Fs.meet, hk, Cond.onTrue, Cond.onFalse]
   rw [heq]
   exact ⟨fun v hv => Or.inr hv, fun v hv =>
     hv.elim (fun hn => ⟨Fx_ext thenBlock _ .normal v hn, Fx_ext elseBlock _ .normal v hn⟩) id⟩
@@ -329,8 +333,8 @@ theorem G_sequence (a b : C V) (x y : VSet V) :
   · exact Or.inr
 
 /-- `G: if-else x = [G: if-true (G: cond x), G: if-false (G: cond x)]`. -/
-theorem G_ifElse (e thenBlock elseBlock : C V) (x y : VSet V) :
-    G rd (.ifElseStmt .any e thenBlock elseBlock) x y ↔
+theorem G_ifElse (e thenBlock elseBlock : C V) (x y : VSet V) (hk : condOf e = .any) :
+    G rd (.ifElseStmt e thenBlock elseBlock) x y ↔
       ∃ y₁, G rd e x y₁ ∧ (G rd thenBlock y₁ y ∨ G rd elseBlock y₁ y) := by
   constructor
   · intro h
@@ -340,18 +344,19 @@ theorem G_ifElse (e thenBlock elseBlock : C V) (x y : VSet V) :
       obtain ⟨y₁, h₁, h₂⟩ := h
       exact ⟨y₁, h₁, h₂.elim (fun h => Or.inl h.2) (fun h => Or.inr h.2)⟩
   · rintro ⟨y₁, h₁, h₂⟩
-    exact Or.inr ⟨y₁, h₁, h₂.elim (fun h => Or.inl ⟨by decide, h⟩) (fun h => Or.inr ⟨by decide, h⟩)⟩
+    exact Or.inr ⟨y₁, h₁, h₂.elim (fun h => Or.inl ⟨by rw [← condOf_eq_runCond, hk]; decide, h⟩) (fun h => Or.inr ⟨by rw [← condOf_eq_runCond, hk]; decide, h⟩)⟩
 
 /-- `G: while x` has the sets of `G: cond x`: the loop that runs no iteration. -/
-theorem G_while_zero (e body : C V) (x y : VSet V) (h : G rd e x y) : G rd (.whileStmt .any e body) x y :=
-  Gs.loop.done (by decide) h
+theorem G_while_zero (e body : C V) (x y : VSet V) (hk : condOf e = .any) (h : G rd e x y) :
+    G rd (.whileStmt e body) x y :=
+  Gs.loop.done (by rw [← condOf_eq_runCond, hk]; decide) h
 
 /-- `G: while x` has the sets reached after one more iteration: if the condition gives `y₁`, the body then gives
 `y₂`, and the loop from `y₂` gives `y`, then the loop from `x` gives `y`. So it has the sets for every number of
 iterations. -/
-theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V)
-    (h₁ : G rd e x y₁) (h₂ : G rd body y₁ y₂) (h₃ : G rd (.whileStmt .any e body) y₂ y) :
-    G rd (.whileStmt .any e body) x y :=
-  Gs.loop.next (by decide) h₁ (Or.inl h₂) h₃
+theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V) (hk : condOf e = .any)
+    (h₁ : G rd e x y₁) (h₂ : G rd body y₁ y₂) (h₃ : G rd (.whileStmt e body) y₂ y) :
+    G rd (.whileStmt e body) x y :=
+  Gs.loop.next (by rw [← condOf_eq_runCond, hk]; decide) h₁ (Or.inl h₂) h₃
 
 end DA

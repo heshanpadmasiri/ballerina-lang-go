@@ -71,15 +71,16 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .moduleCompound v e, s => v ∈ s ∧ Checked rd e s
   | .fieldCompound v e, s => v ∈ s ∧ Checked rd e s
   | .destructuringAssignmentStmt _ e, s => Checked rd e s
-  | .ifElseStmt k e thenBlock elseBlock, s =>
-      Checked rd e s ∧ Checked rd thenBlock (k.onTrue (F e s)) ∧ Checked rd elseBlock (k.onFalse (F e s))
+  | .ifElseStmt e thenBlock elseBlock, s =>
+      Checked rd e s ∧ Checked rd thenBlock ((condOf e).onTrue (F e s)) ∧
+        Checked rd elseBlock ((condOf e).onFalse (F e s))
   | .matchStmt e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)
   | .matchClause vs guard body rest, s =>
       Checked rd guard ((s \ ofList vs) ∪ ofList vs) ∧
         Checked rd body (F guard ((s \ ofList vs) ∪ ofList vs)) ∧
         Checked rd rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
   | .foreachStmt vs e body, s => Checked rd e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
-  | .whileStmt k e body, s => Checked rd e s ∧ Checked rd body (k.onTrue (F e s))
+  | .whileStmt e body, s => Checked rd e s ∧ Checked rd body ((condOf e).onTrue (F e s))
   | .breakStmt, _ => True
   | .continueStmt, _ => True
   | .panicStmt e, s => Checked rd e s
@@ -352,14 +353,14 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
   | destructuringAssignmentStmt vs e ih =>
     intro s x h hc
     exact Safe.bind (ih s x h hc) fun y _ => Safe.leave _ (by decide)
-  | ifElseStmt k e thenBlock elseBlock ihe iht ihf =>
+  | ifElseStmt e thenBlock elseBlock ihe iht ihf =>
     intro s x h hc
     refine Safe.bind (ihe s x h hc.1) fun y hy => Safe.join ?_ ?_
     · refine Safe.guard fun hk => iht _ y ?_ hc.2.1
-      rw [Cond.onTrue_of_ne hk]
+      rw [condOf_eq_runCond, Cond.onTrue_of_ne hk]
       exact Fx_sound e s x h .normal y hy
     · refine Safe.guard fun hk => ihf _ y ?_ hc.2.2
-      rw [Cond.onFalse_of_ne hk]
+      rw [condOf_eq_runCond, Cond.onFalse_of_ne hk]
       exact Fx_sound e s x h .normal y hy
   | matchStmt e clauses ihe ihc =>
     intro s x h hc
@@ -378,7 +379,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked rd c s → Safe (G
     exact Safe.bind (ihe s x h hc.1) fun y hy =>
       Safe.each vs (Fx_ext body) (Fx_sound body) (fun x' hx' => ihb _ x' hx' hc.2)
         (Fx_sound e s x h .normal y hy)
-  | whileStmt k e body ihe ihb =>
+  | whileStmt e body ihe ihb =>
     intro s x h hc
     exact Safe.loop (Fx_ext e s .normal) (Fx_ext body _) (Fx_sound e s) (Fx_sound body _)
       (fun x' hx' => ihe s x' hx' hc.1) (fun x' hx' => ihb _ x' hx' hc.2) x h
@@ -447,5 +448,32 @@ theorem ignoring_calls_unsound :
     ⟨trivial, fun _ _ _ h => h.elim⟩,
     ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), trivial, id⟩, rfl⟩⟩)⟩,
     fun h => h.2 .here rfl () trivial⟩
+
+namespace CondExample
+
+/-- No variable has a value. -/
+def noVars : VSet Unit := fun _ => False
+
+/-- `if c { } else { use(v); }`, with `v` unassigned. -/
+def readInElse (c : C Unit) : C Unit := .ifElseStmt c .none (.localRef ())
+
+/-- **The construct decides the branches, not a tag.** With a literal other than `true` as the condition, `G` has a
+run that takes the else branch and reads `v` with no value, for every `rd`. -/
+theorem literal_cond_reads (rd : Defined → VSet Unit) :
+    ReadsUnassigned rd (readInElse (.unchanged .literal)) noVars :=
+  ⟨noVars, Or.inr ⟨noVars, by simp [Gx, Gs.leave, Unchanged.target],
+    Or.inr ⟨by decide, Or.inr ⟨rfl, fun h => h⟩, rfl⟩⟩⟩
+
+/-- So the check rejects it. -/
+theorem literal_cond_not_checked (rd : Defined → VSet Unit) :
+    ¬ Checked rd (readInElse (.unchanged .literal)) noVars :=
+  fun h => no_unassigned_read _ noVars noVars (fun _ h => h) h (literal_cond_reads rd)
+
+/-- With the literal `true` as the condition, the else branch never runs, and the check accepts it. -/
+theorem true_cond_checked (rd : Defined → VSet Unit) :
+    Checked rd (readInElse (.unchanged .trueLiteral)) noVars :=
+  ⟨fun t ht => by simp [Unchanged.target] at ht, trivial, trivial⟩
+
+end CondExample
 
 end DA

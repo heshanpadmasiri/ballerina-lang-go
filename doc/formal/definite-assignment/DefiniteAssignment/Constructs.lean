@@ -53,6 +53,10 @@ inductive Unchanged where
   | xmlnsDeclStmt
   /-- `client-decl-stmt`. -/
   | clientDeclStmt
+  /-- The literal `true`. -/
+  | trueLiteral
+  /-- The literal `false`. -/
+  | falseLiteral
   /-- A `variable-reference-expr` that names a function of this module. -/
   | functionReferenceHere
   /-- A `variable-reference-expr` that names a function of an imported module. -/
@@ -327,9 +331,8 @@ inductive C (V : Type) : Type where
   | fieldCompound (v : V) (e : C V)
   /-- `destructuring-assignment-stmt`, assigning to the variables `vs` of its binding pattern. -/
   | destructuringAssignmentStmt (vs : List V) (e : C V)
-  /-- `if-else-stmt`. `k` is what the static type of `e` says about it. A missing `else` is `none`, and
-  `else if` is an `ifElseStmt` as the else block. -/
-  | ifElseStmt (k : Cond) (e thenBlock elseBlock : C V)
+  /-- `if-else-stmt`. A missing `else` is `none`, and `else if` is an `ifElseStmt` as the else block. -/
+  | ifElseStmt (e thenBlock elseBlock : C V)
   /-- `match-stmt`. -/
   | matchStmt (e clauses : C V)
   /-- `match-clause` whose patterns declare `vs`. A missing `match-guard` is `none`. `rest` is the clauses that
@@ -337,8 +340,8 @@ inductive C (V : Type) : Type where
   | matchClause (vs : List V) (guard body rest : C V)
   /-- `foreach-stmt`, declaring `vs`. -/
   | foreachStmt (vs : List V) (e body : C V)
-  /-- `while-stmt`. `k` is what the static type of `e` says about it. -/
-  | whileStmt (k : Cond) (e body : C V)
+  /-- `while-stmt`. -/
+  | whileStmt (e body : C V)
   /-- `break-stmt`. -/
   | breakStmt
   /-- `continue-stmt`. -/
@@ -357,6 +360,27 @@ inductive C (V : Type) : Type where
   | stmtWithOnFail (stmt : C V) (vs : List V) (handler : C V)
 
 variable {V : Type}
+
+/-- What the compiler knows about a condition from its static type: the type of the literal `true` is `true`, of
+the literal `false` is `false`, and of any other construct `boolean`. `F` and the check of `if` and `while` use it.
+-/
+def condOf : C V → Cond
+  | .unchanged .trueLiteral => .tt
+  | .unchanged .falseLiteral => .ff
+  | _ => .any
+
+/-- What a condition evaluates to at runtime, read from the construct: the literal `true` always evaluates to true,
+the literal `false` to false, and any other construct can evaluate to either. `G` uses it, so which branches `G`
+runs is decided by the condition's construct, not by a tag or by the static type. -/
+def runCond : C V → Cond
+  | .unchanged .trueLiteral => .tt
+  | .unchanged .falseLiteral => .ff
+  | _ => .any
+
+/-- The static type of a condition agrees with what it evaluates to. -/
+theorem condOf_eq_runCond (e : C V) : condOf e = runCond e := by
+  cases e <;> try rfl
+  all_goals rename_i p; cases p <;> rfl
 
 /-- The static rule for every way of leaving `c`. `F` is its value for leaving normally. -/
 def Fx : C V → VSet V → Fs V
@@ -405,14 +429,15 @@ def Fx : C V → VSet V → Fs V
   | .fieldCompound v e, s =>
       ((Fs.read s).bind .normal (Fx e)).op.bind .normal fun n => .leave .normal (n ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, s => (Fx e s).bind .normal fun n => .leave .normal (n ∪ ofList vs)
-  | .ifElseStmt k e thenBlock elseBlock, s =>
-      (Fx e s).bind .normal fun n => (Fx thenBlock (k.onTrue n)).meet (Fx elseBlock (k.onFalse n))
+  | .ifElseStmt e thenBlock elseBlock, s =>
+      (Fx e s).bind .normal fun n =>
+        (Fx thenBlock ((condOf e).onTrue n)).meet (Fx elseBlock ((condOf e).onFalse n))
   | .matchStmt e clauses, s => (Fx e s).bind .normal (Fx clauses)
   | .matchClause vs guard body rest, s =>
       (Fs.bound vs s fun n => (Fx guard n).bind .normal (Fx body)).meet
         (((Fs.bound vs s (Fx guard)).optional s).bind .normal (Fx rest))
   | .foreachStmt vs e body, s => (Fx e s).bind .normal fun n => .each vs n (Fx body)
-  | .whileStmt k e body, s => .loop k (Fx e s) (Fx body (k.onTrue (Fx e s .normal)))
+  | .whileStmt e body, s => .loop (condOf e) (Fx e s) (Fx body ((condOf e).onTrue (Fx e s .normal)))
   | .breakStmt, s => .leave .brk s
   | .continueStmt, s => .leave .cont s
   | .panicStmt e, s => (Fx e s).bind .normal (.leave .panic)
@@ -471,15 +496,15 @@ def Gx (rd : Defined → VSet V) : C V → VSet V → Gs V
   | .fieldCompound v e, x =>
       ((Gs.read v x).bind .normal (Gx rd e)).op.bind .normal fun y => .leave .normal (y ∪ ofList [v])
   | .destructuringAssignmentStmt vs e, x => (Gx rd e x).bind .normal fun y => .leave .normal (y ∪ ofList vs)
-  | .ifElseStmt k e thenBlock elseBlock, x =>
+  | .ifElseStmt e thenBlock elseBlock, x =>
       (Gx rd e x).bind .normal fun y =>
-        ((Gx rd thenBlock y).guard (k ≠ .ff)).join ((Gx rd elseBlock y).guard (k ≠ .tt))
+        ((Gx rd thenBlock y).guard (runCond e ≠ .ff)).join ((Gx rd elseBlock y).guard (runCond e ≠ .tt))
   | .matchStmt e clauses, x => (Gx rd e x).bind .normal (Gx rd clauses)
   | .matchClause vs guard body rest, x =>
       (Gs.bound vs x fun y => (Gx rd guard y).bind .normal (Gx rd body)).join
         (((Gs.bound vs x (Gx rd guard)).optional x).bind .normal (Gx rd rest))
   | .foreachStmt vs e body, x => (Gx rd e x).bind .normal fun y => .each vs y (Gx rd body)
-  | .whileStmt k e body, x => .loop k (Gx rd e) (Gx rd body) x
+  | .whileStmt e body, x => .loop (runCond e) (Gx rd e) (Gx rd body) x
   | .breakStmt, x => .leave .brk x
   | .continueStmt, x => .leave .cont x
   | .panicStmt e, x => (Gx rd e x).bind .normal (.leave .panic)
