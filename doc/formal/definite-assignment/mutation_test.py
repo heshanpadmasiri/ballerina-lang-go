@@ -295,6 +295,13 @@ MUTATIONS = [
         "  | .retryStmt m q body => ImportsOnly body",
     ),
     (
+        "record default: restriction dropped",
+        "a record field's default may call code of this module, checked as if that code read nothing",
+        "DefiniteAssignment/Defaults.lean",
+        "  ImportsOnly e ∧ Checked (noHere (rdOf κ)) e (s \\ ofList ms)",
+        "  True ∧ Checked (noHere (rdOf κ)) e (s \\ ofList ms)",
+    ),
+    (
         "parameter default: later parameters",
         "a parameter default is checked with every parameter assigned",
         "DefiniteAssignment/Defaults.lean",

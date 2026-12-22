@@ -202,7 +202,10 @@ module variable to be assigned when `init` completes or returns.
 default is assigned by the caller, and one with a default is assigned by the caller or by the default, as the two
 branches of an `if-else`. So a default can read the parameters before it and not those after it
 (`later_not_checked`). `fn_no_unassigned_read` proves that no call reads an unassigned variable. The file also
-states a rule for record field defaults, `RecordDefaultOk`, as a proposal only.
+states a rule for record field defaults, `RecordDefaultOk`, as a proposal only: the default calls only what
+imported modules define, and passes the check that takes code of this module to read nothing. `recordDefault_safe`
+proves it safe and uses the restriction; `recordDefault_needs_importsOnly` shows that without it the default `f()`,
+with `f` of this module, passes that check and reads a module variable with no value.
 
 ## Files
 
@@ -245,7 +248,7 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers thirty-three
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers thirty-four
 wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or

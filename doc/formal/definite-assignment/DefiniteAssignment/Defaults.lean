@@ -68,17 +68,19 @@ theorem fn_no_unassigned_read (ps : List (Param V)) (body : C V) (s x : VSet V)
     ¬ ReadsUnassigned κ (paramsRun ps body) x :=
   no_unassigned_read _ _ x h hc
 
-/-- **The proposed rule for a record field's default.** `e` reads no variable outside `s` without the module's
-variables `ms`, and calls only what imported modules define. `s` is the set for a function body of the module. -/
+/-- **The proposed rule for a record field's default.** `e` calls only what imported modules define, and passes
+the check that takes code of this module to read nothing, from `s` without the module's variables `ms`. `s` is
+the set for a function body of the module. Like the imports-only rule for module init, the restriction is what
+lets the check leave out what code of this module reads. -/
 def RecordDefaultOk (κ : V → VarKind) (ms : List V) (e : C V) (s : VSet V) : Prop :=
-  ImportsOnly e ∧ Checked (rdOf κ) e (s \ ofList ms)
+  ImportsOnly e ∧ Checked (noHere (rdOf κ)) e (s \ ofList ms)
 
 /-- **A record field's default is safe wherever it runs.** If it passes the proposed rule, it reads no variable
 that has no value at any point where the variables of `s` other than the module's have a value: during module
-initialization, and after it. -/
+initialization, and after it. The proof uses the restriction, through `checked_of_importsOnly`. -/
 theorem recordDefault_safe (ms : List V) (e : C V) (s x : VSet V) (h : s \ ofList ms ⊆ x)
     (hc : RecordDefaultOk κ ms e s) : ¬ ReadsUnassigned κ e x :=
-  no_unassigned_read e _ x h hc.2
+  no_unassigned_read e _ x h (checked_of_importsOnly (rdOf κ) e _ hc.1 hc.2)
 
 namespace DefaultExample
 
@@ -110,6 +112,19 @@ theorem later_reads_unassigned (κ : PV → VarKind) : ReadsUnassigned κ (param
 /-- So the check rejects a default that reads a later parameter. -/
 theorem later_not_checked (κ : PV → VarKind) : ¬ CheckedFn κ later .none empty :=
   fun h => fn_no_unassigned_read later .none empty _ (sub_refl _) h (later_reads_unassigned κ)
+
+/-- Every parameter is a variable of the module here, for the record default example. -/
+def κR : PV → VarKind := fun _ => .module
+
+/-- **The record default rule needs its restriction.** Without it, the check that takes code of this module to read
+nothing accepts the default `f()`, where `f` is defined in this module, from a set without the module's
+variables, and the call has a run that reads `a` with no value. -/
+theorem recordDefault_needs_importsOnly :
+    Checked (noHere (rdOf κR)) (.operation .functionCallHere .none) (univ \ ofList [PV.a, PV.b]) ∧
+      ReadsUnassigned κR (.operation .functionCallHere .none) (univ \ ofList [PV.a, PV.b]) :=
+  ⟨⟨trivial, fun t ht v hv => by cases ht; exact hv.elim⟩,
+    ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, .a, (fun h => by cases h),
+      fun h => h.2 List.mem_cons_self⟩, rfl⟩⟩)⟩⟩
 
 end DefaultExample
 
