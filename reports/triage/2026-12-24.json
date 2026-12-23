@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-12-23T23:36:28Z",
+  "upstream_main": "0885596aebaa26197c6e4294a8db977f2b1b2511",
+  "issues": [],
+  "undetermined": [
+    {
+      "number": 2108,
+      "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2108",
+      "reasoning": "Confirmed on main: TestParseCorpusFiles and TestJBalUnitTests are defined only in parser/corpus_parser_test.go (lines 65 and 92), and `go test ./corpus -list 'ParseCorpus|JBalUnit'` lists nothing, so both skip entries in the Makefile target test-wasm-corpus-light (line 134, which runs only ./corpus) are no-ops. Valid, but it is Makefile cleanup with no effect on which tests run and no Ballerina program involved, so none of langlib/library/frontend/runtime fits, and the BIR and spec-validity checks do not apply. Not a duplicate: #2105 (open, with open PR #2107) removes only the third stale name, TestJBalUnitBIRTests, and #2107 leaves these two entries in place. The two are closely related and touch the same Makefile line, so this could be folded into #2107. Suggest removing `triage` with no area label, optionally adding `simple`. It already has Type/Bug; Type/Task may fit better, since nothing misbehaves."
+    }
+  ],
+  "skipped": [
+    2106,
+    2104,
+    2103,
+    2102,
+    2101,
+    2100,
+    2095,
+    2087,
+    1563,
+    1554,
+    1542,
+    1532,
+    1485,
+    1304
+  ],
+  "notes": "1 new triage issue (#2108); the other 14 were skipped as unchanged since their last report. Upstream main is the same commit as in the 2026-12-23 report. No clean-context validity check was run for #2108 because it has no Ballerina reproducer. The WASM target itself was not run; the finding rests on the test definitions and `go test -list`."
+}
