@@ -73,6 +73,21 @@ def F3 : C Nat → VSet Nat → VSet Nat
   | .returnStmt _, _ => univ
   | _, _ => univ
 
+/-! ### Option 4: break and continue never complete normally, like return. F(break)(S) = U, F-bar unchanged.
+Same while rule as option 1. -/
+def F4 : C Nat → VSet Nat → VSet Nat
+  | .none, s => s
+  | .sequence a b, s => F4 b (F4 a s)
+  | .unchanged _, s => s
+  | .localRef _, s => s
+  | .localAssign v _, s => s ∪ ofList [v]
+  | .ifElseStmt e a b, s => F4 a ((condOf e).onTrue (F4 e s)) ∩ F4 b ((condOf e).onFalse (F4 e s))
+  | .whileStmt e c, s => (condOf e).onFalse (F4 e s) ∩ F4 c ((condOf e).onTrue (F4 e s))
+  | .breakStmt, _ => univ
+  | .continueStmt, _ => univ
+  | .returnStmt _, _ => univ
+  | _, _ => univ
+
 /-- The runtime model reads `x` with no value in `candidate`: when `p` is true the first break leaves the loop. -/
 theorem candidate_reads_unassigned (κ : Nat → VarKind) : ReadsUnassigned κ candidate (ofList [P]) := by
   unfold ReadsUnassigned
@@ -110,6 +125,18 @@ theorem F1_accepts_heshan : X ∈ F1 (loopOf heshan) before := by
   all_goals first
     | exact Or.inr (List.Mem.head _)
     | (intro h _; cases h; rename_i h; cases h)
+
+/-! The steps of `F4` on the candidate's loop body, each by `rfl`. -/
+theorem F4_step_if : F4 (.ifElseStmt (.localRef P) .breakStmt .none) before = univ ∩ before := rfl
+theorem F4_step_assign : F4 (.localAssign X (.unchanged .literal)) (univ ∩ before) = (univ ∩ before) ∪ ofList [X] := rfl
+theorem F4_step_break : F4 (.sequence .breakStmt .none) ((univ ∩ before) ∪ ofList [X]) = univ := rfl
+theorem F4_step_loop : F4 (loopOf candidate) before = univ ∩ univ := rfl
+theorem F4_step_loop_heshan : F4 (loopOf heshan) before = univ ∩ univ := rfl
+
+/-- Option 4 accepts `candidate`, which `candidate_reads_unassigned` shows is unsafe. -/
+theorem F4_accepts_candidate : X ∈ F4 (loopOf candidate) before := ⟨trivial, trivial⟩
+/-- Option 4 accepts Heshan's program. -/
+theorem F4_accepts_heshan : X ∈ F4 (loopOf heshan) before := ⟨trivial, trivial⟩
 
 /-- Option 3 accepts `candidate`. -/
 theorem F3_accepts_candidate : X ∈ F3 (loopOf candidate) before := by
@@ -150,4 +177,5 @@ theorem heshan_safe (κ : Nat → VarKind) : ¬ ReadsUnassigned κ heshan (ofLis
 #print axioms F1_accepts_candidate
 #print axioms F2_rejects_heshan
 #print axioms heshan_safe
+#print axioms F4_accepts_candidate
 end DA
