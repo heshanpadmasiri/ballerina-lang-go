@@ -302,11 +302,11 @@ MUTATIONS = [
         "  | .retryStmt m q body => ImportsOnly body",
     ),
     (
-        "record default: restriction dropped",
-        "a record field's default may call code of this module, checked as if that code read nothing",
+        "record default: every variable assigned",
+        "a record field's default is checked with every variable assigned",
         "DefiniteAssignment/Defaults.lean",
-        "  ImportsOnly e ∧ Checked (noHere (rdOf κ)) e (s \\ ofList ms)",
-        "  True ∧ Checked (noHere (rdOf κ)) e (s \\ ofList ms)",
+        "def CheckedRecordDefault (κ : V → VarKind) (e : C V) : Prop := Checked (rdOf κ) e (bodyStart κ [])",
+        "def CheckedRecordDefault (κ : V → VarKind) (e : C V) : Prop := Checked (rdOf κ) e univ",
     ),
     (
         "class init: starts with the fields assigned",

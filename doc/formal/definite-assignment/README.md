@@ -257,11 +257,15 @@ initialized fields it reads directly, and the call of `init` from `fieldStart` p
 `Defaults.lean` checks a function's parameter defaults with its body. The parameters run in order: one without a
 default is assigned by the caller, and one with a default is assigned by the caller or by the default, as the two
 branches of an `if-else`. So a default can read the parameters before it and not those after it
-(`later_not_checked`). `fn_no_unassigned_read` proves that no call reads an unassigned variable. The file also
-states a rule for record field defaults, `RecordDefaultOk`, as a proposal only: the default calls only what
-imported modules define, and passes the check that takes code of this module to read nothing. `recordDefault_safe`
-proves it safe and uses the restriction; `recordDefault_needs_importsOnly` shows that without it the default `f()`,
-with `f` of this module, passes that check and reads a module variable with no value.
+(`later_not_checked`). `fn_no_unassigned_read` proves that no call reads an unassigned variable.
+
+A record field's default runs when this module's record type is built without that field,
+`recordHereWithDefaults`, which is code of this module. So the check requires every variable that is not local to
+have a value where it runs, and the imports-only rule bans it in module and class init. The default is checked like
+a function body with no parameters, `CheckedRecordDefault`. `recordDefault_safe_at_build` proves that wherever
+such a record passes the check, its default reads no unassigned variable. `bodyCheck_misses_init` shows the ban is
+needed: the default `b` passes the function-body check, yet `R a = {}; function init() { b = 1; }` reads `b`
+before `init` assigns it.
 
 ## Files
 

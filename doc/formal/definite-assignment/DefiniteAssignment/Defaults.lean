@@ -28,9 +28,10 @@ caller, and a parameter with one is assigned either by the caller or by its defa
 branches of an `if-else`. The body follows. The whole is checked like a function body, from the starting set
 without the parameters.
 
-A record field's default runs whenever a value of the record type is built without that field: in a function
-body, or while a module initializes. The proposed rule checks it from the set that module initialization starts
-from, so it holds wherever it runs, and lets it call only what imported modules define.
+A record field's default runs when a value of this module's record type is built without that field, the
+construct `recordHereWithDefaults`. That construct is code of this module, so the check requires every variable
+that is not local to have a value where it runs, and the imports-only rule bans it in module and class init. So
+the default is checked like a function body with no parameters.
 -/
 
 namespace DA
@@ -68,19 +69,48 @@ theorem fn_no_unassigned_read (ps : List (Param V)) (body : C V) (s x : VSet V)
     ¬ ReadsUnassigned κ (paramsRun ps body) x :=
   no_unassigned_read _ _ x h hc
 
-/-- **The proposed rule for a record field's default.** `e` calls only what imported modules define, and passes
-the check that takes code of this module to read nothing, from `s` without the module's variables `ms`. `s` is
-the set for a function body of the module. Like the imports-only rule for module init, the restriction is what
-lets the check leave out what code of this module reads. -/
-def RecordDefaultOk (κ : V → VarKind) (ms : List V) (e : C V) (s : VSet V) : Prop :=
-  ImportsOnly e ∧ Checked (noHere (rdOf κ)) e (s \ ofList ms)
+/-- **The check for a record field's default**: like a function body with no parameters, from every variable
+that is not local. -/
+def CheckedRecordDefault (κ : V → VarKind) (e : C V) : Prop := Checked (rdOf κ) e (bodyStart κ [])
 
-/-- **A record field's default is safe wherever it runs.** If it passes the proposed rule, it reads no variable
-that has no value at any point where the variables of `s` other than the module's have a value: during module
-initialization, and after it. The proof uses the restriction, through `checked_of_importsOnly`. -/
-theorem recordDefault_safe (ms : List V) (e : C V) (s x : VSet V) (h : s \ ofList ms ⊆ x)
-    (hc : RecordDefaultOk κ ms e s) : ¬ ReadsUnassigned κ e x :=
-  no_unassigned_read e _ x h (checked_of_importsOnly (rdOf κ) e _ hc.1 hc.2)
+/-- **A record field's default is safe where every variable that is not local has a value.** -/
+theorem recordDefault_safe (e : C V) (x : VSet V) (h : rdOf κ .here ⊆ x) (hc : CheckedRecordDefault κ e) :
+    ¬ ReadsUnassigned κ e x :=
+  body_no_unassigned_read κ [] e x (fun v hv => h v (hv.elim id (fun h => by cases h))) hc
+
+/-- **And that holds wherever the record is built.** If `R r = {...}` with a default of this module passes the
+check from `s`, then in every run of its fields from a state with at least `s`, every variable that is not local
+has a value, so the default reads none that has no value. The ban in the imports-only rule keeps the construct out
+of module and class init, where that is not so (`RecordExample.bodyCheck_misses_init`). -/
+theorem recordDefault_safe_at_build (parts : C V) (s x : VSet V) (hs : s ⊆ x)
+    (hc : Checked (rdOf κ) (.operation .recordHereWithDefaults parts) s) (e : C V)
+    (he : CheckedRecordDefault κ e) (y : VSet V) (hy : G κ parts x y) : ¬ ReadsUnassigned κ e y :=
+  recordDefault_safe e y (fun v hv => F_sound parts s x hs y hy v (hc.2 .here rfl v hv)) he
+
+namespace RecordExample
+
+open InitExample
+
+/-- The default `b` of `type R record {| int x = b; |}` passes the function-body check. -/
+theorem default_checked_as_body : CheckedRecordDefault κM (C.moduleRef MV.b) :=
+  Or.inl (by simp [κM])
+
+/-- From the start of module init the same default reads `b`, which has no value yet. -/
+theorem default_reads_unassigned_in_init : ReadsUnassigned κM (C.moduleRef MV.b) (initStart κM) := by
+  refine ⟨initStart κM, ?_⟩
+  simp [Gx, Gs.read]
+  rintro (h | h) <;> cases h
+
+/-- **Failure first: the function-body check alone misses module init.** The default passes it, yet
+`R a = {}; function init() { b = 1; }` builds `R` before `init` assigns `b`, and has a run that reads `b`
+with no value. The ban on `recordHereWithDefaults` in init is what rules this out (`viaRecord_not_importsOnly`). -/
+theorem bodyCheck_misses_init :
+    CheckedRecordDefault κM (C.moduleRef MV.b) ∧
+      ReadsUnassigned κM (C.moduleRef MV.b) (initStart κM) ∧
+      ReadsUnassigned κM viaRecord.toC empty :=
+  ⟨default_checked_as_body, default_reads_unassigned_in_init, viaRecord_reads_unassigned⟩
+
+end RecordExample
 
 namespace DefaultExample
 
@@ -112,19 +142,6 @@ theorem later_reads_unassigned (κ : PV → VarKind) : ReadsUnassigned κ (param
 /-- So the check rejects a default that reads a later parameter. -/
 theorem later_not_checked (κ : PV → VarKind) : ¬ CheckedFn κ later .none empty :=
   fun h => fn_no_unassigned_read later .none empty _ (sub_refl _) h (later_reads_unassigned κ)
-
-/-- Every parameter is a variable of the module here, for the record default example. -/
-def κR : PV → VarKind := fun _ => .module
-
-/-- **The record default rule needs its restriction.** Without it, the check that takes code of this module to read
-nothing accepts the default `f()`, where `f` is defined in this module, from a set without the module's
-variables, and the call has a run that reads `a` with no value. -/
-theorem recordDefault_needs_importsOnly :
-    Checked (noHere (rdOf κR)) (.operation .functionCallHere .none) (univ \ ofList [PV.a, PV.b]) ∧
-      ReadsUnassigned κR (.operation .functionCallHere .none) (univ \ ofList [PV.a, PV.b]) :=
-  ⟨⟨trivial, fun t ht v hv => by cases ht; exact hv.elim⟩,
-    ⟨_, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, .a, (fun h => by cases h),
-      fun h => h.2 List.mem_cons_self⟩, rfl⟩⟩)⟩⟩
 
 end DefaultExample
 
