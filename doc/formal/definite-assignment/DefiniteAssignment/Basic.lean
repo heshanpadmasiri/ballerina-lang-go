@@ -211,15 +211,16 @@ def restore (vs : List V) (s : VSet V) (A : Fs V) : Fs V :=
 def bound (vs : List V) (s : VSet V) (k : VSet V → Fs V) : Fs V :=
   restore vs s (k ((s \ ofList vs) ∪ ofList vs))
 
-/-- **C**, the continuation set of a loop body `B`: what is definitely assigned at every point where an
-iteration ends, each `break`, each `continue` and the end of the body. -/
-def C (B : Fs V) : VSet V := B .brk ∩ B .cont ∩ B .normal
-
-/-- A loop with condition `A` and body `B`. -/
+/-- A loop with condition `A` and body `B`. When it leaves normally: for a condition that is always true, only a
+`break` of the body leaves, so it is what the body assigns there; otherwise the condition can end the loop before
+the body runs, so it is what the condition assigns. -/
 def loop (k : Cond) (A B : Fs V) : Fs V :=
   fun e =>
     match e with
-    | .normal => k.onFalse (A .normal) ∩ C B
+    | .normal =>
+      match k with
+      | .tt => B .brk
+      | _ => A .normal
     | .brk => A .brk
     | .cont => A .cont
     | e => A e ∩ B e
@@ -301,11 +302,6 @@ def restore (vs : List V) (x : VSet V) (R : Gs V) : Gs V :=
 def bound (vs : List V) (x : VSet V) (k : VSet V → Gs V) : Gs V :=
   restore vs x (k ((x \ ofList vs) ∪ ofList vs))
 
-/-- **C** for `G`: the possible sets where an iteration of the body `R` ends, at a `break`, a `continue` or the
-end of the body. It is the union of those runs; each run keeps its own set. -/
-def C (R : Gs V) : VSet V → Prop :=
-  fun y => R .brk y ∨ R .cont y ∨ R .normal y
-
 /-- A loop that starts an iteration with `x`, over any number of iterations. `Ge` is the condition and `Gc` the
 body. -/
 inductive loop (k : Cond) (Ge Gc : VSet V → Gs V) : VSet V → Exit → VSet V → Prop where
@@ -313,13 +309,13 @@ inductive loop (k : Cond) (Ge Gc : VSet V → Gs V) : VSet V → Exit → VSet V
   | condJump {x e y} : e ≠ .normal → Ge x e y → loop k Ge Gc x e y
   /-- The condition is false. -/
   | done {x y} : k ≠ .tt → Ge x .normal y → loop k Ge Gc x .normal y
-  /-- An iteration ends, and the loop ends with its set. -/
-  | exit {x x₁ y} : k ≠ .ff → Ge x .normal x₁ → C (Gc x₁) y → loop k Ge Gc x .normal y
+  /-- The body breaks. -/
+  | brk {x x₁ y} : k ≠ .ff → Ge x .normal x₁ → Gc x₁ .brk y → loop k Ge Gc x .normal y
   /-- The body fails, returns or panics. -/
   | bodyJump {x x₁ e y} : k ≠ .ff → Ge x .normal x₁ → e ≠ .normal → e ≠ .brk → e ≠ .cont →
       Gc x₁ e y → loop k Ge Gc x e y
-  /-- An iteration ends, and the loop goes round again from its set. -/
-  | next {x x₁ x₂ e y} : k ≠ .ff → Ge x .normal x₁ → C (Gc x₁) x₂ →
+  /-- The body completes or continues, and the loop goes round again. -/
+  | next {x x₁ x₂ e y} : k ≠ .ff → Ge x .normal x₁ → (Gc x₁ .normal x₂ ∨ Gc x₁ .cont x₂) →
       loop k Ge Gc x₂ e y → loop k Ge Gc x e y
 
 /-- A `retry` whose current attempt starts with `x`, over any number of attempts. -/
@@ -424,8 +420,10 @@ theorem Ext.loop {s : VSet V} {A B : Fs V} (k : Cond)
     fun e => sub_trans (hA .normal) (sub_trans (k.sub_onTrue _) (hB e))
   intro e
   cases e
-  · exact sub_inter (sub_trans (hA .normal) (k.sub_onFalse _))
-      (sub_inter (sub_inter (hsB .brk) (hsB .cont)) (hsB .normal))
+  · cases k
+    · exact hA .normal
+    · exact hsB .brk
+    · exact hA .normal
   · exact hA .brk
   · exact hA .cont
   · exact sub_inter (hA .fail) (hsB .fail)
@@ -552,13 +550,12 @@ theorem Sound.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V
     exact hE x hx .normal x₁ he
   -- A state that the body hands to the next iteration still has every variable of `s`.
   have hnext : ∀ {x x₁ x₂ : VSet V}, s ⊆ x → k ≠ .ff → Ge x .normal x₁ →
-      Gs.C (Gc x₁) x₂ → s ⊆ x₂ := by
+      (Gc x₁ .normal x₂ ∨ Gc x₁ .cont x₂) → s ⊆ x₂ := by
     intro x x₁ x₂ hx hk he hc
     have hs : s ⊆ k.onTrue (A .normal) := sub_trans hsA (k.sub_onTrue _)
-    rcases hc with hc | hc | hc
-    · exact sub_trans hs (sub_trans (hB .brk) (hbody hx hk he .brk x₂ hc))
-    · exact sub_trans hs (sub_trans (hB .cont) (hbody hx hk he .cont x₂ hc))
-    · exact sub_trans hs (sub_trans (hB .normal) (hbody hx hk he .normal x₂ hc))
+    cases hc with
+    | inl hc => exact sub_trans hs (sub_trans (hB .normal) (hbody hx hk he .normal x₂ hc))
+    | inr hc => exact sub_trans hs (sub_trans (hB .cont) (hbody hx hk he .cont x₂ hc))
   intro e y h
   have key : ∀ x e y, Gs.loop k Ge Gc x e y → s ⊆ x → Fs.loop k A B e ⊆ y := by
     intro x e y h
@@ -578,17 +575,21 @@ theorem Sound.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V
     | done hk ho =>
       intro hx
       have hA := hE _ hx _ _ ho
-      show k.onFalse (A .normal) ∩ Fs.C B ⊆ _
-      rw [Cond.onFalse_of_ne hk]
-      exact sub_trans (inter_sub_left _ _) hA
-    | exit hk he hb =>
+      show Fs.loop k A B .normal ⊆ _
+      cases k
+      · exact hA
+      · exact absurd rfl hk
+      · exact hA
+    | brk hk he hb =>
       intro hx
-      have hBb := hbody hx hk he
-      refine sub_trans (inter_sub_right _ _) ?_
-      rcases hb with hb | hb | hb
-      · exact sub_trans (sub_trans (inter_sub_left _ _) (inter_sub_left _ _)) (hBb _ _ hb)
-      · exact sub_trans (sub_trans (inter_sub_left _ _) (inter_sub_right _ _)) (hBb _ _ hb)
-      · exact sub_trans (inter_sub_right _ _) (hBb _ _ hb)
+      rename_i x x₁ y
+      have hy := hbody hx hk he _ _ hb
+      have h1 : A .normal ⊆ y := sub_trans (k.sub_onTrue _) (sub_trans (hB .brk) hy)
+      show Fs.loop k A B .normal ⊆ _
+      cases k
+      · exact h1
+      · exact hy
+      · exact absurd rfl hk
     | bodyJump hk he hn hb hc ho =>
       intro hx
       have hBe := hbody hx hk he _ _ ho

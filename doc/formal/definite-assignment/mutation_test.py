@@ -79,25 +79,11 @@ MUTATIONS = [
         "| .localNoInitVarDeclStmt v rest, x => (Gx κ rest x).restore [v] x",
     ),
     (
-        "while: ignores the continuation set",
+        "while: ignores break",
         "after `while true`, every variable counts as assigned, whatever the breaks did",
         "DefiniteAssignment/Basic.lean",
-        "| .normal => k.onFalse (A .normal) ∩ C B",
-        "| .normal => k.onFalse (A .normal)",
-    ),
-    (
-        "while: continuation set leaves out continue",
-        "C of a loop body is the set at each break and at the end of the body, without continue",
-        "DefiniteAssignment/Basic.lean",
-        "def C (B : Fs V) : VSet V := B .brk ∩ B .cont ∩ B .normal",
-        "def C (B : Fs V) : VSet V := B .brk ∩ B .normal",
-    ),
-    (
-        "while: continuation set is a union",
-        "C of a loop body is the union of the sets at its breaks, continues and end",
-        "DefiniteAssignment/Basic.lean",
-        "def C (B : Fs V) : VSet V := B .brk ∩ B .cont ∩ B .normal",
-        "def C (B : Fs V) : VSet V := B .brk ∪ B .cont ∪ B .normal",
+        "      | .tt => B .brk",
+        "      | .tt => univ",
     ),
     (
         "foreach: body always runs",

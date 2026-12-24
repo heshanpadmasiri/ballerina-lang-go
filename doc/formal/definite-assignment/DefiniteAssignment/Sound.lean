@@ -344,8 +344,7 @@ theorem F_while (e body : C V) (s : VSet V) (hk : condOf e = .any) :
   have heq : F (.whileStmt e body) s = Fs.loop .any (Fx e s) (Fx body (Fx e s .normal)) .normal := by
     simp [F, Fx, hk, Cond.onTrue]
   rw [heq]
-  exact ⟨inter_sub_left _ _, sub_inter (sub_refl _)
-    (sub_inter (sub_inter (Fx_ext body _ .brk) (Fx_ext body _ .cont)) (Fx_ext body _ .normal))⟩
+  exact ⟨sub_refl _, sub_refl _⟩
 
 /-- `F: if-else s = F: cond s | (F: if-true (F: cond s) & F: if-false (F: cond s))`. -/
 theorem F_ifElse (e thenBlock elseBlock : C V) (s : VSet V) (hk : condOf e = .any) :
@@ -364,8 +363,7 @@ theorem F_foreach (vs : List V) (e body : C V) (s : VSet V) :
   have heq : F (.foreachStmt vs e body) s = Fs.each vs (F e s) (Fx body) .normal := by
     simp [F, Fx, Fs.bind]
   rw [heq]
-  have hb := Ext.bound vs (Fx_ext body _) (s := F e s)
-  exact ⟨inter_sub_left _ _, sub_inter (sub_refl _) (sub_inter (sub_inter (hb .brk) (hb .cont)) (hb .normal))⟩
+  exact ⟨sub_refl _, sub_refl _⟩
 
 /-- `F: (v = e) s = F: e s | {v}`. -/
 theorem F_assignment (v : V) (e : C V) (s : VSet V) :
@@ -420,6 +418,6 @@ iterations. -/
 theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V) (hk : condOf e = .any)
     (h₁ : G κ e x y₁) (h₂ : G κ body y₁ y₂) (h₃ : G κ (.whileStmt e body) y₂ y) :
     G κ (.whileStmt e body) x y :=
-  Gs.loop.next (by rw [← condOf_eq_runCond, hk]; decide) h₁ (Or.inr (Or.inr h₂)) h₃
+  Gs.loop.next (by rw [← condOf_eq_runCond, hk]; decide) h₁ (Or.inl h₂) h₃
 
 end DA

@@ -105,7 +105,7 @@ theorem candidate_reads_unassigned (κ : Nat → VarKind) : ReadsUnassigned κ c
   show Gs.bind .normal (Gx κ (loopOf candidate) before) _ .unassignedRead before
   refine Or.inr ⟨before, ?_, ?_⟩
   · show Gs.loop (runCond (C.unchanged .trueLiteral)) (Gx κ (.unchanged .trueLiteral)) (Gx κ _) before .normal before
-    refine Gs.loop.exit (x₁ := before) (by decide) ⟨rfl, rfl⟩ (Or.inl ?_)
+    refine Gs.loop.brk (x₁ := before) (by decide) ⟨rfl, rfl⟩ ?_
     refine Or.inl ⟨by decide, ?_⟩
     refine Or.inr ⟨before, ⟨Or.inl rfl, rfl⟩, ?_⟩
     exact Or.inl ⟨by decide, rfl, rfl⟩
@@ -160,13 +160,13 @@ theorem F2_rejects_heshan : ¬ X ∈ (F2 (loopOf heshan) before).1 := by
 
 /-- The current proof rejects `candidate` and accepts Heshan's program. -/
 theorem Fx_candidate : ¬ X ∈ F (loopOf candidate) before := by
-  simp [F, Fx, loopOf, candidate, Fs.loop, Fs.C, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
+  simp [F, Fx, loopOf, candidate, Fs.loop, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
   all_goals simp [Membership.mem, Inter.inter, SDiff.sdiff, Union.union, univ, ofList]
   all_goals first
     | exact Or.inr (List.Mem.head _)
     | (intro h _; cases h; rename_i h; cases h)
 theorem Fx_heshan : X ∈ F (loopOf heshan) before := by
-  simp [F, Fx, loopOf, heshan, Fs.loop, Fs.C, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
+  simp [F, Fx, loopOf, heshan, Fs.loop, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
   all_goals simp [Membership.mem, Inter.inter, SDiff.sdiff, Union.union, univ, ofList]
   all_goals first
     | exact Or.inr (List.Mem.head _)
@@ -174,37 +174,48 @@ theorem Fx_heshan : X ∈ F (loopOf heshan) before := by
 /-- Heshan's program never reads a variable with no value: the current check passes it. -/
 theorem heshan_safe (κ : Nat → VarKind) : ¬ ReadsUnassigned κ heshan (ofList [P]) := by
   apply no_unassigned_read heshan (ofList [P]) (ofList [P]) (sub_refl _)
-  simp [Checked, heshan, F, Fx, Fs.loop, Fs.C, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue,
+  simp [Checked, heshan, F, Fx, Fs.loop, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue,
     Unchanged.target, Membership.mem, Inter.inter, SDiff.sdiff, Union.union, univ, ofList]
   all_goals first
     | exact Or.inr (List.Mem.head _)
     | exact ⟨⟨List.Mem.head _, fun h => by cases h; rename_i h; cases h⟩, Or.inr (List.Mem.head _)⟩
     | (intro h _; cases h; rename_i h; cases h)
 
-/-- With C, the loop's F leaves `x` out for `contProg`: the continue's set has no `x`. -/
-theorem Fx_cont : ¬ X ∈ F (loopOf contProg) before := by
-  simp [F, Fx, loopOf, contProg, Fs.loop, Fs.C, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
-  all_goals simp [Membership.mem, Inter.inter, SDiff.sdiff, Union.union, univ, ofList]
-  intro _ h; cases h; rename_i h; cases h
+/-- `F` of `while` for a condition that is always true: the body's set at its breaks. -/
+theorem F_while_true (e body : C Nat) (s : VSet Nat) (h : condOf e = .tt) :
+    F (.whileStmt e body) s = Fx body ((condOf e).onTrue (F e s)) .brk := by
+  simp [F, Fx, Fs.loop, h]
 
-/-- With C, G has a run of `contProg` that reads `x` with no value: the iteration ends at the continue and the
-loop ends with its set. -/
-theorem cont_reads_unassigned (κ : Nat → VarKind) : ReadsUnassigned κ contProg (ofList [P]) := by
-  unfold ReadsUnassigned
-  refine ⟨(before \ ofList [X]) ∪ (ofList [P] ∩ ofList [X]), ?_⟩
-  show Gs.restore [X] (ofList [P]) (Gx κ (C.sequence (loopOf contProg) _) (ofList [P] \ ofList [X])) .unassignedRead _
-  refine ⟨before, ?_, rfl⟩
-  show Gs.bind .normal (Gx κ (loopOf contProg) before) _ .unassignedRead before
-  refine Or.inr ⟨before, ?_, ?_⟩
-  · refine Gs.loop.exit (x₁ := before) (by decide) ⟨rfl, rfl⟩ (Or.inr (Or.inl ?_))
-    refine Or.inl ⟨by decide, ?_⟩
-    refine Or.inr ⟨before, ⟨Or.inl rfl, rfl⟩, ?_⟩
-    exact Or.inl ⟨by decide, rfl, rfl⟩
-  · refine Or.inl ⟨by decide, Or.inr ⟨rfl, ?_⟩, rfl⟩
-    intro h; exact h.2 (List.Mem.head _)
+/-- `F` of `while` for any other condition: the condition's set. -/
+theorem F_while_other (e body : C Nat) (s : VSet Nat) (h : condOf e ≠ .tt) :
+    F (.whileStmt e body) s = F e s := by
+  cases hk : condOf e
+  · simp [F, Fx, Fs.loop, hk]
+  · exact absurd hk h
+  · simp [F, Fx, Fs.loop, hk]
+
+/-- `contProg` is accepted: a continue goes back to the condition, which is always true. -/
+theorem Fx_cont : X ∈ F (loopOf contProg) before := by
+  simp [F, Fx, loopOf, contProg, Fs.loop, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
+  all_goals simp [Membership.mem, Inter.inter, SDiff.sdiff, Union.union, univ, ofList]
+  all_goals first
+    | exact Or.inr (List.Mem.head _)
+    | (intro h _; cases h; rename_i h; cases h)
+
+/-- `contProg` never reads a variable with no value. -/
+theorem cont_safe (κ : Nat → VarKind) : ¬ ReadsUnassigned κ contProg (ofList [P]) := by
+  apply no_unassigned_read contProg (ofList [P]) (ofList [P]) (sub_refl _)
+  simp [Checked, contProg, F, Fx, Fs.loop, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue,
+    Unchanged.target, Membership.mem, Inter.inter, SDiff.sdiff, Union.union, univ, ofList]
+  all_goals first
+    | exact Or.inr (List.Mem.head _)
+    | exact List.Mem.head _
+    | exact ⟨⟨List.Mem.head _, fun h => by cases h; rename_i h; cases h⟩, Or.inr (List.Mem.head _)⟩
+    | (intro h _; cases h; rename_i h; cases h)
 
 #print axioms Fx_cont
-#print axioms cont_reads_unassigned
+#print axioms cont_safe
+#print axioms F_while_other
 #print axioms Fx_heshan
 #print axioms candidate_reads_unassigned
 #print axioms F1_accepts_candidate

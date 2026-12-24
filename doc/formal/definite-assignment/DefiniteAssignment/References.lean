@@ -196,20 +196,19 @@ theorem Safe.loop {k : Cond} {s : VSet V} {A B : Fs V} {Ge Gc : VSet V → Gs V}
     rw [Cond.onTrue_of_ne hk]
     exact hE x hx .normal x₁ he
   have hnext : ∀ {x x₁ x₂ : VSet V}, s ⊆ x → k ≠ .ff → Ge x .normal x₁ →
-      Gs.C (Gc x₁) x₂ → s ⊆ x₂ := by
+      (Gc x₁ .normal x₂ ∨ Gc x₁ .cont x₂) → s ⊆ x₂ := by
     intro x x₁ x₂ hx hk he hc
     have hs : s ⊆ k.onTrue (A .normal) := sub_trans hsA (k.sub_onTrue _)
     have hbody := hC x₁ (hstart hx hk he)
-    rcases hc with hc | hc | hc
-    · exact sub_trans hs (sub_trans (hB .brk) (hbody .brk x₂ hc))
-    · exact sub_trans hs (sub_trans (hB .cont) (hbody .cont x₂ hc))
-    · exact sub_trans hs (sub_trans (hB .normal) (hbody .normal x₂ hc))
+    cases hc with
+    | inl hc => exact sub_trans hs (sub_trans (hB .normal) (hbody .normal x₂ hc))
+    | inr hc => exact sub_trans hs (sub_trans (hB .cont) (hbody .cont x₂ hc))
   have key : ∀ x e y, Gs.loop k Ge Gc x e y → e = .unassignedRead → s ⊆ x → False := by
     intro x e y h
     induction h with
     | condJump _ ho => intro he hx; subst he; exact sE _ hx _ ho
     | done _ _ => intro he; exact absurd he (by decide)
-    | exit _ _ _ => intro he; exact absurd he (by decide)
+    | brk _ _ _ => intro he; exact absurd he (by decide)
     | bodyJump hk hc _ _ _ ho => intro he hx; subst he; exact sC _ (hstart hx hk hc) _ ho
     | next hk hc hn _ ih => intro he hx; exact ih he (hnext hx hk hc hn)
   intro y h
