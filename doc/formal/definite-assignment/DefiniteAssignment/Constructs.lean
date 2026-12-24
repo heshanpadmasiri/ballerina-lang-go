@@ -348,11 +348,16 @@ inductive C (V : Type) : Type where
   | destructuringAssignmentStmt (vs : List V) (e : C V)
   /-- `if-else-stmt`. A missing `else` is `none`, and `else if` is an `ifElseStmt` as the else block. -/
   | ifElseStmt (e thenBlock elseBlock : C V)
-  /-- `match-stmt`. -/
-  | matchStmt (e clauses : C V)
+  /-- `match-stmt` whose clauses cover every value of `e`, so one of them always runs. The type checker decides
+  this, from the clauses without a guard. `clauses` is a list of `matchClause` that ends in `noClause`. -/
+  | matchExhaustive (e clauses : C V)
+  /-- `match-stmt` whose clauses may leave a value of `e` out, so it can end with no clause run. -/
+  | matchNonExhaustive (e clauses : C V)
   /-- `match-clause` whose patterns declare `vs`. A missing `match-guard` is `none`. `rest` is the clauses that
   follow. -/
   | matchClause (vs : List V) (guard body rest : C V)
+  /-- The empty list of `match-clause`s, which ends every list of them. It has no clause to run. -/
+  | noClause
   /-- `foreach-stmt`, declaring `vs`, over a list, map, table, string, XML value, stream or range. -/
   | foreachStmt (vs : List V) (e body : C V)
   /-- `foreach-stmt` over an object of a class of this module that is iterable: it calls the object's
@@ -462,10 +467,12 @@ def Fx : C V → VSet V → Fs V
   | .ifElseStmt e thenBlock elseBlock, s =>
       (Fx e s).bind .normal fun n =>
         (Fx thenBlock ((condOf e).onTrue n)).meet (Fx elseBlock ((condOf e).onFalse n))
-  | .matchStmt e clauses, s => (Fx e s).bind .normal (Fx clauses)
+  | .matchExhaustive e clauses, s => (Fx e s).bind .normal (Fx clauses)
+  | .matchNonExhaustive e clauses, s => (Fx e s).bind .normal fun n => (Fx clauses n).nonExhaustive n
   | .matchClause vs guard body rest, s =>
       (Fs.bound vs s fun n => (Fx guard n).bind .normal (Fx body)).meet
         (((Fs.bound vs s (Fx guard)).optional s).bind .normal (Fx rest))
+  | .noClause, _ => fun _ => univ
   | .foreachStmt vs e body, s => (Fx e s).bind .normal fun n => .each vs n (Fx body)
   | .foreachObjectHere vs e body, s => .overObject (Fx e s) vs (Fx body)
   | .foreachObjectImported vs e body, s => .overObject (Fx e s) vs (Fx body)
@@ -552,10 +559,12 @@ def Gx (κ : V → VarKind) : C V → VSet V → Gs V
   | .ifElseStmt e thenBlock elseBlock, x =>
       (Gx κ e x).bind .normal fun y =>
         ((Gx κ thenBlock y).guard (runCond e ≠ .ff)).join ((Gx κ elseBlock y).guard (runCond e ≠ .tt))
-  | .matchStmt e clauses, x => (Gx κ e x).bind .normal (Gx κ clauses)
+  | .matchExhaustive e clauses, x => (Gx κ e x).bind .normal (Gx κ clauses)
+  | .matchNonExhaustive e clauses, x => (Gx κ e x).bind .normal fun y => (Gx κ clauses y).optional y
   | .matchClause vs guard body rest, x =>
       (Gs.bound vs x fun y => (Gx κ guard y).bind .normal (Gx κ body)).join
         (((Gs.bound vs x (Gx κ guard)).optional x).bind .normal (Gx κ rest))
+  | .noClause, _ => fun _ _ => False
   | .foreachStmt vs e body, x => (Gx κ e x).bind .normal fun y => .each vs y (Gx κ body)
   | .foreachObjectHere vs e body, x => .overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ body)
   | .foreachObjectImported vs e body, x => .overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ body)

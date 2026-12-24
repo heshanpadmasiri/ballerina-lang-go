@@ -79,6 +79,69 @@ MUTATIONS = [
         "| .localNoInitVarDeclStmt v rest, x => (Gx κ rest x).restore [v] x",
     ),
     (
+        "exhaustive match: any clause",
+        "a variable assigned in one clause of an exhaustive match counts as assigned",
+        "DefiniteAssignment/Constructs.lean",
+        """      (Fs.bound vs s fun n => (Fx guard n).bind .normal (Fx body)).meet
+        (((Fs.bound vs s (Fx guard)).optional s).bind .normal (Fx rest))""",
+        """      fun e => (Fs.bound vs s fun n => (Fx guard n).bind .normal (Fx body)) e ∪
+        (((Fs.bound vs s (Fx guard)).optional s).bind .normal (Fx rest)) e""",
+    ),
+    (
+        "exhaustive match: keeps the path where no clause matches",
+        "after an exhaustive match, F has only what was assigned before the clauses, as the one rule for every match did",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .noClause, _ => fun _ => univ",
+        "  | .noClause, s => .leave .normal s",
+    ),
+    (
+        "exhaustive match: runtime drops a clause",
+        "at runtime only the first clause of a match can run",
+        "DefiniteAssignment/Constructs.lean",
+        "        (((Gs.bound vs x (Gx κ guard)).optional x).bind .normal (Gx κ rest))",
+        "        (((Gs.bound vs x (Gx κ guard)).optional x).bind .normal fun _ _ _ => False)",
+    ),
+    (
+        "non-exhaustive match: counts the clause bodies",
+        "F of a non-exhaustive match is that of an exhaustive one",
+        "DefiniteAssignment/Constructs.lean",
+        "| .matchNonExhaustive e clauses, s => (Fx e s).bind .normal fun n => (Fx clauses n).nonExhaustive n",
+        "| .matchNonExhaustive e clauses, s => (Fx e s).bind .normal (Fx clauses)",
+    ),
+    (
+        "non-exhaustive match: runtime always runs a clause",
+        "at runtime a non-exhaustive match never ends with no clause run",
+        "DefiniteAssignment/Constructs.lean",
+        "| .matchNonExhaustive e clauses, x => (Gx κ e x).bind .normal fun y => (Gx κ clauses y).optional y",
+        "| .matchNonExhaustive e clauses, x => (Gx κ e x).bind .normal (Gx κ clauses)",
+    ),
+    (
+        "non-exhaustive match: drops the clauses' other exits",
+        "a return, panic, fail, break or continue in a clause of a non-exhaustive match is ignored",
+        "DefiniteAssignment/Basic.lean",
+        """def nonExhaustive (n : VSet V) (A : Fs V) : Fs V :=
+  fun e =>
+    match e with
+    | .normal => n
+    | e => A e""",
+        """def nonExhaustive (n : VSet V) (_ : Fs V) : Fs V :=
+  .leave .normal n""",
+    ),
+    (
+        "exhaustive match: clauses not checked",
+        "a reference in a clause of an exhaustive match is accepted wherever it appears",
+        "DefiniteAssignment/References.lean",
+        "| .matchExhaustive e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)",
+        "| .matchExhaustive e _, s => Checked rd e s",
+    ),
+    (
+        "non-exhaustive match: clauses not checked",
+        "a reference in a clause of a non-exhaustive match is accepted wherever it appears",
+        "DefiniteAssignment/References.lean",
+        "| .matchNonExhaustive e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)",
+        "| .matchNonExhaustive e _, s => Checked rd e s",
+    ),
+    (
         "while: ignores break",
         "after `while true`, every variable counts as assigned, whatever the breaks did",
         "DefiniteAssignment/Basic.lean",

@@ -189,6 +189,14 @@ def optional (n : VSet V) (A : Fs V) : Fs V :=
     | .normal => A .normal ∩ n
     | e => A e
 
+/-- `A` is the clauses of a non-exhaustive match, from `n`. When the match leaves normally the clause bodies are
+ignored, since none of them may run, so it is `n`. The other ways of leaving are those of the clauses. -/
+def nonExhaustive (n : VSet V) (A : Fs V) : Fs V :=
+  fun e =>
+    match e with
+    | .normal => n
+    | e => A e
+
 /-- `A`, after which the operation completes or panics. -/
 def op (A : Fs V) : Fs V :=
   fun e =>
@@ -393,6 +401,13 @@ theorem Ext.optional {s n : VSet V} {A : Fs V} (hn : s ⊆ n) (hA : Ext s A) : E
   · exact sub_inter (hA .normal) hn
   all_goals exact hA _
 
+theorem Ext.nonExhaustive {s n : VSet V} {A : Fs V} (hn : s ⊆ n) (hA : Ext s A) :
+    Ext s (A.nonExhaustive n) := by
+  intro e
+  cases e
+  · exact hn
+  all_goals exact hA _
+
 theorem Ext.op {s : VSet V} {A : Fs V} (hA : Ext s A) : Ext s A.op := by
   intro e
   cases e
@@ -501,6 +516,21 @@ theorem Sound.optional {n x : VSet V} {A : Fs V} {R : Gs V} (hn : n ⊆ x) (hA :
   | inr h =>
     obtain ⟨rfl, rfl⟩ := h
     exact sub_trans (inter_sub_right _ _) hn
+
+/-- Ignoring the clause bodies is sound: a clause that runs ends with at least `n`, by `hE`, and where none runs the
+set is `x`. -/
+theorem Sound.nonExhaustive {n x : VSet V} {A : Fs V} {R : Gs V} (hn : n ⊆ x) (hE : Ext n A)
+    (hA : Sound A R) : Sound (A.nonExhaustive n) (R.optional x) := by
+  intro e y h
+  cases h with
+  | inl h =>
+    have := hA e y h
+    cases e
+    · exact sub_trans (hE .normal) this
+    all_goals exact this
+  | inr h =>
+    obtain ⟨rfl, rfl⟩ := h
+    exact hn
 
 theorem Sound.op {A : Fs V} {R : Gs V} (hA : Sound A R) : Sound A.op R.op := by
   intro e y h

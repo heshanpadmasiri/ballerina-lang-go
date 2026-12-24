@@ -87,11 +87,13 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .ifElseStmt e thenBlock elseBlock, s =>
       Checked rd e s ∧ Checked rd thenBlock ((condOf e).onTrue (F e s)) ∧
         Checked rd elseBlock ((condOf e).onFalse (F e s))
-  | .matchStmt e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)
+  | .matchExhaustive e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)
+  | .matchNonExhaustive e clauses, s => Checked rd e s ∧ Checked rd clauses (F e s)
   | .matchClause vs guard body rest, s =>
       Checked rd guard ((s \ ofList vs) ∪ ofList vs) ∧
         Checked rd body (F guard ((s \ ofList vs) ∪ ofList vs)) ∧
         Checked rd rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
+  | .noClause, _ => True
   | .foreachStmt vs e body, s => Checked rd e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
   | .foreachObjectHere vs e body, s =>
       Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
@@ -449,10 +451,14 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
     · refine Safe.guard fun hk => ihf _ y ?_ hc.2.2
       rw [condOf_eq_runCond, Cond.onFalse_of_ne hk]
       exact Fx_sound e s x h .normal y hy
-  | matchStmt e clauses ihe ihc =>
+  | matchExhaustive e clauses ihe ihc =>
     intro s x h hc
     exact Safe.bind (ihe s x h hc.1) fun y hy =>
       ihc _ y (Fx_sound e s x h .normal y hy) hc.2
+  | matchNonExhaustive e clauses ihe ihc =>
+    intro s x h hc
+    exact Safe.bind (ihe s x h hc.1) fun y hy =>
+      Safe.optional y (ihc _ y (Fx_sound e s x h .normal y hy) hc.2)
   | matchClause vs guard body rest ihg ihb ihr =>
     intro s x h hc
     have hb := union_sub_union (ofList vs) (diff_sub_diff (ofList vs) h)
@@ -461,6 +467,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
         ihb _ y (Fx_sound guard _ _ hb .normal y hy) hc.2.1)
     · exact Safe.bind (Safe.optional x (Safe.bound vs x (ihg _ _ hb hc.1))) fun y hy =>
         ihr _ y (Sound.optional h (Sound.bound vs h (Fx_sound guard)) .normal y hy) hc.2.2
+  | noClause => intro s x _ _ y h; exact h.elim
   | foreachStmt vs e body ihe ihb =>
     intro s x h hc
     exact Safe.bind (ihe s x h hc.1) fun y hy =>

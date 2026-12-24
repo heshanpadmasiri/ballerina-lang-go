@@ -127,6 +127,42 @@ static type, and `condOf_eq_runCond` proves the two agree.
 Before this change `if` carried a tag that both `F` and `G` trusted, so the same condition tagged "always true"
 was proved safe while tagged "true or false" it read `v` with no value.
 
+## Match
+
+A `match` is one of two constructs, by whether its clauses cover every value of the matched expression:
+`matchExhaustive e clauses` or `matchNonExhaustive e clauses`. For clauses `P₁ => { b₁ } ... Pₙ => { bₙ }` that
+have no guard and declare no variable:
+
+```
+F (matchExhaustive e clauses) s     =  F b₁ (F e s) ∩ ... ∩ F bₙ (F e s)
+F (matchNonExhaustive e clauses) s  =  F e s
+
+G (matchExhaustive e clauses) x     =  the sets of G b₁ y, ..., G bₙ y           for each y in G e x
+G (matchNonExhaustive e clauses) x  =  the sets of G b₁ y, ..., G bₙ y, and y    for each y in G e x
+```
+
+The `y` in the last line is the run where no clause matches. A `return`, `panic`, `fail`, `break` or `continue` in a
+clause leaves both constructs with the clause's set, as it leaves an `if-else`. In the clause list, `matchClause` is
+one clause and the clauses after it, and `noClause` is the empty list: `F` is the universal set and `G` has no set,
+the intersection and the union of nothing. A clause with a guard contributes the guard then the body, and the
+clauses after it can still run.
+
+| Theorem | What it proves |
+|---|---|
+| `F_exhaustive_bodies`, `G_exhaustive_bodies` | The equations of `matchExhaustive` above. |
+| `F_matchNonExhaustive`, `G_nonExhaustive_bodies` | The equations of `matchNonExhaustive` above. `F_matchNonExhaustive` holds for every clause list. |
+| `F_matchClause` | `F` of a clause list, with guards and declared variables, is the first clause's set intersected with `F` of the rest, both from the same set. |
+| `exhaustive_checked` | `int x; match e { P₁ => { x = 1; } P₂ => { x = 1; } } use(x);` passes when the match is exhaustive. |
+| `nonExhaustive_x` | With the rule for a non-exhaustive match, `x` is not in the set after it. |
+| `nonExhaustive_reads_unassigned`, `nonExhaustive_not_checked` | With a non-exhaustive match, the program has a run that reads `x` with no value, and the check rejects it. |
+| `exhaustiveRule_unsound` | The rule for an exhaustive match is unsound for a non-exhaustive one. |
+| `guarded_reads_unassigned`, `guarded_not_checked` | `P₁ if g => { }` before those two clauses has a run that reads `x` with no value, and the check rejects it. |
+| `viaMatch_checked` | In module init, a match whose clauses assign the module variable, with a `_` clause that panics, passes. The corpus test `init-panic-match-module-var-v.bal` has this shape. |
+
+Before this change there was one construct, and its clause list ended in an empty list that passed on the set before
+the clauses. So `F` always had the path where no clause matches, and the check rejected the first program and the
+module, both of which are safe.
+
 ## Theorems
 
 ```lean
@@ -165,6 +201,8 @@ and only Lean's three standard axioms.
 | `F_break`, `G_break` | `F: break s` is the universal set, and `G: break x` has no set |
 | `G_sequence` | `G: (a then b) x` is the sets of `G: b y` for each `y` in `G: a x` |
 | `G_ifElse` | `G: if-else x` is the sets of `G: if-true y` and `G: if-false y` for each `y` in `G: cond x` |
+| `F_matchExhaustive`, `G_matchExhaustive` | `F: match s = F: clauses (F: e s)`, and `G` likewise, for an exhaustive match |
+| `F_matchNonExhaustive`, `G_matchNonExhaustive` | `F: match s = F: e s`, and `G: match x` is the sets of `G: clauses y` and `y` for each `y` in `G: e x`, for a non-exhaustive match |
 | `G_while_zero`, `G_while_next` | `G: while x` has the sets for every number of iterations |
 
 ## Module initialization
@@ -271,6 +309,7 @@ with `f` of this module, passes that check and reads a module variable with no v
 | [Constructs.lean](DefiniteAssignment/Constructs.lean) | The constructs `C`, and `F` and `G`. |
 | [Sound.lean](DefiniteAssignment/Sound.lean) | `F_sound` and the theorems above. |
 | [References.lean](DefiniteAssignment/References.lean) | `Checked`, `ReadsUnassigned` and `no_unassigned_read`. |
+| [Match.lean](DefiniteAssignment/Match.lean) | Examples for the two match constructs, and the exhaustive rule on a non-exhaustive match, proved unsound. |
 | [Mutation.lean](DefiniteAssignment/Mutation.lean) | The relaxed `if-else` rule, proved unsound. |
 | [Init.lean](DefiniteAssignment/Init.lean) | Module initialization, the imports-only rule, and the weak rule and the check that ignores this module's code, proved unsound. |
 | [Defaults.lean](DefiniteAssignment/Defaults.lean) | Parameter defaults, run in order with the body. |
@@ -305,8 +344,8 @@ proves this about the program `int v; if cond { v = 1; } else { } use(v);`:
 | `program_not_checked` | The real check rejects the program. |
 | `fixedProgram_checked` | With `v = 1` on every path, the real check accepts it. |
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers fifty
-wrong rules, in `if-else`, conditions, declarations, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers 58
+wrong rules, in `if-else`, conditions, declarations, both match constructs, `while`, `foreach`, `trap`, scope exit, each kind of reference, compound
 assignment, calls, module initialization, record defaults, the imports-only rule and parameter defaults, and the
 build rejects all of them. Dropping a restriction from the imports-only rule breaks `importsOnly_sound` or
 `checked_of_importsOnly` itself. A failed build shows that the proof does not go through for the
@@ -326,6 +365,10 @@ python3 mutation_test.py
   are treated as ordinary variables. Configurable variables are not modelled yet.
 - During module initialization the imports-only rule forbids `new` of a class of this module and an
   `object-constructor-expr`, so no `init` of this module's classes runs then.
+- That one clause of a `matchExhaustive` always runs is taken from the type checker, which sets `IsExhaustive` on the
+  match statement. Lean has no patterns or types, so it does not check it.
+- In `matchNonExhaustive`, the run where no clause matches has the set after the matched expression, whatever guards
+  ran before. A guard is an expression, and no expression assigns a variable that is declared outside it.
 - The construct used for a reference or a call, and the declaration table, are taken to agree with the program.
 - A variable is identified by its declaration, so a local variable is never the same variable as a module
   variable. It is not proved that a reference to a variable in the starting set always passes the check.

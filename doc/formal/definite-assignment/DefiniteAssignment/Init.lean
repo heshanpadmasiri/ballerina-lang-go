@@ -185,8 +185,10 @@ def ReadsDirect (v : V) : C V → Prop
   | .fieldCompound w e => w = v ∨ ReadsDirect v e
   | .destructuringAssignmentStmt _ e => ReadsDirect v e
   | .ifElseStmt e thenBlock elseBlock => ReadsDirect v e ∨ ReadsDirect v thenBlock ∨ ReadsDirect v elseBlock
-  | .matchStmt e clauses => ReadsDirect v e ∨ ReadsDirect v clauses
+  | .matchExhaustive e clauses => ReadsDirect v e ∨ ReadsDirect v clauses
+  | .matchNonExhaustive e clauses => ReadsDirect v e ∨ ReadsDirect v clauses
   | .matchClause _ guard body rest => ReadsDirect v guard ∨ ReadsDirect v body ∨ ReadsDirect v rest
+  | .noClause => False
   | .foreachStmt _ e body => ReadsDirect v e ∨ ReadsDirect v body
   | .foreachObjectHere _ e body => ReadsDirect v e ∨ ReadsDirect v body
   | .foreachObjectImported _ e body => ReadsDirect v e ∨ ReadsDirect v body
@@ -409,8 +411,10 @@ def ImportsOnly : C V → Prop
   | .fieldCompound _ e => ImportsOnly e
   | .destructuringAssignmentStmt _ e => ImportsOnly e
   | .ifElseStmt e thenBlock elseBlock => ImportsOnly e ∧ ImportsOnly thenBlock ∧ ImportsOnly elseBlock
-  | .matchStmt e clauses => ImportsOnly e ∧ ImportsOnly clauses
+  | .matchExhaustive e clauses => ImportsOnly e ∧ ImportsOnly clauses
+  | .matchNonExhaustive e clauses => ImportsOnly e ∧ ImportsOnly clauses
   | .matchClause _ guard body rest => ImportsOnly guard ∧ ImportsOnly body ∧ ImportsOnly rest
+  | .noClause => True
   | .foreachStmt _ e body => ImportsOnly e ∧ ImportsOnly body
   | .foreachObjectHere _ _ _ => False
   | .foreachObjectImported _ e body => ImportsOnly e ∧ ImportsOnly body
@@ -829,6 +833,52 @@ def viaJoinObject : InitUnit MV := withInit (.fromClause [] one (.joinObjectHere
 /-- The imports-only rule rejects it. -/
 theorem viaJoinObject_not_importsOnly : ¬ ImportsOnlyInit κM viaJoinObject :=
   fun h => h.1.2.1.2.elim
+
+/-- `match a { P₁ => { b = 1; } P₂ => { b = 1; } _ => { panic error("unknown"); } }` -/
+def matchClauses : C MV := clausesOf [initB, initB, .panicStmt (.operation .errorConstructorExpr one)]
+
+/-- `int b; int a = 1; function init() { match a { ... _ => { panic error("unknown"); } } }`, the shape of the
+corpus test `init-panic-match-module-var-v.bal`. The `_` clause makes the match exhaustive. -/
+def viaMatch : InitUnit MV := ⟨[⟨.b, none⟩, ⟨.a, some one⟩], .matchExhaustive (.moduleRef .a) matchClauses⟩
+
+/-- **The check accepts it.** `b` is assigned by each clause that completes, and the last one never does. -/
+theorem viaMatch_checked : CheckedInit κM viaMatch := by
+  refine ⟨⟨trivial, lit_ok _ _, Or.inr (List.mem_singleton.mpr rfl), ⟨trivial, lit_ok _ _, trivial, lit_ok _ _,
+    trivial, ⟨lit_ok _ _, fun t ht => by simp [Operation.target] at ht⟩, trivial⟩⟩, ?_, ?_⟩
+  · intro v _
+    show v ∈ F (.matchExhaustive (.moduleRef .a) matchClauses) _
+    refine (F_exhaustive_bodies _ _ _ v).mpr fun b hb => ?_
+    cases v with
+    | a =>
+      refine Fx_ext b _ .normal _ (Fx_ext (.moduleRef .a) _ .normal _ ?_)
+      exact Or.inr (List.mem_singleton.mpr rfl)
+    | b =>
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+      rcases hb with rfl | rfl | rfl
+      · exact Or.inr (List.mem_singleton.mpr rfl)
+      · exact Or.inr (List.mem_singleton.mpr rfl)
+      · trivial
+  · intro v _
+    simp [viaMatch, matchClauses, clausesOf, InitUnit.toC, runAll, Decl.run, initB, one, Fx, Fs.bind, Fs.leave,
+      Fs.meet, Fs.optional, Fs.bound, Fs.restore, Fs.read, Fs.op, Operation.target, Unchanged.target]
+    have hi : ∀ a b : VSet MV, (v ∈ a ∩ b) = (v ∈ a ∧ v ∈ b) := fun _ _ => rfl
+    have hu : ∀ a b : VSet MV, (v ∈ a ∪ b) = (v ∈ a ∨ v ∈ b) := fun _ _ => rfl
+    have hd : ∀ a b : VSet MV, (v ∈ a \ b) = (v ∈ a ∧ ¬ v ∈ b) := fun _ _ => rfl
+    have hn : (v ∈ (ofList [] : VSet MV)) = False := propext ⟨fun h => (by cases h), False.elim⟩
+    have ht : (v ∈ (univ : VSet MV)) = True := rfl
+    simp only [hi, hu, hd, hn, ht, and_true, true_or, not_false_eq_true]
+
+/-- With the rule for a non-exhaustive match, the same module is rejected. -/
+theorem viaMatch_not_checked_nonExhaustive :
+    ¬ CheckedInit κM ⟨viaMatch.decls, .matchNonExhaustive (.moduleRef .a) matchClauses⟩ := by
+  intro h
+  have hb : MV.b ∈ F (.matchNonExhaustive (.moduleRef .a) matchClauses)
+      (F (.moduleAssign .a one) (F .none (initStart κM))) := h.2.1 .b rfl
+  rw [F_matchNonExhaustive] at hb
+  rcases hb with (h | h) | h
+  · cases h
+  · cases h
+  · cases List.mem_singleton.mp h
 
 end InitExample
 

@@ -121,11 +121,14 @@ theorem Fx_ext (c : C V) : ∀ s, Ext s (Fx c s) := by
     intro s
     exact Ext.bind .normal (ihe s)
       (Ext.meet (Ext.mono ((condOf e).sub_onTrue _) (iht _)) (Ext.mono ((condOf e).sub_onFalse _) (ihf _)))
-  | matchStmt e clauses ihe ihc => intro s; exact Ext.bind .normal (ihe s) (ihc _)
+  | matchExhaustive e clauses ihe ihc => intro s; exact Ext.bind .normal (ihe s) (ihc _)
+  | matchNonExhaustive e clauses ihe ihc =>
+    intro s; exact Ext.bind .normal (ihe s) (Ext.nonExhaustive (sub_refl _) (ihc _))
   | matchClause vs guard body rest ihg ihb ihr =>
     intro s
     exact Ext.meet (Ext.bound vs (Ext.bind .normal (ihg _) (ihb _)))
       (Ext.bind .normal (Ext.optional (sub_refl s) (Ext.bound vs (ihg _))) (ihr _))
+  | noClause => intro s _; exact sub_univ s
   | foreachStmt vs e body ihe ihb => intro s; exact Ext.bind .normal (ihe s) (Ext.each vs ihb)
   | foreachObjectHere vs e body ihe ihb => intro s; exact Ext.overObject vs (ihe s) ihb
   | foreachObjectImported vs e body ihe ihb => intro s; exact Ext.overObject vs (ihe s) ihb
@@ -273,13 +276,17 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
     · refine Sound.guard _ fun hk => ihf _ y ?_
       rw [condOf_eq_runCond, Cond.onFalse_of_ne hk]
       exact hy
-  | matchStmt e clauses ihe ihc =>
+  | matchExhaustive e clauses ihe ihc =>
     intro s x h; exact Sound.bind .normal (ihe s x h) fun y hy => ihc _ y hy
+  | matchNonExhaustive e clauses ihe ihc =>
+    intro s x h
+    exact Sound.bind .normal (ihe s x h) fun y hy => Sound.nonExhaustive hy (Fx_ext clauses _) (ihc _ y hy)
   | matchClause vs guard body rest ihg ihb ihr =>
     intro s x h
     exact Sound.meet
       (Sound.bound vs h fun s' x' h' => Sound.bind .normal (ihg s' x' h') fun y hy => ihb _ y hy)
       (Sound.bind .normal (Sound.optional h (Sound.bound vs h ihg)) fun y hy => ihr _ y hy)
+  | noClause => intro s x _ e y h; exact h.elim
   | foreachStmt vs e body ihe ihb =>
     intro s x h
     exact Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs (Fx_ext body) ihb hy
@@ -419,6 +426,123 @@ theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V) (hk : condOf e = .a
     (h₁ : G κ e x y₁) (h₂ : G κ body y₁ y₂) (h₃ : G κ (.whileStmt e body) y₂ y) :
     G κ (.whileStmt e body) x y :=
   Gs.loop.next (by rw [← condOf_eq_runCond, hk]; decide) h₁ (Or.inl h₂) h₃
+
+/-! ## Match
+
+`match e { P₁ => { b₁ } ... Pₙ => { bₙ } }`. `noClause` ends the list: no clause is left to run, so, like a
+construct that never reaches its end, it has the universal set and no runtime set. That is the intersection, and
+the union, of no clauses. -/
+
+theorem F_noClause (s : VSet V) : F (.noClause : C V) s = univ := rfl
+theorem G_noClause (x y : VSet V) : ¬ G κ (.noClause : C V) x y := id
+
+/-- `F` of an exhaustive match: the clauses, from the set after `e`. -/
+theorem F_matchExhaustive (e clauses : C V) (s : VSet V) :
+    F (.matchExhaustive e clauses) s = F clauses (F e s) := by
+  simp [F, Fx, Fs.bind]
+
+/-- `F` of a non-exhaustive match: the set after `e`. The clause bodies are ignored. -/
+theorem F_matchNonExhaustive (e clauses : C V) (s : VSet V) :
+    F (.matchNonExhaustive e clauses) s = F e s := by
+  simp [F, Fx, Fs.bind, Fs.nonExhaustive]
+
+/-- `F` of the clauses: this clause and the rest, each resolved from the same set `s`, and intersected. A guard that
+is false, or a pattern that does not match, gives the rest nothing beyond `s`. -/
+theorem F_matchClause (vs : List V) (guard body rest : C V) (s : VSet V) :
+    F (.matchClause vs guard body rest) s =
+      (Fs.bound vs s fun n => (Fx guard n).bind .normal (Fx body)) .normal ∩ F rest s := by
+  have hs : ((Fs.bound vs s (Fx guard)).optional s) .normal = s :=
+    funext fun v => propext ⟨fun h => h.2, fun h => ⟨Ext.bound vs (Fx_ext guard _) .normal v h, h⟩⟩
+  show _ ∩ (if Exit.normal = .normal then Fx rest (((Fs.bound vs s (Fx guard)).optional s) .normal) .normal
+    else _) = _
+  rw [if_pos rfl, hs]
+  rfl
+
+/-- `G` of an exhaustive match: the sets of the clauses, from each set after `e`. -/
+theorem G_matchExhaustive (e clauses : C V) (x y : VSet V) :
+    G κ (.matchExhaustive e clauses) x y ↔ ∃ y₁, G κ e x y₁ ∧ G κ clauses y₁ y :=
+  ⟨fun h => h.elim (fun h => absurd rfl h.1) id, Or.inr⟩
+
+/-- `G` of a non-exhaustive match: the sets of the clauses, and the set after `e`, where no clause runs. -/
+theorem G_matchNonExhaustive (e clauses : C V) (x y : VSet V) :
+    G κ (.matchNonExhaustive e clauses) x y ↔ ∃ y₁, G κ e x y₁ ∧ (G κ clauses y₁ y ∨ y = y₁) := by
+  constructor
+  · rintro (h | ⟨y₁, h₁, h₂⟩)
+    · exact absurd rfl h.1
+    · exact ⟨y₁, h₁, h₂.imp id (·.2)⟩
+  · rintro ⟨y₁, h₁, h₂⟩
+    exact Or.inr ⟨y₁, h₁, h₂.imp id (⟨rfl, ·⟩)⟩
+
+/-- `P₁ => { b₁ } ... Pₙ => { bₙ }`, for patterns that declare no variable and clauses with no guard. -/
+def clausesOf : List (C V) → C V
+  | [] => .noClause
+  | b :: bs => .matchClause [] .none b (clausesOf bs)
+
+theorem bound_nil (s : VSet V) : (s \ ofList []) ∪ ofList [] = s :=
+  funext fun _ => propext
+    ⟨fun h => h.elim (·.1) (fun h => by cases h), fun h => Or.inl ⟨h, fun h => by cases h⟩⟩
+
+theorem F_clausesOf (bs : List (C V)) (n : VSet V) (v : V) :
+    v ∈ F (clausesOf bs) n ↔ ∀ b ∈ bs, v ∈ F b n := by
+  induction bs with
+  | nil => exact ⟨fun _ _ h => (by cases h), fun _ => trivial⟩
+  | cons b bs ih =>
+    have hb : (Fs.bound [] n fun n => (Fx (.none : C V) n).bind .normal (Fx b)) .normal = F b n := by
+      show (Fs.bind .normal (Fx (.none : C V) ((n \ ofList []) ∪ ofList [])) (Fx b) .normal \ ofList []) ∪
+        (n ∩ ofList []) = _
+      rw [bound_nil]
+      funext v
+      exact propext
+        ⟨fun h => h.elim (·.1) (fun h => by cases h.2), fun h => Or.inl ⟨h, fun h => by cases h⟩⟩
+    show v ∈ F (.matchClause [] .none b (clausesOf bs)) n ↔ _
+    rw [F_matchClause, hb, List.forall_mem_cons, ← ih]
+    exact Iff.rfl
+
+theorem G_clausesOf (bs : List (C V)) (x y : VSet V) :
+    G κ (clausesOf bs) x y ↔ ∃ b ∈ bs, G κ b x y := by
+  induction bs generalizing x with
+  | nil => exact ⟨fun h => h.elim, fun ⟨_, h, _⟩ => by cases h⟩
+  | cons b bs ih =>
+    have hr : ∀ z w : VSet V, z = (w \ ofList []) ∪ (x ∩ ofList []) ↔ z = w := by
+      intro z w
+      rw [show (w \ ofList []) ∪ (x ∩ ofList []) = w from funext fun _ => propext
+        ⟨fun h => h.elim (·.1) (fun h => by cases h.2), fun h => Or.inl ⟨h, fun h => by cases h⟩⟩]
+    constructor
+    · rintro (⟨w, hw, hz⟩ | ⟨hne, _⟩ | ⟨z, hz, hy⟩)
+      · rcases hw with ⟨hne, _⟩ | ⟨w₁, ⟨_, rfl⟩, hw⟩
+        · exact absurd rfl hne
+        · rw [bound_nil] at hw
+          rw [(hr _ _).mp hz]
+          exact ⟨b, List.mem_cons_self, hw⟩
+      · exact absurd rfl hne
+      · have hzx : z = x := by
+          rcases hz with ⟨w, ⟨_, rfl⟩, hz⟩ | ⟨_, hz⟩
+          · rw [(hr _ _).mp hz, bound_nil]
+          · exact hz
+        subst hzx
+        obtain ⟨b', hb', h⟩ := (ih z).mp hy
+        exact ⟨b', List.mem_cons_of_mem _ hb', h⟩
+    · rintro ⟨b', hb', h⟩
+      rcases List.mem_cons.mp hb' with rfl | hb'
+      · refine Or.inl ⟨y, Or.inr ⟨_, ⟨rfl, rfl⟩, ?_⟩, ((hr _ _).mpr rfl)⟩
+        rw [bound_nil]; exact h
+      · exact Or.inr (Or.inr ⟨x, Or.inr ⟨rfl, rfl⟩, (ih x).mpr ⟨b', hb', h⟩⟩)
+
+/-- **Exhaustive match, `F`.** The intersection of the bodies, each resolved from the set after `e`. -/
+theorem F_exhaustive_bodies (e : C V) (bs : List (C V)) (s : VSet V) (v : V) :
+    v ∈ F (.matchExhaustive e (clausesOf bs)) s ↔ ∀ b ∈ bs, v ∈ F b (F e s) := by
+  rw [F_matchExhaustive]; exact F_clausesOf bs _ v
+
+/-- **Exhaustive match, `G`.** One set for each body, kept separate. -/
+theorem G_exhaustive_bodies (e : C V) (bs : List (C V)) (x y : VSet V) :
+    G κ (.matchExhaustive e (clausesOf bs)) x y ↔ ∃ y₁, G κ e x y₁ ∧ ∃ b ∈ bs, G κ b y₁ y := by
+  simp only [G_matchExhaustive, G_clausesOf]
+
+/-- **Non-exhaustive match, `G`.** One set for each body, and the set after `e`, where no clause runs. -/
+theorem G_nonExhaustive_bodies (e : C V) (bs : List (C V)) (x y : VSet V) :
+    G κ (.matchNonExhaustive e (clausesOf bs)) x y ↔
+      ∃ y₁, G κ e x y₁ ∧ ((∃ b ∈ bs, G κ b y₁ y) ∨ y = y₁) := by
+  simp only [G_matchNonExhaustive, G_clausesOf]
 
 /-! ## Iteration
 
