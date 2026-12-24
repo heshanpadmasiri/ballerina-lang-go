@@ -1,0 +1,286 @@
+{
+ "run": "09923b22c5b8b693",
+ "unit": "ballerina-nutcracker/ballerina#1189",
+ "status": "ready",
+ "reason": "",
+ "base": "0885596aebaa26197c6e4294a8db977f2b1b2511",
+ "branches": [
+  {
+   "pr": 1189,
+   "head": "feat/worker-msg-passing",
+   "managed": "shepherd/feat/worker-msg-passing",
+   "original": "5d7f99e38eacbd848bb0f58cba46c1423d4e8537",
+   "sha": "5d7f99e38eacbd848bb0f58cba46c1423d4e8537",
+   "tree": "b99a4f211b30c0a2f50478225d59b43fd2e97b31",
+   "squashed_tree": "b99a4f211b30c0a2f50478225d59b43fd2e97b31"
+  },
+  {
+   "pr": 1221,
+   "head": "fix/worker-capture",
+   "managed": "shepherd/fix/worker-capture",
+   "original": "1c04c3543aa0379fc8eed2335da1029ce970863f",
+   "sha": "4989cc32e76a3176c0855059443af11542ffb938",
+   "tree": "9aca096cd0dc0d166e12ad2172610ea6e304f71b",
+   "squashed_tree": "9aca096cd0dc0d166e12ad2172610ea6e304f71b"
+  },
+  {
+   "pr": 1238,
+   "head": "feat/fork-stmt",
+   "managed": "shepherd/feat/fork-stmt",
+   "original": "a66ec680f5d7ce65d75c3d0c4ecf443af9517591",
+   "sha": "c1ca0327a74be44d48fbf28ef855a2abf9e99991",
+   "tree": "daf1e722202a04c741615b58d65ddabb5007c108",
+   "squashed_tree": "daf1e722202a04c741615b58d65ddabb5007c108"
+  },
+  {
+   "pr": 1933,
+   "head": "docs/spec-2024r1",
+   "managed": "shepherd/docs/spec-2024r1",
+   "original": "64af465c4ee9f1c3d42d6d9977c6692ac30c39e5",
+   "sha": "fd3b59aad8ee14e2285c7f45c4c2df380a6b38c1",
+   "tree": "d97fd55e0a4594df55e1de510fd97ffe5bcfcb50",
+   "squashed_tree": "d97fd55e0a4594df55e1de510fd97ffe5bcfcb50"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": []
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1189,
+   "source": "issue #932, PR body",
+   "goals": [
+    "Async/sync send, single and multiple receive and flush between peer workers",
+    "Send-receive correspondence analysis and the resulting static types",
+    "Runtime message queues, clone on send and termination/panic propagation"
+   ],
+   "non_goals": [
+    "Fork workers (#1238)",
+    "Alternate receive"
+   ]
+  },
+  {
+   "pr": 1221,
+   "source": "PR body",
+   "goals": [
+    "Name the worker boundary in capture diagnostics",
+    "Make self implicitly final",
+    "Narrowing of self survives and applies inside a capturing lambda or worker"
+   ],
+   "non_goals": [
+    "Changing the capture rule itself",
+    "Isolation inference for lambdas/named workers (#938)"
+   ]
+  },
+  {
+   "pr": 1238,
+   "source": "issue #931, PR body",
+   "goals": [
+    "fork statement with peer-only message passing",
+    "Shared worker regions",
+    "Lint for generated function names"
+   ],
+   "non_goals": [
+    "transactional workers and on fail",
+    "Forks in anonymous functions of module-level initializers, default parameters or object field initializers",
+    "Alternate receive"
+   ]
+  },
+  {
+   "pr": 1933,
+   "source": "PR body",
+   "goals": [
+    "Link the subset 11 docs, architecture guide and code comments to the 2024R1 specification"
+   ],
+   "non_goals": [
+    "Released subset docs and released-subset corpus comments"
+   ]
+  }
+ ],
+ "comments": [
+  {
+   "id": "1221-1",
+   "pr": 1221,
+   "thread_id": "PRRT_kwDOPML5vs7HkbEd",
+   "comment_id": 5017551337,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#discussion_r5017551337",
+   "reviewer": "warunalakshitha",
+   "summary": "Narrowed self in a worker or lambda skips the lock and final-field checks",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "The repro compiles and prints 1 at 1c04c354 and at the top of the stack (64af465c); 5d7f99e3 (#1189) rejects both lines, so #1221 introduced the worker/lambda form. Spec 2024R1 6.8.1.2: in an explicitly isolated object, self must be accessed only within a lock statement, except self.f where f is an isolated field; 6.8.1.1: a final field is assigned exactly once, by its initializer or in init. The same mismatch also rejected valid programs: assigning self.n inside a lock through a narrowed self reported 'no restricted variable referenced in lock statement'. After the fix the repro reports both errors, also with a fork worker at the top tip. Tests: 11-bug/self-narrow-field-access1-e.bal, self-narrow-lock1-v.bal, self-narrow-init1-e.bal; all three failed before the fix.",
+   "fixup": "4989cc32e76a3176c0855059443af11542ffb938",
+   "reply": "[AI RESPONSE] Fixed in {fix:4989cc32e76a3176c0855059443af11542ffb938}: `isSelf` now compares the unnarrowed symbol, so the lock, final-field and init rules apply to a narrowed `self`; the capture check in isolation.go keeps comparing the symbol as is."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./... (every commit, autosquash dry run, 17 commits)",
+   "ref": "docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 149
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/worker-msg-passing",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/worker-capture",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/fork-stmt",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 606
+  },
+  {
+   "cmd": "go test -count=1 -p 2 ./semantics/internal/analysis/... ./corpus -run Test -skip TestLibIntegration",
+   "ref": "shepherd/fix/worker-capture",
+   "exit": 0,
+   "seconds": 213
+  },
+  {
+   "cmd": "golangci-lint run (semantics module, default tags, v2.14.0; CI uses v2.15.0)",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 21
+  },
+  {
+   "cmd": "golangci-lint run --build-tags debug (semantics module, v2.14.0; CI uses v2.15.0)",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 23
+  },
+  {
+   "cmd": "make lint-corpus-names CORPUS_BASE=<base_sha>",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "make lint-node-bases",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-walks",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-func-usage",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-shallow",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-generated-names",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": null
+  }
+ ],
+ "decisions": [
+  {
+   "what": "No rebase was needed",
+   "why": "The merge base of #1189 with main is already base_sha and every PR sits on the pinned head of the one below. Only the branches above the fixup were restacked.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "isSelf takes the context and unnarrows the symbol itself; isolation.go compares the raw symbol with fn.self",
+   "why": "One predicate serves every lock, final-field and init call site, instead of repeating UnnarrowedSymbol at each. isolation.go keeps its behaviour, as the comment asks.",
+   "alternative": "Call UnnarrowedSymbol at each call site",
+   "confidence": "high"
+  },
+  {
+   "what": "The fix also covers narrowed self used directly in a method and in init",
+   "why": "These go through the same predicate. The method form was already wrong at #1189's head (it compiled and printed 1), so it predates #1221; leaving it broken would need a special case.",
+   "alternative": "Limit the fix to closures",
+   "confidence": "high"
+  },
+  {
+   "what": "No subset11.md change",
+   "why": "The fix makes supported syntax follow the specification and changes no documented restriction (AGENTS.md).",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Items that make no open request are not listed under comments",
+   "why": "These are benchmark, coverage and CodeRabbit status posts, 'inline findings for <sha>' review headers, and warunalakshitha's summaries on #1189, #1221 and #1933. The #1221 summary only repeats thread 1221-1. The #1189 summary's 'for a human' point (panic after a flush already returned the error) is listed there as answered; the reviewer still notes a doubt about it.",
+   "alternative": "List the #1189 point as needs-decision",
+   "confidence": "medium"
+  },
+  {
+   "what": "The managed branches were pushed twice",
+   "why": "The squash dry run's --update-refs also moved shepherd/fix/worker-capture and shepherd/feat/fork-stmt to their squashed commits (cdfa1755, 90ed7f91), because git moves every branch that points into the range, not only tmp/*. The first push published those two and a report naming them (e38e45ac). Both branches were restored to the fixup history and pushed again, with leases on exactly the first push's SHAs. The trees are identical, so the check results still apply.",
+   "alternative": "To avoid this, run the dry run in a separate clone or drop --update-refs",
+   "confidence": "high"
+  },
+  {
+   "what": "Windows Native Build on #1933 was not investigated",
+   "why": "It is an optional check and the request includes no log for it. The reviewer's summary attributes it to the TestMqttListener flake (#1803); that was not verified here.",
+   "alternative": "",
+   "confidence": "medium"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 1221,
+   "question": "In an isolated method of a non-isolated class, a worker or lambda that uses an unnarrowed self is accepted, but one that uses a narrowed self is rejected with 'invalid capture of mutable variable'. #1189's head accepted both. Spec 2024R1 7.3.5 requires a captured variable to be final and of a readonly or isolated object type, which points to rejecting both if self counts as a captured variable. Should the unnarrowed exemption stay?",
+   "options": [
+    "Leave it as it is in this PR and open an issue to remove the unnarrowed exemption",
+    "Remove the exemption in this PR (rejects programs accepted today)",
+    "Exempt narrowed self too (restores #1189's behaviour, moves away from the spec)"
+   ],
+   "recommendation": "Leave it as it is in this PR and open an issue to remove the unnarrowed exemption"
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1221,
+   "field": "body",
+   "old": "- `self` inside a worker is still exempt from the capture check (`fn.isSelf`), as it is in the enclosing method; marking it final does not change capture checking",
+   "new": "- An unnarrowed `self` inside a worker is still exempt from the capture check, as it is in the enclosing method. A narrowed `self` is checked like any other captured variable, so a worker or lambda in an isolated method of a non-isolated class cannot use it\n- `isSelf` (`semantics/internal/analysis/scope/views.go`) compares the unnarrowed symbol, so the lock, final-field and `init` rules also apply to a narrowed `self`",
+   "why": "The capture check no longer uses fn.isSelf, and marking self final does change capture checking for a narrowed self.",
+   "comment": "1221-1"
+  },
+  {
+   "pr": 1221,
+   "field": "body",
+   "old": "- `11-bug/self-narrow-lambda{1,2}-v.bal` and `11-worker/narrowing-self{1,2}-v.bal`: the narrowing of `self` survives, and applies inside, a capturing lambda or worker",
+   "new": "- `11-bug/self-narrow-lambda{1,2}-v.bal` and `11-worker/narrowing-self{1,2}-v.bal`: the narrowing of `self` survives, and applies inside, a capturing lambda or worker\n- `11-bug/self-narrow-field-access1-e.bal`, `11-bug/self-narrow-lock1-v.bal` and `11-bug/self-narrow-init1-e.bal`: the final-field, lock and `init` rules apply to a narrowed `self`",
+   "why": "Lists the tests added with the fix.",
+   "comment": "1221-1"
+  }
+ ]
+}
