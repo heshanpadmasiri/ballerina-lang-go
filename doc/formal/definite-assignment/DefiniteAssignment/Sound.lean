@@ -420,4 +420,76 @@ theorem G_while_next (e body : C V) (x y₁ y₂ y : VSet V) (hk : condOf e = .a
     G κ (.whileStmt e body) x y :=
   Gs.loop.next (by rw [← condOf_eq_runCond, hk]; decide) h₁ (Or.inl h₂) h₃
 
+/-! ## Iteration
+
+`Fs.loop` and `Gs.loop` are the one iteration rule. `k` is what the condition can be, `A` and `Ge` the condition,
+`B` and `Gc` the body. Every construct that iterates is defined on top of it: `while` directly, and `foreach` and
+the query `from` and `join` clauses through `each`, whose condition is fetching the next member. -/
+
+/-- `while`: the iteration rule with the condition `e`. -/
+theorem Fx_while (e body : C V) (s : VSet V) :
+    Fx (.whileStmt e body) s = Fs.loop (condOf e) (Fx e s) (Fx body ((condOf e).onTrue (Fx e s .normal))) := rfl
+theorem Gx_while (e body : C V) (x : VSet V) :
+    Gx κ (.whileStmt e body) x = Gs.loop (runCond e) (Gx κ e) (Gx κ body) x := rfl
+
+/-- `F` of `while` when the condition is always true: the body's set at its breaks. -/
+theorem F_while_true (e body : C V) (s : VSet V) (h : condOf e = .tt) :
+    F (.whileStmt e body) s = Fx body ((condOf e).onTrue (F e s)) .brk := by
+  simp [F, Fx, Fs.loop, h]
+
+/-- `F` of `while` for any other condition: the condition's set. -/
+theorem F_while_other (e body : C V) (s : VSet V) (h : condOf e ≠ .tt) :
+    F (.whileStmt e body) s = F e s := by
+  cases hk : condOf e
+  · simp [F, Fx, Fs.loop, hk]
+  · exact absurd hk h
+  · simp [F, Fx, Fs.loop, hk]
+
+/-- `each`: the iteration rule whose condition fetches the next member, which can always end the loop. -/
+theorem Fs_each (vs : List V) (n : VSet V) (k : VSet V → Fs V) :
+    Fs.each vs n k = Fs.loop .any (Fs.step n) (Fs.bound vs n k) := rfl
+theorem Gs_each (vs : List V) (x : VSet V) (k : VSet V → Gs V) :
+    Gs.each vs x k = Gs.loop .any Gs.step (fun x₁ => Gs.bound vs x₁ k) x := rfl
+
+/-- `foreach` over a list, map, table, string, XML value, stream or range. -/
+theorem Fx_foreach (vs : List V) (e body : C V) (s : VSet V) :
+    Fx (.foreachStmt vs e body) s = (Fx e s).bind .normal fun n => Fs.each vs n (Fx body) := rfl
+theorem Gx_foreach (vs : List V) (e body : C V) (x : VSet V) :
+    Gx κ (.foreachStmt vs e body) x = (Gx κ e x).bind .normal fun y => Gs.each vs y (Gx κ body) := rfl
+
+/-- `foreach` over an object: `each` after calling `iterator()`, with a call of `next()` before each member. -/
+theorem Fx_foreachObject (vs : List V) (e body : C V) (s : VSet V) :
+    Fx (.foreachObjectHere vs e body) s = Fs.overObject (Fx e s) vs (Fx body) ∧
+    Fx (.foreachObjectImported vs e body) s = Fs.overObject (Fx e s) vs (Fx body) := ⟨rfl, rfl⟩
+theorem Gx_foreachObject (vs : List V) (e body : C V) (x : VSet V) :
+    Gx κ (.foreachObjectHere vs e body) x = Gs.overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ body) ∧
+    Gx κ (.foreachObjectImported vs e body) x = Gs.overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ body) :=
+  ⟨rfl, rfl⟩
+
+/-- A query's `from` clause: `each` over the rest of the query. -/
+theorem Fx_from (vs : List V) (e rest : C V) (s : VSet V) :
+    Fx (.fromClause vs e rest) s = (Fx e s).bind .normal fun n => Fs.each vs n (Fx rest) := rfl
+theorem Gx_from (vs : List V) (e rest : C V) (x : VSet V) :
+    Gx κ (.fromClause vs e rest) x = (Gx κ e x).bind .normal fun y => Gs.each vs y (Gx κ rest) := rfl
+
+/-- A query's `join` clause: `each` over the joined collection, matching `l` with `r`. -/
+theorem Fx_join (vs : List V) (e l r rest : C V) (s : VSet V) :
+    Fx (.joinClause vs e l r rest) s =
+      (Fx e s).bind .normal fun n =>
+        Fs.each vs n fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p := rfl
+theorem Gx_join (vs : List V) (e l r rest : C V) (x : VSet V) :
+    Gx κ (.joinClause vs e l r rest) x =
+      (Gx κ e x).bind .normal fun y =>
+        Gs.each vs y fun m => ((Gx κ l m).bind .normal (Gx κ r)).op.bind .normal fun p => (Gx κ rest p).optional p :=
+  rfl
+
+/-- A query's `from` over an object: `each` after calling `iterator()`. -/
+theorem Fx_fromObject (vs : List V) (e rest : C V) (s : VSet V) :
+    Fx (.fromObjectHere vs e rest) s = Fs.overObject (Fx e s) vs (Fx rest) ∧
+    Fx (.fromObjectImported vs e rest) s = Fs.overObject (Fx e s) vs (Fx rest) := ⟨rfl, rfl⟩
+theorem Gx_fromObject (vs : List V) (e rest : C V) (x : VSet V) :
+    Gx κ (.fromObjectHere vs e rest) x = Gs.overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ rest) ∧
+    Gx κ (.fromObjectImported vs e rest) x = Gs.overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ rest) :=
+  ⟨rfl, rfl⟩
+
 end DA

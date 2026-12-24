@@ -181,19 +181,6 @@ theorem heshan_safe (κ : Nat → VarKind) : ¬ ReadsUnassigned κ heshan (ofLis
     | exact ⟨⟨List.Mem.head _, fun h => by cases h; rename_i h; cases h⟩, Or.inr (List.Mem.head _)⟩
     | (intro h _; cases h; rename_i h; cases h)
 
-/-- `F` of `while` for a condition that is always true: the body's set at its breaks. -/
-theorem F_while_true (e body : C Nat) (s : VSet Nat) (h : condOf e = .tt) :
-    F (.whileStmt e body) s = Fx body ((condOf e).onTrue (F e s)) .brk := by
-  simp [F, Fx, Fs.loop, h]
-
-/-- `F` of `while` for any other condition: the condition's set. -/
-theorem F_while_other (e body : C Nat) (s : VSet Nat) (h : condOf e ≠ .tt) :
-    F (.whileStmt e body) s = F e s := by
-  cases hk : condOf e
-  · simp [F, Fx, Fs.loop, hk]
-  · exact absurd hk h
-  · simp [F, Fx, Fs.loop, hk]
-
 /-- `contProg` is accepted: a continue goes back to the condition, which is always true. -/
 theorem Fx_cont : X ∈ F (loopOf contProg) before := by
   simp [F, Fx, loopOf, contProg, Fs.loop, Fs.bind, Fs.meet, Fs.leave, Fs.read, condOf, Cond.onFalse, Cond.onTrue, Unchanged.target, univ, before, ofList]
@@ -215,7 +202,6 @@ theorem cont_safe (κ : Nat → VarKind) : ¬ ReadsUnassigned κ contProg (ofLis
 
 #print axioms Fx_cont
 #print axioms cont_safe
-#print axioms F_while_other
 #print axioms Fx_heshan
 #print axioms candidate_reads_unassigned
 #print axioms F1_accepts_candidate
