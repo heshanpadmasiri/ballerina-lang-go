@@ -310,7 +310,7 @@ func validateAssignment(cx scope.Context, a ast.AssignmentNode) {
 			isolatedField = true
 		}
 	}
-	lhs, ok := dispatchTarget(cx, a.GetVariable())
+	lhs, ok := dispatchTarget(cx, a.GetVariable(), true)
 	if !ok {
 		return
 	}
@@ -359,14 +359,15 @@ func assignmentExpectedType(compound bool, targetType semtypes.SemType) semtypes
 
 // dispatchTarget validates an assignment target top-down and builds its
 // LValue; a receiver that is not itself a target is an ordinary expression.
-func dispatchTarget(cx scope.Context, e ast.BLangExpression) (scope.LValue, bool) {
+// assigned is whether e itself is assigned, rather than a part of its value.
+func dispatchTarget(cx scope.Context, e ast.BLangExpression, assigned bool) (scope.LValue, bool) {
 	switch e := e.(type) {
 	case *ast.BLangVarRef:
 		return validateTargetVar(cx, e)
 	case *ast.BLangWildCardBindingPattern:
 		return validateTargetWildcard(cx, e)
 	case *ast.BLangFieldBaseAccess:
-		return validateTargetField(cx, e)
+		return validateTargetField(cx, e, assigned)
 	case *ast.BLangIndexBasedAccess:
 		return validateTargetIndex(cx, e)
 	case *ast.BLangBadExprOrAction:
@@ -395,12 +396,12 @@ func validateTargetWildcard(cx scope.Context, p *ast.BLangWildCardBindingPattern
 	return lv, true
 }
 
-func validateTargetField(cx scope.Context, access *ast.BLangFieldBaseAccess) (scope.LValue, bool) {
-	inner, ok := dispatchTarget(cx, access.Expr)
+func validateTargetField(cx scope.Context, access *ast.BLangFieldBaseAccess, assigned bool) (scope.LValue, bool) {
+	inner, ok := dispatchTarget(cx, access.Expr, false)
 	if !ok {
 		return inner, false
 	}
-	if scope.ReadonlyObjectFieldUpdated(cx, access) {
+	if scope.ReadonlyObjectFieldUpdated(cx, access, assigned) {
 		cx.SemanticErr(strings.Join([]string{"cannot update field '", access.Field.GetValue(), "' of a readonly object"}, ""), access.GetPosition())
 		return inner, false
 	}
@@ -413,7 +414,7 @@ func validateTargetField(cx scope.Context, access *ast.BLangFieldBaseAccess) (sc
 }
 
 func validateTargetIndex(cx scope.Context, access *ast.BLangIndexBasedAccess) (scope.LValue, bool) {
-	inner, ok := dispatchTarget(cx, access.Expr)
+	inner, ok := dispatchTarget(cx, access.Expr, false)
 	if !ok {
 		return inner, false
 	}

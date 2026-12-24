@@ -42,8 +42,10 @@ func (f FunctionInfo) IsIsolated() bool          { return f.isolated }
 func (f FunctionInfo) IsModuleInit() bool        { return f.kind == fnModuleInit }
 func (f FunctionInfo) IsExpressionClosure() bool { return f.kind == fnExpressionClosure }
 
-// isSelf reports whether sym is the closure's self.
-func (f FunctionInfo) isSelf(sym model.SymbolRef) bool { return !f.self.IsEmpty() && sym == f.self }
+// isSelf reports whether sym is the closure's self, narrowed or not.
+func (f FunctionInfo) isSelf(cx Context, sym model.SymbolRef) bool {
+	return !f.self.IsEmpty() && cx.CompilerCtx().UnnarrowedSymbol(sym) == f.self
+}
 
 // isClassInit reports whether the closure is the init method of its class.
 func (f FunctionInfo) isClassInit() bool { return !f.symbol.IsEmpty() && f.symbol == f.class.initFn }
@@ -114,6 +116,13 @@ func (c ClassInfo) field(name string) (fieldInfo, bool) {
 		return fieldInfo{}, false
 	}
 	return c.fields[i], true
+}
+
+// isFinalField reports whether name is a final field, declared or included.
+func (c ClassInfo) isFinalField(name string) bool {
+	return slices.ContainsFunc(c.fieldDescriptors, func(field *model.FieldDescriptor) bool {
+		return field.MemberName() == name && field.IsFinal()
+	})
 }
 
 func (c ClassInfo) fieldBySymbol(sym model.SymbolRef) (fieldInfo, bool) {
@@ -208,7 +217,7 @@ func TargetWildcard(_ *ast.BLangWildCardBindingPattern) LValue {
 // symbol.
 func TargetField(cx Context, inner LValue, access *ast.BLangFieldBaseAccess) LValue {
 	fn, ok := EnclosingFunction(cx)
-	if ok && inner.kind == lvPlain && fn.isSelf(inner.root) {
+	if ok && inner.kind == lvPlain && fn.isSelf(cx, inner.root) {
 		if field, found := fn.class.field(access.Field.GetValue()); found {
 			return LValue{root: field.sym}
 		}
@@ -222,7 +231,7 @@ func TargetField(cx Context, inner LValue, access *ast.BLangFieldBaseAccess) LVa
 func FinalFieldReassigned(cx Context, access *ast.BLangFieldBaseAccess, compound bool) (string, bool) {
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	if !ok || !isRef || !fn.isSelf(receiver.Symbol()) {
+	if !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) {
 		return "", false
 	}
 	name := access.Field.GetValue()
@@ -235,9 +244,10 @@ func FinalFieldReassigned(cx Context, access *ast.BLangFieldBaseAccess, compound
 }
 
 // ReadonlyObjectFieldUpdated reports whether access writes a field of a
-// readonly object. Only the enclosing class's init may assign such a field,
-// and only through self.
-func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess) bool {
+// readonly object, or a part of the field's value when assigned is false. Only
+// the enclosing class's init may do so: it initializes a final field by
+// assigning the field itself through self.
+func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess, assigned bool) bool {
 	tyCtx := cx.TyCtx()
 	containerTy := access.Expr.Type()
 	if !semtypes.IsSubtype(tyCtx, containerTy, semtypes.Object) ||
@@ -246,17 +256,20 @@ func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess) bo
 	}
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	return !ok || !isRef || !fn.isSelf(receiver.Symbol()) || !fn.isClassInit()
+	return !assigned || !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) || !fn.isClassInit() ||
+		!fn.class.isFinalField(access.Field.GetValue())
 }
 
 // IsolatedObjectFieldTarget reports whether access is `self.f` for a field f,
 // declared or included, of the enclosing isolated class or service, assigned in its init method.
 // Only init needs the isolated-value rule (spec §6.8.1.5); other methods
 // access self in a lock, whose rules already govern the assigned value.
+// A narrowed self is not checked: the rule rejects some isolated expressions
+// (#1627), so checking it would reject valid programs.
 func IsolatedObjectFieldTarget(cx Context, access *ast.BLangFieldBaseAccess) bool {
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	if !ok || !isRef || !fn.isSelf(receiver.Symbol()) || !fn.class.IsIsolated() || !fn.isClassInit() {
+	if !ok || !isRef || receiver.Symbol() != fn.self || !fn.class.IsIsolated() || !fn.isClassInit() {
 		return false
 	}
 	name := access.Field.GetValue()

@@ -1,0 +1,94 @@
+module $anon.. v 0.0.0;
+class Box {
+  a [int...]
+
+  init() -> nil{
+    bb0 {
+      %2 = ConstantLoad 0
+      %3 = newArray [int...][%2]{}
+      %4 = ConstantLoad a
+      self[%4] = %3;
+      %5 = self is object { function name() returns string }
+      %5 ? bb1 : bb2;
+    }
+    bb1 {
+      PushScopeFrame 1
+      %0 = ConstantLoad <nil>
+      (1, %0) = %0;
+      PopScopeFrame
+      return;
+    }
+    bb2 {
+      PushScopeFrame 2
+      %0 = create() -> bb3;
+    }
+    bb3 {
+      %1 = ConstantLoad a
+      (1, self)[%1] = %0;
+      PopScopeFrame
+      return;
+    }
+  }
+
+  size() -> int{
+    bb0 {
+      lock-start "$anon/.:Box.a" GOTO bb1;
+    }
+    bb1 {
+      PushScopeFrame 3
+      %1 = ConstantLoad a
+      %0 = (1, self)[%1];
+      %2 = length(%0) -> bb2;
+    }
+    bb2 {
+      (1, %0) = %2;
+      PopScopeFrame
+      lock-end "$anon/.:Box.a" GOTO bb3;
+    }
+    bb3 {
+      return;
+    }
+    bb4 {
+      return;
+    }
+  }
+}
+create() -> [int...]{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 2
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    %0 = %4;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newObject $anon/.:Box
+    %2 = %1.init() -> bb1;
+  }
+  bb1 {
+    %4 = %2 is nil
+    %4 ? bb2 : bb3;
+  }
+  bb2 {
+    %3 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %3 = %2;
+    GOTO bb4;
+  }
+  bb4 {
+    b = %3;
+    %6 = b.size() -> bb5;
+  }
+  bb5 {
+    %7 = %6;
+    %8 = println(%7) -> bb6;
+  }
+  bb6 {
+    return;
+  }
+}

@@ -27,7 +27,8 @@ import (
 func isolationVarRef(cx Context, ref *ast.BLangVarRef) {
 	sym := ref.Symbol()
 	fn, ok := EnclosingFunction(cx)
-	if !ok || fn.isSelf(sym) {
+	// Only an unnarrowed self is exempt; a narrowed one is checked as a capture.
+	if !ok || sym == fn.self {
 		return
 	}
 	tyCtx := cx.TyCtx()

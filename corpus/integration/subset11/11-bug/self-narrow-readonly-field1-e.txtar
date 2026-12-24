@@ -1,0 +1,25 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: cannot update field 'a' of a readonly object
+  --> self-narrow-readonly-field1-e.bal:30:9
+   |
+30 |         self.a[0] = 2; // @error field value of a readonly object
+   |         ^^^^^^
+
+error[SEMANTIC_ERROR]: cannot update field 'a' of a readonly object
+  --> self-narrow-readonly-field1-e.bal:34:9
+   |
+34 |         self.a[0] = 3; // @error field value of a readonly object
+   |         ^^^^^^
+
+error[SEMANTIC_ERROR]: cannot update field 'a' of a readonly object
+  --> self-narrow-readonly-field1-e.bal:35:9
+   |
+35 |         self.a[0] += 1; // @error field value of a readonly object
+   |         ^^^^^^
+
+error[SEMANTIC_ERROR]: cannot update field 'n' of a readonly object
+  --> self-narrow-readonly-field1-e.bal:46:13
+   |
+46 |             self.n = 2; // @error field of a readonly object
+   |             ^^^^^^

@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: access of mutable variable
+  --> self-narrow-lock2-e.bal:36:22
+   |
+36 |             shared = self.a; // @error mutable variable
+   |                      ^^^^
+
+error[SEMANTIC_ERROR]: access of mutable variable
+  --> self-narrow-lock2-e.bal:46:26
+   |
+46 |                 shared = self.a; // @error mutable variable
+   |                          ^^^^
+
+error[SEMANTIC_ERROR]: access of mutable variable
+  --> self-narrow-lock2-e.bal:58:26
+   |
+58 |                 shared = self.a; // @error mutable variable
+   |                          ^^^^

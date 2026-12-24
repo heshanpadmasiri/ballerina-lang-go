@@ -38,7 +38,7 @@ func lockCandidateVarRef(cx Context, ref *ast.BLangVarRef) {
 // isolated object, accessed through self, as the lock's restricted variable.
 func lockCandidateFieldAccess(cx Context, access *ast.BLangFieldBaseAccess, receiver model.SymbolRef) {
 	fn, ok := EnclosingFunction(cx)
-	if !ok || !fn.isSelf(receiver) || !fn.class.IsIsolated() {
+	if !ok || !fn.isSelf(cx, receiver) || !fn.class.IsIsolated() {
 		return
 	}
 	field, ok := fn.class.field(access.Field.GetValue())
@@ -71,7 +71,8 @@ func registerRestricted(cx Context, sym model.SymbolRef, key string, pos diagnos
 // by its own type; inside an isolated expression this rule is not active.
 func lockTransferVarRef(cx Context, ref *ast.BLangVarRef) {
 	sym := ref.Symbol()
-	if fn, ok := EnclosingFunction(cx); ok && fn.isSelf(sym) {
+	// Only an unnarrowed self is exempt; a narrowed one is checked by its type.
+	if fn, ok := EnclosingFunction(cx); ok && sym == fn.self {
 		return
 	}
 	if inLockLocals(cx, sym) || isRestrictedCandidate(cx, sym) {
