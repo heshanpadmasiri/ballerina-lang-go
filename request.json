@@ -1,0 +1,135 @@
+{
+ "run": "583fa7f05faabbc3",
+ "unit": "ballerina-nutcracker/ballerina#1189",
+ "repo": "ballerina-nutcracker/ballerina",
+ "fork": "heshanpadmasiri/ballerina-lang-go",
+ "base_ref": "main",
+ "base_sha": "61bd9e0a0f6e70767099724cc95d11ceb699917e",
+ "prs": [
+  {
+   "pr": 1189,
+   "title": "feat(worker): support worker message passing",
+   "head": "feat/worker-msg-passing",
+   "base": "main",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "5d7f99e38eacbd848bb0f58cba46c1423d4e8537",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1189/head"
+   },
+   "managed": "shepherd/feat/worker-msg-passing",
+   "lease": "5d7f99e38eacbd848bb0f58cba46c1423d4e8537",
+   "closing_issues": [
+    932
+   ],
+   "review_items": 11,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1221,
+   "title": "fix(semantics): check named worker captures in isolated functions",
+   "head": "fix/worker-capture",
+   "base": "feat/worker-msg-passing",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "1c04c3543aa0379fc8eed2335da1029ce970863f",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1221/head"
+   },
+   "managed": "shepherd/fix/worker-capture",
+   "lease": "bfc6205421810bdf467c85fa1b651799b9b5ec4a",
+   "closing_issues": [],
+   "review_items": 11,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": [
+    "warunalakshitha"
+   ]
+  },
+  {
+   "pr": 1238,
+   "title": "feat(worker): support fork statements",
+   "head": "feat/fork-stmt",
+   "base": "fix/worker-capture",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "a66ec680f5d7ce65d75c3d0c4ecf443af9517591",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1238/head"
+   },
+   "managed": "shepherd/feat/fork-stmt",
+   "lease": "417fa611450b25cdb8225b2ad50261b7b61c036f",
+   "closing_issues": [
+    931
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1933,
+   "title": "docs: follow the 2024R1 language specification",
+   "head": "docs/spec-2024r1",
+   "base": "feat/fork-stmt",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "64af465c4ee9f1c3d42d6d9977c6692ac30c39e5",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1933/head"
+   },
+   "managed": "shepherd/docs/spec-2024r1",
+   "lease": "78ecc723b9ac35f28a217e83df1ec2606fb0d87b",
+   "closing_issues": [],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [
+    "Windows Native Build"
+   ],
+   "changes_requested_by": []
+  }
+ ],
+ "needs": [
+  "#1189 merge conflict",
+  "#1221 1 unanswered human review thread(s)",
+  "#1221 changes requested by warunalakshitha (re-review not requested): https://github.com/ballerina-nutcracker/ballerina/pull/1221#pullrequestreview-6055634010"
+ ],
+ "identity": {
+  "name": "Heshan Padamsiri",
+  "email": "hpheshan@gmail.com"
+ },
+ "checks": {
+  "per_commit": "go build ./...",
+  "per_tip": "go build ./...",
+  "full": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/..."
+ },
+ "priority_rubric": "- **P0:** Any input that causes the front end to crash or report an internal error. Invalid input must produce an ordinary diagnostic, not a crash or internal error; valid input must not cause either. An input-specific failure still qualifies.\n- **P1:** Valid input is handled incorrectly even though it falls within the scope of the current implementation. Examples include rejecting a supported valid program, computing the wrong result, or accepting it with incorrect type analysis. Do not count intentionally unsupported features as P1.\n- **P2:** Any performance concern, or violation of stated programming patterns in project guidelines, the agreed design or repository instructions. Cite the pattern and the violating code; performance claims need concrete evidence rather than speculation.\n- **P2 (outside scope):** A bug discovered during review that is outside the current feature's scope. Report it separately and suggest opening an issue rather than fixing it as part of the current change. This scope rule applies to unrelated, pre-existing bugs; it must not be used to downgrade a regression introduced by the change.\n- **P3:** Nitpicks, such as minor wording or cosmetic consistency issues that do not violate a stated programming pattern.\n\nFor in-scope findings matching multiple categories, use the highest priority. Do not classify a stated-pattern violation as a P3 nitpick. Explicit guardrail and completion gates still apply regardless of priority. Priority does not authorize widening the agreed implementation scope or opening an issue without the user's approval.",
+ "behavior_policy": "# Nutcracker expected behaviour\n\nInputs are Ballerina programs. Read the relevant [Ballerina language specification](https://ballerina.io/spec/lang/master/) sections in full and derive expected results from them. Cite the clauses and explain how they apply to each case. Follow repository instructions about the specification version.\n\nThe latest `doc/lang/subset<N>.md` and its restrictions describe what Nutcracker supports today; they do not redefine language semantics. Use them to:\n\n- decide whether reported behaviour is a bug or a request for unsupported behaviour. Ask the user before treating it as a feature;\n- keep test programs to supported constructs apart from the behaviour under test, so a test fails only because of that behaviour;\n- update the subset document as part of a change, as the repository's AGENTS.md requires.\n\nA feature request expands the supported scope by definition; its expected results come from the specification, not from the subset document.\n\nIssue comments, review comments, implementation output and test goldens do not determine correctness. Ignore jBallerina's behaviour when deriving expected results, unless the subset document explicitly says to follow jBallerina for that construct; then follow it only as far as the subset document says.\n\nIf the specification is ambiguous, show the relevant clauses and competing interpretations to the user before designing around one. Do not switch to the generic policy to settle language semantics.\n\nInclude the relevant rules and expected results in the spec. A fresh subagent that sees the test programs without their markers derives their results from the clauses independently; show any disagreement to the user. Follow `nutcracker-review-guidelines` during review and `nutcracker-test-oracle` during testing.",
+ "deadline_utc": "2026-12-25T11:22:02Z",
+ "run_lease": "",
+ "context": {
+  "ci": [],
+  "prs": [
+   "context/pr-1189.md",
+   "context/pr-1221.md",
+   "context/pr-1238.md",
+   "context/pr-1933.md"
+  ],
+  "threads": [
+   "context/threads-1189.json",
+   "context/threads-1221.json",
+   "context/threads-1238.json",
+   "context/threads-1933.json"
+  ]
+ },
+ "created_at": "2026-12-25T09:52:02Z",
+ "owner_answers": {
+  "note-on-source": "Only no-regressions is a ruling by the owner. The other entries come from the shepherd: verify them as you would a review claim.",
+  "1221-capture-exemption": "The question whether an unnarrowed self should stay exempt from the capture check is already tracked by open issue #1896. Leave the exemption as it is and do not list it as a question.",
+  "1189-flush-panic": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7948682709 (warunalakshitha, 'For a human': should worker a panic after its flush already returned the error?) was raised again after the author's last answer and is still open. List it as needs-decision with an empty reply, with the spec clauses for both readings as evidence. Do not change the behaviour.",
+  "no-regressions": "The owner wants nothing that works on the PR heads on GitHub now to break, unless the specification requires it. List every program that changes from accepted to rejected, or from a compile error to a run-time error, in decisions.",
+  "rebase-and-reuse-1221-fix": "main moved to a version with 12 newly merged PRs, and #1189 now conflicts with it, so rebase the whole unit. The previous run 247d1ccc6fcb9d5e answered https://github.com/ballerina-nutcracker/ballerina/pull/1221#discussion_r5017551337 on the old base with two commits on the fork branch shepherd/fix/worker-capture: the fixup 1568dfcf6a8482f61083876d4a69cafe5d5f5162 and the ordinary commit bfc620542 \"fix(semantics): treat isolated object fields as isolated fields\". Fetch that branch before you push anything over it. After the rebase, bring both commits over with their tests, resolve them against the new base, and regenerate goldens in the branch that owns them. Its report is on shepherd/_run/247d1ccc6fcb9d5e; reuse its reply and PR edits after checking that they still hold and that each old text is still in the live body. Issue #1431 reads: \"self.f where f is a final field whose type is an isolated object type is rejected unless it is inside a lock\"; expected is that it compiles without a lock. If the commit covers that, propose \"Fixes #1431\" instead of \"Related to\". Do any squash dry run in a separate clone, so that --update-refs cannot move the managed branches. These programs must give the stated result at the new top:\n\n--- leak: must be rejected at self.a\nimport ballerina/io;\n\ntype Named object {\n    function name() returns string;\n};\n\nisolated int[] shared = [];\n\nclass Box {\n    int[] a = [1];\n\n    function leak() {\n        if self is Named {\n            return;\n        }\n        lock {\n            shared = self.a;\n        }\n    }\n}\n\npublic function main() {\n    Box b = new;\n    b.leak();\n    b.a.push(2);\n    lock {\n        io:println(shared.length());\n    }\n}\n\n\n--- final-isolated-read: must print 7\nimport ballerina/io;\ntype Named object { function name() returns string; };\nisolated class Counter { private int n = 7; isolated function get() returns int { lock { return self.n; } } }\nisolated class Box {\n    final Counter c = new;\n    function d() returns int {\n        if self is Named { return 0; }\n        return self.c.get();\n    }\n}\npublic function main() { io:println(new Box().d()); }\n\n\n--- final-isolated-read-plain: must print 7 (#1431)\nimport ballerina/io;\ntype Named object { function name() returns string; };\nisolated class Counter { private int n = 7; isolated function get() returns int { lock { return self.n; } } }\nisolated class Box {\n    final Counter c = new;\n    function d() returns int {\n\n        return self.c.get();\n    }\n}\npublic function main() { io:println(new Box().d()); }\n\n\n--- readonly-init-write: must be a compile error\nimport ballerina/io;\ntype Named object { function name() returns string; };\nreadonly class Box {\n    int[] a;\n    function init() {\n        self.a = [1];\n        if self is Named { return; }\n        self.a[0] = 3;\n    }\n}\npublic function main() { io:println(new Box().a); }\n\n\n--- reviewer: both marked lines must be rejected\nimport ballerina/io;\n\ntype Named object {\n    function name() returns string;\n};\n\nisolated class Box {\n    private int n = 1;\n    final int m = 1;\n\n    function d() returns int {\n        if self is Named {\n            return 0;\n        }\n        worker w returns int {\n            self.m = 2; // @error final field\n            return self.n; // @error mutable field outside lock\n        }\n        return wait w;\n    }\n}\n\npublic function main() {\n    io:println((new Box()).d());\n}\n"
+ }
+}
