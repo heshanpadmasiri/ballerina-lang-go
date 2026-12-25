@@ -1,0 +1,31 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: more than one restricted variable referenced in lock statement
+  --> isolated-field-outside-lock1-e.bal:60:13
+   |
+60 |             total = 1; // @error second restricted variable
+   |             ^^^^^
+
+error[SEMANTIC_ERROR]: mutable field access within isolated object must be inside a lock statement
+  --> isolated-field-outside-lock1-e.bal:45:16
+   |
+45 |         return self.notFinal.next() // @error not final
+   |                ^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: mutable field access within isolated object must be inside a lock statement
+  --> isolated-field-outside-lock1-e.bal:46:15
+   |
+46 |             + self.mutable.length(); // @error mutable type
+   |               ^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: mutable field access within isolated object must be inside a lock statement
+  --> isolated-field-outside-lock1-e.bal:53:16
+   |
+53 |         return self.notFinal.next() // @error not final
+   |                ^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: mutable field access within isolated object must be inside a lock statement
+  --> isolated-field-outside-lock1-e.bal:54:15
+   |
+54 |             + self.mutable.length(); // @error mutable type
+   |               ^^^^^^^^^^^^

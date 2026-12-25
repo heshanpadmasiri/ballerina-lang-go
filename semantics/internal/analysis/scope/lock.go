@@ -31,11 +31,13 @@ func lockCandidateVarRef(cx Context, ref *ast.BLangVarRef) {
 		return
 	}
 	ctx := cx.CompilerCtx()
-	registerRestricted(cx, sym, moduleVarLockKey(ctx.SymbolPackage(sym), ctx.SymbolName(sym)), ref.GetPosition())
+	registerRestricted(cx, sym, moduleVarLockKey(ctx.SymbolPackage(sym), ctx.SymbolName(sym)), false, ref.GetPosition())
 }
 
 // lockCandidateFieldAccess registers a mutable field of the enclosing
 // isolated object, accessed through self, as the lock's restricted variable.
+// An isolated field needs no lock, but is enough for a lock that references no
+// other restricted variable.
 func lockCandidateFieldAccess(cx Context, access *ast.BLangFieldBaseAccess, receiver model.SymbolRef) {
 	fn, ok := EnclosingFunction(cx)
 	if !ok || !fn.isSelf(cx, receiver) || !fn.class.IsIsolated() {
@@ -45,23 +47,23 @@ func lockCandidateFieldAccess(cx Context, access *ast.BLangFieldBaseAccess, rece
 	if !ok || field.immutable {
 		return
 	}
-	registerRestricted(cx, field.sym, field.lockKey, access.GetPosition())
+	registerRestricted(cx, field.sym, field.lockKey, field.isolated, access.GetPosition())
 }
 
 // registerRestricted records sym as the restricted variable of the innermost
 // lock if it has none, and reports a reference at pos to a second restricted
-// variable.
-func registerRestricted(cx Context, sym model.SymbolRef, key string, pos diagnostics.Location) {
+// variable. An isolated field never conflicts with another variable.
+func registerRestricted(cx Context, sym model.SymbolRef, key string, isolatedField bool, pos diagnostics.Location) {
 	lc, ok := innermostLock(cx)
 	if !ok {
 		cx.InternalErr("lock candidate rule outside a lock", pos)
 		return
 	}
-	if lc.restricted.IsEmpty() {
-		lc.setRestricted(sym, key)
+	if lc.restricted.IsEmpty() || (lc.isolatedField && !isolatedField) {
+		lc.setRestricted(sym, key, isolatedField)
 		return
 	}
-	if lc.restricted != sym {
+	if lc.restricted != sym && !isolatedField {
 		cx.SemanticErr("more than one restricted variable referenced in lock statement", pos)
 	}
 }

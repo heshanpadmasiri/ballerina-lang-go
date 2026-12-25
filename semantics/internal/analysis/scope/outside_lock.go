@@ -37,7 +37,7 @@ func outsideLockFieldAccess(cx Context, access *ast.BLangFieldBaseAccess, receiv
 		return
 	}
 	field, ok := fn.class.field(access.Field.GetValue())
-	if !ok || field.immutable || fn.isClassInit() {
+	if !ok || field.isolated || fn.isClassInit() {
 		return
 	}
 	cx.SemanticErr("mutable field access within isolated object must be inside a lock statement", access.GetPosition())

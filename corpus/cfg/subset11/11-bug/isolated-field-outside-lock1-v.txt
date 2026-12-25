@@ -1,0 +1,181 @@
+(Box
+  (inLambda
+    (bb0 () ()
+      (var-def (position 62:9 64:11)
+        (variable (position 62:9 64:11) f (position 62:33 62:34) (type
+          (function-type (position 62:9 62:32) () (
+            (value-type (position 62:29 62:32) int)))) (expr
+          (lambda (position 62:37 64:10)
+            (function (position 62:37 64:10) $anonFunc$_0 (position <built-in>) () (
+              (return-type-desc (position 62:56 62:59)
+                (value-type (position 62:56 62:59) int)))
+              (block-function-body (position 62:60 64:10)
+                (return (position 63:13 63:34)
+                  (invocation (position 63:20 63:33) next (position 63:27 63:31) expr:
+                    (field-based-access (position 63:20 63:26) c (position 63:25 63:26)
+                      (simple-var-ref (position 63:20 63:24) self (position 63:20 63:24))) ()))))))))
+      (return (position 65:9 65:20)
+        (invocation (position 65:16 65:19) f (position 65:16 65:17) ()))
+    )
+  )
+  (inWorker
+    (bb0 () ()
+      (named-worker (position 55:9 57:10) w (
+        (return-type-desc (position 55:26 55:29)
+          (value-type (position 55:26 55:29) int)))
+        (block-function-body (position 55:30 57:10)
+          (return (position 56:13 56:34)
+            (invocation (position 56:20 56:33) next (position 56:27 56:31) expr:
+              (field-based-access (position 56:20 56:26) c (position 56:25 56:26)
+                (simple-var-ref (position 56:20 56:24) self (position 56:20 56:24))) ()))))
+      (return (position 58:9 58:23)
+        (single-wait-action (position 58:16 58:22)
+          (simple-var-ref (position 58:21 58:22) w (position 58:21 58:22))))
+    )
+  )
+  (isArray
+    (bb0 () ()
+      (return (position 92:9 92:36)
+        (type-test-expr is (position 92:16 92:35)
+          (field-based-access (position 92:16 92:26) mixed (position 92:21 92:26)
+            (simple-var-ref (position 92:16 92:20) self (position 92:16 92:20)))
+          (array-type (position 92:30 92:35)
+            (value-type (position 92:30 92:33) int) dimensions: 1 ([]))))
+    )
+  )
+  (narrowed
+    (bb0 () (bb1 bb2)
+      (type-test-expr is (position 48:12 48:25)
+        (simple-var-ref (position 48:12 48:16) self (position 48:12 48:16))
+        (user-defined-type (position 48:20 48:25) Named (position 48:20 48:25)))
+    )
+    (bb1 (bb0) ()
+      (return (position 49:13 49:22)
+        (literal (position 49:20 49:21) 0))
+    )
+    (bb2 (bb0) ()
+      (return (position 51:9 51:30)
+        (invocation (position 51:16 51:29) next (position 51:23 51:27) expr:
+          (field-based-access (position 51:16 51:22) c (position 51:21 51:22)
+            (simple-var-ref (position 51:16 51:20) self (position 51:16 51:20))) ()))
+    )
+  )
+  (onlyFieldInLock
+    (bb0 () ()
+      (return (position 70:13 70:34)
+        (invocation (position 70:20 70:33) next (position 70:27 70:31) expr:
+          (field-based-access (position 70:20 70:26) c (position 70:25 70:26)
+            (simple-var-ref (position 70:20 70:24) self (position 70:20 70:24))) ()))
+    )
+  )
+  (plain
+    (bb0 () ()
+      (return (position 44:9 44:30)
+        (invocation (position 44:16 44:29) next (position 44:23 44:27) expr:
+          (field-based-access (position 44:16 44:22) c (position 44:21 44:22)
+            (simple-var-ref (position 44:16 44:20) self (position 44:16 44:20))) ()))
+    )
+  )
+  (withModuleVar
+    (bb0 () (bb1 bb2)
+      (type-test-expr is (position 82:12 82:25)
+        (simple-var-ref (position 82:12 82:16) self (position 82:12 82:16))
+        (user-defined-type (position 82:20 82:25) Named (position 82:20 82:25)))
+    )
+    (bb1 (bb0) ()
+      (return (position 83:13 83:22)
+        (literal (position 83:20 83:21) 0))
+    )
+    (bb2 (bb0) ()
+      (assignment (position 86:13 86:35)
+        (simple-var-ref (position 86:13 86:18) total (position 86:13 86:18))
+        (invocation (position 86:21 86:34) next (position 86:28 86:32) expr:
+          (field-based-access (position 86:21 86:27) c (position 86:26 86:27)
+            (simple-var-ref (position 86:21 86:25) self (position 86:21 86:25))) ()))
+      (return (position 87:13 87:26)
+        (simple-var-ref (position 87:20 87:25) total (position 87:20 87:25)))
+    )
+  )
+  (withOtherField
+    (bb0 () ()
+      (compound-assignment (position 76:13 76:37) +
+        (field-based-access (position 76:13 76:19) n (position 76:18 76:19)
+          (simple-var-ref (position 76:13 76:17) self (position 76:13 76:17)))
+        (invocation (position 76:23 76:36) next (position 76:30 76:34) expr:
+          (field-based-access (position 76:23 76:29) c (position 76:28 76:29)
+            (simple-var-ref (position 76:23 76:27) self (position 76:23 76:27))) ()))
+      (return (position 77:13 77:27)
+        (field-based-access (position 77:20 77:26) n (position 77:25 77:26)
+          (simple-var-ref (position 77:20 77:24) self (position 77:20 77:24))))
+    )
+  )
+)
+(Counter
+  (next
+    (bb0 () ()
+      (compound-assignment (position 30:13 30:25) +
+        (field-based-access (position 30:13 30:19) n (position 30:18 30:19)
+          (simple-var-ref (position 30:13 30:17) self (position 30:13 30:17)))
+        (literal (position 30:23 30:24) 1))
+      (return (position 31:13 31:27)
+        (field-based-access (position 31:20 31:26) n (position 31:25 31:26)
+          (simple-var-ref (position 31:20 31:24) self (position 31:20 31:24))))
+    )
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 97:5 97:17)
+      (variable (position 97:5 97:17) b (position 97:9 97:10) (type
+        (user-defined-type (position 97:5 97:8) Box (position 97:5 97:8))) (expr
+        (new (position 97:13 97:16) ()))))
+    (expression-stmt (position 98:5 98:27)
+      (invocation (position 98:5 98:26) io (position 98:5 98:7) println (position 98:8 98:15) (
+        (invocation (position 98:16 98:25) plain (position 98:18 98:23) expr:
+          (simple-var-ref (position 98:16 98:17) b (position 98:16 98:17)) ()))))
+    (expression-stmt (position 99:5 99:30)
+      (invocation (position 99:5 99:29) io (position 99:5 99:7) println (position 99:8 99:15) (
+        (invocation (position 99:16 99:28) narrowed (position 99:18 99:26) expr:
+          (simple-var-ref (position 99:16 99:17) b (position 99:16 99:17)) ()))))
+    (expression-stmt (position 100:5 100:30)
+      (invocation (position 100:5 100:29) io (position 100:5 100:7) println (position 100:8 100:15) (
+        (invocation (position 100:16 100:28) inWorker (position 100:18 100:26) expr:
+          (simple-var-ref (position 100:16 100:17) b (position 100:16 100:17)) ()))))
+    (expression-stmt (position 101:5 101:30)
+      (invocation (position 101:5 101:29) io (position 101:5 101:7) println (position 101:8 101:15) (
+        (invocation (position 101:16 101:28) inLambda (position 101:18 101:26) expr:
+          (simple-var-ref (position 101:16 101:17) b (position 101:16 101:17)) ()))))
+    (expression-stmt (position 102:5 102:37)
+      (invocation (position 102:5 102:36) io (position 102:5 102:7) println (position 102:8 102:15) (
+        (invocation (position 102:16 102:35) onlyFieldInLock (position 102:18 102:33) expr:
+          (simple-var-ref (position 102:16 102:17) b (position 102:16 102:17)) ()))))
+    (expression-stmt (position 103:5 103:36)
+      (invocation (position 103:5 103:35) io (position 103:5 103:7) println (position 103:8 103:15) (
+        (invocation (position 103:16 103:34) withOtherField (position 103:18 103:32) expr:
+          (simple-var-ref (position 103:16 103:17) b (position 103:16 103:17)) ()))))
+    (expression-stmt (position 104:5 104:35)
+      (invocation (position 104:5 104:34) io (position 104:5 104:7) println (position 104:8 104:15) (
+        (invocation (position 104:16 104:33) withModuleVar (position 104:18 104:31) expr:
+          (simple-var-ref (position 104:16 104:17) b (position 104:16 104:17)) ()))))
+    (expression-stmt (position 105:5 105:29)
+      (invocation (position 105:5 105:28) io (position 105:5 105:7) println (position 105:8 105:15) (
+        (invocation (position 105:16 105:27) isArray (position 105:18 105:25) expr:
+          (simple-var-ref (position 105:16 105:17) b (position 105:16 105:17)) ()))))
+  )
+)
+($anonFunc$_0
+  (bb0 () ()
+    (return (position 63:13 63:34)
+      (invocation (position 63:20 63:33) next (position 63:27 63:31) expr:
+        (field-based-access (position 63:20 63:26) c (position 63:25 63:26)
+          (simple-var-ref (position 63:20 63:24) self (position 63:20 63:24))) ()))
+  )
+)
+(worker w
+  (bb0 () ()
+    (return (position 56:13 56:34)
+      (invocation (position 56:20 56:33) next (position 56:27 56:31) expr:
+        (field-based-access (position 56:20 56:26) c (position 56:25 56:26)
+          (simple-var-ref (position 56:20 56:24) self (position 56:20 56:24))) ()))
+  )
+)

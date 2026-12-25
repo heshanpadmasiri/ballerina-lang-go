@@ -130,9 +130,13 @@ type (
 		contextBase
 		ruleBase
 		factsBase
-		lock       *ast.BLangLock
-		locals     map[model.SymbolRef]struct{}
-		restricted model.SymbolRef
+		lock   *ast.BLangLock
+		locals map[model.SymbolRef]struct{}
+		// restricted is the lock's restricted variable. When isolatedField is
+		// set it is an isolated field, which needs no lock and gives way to
+		// the first variable that does.
+		restricted    model.SymbolRef
+		isolatedField bool
 	}
 
 	isolatedExprContext struct {

@@ -63,6 +63,8 @@ type fieldInfo struct {
 	sym       model.SymbolRef
 	lockKey   string
 	immutable bool
+	// isolated is whether the field is an isolated field (spec §6.8.1.1).
+	isolated bool
 }
 
 // ClassInfo is the data of an enclosing class or service, built once at class
@@ -94,6 +96,7 @@ func NewClassInfo(cx Context, name string, isolated bool, classScope model.Scope
 			sym:       sym,
 			lockKey:   fieldLockKey(ctx.SymbolPackage(sym), name, sym, fieldName),
 			immutable: isImmutableField(cx, field),
+			isolated:  isIsolatedField(cx, field),
 		})
 	}
 	slices.SortFunc(info.fields, func(a, b fieldInfo) int { return strings.Compare(a.name, b.name) })
@@ -106,6 +109,13 @@ func NewClassInfo(cx Context, name string, isolated bool, classScope model.Scope
 // isImmutableField reports whether field is final and of a readonly type.
 func isImmutableField(cx Context, field *ast.BLangVariable) bool {
 	return field.IsFinal() && semtypes.IsSubtype(cx.TyCtx(), cx.CompilerCtx().SymbolType(field.Symbol()), semtypes.ValReadonly)
+}
+
+// isIsolatedField reports whether field is final and of a type that is a
+// subtype of readonly|isolated object {}. The fields of a readonly class are
+// final and have readonly types.
+func isIsolatedField(cx Context, field *ast.BLangVariable) bool {
+	return field.IsFinal() && semtypes.IsSubtype(cx.TyCtx(), cx.CompilerCtx().SymbolType(field.Symbol()), semtypes.CreateIsolated(cx.TyCtx()))
 }
 
 func (c ClassInfo) IsIsolated() bool { return c.isolated }
