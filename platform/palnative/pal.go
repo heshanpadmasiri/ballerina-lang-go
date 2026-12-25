@@ -49,11 +49,11 @@ func createParentDirs(path string) error {
 }
 
 // NewPlatform returns the native-CLI pal.Platform, wiring os.Stdout/Stderr for
-// IO and NewHTTPClient for HTTP. The returned cleanup function releases signal
-// resources owned by the platform.
-func NewPlatform() (pal.Platform, func()) {
+// IO and NewHTTPClient for HTTP. newConfig builds its Config from its FS and OS.
+// The returned cleanup function releases signal resources owned by the platform.
+func NewPlatform(newConfig func(pal.FS, pal.OS) pal.Config) (pal.Platform, func()) {
 	signals, cleanupSignals := newSignalSource()
-	return pal.Platform{
+	platform := pal.Platform{
 		IO: pal.IO{
 			Stdout: func(p []byte) (n int, err error) { return os.Stdout.Write(p) },
 			Stderr: func(p []byte) (n int, err error) { return os.Stderr.Write(p) },
@@ -181,7 +181,9 @@ func NewPlatform() (pal.Platform, func()) {
 			ResolvePacketAddr: ResolvePacketAddr,
 		},
 		Signals: signals,
-	}, cleanupSignals
+	}
+	platform.Config = newConfig(platform.FS, platform.OS)
+	return platform, cleanupSignals
 }
 
 // Exec starts a subprocess and returns a handle to it. Exposed at package level

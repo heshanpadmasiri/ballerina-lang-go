@@ -35,6 +35,7 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	bircodec "github.com/ballerina-nutcracker/ballerina/bir/codec"
 	balctx "github.com/ballerina-nutcracker/ballerina/context"
+	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/platform/palnative"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/configurable"
@@ -166,12 +167,13 @@ func TryLoad() ([]*bir.BIRPackage, semtypes.Env, error) {
 // returns the exit code — shared by bal's and balrt's main(). args are the program
 // arguments; -Ckey=value arguments configure configurable variables.
 func Run(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env, args []string) int {
-	pal, cleanupSignals := palnative.NewPlatform()
-	defer cleanupSignals()
 	root := birPkgs[len(birPkgs)-1].PackageID
-	pal.Config.Get = configurable.NewGet(pal.FS, pal.OS, args, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
+	platform, cleanupSignals := palnative.NewPlatform(func(fs pal.FS, os pal.OS) pal.Config {
+		return pal.Config{Get: configurable.NewGet(fs, os, args, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})}
+	})
+	defer cleanupSignals()
 
-	rt := runtime.NewRuntime(pal, tyEnv)
+	rt := runtime.NewRuntime(platform, tyEnv)
 	var initErr error
 	for _, pkg := range birPkgs {
 		if err := rt.Init(*pkg); err != nil {

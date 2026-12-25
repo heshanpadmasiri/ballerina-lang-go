@@ -31,6 +31,7 @@ import (
 	balcontext "github.com/ballerina-nutcracker/ballerina/context"
 	_ "github.com/ballerina-nutcracker/ballerina/lib/rt"
 	"github.com/ballerina-nutcracker/ballerina/lib/stdlibs"
+	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/platform/palnative"
 	"github.com/ballerina-nutcracker/ballerina/projects"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
@@ -342,11 +343,12 @@ func compileAndRun(
 		}
 	}
 
-	pal, cleanupSignals := palnative.NewPlatform()
-	defer cleanupSignals()
 	root := birPkgs[len(birPkgs)-1].PackageID
-	pal.Config.Get = configurable.NewGet(pal.FS, pal.OS, programArgs, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
-	rt := runtime.NewRuntime(pal, tyEnv)
+	platform, cleanupSignals := palnative.NewPlatform(func(fs pal.FS, os pal.OS) pal.Config {
+		return pal.Config{Get: configurable.NewGet(fs, os, programArgs, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})}
+	})
+	defer cleanupSignals()
+	rt := runtime.NewRuntime(platform, tyEnv)
 	var initErr error
 	for _, birPkg := range birPkgs {
 		if err := rt.Init(*birPkg); err != nil {

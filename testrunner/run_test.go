@@ -25,9 +25,11 @@ import (
 
 	_ "github.com/ballerina-nutcracker/ballerina/compilerpluginregistry"
 	_ "github.com/ballerina-nutcracker/ballerina/lib/rt"
+	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/platform/palnative"
 	"github.com/ballerina-nutcracker/ballerina/projects"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
+	"github.com/ballerina-nutcracker/ballerina/runtime/configurable"
 	"github.com/ballerina-nutcracker/ballerina/testplan"
 	"github.com/ballerina-nutcracker/ballerina/testrunner"
 )
@@ -150,9 +152,12 @@ func compileAndRun(t *testing.T, name string) (*runtime.Runtime, *testplan.TestP
 	if len(birPkgs) == 0 {
 		t.Fatal("no BIR packages produced")
 	}
-	pal, cleanup := palnative.NewPlatform()
+	root := configurable.RootModule{Org: "testorg", Package: name, Module: name}
+	platform, cleanup := palnative.NewPlatform(func(fs pal.FS, os pal.OS) pal.Config {
+		return pal.Config{Get: configurable.NewTestGet(fs, os, root, absPath)}
+	})
 	t.Cleanup(cleanup)
-	rt := runtime.NewRuntime(pal, project.Environment().TypeEnv())
+	rt := runtime.NewRuntime(platform, project.Environment().TypeEnv())
 	for _, birPkg := range birPkgs {
 		if err := rt.Init(*birPkg); err != nil {
 			t.Fatalf("rt.Init: %v", err)

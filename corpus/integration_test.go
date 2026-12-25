@@ -39,7 +39,6 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/parser"
 	"github.com/ballerina-nutcracker/ballerina/projects"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
-	"github.com/ballerina-nutcracker/ballerina/runtime/configurable"
 	"github.com/ballerina-nutcracker/ballerina/semantics"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/test_util"
@@ -350,10 +349,7 @@ func runInterpretPhase(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env, stdoutBuf,
 		stdoutBuf.WriteString(pal.Stdout())
 		stderrBuf.WriteString(pal.Stderr())
 	}()
-	platform := pal.Platform()
-	root := birPkgs[len(birPkgs)-1].PackageID
-	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
-	rt := runtime.NewRuntime(platform, tyEnv)
+	rt := runtime.NewRuntime(testharness.ConfiguredPlatform(pal, birPkgs, ""), tyEnv)
 	hasLifecycle := false
 	for _, birPkg := range birPkgs {
 		if err := rt.Init(*birPkg); err != nil {
@@ -423,11 +419,7 @@ func runProjectInterpretPhase(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env, abs
 		stdoutBuf.WriteString(pal.Stdout())
 		stderrBuf.WriteString(pal.Stderr())
 	}()
-	platform := pal.Platform()
-	platform.FS.Getwd = func() (string, error) { return absProjectDir, nil }
-	root := birPkgs[len(birPkgs)-1].PackageID
-	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
-	rt := runtime.NewRuntime(platform, tyEnv)
+	rt := runtime.NewRuntime(testharness.ConfiguredPlatform(pal, birPkgs, absProjectDir), tyEnv)
 	hasLifecycle := false
 	for _, birPkg := range birPkgs {
 		if err := rt.Init(*birPkg); err != nil {

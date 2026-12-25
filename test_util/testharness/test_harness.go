@@ -203,6 +203,19 @@ type TestPal interface {
 	Close()
 }
 
+// ConfiguredPlatform returns p's platform with a Config that reads the configuration of the program
+// birPkgs, whose last package is the root module. projectDir, unless empty, is the platform's working
+// directory, which configuration is read from.
+func ConfiguredPlatform(p TestPal, birPkgs []*bir.BIRPackage, projectDir string) pal.Platform {
+	platform := p.Platform()
+	if projectDir != "" {
+		platform.FS.Getwd = func() (string, error) { return filepath.Abs(projectDir) }
+	}
+	root := birPkgs[len(birPkgs)-1].PackageID
+	platform.Config = pal.Config{Get: configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})}
+	return platform
+}
+
 // stubHTTP returns a fixed canned response. Tests that need a different
 // behaviour can swap in their own HTTPClient via a custom TestPal.
 type stubHTTP struct{}
@@ -530,13 +543,11 @@ func Run(t testing.TB, tc test_util.TestCase, pal TestPal, externs []ExternRegis
 	if len(birPkgs) == 0 {
 		t.Fatalf("compilation succeeded but produced no BIR packages for %s", tc.Name)
 	}
-	platform := pal.Platform()
+	projectDir := ""
 	if tc.IsProject {
-		platform.FS.Getwd = func() (string, error) { return filepath.Abs(tc.InputPath) }
+		projectDir = tc.InputPath
 	}
-	root := birPkgs[len(birPkgs)-1].PackageID
-	platform.Config.Get = configurable.NewGet(platform.FS, platform.OS, nil, configurable.RootModule{Org: root.OrgName.Value(), Package: root.PkgName.Value(), Module: root.Name.Value()})
-	rt := runtime.NewRuntime(platform, tyEnv)
+	rt := runtime.NewRuntime(ConfiguredPlatform(pal, birPkgs, projectDir), tyEnv)
 	for _, e := range externs {
 		runtime.RegisterExternFunction(rt, e.Org, e.Module, e.FuncName, e.Impl)
 	}
