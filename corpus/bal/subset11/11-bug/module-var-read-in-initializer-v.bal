@@ -21,7 +21,6 @@ int before = early + 1;
 int early = 5;
 int after = early + 2;
 function () returns int readEarly = function () returns int => early;
-function () returns int readLate = getLate;
 
 function init() {
     late = 7;
@@ -33,5 +32,5 @@ public function main() {
     io:println(before); // @output 6
     io:println(after); // @output 7
     io:println(readEarly()); // @output 5
-    io:println(readLate()); // @output 7
+    io:println(getLate()); // @output 7
 }

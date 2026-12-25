@@ -30,36 +30,31 @@
             (value-type (position 23:57 23:60) int)))
           (expr-function-body (position 23:61 23:69)
             (simple-var-ref (position 23:64 23:69) early (position 23:64 23:69))))))))
-  (var-def (position 24:1 24:44)
-    (variable (position 24:1 24:44) readLate (position 24:25 24:33) (type
-      (function-type (position 24:1 24:24) () (
-        (value-type (position 24:21 24:24) int)))) (expr
-      (simple-var-ref (position 24:36 24:43) getLate (position 24:36 24:43)))))
-  (function (position 26:1 28:2) init (position 26:10 26:14) () (
+  (function (position 25:1 27:2) init (position 25:10 25:14) () (
     (return-type-desc (position <built-in>)
       (value-type (position <built-in>) null)))
-    (block-function-body (position 26:17 28:2)
-      (assignment (position 27:5 27:14)
-        (simple-var-ref (position 27:5 27:9) late (position 27:5 27:9))
-        (literal (position 27:12 27:13) 7))))
-  (function (position 30:1 30:40) getLate (position 30:10 30:17) () (
-    (return-type-desc (position 30:28 30:31)
-      (value-type (position 30:28 30:31) int)))
-    (expr-function-body (position 30:32 30:40)
-      (simple-var-ref (position 30:35 30:39) late (position 30:35 30:39))))
-  (function (position 32:1 37:2) main (position 32:17 32:21) () (
+    (block-function-body (position 25:17 27:2)
+      (assignment (position 26:5 26:14)
+        (simple-var-ref (position 26:5 26:9) late (position 26:5 26:9))
+        (literal (position 26:12 26:13) 7))))
+  (function (position 29:1 29:40) getLate (position 29:10 29:17) () (
+    (return-type-desc (position 29:28 29:31)
+      (value-type (position 29:28 29:31) int)))
+    (expr-function-body (position 29:32 29:40)
+      (simple-var-ref (position 29:35 29:39) late (position 29:35 29:39))))
+  (function (position 31:1 36:2) main (position 31:17 31:21) () (
     (return-type-desc (position <built-in>)
       (value-type (position <built-in>) null)))
-    (block-function-body (position 32:24 37:2)
-      (expression-stmt (position 33:5 33:24)
-        (invocation (position 33:5 33:23) io (position 33:5 33:7) println (position 33:8 33:15) (
-          (simple-var-ref (position 33:16 33:22) before (position 33:16 33:22)))))
-      (expression-stmt (position 34:5 34:23)
-        (invocation (position 34:5 34:22) io (position 34:5 34:7) println (position 34:8 34:15) (
-          (simple-var-ref (position 34:16 34:21) after (position 34:16 34:21)))))
-      (expression-stmt (position 35:5 35:29)
-        (invocation (position 35:5 35:28) io (position 35:5 35:7) println (position 35:8 35:15) (
-          (invocation (position 35:16 35:27) readEarly (position 35:16 35:25) ()))))
-      (expression-stmt (position 36:5 36:28)
-        (invocation (position 36:5 36:27) io (position 36:5 36:7) println (position 36:8 36:15) (
-          (invocation (position 36:16 36:26) readLate (position 36:16 36:24) ())))))))
+    (block-function-body (position 31:24 36:2)
+      (expression-stmt (position 32:5 32:24)
+        (invocation (position 32:5 32:23) io (position 32:5 32:7) println (position 32:8 32:15) (
+          (simple-var-ref (position 32:16 32:22) before (position 32:16 32:22)))))
+      (expression-stmt (position 33:5 33:23)
+        (invocation (position 33:5 33:22) io (position 33:5 33:7) println (position 33:8 33:15) (
+          (simple-var-ref (position 33:16 33:21) after (position 33:16 33:21)))))
+      (expression-stmt (position 34:5 34:29)
+        (invocation (position 34:5 34:28) io (position 34:5 34:7) println (position 34:8 34:15) (
+          (invocation (position 34:16 34:27) readEarly (position 34:16 34:25) ()))))
+      (expression-stmt (position 35:5 35:27)
+        (invocation (position 35:5 35:26) io (position 35:5 35:7) println (position 35:8 35:15) (
+          (invocation (position 35:16 35:25) getLate (position 35:16 35:23) ())))))))

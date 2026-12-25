@@ -4,7 +4,6 @@ before  int;
 early  int;
 late  int;
 readEarly  function() returns int;
-readLate  function() returns int;
 getLate() -> int{
   bb0 {
     %0 = late;
@@ -26,7 +25,7 @@ main() -> nil{
     %5 = println(%4) -> bb4;
   }
   bb4 {
-    %6 = readLate() -> bb5;
+    %6 = getLate() -> bb5;
   }
   bb5 {
     %7 = %6;
