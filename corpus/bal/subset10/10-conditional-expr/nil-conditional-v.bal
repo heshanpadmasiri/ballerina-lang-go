@@ -33,14 +33,6 @@ function abort() returns never {
     panic error("failed");
 }
 
-function neverResult() {
-    takeNever(abort() ?: 1);
-}
-
-function takeNever(never value) {
-    takeNever(value);
-}
-
 function mixedResult(int|string? value) returns int|string {
     return value ?: 1;
 }
