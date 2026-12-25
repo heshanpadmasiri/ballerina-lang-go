@@ -255,8 +255,9 @@ func FinalFieldReassigned(cx Context, access *ast.BLangFieldBaseAccess, compound
 
 // ReadonlyObjectFieldUpdated reports whether access writes a field of a
 // readonly object, or a part of the field's value when assigned is false. Only
-// the enclosing class's init may do so: it initializes a final field by
-// assigning the field itself through self.
+// the enclosing class's init may do so, and only through self. Through a
+// narrowed self it may only initialize a final field, by assigning the field
+// itself.
 func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess, assigned bool) bool {
 	tyCtx := cx.TyCtx()
 	containerTy := access.Expr.Type()
@@ -266,8 +267,11 @@ func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess, as
 	}
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	return !assigned || !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) || !fn.isClassInit() ||
-		!fn.class.isFinalField(access.Field.GetValue())
+	if !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) || !fn.isClassInit() {
+		return true
+	}
+	narrowed := receiver.Symbol() != fn.self
+	return narrowed && (!assigned || !fn.class.isFinalField(access.Field.GetValue()))
 }
 
 // IsolatedObjectFieldTarget reports whether access is `self.f` for a field f,

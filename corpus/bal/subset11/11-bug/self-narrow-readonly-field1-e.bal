@@ -20,14 +20,13 @@ type Named object {
     function name() returns string;
 };
 
-// Init may assign a field of a readonly object once, but may not change the
-// field's value, which is readonly.
+// Through a narrowed self, init may assign a field of a readonly object once,
+// but may not change the field's value, which is readonly.
 readonly class Box {
     int[] a;
 
     function init() {
         self.a = [1];
-        self.a[0] = 2; // @error field value of a readonly object
         if self is Named {
             return;
         }

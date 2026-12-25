@@ -33,6 +33,18 @@ readonly class Box {
     }
 }
 
+// A write into the field's value through an unnarrowed self panics only when it
+// runs.
+readonly class Unwritten {
+    int[] a = [1];
+
+    function init(boolean write) {
+        if write {
+            self.a[0] = 2;
+        }
+    }
+}
+
 class Counter {
     final int n;
     int[] a = [1];
@@ -49,6 +61,7 @@ class Counter {
 
 public function main() {
     io:println(new Box().a); // @output [2]
+    io:println(new Unwritten(false).a); // @output [1]
     Counter c = new;
     io:println(c.n); // @output 2
     io:println(c.a); // @output [3]
