@@ -1,7 +1,7 @@
 (package (position unknown)
   (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
   (import-package (position unknown) ballerina (position <built-in>) lang (position unknown) __internal (position unknown) (as lang.__internal (position <built-in>)))
-  (import-package (position unknown) ballerina (position 44:50 44:61) lang (position 44:50 44:61) error (position 44:50 44:61) (as lang.error (position 44:50 44:61)))
+  (import-package (position unknown) ballerina (position 28:33 28:44) lang (position 28:33 28:44) error (position 28:33 28:44) (as lang.error (position 28:33 28:44)))
   (variable (position 19:1 19:30) pending (position 19:17 19:24) (type
     (union-type (position 19:1 19:16)
       (constrained-type (position 19:1 19:15)

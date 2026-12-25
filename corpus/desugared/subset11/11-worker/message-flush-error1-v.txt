@@ -1,7 +1,7 @@
 (package (position unknown)
   (import-package (position 18:1 18:21) ballerina (position 18:8 18:18) io (position 18:18 18:20) (as io (position 18:18 18:20)))
   (import-package (position unknown) ballerina (position <built-in>) lang (position unknown) __internal (position unknown) (as lang.__internal (position <built-in>)))
-  (import-package (position unknown) ballerina (position 47:29 47:40) lang (position 47:29 47:40) error (position 47:29 47:40) (as lang.error (position 47:29 47:40)))
+  (import-package (position unknown) ballerina (position 42:29 42:40) lang (position 42:29 42:40) error (position 42:29 42:40) (as lang.error (position 42:29 42:40)))
   (function (position 20:1 22:2) failWith (position 20:10 20:18) (
     (variable (position 20:19 20:33) message (position 20:26 20:33) (type
       (value-type (position 20:19 20:25) string)))) (

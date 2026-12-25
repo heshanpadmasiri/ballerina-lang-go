@@ -17,6 +17,7 @@
 package types
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"math"
@@ -94,7 +95,8 @@ type typeResolver interface {
 	// Import management
 	lookupImportedSymbols(pkgName string) (model.ExportedSymbolSpace, bool)
 	addImplicitImport(pkgName string, imp ast.BLangImportPackage)
-	hasImplicitImport(pkgName string) bool
+	// hasImplicitImport reports whether pkgName is implicitly imported for a use at or before pos.
+	hasImplicitImport(pkgName string, pos diagnostics.Location) bool
 
 	ensureResolved(ref model.SymbolRef) bool
 
@@ -474,17 +476,35 @@ func (t *packageTypeResolver) lookupImportedSymbols(name string) (model.Exported
 	return s, ok
 }
 
+// addImplicitImport records imp unless the module is already imported for a use
+// at or before the one imp is for. Function bodies are resolved concurrently, so
+// keeping the first import added would make its position vary between runs.
 func (t *packageTypeResolver) addImplicitImport(name string, imp ast.BLangImportPackage) {
 	t.sharedStateMu.Lock()
 	defer t.sharedStateMu.Unlock()
-	t.implicitImports[name] = imp
+	if !t.importedAtOrBefore(name, imp.Alias.GetPosition()) {
+		t.implicitImports[name] = imp
+	}
 }
 
-func (t *packageTypeResolver) hasImplicitImport(name string) bool {
+func (t *packageTypeResolver) hasImplicitImport(name string, pos diagnostics.Location) bool {
 	t.sharedStateMu.Lock()
 	defer t.sharedStateMu.Unlock()
-	_, ok := t.implicitImports[name]
-	return ok
+	return t.importedAtOrBefore(name, pos)
+}
+
+// importedAtOrBefore must be called with sharedStateMu held.
+func (t *packageTypeResolver) importedAtOrBefore(name string, pos diagnostics.Location) bool {
+	imp, ok := t.implicitImports[name]
+	if !ok {
+		return false
+	}
+	importedPos := imp.Alias.GetPosition()
+	return cmp.Or(
+		cmp.Compare(importedPos.FileIndex(), pos.FileIndex()),
+		cmp.Compare(importedPos.StartOffset(), pos.StartOffset()),
+		cmp.Compare(importedPos.EndOffset(), pos.EndOffset()),
+	) <= 0
 }
 
 type functionTypeResolver struct {
@@ -646,8 +666,8 @@ func (f *functionTypeResolver) addImplicitImport(name string, imp ast.BLangImpor
 	f.parentResolver.addImplicitImport(name, imp)
 }
 
-func (f *functionTypeResolver) hasImplicitImport(name string) bool {
-	return f.parentResolver.hasImplicitImport(name)
+func (f *functionTypeResolver) hasImplicitImport(name string, pos diagnostics.Location) bool {
+	return f.parentResolver.hasImplicitImport(name, pos)
 }
 
 func (f *functionTypeResolver) ensureResolved(ref model.SymbolRef) bool {
@@ -8406,7 +8426,7 @@ func ensureLangLibImport(t typeResolver, pkgName string, pos diagnostics.Locatio
 func addImplicitLangLibImport(t typeResolver, pkgName string, pos diagnostics.Location) ast.BLangIdentifier {
 	pkgAlias := ast.BLangIdentifier{Value: pkgName}
 	pkgAlias.SetPosition(pos)
-	if !t.hasImplicitImport(pkgName) {
+	if !t.hasImplicitImport(pkgName, pos) {
 		moduleName := strings.TrimPrefix(pkgName, "lang.")
 		orgIdent := &ast.BLangIdentifier{Value: "ballerina"}
 		langIdent := ast.BLangIdentifier{Value: "lang"}

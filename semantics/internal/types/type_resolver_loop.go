@@ -152,8 +152,8 @@ func (l *loopTypeResolver) addImplicitImport(name string, imp ast.BLangImportPac
 	l.parentResolver.addImplicitImport(name, imp)
 }
 
-func (l *loopTypeResolver) hasImplicitImport(name string) bool {
-	return l.parentResolver.hasImplicitImport(name)
+func (l *loopTypeResolver) hasImplicitImport(name string, pos diagnostics.Location) bool {
+	return l.parentResolver.hasImplicitImport(name, pos)
 }
 
 func (l *loopTypeResolver) ensureResolved(ref model.SymbolRef) bool {
