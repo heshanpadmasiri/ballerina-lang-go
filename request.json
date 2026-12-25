@@ -1,0 +1,697 @@
+{
+ "run": "8d99ecd3c71b9756",
+ "unit": "ballerina-nutcracker/ballerina#1912",
+ "repo": "ballerina-nutcracker/ballerina",
+ "fork": "heshanpadmasiri/ballerina-lang-go",
+ "base_ref": "main",
+ "base_sha": "61bd9e0a0f6e70767099724cc95d11ceb699917e",
+ "prs": [
+  {
+   "pr": 1912,
+   "title": "fix(runtime): support method values taken through field access",
+   "head": "fix/1215",
+   "base": "main",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "ecc4396cca41aadf07c29adc398ba5c84c75dd29",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1912/head"
+   },
+   "managed": "shepherd/fix/1215",
+   "lease": "",
+   "closing_issues": [
+    1215,
+    1577
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1913,
+   "title": "fix(nodebuilder): reject a type descriptor used as an expression",
+   "head": "fix/1905",
+   "base": "fix/1215",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "8391e0066acd3f4bd5c235be50ff13ab2d2df309",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1913/head"
+   },
+   "managed": "shepherd/fix/1905",
+   "lease": "",
+   "closing_issues": [
+    1905
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1922,
+   "title": "fix(symbols): accept xmlns=\"\" default namespace undeclarations",
+   "head": "fix/1226",
+   "base": "fix/1905",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "e3214721de2639390aa0bf5ddd376257053b8ace",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1922/head"
+   },
+   "managed": "shepherd/fix/1226",
+   "lease": "",
+   "closing_issues": [
+    1226
+   ],
+   "review_items": 5,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1942,
+   "title": "feat(types): identify resource methods by path",
+   "head": "feat/1673",
+   "base": "fix/1226",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "2192c6c3eb2c866672343c6e4d317213d6ac02ea",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1942/head"
+   },
+   "managed": "shepherd/feat/1673",
+   "lease": "",
+   "closing_issues": [
+    1671,
+    1673,
+    1799,
+    1800
+   ],
+   "review_items": 9,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1944,
+   "title": "fix(parser): balance lexer modes around regexp template content",
+   "head": "fix/1301",
+   "base": "feat/1673",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "b309c3a230d86a1fd7f67a96cfac501b2d99712b",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1944/head"
+   },
+   "managed": "shepherd/fix/1301",
+   "lease": "",
+   "closing_issues": [
+    1301
+   ],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1947,
+   "title": "fix(cfg): let init return an error before assigning fields",
+   "head": "fix/1223",
+   "base": "fix/1301",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "52ed6f6d3731a5f1739b104d02a1aaf3a1cf63c0",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1947/head"
+   },
+   "managed": "shepherd/fix/1223",
+   "lease": "",
+   "closing_issues": [
+    1223,
+    1656
+   ],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1949,
+   "title": "fix(nodebuilder): decode references in xml template literals",
+   "head": "fix/1091",
+   "base": "fix/1223",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "f8cccd2f44fba2058b02d79a233994d62b0665f2",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1949/head"
+   },
+   "managed": "shepherd/fix/1091",
+   "lease": "",
+   "closing_issues": [
+    1091
+   ],
+   "review_items": 4,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1950,
+   "title": "fix(types): report field access of undefined object members",
+   "head": "fix/1126",
+   "base": "fix/1091",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "ae426dc2271d585fd8a8ed7071ed6caf0c1c85be",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1950/head"
+   },
+   "managed": "shepherd/fix/1126",
+   "lease": "",
+   "closing_issues": [
+    1126
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1966,
+   "title": "feat(xml): support XML member access",
+   "head": "codex/xml-member-access",
+   "base": "fix/1126",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "881ffd8337830ac176903878961d68723c20fea6",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1966/head"
+   },
+   "managed": "shepherd/codex/xml-member-access",
+   "lease": "",
+   "closing_issues": [
+    1132
+   ],
+   "review_items": 3,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1968,
+   "title": "fix(nodebuilder): preserve enum declaration annotations",
+   "head": "codex/fix-1251-enum-annotations",
+   "base": "codex/xml-member-access",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "2eee1645588516733e3e31064751c68575543dfa",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1968/head"
+   },
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "lease": "",
+   "closing_issues": [
+    1251
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1970,
+   "title": "feat(types): support table values",
+   "head": "claude/table-support-5efdde",
+   "base": "codex/fix-1251-enum-annotations",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "4df4180cceb6fc157cee340d497968775479913e",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1970/head"
+   },
+   "managed": "shepherd/claude/table-support-5efdde",
+   "lease": "",
+   "closing_issues": [
+    294,
+    295
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1981,
+   "title": "perf(values): look up single-key table members by hash",
+   "head": "feat/table-optim",
+   "base": "claude/table-support-5efdde",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "f151698908538a4166718c6c9ed3ac4c40894dc6",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1981/head"
+   },
+   "managed": "shepherd/feat/table-optim",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 5,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1984,
+   "title": "feat(runtime): read configurable variable values at run time",
+   "head": "feat/1742",
+   "base": "feat/table-optim",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "63879ba86a3a66a5cc8701801188b0f031999927",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1984/head"
+   },
+   "managed": "shepherd/feat/1742",
+   "lease": "",
+   "closing_issues": [
+    1742
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1996,
+   "title": "feat(langlib): support lang.value cloneReadOnly",
+   "head": "fix/1337",
+   "base": "feat/1742",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "07434d2294e306c264b0ee71bf95bc5542e97d17",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1996/head"
+   },
+   "managed": "shepherd/fix/1337",
+   "lease": "",
+   "closing_issues": [
+    1337
+   ],
+   "review_items": 8,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 1999,
+   "title": "fix(query): construct read-only values for readonly expected types",
+   "head": "fix/1149",
+   "base": "fix/1337",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "84ad8730af4ec924f5a1c92152c76f53d983915e",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/1999/head"
+   },
+   "managed": "shepherd/fix/1149",
+   "lease": "",
+   "closing_issues": [
+    1149
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2032,
+   "title": "fix(annotations): make runtime annotation values immutable",
+   "head": "fix/1250",
+   "base": "fix/1149",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "e480297acf3a3d452399c76cf3a61d6937a8fe07",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2032/head"
+   },
+   "managed": "shepherd/fix/1250",
+   "lease": "",
+   "closing_issues": [
+    1250
+   ],
+   "review_items": 2,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2034,
+   "title": "fix(types): reject dependently-typed function values without panicking",
+   "head": "fix/1982",
+   "base": "fix/1250",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "4d434e3bf11383b3dc5b0fd74e7668a9531e6470",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2034/head"
+   },
+   "managed": "shepherd/fix/1982",
+   "lease": "",
+   "closing_issues": [
+    1982
+   ],
+   "review_items": 3,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2035,
+   "title": "fix(types): report cycles through xml, typedesc and error type params",
+   "head": "fix/1697",
+   "base": "fix/1982",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "c6e4f41dd0c9fbb870e2be83ab7946ca63052103",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2035/head"
+   },
+   "managed": "shepherd/fix/1697",
+   "lease": "",
+   "closing_issues": [
+    1697,
+    2033
+   ],
+   "review_items": 3,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2037,
+   "title": "chore: clean up contributor docs, agent rules and repository checks",
+   "head": "chore/agent-cleanup",
+   "base": "fix/1697",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "165cb4a543350d130726c86dc4ed058252fa27ba",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2037/head"
+   },
+   "managed": "shepherd/chore/agent-cleanup",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 10,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2038,
+   "title": "feat(semantics): support list binding patterns",
+   "head": "feat/752",
+   "base": "chore/agent-cleanup",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "0e6cf3ede89bb7f23f121429b7347daa94e50615",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2038/head"
+   },
+   "managed": "shepherd/feat/752",
+   "lease": "",
+   "closing_issues": [
+    752
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2039,
+   "title": "feat(semantics): support mapping binding patterns",
+   "head": "feat/753",
+   "base": "feat/752",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "79f73d1cb8c21d05093edea77e4e59770ac01abd",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2039/head"
+   },
+   "managed": "shepherd/feat/753",
+   "lease": "",
+   "closing_issues": [
+    753
+   ],
+   "review_items": 7,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2040,
+   "title": "feat(semantics): support error binding patterns",
+   "head": "feat/754",
+   "base": "feat/753",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "f7946b9c350f003f003202f7b9c845673cba96e3",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2040/head"
+   },
+   "managed": "shepherd/feat/754",
+   "lease": "",
+   "closing_issues": [
+    754
+   ],
+   "review_items": 4,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2041,
+   "title": "fix(semantics): do not treat an assigned variable as read in a lock",
+   "head": "fix/1241",
+   "base": "feat/754",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "f3c542f19c56abf5b175f53b0e56bfc294228788",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2041/head"
+   },
+   "managed": "shepherd/fix/1241",
+   "lease": "",
+   "closing_issues": [
+    1241
+   ],
+   "review_items": 4,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2065,
+   "title": "fix(parser): accept only ASCII digits in literals and escapes",
+   "head": "fix/1619",
+   "base": "fix/1241",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "ec714b5c363cf40633314f6470d9b5e8b6bc67cf",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2065/head"
+   },
+   "managed": "shepherd/fix/1619",
+   "lease": "",
+   "closing_issues": [
+    1619
+   ],
+   "review_items": 2,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2069,
+   "title": "docs: add review guidelines",
+   "head": "chore/review-guidelines",
+   "base": "fix/1619",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "80248fbaf24c25373aea176d8b7ae3f0a49ca698",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2069/head"
+   },
+   "managed": "shepherd/chore/review-guidelines",
+   "lease": "",
+   "closing_issues": [],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2074,
+   "title": "fix(types): select union list members that fillers complete",
+   "head": "fix/1205",
+   "base": "chore/review-guidelines",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "6a12ddafe037398099255b48cbe88e311153dc33",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2074/head"
+   },
+   "managed": "shepherd/fix/1205",
+   "lease": "",
+   "closing_issues": [
+    1205
+   ],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2075,
+   "title": "feat(compiler): support byte-array literals",
+   "head": "feat/869",
+   "base": "fix/1205",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "a0d7ea9beab9c4c604afa3d84e25e781e87569b0",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2075/head"
+   },
+   "managed": "shepherd/feat/869",
+   "lease": "",
+   "closing_issues": [
+    869
+   ],
+   "review_items": 4,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  },
+  {
+   "pr": 2085,
+   "title": "fix(cfg): reject module variable and field reads before initialization",
+   "head": "fix/1636",
+   "base": "feat/869",
+   "head_repo": "ballerina-nutcracker/ballerina",
+   "pinned_sha": "c52b3ab2ca5f34bff2de69fe94c72fd3ff761345",
+   "fetch": {
+    "remote": "https://github.com/ballerina-nutcracker/ballerina.git",
+    "ref": "refs/pull/2085/head"
+   },
+   "managed": "shepherd/fix/1636",
+   "lease": "",
+   "closing_issues": [
+    1636,
+    1637
+   ],
+   "review_items": 6,
+   "ci_failing_required": [],
+   "ci_failing_optional": [],
+   "changes_requested_by": []
+  }
+ ],
+ "needs": [
+  "#1968 1 unanswered bot review thread(s)",
+  "#1984 1 unanswered human review thread(s)",
+  "#1996 1 unanswered human review thread(s)",
+  "#2038 1 unanswered human review thread(s)",
+  "#2085 1 unanswered human review thread(s)"
+ ],
+ "identity": {
+  "name": "Heshan Padamsiri",
+  "email": "hpheshan@gmail.com"
+ },
+ "checks": {
+  "per_commit": "go build ./...",
+  "per_tip": "go build ./...",
+  "full": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/..."
+ },
+ "priority_rubric": "- **P0:** Any input that causes the front end to crash or report an internal error. Invalid input must produce an ordinary diagnostic, not a crash or internal error; valid input must not cause either. An input-specific failure still qualifies.\n- **P1:** Valid input is handled incorrectly even though it falls within the scope of the current implementation. Examples include rejecting a supported valid program, computing the wrong result, or accepting it with incorrect type analysis. Do not count intentionally unsupported features as P1.\n- **P2:** Any performance concern, or violation of stated programming patterns in project guidelines, the agreed design or repository instructions. Cite the pattern and the violating code; performance claims need concrete evidence rather than speculation.\n- **P2 (outside scope):** A bug discovered during review that is outside the current feature's scope. Report it separately and suggest opening an issue rather than fixing it as part of the current change. This scope rule applies to unrelated, pre-existing bugs; it must not be used to downgrade a regression introduced by the change.\n- **P3:** Nitpicks, such as minor wording or cosmetic consistency issues that do not violate a stated programming pattern.\n\nFor in-scope findings matching multiple categories, use the highest priority. Do not classify a stated-pattern violation as a P3 nitpick. Explicit guardrail and completion gates still apply regardless of priority. Priority does not authorize widening the agreed implementation scope or opening an issue without the user's approval.",
+ "behavior_policy": "# Nutcracker expected behaviour\n\nInputs are Ballerina programs. Read the relevant [Ballerina language specification](https://ballerina.io/spec/lang/master/) sections in full and derive expected results from them. Cite the clauses and explain how they apply to each case. Follow repository instructions about the specification version.\n\nThe latest `doc/lang/subset<N>.md` and its restrictions describe what Nutcracker supports today; they do not redefine language semantics. Use them to:\n\n- decide whether reported behaviour is a bug or a request for unsupported behaviour. Ask the user before treating it as a feature;\n- keep test programs to supported constructs apart from the behaviour under test, so a test fails only because of that behaviour;\n- update the subset document as part of a change, as the repository's AGENTS.md requires.\n\nA feature request expands the supported scope by definition; its expected results come from the specification, not from the subset document.\n\nIssue comments, review comments, implementation output and test goldens do not determine correctness. Ignore jBallerina's behaviour when deriving expected results, unless the subset document explicitly says to follow jBallerina for that construct; then follow it only as far as the subset document says.\n\nIf the specification is ambiguous, show the relevant clauses and competing interpretations to the user before designing around one. Do not switch to the generic policy to settle language semantics.\n\nInclude the relevant rules and expected results in the spec. A fresh subagent that sees the test programs without their markers derives their results from the clauses independently; show any disagreement to the user. Follow `nutcracker-review-guidelines` during review and `nutcracker-test-oracle` during testing.",
+ "deadline_utc": "2026-12-25T12:06:18Z",
+ "run_lease": "",
+ "context": {
+  "ci": [],
+  "prs": [
+   "context/pr-1912.md",
+   "context/pr-1913.md",
+   "context/pr-1922.md",
+   "context/pr-1942.md",
+   "context/pr-1944.md",
+   "context/pr-1947.md",
+   "context/pr-1949.md",
+   "context/pr-1950.md",
+   "context/pr-1966.md",
+   "context/pr-1968.md",
+   "context/pr-1970.md",
+   "context/pr-1981.md",
+   "context/pr-1984.md",
+   "context/pr-1996.md",
+   "context/pr-1999.md",
+   "context/pr-2032.md",
+   "context/pr-2034.md",
+   "context/pr-2035.md",
+   "context/pr-2037.md",
+   "context/pr-2038.md",
+   "context/pr-2039.md",
+   "context/pr-2040.md",
+   "context/pr-2041.md",
+   "context/pr-2065.md",
+   "context/pr-2069.md",
+   "context/pr-2074.md",
+   "context/pr-2075.md",
+   "context/pr-2085.md"
+  ],
+  "threads": [
+   "context/threads-1912.json",
+   "context/threads-1913.json",
+   "context/threads-1922.json",
+   "context/threads-1942.json",
+   "context/threads-1944.json",
+   "context/threads-1947.json",
+   "context/threads-1949.json",
+   "context/threads-1950.json",
+   "context/threads-1966.json",
+   "context/threads-1968.json",
+   "context/threads-1970.json",
+   "context/threads-1981.json",
+   "context/threads-1984.json",
+   "context/threads-1996.json",
+   "context/threads-1999.json",
+   "context/threads-2032.json",
+   "context/threads-2034.json",
+   "context/threads-2035.json",
+   "context/threads-2037.json",
+   "context/threads-2038.json",
+   "context/threads-2039.json",
+   "context/threads-2040.json",
+   "context/threads-2041.json",
+   "context/threads-2065.json",
+   "context/threads-2069.json",
+   "context/threads-2074.json",
+   "context/threads-2075.json",
+   "context/threads-2085.json"
+  ]
+ },
+ "created_at": "2026-12-25T10:06:18Z",
+ "owner_answers": {
+  "large-arrays": "Owner decision: a program that defines an array of N elements must have the storage for N elements. Running out of memory on a huge fixed-length array (e.g. int[1000000000], alone or in a union) is expected, not a bug. Do not add compressed, lazy or sparse arrays, allocation-free filler checks, length limits or out-of-memory handling for it, in #2074 or elsewhere. Never run such a program without a hard memory cap (Linux: `ulimit -v 4000000` in a subshell plus `timeout 60`), because Go cannot recover from running out of memory and this has already crashed a machine. Never commit a test that allocates a huge array.",
+  "2039-q2": "Owner decision (earlier run, still stands): an absent optional non-nil field bound by a nil-matching pattern is reported as unimplemented in #2039; support is a follow-up.",
+  "shepherd-note-held": "These owner decisions are still open. Do not act on them. List every one in comments as needs-decision with an empty reply, even if it is missing from the context, unless the reviewer has since withdrawn it: #2085 data race in noFunctionType (https://github.com/ballerina-nutcracker/ballerina/pull/2085#discussion_r4976878275); #2074 squash the test commit into its fix (https://github.com/ballerina-nutcracker/ballerina/pull/2074#issuecomment-7967547353); #2075 move the readonly byte-array tests into their fix commit (https://github.com/ballerina-nutcracker/ballerina/pull/2075#issuecomment-7921581192); #2069 move out of the stack (https://github.com/ballerina-nutcracker/ballerina/pull/2069#issuecomment-7757084722); #1949 XML Char check duplicates values.ValidateXMLCharacters (https://github.com/ballerina-nutcracker/ballerina/pull/1949#issuecomment-7476040256); #1950 cost of pruning on every member lookup (https://github.com/ballerina-nutcracker/ballerina/pull/1950#issuecomment-7948324932); #2039 body closes #753 while match var patterns still fail (https://github.com/ballerina-nutcracker/ballerina/pull/2039#issuecomment-7839245356); #1942 Design still cites the [byte] + [int] class (https://github.com/ballerina-nutcracker/ballerina/pull/1942#issuecomment-7906949853); and the 'description does not use the PR template' request on #1922, #1942, #1944, #1947, #1949, #1966, #1968, #1970, #1981, #1996, #1999, #2032, #2034 and #2035. A newer inline thread on any of these PRs is a separate item: handle it by the normal rules.",
+  "spec-ambiguous": "Owner rule (2026-12-21): when the spec is ambiguous on a review claim, do not leave it as needs-decision; reply on the thread saying the spec is ambiguous, citing the relevant clauses and the competing readings. Applies to 1662-g11#1.",
+  "decided-under-owner-rules": "Already done and published on 2026-12-22 (run 376bbcc02cb164e2): items (a)-(f). Do not redo them; items now answered on GitHub are skipped by the normal rules. Also done and published on 2026-12-24 (run e66aaf37958ebd1b), do not redo or revert: #1897 dropped the builtin-type-name-operand-v fixture, its goldens and the legacy-compare exemption (#1913 rejects the operand); #2038 to #2040 reject module and local variable declarations with an initializer whose type descriptor is `never`, or that use `var` with an initializer of static type `never` (spec 5.10.2, 6.2). Published on 2026-12-25 (run 04149266b0f41099), do not redo or revert: fixes on #1912, #1944, #1970, #1996 and #2037. The PRs from #1662 to #1911 are now merged, and the open PRs were rebased onto the new main.",
+  "note-on-ids": "Item ids are renumbered in every run. Match the decisions below by PR, URL and description, not by id. The CodeRabbit follow-up-issue question on #1662 is already answered on GitHub.",
+  "owner-2038-never-parameters": "Owner decision (2026-12-25) for https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r5043089581: remove neverResult and takeNever from corpus/bal/subset10/10-conditional-expr/nil-conditional-v.bal and update its goldens, because a passing test must not contain code the spec forbids (a required parameter must not be of type never; and 6.2, an expression of static type never). Keep the use(never value) helpers in never-var-decl1-e.bal and list-rest-never1-e.bal until #2120 is fixed. If later PRs in the stack change nil-conditional-v or its goldens, update them there. Say this in the reply.",
+  "owner-1984-platform-constructor": "Owner decision (2026-12-25) for https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r5022521139: palnative.NewPlatform takes a function that builds the configuration, for example NewPlatform(newConfig func(pal.FS, pal.OS) pal.Config), so that no host can forget Config.Get. Update the 4 callers, the test harness, the PR description where it documents the foot gun, and any later PR in the stack that calls the constructor. This public API change is approved; keep it to this.",
+  "shepherd-note-1996": "The new thread https://github.com/ballerina-nutcracker/ballerina/pull/1996#discussion_r5054174098 (test doc still says each clone's index is rebuilt) looks right: verify it and fix the comment.",
+  "no-regressions": "The owner wants nothing that works on the PR heads on GitHub now to break, unless the specification requires it. List every program that changes from accepted to rejected, or from a compile error to a run-time error, in decisions.",
+  "shepherd-note-dry-run": "Do any squash dry run in a separate clone, so that git rebase --update-refs cannot move the managed branches. Before pushing, check that every managed branch is an ancestor of the next."
+ }
+}
