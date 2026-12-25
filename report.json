@@ -1,0 +1,496 @@
+{
+ "run": "583fa7f05faabbc3",
+ "unit": "ballerina-nutcracker/ballerina#1189",
+ "status": "ready",
+ "reason": "",
+ "base": "61bd9e0a0f6e70767099724cc95d11ceb699917e",
+ "branches": [
+  {
+   "pr": 1189,
+   "head": "feat/worker-msg-passing",
+   "managed": "shepherd/feat/worker-msg-passing",
+   "original": "5d7f99e38eacbd848bb0f58cba46c1423d4e8537",
+   "sha": "80484e9ef6c85aaa41be601d931c1f6992124045",
+   "tree": "c1a41565b604c413b33e578ba6f7c1baaca8385f",
+   "squashed_tree": "c1a41565b604c413b33e578ba6f7c1baaca8385f"
+  },
+  {
+   "pr": 1221,
+   "head": "fix/worker-capture",
+   "managed": "shepherd/fix/worker-capture",
+   "original": "1c04c3543aa0379fc8eed2335da1029ce970863f",
+   "sha": "0a357756ad27b5e2b36aeb0bc1b5dc116ca1858f",
+   "tree": "9d11c5396a3619ed4725965b305d228a77ca8359",
+   "squashed_tree": "9d11c5396a3619ed4725965b305d228a77ca8359"
+  },
+  {
+   "pr": 1238,
+   "head": "feat/fork-stmt",
+   "managed": "shepherd/feat/fork-stmt",
+   "original": "a66ec680f5d7ce65d75c3d0c4ecf443af9517591",
+   "sha": "1edc32e3f52c4a4df9e6c7c28cef003db9b47ea0",
+   "tree": "6bf3ff5154d6d7e76c59a0305d19948f0f6b3e6d",
+   "squashed_tree": "6bf3ff5154d6d7e76c59a0305d19948f0f6b3e6d"
+  },
+  {
+   "pr": 1933,
+   "head": "docs/spec-2024r1",
+   "managed": "shepherd/docs/spec-2024r1",
+   "original": "64af465c4ee9f1c3d42d6d9977c6692ac30c39e5",
+   "sha": "3d8863f6792f3946b3107061098ebf0d4cf2e6dc",
+   "tree": "1d420e46780e7facfd97616258ff9ca041d6a630",
+   "squashed_tree": "1d420e46780e7facfd97616258ff9ca041d6a630"
+  }
+ ],
+ "rebase": {
+  "conflicts": [
+   {
+    "pr": 1189,
+    "commit": "278d0c81",
+    "file": "75 files under corpus/desugared/subset{7,10,11}",
+    "base_commit": "b8c8452c",
+    "cause": "main prints the position of every node in AST dumps; the PR changes the desugared form of worker bodies",
+    "resolution": "Regenerated with the stage driver. With positions stripped, the new worker goldens hold the same tokens as at the pinned head.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "be726b20",
+    "file": "parser/parser.go",
+    "base_commit": "669b9845",
+    "cause": "main rewrote the parser onto the flat syntax tree builder",
+    "resolution": "Kept main's code and applied the one-line fix there: SYNC_SEND_ACTION now rebuilds with CreateSyncSendActionNode.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "812c04d4",
+    "file": "nodebuilder/node_builder.go",
+    "base_commit": "e339c1e8",
+    "cause": "main moved the node builder from st to cst",
+    "resolution": "Ported the send, receive, flush and peer transforms to the cst accessors with the same checks and messages. The exhaustive expression switches also list main's two new nodes, BLangRequiredDefaultValueExpr and BLangConfigurableDefaultExpr (also in semantics/internal/analysis/worker_messages.go, 9da11fb3).",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "812c04d4",
+    "file": "desugar/expression.go, semantics/internal/symbols/symbol_resolver.go",
+    "base_commit": "143361d0",
+    "cause": "main added the configurable default nodes to the same case lists",
+    "resolution": "Kept both: main's new nodes and the PR's message actions. 059ca94c conflicted at the same place and was resolved the same way.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "812c04d4",
+    "file": "corpus/recovery/ast/recovered-kinds-e.txtar, corpus/recovery/ast/subset10/10-recovery/bad-action-kinds-e.txtar",
+    "base_commit": "b8c8452c",
+    "cause": "positions in AST dumps",
+    "resolution": "Kept the PR's sources and regenerated.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "5d7f99e3",
+    "file": "lib/langlibs/ballerina/lang.__internal/0.0.1/any/lang.__internal.bal, lib/langlibs/go/lang.__internal/internal.go",
+    "base_commit": "dcaf8f80",
+    "cause": "main added createIntRange and configurableValue where the PR adds the worker message functions",
+    "resolution": "Kept both sets of functions.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1189,
+    "commit": "5d7f99e3",
+    "file": "corpus/bir/subset9/09-object/service-isolated-resource-remote-1-v.txt, corpus/bir/subset9/09-object/service-lock-field-1-v.txt",
+    "base_commit": "b8c8452c",
+    "cause": "generated service symbol numbers moved on both sides",
+    "resolution": "Regenerated.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1238,
+    "commit": "461dec2f",
+    "file": "nodebuilder/node_builder.go",
+    "base_commit": "e339c1e8",
+    "cause": "main moved the node builder from st to cst",
+    "resolution": "Ported transformForkStatement and generateNamedWorkerDeclarations to cst; forkCount is kept on the builder.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1238,
+    "commit": "461dec2f",
+    "file": "corpus/recovery/ast/subset10/10-recovery/bad-statement-kinds-e.txtar",
+    "base_commit": "b8c8452c",
+    "cause": "positions in AST dumps",
+    "resolution": "Regenerated.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1238,
+    "commit": "a66ec680",
+    "file": "Makefile",
+    "base_commit": "00af4c39",
+    "cause": "main added lint-langlib-deps where the PR adds lint-generated-names; main also removed the st module",
+    "resolution": "Kept both targets; the lint now covers ./cst/... instead of ./st/....",
+    "confidence": "high"
+   },
+   {
+    "pr": 1238,
+    "commit": "a66ec680",
+    "file": "model/names.go, semantics/internal/symbols/symbol_resolver.go",
+    "base_commit": "9bb1e2ef",
+    "cause": "main moved resource method naming to model.ResourceMethodName",
+    "resolution": "Kept main's functions and made them use constants.ResourceMethodFunctionPrefix; dropped the PR's edit to the removed helper.",
+    "confidence": "high"
+   },
+   {
+    "pr": 1933,
+    "commit": "64af465c",
+    "file": "doc/lang/subset11.md, semtypes/filler.go",
+    "base_commit": "143361d0, 002e232f",
+    "cause": "main changed lines whose spec links the PR rewrites",
+    "resolution": "Kept main's text with 2024R1 links, and moved the links main added since to 2024R1. Every 2024R1 anchor linked in the repository exists in the published page.",
+    "confidence": "high"
+   }
+  ],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "80484e9ef6c85aaa41be601d931c1f6992124045",
+    "target": "df4faf68e822ae91e8263cf2e7d6f213a98d8c5b",
+    "branch": "shepherd/feat/worker-msg-passing",
+    "why": "The commit makes concurrently resolved functions share one table of implicit lang library imports, so the recorded import position depended on scheduling. main now prints that position, which made about 10 desugar goldens fail at random. The table now keeps the import of the earliest use. 54 desugar goldens change, one import line each except one with two."
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1189,
+   "source": "issue #932, PR body",
+   "goals": [
+    "Async/sync send, single and multiple receive and flush between peer workers",
+    "Send-receive correspondence analysis and the resulting static types",
+    "Runtime message queues, clone on send and termination/panic propagation"
+   ],
+   "non_goals": [
+    "Fork workers (#1238)",
+    "Alternate receive"
+   ]
+  },
+  {
+   "pr": 1221,
+   "source": "PR body; the owner's follow-up request for #1431",
+   "goals": [
+    "Name the worker boundary in capture diagnostics",
+    "Make self implicitly final",
+    "Narrowing of self survives and applies inside a capturing lambda or worker",
+    "Accept a final field of an isolated object type outside a lock (#1431)"
+   ],
+   "non_goals": [
+    "Changing the capture rule itself",
+    "Isolation inference for lambdas/named workers (#938)"
+   ]
+  },
+  {
+   "pr": 1238,
+   "source": "issue #931, PR body",
+   "goals": [
+    "fork statement with peer-only message passing",
+    "Shared worker regions",
+    "Lint for generated function names"
+   ],
+   "non_goals": [
+    "transactional workers and on fail",
+    "Forks in anonymous functions of module-level initializers, default parameters or object field initializers",
+    "Alternate receive"
+   ]
+  },
+  {
+   "pr": 1933,
+   "source": "PR body",
+   "goals": [
+    "Link the subset 11 docs, architecture guide and code comments to the 2024R1 specification"
+   ],
+   "non_goals": [
+    "Released subset docs and released-subset corpus comments"
+   ]
+  }
+ ],
+ "comments": [
+  {
+   "id": "1221-1",
+   "pr": 1221,
+   "thread_id": "PRRT_kwDOPML5vs7HkbEd",
+   "comment_id": 5017551337,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1221#discussion_r5017551337",
+   "reviewer": "warunalakshitha",
+   "summary": "Narrowed self in a worker or lambda skips the lock and final-field checks",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "The repro compiles and prints 1 at the pinned head 1c04c354; both lines are rejected at the new top tip, in a worker, a fork worker and a lambda. Spec 2024R1 6.8.1.2 (self of an explicitly isolated object only within a lock, except self.f where f is an isolated field) and 6.8.1.1 (final fields). The previous run's fixup 1568dfcf and commit bfc62054 were brought over (now ee6b4f10 and 1f275bd4). A second fixup, 0a357756, undoes one part: the previous fixup also rejected `self.a[0] = 3` through an unnarrowed self in a readonly class's init, which the PR head accepts and the specification does not make a compile error. The five programs in the request give the stated results at the new top. Tests: 11-bug/self-narrow-field-access1-e, self-narrow-lock1-v, self-narrow-lock2-e, self-narrow-init1-v, self-narrow-readonly-field1-e and -v; isolated-field-outside-lock1-v and -e with the separate commit.",
+   "fixup": "ee6b4f10f632def4bd869818b17cbe5e30441163",
+   "reply": "[AI RESPONSE] Fixed in {fix:ee6b4f10f632def4bd869818b17cbe5e30441163}: `isSelf` now compares the unnarrowed symbol, so the lock and final-field rules apply to a narrowed `self`. Three checks still compare the symbol as is. `isolationVarRef` is unchanged, as you suggested. In `lockTransferVarRef`, exempting a narrowed `self` would let a non-isolated class move its mutable state into an isolated variable. `IsolatedObjectFieldTarget` would reject valid `init` assignments, because the rule does not accept calls to isolated functions yet (#1627)."
+  },
+  {
+   "id": "1189-g4",
+   "pr": 1189,
+   "thread_id": "",
+   "comment_id": null,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1189#issuecomment-7948682709",
+   "reviewer": "warunalakshitha",
+   "summary": "For a human: should worker a panic after its flush already returned the receiver's error?",
+   "status": "needs-decision",
+   "priority": "P1",
+   "evidence": "Current behaviour: the worker panics with the receiver's error (golden 11-worker/message-flush-delivery1-p, documented in subset11.md). Not changed. Reading 1, panic (current): 2024R1 7.8.1, last paragraph: a worker W about to terminate normally waits until the receiver has terminated or r >= w; if r is still < w, 'W terminates abnormally and W will use R's termination value'. A flush does not advance r, and the paragraph makes no exception for a slot whose failure a flush has already reported. Reading 2, no panic: the same paragraph infers that 'R must have terminated abnormally', but a worker that returns an error has terminated normally, 'with failure' (7.3.2: 'If the termination value of a normal termination is an error, then the worker is said to have terminated with failure'), so the paragraph's premise does not hold here. 7.8.1.2 completes a flush normally with that error, and 7.8.1.1 requires a flush or sync send when the receive failure type is non-empty, which suggests that the flush is how the sender handles the failure; a panic afterwards makes handling it impossible. The spec does not settle which applies. The reviewer's jBallerina output is not evidence under the behaviour policy.",
+   "fixup": "",
+   "reply": ""
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./... (every commit, autosquash dry run in a separate clone, 18 commits)",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 71
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/worker-msg-passing",
+   "exit": 0,
+   "seconds": 8
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/worker-capture",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/fork-stmt",
+   "exit": 0,
+   "seconds": 22
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go test -count=1 -p 2 -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./corpus/... (checks.full, part 1)",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 237
+  },
+  {
+   "cmd": "go test -count=1 -p 2 -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' <all other checks.full packages> (checks.full, part 2)",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 605
+  },
+  {
+   "cmd": "go test -count=1 -p 4 ./nodebuilder ./birgen ./desugar ./semantics/internal/cfg ./corpus -run '/^subset11$' -skip 'TestJBal|TestLib'",
+   "ref": "shepherd/feat/worker-msg-passing",
+   "exit": 0,
+   "seconds": 70
+  },
+  {
+   "cmd": "go test -count=1 -p 4 ./nodebuilder ./birgen ./desugar ./semantics/internal/cfg ./corpus -run '/^subset11$' -skip 'TestJBal|TestLib'",
+   "ref": "shepherd/fix/worker-capture",
+   "exit": 0,
+   "seconds": 58
+  },
+  {
+   "cmd": "go test -count=1 -p 4 ./nodebuilder ./birgen ./desugar ./semantics/internal/cfg ./corpus -run '/^subset11$' -skip 'TestJBal|TestLib'",
+   "ref": "shepherd/feat/fork-stmt",
+   "exit": 0,
+   "seconds": 116
+  },
+  {
+   "cmd": "go test -race -count=2 ./desugar -run 'TestDesugar/subset11/11-worker/(message|fork|new|trial)-(default|multiple|loop|message|union|capture).*'",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 81
+  },
+  {
+   "cmd": "golangci-lint run ./... in semantics, desugar, nodebuilder, model, ast, birgen, semtypes, common, lib (v2.14.0)",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 46
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-corpus-names CORPUS_BASE=<base_sha>",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-langlib-deps",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-generated-names",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-walks",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 8
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-node-bases",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-func-usage",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "GOTOOLCHAIN=go1.27.1 make lint-shallow",
+   "ref": "shepherd/docs/spec-2024r1",
+   "exit": 0,
+   "seconds": 12
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Regressions caused by this unit: accepted on the PR heads, rejected at the new top",
+   "why": "All are in methods where self was narrowed first, as in `if self is Named { return 0; }`, and each breaks a rule of the specification. Assigning a final field, plain or compound, in any class: `self.m = 2;`, `self.m += 2;` (6.8.1.1). Reading or writing a non-isolated field of an isolated class or service class outside a lock, in the method, a lambda, a worker or a fork worker: `return self.n;`, `self.n = 3;` (6.8.1.2). Two restricted variables in one lock: `lock { total = self.n; }` with an isolated module variable total (7.22, \"Only one such variable can occur in the lock statement\"). Each form was run with both binaries. No program was found that this unit moves from a compile error to a run-time error.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "Regressions caused by main: accepted on the PR heads, rejected at the new top",
+   "why": "These come from the merged PRs on main, not from this unit. Found by running the programs main added or changed with the pinned and the new binary (names under corpus/bal/subset11). (1) 61bd9e0a: parameter defaults in function types and method declarations that have the wrong type, or are not isolated in an isolated type: 11-bug/fn-type-default-isolated{1,2,3}-e, fn-type-default-isolated-capture{1,2}-e, fn-type-default-type{1,2,3}-e, method-decl-default-isolated{1,2}-e, method-decl-default-isolated-capture1-e, method-decl-default-type{1,2}-e, remote-method-decl-default1-e; and `check` in such a default, now reported as unimplemented: fn-type-default-isolated-check1-fv, method-decl-default-isolated-check1-fv. (2) 9434d7f5: an array length that is a variable: 11-const/array-length-local-e, array-length-variable-e. (3) 964ed755: an init method in an object type descriptor: 11-object/object-type-init-decl1-e.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Regressions caused by main: compile error on the PR heads, run-time error at the new top",
+   "why": "143361d0 supports configurable variables in the front end only, so a program with one now compiles and panics at start: 11-configurable/default-p, non-isolated-default-p, readonly-isolated-p, required-p. subset11.md documents it.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Output changed by main",
+   "why": "002e232f takes a class's init out of its object shape, so two classes that differ only in init are now the same type in an `is` test. 10-object/new-union-method-default1-v printed Second and now prints First; main changed that fixture.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "How regressions were searched for",
+   "why": "4044 single-file programs of the pinned head's corpus/bal and corpus/lib (names that suggest servers, sleeps or tasks were skipped) and the 121 programs main added or changed were run with both binaries. None of the 4044 went from accepted to rejected. A program outside the corpus could still differ.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "The writes-into-a-readonly-field check applies only to a narrowed self",
+   "why": "The previous run also applied it to an unnarrowed self and marked that medium confidence. `if b { self.a[0] = 3; }` in the init of a readonly class compiles on the PR head and runs when b is false; the specification makes such a store panic (7.14.1), not a compile error. With the owner's no-regressions rule it is accepted again, and still panics when it runs. The narrowed form stays a compile error, as on the PR head and as the request asks.",
+   "alternative": "Reject both forms",
+   "confidence": "high"
+  },
+  {
+   "what": "The implicit import keeps the earliest use, not the use main happened to record",
+   "why": "Any fixed rule makes the dump stable. main's was the first use in the last function resolved, which would need per-function tables again. The cost is 54 regenerated desugar goldens, each with only the import line changed.",
+   "alternative": "Restore per-function import tables merged in function order",
+   "confidence": "medium"
+  },
+  {
+   "what": "Goldens were regenerated inside the commits that own them, as part of the rebase",
+   "why": "Every golden the stack adds or changes is in the dump format main changed. The one integration golden that changed is fork-types2-e: main words a non-constant array length as \"expression is not a constant expression\". The remaining differences from the pinned goldens are positions, return-type-desc wrappers, statement order in some dumps, and init no longer printed in object types.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Worker messages in a configurable variable's default are unimplemented, like in other module variable initializers",
+   "why": "subset11.md already says so for module variable initializers. Workers without messages compile there.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "pr_edits proposes Fixes #1431 and Fixes #2106",
+   "why": "#1431, as the request quotes it, compiles without a lock in isolated classes, service classes (resource, remote and plain methods), client classes, union-typed fields, workers and lambdas. #2106 is described in the previous run's request as a narrowed self skipping the final-field and isolated-lock checks, which the fixup covers; the issue itself could not be read here.",
+   "alternative": "Use \"Related to #2106\"",
+   "confidence": "medium"
+  },
+  {
+   "what": "No subset11.md change for #1221's fix",
+   "why": "The changes make supported syntax follow the specification (AGENTS.md).",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "The #1431 fix stays an ordinary commit after the fixup",
+   "why": "The request says to bring over both commits. The check it corrects is on main.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Items that make no open request are not listed under comments",
+   "why": "Benchmark, coverage and CodeRabbit status posts, \"inline findings for <sha>\" review headers, and warunalakshitha's summaries on #1221 (repeats thread 1221-1, including the changes-requested review) and #1933 (0 findings).",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Windows Native Build on #1933 was not investigated",
+   "why": "It is optional and the request includes no log. The reviewer attributes it to the TestMqttListener flake (#1803); not verified here.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "checks.full was run as two parallel commands, with ./cst/... in place of ./st/...",
+   "why": "Same flags, skip list and packages, with -p 2 each (4 CPUs). main removed the st module.",
+   "alternative": "",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  {
+   "pr": 1189,
+   "question": "A receiver returns an error before receiving a message, and the sender's flush has already returned that error. Should the sender still panic when it terminates (7.8.1), or is the failure handled (7.8.1.2)?",
+   "options": [
+    "Keep the panic: follow the literal rule of 7.8.1, as subset11.md documents",
+    "Do not panic when a flush or sync send has already returned the receiver's failure for the undelivered message; panic only if the receiver terminated abnormally"
+   ],
+   "recommendation": "Keep the panic in this PR, since it follows the literal text and is documented, and raise the ambiguity as a specification issue"
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1221,
+   "field": "body",
+   "old": "- `self` inside a worker is still exempt from the capture check (`fn.isSelf`), as it is in the enclosing method; marking it final does not change capture checking",
+   "new": "- An unnarrowed `self` inside a worker is still exempt from the capture check, as it is in the enclosing method. A narrowed `self` is checked like any other captured variable, so a worker or lambda in an isolated method of a non-isolated class cannot use it\n- `isSelf` (`semantics/internal/analysis/scope/views.go`) compares the unnarrowed symbol, so the lock and final-field rules also apply to a narrowed `self`\n- `lockTransferVarRef` (`semantics/internal/analysis/scope/lock.go`) exempts only an unnarrowed `self`, so a lock in a non-isolated class still cannot move mutable state into an isolated variable through a narrowed `self`\n- In `init`, a narrowed `self` can initialize a final field, but writing into the value of a readonly object's field through it stays a compile error\n- A final field of an isolated object type is an isolated field: `self.f` needs no lock, and does not count as a second restricted variable in one",
+   "why": "The capture check no longer uses fn.isSelf, and marking self final does change capture checking for a narrowed self.",
+   "comment": "1221-1"
+  },
+  {
+   "pr": 1221,
+   "field": "body",
+   "old": "- `11-bug/self-narrow-lambda{1,2}-v.bal` and `11-worker/narrowing-self{1,2}-v.bal`: the narrowing of `self` survives, and applies inside, a capturing lambda or worker",
+   "new": "- `11-bug/self-narrow-lambda{1,2}-v.bal` and `11-worker/narrowing-self{1,2}-v.bal`: the narrowing of `self` survives, and applies inside, a capturing lambda or worker\n- `11-bug/self-narrow-field-access1-e.bal`, `11-bug/self-narrow-lock1-v.bal`, `11-bug/self-narrow-lock2-e.bal` and `11-bug/self-narrow-init1-v.bal`: the lock and final-field rules apply to a narrowed `self`, and valid locks and `init` assignments still compile\n- `11-bug/self-narrow-readonly-field1-{v,e}.bal`: assignments to a readonly object's fields in `init`\n- `11-bug/isolated-field-outside-lock1-{v,e}.bal`: final fields of an isolated object type outside and inside a lock",
+   "why": "Lists the tests added with the fix.",
+   "comment": "1221-1"
+  },
+  {
+   "pr": 1221,
+   "field": "body",
+   "old": "Related to #1202",
+   "new": "Related to #1202\nFixes #1431\nFixes #2106",
+   "why": "The isolated-field commit accepts a final field of an isolated object type outside a lock (#1431). The fixup makes the final-field and isolated-lock checks apply to a narrowed self (#2106).",
+   "comment": "1221-1"
+  }
+ ]
+}
