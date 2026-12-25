@@ -118,8 +118,8 @@ func TestTableImplementationChoice(t *testing.T) {
 	}
 }
 
-// A clone and a read-only clone of a hash table each own an index rebuilt from their own rows, so a later write to
-// one table's index cannot affect another. It is a Go test because the index is not observable from Ballerina.
+// A clone and a read-only clone of a hash table each own a copy of the source's index, so a later write to one
+// table's index cannot affect another. It is a Go test because the index is not observable from Ballerina.
 func TestHashTableCloneOwnsIndex(t *testing.T) {
 	t.Parallel()
 	env := semtypes.CreateTypeEnv()
