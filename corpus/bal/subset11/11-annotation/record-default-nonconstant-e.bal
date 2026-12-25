@@ -13,33 +13,27 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
-
 import ballerina/io;
 
-isolated function next() returns int {
-    return 42;
+// The value is evaluated at runtime, since the evaluator cannot fold the default. The default belongs to this module,
+// so it must not run before every module variable is initialized, the one that holds the value among them.
+isolated function seed() returns int {
+    return 11;
 }
 
-type Runtime record {|
-    int x;
-    int y = next();
+type Code record {|
+    int value = seed();
+    string label = "none";
 |};
 
-type MaybeY record {|
-    int x;
-    int y?;
-|};
+annotation Code codeAnnot on type;
 
-const map<int> X = {x: 1};
-
-annotation Runtime info on type;
-
-// The spread's type may supply y, but X does not, so the value needs y's
-// nonconstant default: a non-const annotation evaluates it at runtime.
-@info {...<MaybeY>X}
-type T record {||};
+@codeAnnot {} // @error
+type RuntimeDefaultTarget int;
 
 public function main() {
-    T t = {};
-    io:println(t); // @output {}
+    Code? c = RuntimeDefaultTarget.@codeAnnot;
+    if c is Code {
+        io:println(c);
+    }
 }

@@ -30,8 +30,8 @@ class Reader {
     }
 }
 
-final Counter counter = new;
-final function () showFn = show;
+final Counter counter = new; // @error
+final function () showFn = show; // @error
 int[] nums = [1];
 
 function init() {
@@ -44,12 +44,12 @@ function init() {
     Reader r = new; // @error
     io:println(r);
     function () f = show; // @error
-    f();
+    f(); // @error
     function () h = counter.show; // @error
-    h();
+    h(); // @error
     showFn(); // @error
-    function () k = showFn; // @error
-    k();
+    function () k = showFn;
+    k(); // @error
     var g = function () {
         show(); // @error
     };

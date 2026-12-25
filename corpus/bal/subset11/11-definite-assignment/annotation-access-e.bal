@@ -13,27 +13,28 @@
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
+
 import ballerina/io;
 
-// A record default the evaluator cannot fold must not turn a permitted
-// non-const annotation value into an error: it falls back to a runtime value.
-isolated function seed() returns int {
-    return 11;
-}
-
-type Code record {|
-    int value = seed();
-    string label = "none";
+type Info record {|
+    int[] codes;
 |};
 
-annotation Code codeAnnot on type;
+annotation Info info on type;
 
-@codeAnnot {}
-type RuntimeDefaultTarget int;
+int[] codes = [1];
+
+@info {codes: codes}
+type Tagged int;
+
+typedesc<int> tagged = Tagged;
+
+// Naming the type runs the initializer of its annotation first.
+Info? direct = Tagged.@info;
+
+// The type held by a variable may have any annotation of the module.
+Info? throughValue = tagged.@info; // @error
 
 public function main() {
-    Code? c = RuntimeDefaultTarget.@codeAnnot;
-    if c is Code {
-        io:println(c); // @output {"value":11,"label":"none"}
-    }
+    io:println(direct, throughValue);
 }

@@ -1,5 +1,15 @@
 -- stdout --
 -- stderr --
+error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
+  --> module-var-read-in-initializer-e.bal:29:14
+   |
+29 | int called = call(function () returns int { // @error
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |     return value; // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+31 | });
+   | ^^
+
 error[SEMANTIC_ERROR]: variable may not be initialized
   --> module-var-read-in-initializer-e.bal:19:14
    |

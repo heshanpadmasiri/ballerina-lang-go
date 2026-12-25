@@ -31,7 +31,7 @@ class Coll {
     }
 }
 
-final Coll c = new;
+final Coll c = new; // @error
 
 function init() {
     foreach int v in c { // @error

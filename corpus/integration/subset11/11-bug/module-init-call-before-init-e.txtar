@@ -1,5 +1,41 @@
 -- stdout --
 -- stderr --
+error[SEMANTIC_ERROR]: cannot call a function value before every module variable is initialized
+  --> module-init-call-before-init-e.bal:47:5
+   |
+47 |     f(); // @error
+   |     ^^^
+
+error[SEMANTIC_ERROR]: cannot call a function value before every module variable is initialized
+  --> module-init-call-before-init-e.bal:49:5
+   |
+49 |     h(); // @error
+   |     ^^^
+
+error[SEMANTIC_ERROR]: cannot call a function value before every module variable is initialized
+  --> module-init-call-before-init-e.bal:50:5
+   |
+50 |     showFn(); // @error
+   |     ^^^^^^^^
+
+error[SEMANTIC_ERROR]: cannot call a function value before every module variable is initialized
+  --> module-init-call-before-init-e.bal:52:5
+   |
+52 |     k(); // @error
+   |     ^^^
+
+error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
+  --> module-init-call-before-init-e.bal:33:25
+   |
+33 | final Counter counter = new; // @error
+   |                         ^^^
+
+error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
+  --> module-init-call-before-init-e.bal:34:28
+   |
+34 | final function () showFn = show; // @error
+   |                            ^^^^
+
 error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
   --> module-init-call-before-init-e.bal:39:9
    |
@@ -41,18 +77,6 @@ error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this m
    |
 48 |     function () h = counter.show; // @error
    |                     ^^^^^^^^^^^^
-
-error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
-  --> module-init-call-before-init-e.bal:50:5
-   |
-50 |     showFn(); // @error
-   |     ^^^^^^^^
-
-error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
-  --> module-init-call-before-init-e.bal:51:21
-   |
-51 |     function () k = showFn; // @error
-   |                     ^^^^^^
 
 error[SEMANTIC_ERROR]: cannot call or refer to a method, or a function of this module, before every module variable is initialized
   --> module-init-call-before-init-e.bal:54:9
