@@ -43,6 +43,17 @@ FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 INLINE_CODE_RE = re.compile(r"(`+)(.+?)\1")
 # An escaped character, a code span, or a run of backticks that opens no span.
 CODE_SPAN_RE = re.compile(r"\\[\\`]|(`+)(?!`)(.+?)(?<!`)\1(?!`)|`+", re.DOTALL)
+THEMATIC_BREAK_RE = re.compile(r"^ {0,3}([-*_])(?: *\1){2,} *$")
+TABLE_DELIMITER_RE = re.compile(r"^ {0,3}(?=.*\|)\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$")
+QUOTE_MARKERS_RE = re.compile(r"((?: *(?:[-*+]|\d{1,9}[.)]) +)? *)((?:> ?)+)")
+# The lines that open an HTML block and may interrupt a paragraph (CommonMark HTML block kinds 1 to 6).
+HTML_BLOCK_RE = re.compile(
+    r"^ {0,3}<(?:!--|\?|![a-z]|!\[CDATA\[|(?:pre|script|style|textarea)(?: |>|$)|/?(?:address|article|aside|base|"
+    r"basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|"
+    r"footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|"
+    r"optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?: |/?>|$))",
+    re.IGNORECASE,
+)
 LIST_ITEM_RE = re.compile(r"( *(?:[-*+]|\d{1,9}[.)])) +(?=\S)")
 CODE_PATH_RE = re.compile(r"((?:[\w.+-]+/)+(?:[\w.+-]*(\.\w+))?)(?::\d+(?:[:-]\d+)?)?")
 INLINE_LINK_RE = re.compile(
@@ -183,29 +194,60 @@ def text_blocks(path: Path) -> list[tuple[int, str]]:
     """
     blocks: list[tuple[int, list[str]]] = []
     item_indents: list[int] = []  # content columns of the enclosing list items
-    previous = 0  # last line of the open paragraph, 0 when none is open
+    state = ""  # what the line above leaves open: "paragraph", "table", "pipe" (maybe a table header) or nothing
+    previous = 0
+    quote_depth = 0  # of the open block
     for number, line in markdown_lines(path):
-        text = line.expandtabs(4)
-        if not text.strip():
-            previous = 0
+        depth, text = strip_quote_markers(line.expandtabs(4))
+        content = text.strip()
+        if number != previous + 1 or not content:
+            state = ""
+        previous = number
+        if not content:
             continue
-        continues = previous == number - 1 and previous > 0
         indent = len(text) - len(text.lstrip())
-        item = LIST_ITEM_RE.match(text)
-        if item or not continues:
+        relative_indent = indent - (item_indents[-1] if item_indents else 0)
+        inner = " " * relative_indent + content
+        item = None if THEMATIC_BREAK_RE.match(inner) else LIST_ITEM_RE.match(text)
+        heading = HEADING_RE.match(inner)
+        ends_block = THEMATIC_BREAK_RE.match(inner) or (state == "paragraph" and SETEXT_UNDERLINE_RE.match(inner))
+        starts_quote = depth > quote_depth and relative_indent < 4
+        continues = state in ("paragraph", "table")
+        if item or heading or ends_block or starts_quote or HTML_BLOCK_RE.match(inner):
+            state = ""
+        if state not in ("paragraph", "table"):
+            quote_depth = depth
             while item_indents and indent < item_indents[-1]:
                 item_indents.pop()
         if not continues and indent - (item_indents[-1] if item_indents else 0) >= 4:
+            state = ""
+            continue
+        if ends_block:
+            continue
+        if state and TABLE_DELIMITER_RE.match(inner):
+            first_line, lines = blocks[-1]
+            if len(lines) > 1:  # only the last line of a paragraph is the table header
+                blocks.append((first_line + len(lines) - 1, [lines.pop()]))
+            state = "table"
             continue
         if item:
             item_indents.append(item.end())
-        content = text.strip()
-        single_line = content.startswith("|") or HEADING_RE.match(line) is not None
-        if item or single_line or not continues:
+        if state != "paragraph" or content.startswith("|"):
             blocks.append((number, []))
         blocks[-1][1].append(content)
-        previous = 0 if single_line else number
+        if heading:
+            state = ""
+        elif state != "table":
+            state = "pipe" if content.startswith("|") else "paragraph"
     return [(number, "\n".join(lines)) for number, lines in blocks]
+
+
+def strip_quote_markers(text: str) -> tuple[int, str]:
+    """Return the block quote depth of a line and the line without its quote markers."""
+    match = QUOTE_MARKERS_RE.match(text)
+    if not match:
+        return 0, text
+    return match.group(2).count(">"), match.group(1) + text[match.end() :]
 
 
 def check_code_paths(code_paths: list[Link]) -> list[str]:
