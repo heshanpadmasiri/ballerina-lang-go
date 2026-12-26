@@ -1,0 +1,61 @@
+[
+ {
+  "id": "2038-1",
+  "kind": "thread",
+  "thread_id": "PRRT_kwDOPML5vs7Ieaw2",
+  "comment_id": 5043089581,
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r5043089581",
+  "path": "corpus/bal/subset10/10-conditional-expr/nil-conditional-v.bal",
+  "line": 40,
+  "outdated": false,
+  "comments": [
+   {
+    "author": "warunalakshitha",
+    "body": "<!-- pre-pr-review:finding id=fixtures-never-param -->\n\n\ud83e\udd16 \ud83d\udfe1 **Verify** \u00b7 Test \u2014 **Rewritten fixtures rely on `never` parameters, which the spec forbids**\n\nMeasured: jBallerina rejects line 40, and the spec says a required-param's type \"must not be never\" (#2120 tracks that check); same at never-var-decl1-e.bal:27, 56 and list-rest-never1-e.bal:21 (unmarked). Keep these until #2120 lands, or drop `neverResult`, whose `abort() ?: 1` spec 6.2 already rejects? Which is intended?\n\n<details><summary>Output</summary>\n\n```text\njBallerina: ERROR [main.bal:(40:20,40:31)] a required parameter or a defaultable parameter cannot be of type 'never' or equivalent to type 'never'\nNutcracker: compiles; prints the fixture's @output\n```\n</details>",
+    "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r5043089581"
+   }
+  ]
+ },
+ {
+  "id": "2038-g1",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7546548226",
+  "author": "coderabbitai",
+  "body": "<!-- coderabbit-ai-generated:v1 -->\n\n<!-- This is an auto-generated comment: summarize by coderabbit.ai -->\n<!-- walkthrough_start -->\n\n## Walkthrough\n\n> [!WARNING]\n> Review details and warnings were omitted to fit the comment limit.\n\n<!-- walkthrough_end -->"
+ },
+ {
+  "id": "2038-g2",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-7583675050",
+  "author": "codecov",
+  "body": "## [Codecov](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?dropdown=coverage&src=pr&el=h1&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) Report\n:x: Patch coverage is `92.94118%` with `6 lines` in your changes missing coverage. Please review.\n| [Files with missing lines](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?dropdown=coverage&src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) | Patch % | Lines |\n|---|---|---|\n| [birgen/bir\\_gen.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YmlyZ2VuL2Jpcl9nZW4uZ28=) | 42.85% | [4 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n| [ast/ast.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YXN0L2FzdC5nbw==) | 0.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n| [ast/binding\\_patterns.go](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker#diff-YXN0L2JpbmRpbmdfcGF0dGVybnMuZ28=) | 95.00% | [1 Missing :warning: ](https://app.codecov.io/gh/ballerina-nutcracker/ballerina/pull/2038?src=pr&el=tree&utm_medium=referral&utm_source=github&utm_content=comment&utm_campaign=pr+comments&utm_term=ballerina-nutcracker) |\n\n:loudspeaker: Thoughts on this report? [Let us know!](https://github.com/codecov/feedback/issues/255)"
+ },
+ {
+  "id": "2038-g3",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#issuecomment-8023730282",
+  "author": "warunalakshitha",
+  "body": "<!-- pre-pr-review:summary pr=2038 diff=3ba3bc6f skill=b7eaeee5 tools=18d72ddb2 fmt=2 text=1cc83140 -->\n<!-- pre-pr-review:answered ids=never-typed-pattern-fixture,pr-closes-752-partial -->\n<!-- pre-pr-review:open ids=fixtures-never-param -->\n## \ud83e\udd16 PR review summary \u00b7 #2038\n\ud83d\udfe1 **1 Verify** (3 fixed, 1 answered) \u00b7 reviewed `0e6cf3ede`.\nStack: #1662 \u2192 #1665 \u2192 #1666 \u2192 #1702 \u2192 #1739 \u2192 #1744 \u2192 #1860 \u2192 #1862 \u2192 #1868 \u2192 #1871 \u2192 #1897 \u2192 #1911 \u2192 #1912 \u2192 #1913 \u2192 #1922 \u2192 #1942 \u2192 #1944 \u2192 #1947 \u2192 #1949 \u2192 #1950 \u2192 #1966 \u2192 #1968 \u2192 #1970 \u2192 #1981 \u2192 #1984 \u2192 #1996 \u2192 #1999 \u2192 #2032 \u2192 #2034 \u2192 #2035 \u2192 #2037 \u2192 **#2038** \u2192 #2039 \u2192 #2040 \u2192 #2041 \u2192 #2065 \u2192 #2069 \u2192 #2074 \u2192 #2075 \u2192 #2085 \u00b7 reviewed as a unit at `c52b3ab2c`.\nChecked: never decl rule: valid forms unchanged \u2714 \u00b7 every commit builds \u2714 \u00b7 -race \u00d710 on changed fixtures \u2714 \u00b7 goldens regenerated, sources same \u2714\n\n- Read line by line: semantics/internal/{types/*, common/binding_pattern.go, analysis/**, cfg/*}, semtypes/list_proj.go\n- Subset doc: Updated: list binding patterns and the rest restriction in subset11.md; the never deviation is gone (now rejected)\n"
+ },
+ {
+  "id": "2038-g4",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#pullrequestreview-6347129743",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `4313777e7`."
+ },
+ {
+  "id": "2038-g5",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#pullrequestreview-6364716518",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `1501701ca`."
+ },
+ {
+  "id": "2038-g6",
+  "kind": "general",
+  "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#pullrequestreview-6492254017",
+  "author": "warunalakshitha",
+  "body": "\ud83e\udd16 PR review \u2014 inline findings for `561819e5d`."
+ }
+]
