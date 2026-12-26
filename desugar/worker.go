@@ -48,6 +48,11 @@ func desugarWorkerRegion(cx *functionContext, body *ast.BLangBlockFunctionBody) 
 	latchDef, latchRef := assignToLocal(cx, createLangInternalInvocation(cx, "createLatch", semtypes.Handle, nil, pos), pos)
 	stmts := make([]ast.StatementNode, 0, 3*len(workers)+2)
 	stmts = append(stmts, latchDef)
+	for _, worker := range workers {
+		if returnType := worker.ReturnType.TypeDescriptor; returnType != nil {
+			stmts = append(stmts, desugarLocalTypeDesc(cx, returnType)...)
+		}
+	}
 
 	slotRefs := make([]*ast.BLangVarRef, len(workers))
 	cx.workerFutureSlots = make(map[model.SymbolRef]*ast.BLangVarRef, len(workers))

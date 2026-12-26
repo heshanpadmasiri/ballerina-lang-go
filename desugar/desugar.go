@@ -261,6 +261,9 @@ type functionContext struct {
 	loopVarStack         []ast.LExpr // Stack to track loop variables (nil for while, varRef for desugared foreach)
 	generatedFunctions   []*ast.BLangFunction
 	workerFutureSlots    map[model.SymbolRef]*ast.BLangVarRef
+	// querySetup has the statements that run before the loops of the innermost query being desugared,
+	// nil outside a query.
+	querySetup *[]ast.StatementNode
 	// uniqueNamePrefix is unique within the module. Append to it to build
 	// unique names for generated functions, prefixing the result with a
 	// `$<kind>` tag (see constants.WorkerClosurePrefix) so generated names group by
@@ -361,6 +364,14 @@ func (ctx *functionContext) currentLoopVar() ast.LExpr {
 		return nil
 	}
 	return ctx.loopVarStack[len(ctx.loopVarStack)-1]
+}
+
+// enterQuery makes setup the statements that run before the loops of the query being desugared, until
+// the returned function is called.
+func (ctx *functionContext) enterQuery(setup *[]ast.StatementNode) (exit func()) {
+	enclosing := ctx.querySetup
+	ctx.querySetup = setup
+	return func() { ctx.querySetup = enclosing }
 }
 
 func (ctx *functionContext) nextDesugarSymbolName() string {
@@ -1350,6 +1361,8 @@ type desugaredTypeDescResult struct {
 }
 
 // desugarLocalTypeDesc desugars the defaults of a type descriptor written inside a function.
+// In a query, the parameter defaults are declared before the loops: each loop declares the variables of
+// the query again, so any of them can call a function whose type is written in an earlier clause.
 func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.StatementNode {
 	return desugarLocalTypeDescDefaults(cx, desugarTypeDesc(cx, typeDesc, cx.currentScope()))
 }
@@ -1364,7 +1377,11 @@ func desugarLocalTypeDescDefaults(cx *functionContext, defaults desugaredTypeDes
 		}
 		paramDefaults := &BLangLocalParamDefaults{Functions: functions}
 		paramDefaults.SetPosition(functions[0].GetPosition())
-		stmts = append(stmts, paramDefaults)
+		if cx.querySetup != nil {
+			*cx.querySetup = append(*cx.querySetup, paramDefaults)
+		} else {
+			stmts = append(stmts, paramDefaults)
+		}
 	}
 	for _, field := range defaults.recordFields {
 		stmts = append(stmts, desugarRecordFieldDefault(cx, field))
@@ -1537,11 +1554,16 @@ func desugarTopLevelTypeDescs(cx *packageContext, pkg *ast.BLangPackage) {
 			cx.internalError("type definition has no BType type descriptor", defn.GetPosition())
 			return
 		}
-		result := desugarTypeDesc(cx, typeDesc, nil)
-		pkg.Functions = append(pkg.Functions, result.functions...)
-		for _, rf := range result.recordFields {
-			pkg.Functions = append(pkg.Functions, rf.fn)
-		}
+		desugarModuleTypeDesc(cx, pkg, typeDesc)
+	}
+}
+
+// desugarModuleTypeDesc desugars the defaults of a type descriptor written outside functions.
+func desugarModuleTypeDesc(cx *packageContext, pkg *ast.BLangPackage, typeDesc ast.BType) {
+	result := desugarTypeDesc(cx, typeDesc, nil)
+	pkg.Functions = append(pkg.Functions, result.functions...)
+	for _, field := range result.recordFields {
+		pkg.Functions = append(pkg.Functions, field.fn)
 	}
 }
 
@@ -1688,11 +1710,7 @@ func desugarGlobalVars(pkgCtx *packageContext, pkg *ast.BLangPackage) {
 	for i := range pkg.GlobalVars {
 		gv := pkg.GlobalVars[i].Var
 		if typeNode := gv.TypeNode(); typeNode != nil {
-			result := desugarTypeDesc(pkgCtx, typeNode, nil)
-			pkg.Functions = append(pkg.Functions, result.functions...)
-			for _, field := range result.recordFields {
-				pkg.Functions = append(pkg.Functions, field.fn)
-			}
+			desugarModuleTypeDesc(pkgCtx, pkg, typeNode)
 			continue
 		}
 		pkgCtx.addDefaultClosureOwner(gv.Expr)
@@ -1707,8 +1725,11 @@ func desugarTopLevelFunctionDefaults(pkgCtx *packageContext, pkg *ast.BLangPacka
 	}
 }
 
-func desugarClassMethodDefaults(pkgCtx *packageContext, pkg *ast.BLangPackage) {
-	desugarObjectMethodDefaults := func(initFn *ast.BLangFunction, methods map[string]*ast.BLangFunction, resourceMethods []*ast.BLangResourceMethod) {
+func desugarClassDefaults(pkgCtx *packageContext, pkg *ast.BLangPackage) {
+	desugarObjectDefaults := func(fields []*ast.BLangVariable, initFn *ast.BLangFunction, methods map[string]*ast.BLangFunction, resourceMethods []*ast.BLangResourceMethod) {
+		for _, field := range fields {
+			desugarModuleTypeDesc(pkgCtx, pkg, field.TypeNode())
+		}
 		if initFn != nil {
 			pkg.Functions = append(pkg.Functions, desugarFunctionParamDefaults(pkgCtx, initFn, initFn.Symbol(), initFn.Scope())...)
 		}
@@ -1722,11 +1743,11 @@ func desugarClassMethodDefaults(pkgCtx *packageContext, pkg *ast.BLangPackage) {
 	}
 	for i := range pkg.ClassDefinitions {
 		classDef := pkg.ClassDefinitions[i]
-		desugarObjectMethodDefaults(classDef.InitFunction, classDef.Methods, classDef.ResourceMethods)
+		desugarObjectDefaults(classDef.Fields, classDef.InitFunction, classDef.Methods, classDef.ResourceMethods)
 	}
 	for i := range pkg.Services {
 		svc := pkg.Services[i]
-		desugarObjectMethodDefaults(svc.InitFunction, svc.Methods, svc.ResourceMethods)
+		desugarObjectDefaults(svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods)
 	}
 }
 
@@ -1788,7 +1809,7 @@ func DesugarPackage(compilerCtx *context.CompilerContext, pkg *ast.BLangPackage,
 	runPreludeStep(span, "Type Descriptors", func() { desugarTopLevelTypeDescs(pkgCtx, pkg) })
 	runPreludeStep(span, "Global Variables", func() { desugarGlobalVars(pkgCtx, pkg) })
 	runPreludeStep(span, "Function Defaults", func() { desugarTopLevelFunctionDefaults(pkgCtx, pkg) })
-	runPreludeStep(span, "Class Method Defaults", func() { desugarClassMethodDefaults(pkgCtx, pkg) })
+	runPreludeStep(span, "Class Defaults", func() { desugarClassDefaults(pkgCtx, pkg) })
 
 	desugarObject := func(class *ast.BLangClassDefinition) []*ast.BLangFunction {
 		classSpan := span.StartChild("Class", class.Name.GetValue())

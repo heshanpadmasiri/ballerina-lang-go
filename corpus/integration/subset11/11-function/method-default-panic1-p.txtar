@@ -1,0 +1,8 @@
+-- stdout --
+3
+true
+-- stderr --
+error: no default for 8
+        at reject(method-default-panic1-p.bal:20)
+           main(method-default-panic1-p.bal:24)
+           main(method-default-panic1-p.bal:34)

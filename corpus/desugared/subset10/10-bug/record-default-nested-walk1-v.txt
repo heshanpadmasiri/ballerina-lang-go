@@ -41,6 +41,13 @@
     (return-type-desc (position 19:32 19:35)
       (value-type (position 19:32 19:35) any)))
     (block-function-body (position 19:36 21:2)
+      (var-def (position 20:50 20:51)
+        (variable (position 20:50 20:51) $desugar$0 (position <built-in>) (expr
+          (lambda (position 20:50 20:51)
+            (function (position 20:50 20:51) $default$0 (position 20:50 20:51) () ()
+              (block-function-body (position 20:50 20:51)
+                (return (position 20:50 20:51)
+                  (literal (position 20:50 20:51) 2))))))))
       (return (position 20:5 20:71)
         (lambda (position 20:12 20:70)
           (function (position 20:12 20:70) $anonFunc$_0 (position <built-in>) () (

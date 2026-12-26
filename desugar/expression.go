@@ -941,9 +941,7 @@ func walkTrapExpr(cx *functionContext, expr *ast.BLangTrapExpr) desugaredNode[as
 func walkLambdaFunction(cx *functionContext, expr *ast.BLangLambdaFunction) desugaredNode[ast.BLangActionOrExpression] {
 	var initStmts []ast.StatementNode
 	if expr.Function != nil {
-		if cx.pkgCtx.needsDefaultClosures(expr.Function.Symbol()) {
-			initStmts = desugarLambdaDefaults(cx, expr.Function)
-		}
+		initStmts = desugarLambdaDefaults(cx, expr.Function)
 		expr.Function = desugarNestedFunction(cx, expr.Function)
 	}
 
@@ -956,7 +954,10 @@ func walkLambdaFunction(cx *functionContext, expr *ast.BLangLambdaFunction) desu
 // desugarLambdaDefaults creates the default closures of an anonymous function's signature as local closures,
 // evaluated with the anonymous function, so that they capture the variables of the enclosing function.
 func desugarLambdaDefaults(cx *functionContext, fn *ast.BLangFunction) []ast.StatementNode {
-	closures := desugarParamDefaultClosures(cx, fn, fn.Symbol())
+	var closures []*ast.BLangFunction
+	if cx.pkgCtx.needsDefaultClosures(fn.Symbol()) {
+		closures = desugarParamDefaultClosures(cx, fn, fn.Symbol())
+	}
 	types := desugarSignatureTypeDescs(cx, fn, fn.Scope())
 	types.functions = append(closures, types.functions...)
 	return desugarLocalTypeDescDefaults(cx, types)

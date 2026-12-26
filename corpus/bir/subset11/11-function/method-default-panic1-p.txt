@@ -1,0 +1,105 @@
+module $anon.. v 0.0.0;
+class Counter {
+
+  add(int,int) -> int{
+    bb0 {
+      %5 = a;
+      %6 = b;
+      %4 = + %5 %6;
+      %0 = %4;
+      return;
+    }
+  }
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+}
+reject(int) -> int{
+  bb0 {
+    %3 = ConstantLoad no default for 
+    %4 = n;
+    %5 = invoke-direct ballerina/lang.value:toString(%4) -> bb1;
+  }
+  bb1 {
+    %2 = + %3 %5;
+    %6 = newError error(%2)
+    panic %6;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newObject $anon/.:Counter
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
+  }
+  bb1 {
+    %4 = %2 is nil
+    %4 ? bb2 : bb3;
+  }
+  bb2 {
+    %3 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %3 = %2;
+    GOTO bb4;
+  }
+  bb4 {
+    counter = %3;
+    %6 = ConstantLoad 1
+    %7 = %6;
+    %8 = ConstantLoad 2
+    %9 = %8;
+    %10 = invoke-indirect counter.add(%7,%9) as (a, b = $default$0) -> bb5;
+  }
+  bb5 {
+    %11 = %10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
+  }
+  bb6 {
+    GOTO bb7;
+  }
+  bb7 {
+    %14 = ConstantLoad 7
+    %15 = %14;
+    %16 = invoke-indirect counter.add(%15) as (a, b = $default$0) -> bb8;
+  }
+  bb8 {
+    %13 = %16;
+    GOTO bb9;
+  }
+  bb9 {
+    trapped = %13;
+    %18 = trapped is error
+    %19 = %18;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb10;
+  }
+  bb10 {
+    %21 = ConstantLoad 8
+    %22 = %21;
+    %23 = invoke-indirect counter.add(%22) as (a, b = $default$0) -> bb11;
+  }
+  bb11 {
+    %24 = %23;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb12;
+  }
+  bb12 {
+    return;
+  }
+  
+  error-table {
+    [bb7, bb8] -> bb9, %13
+  }
+}
+$default$0(int) -> int{
+  bb0 {
+    %2 = a;
+    %3 = invoke-direct $anon/.:reject(%2) -> bb1;
+  }
+  bb1 {
+    %0 = %3;
+    return;
+  }
+}

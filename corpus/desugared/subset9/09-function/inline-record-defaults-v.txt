@@ -98,6 +98,13 @@
                 (key (position 37:21 37:22)
                   (literal (position 37:21 37:22) a))
                 (literal (position 37:24 37:25) 6))))))))
+      (var-def (position 39:51 39:52)
+        (variable (position 39:51 39:52) $desugar$1 (position <built-in>) (expr
+          (lambda (position 39:51 39:52)
+            (function (position 39:51 39:52) $default$8 (position 39:51 39:52) () ()
+              (block-function-body (position 39:51 39:52)
+                (return (position 39:51 39:52)
+                  (literal (position 39:51 39:52) 7))))))))
       (var-def (position 39:5 47:7)
         (variable (position 39:5 47:7) outerFn (position 39:13 39:20) (type
           (user-defined-type (position 39:5 39:12) OuterFn (position 39:5 39:12))) (expr
@@ -111,6 +118,13 @@
               (return-type-desc (position 39:68 39:71)
                 (value-type (position 39:68 39:71) int)))
               (block-function-body (position 39:72 47:6)
+                (var-def (position 40:55 40:56)
+                  (variable (position 40:55 40:56) $desugar$0 (position <built-in>) (expr
+                    (lambda (position 40:55 40:56)
+                      (function (position 40:55 40:56) $default$9 (position 40:55 40:56) () ()
+                        (block-function-body (position 40:55 40:56)
+                          (return (position 40:55 40:56)
+                            (literal (position 40:55 40:56) 8))))))))
                 (var-def (position 40:9 45:11)
                   (variable (position 40:9 45:11) innerFn (position 40:17 40:24) (type
                     (user-defined-type (position 40:9 40:16) InnerFn (position 40:9 40:16))) (expr
@@ -124,6 +138,13 @@
                         (return-type-desc (position 40:72 40:75)
                           (value-type (position 40:72 40:75) int)))
                         (block-function-body (position 40:76 45:10)
+                          (var-def (position 41:61 41:62)
+                            (variable (position 41:61 41:62) $desugar$0 (position <built-in>) (expr
+                              (lambda (position 41:61 41:62)
+                                (function (position 41:61 41:62) $default$10 (position 41:61 41:62) () ()
+                                  (block-function-body (position 41:61 41:62)
+                                    (return (position 41:61 41:62)
+                                      (literal (position 41:61 41:62) 9))))))))
                           (var-def (position 41:13 43:15)
                             (variable (position 41:13 43:15) nestedFn (position 41:22 41:30) (type
                               (user-defined-type (position 41:13 41:21) NestedFn (position 41:13 41:21))) (expr

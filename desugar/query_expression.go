@@ -54,6 +54,7 @@ func walkQueryExpr(cx *functionContext, expr *ast.BLangQueryExpr) desugaredNode[
 	basePos := expr.GetPosition()
 
 	var initStmts []ast.StatementNode
+	defer cx.enterQuery(&initStmts)()
 	collRef, keysRef, lenRef, ok := createQueryCollectionSource(cx, &initStmts, fromClause.Collection, basePos)
 	if !ok {
 		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
@@ -98,6 +99,7 @@ func walkQueryExpr(cx *functionContext, expr *ast.BLangQueryExpr) desugaredNode[
 		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
 	}
 	initStmts = append(initStmts, createQueryBindingDeclarations(loopBindings, basePos)...)
+	declareQueryVariableTypeDefaults(cx, fromClause.VariableDefinitionNode)
 	loopBinding := loopBindings[0]
 	stageInput := queryOrderStageInput{
 		rowCountRef: lenRef,
@@ -266,6 +268,7 @@ func walkQueryExprWithRows(
 	resultTy := queryResultVariableType(cx, expr)
 	basePos := expr.GetPosition()
 	var initStmts []ast.StatementNode
+	defer cx.enterQuery(&initStmts)()
 
 	resultName, resultSymbol := cx.addDesugardSymbol(resultTy, model.SymbolKindVariable, basePos)
 	resultVar := &ast.BLangVariable{
@@ -383,6 +386,7 @@ func appendInitialQueryRows(
 		return nil, false
 	}
 	*initStmts = append(*initStmts, createQueryBindingDeclarations(loopBindings, pos)...)
+	declareQueryVariableTypeDefaults(cx, fromClause.VariableDefinitionNode)
 	collRef, keysRef, rowCountRef, ok := createQueryCollectionSource(cx, initStmts, fromClause.Collection, pos)
 	if !ok {
 		return nil, false
@@ -462,6 +466,17 @@ func queryRowBindingsFromVarDef(
 		bindings = append(bindings, queryRowBinding{varName: v.Name, symbol: v.Symbol(), valueTy: cx.symbolType(v.Symbol())})
 	}
 	return bindings, true
+}
+
+// declareQueryVariableTypeDefaults declares the defaults of the type of a query variable, which can capture the
+// variables declared before it.
+func declareQueryVariableTypeDefaults(cx *functionContext, varDef *ast.BLangVariableDef) {
+	typeNode := varDef.Var.TypeNode()
+	if typeNode == nil {
+		return
+	}
+	fieldDefaults := desugarLocalTypeDesc(cx, typeNode)
+	*cx.querySetup = append(*cx.querySetup, fieldDefaults...)
 }
 
 func createQueryBindingDeclarations(bindings []queryRowBinding, pos diagnostics.Location) []ast.StatementNode {
@@ -602,6 +617,7 @@ func applyQueryLetClauseToRows(
 			return nil, false
 		}
 		*initStmts = append(*initStmts, createQueryBindingDeclarations(letBindings, pos)...)
+		declareQueryVariableTypeDefaults(cx, varDef)
 		letResult := walkExpression(cx, varDef.Var.Expr)
 		bodyStmts = append(bodyStmts, createQueryClauseAssignment(cx, letBindings[0], letResult, pos)...)
 
@@ -986,6 +1002,7 @@ func appendQueryJoinClauseRows(
 		return nil, nil, false
 	}
 	*initStmts = append(*initStmts, createQueryBindingDeclarations(joinBindings, pos)...)
+	declareQueryVariableTypeDefaults(cx, clause.VariableDefinitionNode)
 
 	newRowsRef := createQueryListStore(cx, initStmts, pos)
 	rowCountRef, ok := createQueryLengthRef(cx, initStmts, rowsRef, pos)
@@ -1838,6 +1855,7 @@ func appendQueryIntermediateClauseStmts(
 						declaredBindings[binding.symbol] = true
 					}
 				}
+				declareQueryVariableTypeDefaults(cx, varDef)
 				letResult := walkExpression(cx, varDef.Var.Expr)
 				bodyStmts = append(bodyStmts, createQueryClauseAssignment(cx, letBindings[0], letResult, clause.GetPosition())...)
 			}

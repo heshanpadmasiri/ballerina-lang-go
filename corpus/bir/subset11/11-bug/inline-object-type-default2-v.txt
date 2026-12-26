@@ -1,0 +1,874 @@
+module $anon.. v 0.0.0;
+class Runner {
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+
+  run(int) -> int{
+    bb0 {
+      %4 = s;
+      %5 = ConstantLoad 1
+      %6 = %5;
+      %3 = + %4 %6;
+      %0 = %3;
+      return;
+    }
+  }
+}
+class Holder {
+  runner object { function run(int) returns int }
+
+  init() -> nil{
+    bb0 {
+      %2 = newObject $anon/.:Runner
+      %3 = invoke-direct $anon/.:Runner.init(%2) -> bb1;
+    }
+    bb1 {
+      %5 = %3 is nil
+      %5 ? bb2 : bb3;
+    }
+    bb2 {
+      %4 = %2;
+      GOTO bb4;
+    }
+    bb3 {
+      %4 = %3;
+      GOTO bb4;
+    }
+    bb4 {
+      %6 = ConstantLoad runner
+      self[%6] = %4;
+      return;
+    }
+  }
+}
+applyRunner(function(object { function run(int) returns int }) returns int) -> int{
+  bb0 {
+    %2 = newObject $anon/.:Runner
+    %3 = invoke-direct $anon/.:Runner.init(%2) -> bb1;
+  }
+  bb1 {
+    %5 = %3 is nil
+    %5 ? bb2 : bb3;
+  }
+  bb2 {
+    %4 = %2;
+    GOTO bb4;
+  }
+  bb3 {
+    %4 = %3;
+    GOTO bb4;
+  }
+  bb4 {
+    %6 = invoke-indirect f(%4) as () -> bb5;
+  }
+  bb5 {
+    %0 = %6;
+    return;
+  }
+}
+applyFunction(function(function(int, int) returns int) returns int) -> int{
+  bb0 {
+    %2 = fp $anon/.:$anonFunc$_0
+    %3 = invoke-indirect f(%2) as () -> bb1;
+  }
+  bb1 {
+    %0 = %3;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newObject $anon/.:Holder
+    %2 = invoke-direct $anon/.:Holder.init(%1) -> bb1;
+  }
+  bb1 {
+    %4 = %2 is nil
+    %4 ? bb2 : bb3;
+  }
+  bb2 {
+    %3 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %3 = %2;
+    GOTO bb4;
+  }
+  bb4 {
+    holder = %3;
+    %7 = ConstantLoad runner
+    %6 = holder[%7];
+    %8 = ConstantLoad 1
+    %9 = %8;
+    %10 = invoke-indirect %6.run(%9) as (s = $default$1) -> bb5;
+  }
+  bb5 {
+    %11 = %10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
+  }
+  bb6 {
+    %14 = ConstantLoad runner
+    %13 = holder[%14];
+    %15 = invoke-indirect %13.run() as (s = $default$1) -> bb7;
+  }
+  bb7 {
+    %16 = %15;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb8;
+  }
+  bb8 {
+    %18 = ConstantLoad 8
+    offset = %18;
+    %20 = closure_fp $anon/.:$anonFunc$_1
+    %21 = invoke-direct $anon/.:applyRunner(%20) -> bb9;
+  }
+  bb9 {
+    %22 = %21;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb10;
+  }
+  bb10 {
+    %24 = closure_fp $anon/.:$anonFunc$_2
+    %25 = invoke-direct $anon/.:applyFunction(%24) -> bb11;
+  }
+  bb11 {
+    %26 = %25;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb12;
+  }
+  bb12 {
+    %28 = invoke-direct $anon/.:runWorker() -> bb13;
+  }
+  bb13 {
+    %29 = newObject $anon/.:Runner
+    %30 = invoke-direct $anon/.:Runner.init(%29) -> bb14;
+  }
+  bb14 {
+    %32 = %30 is nil
+    %32 ? bb15 : bb16;
+  }
+  bb15 {
+    %31 = %29;
+    GOTO bb17;
+  }
+  bb16 {
+    %31 = %30;
+    GOTO bb17;
+  }
+  bb17 {
+    %33 = ConstantLoad 1
+    %34 = newArray [object { function run(int) returns int }...][%33]{%31}
+    runners = %34;
+    %36 = newObject $anon/.:Runner
+    %37 = invoke-direct $anon/.:Runner.init(%36) -> bb18;
+  }
+  bb18 {
+    %39 = %37 is nil
+    %39 ? bb19 : bb20;
+  }
+  bb19 {
+    %38 = %36;
+    GOTO bb21;
+  }
+  bb20 {
+    %38 = %37;
+    GOTO bb21;
+  }
+  bb21 {
+    %40 = ConstantLoad 1
+    %41 = newArray [any...][%40]{%38}
+    values = %41;
+    $desugar$0 = runners;
+    %44 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb22;
+  }
+  bb22 {
+    $desugar$1 = %44;
+    %46 = ConstantLoad 0
+    %47 = newArray list[%46]{}
+    $desugar$2 = %47;
+    %50 = ConstantLoad 0
+    $desugar$3 = %50;
+    GOTO bb23;
+  }
+  bb23 {
+    %53 = $desugar$3;
+    %54 = $desugar$1;
+    %52 = < %53 %54;
+    %52 ? bb24 : bb25;
+  }
+  bb24 {
+    PushScopeFrame 19
+    %0 = (1, $desugar$0)[(1, $desugar$3)];
+    (1, r) = %0;
+    %1 = (1, $desugar$2);
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %6 = invoke-indirect (1, r).run(%5) as (s = $default$4) scope 1 -> bb26;
+  }
+  bb25 {
+    %55 = invoke-direct ballerina/io:println($desugar$2) -> bb29;
+  }
+  bb26 {
+    %7 = %6;
+    %8 = ConstantLoad 100
+    %9 = %8;
+    %3 = * %7 %9;
+    %10 = %3;
+    %11 = invoke-indirect (1, r).run() as (s = $default$4) scope 1 -> bb27;
+  }
+  bb27 {
+    %12 = %11;
+    %2 = + %10 %12;
+    %13 = %2;
+    %14 = invoke-direct ballerina/lang.array:push(%1,%13) -> bb28;
+  }
+  bb28 {
+    %16 = (1, $desugar$3);
+    %17 = ConstantLoad 1
+    %18 = %17;
+    %15 = + %16 %18;
+    (1, $desugar$3) = %15;
+    PopScopeFrame
+    GOTO bb23;
+  }
+  bb29 {
+    %56 = ConstantLoad 2
+    %57 = ConstantLoad 1
+    %58 = ConstantLoad 2
+    %59 = newArray [int, int, never...][%58]{%56, %57}
+    $desugar$4 = %59;
+    %61 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb30;
+  }
+  bb30 {
+    $desugar$5 = %61;
+    %63 = ConstantLoad 0
+    %64 = newArray list[%63]{}
+    $desugar$6 = %64;
+    %67 = ConstantLoad 0
+    %68 = newArray list[%67]{}
+    $desugar$7 = %68;
+    %70 = ConstantLoad 0
+    %71 = newArray list[%70]{}
+    $desugar$8 = %71;
+    %74 = ConstantLoad 0
+    %75 = newArray list[%74]{}
+    $desugar$9 = %75;
+    %77 = ConstantLoad 0
+    %78 = newArray list[%77]{}
+    $desugar$10 = %78;
+    %80 = invoke-direct ballerina/lang.array:push($desugar$10,$desugar$9) -> bb31;
+  }
+  bb31 {
+    %81 = ConstantLoad 0
+    $desugar$11 = %81;
+    GOTO bb32;
+  }
+  bb32 {
+    %84 = $desugar$11;
+    %85 = $desugar$5;
+    %83 = < %84 %85;
+    %83 ? bb33 : bb34;
+  }
+  bb33 {
+    PushScopeFrame 15
+    %0 = (1, $desugar$4)[(1, $desugar$11)];
+    (1, i) = %0;
+    %1 = newObject $anon/.:Runner
+    %2 = invoke-direct $anon/.:Runner.init(%1) -> bb35;
+  }
+  bb34 {
+    %86 = ConstantLoad true
+    %87 = ConstantLoad 1
+    %88 = newArray list[%87]{%86}
+    %89 = invoke-direct ballerina/lang.__internal:querySort($desugar$7,%88,$desugar$8,$desugar$10) -> bb42;
+  }
+  bb35 {
+    %4 = %2 is nil
+    %4 ? bb36 : bb37;
+  }
+  bb36 {
+    %3 = %1;
+    GOTO bb38;
+  }
+  bb37 {
+    %3 = %2;
+    GOTO bb38;
+  }
+  bb38 {
+    (1, r) = %3;
+    %5 = ConstantLoad 1
+    %6 = newArray list[%5]{(1, i)}
+    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$7),%6) -> bb39;
+  }
+  bb39 {
+    %8 = (1, $desugar$11);
+    %9 = invoke-direct ballerina/lang.array:push((1, $desugar$8),%8) -> bb40;
+  }
+  bb40 {
+    %10 = invoke-direct ballerina/lang.array:push((1, $desugar$9),(1, r)) -> bb41;
+  }
+  bb41 {
+    %12 = (1, $desugar$11);
+    %13 = ConstantLoad 1
+    %14 = %13;
+    %11 = + %12 %14;
+    (1, $desugar$11) = %11;
+    PopScopeFrame
+    GOTO bb32;
+  }
+  bb42 {
+    %90 = invoke-direct ballerina/lang.array:length($desugar$8) -> bb43;
+  }
+  bb43 {
+    $desugar$12 = %90;
+    %92 = ConstantLoad 0
+    $desugar$13 = %92;
+    GOTO bb44;
+  }
+  bb44 {
+    %95 = $desugar$13;
+    %96 = $desugar$12;
+    %94 = < %95 %96;
+    %94 ? bb45 : bb46;
+  }
+  bb45 {
+    PushScopeFrame 11
+    %1 = (1, $desugar$8)[(1, $desugar$13)];
+    %0 = (1, $desugar$4)[%1];
+    (1, i) = %0;
+    %2 = (1, $desugar$9)[(1, $desugar$13)];
+    (1, r) = %2;
+    %3 = (1, $desugar$6);
+    %4 = invoke-indirect (1, r).run() as (s = $default$5) scope 1 -> bb47;
+  }
+  bb46 {
+    %97 = invoke-direct ballerina/io:println($desugar$6) -> bb49;
+  }
+  bb47 {
+    %5 = %4;
+    %6 = invoke-direct ballerina/lang.array:push(%3,%5) -> bb48;
+  }
+  bb48 {
+    %8 = (1, $desugar$13);
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %7 = + %8 %10;
+    (1, $desugar$13) = %7;
+    PopScopeFrame
+    GOTO bb44;
+  }
+  bb49 {
+    %98 = ConstantLoad 0
+    %99 = newArray list[%98]{}
+    $desugar$14 = %99;
+    %101 = ConstantLoad 0
+    %102 = newArray list[%101]{}
+    $desugar$15 = %102;
+    %105 = ConstantLoad 1
+    %106 = ConstantLoad 2
+    %107 = ConstantLoad 2
+    %108 = newArray [int, int, never...][%107]{%105, %106}
+    $desugar$16 = %108;
+    %110 = invoke-direct ballerina/lang.array:length($desugar$16) -> bb50;
+  }
+  bb50 {
+    $desugar$17 = %110;
+    %112 = ConstantLoad 0
+    $desugar$18 = %112;
+    GOTO bb51;
+  }
+  bb51 {
+    %115 = $desugar$18;
+    %116 = $desugar$17;
+    %114 = < %115 %116;
+    %114 ? bb52 : bb53;
+  }
+  bb52 {
+    PushScopeFrame 8
+    %0 = (1, $desugar$16)[(1, $desugar$18)];
+    (1, i) = %0;
+    %1 = ConstantLoad 1
+    %2 = newArray list[%1]{(1, i)}
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$15),%2) -> bb54;
+  }
+  bb53 {
+    %118 = ConstantLoad 0
+    %119 = newArray list[%118]{}
+    $desugar$19 = %119;
+    %121 = invoke-direct ballerina/lang.array:length($desugar$15) -> bb55;
+  }
+  bb54 {
+    %5 = (1, $desugar$18);
+    %6 = ConstantLoad 1
+    %7 = %6;
+    %4 = + %5 %7;
+    (1, $desugar$18) = %4;
+    PopScopeFrame
+    GOTO bb51;
+  }
+  bb55 {
+    $desugar$20 = %121;
+    %123 = ConstantLoad 0
+    $desugar$21 = %123;
+    GOTO bb56;
+  }
+  bb56 {
+    %126 = $desugar$21;
+    %127 = $desugar$20;
+    %125 = < %126 %127;
+    %125 ? bb57 : bb58;
+  }
+  bb57 {
+    PushScopeFrame 18
+    %0 = (1, $desugar$15)[(1, $desugar$21)];
+    $desugar$22 = %0;
+    %3 = ConstantLoad 0
+    %2 = $desugar$22[%3];
+    (1, i) = %2;
+    %4 = ConstantLoad 1
+    $desugar$23 = %4;
+    $desugar$24 = (1, runners);
+    %7 = invoke-direct ballerina/lang.array:length($desugar$24) -> bb59;
+  }
+  bb58 {
+    %128 = invoke-direct ballerina/lang.array:length($desugar$19) -> bb67;
+  }
+  bb59 {
+    $desugar$25 = %7;
+    %9 = ConstantLoad 0
+    $desugar$26 = %9;
+    GOTO bb60;
+  }
+  bb60 {
+    %12 = $desugar$26;
+    %13 = $desugar$25;
+    %11 = < %12 %13;
+    %11 ? bb61 : bb62;
+  }
+  bb61 {
+    PushScopeFrame 11
+    %0 = (1, $desugar$24)[(1, $desugar$26)];
+    (2, r) = %0;
+    %2 = (1, $desugar$23);
+    %3 = ConstantLoad 0
+    %4 = %3;
+    %5 = invoke-indirect (2, r).run(%4) as (s = $default$6) scope 2 -> bb63;
+  }
+  bb62 {
+    %15 = (1, $desugar$21);
+    %16 = ConstantLoad 1
+    %17 = %16;
+    %14 = + %15 %17;
+    (1, $desugar$21) = %14;
+    PopScopeFrame
+    GOTO bb56;
+  }
+  bb63 {
+    %6 = %5;
+    %1 = == %2 %6;
+    %1 ? bb64 : bb66;
+  }
+  bb64 {
+    PushScopeFrame 3
+    %0 = ConstantLoad 2
+    %1 = newArray list[%0]{(3, i), (3, r)}
+    %2 = invoke-direct ballerina/lang.array:push((3, $desugar$19),%1) -> bb65;
+  }
+  bb65 {
+    PopScopeFrame
+    GOTO bb66;
+  }
+  bb66 {
+    %8 = (1, $desugar$26);
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %7 = + %8 %10;
+    (1, $desugar$26) = %7;
+    PopScopeFrame
+    GOTO bb60;
+  }
+  bb67 {
+    $desugar$27 = %128;
+    %130 = ConstantLoad 0
+    $desugar$28 = %130;
+    GOTO bb68;
+  }
+  bb68 {
+    %133 = $desugar$28;
+    %134 = $desugar$27;
+    %132 = < %133 %134;
+    %132 ? bb69 : bb70;
+  }
+  bb69 {
+    PushScopeFrame 14
+    %0 = (1, $desugar$19)[(1, $desugar$28)];
+    $desugar$29 = %0;
+    %3 = ConstantLoad 0
+    %2 = $desugar$29[%3];
+    (1, i) = %2;
+    %5 = ConstantLoad 1
+    %4 = $desugar$29[%5];
+    (1, r) = %4;
+    %6 = (1, $desugar$14);
+    %7 = invoke-indirect (1, r).run() as (s = $default$6) scope 1 -> bb71;
+  }
+  bb70 {
+    %135 = invoke-direct ballerina/io:println($desugar$14) -> bb73;
+  }
+  bb71 {
+    %8 = %7;
+    %9 = invoke-direct ballerina/lang.array:push(%6,%8) -> bb72;
+  }
+  bb72 {
+    %11 = (1, $desugar$28);
+    %12 = ConstantLoad 1
+    %13 = %12;
+    %10 = + %11 %13;
+    (1, $desugar$28) = %10;
+    PopScopeFrame
+    GOTO bb68;
+  }
+  bb73 {
+    $desugar$30 = values;
+    %137 = invoke-direct ballerina/lang.array:length($desugar$30) -> bb74;
+  }
+  bb74 {
+    $desugar$31 = %137;
+    %139 = ConstantLoad 0
+    %140 = newArray list[%139]{}
+    $desugar$32 = %140;
+    %143 = ConstantLoad 0
+    %144 = newArray list[%143]{}
+    $desugar$33 = %144;
+    %146 = ConstantLoad 0
+    %147 = newArray list[%146]{}
+    $desugar$34 = %147;
+    %149 = ConstantLoad 0
+    %150 = newArray list[%149]{}
+    $desugar$35 = %150;
+    %152 = ConstantLoad 0
+    $desugar$36 = %152;
+    GOTO bb75;
+  }
+  bb75 {
+    %155 = $desugar$36;
+    %156 = $desugar$31;
+    %154 = < %155 %156;
+    %154 ? bb76 : bb77;
+  }
+  bb76 {
+    PushScopeFrame 12
+    %0 = (1, $desugar$30)[(1, $desugar$36)];
+    (1, v) = %0;
+    %1 = (1, v) is object { function run(int) returns int }
+    %2 = ! %1;
+    %2 ? bb78 : bb79;
+  }
+  bb77 {
+    %157 = ConstantLoad true
+    %158 = ConstantLoad 1
+    %159 = newArray list[%158]{%157}
+    %160 = invoke-direct ballerina/lang.__internal:querySort($desugar$33,%159,$desugar$34,$desugar$35) -> bb82;
+  }
+  bb78 {
+    PushScopeFrame 4
+    %1 = (2, $desugar$36);
+    %2 = ConstantLoad 1
+    %3 = %2;
+    %0 = + %1 %3;
+    (2, $desugar$36) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    GOTO bb75;
+  }
+  bb79 {
+    %3 = ConstantLoad 1
+    %4 = newArray list[%3]{(1, offset)}
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$33),%4) -> bb80;
+  }
+  bb80 {
+    %6 = (1, $desugar$36);
+    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$34),%6) -> bb81;
+  }
+  bb81 {
+    %9 = (1, $desugar$36);
+    %10 = ConstantLoad 1
+    %11 = %10;
+    %8 = + %9 %11;
+    (1, $desugar$36) = %8;
+    PopScopeFrame
+    GOTO bb75;
+  }
+  bb82 {
+    %161 = invoke-direct ballerina/lang.array:length($desugar$34) -> bb83;
+  }
+  bb83 {
+    $desugar$37 = %161;
+    %163 = ConstantLoad 0
+    $desugar$38 = %163;
+    GOTO bb84;
+  }
+  bb84 {
+    %166 = $desugar$38;
+    %167 = $desugar$37;
+    %165 = < %166 %167;
+    %165 ? bb85 : bb86;
+  }
+  bb85 {
+    PushScopeFrame 24
+    %1 = (1, $desugar$34)[(1, $desugar$38)];
+    %0 = (1, $desugar$30)[%1];
+    (1, v) = %0;
+    %2 = (1, $desugar$32);
+    %3 = ConstantLoad 1
+    %4 = ConstantLoad 2
+    %5 = ConstantLoad 2
+    %6 = newArray [int, int, never...][%5]{%3, %4}
+    $desugar$39 = %6;
+    %8 = invoke-direct ballerina/lang.array:length($desugar$39) -> bb87;
+  }
+  bb86 {
+    %168 = invoke-direct ballerina/io:println($desugar$32) -> bb94;
+  }
+  bb87 {
+    $desugar$40 = %8;
+    %10 = ConstantLoad 0
+    %11 = newArray list[%10]{}
+    $desugar$41 = %11;
+    %14 = ConstantLoad 0
+    $desugar$42 = %14;
+    GOTO bb88;
+  }
+  bb88 {
+    %17 = $desugar$42;
+    %18 = $desugar$40;
+    %16 = < %17 %18;
+    %16 ? bb89 : bb90;
+  }
+  bb89 {
+    PushScopeFrame 12
+    %0 = (1, $desugar$39)[(1, $desugar$42)];
+    (1, i) = %0;
+    %1 = (1, $desugar$41);
+    %3 = invoke-indirect (2, v).run() as (s = $default$7) scope 2 -> bb91;
+  }
+  bb90 {
+    %19 = invoke-direct ballerina/lang.array:push(%2,$desugar$41) -> bb93;
+  }
+  bb91 {
+    %4 = %3;
+    %5 = (1, i);
+    %2 = + %4 %5;
+    %6 = %2;
+    %7 = invoke-direct ballerina/lang.array:push(%1,%6) -> bb92;
+  }
+  bb92 {
+    %9 = (1, $desugar$42);
+    %10 = ConstantLoad 1
+    %11 = %10;
+    %8 = + %9 %11;
+    (1, $desugar$42) = %8;
+    PopScopeFrame
+    GOTO bb88;
+  }
+  bb93 {
+    %21 = (1, $desugar$38);
+    %22 = ConstantLoad 1
+    %23 = %22;
+    %20 = + %21 %23;
+    (1, $desugar$38) = %20;
+    PopScopeFrame
+    GOTO bb84;
+  }
+  bb94 {
+    return;
+  }
+}
+runWorker() -> nil{
+  bb0 {
+    %1 = ConstantLoad 5
+    offset = %1;
+    %3 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
+  }
+  bb1 {
+    $desugar$0 = %3;
+    %6 = closure_fp $anon/.:$worker:runWorker:A
+    $desugar$2 = %6;
+    %8 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
+  }
+  bb2 {
+    $desugar$1 = %8;
+    %9 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
+  }
+  bb3 {
+    %10 = wait $desugar$1 -> bb4;
+  }
+  bb4 {
+    runner = %10;
+    %14 = ConstantLoad 3
+    %15 = %14;
+    %16 = invoke-indirect runner.run(%15) as (s = $default$8) -> bb5;
+  }
+  bb5 {
+    %17 = %16;
+    %18 = ConstantLoad 100
+    %19 = %18;
+    %13 = * %17 %19;
+    %20 = %13;
+    %21 = invoke-indirect runner.run() as (s = $default$8) -> bb6;
+  }
+  bb6 {
+    %22 = %21;
+    %12 = + %20 %22;
+    %23 = %12;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb7;
+  }
+  bb7 {
+    return;
+  }
+}
+$anonFunc$_0(int,int) -> int{
+  bb0 {
+    %4 = a;
+    %5 = b;
+    %3 = * %4 %5;
+    %0 = %3;
+    return;
+  }
+}
+$anonFunc$_1(object { function run(int) returns int }) -> int{
+  bb0 {
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %6 = invoke-indirect r.run(%5) as (s = $default$2) scope 1 -> bb1;
+  }
+  bb1 {
+    %7 = %6;
+    %8 = ConstantLoad 100
+    %9 = %8;
+    %3 = * %7 %9;
+    %10 = %3;
+    %11 = invoke-indirect r.run() as (s = $default$2) scope 1 -> bb2;
+  }
+  bb2 {
+    %12 = %11;
+    %2 = + %10 %12;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_2(function(int, int) returns int) -> int{
+  bb0 {
+    %4 = ConstantLoad 4
+    %5 = %4;
+    %6 = ConstantLoad 2
+    %7 = %6;
+    %8 = invoke-indirect f(%5,%7) as (a, b = $default$3) scope 1 -> bb1;
+  }
+  bb1 {
+    %9 = %8;
+    %10 = ConstantLoad 100
+    %11 = %10;
+    %3 = * %9 %11;
+    %12 = %3;
+    %13 = ConstantLoad 4
+    %14 = %13;
+    %15 = invoke-indirect f(%14) as (a, b = $default$3) scope 1 -> bb2;
+  }
+  bb2 {
+    %16 = %15;
+    %2 = + %12 %16;
+    %0 = %2;
+    return;
+  }
+}
+$default$0() -> int{
+  bb0 {
+    %1 = ConstantLoad 0
+    %0 = %1;
+    return;
+  }
+}
+$default$1() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
+    %0 = %1;
+    return;
+  }
+}
+$default$2() -> int{
+  bb0 {
+    %0 = (1, offset);
+    return;
+  }
+}
+$default$3(int) -> int{
+  bb0 {
+    %0 = (1, offset);
+    return;
+  }
+}
+$default$4() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
+    %0 = %1;
+    return;
+  }
+}
+$default$5() -> int{
+  bb0 {
+    %2 = (1, i);
+    %3 = ConstantLoad 10
+    %4 = %3;
+    %1 = * %2 %4;
+    %0 = %1;
+    return;
+  }
+}
+$default$6() -> int{
+  bb0 {
+    %2 = (1, i);
+    %3 = ConstantLoad 10
+    %4 = %3;
+    %1 = * %2 %4;
+    %0 = %1;
+    return;
+  }
+}
+$default$7() -> int{
+  bb0 {
+    %0 = (1, offset);
+    return;
+  }
+}
+$default$8() -> int{
+  bb0 {
+    %0 = (1, offset);
+    return;
+  }
+}
+$worker:runWorker:A() -> object { function run(int) returns int }{
+  bb0 {
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
+  }
+  bb1 {
+    %2 = newObject $anon/.:Runner
+    %3 = invoke-direct $anon/.:Runner.init(%2) -> bb2;
+  }
+  bb2 {
+    %5 = %3 is nil
+    %5 ? bb3 : bb4;
+  }
+  bb3 {
+    %4 = %2;
+    GOTO bb5;
+  }
+  bb4 {
+    %4 = %3;
+    GOTO bb5;
+  }
+  bb5 {
+    %0 = %4;
+    return;
+  }
+}
