@@ -58,36 +58,45 @@ main() -> nil{
     value = %3;
     y = value;
     %6 = newObject $anon/.:First
-    %7 = <{| a: int, never... |}>(y)
-    %8 = ConstantLoad 1
-    %9 = %6.init(%7,%8) -> bb1;
+    %7 = fp $anon/.:$default$0
+    $desugar$0 = %7;
+    %9 = <{| a: int, never... |}>(y)
+    %10 = ConstantLoad 1
+    %11 = %6.init(%9,%10) -> bb1;
   }
   bb1 {
-    %11 = %9 is nil
-    %11 ? bb2 : bb3;
+    %13 = %11 is nil
+    %13 ? bb2 : bb3;
   }
   bb2 {
-    %10 = %6;
+    %12 = %6;
     GOTO bb4;
   }
   bb3 {
-    %10 = %9;
+    %12 = %11;
     GOTO bb4;
   }
   bb4 {
-    c = %10;
-    %13 = c.kind() -> bb5;
+    c = %12;
+    %15 = c.kind() -> bb5;
   }
   bb5 {
-    %14 = println(%13) -> bb6;
+    %16 = println(%15) -> bb6;
   }
   bb6 {
-    %16 = ConstantLoad a
-    %15 = c[%16];
-    %17 = %15;
-    %18 = println(%17) -> bb7;
+    %18 = ConstantLoad a
+    %17 = c[%18];
+    %19 = %17;
+    %20 = println(%19) -> bb7;
   }
   bb7 {
+    return;
+  }
+}
+$default$0() -> int{
+  bb0 {
+    %1 = ConstantLoad 1
+    %0 = %1;
     return;
   }
 }

@@ -1,0 +1,88 @@
+(Runner
+  (run
+    (bb0 () ()
+      (return (position 21:9 21:26)
+        (binary-expr (position 21:16 21:25) +
+          (simple-var-ref (position 21:16 21:21) steps (position 21:16 21:21))
+          (literal (position 21:24 21:25) 1)))
+    )
+  )
+)
+(main
+  (bb0 () (bb1 bb2)
+    (var-def (position 26:5 26:21)
+      (variable (position 26:5 26:21) offset (position 26:9 26:15) (type
+        (value-type (position 26:5 26:8) int)) (expr
+        (literal (position 26:18 26:20) 20))))
+    (var-def (position 27:5 27:30)
+      (variable (position 27:5 27:30) value (position 27:9 27:14) (type
+        (value-type (position 27:5 27:8) any)) (expr
+        (new (position 27:17 27:29)
+          (user-defined-type (position 27:21 27:27) Runner (position 27:21 27:27)) ()))))
+    (type-test-expr is (position 28:8 28:68)
+      (simple-var-ref (position 28:8 28:13) value (position 28:8 28:13))
+      (object-type (position 28:17 28:68)
+        (method-decl (position 28:26 28:66) run (
+          (param (position 28:39 28:52) steps (position 28:43 28:48)
+            (value-type (position 28:39 28:42) int)
+            (literal (position 28:51 28:52) 3))) (
+          (value-type (position 28:62 28:65) int)))))
+  )
+  (bb1 (bb0) (bb2)
+    (expression-stmt (position 29:9 29:33)
+      (invocation (position 29:9 29:32) io (position 29:9 29:11) println (position 29:12 29:19) (
+        (invocation (position 29:20 29:31) run (position 29:26 29:29) expr:
+          (simple-var-ref (position 29:20 29:25) value (position 29:20 29:25)) ( <default> (position 29:20 29:31))))))
+    (expression-stmt (position 30:9 30:34)
+      (invocation (position 30:9 30:33) io (position 30:9 30:11) println (position 30:12 30:19) (
+        (invocation (position 30:20 30:32) run (position 30:26 30:29) expr:
+          (simple-var-ref (position 30:20 30:25) value (position 30:20 30:25)) (
+          (literal (position 30:30 30:31) 5))))))
+  )
+  (bb2 (bb1 bb0) ()
+    (var-def (position 32:5 32:82)
+      (variable (position 32:5 32:82) runner (position 32:9 32:15) (expr
+        (type-conversion-expr (position 32:18 32:81)
+          (simple-var-ref (position 32:76 32:81) value (position 32:76 32:81))
+          (object-type (position 32:19 32:75)
+            (method-decl (position 32:28 32:73) run (
+              (param (position 32:41 32:59) steps (position 32:45 32:50)
+                (value-type (position 32:41 32:44) int)
+                (simple-var-ref (position 32:53 32:59) offset (position 32:53 32:59)))) (
+              (value-type (position 32:69 32:72) int))))))))
+    (expression-stmt (position 33:5 33:30)
+      (invocation (position 33:5 33:29) io (position 33:5 33:7) println (position 33:8 33:15) (
+        (invocation (position 33:16 33:28) run (position 33:23 33:26) expr:
+          (simple-var-ref (position 33:16 33:22) runner (position 33:16 33:22)) ( <default> (position 33:16 33:28))))))
+    (assignment (position 34:5 34:17)
+      (simple-var-ref (position 34:5 34:11) offset (position 34:5 34:11))
+      (literal (position 34:14 34:16) 30))
+    (expression-stmt (position 35:5 35:30)
+      (invocation (position 35:5 35:29) io (position 35:5 35:7) println (position 35:8 35:15) (
+        (invocation (position 35:16 35:28) run (position 35:23 35:26) expr:
+          (simple-var-ref (position 35:16 35:22) runner (position 35:16 35:22)) ( <default> (position 35:16 35:28))))))
+    (var-def (position 36:5 36:94)
+      (variable (position 36:5 36:94) pair (position 36:9 36:13) (expr
+        (type-conversion-expr (position 36:16 36:93)
+          (list-constructor-expr (position 36:76 36:93)
+            (new (position 36:77 36:89)
+              (user-defined-type (position 36:81 36:87) Runner (position 36:81 36:87)) ())
+            (literal (position 36:91 36:92) 1))
+          (tuple-type (position 36:17 36:75)
+            (member (position 36:18 36:69)
+              (object-type (position 36:18 36:69)
+                (method-decl (position 36:27 36:67) run (
+                  (param (position 36:40 36:53) steps (position 36:44 36:49)
+                    (value-type (position 36:40 36:43) int)
+                    (literal (position 36:52 36:53) 8))) (
+                  (value-type (position 36:63 36:66) int)))))
+            (member (position 36:71 36:74)
+              (value-type (position 36:71 36:74) int)))))))
+    (expression-stmt (position 37:5 37:31)
+      (invocation (position 37:5 37:30) io (position 37:5 37:7) println (position 37:8 37:15) (
+        (invocation (position 37:16 37:29) run (position 37:24 37:27) expr:
+          (index-based-access (position 37:16 37:23)
+            (simple-var-ref (position 37:16 37:20) pair (position 37:16 37:20))
+            (literal (position 37:21 37:22) 0)) ( <default> (position 37:16 37:29))))))
+  )
+)

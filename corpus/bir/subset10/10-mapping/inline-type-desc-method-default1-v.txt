@@ -38,36 +38,42 @@ main() -> nil{
   bb4 {
     v = %3;
     %6 = ConstantLoad x
-    %7 = v is object { function run(int) returns int }
-    %8 = newMap {| x: boolean, never... |}{%6=%7}
-    r = %8;
-    %10 = ConstantLoad x
-    %11 = <object { function run(int) returns int }>(v)
-    %12 = ConstantLoad m
-    %13 = ConstantLoad 1
-    %14 = newMap {| m: int, x: object { function run(int) returns int }, never... |}{%10=%11, %12=%13}
-    c = %14;
-    %16 = println(r) -> bb5;
+    %8 = fp $anon/.:$default$1
+    $desugar$0 = %8;
+    %9 = v is object { function run(int) returns int }
+    %10 = newMap {| x: boolean, never... |}{%6=%9}
+    r = %10;
+    %12 = ConstantLoad x
+    %14 = fp $anon/.:$default$2
+    $desugar$1 = %14;
+    %15 = <object { function run(int) returns int }>(v)
+    %16 = ConstantLoad m
+    %17 = ConstantLoad 1
+    %18 = newMap {| m: int, x: object { function run(int) returns int }, never... |}{%12=%15, %16=%17}
+    c = %18;
+    %20 = println(r) -> bb5;
   }
   bb5 {
-    %17 = c is {| m: int, x: object { function run(int) returns int }, never... |}
-    %18 = %17;
-    %19 = println(%18) -> bb6;
+    %21 = c is {| m: int, x: object { function run(int) returns int }, never... |}
+    %22 = %21;
+    %23 = println(%22) -> bb6;
   }
   bb6 {
-    %21 = ConstantLoad x
-    %20 = c[%21];
-    %22 = ConstantLoad 4
-    %23 = %22;
-    %24 = %20.run(%23) -> bb7;
+    %25 = ConstantLoad x
+    %24 = c[%25];
+    %26 = ConstantLoad 4
+    %27 = %26;
+    %28 = %24.run(%27) -> bb7;
   }
   bb7 {
-    %25 = %24;
-    %26 = println(%25) -> bb8;
+    %29 = %28;
+    %30 = println(%29) -> bb8;
   }
   bb8 {
-    %27 = v is object { function run(int) returns int }
-    %27 ? bb9 : bb12;
+    %32 = fp $anon/.:$default$3
+    $desugar$2 = %32;
+    %33 = v is object { function run(int) returns int }
+    %33 ? bb9 : bb12;
   }
   bb9 {
     PushScopeFrame 5
@@ -92,6 +98,27 @@ main() -> nil{
 $default$0() -> int{
   bb0 {
     %1 = ConstantLoad 0
+    %0 = %1;
+    return;
+  }
+}
+$default$1() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
+    %0 = %1;
+    return;
+  }
+}
+$default$2() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
+    %0 = %1;
+    return;
+  }
+}
+$default$3() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
     %0 = %1;
     return;
   }

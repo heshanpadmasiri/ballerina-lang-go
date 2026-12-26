@@ -15,3 +15,10 @@ main() -> nil{
     return;
   }
 }
+$default$0() -> int{
+  bb0 {
+    %1 = ConstantLoad 1
+    %0 = %1;
+    return;
+  }
+}

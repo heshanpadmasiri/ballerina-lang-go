@@ -1,0 +1,172 @@
+module $anon.. v 0.0.0;
+class Runner {
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+
+  run(int) -> int{
+    bb0 {
+      %4 = steps;
+      %5 = ConstantLoad 1
+      %6 = %5;
+      %3 = + %4 %6;
+      %0 = %3;
+      return;
+    }
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 20
+    offset = %1;
+    %3 = newObject $anon/.:Runner
+    %4 = %3.init() -> bb1;
+  }
+  bb1 {
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
+  }
+  bb2 {
+    %5 = %3;
+    GOTO bb4;
+  }
+  bb3 {
+    %5 = %4;
+    GOTO bb4;
+  }
+  bb4 {
+    value = %5;
+    %9 = fp $anon/.:$default$1
+    $desugar$0 = %9;
+    %10 = value is object { function run(int) returns int }
+    %10 ? bb5 : bb11;
+  }
+  bb5 {
+    PushScopeFrame 11
+    %0 = (1, $desugar$0)() -> bb6;
+  }
+  bb6 {
+    $desugar$1 = %0;
+    %2 = $desugar$1;
+    %3 = (1, value).run(%2) -> bb7;
+  }
+  bb7 {
+    %4 = %3;
+    %5 = println(%4) -> bb8;
+  }
+  bb8 {
+    %6 = ConstantLoad 5
+    %7 = %6;
+    %8 = (1, value).run(%7) -> bb9;
+  }
+  bb9 {
+    %9 = %8;
+    %10 = println(%9) -> bb10;
+  }
+  bb10 {
+    PopScopeFrame
+    GOTO bb11;
+  }
+  bb11 {
+    PushScopeFrame 36
+    %1 = closure_fp $anon/.:$default$2
+    $desugar$2 = %1;
+    %2 = <object { function run(int) returns int }>((1, value))
+    runner = %2;
+    %4 = $desugar$2() -> bb12;
+  }
+  bb12 {
+    $desugar$3 = %4;
+    %6 = $desugar$3;
+    %7 = runner.run(%6) -> bb13;
+  }
+  bb13 {
+    %8 = %7;
+    %9 = println(%8) -> bb14;
+  }
+  bb14 {
+    %10 = ConstantLoad 30
+    (1, offset) = %10;
+    %11 = $desugar$2() -> bb15;
+  }
+  bb15 {
+    $desugar$4 = %11;
+    %13 = $desugar$4;
+    %14 = runner.run(%13) -> bb16;
+  }
+  bb16 {
+    %15 = %14;
+    %16 = println(%15) -> bb17;
+  }
+  bb17 {
+    %18 = fp $anon/.:$default$3
+    $desugar$5 = %18;
+    %19 = newObject $anon/.:Runner
+    %20 = %19.init() -> bb18;
+  }
+  bb18 {
+    %22 = %20 is nil
+    %22 ? bb19 : bb20;
+  }
+  bb19 {
+    %21 = %19;
+    GOTO bb21;
+  }
+  bb20 {
+    %21 = %20;
+    GOTO bb21;
+  }
+  bb21 {
+    %23 = ConstantLoad 1
+    %24 = ConstantLoad 2
+    %25 = newArray [object { function run(int) returns int }, int, never...][%24]{%21, %23}
+    %26 = <[object { function run(int) returns int }, int, never...]>(%25)
+    pair = %26;
+    %28 = $desugar$5() -> bb22;
+  }
+  bb22 {
+    $desugar$6 = %28;
+    %31 = ConstantLoad 0
+    %30 = pair[%31];
+    %32 = $desugar$6;
+    %33 = %30.run(%32) -> bb23;
+  }
+  bb23 {
+    %34 = %33;
+    %35 = println(%34) -> bb24;
+  }
+  bb24 {
+    PopScopeFrame
+    return;
+  }
+}
+$default$0() -> int{
+  bb0 {
+    %1 = ConstantLoad 0
+    %0 = %1;
+    return;
+  }
+}
+$default$1() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
+    %0 = %1;
+    return;
+  }
+}
+$default$2() -> int{
+  bb0 {
+    %0 = (2, offset);
+    return;
+  }
+}
+$default$3() -> int{
+  bb0 {
+    %1 = ConstantLoad 8
+    %0 = %1;
+    return;
+  }
+}

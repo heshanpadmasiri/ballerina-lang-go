@@ -953,11 +953,8 @@ func walkLambdaFunction(cx *functionContext, expr *ast.BLangLambdaFunction) desu
 func desugarLambdaDefaults(cx *functionContext, fn *ast.BLangFunction) []ast.StatementNode {
 	closures := desugarParamDefaultClosures(cx, fn, fn.Symbol())
 	types := desugarSignatureTypeDescs(cx, fn, fn.Scope())
-	initStmts := desugarLocalTypeDescDefaults(cx, append(closures, types.functions...))
-	for _, field := range types.recordFields {
-		initStmts = append(initStmts, desugarRecordFieldDefault(cx, field))
-	}
-	return initStmts
+	types.functions = append(closures, types.functions...)
+	return desugarLocalTypeDescDefaults(cx, types)
 }
 
 func walkTypeConversionExpr(cx *functionContext, expr *ast.BLangTypeConversionExpr) desugaredNode[ast.BLangActionOrExpression] {
@@ -966,12 +963,8 @@ func walkTypeConversionExpr(cx *functionContext, expr *ast.BLangTypeConversionEx
 	if expr.Expression != nil {
 		expr.Expression = walkExpression(cx, expr.Expression)
 	}
-	if fnType, ok := expr.TypeDescriptor.(*ast.BLangFunctionType); ok {
-		result := desugarFunctionTypeDesc(cx, fnType, cx.currentScope())
-		initStmts = append(initStmts, desugarLocalTypeDescDefaults(cx, result.functions)...)
-		for _, field := range result.recordFields {
-			initStmts = append(initStmts, desugarRecordFieldDefault(cx, field))
-		}
+	if expr.TypeDescriptor != nil {
+		initStmts = desugarLocalTypeDesc(cx, expr.TypeDescriptor)
 	}
 
 	return desugaredNode[ast.BLangActionOrExpression]{
@@ -987,12 +980,8 @@ func walkTypeTestExpr(cx *functionContext, expr *ast.BLangTypeTestExpr) desugare
 		result := walkExpression(cx, expr.Expr)
 		expr.Expr = result.(ast.BLangExpression)
 	}
-	if fnType, ok := expr.TestedType.TypeDescriptor.(*ast.BLangFunctionType); ok {
-		result := desugarFunctionTypeDesc(cx, fnType, cx.currentScope())
-		initStmts = append(initStmts, desugarLocalTypeDescDefaults(cx, result.functions)...)
-		for _, field := range result.recordFields {
-			initStmts = append(initStmts, desugarRecordFieldDefault(cx, field))
-		}
+	if typeDesc, ok := expr.TestedType.TypeDescriptor.(ast.BType); ok {
+		initStmts = desugarLocalTypeDesc(cx, typeDesc)
 	}
 
 	return desugaredNode[ast.BLangActionOrExpression]{

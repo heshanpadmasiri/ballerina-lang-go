@@ -13,3 +13,9 @@ main() -> nil{
     return;
   }
 }
+$default$0() -> int{
+  bb0 {
+    %0 = k;
+    return;
+  }
+}

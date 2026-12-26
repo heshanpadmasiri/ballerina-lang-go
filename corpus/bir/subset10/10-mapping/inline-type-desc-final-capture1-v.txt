@@ -9,34 +9,50 @@ main() -> nil{
     value = %5;
     v = value;
     %8 = ConstantLoad x
-    %9 = v is {| a: int, never... |}
-    %10 = newMap {| x: boolean, never... |}{%8=%9}
-    tested = %10;
-    %12 = ConstantLoad x
-    %15 = ConstantLoad a
-    %16 = <{| a: int, never... |}>(v)
-    %14 = %16[%15];
-    %17 = %14;
-    %18 = ConstantLoad 2
-    %19 = %18;
-    %13 = == %17 %19;
-    %20 = newMap {| x: boolean, never... |}{%12=%13}
-    cast = %20;
-    %22 = ConstantLoad x
-    %24 = closure_fp $anon/.:$default$2
-    $desugar$0 = %24;
-    %25 = v is function(int) returns nil
-    %26 = newMap {| x: boolean, never... |}{%22=%25}
-    param = %26;
-    %28 = println(tested) -> bb1;
+    %9 = closure_fp $anon/.:$default$0
+    $desugar$0 = %9;
+    %11 = v is {| a: int, never... |}
+    %12 = newMap {| x: boolean, never... |}{%8=%11}
+    tested = %12;
+    %14 = ConstantLoad x
+    %17 = ConstantLoad a
+    %18 = closure_fp $anon/.:$default$1
+    $desugar$1 = %18;
+    %20 = <{| a: int, never... |}>(v)
+    %16 = %20[%17];
+    %21 = %16;
+    %22 = ConstantLoad 2
+    %23 = %22;
+    %15 = == %21 %23;
+    %24 = newMap {| x: boolean, never... |}{%14=%15}
+    cast = %24;
+    %26 = ConstantLoad x
+    %28 = closure_fp $anon/.:$default$2
+    $desugar$2 = %28;
+    %29 = v is function(int) returns nil
+    %30 = newMap {| x: boolean, never... |}{%26=%29}
+    param = %30;
+    %32 = println(tested) -> bb1;
   }
   bb1 {
-    %29 = println(cast) -> bb2;
+    %33 = println(cast) -> bb2;
   }
   bb2 {
-    %30 = println(param) -> bb3;
+    %34 = println(param) -> bb3;
   }
   bb3 {
+    return;
+  }
+}
+$default$0() -> int{
+  bb0 {
+    %0 = (1, k);
+    return;
+  }
+}
+$default$1() -> int{
+  bb0 {
+    %0 = (1, k);
     return;
   }
 }

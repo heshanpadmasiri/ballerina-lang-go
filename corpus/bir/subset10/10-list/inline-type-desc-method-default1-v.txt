@@ -39,35 +39,37 @@ main() -> nil{
     v = %3;
     %6 = fp $anon/.:$anonFunc$_0
     fn = %6;
-    %8 = <object { function run(int) returns int }>(v)
-    %9 = ConstantLoad 1
-    %10 = ConstantLoad 2
-    %11 = newArray [object { function run(int) returns int }, int, never...][%10]{%8, %9}
-    objects = %11;
-    %14 = fp $anon/.:$default$3
-    $desugar$0 = %14;
-    %15 = fn is function(int, int) returns int
-    %16 = ConstantLoad s
-    %17 = ConstantLoad 2
-    %18 = newArray [boolean, string, never...][%17]{%15, %16}
-    functions = %18;
-    %20 = objects is [object { function run(int) returns int }, int, never...]
-    %21 = %20;
-    %22 = println(%21) -> bb5;
+    %9 = fp $anon/.:$default$2
+    $desugar$0 = %9;
+    %10 = <object { function run(int) returns int }>(v)
+    %11 = ConstantLoad 1
+    %12 = ConstantLoad 2
+    %13 = newArray [object { function run(int) returns int }, int, never...][%12]{%10, %11}
+    objects = %13;
+    %16 = fp $anon/.:$default$3
+    $desugar$1 = %16;
+    %17 = fn is function(int, int) returns int
+    %18 = ConstantLoad s
+    %19 = ConstantLoad 2
+    %20 = newArray [boolean, string, never...][%19]{%17, %18}
+    functions = %20;
+    %22 = objects is [object { function run(int) returns int }, int, never...]
+    %23 = %22;
+    %24 = println(%23) -> bb5;
   }
   bb5 {
-    %24 = ConstantLoad 0
-    %23 = objects[%24];
-    %25 = ConstantLoad 4
-    %26 = %25;
-    %27 = %23.run(%26) -> bb6;
+    %26 = ConstantLoad 0
+    %25 = objects[%26];
+    %27 = ConstantLoad 4
+    %28 = %27;
+    %29 = %25.run(%28) -> bb6;
   }
   bb6 {
-    %28 = %27;
-    %29 = println(%28) -> bb7;
+    %30 = %29;
+    %31 = println(%30) -> bb7;
   }
   bb7 {
-    %30 = println(functions) -> bb8;
+    %32 = println(functions) -> bb8;
   }
   bb8 {
     return;
@@ -85,6 +87,13 @@ $anonFunc$_0(int,int) -> int{
 $default$0() -> int{
   bb0 {
     %1 = ConstantLoad 0
+    %0 = %1;
+    return;
+  }
+}
+$default$2() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
     %0 = %1;
     return;
   }

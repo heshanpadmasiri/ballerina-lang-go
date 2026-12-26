@@ -236,11 +236,7 @@ func walkSimpleVariableDef(cx *functionContext, stmt *ast.BLangVariableDef) desu
 
 	if stmt.Var != nil {
 		if typeNode := stmt.Var.TypeNode(); typeNode != nil {
-			result := desugarTypeDesc(cx, typeNode, cx.currentScope())
-			initStmts = append(initStmts, desugarLocalTypeDescDefaults(cx, result.functions)...)
-			for _, field := range result.recordFields {
-				initStmts = append(initStmts, desugarRecordFieldDefault(cx, field))
-			}
+			initStmts = desugarLocalTypeDesc(cx, typeNode)
 		} else {
 			cx.pkgCtx.addDefaultClosureOwner(stmt.Var.Expr)
 		}

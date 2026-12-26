@@ -85,6 +85,17 @@
             (object-type (position 46:2 46:11))
             (value-type (position 46:12 46:15) int))) (expr
           (simple-var-ref (position 46:27 46:32) value (position 46:27 46:32)))))
+      (var-def (position 48:56 48:57)
+        (variable (position 48:56 48:57) $desugar$0 (position <built-in>)))
+      (assignment (position 48:56 48:57)
+        (simple-var-ref (position 48:56 48:57) $desugar$0 (position <built-in>))
+        (lambda (position 48:56 48:57)
+          (function (position 48:56 48:57) $default$4 (position 48:56 48:57) (
+            (variable (position 48:56 48:57) value (position <built-in>) (type
+              (value-type (position 48:56 48:57) )))) ()
+            (block-function-body (position 48:56 48:57)
+              (return (position 48:56 48:57)
+                (literal (position 48:56 48:57) 2))))))
       (if (position 47:5 51:6)
         (type-test-expr is (position 47:8 49:6)
           (simple-var-ref (position 47:8 47:16) narrowed (position 47:8 47:16))
@@ -110,19 +121,19 @@
             (new (position 53:21 53:37)
               (user-defined-type (position 53:25 53:35) CallerImpl (position 53:25 53:35)) ()))))
         (var-def (position 54:35 54:36)
-          (variable (position 54:35 54:36) $desugar$0 (position <built-in>) (expr
+          (variable (position 54:35 54:36) $desugar$1 (position <built-in>) (expr
             (literal (position 54:35 54:36) 6))))
         (var-def (position 54:15 54:37)
-          (variable (position 54:15 54:37) $desugar$1 (position <built-in>) (expr
+          (variable (position 54:15 54:37) $desugar$2 (position <built-in>) (expr
             (invocation (position 54:15 54:37) $default$2 (position <built-in>) (
-              (simple-var-ref (position 54:35 54:36) $desugar$0 (position <built-in>)))))))
+              (simple-var-ref (position 54:35 54:36) $desugar$1 (position <built-in>)))))))
         (var-def (position 54:2 54:38)
           (variable (position 54:2 54:38) result (position 54:6 54:12) (type
             (value-type (position 54:2 54:5) int)) (expr
             (remote-method-call (position 54:15 54:37) add (position 54:23 54:26) expr:
               (simple-var-ref (position 54:15 54:21) caller (position 54:15 54:21)) (
-              (simple-var-ref (position 54:35 54:36) $desugar$0 (position <built-in>))
-              (simple-var-ref (position 54:15 54:37) $desugar$1 (position <built-in>)))))))
+              (simple-var-ref (position 54:35 54:36) $desugar$1 (position <built-in>))
+              (simple-var-ref (position 54:15 54:37) $desugar$2 (position <built-in>)))))))
         (expression-stmt (position 55:2 55:21)
           (invocation (position 55:2 55:20) io (position 55:2 55:4) println (position 55:5 55:12) (
             (simple-var-ref (position 55:13 55:19) result (position 55:13 55:19))))))))

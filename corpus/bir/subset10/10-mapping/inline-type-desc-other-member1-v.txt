@@ -11,17 +11,35 @@ main() -> nil{
     %8 = ConstantLoad m
     %9 = ConstantLoad s
     %10 = ConstantLoad v
-    %11 = <{| a: int, b: int, never... |}>(y)
-    %12 = newMap {| m: string, v: {| a: int, b: int, never... |}, never... |}{%8=%9, %10=%11}
-    x = %12;
-    %14 = x is {| m: string, v: {| a: int, b: int, never... |}, never... |}
-    %15 = %14;
-    %16 = println(%15) -> bb1;
+    %11 = fp $anon/.:$default$0
+    $desugar$0 = %11;
+    %13 = fp $anon/.:$default$1
+    $desugar$1 = %13;
+    %15 = <{| a: int, b: int, never... |}>(y)
+    %16 = newMap {| m: string, v: {| a: int, b: int, never... |}, never... |}{%8=%9, %10=%15}
+    x = %16;
+    %18 = x is {| m: string, v: {| a: int, b: int, never... |}, never... |}
+    %19 = %18;
+    %20 = println(%19) -> bb1;
   }
   bb1 {
-    %17 = println(x) -> bb2;
+    %21 = println(x) -> bb2;
   }
   bb2 {
+    return;
+  }
+}
+$default$0() -> int{
+  bb0 {
+    %1 = ConstantLoad 1
+    %0 = %1;
+    return;
+  }
+}
+$default$1() -> int{
+  bb0 {
+    %1 = ConstantLoad 2
+    %0 = %1;
     return;
   }
 }

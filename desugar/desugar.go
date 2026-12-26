@@ -1371,13 +1371,21 @@ func desugarLocalDefaultClosure(cx *functionContext, fn *ast.BLangFunction) loca
 	return localDefaultClosure{declaration: declaration, assignment: assignment}
 }
 
-func desugarLocalTypeDescDefaults(cx *functionContext, functions []*ast.BLangFunction) []ast.StatementNode {
-	declarations := make([]ast.StatementNode, 0, len(functions))
-	assignments := make([]ast.StatementNode, 0, len(functions))
-	for _, fn := range functions {
+// desugarLocalTypeDesc desugars the defaults of a type descriptor written inside a function.
+func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.StatementNode {
+	return desugarLocalTypeDescDefaults(cx, desugarTypeDesc(cx, typeDesc, cx.currentScope()))
+}
+
+func desugarLocalTypeDescDefaults(cx *functionContext, defaults desugaredTypeDescResult) []ast.StatementNode {
+	declarations := make([]ast.StatementNode, 0, len(defaults.functions))
+	assignments := make([]ast.StatementNode, 0, len(defaults.functions)+len(defaults.recordFields))
+	for _, fn := range defaults.functions {
 		closure := desugarLocalDefaultClosure(cx, fn)
 		declarations = append(declarations, closure.declaration)
 		assignments = append(assignments, closure.assignment)
+	}
+	for _, field := range defaults.recordFields {
+		assignments = append(assignments, desugarRecordFieldDefault(cx, field))
 	}
 	return append(declarations, assignments...)
 }

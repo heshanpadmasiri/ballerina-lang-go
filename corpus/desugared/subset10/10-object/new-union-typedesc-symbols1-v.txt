@@ -104,12 +104,20 @@
             (user-defined-type (position 48:5 48:10) First (position 48:5 48:10))
             (user-defined-type (position 48:11 48:17) Second (position 48:11 48:17)))) (expr
           (new (position 48:22 48:57) (
+            (expression-thunk (position 48:27 48:53)
+            (var-def (position 48:46 48:47)
+              (variable (position 48:46 48:47) $desugar$0 (position <built-in>) (expr
+                (lambda (position 48:46 48:47)
+                  (function (position 48:46 48:47) $default$0 (position 48:46 48:47) () ()
+                    (block-function-body (position 48:46 48:47)
+                      (return (position 48:46 48:47)
+                        (literal (position 48:46 48:47) 1))))))))
             (type-conversion-expr (position 48:27 48:53)
               (simple-var-ref (position 48:52 48:53) m (position 48:52 48:53))
               (record-type (position 48:28 48:51)
                 (field (position 48:38 48:48) a
                   (value-type (position 48:38 48:41) int)
-                  (literal (position 48:46 48:47) 1))))
+                  (literal (position 48:46 48:47) 1)))))
             (literal (position 48:55 48:56) 1))))))
       (expression-stmt (position 49:5 49:26)
         (invocation (position 49:5 49:25) io (position 49:5 49:7) println (position 49:8 49:15) (
