@@ -6,11 +6,12 @@ main() -> nil{
     %3 = newMap {| string... |}{%1=%2}
     attributes = %3;
     %5 = ConstantLoad root
-    %6 = newXMLSequence{}
-    %7 = invoke-direct ballerina/lang.xml:createElement(%5,attributes,%6) -> bb1;
+    %6 = attributes;
+    %7 = newXMLSequence{}
+    %8 = invoke-direct ballerina/lang.xml:createElement(%5,%6,%7) -> bb1;
   }
   bb1 {
-    %8 = %7;
+    %9 = %8;
     return;
   }
 }

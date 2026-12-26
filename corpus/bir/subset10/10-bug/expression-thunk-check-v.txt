@@ -136,69 +136,70 @@ main() -> nil|error{
   }
   bb18 {
     counter = %33;
-    %37 = ConstantLoad 5
-    %38 = %37;
-    %39 = invoke-direct $anon/.:checkedInt(%38) -> bb19;
+    %36 = counter;
+    %38 = ConstantLoad 5
+    %39 = %38;
+    %40 = invoke-direct $anon/.:checkedInt(%39) -> bb19;
   }
   bb19 {
-    %40 = %39 is error
-    %40 ? bb20 : bb21;
+    %41 = %40 is error
+    %41 ? bb20 : bb21;
   }
   bb20 {
-    %0 = %39;
+    %0 = %40;
     return;
   }
   bb21 {
-    %36 = %39;
+    %37 = %40;
     GOTO bb22;
   }
   bb22 {
-    %41 = %36;
-    %42 = invoke-indirect counter.add(%41) as (value, increment = $default$2) -> bb23;
+    %42 = %37;
+    %43 = invoke-indirect %36.add(%42) as (value, increment = $default$2) -> bb23;
   }
   bb23 {
-    methodResult = %42;
-    %44 = methodResult;
-    %45 = invoke-direct ballerina/io:println(%44) -> bb24;
+    methodResult = %43;
+    %45 = methodResult;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb24;
   }
   bb24 {
-    %46 = ConstantLoad 0
-    %47 = newArray [int...][%46]{}
-    $desugar$4 = %47;
-    %49 = ConstantLoad 0
-    %50 = %49;
-    %51 = invoke-direct ballerina/lang.array:push($desugar$4,%50) -> bb25;
+    %47 = ConstantLoad 0
+    %48 = newArray [int...][%47]{}
+    $desugar$4 = %48;
+    %50 = ConstantLoad 0
+    %51 = %50;
+    %52 = invoke-direct ballerina/lang.array:push($desugar$4,%51) -> bb25;
   }
   bb25 {
-    %53 = invoke-direct $anon/.:checkedValues() -> bb26;
+    %54 = invoke-direct $anon/.:checkedValues() -> bb26;
   }
   bb26 {
-    %54 = %53 is error
-    %54 ? bb27 : bb28;
+    %55 = %54 is error
+    %55 ? bb27 : bb28;
   }
   bb27 {
-    %0 = %53;
+    %0 = %54;
     return;
   }
   bb28 {
-    %52 = %53;
+    %53 = %54;
     GOTO bb29;
   }
   bb29 {
-    $desugar$5 = %52;
-    %56 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb30;
+    $desugar$5 = %53;
+    %57 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb30;
   }
   bb30 {
-    $desugar$6 = %56;
-    %58 = ConstantLoad 0
-    $desugar$7 = %58;
+    $desugar$6 = %57;
+    %59 = ConstantLoad 0
+    $desugar$7 = %59;
     GOTO bb31;
   }
   bb31 {
-    %61 = $desugar$7;
-    %62 = $desugar$6;
-    %60 = < %61 %62;
-    %60 ? bb32 : bb33;
+    %62 = $desugar$7;
+    %63 = $desugar$6;
+    %61 = < %62 %63;
+    %61 ? bb32 : bb33;
   }
   bb32 {
     PushScopeFrame 7
@@ -208,7 +209,7 @@ main() -> nil|error{
   }
   bb33 {
     values = $desugar$4;
-    %64 = invoke-direct ballerina/io:println(values) -> bb35;
+    %65 = invoke-direct ballerina/io:println(values) -> bb35;
   }
   bb34 {
     %4 = (1, $desugar$7);
@@ -220,38 +221,38 @@ main() -> nil|error{
     GOTO bb31;
   }
   bb35 {
-    %66 = invoke-direct $anon/.:checkedValues() -> bb36;
+    %67 = invoke-direct $anon/.:checkedValues() -> bb36;
   }
   bb36 {
-    %67 = %66 is error
-    %67 ? bb37 : bb38;
+    %68 = %67 is error
+    %68 ? bb37 : bb38;
   }
   bb37 {
-    %0 = %66;
+    %0 = %67;
     return;
   }
   bb38 {
-    %65 = %66;
+    %66 = %67;
     GOTO bb39;
   }
   bb39 {
-    $desugar$8 = %65;
-    %69 = invoke-direct ballerina/lang.array:length($desugar$8) -> bb40;
+    $desugar$8 = %66;
+    %70 = invoke-direct ballerina/lang.array:length($desugar$8) -> bb40;
   }
   bb40 {
-    $desugar$9 = %69;
-    %71 = ConstantLoad 0
-    %72 = newArray list[%71]{}
-    $desugar$10 = %72;
-    %75 = ConstantLoad 0
-    $desugar$11 = %75;
+    $desugar$9 = %70;
+    %72 = ConstantLoad 0
+    %73 = newArray list[%72]{}
+    $desugar$10 = %73;
+    %76 = ConstantLoad 0
+    $desugar$11 = %76;
     GOTO bb41;
   }
   bb41 {
-    %78 = $desugar$11;
-    %79 = $desugar$9;
-    %77 = < %78 %79;
-    %77 ? bb42 : bb43;
+    %79 = $desugar$11;
+    %80 = $desugar$9;
+    %78 = < %79 %80;
+    %78 ? bb42 : bb43;
   }
   bb42 {
     PushScopeFrame 7
@@ -262,7 +263,7 @@ main() -> nil|error{
   }
   bb43 {
     queried = $desugar$10;
-    %81 = invoke-direct ballerina/io:println(queried) -> bb45;
+    %82 = invoke-direct ballerina/io:println(queried) -> bb45;
   }
   bb44 {
     %4 = (1, $desugar$11);

@@ -41,6 +41,8 @@ type packageContext struct {
 	serviceClasses map[*ast.BLangService]bir.QualifiedName
 	// functionSlots maps each function of the package to its index in birPkg.Functions.
 	functionSlots map[model.SymbolRef]int
+	// capturingDefaults has the parameter defaults that use variables of the function they are declared in.
+	capturingDefaults map[model.SymbolRef]struct{}
 }
 
 func (c *packageContext) typeContext() semtypes.Context {
@@ -398,12 +400,13 @@ func buildGlobalVarLookupKey(pkgId *model.PackageID, name model.Name) string {
 
 func newContext(compilerCtx *compilerctx.CompilerContext, packageID *model.PackageID, birPkg *bir.BIRPackage) *packageContext {
 	c := &packageContext{
-		CompilerContext: compilerCtx,
-		packageID:       packageID,
-		birPkg:          birPkg,
-		serviceClasses:  make(map[*ast.BLangService]bir.QualifiedName),
-		functionSlots:   make(map[model.SymbolRef]int),
-		typeCtx:         semtypes.TypeCheckContext(compilerCtx.GetTypeEnv()),
+		CompilerContext:   compilerCtx,
+		packageID:         packageID,
+		birPkg:            birPkg,
+		serviceClasses:    make(map[*ast.BLangService]bir.QualifiedName),
+		functionSlots:     make(map[model.SymbolRef]int),
+		capturingDefaults: make(map[model.SymbolRef]struct{}),
+		typeCtx:           semtypes.TypeCheckContext(compilerCtx.GetTypeEnv()),
 	}
 	return c
 }
@@ -739,14 +742,14 @@ func compoundAssignmentToMember(ctx context, curBB *bir.BIRBasicBlock, stmt *ast
 	lhsValue := ctx.addTempVar(ref.Type())
 	load := bir.NewFieldAccess(loadKind, lhsValue, indexEffect.result, containerEffect.result, pos)
 	curBB.Instructions = append(curBB.Instructions, load)
-	lhsEffect := snapshotIfNeeded(ctx, expressionEffect{result: lhsValue, block: curBB}, pos)
+	lhsEffect := snapshotIfNeeded(ctx, expressionEffect{result: lhsValue, block: curBB}, canAssignVariable(stmt.Expr), pos)
 	curBB = lhsEffect.block
 
 	rhsEffect, ok := handleActionOrExpression(ctx, curBB, stmt.Expr)
 	if !ok {
 		return statementEffect{}, false
 	}
-	rhsEffect = snapshotIfNeeded(ctx, rhsEffect, pos)
+	rhsEffect = snapshotIfNeeded(ctx, rhsEffect, false, pos)
 	curBB = rhsEffect.block
 
 	kind, ok := operatorKindToBinaryInstructionKind(stmt.OpKind)
@@ -1135,8 +1138,12 @@ func localParamDefaults(ctx context, curBB *bir.BIRBasicBlock, stmt *desugar.BLa
 		ctx.addParamDefault(fn.Symbol())
 	}
 	for _, fn := range stmt.Functions {
-		if _, ok := nestedFunction(ctx, fn); !ok {
+		generated, ok := nestedFunction(ctx, fn)
+		if !ok {
 			return statementEffect{}, false
+		}
+		if generated.isClosure {
+			ctx.function().pkgCtx.capturingDefaults[fn.Symbol()] = struct{}{}
 		}
 	}
 	return statementEffect{block: curBB}, true
@@ -1195,18 +1202,102 @@ func expressionThunk(ctx context, curBB *bir.BIRBasicBlock, expr *desugar.BLangE
 type expressionEffect struct {
 	result *bir.BIROperand
 	block  *bir.BIRBasicBlock
+	// variable is the variable that result refers to. It is empty if result is a temp, which holds only
+	// the value of this expression.
+	variable model.SymbolRef
 }
 
-// snapshotIfNeeded stores values without storage identity in a temp var before referencing so that modification in one part
-// of an expression dont' affect the other.
-func snapshotIfNeeded(ctx context, effect expressionEffect, pos bir.Location) expressionEffect {
-	op := effect.result
-	if _, isLocal := op.VariableDcl.(*bir.BIRLocalVariableDcl); isLocal && semtypes.IsSubtype(ctx.function().pkgCtx.typeContext(), op.VariableDcl.GetType(), semtypes.SimpleBasic) {
-		tempOp := ctx.addTempVar(op.VariableDcl.GetType())
-		effect.block.Instructions = append(effect.block.Instructions, bir.NewMove(op, tempOp, pos))
-		effect.result = tempOp
+// snapshotIfNeeded copies the value of an operand to a temp, so that evaluating the operands after it does
+// not change it. laterAssigns tells whether they can assign variables.
+func snapshotIfNeeded(ctx context, effect expressionEffect, laterAssigns bool, pos bir.Location) expressionEffect {
+	ty := effect.result.VariableDcl.GetType()
+	_, isLocal := effect.result.VariableDcl.(*bir.BIRLocalVariableDcl)
+	switch {
+	case isLocal && semtypes.IsSubtype(ctx.function().pkgCtx.typeContext(), ty, semtypes.SimpleBasic):
+	case laterAssigns && !effect.variable.IsEmpty() && !isFinalVariable(ctx, effect.variable):
+		ty = ctx.symbolType(effect.variable)
+	default:
+		return effect
 	}
-	return effect
+	temp := ctx.addTempVar(ty)
+	effect.block.Instructions = append(effect.block.Instructions, bir.NewMove(effect.result, temp, pos))
+	return expressionEffect{result: temp, block: effect.block}
+}
+
+func isFinalVariable(ctx context, symRef model.SymbolRef) bool {
+	symbol, ok := ctx.getSymbol(symRef).(model.ValueSymbol)
+	return ok && symbol.IsConst()
+}
+
+func anyAssignsVariable(exprs []ast.BLangExpression) bool {
+	return slices.ContainsFunc(exprs, func(expr ast.BLangExpression) bool { return canAssignVariable(expr) })
+}
+
+// canAssignVariable reports whether evaluating expr may assign to a variable.
+func canAssignVariable(expr ast.BLangActionOrExpression) bool {
+	switch expr := expr.(type) {
+	case *ast.BLangLiteral, *ast.BLangNumericLiteral, *ast.BLangVarRef, *ast.BLangLambdaFunction, *ast.BLangDefaultArg:
+		return false
+	case *ast.BLangGroupExpr:
+		return canAssignVariable(expr.Expression)
+	case *ast.BLangUnaryExpr:
+		return canAssignVariable(expr.Expr)
+	case *ast.BLangBinaryExpr:
+		return canAssignVariable(expr.LhsExpr) || canAssignVariable(expr.RhsExpr)
+	case *ast.BLangFieldBaseAccess:
+		return canAssignVariable(expr.Expr)
+	case *ast.BLangIndexBasedAccess:
+		return canAssignVariable(expr.Expr) || canAssignVariable(expr.IndexExpr)
+	case *ast.BLangListConstructorExpr:
+		return anyAssignsVariable(expr.Exprs)
+	case *ast.BLangTypeConversionExpr:
+		return canAssignVariable(expr.Expression)
+	case *desugar.BLangExpressionThunk,
+		*desugar.BLangServiceInit,
+		*ast.AbstractExpression,
+		*ast.BLangAlternateWaitAction,
+		*ast.BLangAlternateWorkerReceive,
+		*ast.BLangAnnotAccessExpr,
+		*ast.BLangArrowFunction,
+		*ast.BLangBadExprOrAction,
+		*ast.BLangCheckPanickedExpr,
+		*ast.BLangCheckedExpr,
+		*ast.BLangClientResourceAccessAction,
+		*ast.BLangCommitExpr,
+		*ast.BLangConfigurableDefaultExpr,
+		*ast.BLangConstRef,
+		*ast.BLangErrorConstructorExpr,
+		*ast.BLangInferredTypedescDefault,
+		*ast.BLangInvocation,
+		*ast.BLangMappingConstructorExpr,
+		*ast.BLangMultipleWaitAction,
+		*ast.BLangNamedArgsExpression,
+		*ast.BLangNewExpression,
+		*ast.BLangNilConditionalExpr,
+		*ast.BLangQueryExpr,
+		*ast.BLangRemoteMethodCallAction,
+		*ast.BLangRequiredDefaultValueExpr,
+		*ast.BLangSingleWaitAction,
+		*ast.BLangStartAction,
+		*ast.BLangTableConstructorExpr,
+		*ast.BLangTemplateExpr,
+		*ast.BLangTernaryExpr,
+		*ast.BLangTrapExpr,
+		*ast.BLangTypeTestExpr,
+		*ast.BLangTypedescExpr,
+		*ast.BLangWildCardBindingPattern,
+		*ast.BLangWorkerReceive,
+		*ast.BLangXMLCommentLiteral,
+		*ast.BLangXMLElementLiteral,
+		*ast.BLangXMLFilterExpression,
+		*ast.BLangXMLPILiteral,
+		*ast.BLangXMLSequenceLiteral,
+		*ast.BLangXMLStepExpression,
+		*ast.BLangXMLTemplateExpr,
+		*ast.BLangXMLTextLiteral:
+		return true
+	}
+	panic("unreachable: unhandled expression in canAssignVariable") //nolint:forbidigo // Every AST and desugar expression variant is handled above.
 }
 
 func handleActionOrExpression(ctx context, curBB *bir.BIRBasicBlock, expr ast.BLangActionOrExpression) (expressionEffect, bool) {
@@ -2202,6 +2293,13 @@ func generateResourceCall(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangCli
 	if !ok {
 		return callEffect{}, false
 	}
+	pathAssigns := func(segments []ast.BLangResourceAccessSegment) bool {
+		return slices.ContainsFunc(segments, func(segment ast.BLangResourceAccessSegment) bool {
+			return segment.Kind == ast.ResourceAccessSegmentComputed && canAssignVariable(segment.Expr)
+		})
+	}
+	argsAssign := anyAssignsVariable(expr.CallArgs())
+	recvEffect = snapshotIfNeeded(ctx, recvEffect, argsAssign || pathAssigns(expr.Path), birPos)
 	curBB = recvEffect.block
 	receiver := *recvEffect.result
 	var pathSegments []bir.BIROperand
@@ -2217,7 +2315,7 @@ func generateResourceCall(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangCli
 			if !ok {
 				return callEffect{}, false
 			}
-			effect = snapshotIfNeeded(ctx, effect, birPos)
+			effect = snapshotIfNeeded(ctx, effect, argsAssign || pathAssigns(expr.Path[i+1:]), birPos)
 			curBB = effect.block
 			pathSegments = append(pathSegments, *effect.result)
 		}
@@ -2268,13 +2366,16 @@ func generateCallSite(ctx context, bb *bir.BIRBasicBlock, invocable ast.Invocabl
 		if _, isRemote := callable.(*ast.BLangRemoteMethodCallAction); isRemote {
 			name = model.RemoteMethodName(name)
 		}
+		receiver = snapshotIfNeeded(ctx, receiver, anyAssignsVariable(callable.CallArgs()), ctx.function().loc(callable.GetPosition()))
 		return indirectInvocation(ctx, receiver.block, &bir.Method{Receiver: *receiver.result, Name: name}, callable)
 	}
 	symRef := callable.ResolvedSymbol()
 	if ctx.getSymbol(symRef).Kind() != model.SymbolKindFunction {
-		return indirectInvocation(ctx, bb, &bir.FunctionValue{Fn: *functionVariable(ctx, symRef)}, callable)
+		fn := expressionEffect{result: functionVariable(ctx, symRef), block: bb, variable: ctx.unnarrowedSymbol(symRef)}
+		fn = snapshotIfNeeded(ctx, fn, anyAssignsVariable(callable.CallArgs()), ctx.function().loc(callable.GetPosition()))
+		return indirectInvocation(ctx, fn.block, &bir.FunctionValue{Fn: *fn.result}, callable)
 	}
-	args, curBB, ok := callArgs(ctx, bb, callable.CallArgs(), ctx.function().loc(callable.GetPosition()))
+	args, curBB, ok := callArgs(ctx, bb, callable.CallArgs(), nil, ctx.function().loc(callable.GetPosition()))
 	if !ok {
 		return callEffect{}, false
 	}
@@ -2297,14 +2398,16 @@ func functionVariable(ctx context, symRef model.SymbolRef) *bir.BIROperand {
 	return &bir.BIROperand{VariableDcl: global}
 }
 
-func callArgs(ctx context, curBB *bir.BIRBasicBlock, args []ast.BLangExpression, pos bir.Location) ([]bir.BIROperand, *bir.BIRBasicBlock, bool) {
+// callArgs generates arguments of a call. later has the arguments that are evaluated after them.
+func callArgs(ctx context, curBB *bir.BIRBasicBlock, args, later []ast.BLangExpression, pos bir.Location) ([]bir.BIROperand, *bir.BIRBasicBlock, bool) {
 	operands := make([]bir.BIROperand, len(args))
+	laterAssigns := anyAssignsVariable(later)
 	for i, arg := range args {
 		effect, ok := handleActionOrExpression(ctx, curBB, arg)
 		if !ok {
 			return nil, nil, false
 		}
-		effect = snapshotIfNeeded(ctx, effect, pos)
+		effect = snapshotIfNeeded(ctx, effect, laterAssigns || anyAssignsVariable(args[i+1:]), pos)
 		curBB = effect.block
 		operands[i] = *effect.result
 	}
@@ -2322,11 +2425,11 @@ func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee
 	if positionalCount < 0 {
 		positionalCount = len(args)
 	}
-	positional, curBB, ok := callArgs(ctx, curBB, args[:positionalCount], pos)
+	positional, curBB, ok := callArgs(ctx, curBB, args[:positionalCount], args[positionalCount:], pos)
 	if !ok {
 		return callEffect{}, false
 	}
-	invocation := &bir.InvokeIndirect{Callee: callee, Args: positional, Type: calleeType(ctx, symRef, sig)}
+	invocation := &bir.InvokeIndirect{Callee: callee, Args: positional, Type: calleeType(ctx, symRef, sig, args)}
 	var named []bir.MappingConstructorEntry
 	for i := positionalCount; i < len(args); i++ {
 		if isOmittedArg(args[i]) {
@@ -2335,7 +2438,7 @@ func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee
 		name := ctx.addTempVar(semtypes.String)
 		curBB.Instructions = append(curBB.Instructions, bir.NewConstantLoad(name, sig.ParamNames[i], pos))
 		var value []bir.BIROperand
-		value, curBB, ok = callArgs(ctx, curBB, args[i:i+1], pos)
+		value, curBB, ok = callArgs(ctx, curBB, args[i:i+1], args[i+1:], pos)
 		if !ok {
 			return callEffect{}, false
 		}
@@ -2353,8 +2456,8 @@ func isOmittedArg(arg ast.BLangExpression) bool {
 	return ok
 }
 
-// calleeType returns the type with which the call names its callee.
-func calleeType(ctx context, callee model.SymbolRef, sig model.UntypedFunctionSignature) bir.FunctionType {
+// calleeType returns the type with which a call with args names its callee.
+func calleeType(ctx context, callee model.SymbolRef, sig model.UntypedFunctionSignature, args []ast.BLangExpression) bir.FunctionType {
 	pkgCtx := ctx.function().pkgCtx
 	ty := bir.FunctionType{Type: ctx.symbolType(callee), Params: make([]bir.Param, sig.FixedParamCount())}
 	for i := range ty.Params {
@@ -2371,6 +2474,8 @@ func calleeType(ctx context, callee model.SymbolRef, sig model.UntypedFunctionSi
 		if _, levelsUp, crossed, ok := findBlock(ctx, func(block context) bool { return block.declaresParamDefault(param.Symbol) }); ok {
 			ty.Scope = levelsUp
 			ctx.function().isClosure = ctx.function().isClosure || crossed
+		} else if _, captures := pkgCtx.capturingDefaults[param.Symbol]; captures && isOmittedArg(args[i]) {
+			ctx.internalError("captured variables of a parameter default are not in scope", ctx.getSymbol(param.Symbol).Location())
 		}
 	}
 	return ty
@@ -2465,13 +2570,13 @@ func binaryExpressionInner(ctx context, curBB *bir.BIRBasicBlock, opKind model.O
 	if !ok {
 		return op1Effect, false
 	}
-	op1Effect = snapshotIfNeeded(ctx, op1Effect, pos)
+	op1Effect = snapshotIfNeeded(ctx, op1Effect, canAssignVariable(rhsExpr), pos)
 	curBB = op1Effect.block
 	op2Effect, ok := handleActionOrExpression(ctx, curBB, rhsExpr)
 	if !ok {
 		return op2Effect, false
 	}
-	op2Effect = snapshotIfNeeded(ctx, op2Effect, pos)
+	op2Effect = snapshotIfNeeded(ctx, op2Effect, false, pos)
 	curBB = op2Effect.block
 	binaryOp := bir.NewBinaryOp(kind, resultOperand, op1Effect.result, op2Effect.result, pos)
 	curBB.Instructions = append(curBB.Instructions, binaryOp)
@@ -2719,8 +2824,9 @@ func simpleVariableReference(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BL
 	if operand, crossedFunction, ok := lookupVar(ctx, symRef); ok {
 		ctx.function().isClosure = ctx.function().isClosure || crossedFunction
 		return expressionEffect{
-			result: operand,
-			block:  curBB,
+			result:   operand,
+			block:    curBB,
+			variable: symRef,
 		}, true
 	}
 
@@ -2761,8 +2867,9 @@ func simpleVariableReference(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BL
 	gv.PkgID = pkgId
 	gv.GlobalVarLookupKey = buildGlobalVarLookupKey(pkgId, gv.Name)
 	return expressionEffect{
-		result: &bir.BIROperand{VariableDcl: gv},
-		block:  curBB,
+		result:   &bir.BIROperand{VariableDcl: gv},
+		block:    curBB,
+		variable: symRef,
 	}, true
 }
 

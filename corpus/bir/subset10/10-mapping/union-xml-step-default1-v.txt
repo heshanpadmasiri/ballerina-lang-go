@@ -167,22 +167,23 @@ defaults({| m: int, v: xml, never... |}|{| m: string, v: xml, never... |},[xml, 
     %12 ? bb9 : bb12;
   }
   bb9 {
-    PushScopeFrame 13
+    PushScopeFrame 14
     %1 = ConstantLoad 0
     %0 = (1, lambda)[%1];
     f = %0;
-    %3 = ConstantLoad 1
-    %4 = newXMLText(%3)
-    %5 = newXMLElement("a", %4)
-    %6 = ConstantLoad 2
-    %7 = newXMLText(%6)
-    %8 = newXMLElement("b", %7)
-    %9 = newXMLSequence{%5, %8}
-    %10 = newXMLElement("root", %9)
-    %11 = invoke-indirect f(%10) as () -> bb10;
+    %3 = f;
+    %4 = ConstantLoad 1
+    %5 = newXMLText(%4)
+    %6 = newXMLElement("a", %5)
+    %7 = ConstantLoad 2
+    %8 = newXMLText(%7)
+    %9 = newXMLElement("b", %8)
+    %10 = newXMLSequence{%6, %9}
+    %11 = newXMLElement("root", %10)
+    %12 = invoke-indirect %3(%11) as () -> bb10;
   }
   bb10 {
-    %12 = invoke-direct ballerina/io:println(%11) -> bb11;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb11;
   }
   bb11 {
     PopScopeFrame

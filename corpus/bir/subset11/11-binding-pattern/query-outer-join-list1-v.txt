@@ -120,7 +120,7 @@ main() -> nil{
     %16 ? bb12 : bb13;
   }
   bb12 {
-    PushScopeFrame 17
+    PushScopeFrame 18
     %0 = (1, $desugar$11)[(1, $desugar$13)];
     (2, $bp$1) = %0;
     %2 = ConstantLoad 0
@@ -132,19 +132,20 @@ main() -> nil{
     %7 = ConstantLoad 0
     %6 = $desugar$14[%7];
     (2, v2) = %6;
-    %8 = ConstantLoad 1
-    %9 = %8;
-    %10 = ConstantLoad typedesc
-    %11 = invoke-direct ballerina/lang.__internal:listRest($desugar$14,%9,%10) -> bb14;
+    %8 = $desugar$14;
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %11 = ConstantLoad typedesc
+    %12 = invoke-direct ballerina/lang.__internal:listRest(%8,%10,%11) -> bb14;
   }
   bb13 {
     %19 = ! $desugar$10;
     %19 ? bb18 : bb20;
   }
   bb14 {
-    (2, more) = %11;
-    %12 = == (1, $desugar$9) (2, k2);
-    %12 ? bb15 : bb17;
+    (2, more) = %12;
+    %13 = == (1, $desugar$9) (2, k2);
+    %13 ? bb15 : bb17;
   }
   bb15 {
     PushScopeFrame 4
@@ -159,11 +160,11 @@ main() -> nil{
     GOTO bb17;
   }
   bb17 {
-    %14 = (1, $desugar$13);
-    %15 = ConstantLoad 1
-    %16 = %15;
-    %13 = + %14 %16;
-    (1, $desugar$13) = %13;
+    %15 = (1, $desugar$13);
+    %16 = ConstantLoad 1
+    %17 = %16;
+    %14 = + %15 %17;
+    (1, $desugar$13) = %14;
     PopScopeFrame
     GOTO bb11;
   }

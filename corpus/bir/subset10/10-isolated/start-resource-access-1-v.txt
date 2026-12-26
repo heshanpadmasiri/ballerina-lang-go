@@ -54,23 +54,24 @@ main() -> nil{
   }
   bb4 {
     c = %3;
-    %6 = invoke-direct $anon/.:seg() -> bb5;
+    %6 = c;
+    %7 = invoke-direct $anon/.:seg() -> bb5;
   }
   bb5 {
-    %7 = %6;
-    %8 = ConstantLoad 2
-    %9 = %8;
-    %10 = ConstantLoad 3
-    %11 = %10;
-    %12 = start invoke-indirect c->[%7,%9].$resource$get$[int]$[int](%11) as (c) isolated=true -> bb6;
+    %8 = %7;
+    %9 = ConstantLoad 2
+    %10 = %9;
+    %11 = ConstantLoad 3
+    %12 = %11;
+    %13 = start invoke-indirect %6->[%8,%10].$resource$get$[int]$[int](%12) as (c) isolated=true -> bb6;
   }
   bb6 {
-    r = %12;
-    %14 = wait r -> bb7;
+    r = %13;
+    %15 = wait r -> bb7;
   }
   bb7 {
-    v = %14;
-    %16 = invoke-direct ballerina/io:println(v) -> bb8;
+    v = %15;
+    %17 = invoke-direct ballerina/io:println(v) -> bb8;
   }
   bb8 {
     return;

@@ -59,29 +59,30 @@ main() -> nil{
     GOTO bb6;
   }
   bb6 {
-    PushScopeFrame 15
-    %1 = ConstantLoad typedesc
-    %2 = ConstantLoad $anon/.:0.0.0:info
-    %3 = .@ %1 %2;
-    %0 = === (1, a) %3;
-    %4 = %0;
-    %5 = invoke-direct ballerina/io:println(%4) -> bb7;
+    PushScopeFrame 16
+    %1 = (1, a);
+    %2 = ConstantLoad typedesc
+    %3 = ConstantLoad $anon/.:0.0.0:info
+    %4 = .@ %2 %3;
+    %0 = === %1 %4;
+    %5 = %0;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb7;
   }
   bb7 {
-    %6 = ConstantLoad typedesc
-    %7 = ConstantLoad $anon/.:0.0.0:info
-    %8 = .@ %6 %7;
-    n = %8;
-    %10 = invoke-direct ballerina/io:println(n) -> bb8;
+    %7 = ConstantLoad typedesc
+    %8 = ConstantLoad $anon/.:0.0.0:info
+    %9 = .@ %7 %8;
+    n = %9;
+    %11 = invoke-direct ballerina/io:println(n) -> bb8;
   }
   bb8 {
-    %11 = n is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
-    %12 = %11;
-    %13 = invoke-direct ballerina/io:println(%12) -> bb9;
+    %12 = n is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %13 = %12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb9;
   }
   bb9 {
-    %14 = n is {| list: [int...], nested: {| [int...]... |}, never... |}
-    %14 ? bb10 : bb12;
+    %15 = n is {| list: [int...], nested: {| [int...]... |}, never... |}
+    %15 ? bb10 : bb12;
   }
   bb10 {
     PushScopeFrame 9

@@ -172,154 +172,158 @@ main() -> nil{
     GOTO bb17;
   }
   bb17 {
-    %26 = ConstantLoad item
-    %27 = ConstantLoad path panic
-    %28 = invoke-direct $anon/.:failInt(%27) -> bb18;
+    %26 = c;
+    %27 = ConstantLoad item
+    %28 = ConstantLoad path panic
+    %29 = invoke-direct $anon/.:failInt(%28) -> bb18;
   }
   bb18 {
-    %29 = %28;
-    %30 = ConstantLoad 1
-    %31 = %30;
-    %32 = invoke-indirect c->[%26,%29].$resource$get$item$[int](%31) as (value = $default$1) -> bb19;
+    %30 = %29;
+    %31 = ConstantLoad 1
+    %32 = %31;
+    %33 = invoke-indirect %26->[%27,%30].$resource$get$item$[int](%32) as (value = $default$1) -> bb19;
   }
   bb19 {
-    %25 = %32;
+    %25 = %33;
     GOTO bb20;
   }
   bb20 {
     path = %25;
-    %34 = invoke-direct $anon/.:message(path) -> bb21;
+    %35 = invoke-direct $anon/.:message(path) -> bb21;
   }
   bb21 {
-    %35 = invoke-direct ballerina/io:println(%34) -> bb22;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb22;
   }
   bb22 {
     GOTO bb23;
   }
   bb23 {
-    %37 = ConstantLoad remote argument panic
-    %38 = invoke-direct $anon/.:failInt(%37) -> bb24;
+    %38 = c;
+    %39 = ConstantLoad remote argument panic
+    %40 = invoke-direct $anon/.:failInt(%39) -> bb24;
   }
   bb24 {
-    %39 = %38;
-    %40 = invoke-indirect c.$remote$value(%39) as (value = $default$0) -> bb25;
+    %41 = %40;
+    %42 = invoke-indirect %38.$remote$value(%41) as (value = $default$0) -> bb25;
   }
   bb25 {
-    %36 = %40;
+    %37 = %42;
     GOTO bb26;
   }
   bb26 {
-    remoteArgument = %36;
-    %42 = invoke-direct $anon/.:message(remoteArgument) -> bb27;
+    remoteArgument = %37;
+    %44 = invoke-direct $anon/.:message(remoteArgument) -> bb27;
   }
   bb27 {
-    %43 = invoke-direct ballerina/io:println(%42) -> bb28;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb28;
   }
   bb28 {
     GOTO bb29;
   }
   bb29 {
-    %45 = ConstantLoad item
-    %46 = ConstantLoad 1
-    %47 = %46;
-    %48 = ConstantLoad resource argument panic
-    %49 = invoke-direct $anon/.:failInt(%48) -> bb30;
+    %47 = c;
+    %48 = ConstantLoad item
+    %49 = ConstantLoad 1
+    %50 = %49;
+    %51 = ConstantLoad resource argument panic
+    %52 = invoke-direct $anon/.:failInt(%51) -> bb30;
   }
   bb30 {
-    %50 = %49;
-    %51 = invoke-indirect c->[%45,%47].$resource$get$item$[int](%50) as (value = $default$1) -> bb31;
+    %53 = %52;
+    %54 = invoke-indirect %47->[%48,%50].$resource$get$item$[int](%53) as (value = $default$1) -> bb31;
   }
   bb31 {
-    %44 = %51;
+    %46 = %54;
     GOTO bb32;
   }
   bb32 {
-    resourceArgument = %44;
-    %53 = invoke-direct $anon/.:message(resourceArgument) -> bb33;
+    resourceArgument = %46;
+    %56 = invoke-direct $anon/.:message(resourceArgument) -> bb33;
   }
   bb33 {
-    %54 = invoke-direct ballerina/io:println(%53) -> bb34;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb34;
   }
   bb34 {
     GOTO bb35;
   }
   bb35 {
-    %56 = invoke-indirect c.$remote$value() as (value = $default$0) -> bb36;
+    %59 = invoke-indirect c.$remote$value() as (value = $default$0) -> bb36;
   }
   bb36 {
-    %55 = %56;
+    %58 = %59;
     GOTO bb37;
   }
   bb37 {
-    remoteDefault = %55;
-    %58 = invoke-direct $anon/.:message(remoteDefault) -> bb38;
+    remoteDefault = %58;
+    %61 = invoke-direct $anon/.:message(remoteDefault) -> bb38;
   }
   bb38 {
-    %59 = invoke-direct ballerina/io:println(%58) -> bb39;
+    %62 = invoke-direct ballerina/io:println(%61) -> bb39;
   }
   bb39 {
     GOTO bb40;
   }
   bb40 {
-    %61 = ConstantLoad item
-    %62 = ConstantLoad 1
-    %63 = %62;
-    %64 = invoke-indirect c->[%61,%63].$resource$get$item$[int]() as (value = $default$1) -> bb41;
+    %64 = ConstantLoad item
+    %65 = ConstantLoad 1
+    %66 = %65;
+    %67 = invoke-indirect c->[%64,%66].$resource$get$item$[int]() as (value = $default$1) -> bb41;
   }
   bb41 {
-    %60 = %64;
+    %63 = %67;
     GOTO bb42;
   }
   bb42 {
-    resourceDefault = %60;
-    %66 = invoke-direct $anon/.:message(resourceDefault) -> bb43;
+    resourceDefault = %63;
+    %69 = invoke-direct $anon/.:message(resourceDefault) -> bb43;
   }
   bb43 {
-    %67 = invoke-direct ballerina/io:println(%66) -> bb44;
+    %70 = invoke-direct ballerina/io:println(%69) -> bb44;
   }
   bb44 {
-    %68 = ConstantLoad true
-    useSpread = %68;
+    %71 = ConstantLoad true
+    useSpread = %71;
     GOTO bb45;
   }
   bb45 {
+    %74 = c;
     useSpread ? bb46 : bb47;
   }
   bb46 {
-    %72 = ConstantLoad 0
-    %73 = newArray [int...][%72]{}
-    $desugar$0 = %73;
-    %75 = ConstantLoad 0
-    %76 = %75;
-    %77 = invoke-direct ballerina/lang.array:push($desugar$0,%76) -> bb49;
+    %76 = ConstantLoad 0
+    %77 = newArray [int...][%76]{}
+    $desugar$0 = %77;
+    %79 = ConstantLoad 0
+    %80 = %79;
+    %81 = invoke-direct ballerina/lang.array:push($desugar$0,%80) -> bb49;
   }
   bb47 {
-    %87 = ConstantLoad 0
-    %88 = newArray [int...][%87]{}
-    %71 = %88;
+    %91 = ConstantLoad 0
+    %92 = newArray [int...][%91]{}
+    %75 = %92;
     GOTO bb48;
   }
   bb48 {
-    %89 = invoke-indirect c.$remote$values(%71) as (values) -> bb56;
+    %93 = invoke-indirect %74.$remote$values(%75) as (values) -> bb56;
   }
   bb49 {
-    %78 = invoke-direct $anon/.:failValues() -> bb50;
+    %82 = invoke-direct $anon/.:failValues() -> bb50;
   }
   bb50 {
-    $desugar$1 = %78;
-    %80 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb51;
+    $desugar$1 = %82;
+    %84 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb51;
   }
   bb51 {
-    $desugar$2 = %80;
-    %82 = ConstantLoad 0
-    $desugar$3 = %82;
+    $desugar$2 = %84;
+    %86 = ConstantLoad 0
+    $desugar$3 = %86;
     GOTO bb52;
   }
   bb52 {
-    %85 = $desugar$3;
-    %86 = $desugar$2;
-    %84 = < %85 %86;
-    %84 ? bb53 : bb54;
+    %89 = $desugar$3;
+    %90 = $desugar$2;
+    %88 = < %89 %90;
+    %88 ? bb53 : bb54;
   }
   bb53 {
     PushScopeFrame 7
@@ -328,7 +332,7 @@ main() -> nil{
     %2 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%1) -> bb55;
   }
   bb54 {
-    %71 = $desugar$0;
+    %75 = $desugar$0;
     GOTO bb48;
   }
   bb55 {
@@ -341,58 +345,59 @@ main() -> nil{
     GOTO bb52;
   }
   bb56 {
-    %70 = %89;
+    %73 = %93;
     GOTO bb57;
   }
   bb57 {
-    remoteSpread = %70;
-    %91 = invoke-direct $anon/.:message(remoteSpread) -> bb58;
+    remoteSpread = %73;
+    %95 = invoke-direct $anon/.:message(remoteSpread) -> bb58;
   }
   bb58 {
-    %92 = invoke-direct ballerina/io:println(%91) -> bb59;
+    %96 = invoke-direct ballerina/io:println(%95) -> bb59;
   }
   bb59 {
     GOTO bb60;
   }
   bb60 {
-    %94 = ConstantLoad values
+    %98 = c;
+    %99 = ConstantLoad values
     useSpread ? bb61 : bb62;
   }
   bb61 {
-    %96 = ConstantLoad 0
-    %97 = newArray [int...][%96]{}
-    $desugar$4 = %97;
-    %99 = ConstantLoad 0
-    %100 = %99;
-    %101 = invoke-direct ballerina/lang.array:push($desugar$4,%100) -> bb64;
+    %101 = ConstantLoad 0
+    %102 = newArray [int...][%101]{}
+    $desugar$4 = %102;
+    %104 = ConstantLoad 0
+    %105 = %104;
+    %106 = invoke-direct ballerina/lang.array:push($desugar$4,%105) -> bb64;
   }
   bb62 {
-    %111 = ConstantLoad 0
-    %112 = newArray [int...][%111]{}
-    %95 = %112;
+    %116 = ConstantLoad 0
+    %117 = newArray [int...][%116]{}
+    %100 = %117;
     GOTO bb63;
   }
   bb63 {
-    %113 = invoke-indirect c->[%94].$resource$get$values(%95) as (values) -> bb71;
+    %118 = invoke-indirect %98->[%99].$resource$get$values(%100) as (values) -> bb71;
   }
   bb64 {
-    %102 = invoke-direct $anon/.:failValues() -> bb65;
+    %107 = invoke-direct $anon/.:failValues() -> bb65;
   }
   bb65 {
-    $desugar$5 = %102;
-    %104 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb66;
+    $desugar$5 = %107;
+    %109 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb66;
   }
   bb66 {
-    $desugar$6 = %104;
-    %106 = ConstantLoad 0
-    $desugar$7 = %106;
+    $desugar$6 = %109;
+    %111 = ConstantLoad 0
+    $desugar$7 = %111;
     GOTO bb67;
   }
   bb67 {
-    %109 = $desugar$7;
-    %110 = $desugar$6;
-    %108 = < %109 %110;
-    %108 ? bb68 : bb69;
+    %114 = $desugar$7;
+    %115 = $desugar$6;
+    %113 = < %114 %115;
+    %113 ? bb68 : bb69;
   }
   bb68 {
     PushScopeFrame 7
@@ -401,7 +406,7 @@ main() -> nil{
     %2 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%1) -> bb70;
   }
   bb69 {
-    %95 = $desugar$4;
+    %100 = $desugar$4;
     GOTO bb63;
   }
   bb70 {
@@ -414,56 +419,56 @@ main() -> nil{
     GOTO bb67;
   }
   bb71 {
-    %93 = %113;
+    %97 = %118;
     GOTO bb72;
   }
   bb72 {
-    resourceSpread = %93;
-    %115 = invoke-direct $anon/.:message(resourceSpread) -> bb73;
+    resourceSpread = %97;
+    %120 = invoke-direct $anon/.:message(resourceSpread) -> bb73;
   }
   bb73 {
-    %116 = invoke-direct ballerina/io:println(%115) -> bb74;
+    %121 = invoke-direct ballerina/io:println(%120) -> bb74;
   }
   bb74 {
-    %117 = invoke-direct ballerina/io:println(calls) -> bb75;
+    %122 = invoke-direct ballerina/io:println(calls) -> bb75;
   }
   bb75 {
     GOTO bb76;
   }
   bb76 {
-    %119 = ConstantLoad 5
-    %120 = %119;
-    %121 = invoke-indirect c.$remote$value(%120) as (value = $default$0) -> bb77;
+    %124 = ConstantLoad 5
+    %125 = %124;
+    %126 = invoke-indirect c.$remote$value(%125) as (value = $default$0) -> bb77;
   }
   bb77 {
-    %118 = %121;
+    %123 = %126;
     GOTO bb78;
   }
   bb78 {
-    remoteValue = %118;
-    %123 = invoke-direct ballerina/io:println(remoteValue) -> bb79;
+    remoteValue = %123;
+    %128 = invoke-direct ballerina/io:println(remoteValue) -> bb79;
   }
   bb79 {
     GOTO bb80;
   }
   bb80 {
-    %125 = ConstantLoad item
-    %126 = ConstantLoad 2
-    %127 = %126;
-    %128 = ConstantLoad 3
-    %129 = %128;
-    %130 = invoke-indirect c->[%125,%127].$resource$get$item$[int](%129) as (value = $default$1) -> bb81;
+    %130 = ConstantLoad item
+    %131 = ConstantLoad 2
+    %132 = %131;
+    %133 = ConstantLoad 3
+    %134 = %133;
+    %135 = invoke-indirect c->[%130,%132].$resource$get$item$[int](%134) as (value = $default$1) -> bb81;
   }
   bb81 {
-    %124 = %130;
+    %129 = %135;
     GOTO bb82;
   }
   bb82 {
-    resourceValue = %124;
-    %132 = invoke-direct ballerina/io:println(resourceValue) -> bb83;
+    resourceValue = %129;
+    %137 = invoke-direct ballerina/io:println(resourceValue) -> bb83;
   }
   bb83 {
-    %133 = invoke-direct ballerina/io:println(calls) -> bb84;
+    %138 = invoke-direct ballerina/io:println(calls) -> bb84;
   }
   bb84 {
     return;
@@ -473,14 +478,14 @@ main() -> nil{
     [bb5, bb7] -> bb8, %6
     [bb11, bb13] -> bb14, %14
     [bb17, bb19] -> bb20, %25
-    [bb23, bb25] -> bb26, %36
-    [bb29, bb31] -> bb32, %44
-    [bb35, bb36] -> bb37, %55
-    [bb40, bb41] -> bb42, %60
-    [bb45, bb56] -> bb57, %70
-    [bb60, bb71] -> bb72, %93
-    [bb76, bb77] -> bb78, %118
-    [bb80, bb81] -> bb82, %124
+    [bb23, bb25] -> bb26, %37
+    [bb29, bb31] -> bb32, %46
+    [bb35, bb36] -> bb37, %58
+    [bb40, bb41] -> bb42, %63
+    [bb45, bb56] -> bb57, %73
+    [bb60, bb71] -> bb72, %97
+    [bb76, bb77] -> bb78, %123
+    [bb80, bb81] -> bb82, %129
   }
 }
 $default$0() -> int{

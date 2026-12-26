@@ -516,32 +516,33 @@ $anonFunc$_0() -> int{
     %3 = ConstantLoad 0
     %4 = newArray [int...][%3]{}
     $desugar$0 = %4;
-    %6 = invoke-indirect inner() as () -> bb1;
+    %6 = $desugar$0;
+    %7 = invoke-indirect inner() as () -> bb1;
   }
   bb1 {
-    %7 = %6;
-    %8 = invoke-direct ballerina/lang.array:push($desugar$0,%7) -> bb2;
+    %8 = %7;
+    %9 = invoke-direct ballerina/lang.array:push(%6,%8) -> bb2;
   }
   bb2 {
-    %9 = invoke-indirect inner() as () -> bb3;
+    %10 = invoke-indirect inner() as () -> bb3;
   }
   bb3 {
-    %10 = ConstantLoad 1
-    %11 = newArray [int...][%10]{%9}
-    $desugar$1 = %11;
-    %13 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb4;
+    %11 = ConstantLoad 1
+    %12 = newArray [int...][%11]{%10}
+    $desugar$1 = %12;
+    %14 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb4;
   }
   bb4 {
-    $desugar$2 = %13;
-    %15 = ConstantLoad 0
-    $desugar$3 = %15;
+    $desugar$2 = %14;
+    %16 = ConstantLoad 0
+    $desugar$3 = %16;
     GOTO bb5;
   }
   bb5 {
-    %18 = $desugar$3;
-    %19 = $desugar$2;
-    %17 = < %18 %19;
-    %17 ? bb6 : bb7;
+    %19 = $desugar$3;
+    %20 = $desugar$2;
+    %18 = < %19 %20;
+    %18 ? bb6 : bb7;
   }
   bb6 {
     PushScopeFrame 7
@@ -551,9 +552,9 @@ $anonFunc$_0() -> int{
   }
   bb7 {
     values = $desugar$0;
-    %22 = ConstantLoad 1
-    %21 = values[%22];
-    %0 = %21;
+    %23 = ConstantLoad 1
+    %22 = values[%23];
+    %0 = %22;
     return;
   }
   bb8 {

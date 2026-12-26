@@ -3,29 +3,30 @@ main() -> nil|error{
   bb0 {
     %1 = newMap {| anydata... |}{}
     v = %1;
-    %4 = ConstantLoad typedesc
-    %5 = invoke-direct ballerina/lang.value:cloneWithType(v,%4) -> bb1;
+    %4 = v;
+    %5 = ConstantLoad typedesc
+    %6 = invoke-direct ballerina/lang.value:cloneWithType(%4,%5) -> bb1;
   }
   bb1 {
-    %6 = %5 is error
-    %6 ? bb2 : bb3;
+    %7 = %6 is error
+    %7 ? bb2 : bb3;
   }
   bb2 {
-    %0 = %5;
+    %0 = %6;
     return;
   }
   bb3 {
-    %3 = %5;
+    %3 = %6;
     GOTO bb4;
   }
   bb4 {
     r = %3;
     w = r;
-    %9 = ConstantLoad 1
-    %11 = ConstantLoad a
-    %10 = w[%11] (fill);
-    %12 = ConstantLoad b
-    %10[%12] = %9;
+    %10 = ConstantLoad 1
+    %12 = ConstantLoad a
+    %11 = w[%12] (fill);
+    %13 = ConstantLoad b
+    %11[%13] = %10;
     return;
   }
 }

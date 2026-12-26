@@ -33,32 +33,33 @@ main() -> nil{
     %31 = ConstantLoad 0
     %30 = $desugar$1[%31];
     first = %30;
-    %33 = ConstantLoad 1
-    %34 = %33;
-    %35 = ConstantLoad typedesc
-    %36 = invoke-direct ballerina/lang.__internal:listRest($desugar$1,%34,%35) -> bb1;
+    %33 = $desugar$1;
+    %34 = ConstantLoad 1
+    %35 = %34;
+    %36 = ConstantLoad typedesc
+    %37 = invoke-direct ballerina/lang.__internal:listRest(%33,%35,%36) -> bb1;
   }
   bb1 {
-    more = %36;
-    %39 = ConstantLoad 1
-    %38 = $bp$0[%39];
-    $desugar$2 = %38;
-    %41 = invoke-direct ballerina/lang.error:message($desugar$2) -> bb2;
+    more = %37;
+    %40 = ConstantLoad 1
+    %39 = $bp$0[%40];
+    $desugar$2 = %39;
+    %42 = invoke-direct ballerina/lang.error:message($desugar$2) -> bb2;
   }
   bb2 {
-    msg = %41;
-    %43 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$2) -> bb3;
+    msg = %42;
+    %44 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$2) -> bb3;
   }
   bb3 {
-    $desugar$3 = %43;
-    %46 = ConstantLoad code
-    %45 = $desugar$3[%46];
-    c = %45;
-    %48 = invoke-direct ballerina/io:println(name,first,more) -> bb4;
+    $desugar$3 = %44;
+    %47 = ConstantLoad code
+    %46 = $desugar$3[%47];
+    c = %46;
+    %49 = invoke-direct ballerina/io:println(name,first,more) -> bb4;
   }
   bb4 {
-    %49 = c;
-    %50 = invoke-direct ballerina/io:println(msg,%49) -> bb5;
+    %50 = c;
+    %51 = invoke-direct ballerina/io:println(msg,%50) -> bb5;
   }
   bb5 {
     return;

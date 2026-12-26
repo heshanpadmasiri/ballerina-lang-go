@@ -58,41 +58,42 @@ main() -> nil{
   bb0 {
     %1 = newXMLElement("a", ())
     frozen = %1;
-    %4 = newXMLElement("b", ())
-    %3 = + frozen %4;
+    %4 = frozen;
+    %5 = newXMLElement("b", ())
+    %3 = + %4 %5;
     sequence = %3;
-    %6 = invoke-direct $anon/.:firstItem(sequence) -> bb1;
+    %7 = invoke-direct $anon/.:firstItem(sequence) -> bb1;
   }
   bb1 {
-    %7 = invoke-direct $anon/.:same(%6,frozen) -> bb2;
+    %8 = invoke-direct $anon/.:same(%7,frozen) -> bb2;
   }
   bb2 {
-    %8 = %7;
-    %9 = invoke-direct ballerina/io:println(%8) -> bb3;
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
-    %10 = invoke-direct ballerina/lang.value:clone(sequence) -> bb4;
+    %11 = invoke-direct ballerina/lang.value:clone(sequence) -> bb4;
   }
   bb4 {
-    sequenceClone = %10;
-    %12 = invoke-direct $anon/.:same(sequenceClone,sequence) -> bb5;
+    sequenceClone = %11;
+    %13 = invoke-direct $anon/.:same(sequenceClone,sequence) -> bb5;
   }
   bb5 {
-    %13 = %12;
-    %14 = invoke-direct ballerina/io:println(%13) -> bb6;
+    %14 = %13;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb6;
   }
   bb6 {
-    %15 = invoke-direct $anon/.:firstItem(sequenceClone) -> bb7;
+    %16 = invoke-direct $anon/.:firstItem(sequenceClone) -> bb7;
   }
   bb7 {
-    %16 = invoke-direct $anon/.:same(%15,frozen) -> bb8;
+    %17 = invoke-direct $anon/.:same(%16,frozen) -> bb8;
   }
   bb8 {
-    %17 = %16;
-    %18 = invoke-direct ballerina/io:println(%17) -> bb9;
+    %18 = %17;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb9;
   }
   bb9 {
-    %19 = invoke-direct ballerina/io:println(sequenceClone) -> bb10;
+    %20 = invoke-direct ballerina/io:println(sequenceClone) -> bb10;
   }
   bb10 {
     return;

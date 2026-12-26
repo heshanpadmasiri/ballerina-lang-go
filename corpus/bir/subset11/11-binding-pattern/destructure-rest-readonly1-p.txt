@@ -31,21 +31,22 @@ main() -> nil{
     %10 = ConstantLoad 0
     %9 = $desugar$0[%10];
     a = %9;
-    %11 = ConstantLoad 1
-    %12 = %11;
-    %13 = ConstantLoad typedesc
-    %14 = invoke-direct ballerina/lang.__internal:listRest($desugar$0,%12,%13) -> bb1;
+    %11 = $desugar$0;
+    %12 = ConstantLoad 1
+    %13 = %12;
+    %14 = ConstantLoad typedesc
+    %15 = invoke-direct ballerina/lang.__internal:listRest(%11,%13,%14) -> bb1;
   }
   bb1 {
-    r = %14;
-    %15 = a;
-    %16 = ConstantLoad  
-    %17 = r is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
-    %18 = %17;
-    %19 = invoke-direct ballerina/io:println(%15,%16,%18) -> bb2;
+    r = %15;
+    %16 = a;
+    %17 = ConstantLoad  
+    %18 = r is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %19 = %18;
+    %20 = invoke-direct ballerina/io:println(%16,%17,%19) -> bb2;
   }
   bb2 {
-    %20 = invoke-direct $anon/.:push(r) -> bb3;
+    %21 = invoke-direct $anon/.:push(r) -> bb3;
   }
   bb3 {
     return;

@@ -48,31 +48,33 @@ main() -> nil{
     %16 = ConstantLoad 2
     %17 = newArray [72, 105, never...][%16]{%14, %15}
     rb = %17;
-    %19 = ConstantLoad  
-    %20 = invoke-direct $anon/.:isReadonly(rb) -> bb5;
+    %19 = rb;
+    %20 = ConstantLoad  
+    %21 = invoke-direct $anon/.:isReadonly(rb) -> bb5;
   }
   bb5 {
-    %21 = %20;
-    %22 = invoke-direct ballerina/io:println(rb,%19,%21) -> bb6;
+    %22 = %21;
+    %23 = invoke-direct ballerina/io:println(%19,%20,%22) -> bb6;
   }
   bb6 {
-    %23 = ConstantLoad 171
-    %24 = ConstantLoad 1
-    %25 = newArray [171, never...][%24]{%23}
-    fixed = %25;
-    %27 = ConstantLoad  
-    %28 = invoke-direct $anon/.:isSingleton171(fixed) -> bb7;
+    %24 = ConstantLoad 171
+    %25 = ConstantLoad 1
+    %26 = newArray [171, never...][%25]{%24}
+    fixed = %26;
+    %28 = fixed;
+    %29 = ConstantLoad  
+    %30 = invoke-direct $anon/.:isSingleton171(fixed) -> bb7;
   }
   bb7 {
-    %29 = %28;
-    %30 = invoke-direct ballerina/io:println(fixed,%27,%29) -> bb8;
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%28,%29,%31) -> bb8;
   }
   bb8 {
-    %31 = ConstantLoad 171
-    %32 = ConstantLoad 1
-    %33 = newArray [171, never...][%32]{%31}
-    exact = %33;
-    %35 = invoke-direct ballerina/io:println(exact) -> bb9;
+    %33 = ConstantLoad 171
+    %34 = ConstantLoad 1
+    %35 = newArray [171, never...][%34]{%33}
+    exact = %35;
+    %37 = invoke-direct ballerina/io:println(exact) -> bb9;
   }
   bb9 {
     return;

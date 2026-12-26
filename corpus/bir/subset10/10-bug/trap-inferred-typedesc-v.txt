@@ -51,35 +51,37 @@ main() -> nil{
     GOTO bb1;
   }
   bb1 {
-    %4 = ConstantLoad typedesc
-    %5 = invoke-direct ballerina/lang.value:cloneWithType(v,%4) -> bb2;
+    %4 = v;
+    %5 = ConstantLoad typedesc
+    %6 = invoke-direct ballerina/lang.value:cloneWithType(%4,%5) -> bb2;
   }
   bb2 {
-    %3 = %5;
+    %3 = %6;
     GOTO bb3;
   }
   bb3 {
     a = %3;
-    %7 = a is error
-    %8 = %7;
-    %9 = invoke-direct ballerina/io:println(%8) -> bb4;
+    %8 = a is error
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb4;
   }
   bb4 {
-    %10 = ConstantLoad 42
-    w = %10;
+    %11 = ConstantLoad 42
+    w = %11;
     GOTO bb5;
   }
   bb5 {
-    %13 = ConstantLoad typedesc
-    %14 = invoke-direct ballerina/lang.value:cloneWithType(w,%13) -> bb6;
+    %14 = w;
+    %15 = ConstantLoad typedesc
+    %16 = invoke-direct ballerina/lang.value:cloneWithType(%14,%15) -> bb6;
   }
   bb6 {
-    %12 = %14;
+    %13 = %16;
     GOTO bb7;
   }
   bb7 {
-    b = %12;
-    %16 = invoke-direct ballerina/io:println(b) -> bb8;
+    b = %13;
+    %18 = invoke-direct ballerina/io:println(b) -> bb8;
   }
   bb8 {
     GOTO bb9;
@@ -88,91 +90,95 @@ main() -> nil{
     GOTO bb10;
   }
   bb10 {
-    %19 = ConstantLoad typedesc
-    %20 = invoke-direct ballerina/lang.value:cloneWithType(v,%19) -> bb11;
+    %21 = v;
+    %22 = ConstantLoad typedesc
+    %23 = invoke-direct ballerina/lang.value:cloneWithType(%21,%22) -> bb11;
   }
   bb11 {
-    %18 = %20;
+    %20 = %23;
     GOTO bb12;
   }
   bb12 {
-    %17 = %18;
+    %19 = %20;
     GOTO bb13;
   }
   bb13 {
-    c = %17;
-    %22 = invoke-direct ballerina/io:println(c) -> bb14;
+    c = %19;
+    %25 = invoke-direct ballerina/io:println(c) -> bb14;
   }
   bb14 {
     GOTO bb15;
   }
   bb15 {
-    %24 = ConstantLoad typedesc
-    %25 = invoke-direct ballerina/lang.value:cloneWithType(v,%24) -> bb16;
+    %27 = v;
+    %28 = ConstantLoad typedesc
+    %29 = invoke-direct ballerina/lang.value:cloneWithType(%27,%28) -> bb16;
   }
   bb16 {
-    %23 = %25;
+    %26 = %29;
     GOTO bb17;
   }
   bb17 {
-    d = %23;
-    %27 = invoke-direct ballerina/io:println(d) -> bb18;
+    d = %26;
+    %31 = invoke-direct ballerina/io:println(d) -> bb18;
   }
   bb18 {
-    %28 = ConstantLoad x
-    %29 = ConstantLoad 1
-    %30 = newMap {| anydata... |}{%28=%29}
-    m = %30;
+    %32 = ConstantLoad x
+    %33 = ConstantLoad 1
+    %34 = newMap {| anydata... |}{%32=%33}
+    m = %34;
     GOTO bb19;
   }
   bb19 {
-    %33 = ConstantLoad typedesc
-    %34 = invoke-direct ballerina/lang.value:cloneWithType(m,%33) -> bb20;
+    %37 = m;
+    %38 = ConstantLoad typedesc
+    %39 = invoke-direct ballerina/lang.value:cloneWithType(%37,%38) -> bb20;
   }
   bb20 {
-    %32 = %34;
+    %36 = %39;
     GOTO bb21;
   }
   bb21 {
-    r = %32;
-    %36 = invoke-direct ballerina/io:println(r) -> bb22;
+    r = %36;
+    %41 = invoke-direct ballerina/io:println(r) -> bb22;
   }
   bb22 {
     GOTO bb23;
   }
   bb23 {
-    %38 = ConstantLoad typedesc
-    %39 = invoke-direct ballerina/lang.value:cloneWithType(w,%38) -> bb24;
+    %43 = w;
+    %44 = ConstantLoad typedesc
+    %45 = invoke-direct ballerina/lang.value:cloneWithType(%43,%44) -> bb24;
   }
   bb24 {
-    %37 = %39;
+    %42 = %45;
     GOTO bb25;
   }
   bb25 {
-    %40 = invoke-direct $anon/.:show(%37) -> bb26;
+    %46 = invoke-direct $anon/.:show(%42) -> bb26;
   }
   bb26 {
-    %41 = invoke-direct $anon/.:convert(v) -> bb27;
+    %47 = invoke-direct $anon/.:convert(v) -> bb27;
   }
   bb27 {
-    %42 = %41 is error
-    %43 = %42;
-    %44 = invoke-direct ballerina/io:println(%43) -> bb28;
+    %48 = %47 is error
+    %49 = %48;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb28;
   }
   bb28 {
     GOTO bb29;
   }
   bb29 {
-    %46 = ConstantLoad 1
-    %47 = ConstantLoad 1
-    %48 = newArray [int...][%47]{%46}
-    %45 = %48;
+    %52 = ConstantLoad 1
+    %53 = ConstantLoad 1
+    %54 = newArray [int...][%53]{%52}
+    %51 = %54;
     GOTO bb30;
   }
   bb30 {
-    l = %45;
-    %50 = l is [int...]
-    %50 ? bb31 : bb33;
+    l = %51;
+    %56 = l is [int...]
+    %56 ? bb31 : bb33;
   }
   bb31 {
     PushScopeFrame 3
@@ -298,13 +304,13 @@ main() -> nil{
   
   error-table {
     [bb1, bb2] -> bb3, %3
-    [bb5, bb6] -> bb7, %12
-    [bb10, bb11] -> bb12, %18
-    [bb9, bb12] -> bb13, %17
-    [bb15, bb16] -> bb17, %23
-    [bb19, bb20] -> bb21, %32
-    [bb23, bb24] -> bb25, %37
-    [bb29, bb29] -> bb30, %45
+    [bb5, bb6] -> bb7, %13
+    [bb10, bb11] -> bb12, %20
+    [bb9, bb12] -> bb13, %19
+    [bb15, bb16] -> bb17, %26
+    [bb19, bb20] -> bb21, %36
+    [bb23, bb24] -> bb25, %42
+    [bb29, bb29] -> bb30, %51
     [bb35, bb35] -> bb36, %1
     [bb38, bb38] -> bb39, %5
     [bb41, bb44] -> bb45, %13

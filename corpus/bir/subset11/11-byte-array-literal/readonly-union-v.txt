@@ -5,31 +5,34 @@ main() -> nil{
     %2 = ConstantLoad 1
     %3 = newArray [171, never...][%2]{%1}
     x = %3;
-    %5 = ConstantLoad  
-    %6 = x is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
-    %7 = %6;
-    %8 = invoke-direct ballerina/io:println(x,%5,%7) -> bb1;
+    %5 = x;
+    %6 = ConstantLoad  
+    %7 = x is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %8 = %7;
+    %9 = invoke-direct ballerina/io:println(%5,%6,%8) -> bb1;
   }
   bb1 {
-    %9 = ConstantLoad 1
-    %10 = ConstantLoad 2
+    %10 = ConstantLoad 1
     %11 = ConstantLoad 2
-    %12 = newArray [1, 2, never...][%11]{%9, %10}
-    y = %12;
-    %14 = ConstantLoad  
-    %15 = y is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
-    %16 = %15;
-    %17 = invoke-direct ballerina/io:println(y,%14,%16) -> bb2;
+    %12 = ConstantLoad 2
+    %13 = newArray [1, 2, never...][%12]{%10, %11}
+    y = %13;
+    %15 = y;
+    %16 = ConstantLoad  
+    %17 = y is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %18 = %17;
+    %19 = invoke-direct ballerina/io:println(%15,%16,%18) -> bb2;
   }
   bb2 {
-    %18 = ConstantLoad 171
-    %19 = ConstantLoad 1
-    %20 = newArray [int:Unsigned8, never...][%19]{%18}
-    z = %20;
-    %22 = ConstantLoad  
-    %23 = z is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
-    %24 = %23;
-    %25 = invoke-direct ballerina/io:println(z,%22,%24) -> bb3;
+    %20 = ConstantLoad 171
+    %21 = ConstantLoad 1
+    %22 = newArray [int:Unsigned8, never...][%21]{%20}
+    z = %22;
+    %24 = z;
+    %25 = ConstantLoad  
+    %26 = z is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %27 = %26;
+    %28 = invoke-direct ballerina/io:println(%24,%25,%27) -> bb3;
   }
   bb3 {
     return;

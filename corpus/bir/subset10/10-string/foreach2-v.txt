@@ -312,26 +312,27 @@ main() -> nil{
     %46 ? bb25 : bb26;
   }
   bb25 {
-    PushScopeFrame 10
+    PushScopeFrame 11
     %0 = (1, $desugar$12)[(1, $desugar$13)];
     c = %0;
-    %2 = ConstantLoad  
-    %3 = invoke-direct ballerina/lang.string:length(c) -> bb27;
+    %2 = c;
+    %3 = ConstantLoad  
+    %4 = invoke-direct ballerina/lang.string:length(c) -> bb27;
   }
   bb26 {
     %49 = ConstantLoad héllo😀
     %50 = invoke-direct $anon/.:count(%49) -> bb29;
   }
   bb27 {
-    %4 = %3;
-    %5 = invoke-direct ballerina/io:println(c,%2,%4) -> bb28;
+    %5 = %4;
+    %6 = invoke-direct ballerina/io:println(%2,%3,%5) -> bb28;
   }
   bb28 {
-    %7 = (1, $desugar$13);
-    %8 = ConstantLoad 1
-    %9 = %8;
-    %6 = + %7 %9;
-    (1, $desugar$13) = %6;
+    %8 = (1, $desugar$13);
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %7 = + %8 %10;
+    (1, $desugar$13) = %7;
     PopScopeFrame
     GOTO bb24;
   }

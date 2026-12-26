@@ -144,12 +144,13 @@ bar(function("a"|"b") returns boolean,["a"|"b"|"c"...]...) -> [boolean...]{
     GOTO bb2;
   }
   bb6 {
-    PushScopeFrame 3
-    %0 = invoke-indirect (2, func)((1, val)) as () -> bb7;
+    PushScopeFrame 4
+    %0 = (2, result);
+    %1 = invoke-indirect (2, func)((1, val)) as () -> bb7;
   }
   bb7 {
-    %1 = %0;
-    %2 = invoke-direct ballerina/lang.array:push((2, result),%1) -> bb8;
+    %2 = %1;
+    %3 = invoke-direct ballerina/lang.array:push(%0,%2) -> bb8;
   }
   bb8 {
     PopScopeFrame

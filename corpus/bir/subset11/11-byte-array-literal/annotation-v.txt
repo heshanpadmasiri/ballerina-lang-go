@@ -9,13 +9,14 @@ main() -> nil{
     %5 ? bb1 : bb3;
   }
   bb1 {
-    PushScopeFrame 6
-    %0 = ConstantLoad  
-    %2 = ConstantLoad b
-    %1 = (1, a)[%2];
-    %3 = %1 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
-    %4 = %3;
-    %5 = invoke-direct ballerina/io:println((1, a),%0,%4) -> bb2;
+    PushScopeFrame 7
+    %0 = (1, a);
+    %1 = ConstantLoad  
+    %3 = ConstantLoad b
+    %2 = (1, a)[%3];
+    %4 = %2 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %5 = %4;
+    %6 = invoke-direct ballerina/io:println(%0,%1,%5) -> bb2;
   }
   bb2 {
     PopScopeFrame

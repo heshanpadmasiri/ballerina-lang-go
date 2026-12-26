@@ -105,249 +105,255 @@ main() -> nil{
   }
   bb3 {
     selected = %6;
-    %8 = ConstantLoad A
-    %9 = newXMLText(%8)
-    %10 = newXMLElement("name", %9)
-    %11 = ConstantLoad B
-    %12 = newXMLText(%11)
-    %13 = newXMLElement("name", %12)
-    %14 = newXMLSequence{%10, %13}
-    %15 = invoke-direct $anon/.:assert(selected,%14) -> bb4;
+    %8 = selected;
+    %9 = ConstantLoad A
+    %10 = newXMLText(%9)
+    %11 = newXMLElement("name", %10)
+    %12 = ConstantLoad B
+    %13 = newXMLText(%12)
+    %14 = newXMLElement("name", %13)
+    %15 = newXMLSequence{%11, %14}
+    %16 = invoke-direct $anon/.:assert(%8,%15) -> bb4;
   }
   bb4 {
-    %16 = ConstantLoad 1
-    %17 = %16;
-    %18 = invoke-direct $anon/.:assert(receiverCalls,%17) -> bb5;
+    %17 = ConstantLoad 1
+    %18 = %17;
+    %19 = invoke-direct $anon/.:assert(receiverCalls,%18) -> bb5;
   }
   bb5 {
-    %19 = ConstantLoad 2
-    %20 = %19;
-    %21 = invoke-direct $anon/.:assert(extensionCalls,%20) -> bb6;
+    %20 = ConstantLoad 2
+    %21 = %20;
+    %22 = invoke-direct $anon/.:assert(extensionCalls,%21) -> bb6;
   }
   bb6 {
-    %22 = ConstantLoad text
-    %23 = newXMLText(%22)
-    empty = %23;
-    %25 = ConstantLoad <nil>
-    %26 = %25;
-    %27 = invoke-direct ballerina/lang.xml:elements(empty,%26) -> bb7;
+    %23 = ConstantLoad text
+    %24 = newXMLText(%23)
+    empty = %24;
+    %26 = ConstantLoad <nil>
+    %27 = %26;
+    %28 = invoke-direct ballerina/lang.xml:elements(empty,%27) -> bb7;
   }
   bb7 {
-    %28 = fp $anon/.:$xmlStep$main$1
-    %29 = invoke-direct ballerina/lang.xml:map(%27,%28) -> bb8;
+    %29 = fp $anon/.:$xmlStep$main$1
+    %30 = invoke-direct ballerina/lang.xml:map(%28,%29) -> bb8;
   }
   bb8 {
-    %30 = %29;
-    %31 = ConstantLoad 2
-    %32 = %31;
-    %33 = invoke-direct $anon/.:assert(extensionCalls,%32) -> bb9;
+    %31 = %30;
+    %32 = ConstantLoad 2
+    %33 = %32;
+    %34 = invoke-direct $anon/.:assert(extensionCalls,%33) -> bb9;
   }
   bb9 {
-    %34 = invoke-direct $anon/.:receiver() -> bb10;
+    %35 = invoke-direct $anon/.:receiver() -> bb10;
   }
   bb10 {
-    %35 = ConstantLoad <nil>
-    %36 = %35;
-    %37 = invoke-direct ballerina/lang.xml:elements(%34,%36) -> bb11;
+    %36 = ConstantLoad <nil>
+    %37 = %36;
+    %38 = invoke-direct ballerina/lang.xml:elements(%35,%37) -> bb11;
   }
   bb11 {
-    %38 = fp $anon/.:$xmlStep$main$2
-    %39 = invoke-direct ballerina/lang.xml:map(%37,%38) -> bb12;
+    %39 = fp $anon/.:$xmlStep$main$2
+    %40 = invoke-direct ballerina/lang.xml:map(%38,%39) -> bb12;
   }
   bb12 {
-    perElement = %39;
-    %41 = ConstantLoad A
-    %42 = newXMLText(%41)
-    %43 = newXMLElement("name", %42)
-    %44 = ConstantLoad B
-    %45 = newXMLText(%44)
-    %46 = newXMLElement("name", %45)
-    %47 = newXMLSequence{%43, %46}
-    %48 = invoke-direct $anon/.:assert(perElement,%47) -> bb13;
+    perElement = %40;
+    %42 = perElement;
+    %43 = ConstantLoad A
+    %44 = newXMLText(%43)
+    %45 = newXMLElement("name", %44)
+    %46 = ConstantLoad B
+    %47 = newXMLText(%46)
+    %48 = newXMLElement("name", %47)
+    %49 = newXMLSequence{%45, %48}
+    %50 = invoke-direct $anon/.:assert(%42,%49) -> bb13;
   }
   bb13 {
-    %49 = ConstantLoad 2
-    %50 = %49;
-    %51 = invoke-direct $anon/.:assert(receiverCalls,%50) -> bb14;
+    %51 = ConstantLoad 2
+    %52 = %51;
+    %53 = invoke-direct $anon/.:assert(receiverCalls,%52) -> bb14;
   }
   bb14 {
-    %52 = invoke-direct $anon/.:receiver() -> bb15;
+    %54 = invoke-direct $anon/.:receiver() -> bb15;
   }
   bb15 {
-    %53 = ConstantLoad <nil>
-    %54 = %53;
-    %55 = invoke-direct ballerina/lang.xml:elements(%52,%54) -> bb16;
+    %55 = ConstantLoad <nil>
+    %56 = %55;
+    %57 = invoke-direct ballerina/lang.xml:elements(%54,%56) -> bb16;
   }
   bb16 {
-    %56 = fp $anon/.:$xmlStep$main$3
-    %57 = invoke-direct ballerina/lang.xml:map(%55,%56) -> bb17;
+    %58 = fp $anon/.:$xmlStep$main$3
+    %59 = invoke-direct ballerina/lang.xml:map(%57,%58) -> bb17;
   }
   bb17 {
-    sliced = %57;
-    %59 = ConstantLoad A
-    %60 = newXMLText(%59)
-    %61 = newXMLElement("name", %60)
-    %62 = ConstantLoad B
+    sliced = %59;
+    %61 = sliced;
+    %62 = ConstantLoad A
     %63 = newXMLText(%62)
     %64 = newXMLElement("name", %63)
-    %65 = newXMLSequence{%61, %64}
-    %66 = invoke-direct $anon/.:assert(sliced,%65) -> bb18;
+    %65 = ConstantLoad B
+    %66 = newXMLText(%65)
+    %67 = newXMLElement("name", %66)
+    %68 = newXMLSequence{%64, %67}
+    %69 = invoke-direct $anon/.:assert(%61,%68) -> bb18;
   }
   bb18 {
-    %67 = ConstantLoad 3
-    %68 = %67;
-    %69 = invoke-direct $anon/.:assert(receiverCalls,%68) -> bb19;
+    %70 = ConstantLoad 3
+    %71 = %70;
+    %72 = invoke-direct $anon/.:assert(receiverCalls,%71) -> bb19;
   }
   bb19 {
-    %70 = ConstantLoad 2
-    %71 = %70;
-    %72 = invoke-direct $anon/.:assert(methodArgumentCalls,%71) -> bb20;
+    %73 = ConstantLoad 2
+    %74 = %73;
+    %75 = invoke-direct $anon/.:assert(methodArgumentCalls,%74) -> bb20;
   }
   bb20 {
-    %73 = newXMLSequence{}
-    noElements = %73;
-    %75 = ConstantLoad <nil>
-    %76 = %75;
-    %77 = invoke-direct ballerina/lang.xml:elements(noElements,%76) -> bb21;
+    %76 = newXMLSequence{}
+    noElements = %76;
+    %78 = ConstantLoad <nil>
+    %79 = %78;
+    %80 = invoke-direct ballerina/lang.xml:elements(noElements,%79) -> bb21;
   }
   bb21 {
-    %78 = fp $anon/.:$xmlStep$main$4
-    %79 = invoke-direct ballerina/lang.xml:map(%77,%78) -> bb22;
+    %81 = fp $anon/.:$xmlStep$main$4
+    %82 = invoke-direct ballerina/lang.xml:map(%80,%81) -> bb22;
   }
   bb22 {
-    %80 = %79;
-    %81 = ConstantLoad 2
-    %82 = %81;
-    %83 = invoke-direct $anon/.:assert(methodArgumentCalls,%82) -> bb23;
+    %83 = %82;
+    %84 = ConstantLoad 2
+    %85 = %84;
+    %86 = invoke-direct $anon/.:assert(methodArgumentCalls,%85) -> bb23;
   }
   bb23 {
     GOTO bb24;
   }
   bb24 {
-    %85 = invoke-direct $anon/.:receiver() -> bb25;
+    %88 = invoke-direct $anon/.:receiver() -> bb25;
   }
   bb25 {
-    %86 = ConstantLoad <nil>
-    %87 = %86;
-    %88 = invoke-direct ballerina/lang.xml:elements(%85,%87) -> bb26;
+    %89 = ConstantLoad <nil>
+    %90 = %89;
+    %91 = invoke-direct ballerina/lang.xml:elements(%88,%90) -> bb26;
   }
   bb26 {
-    %89 = fp $anon/.:$xmlStep$main$5
-    %90 = invoke-direct ballerina/lang.xml:map(%88,%89) -> bb27;
+    %92 = fp $anon/.:$xmlStep$main$5
+    %93 = invoke-direct ballerina/lang.xml:map(%91,%92) -> bb27;
   }
   bb27 {
-    %84 = %90;
+    %87 = %93;
     GOTO bb28;
   }
   bb28 {
-    stopped = %84;
-    %92 = stopped is error
-    %93 = %92;
-    %94 = ConstantLoad true
-    %95 = %94;
-    %96 = invoke-direct $anon/.:assert(%93,%95) -> bb29;
+    stopped = %87;
+    %95 = stopped is error
+    %96 = %95;
+    %97 = ConstantLoad true
+    %98 = %97;
+    %99 = invoke-direct $anon/.:assert(%96,%98) -> bb29;
   }
   bb29 {
-    %97 = ConstantLoad 2
-    %98 = %97;
-    %99 = invoke-direct $anon/.:assert(abruptCalls,%98) -> bb30;
+    %100 = ConstantLoad 2
+    %101 = %100;
+    %102 = invoke-direct $anon/.:assert(abruptCalls,%101) -> bb30;
   }
   bb30 {
-    %100 = ConstantLoad A
-    %101 = newXMLText(%100)
-    %102 = newXMLElement("value", %101)
-    %103 = newXMLElement("item", %102)
-    %104 = ConstantLoad B
-    %105 = newXMLText(%104)
-    %106 = newXMLElement("value", %105)
-    %107 = newXMLElement("item", %106)
-    %108 = newXMLSequence{%103, %107}
-    document = %108;
-    %110 = ConstantLoad <nil>
-    %111 = %110;
-    %112 = invoke-direct ballerina/lang.xml:elements(document,%111) -> bb31;
+    %103 = ConstantLoad A
+    %104 = newXMLText(%103)
+    %105 = newXMLElement("value", %104)
+    %106 = newXMLElement("item", %105)
+    %107 = ConstantLoad B
+    %108 = newXMLText(%107)
+    %109 = newXMLElement("value", %108)
+    %110 = newXMLElement("item", %109)
+    %111 = newXMLSequence{%106, %110}
+    document = %111;
+    %113 = ConstantLoad <nil>
+    %114 = %113;
+    %115 = invoke-direct ballerina/lang.xml:elements(document,%114) -> bb31;
   }
   bb31 {
-    %113 = fp $anon/.:$xmlStep$main$6
-    %114 = invoke-direct ballerina/lang.xml:map(%112,%113) -> bb32;
+    %116 = fp $anon/.:$xmlStep$main$6
+    %117 = invoke-direct ballerina/lang.xml:map(%115,%116) -> bb32;
   }
   bb32 {
-    %115 = ConstantLoad <nil>
-    %116 = %115;
-    %117 = invoke-direct ballerina/lang.xml:elements(document,%116) -> bb33;
+    %118 = ConstantLoad <nil>
+    %119 = %118;
+    %120 = invoke-direct ballerina/lang.xml:elements(document,%119) -> bb33;
   }
   bb33 {
-    %118 = fp $anon/.:$xmlStep$main$7
-    %119 = invoke-direct ballerina/lang.xml:map(%117,%118) -> bb34;
+    %121 = fp $anon/.:$xmlStep$main$7
+    %122 = invoke-direct ballerina/lang.xml:map(%120,%121) -> bb34;
   }
   bb34 {
-    %120 = invoke-direct $anon/.:assert(%114,%119) -> bb35;
+    %123 = invoke-direct $anon/.:assert(%117,%122) -> bb35;
   }
   bb35 {
-    %121 = ConstantLoad <nil>
-    %122 = %121;
-    %123 = invoke-direct ballerina/lang.xml:elements(document,%122) -> bb36;
+    %124 = ConstantLoad <nil>
+    %125 = %124;
+    %126 = invoke-direct ballerina/lang.xml:elements(document,%125) -> bb36;
   }
   bb36 {
-    %124 = fp $anon/.:$xmlStep$main$8
-    %125 = invoke-direct ballerina/lang.xml:map(%123,%124) -> bb37;
+    %127 = fp $anon/.:$xmlStep$main$8
+    %128 = invoke-direct ballerina/lang.xml:map(%126,%127) -> bb37;
   }
   bb37 {
-    nestedIndex = %125;
-    %127 = ConstantLoad A
-    %128 = newXMLText(%127)
-    %129 = newXMLElement("value", %128)
-    %130 = ConstantLoad B
-    %131 = newXMLText(%130)
-    %132 = newXMLElement("value", %131)
-    %133 = newXMLSequence{%129, %132}
-    %134 = invoke-direct $anon/.:assert(nestedIndex,%133) -> bb38;
+    nestedIndex = %128;
+    %130 = nestedIndex;
+    %131 = ConstantLoad A
+    %132 = newXMLText(%131)
+    %133 = newXMLElement("value", %132)
+    %134 = ConstantLoad B
+    %135 = newXMLText(%134)
+    %136 = newXMLElement("value", %135)
+    %137 = newXMLSequence{%133, %136}
+    %138 = invoke-direct $anon/.:assert(%130,%137) -> bb38;
   }
   bb38 {
-    %135 = ConstantLoad <nil>
-    %136 = %135;
-    %137 = invoke-direct ballerina/lang.xml:elements(document,%136) -> bb39;
+    %139 = ConstantLoad <nil>
+    %140 = %139;
+    %141 = invoke-direct ballerina/lang.xml:elements(document,%140) -> bb39;
   }
   bb39 {
-    %138 = fp $anon/.:$xmlStep$main$9
-    %139 = invoke-direct ballerina/lang.xml:map(%137,%138) -> bb40;
+    %142 = fp $anon/.:$xmlStep$main$9
+    %143 = invoke-direct ballerina/lang.xml:map(%141,%142) -> bb40;
   }
   bb40 {
-    nestedArgument = %139;
-    %141 = ConstantLoad A
-    %142 = newXMLText(%141)
-    %143 = newXMLElement("value", %142)
-    %144 = ConstantLoad B
-    %145 = newXMLText(%144)
-    %146 = newXMLElement("value", %145)
-    %147 = newXMLSequence{%143, %146}
-    %148 = invoke-direct $anon/.:assert(nestedArgument,%147) -> bb41;
+    nestedArgument = %143;
+    %145 = nestedArgument;
+    %146 = ConstantLoad A
+    %147 = newXMLText(%146)
+    %148 = newXMLElement("value", %147)
+    %149 = ConstantLoad B
+    %150 = newXMLText(%149)
+    %151 = newXMLElement("value", %150)
+    %152 = newXMLSequence{%148, %151}
+    %153 = invoke-direct $anon/.:assert(%145,%152) -> bb41;
   }
   bb41 {
-    %149 = ConstantLoad <nil>
-    %150 = %149;
-    %151 = invoke-direct ballerina/lang.xml:elements(document,%150) -> bb42;
+    %154 = ConstantLoad <nil>
+    %155 = %154;
+    %156 = invoke-direct ballerina/lang.xml:elements(document,%155) -> bb42;
   }
   bb42 {
-    %152 = fp $anon/.:$xmlStep$main$10
-    %153 = invoke-direct ballerina/lang.xml:map(%151,%152) -> bb43;
+    %157 = fp $anon/.:$xmlStep$main$10
+    %158 = invoke-direct ballerina/lang.xml:map(%156,%157) -> bb43;
   }
   bb43 {
-    nestedCallback = %153;
-    %155 = ConstantLoad AB
-    %156 = newXMLText(%155)
-    %157 = invoke-direct $anon/.:assert(nestedCallback,%156) -> bb44;
+    nestedCallback = %158;
+    %160 = nestedCallback;
+    %161 = ConstantLoad AB
+    %162 = newXMLText(%161)
+    %163 = invoke-direct $anon/.:assert(%160,%162) -> bb44;
   }
   bb44 {
-    %158 = ConstantLoad xml-step-evaluation ok
-    %159 = invoke-direct ballerina/io:println(%158) -> bb45;
+    %164 = ConstantLoad xml-step-evaluation ok
+    %165 = invoke-direct ballerina/io:println(%164) -> bb45;
   }
   bb45 {
     return;
   }
   
   error-table {
-    [bb24, bb27] -> bb28, %84
+    [bb24, bb27] -> bb28, %87
   }
 }
 $anonFunc$_0(xml) -> xml{

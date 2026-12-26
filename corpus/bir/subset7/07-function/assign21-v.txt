@@ -40,43 +40,44 @@ main() -> nil{
     %31 = invoke-direct ballerina/io:println(%30) -> bb4;
   }
   bb4 {
-    %32 = ConstantLoad 1
-    %33 = %32;
-    %34 = ConstantLoad 2
-    %35 = %34;
-    %36 = invoke-indirect g(%33,%35) as (, ) -> bb5;
+    %32 = f;
+    %33 = ConstantLoad 1
+    %34 = %33;
+    %35 = ConstantLoad 2
+    %36 = %35;
+    %37 = invoke-indirect g(%34,%36) as (, ) -> bb5;
   }
   bb5 {
-    %37 = %36;
-    %38 = ConstantLoad 3
-    %39 = %38;
-    %40 = ConstantLoad 4
-    %41 = %40;
-    %42 = invoke-indirect g(%39,%41) as (, ) -> bb6;
+    %38 = %37;
+    %39 = ConstantLoad 3
+    %40 = %39;
+    %41 = ConstantLoad 4
+    %42 = %41;
+    %43 = invoke-indirect g(%40,%42) as (, ) -> bb6;
   }
   bb6 {
-    %43 = %42;
-    %44 = ConstantLoad 5
-    %45 = %44;
-    %46 = invoke-indirect f(%37,%43,%45) as (, ) -> bb7;
+    %44 = %43;
+    %45 = ConstantLoad 5
+    %46 = %45;
+    %47 = invoke-indirect %32(%38,%44,%46) as (, ) -> bb7;
   }
   bb7 {
-    %47 = %46;
-    %48 = invoke-direct ballerina/io:println(%47) -> bb8;
+    %48 = %47;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb8;
   }
   bb8 {
-    %49 = fp $anon/.:baz
-    h = %49;
-    %51 = ConstantLoad 1
-    %52 = %51;
-    %53 = ConstantLoad 2
-    %54 = %53;
-    %55 = ConstantLoad 3
-    %56 = %55;
-    %57 = invoke-indirect h(%52,%54,%56) as (, ) -> bb9;
+    %50 = fp $anon/.:baz
+    h = %50;
+    %52 = ConstantLoad 1
+    %53 = %52;
+    %54 = ConstantLoad 2
+    %55 = %54;
+    %56 = ConstantLoad 3
+    %57 = %56;
+    %58 = invoke-indirect h(%53,%55,%57) as (, ) -> bb9;
   }
   bb9 {
-    %58 = invoke-direct ballerina/io:println(%57) -> bb10;
+    %59 = invoke-direct ballerina/io:println(%58) -> bb10;
   }
   bb10 {
     return;

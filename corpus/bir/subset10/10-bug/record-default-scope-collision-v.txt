@@ -153,38 +153,39 @@ main() -> nil{
     %26 = invoke-direct ballerina/io:println(%25) -> bb14;
   }
   bb14 {
-    %27 = newMap {| k: int, never... |}{} defaults{k=$anon/.:$default$3}
-    %28 = invoke-indirect c.paramDefault(%27) as (rec) -> bb15;
+    %27 = c;
+    %28 = newMap {| k: int, never... |}{} defaults{k=$anon/.:$default$3}
+    %29 = invoke-indirect %27.paramDefault(%28) as (rec) -> bb15;
   }
   bb15 {
-    %29 = %28;
-    %30 = invoke-direct ballerina/io:println(%29) -> bb16;
+    %30 = %29;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb16;
   }
   bb16 {
-    %31 = newMap {| v: string, never... |}{} defaults{v=$anon/.:$default$4}
-    %32 = invoke-direct $anon/.:requiredRecordParam(%31) -> bb17;
+    %32 = newMap {| v: string, never... |}{} defaults{v=$anon/.:$default$4}
+    %33 = invoke-direct $anon/.:requiredRecordParam(%32) -> bb17;
   }
   bb17 {
-    %33 = invoke-direct ballerina/io:println(%32) -> bb18;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb18;
   }
   bb18 {
-    %34 = invoke-direct $anon/.:$default$6() -> bb19;
+    %35 = invoke-direct $anon/.:$default$6() -> bb19;
   }
   bb19 {
-    $desugar$0 = %34;
-    %36 = invoke-direct $anon/.:defaultableRecordParam($desugar$0) -> bb20;
+    $desugar$0 = %35;
+    %37 = invoke-direct $anon/.:defaultableRecordParam($desugar$0) -> bb20;
   }
   bb20 {
-    %37 = %36;
-    %38 = invoke-direct ballerina/io:println(%37) -> bb21;
+    %38 = %37;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb21;
   }
   bb21 {
-    %39 = newMap {| x: string, never... |}{} defaults{x=$anon/.:$default$7}
-    %40 = newMap {| y: string, never... |}{} defaults{y=$anon/.:$default$8}
-    %41 = invoke-direct $anon/.:multipleRecordParams(%39,%40) -> bb22;
+    %40 = newMap {| x: string, never... |}{} defaults{x=$anon/.:$default$7}
+    %41 = newMap {| y: string, never... |}{} defaults{y=$anon/.:$default$8}
+    %42 = invoke-direct $anon/.:multipleRecordParams(%40,%41) -> bb22;
   }
   bb22 {
-    %42 = invoke-direct ballerina/io:println(%41) -> bb23;
+    %43 = invoke-direct ballerina/io:println(%42) -> bb23;
   }
   bb23 {
     return;

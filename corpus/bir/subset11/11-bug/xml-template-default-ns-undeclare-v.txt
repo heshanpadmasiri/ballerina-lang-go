@@ -43,68 +43,69 @@ main() -> nil|error{
     %24 = invoke-direct ballerina/io:println(%23) -> bb9;
   }
   bb9 {
-    %27 = ConstantLoad <a xmlns="urn:u"><b xmlns=""/></a>
-    %28 = invoke-direct ballerina/lang.xml:fromString(%27) -> bb10;
+    %26 = n;
+    %28 = ConstantLoad <a xmlns="urn:u"><b xmlns=""/></a>
+    %29 = invoke-direct ballerina/lang.xml:fromString(%28) -> bb10;
   }
   bb10 {
-    %29 = %28 is error
-    %29 ? bb11 : bb12;
+    %30 = %29 is error
+    %30 ? bb11 : bb12;
   }
   bb11 {
-    %0 = %28;
+    %0 = %29;
     return;
   }
   bb12 {
-    %26 = %28;
+    %27 = %29;
     GOTO bb13;
   }
   bb13 {
-    %25 = == n %26;
-    %30 = %25;
-    %31 = invoke-direct ballerina/io:println(%30) -> bb14;
+    %25 = == %26 %27;
+    %31 = %25;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb14;
   }
   bb14 {
-    %32 = newXMLElement("c", ())
-    %33 = ConstantLoad xmlns
-    %34 = ConstantLoad 
-    %35 = newMap {| string... |}{%33=%34}
-    %36 = newXMLElement("b", %32, (), %35)
-    %37 = ConstantLoad xmlns
-    %38 = ConstantLoad urn:u
-    %39 = newMap {| string... |}{%37=%38}
-    %40 = newXMLElement("a", namespace="urn:u", %36, (), %39)
-    nested = %40;
-    %42 = invoke-direct ballerina/io:println(nested) -> bb15;
+    %33 = newXMLElement("c", ())
+    %34 = ConstantLoad xmlns
+    %35 = ConstantLoad 
+    %36 = newMap {| string... |}{%34=%35}
+    %37 = newXMLElement("b", %33, (), %36)
+    %38 = ConstantLoad xmlns
+    %39 = ConstantLoad urn:u
+    %40 = newMap {| string... |}{%38=%39}
+    %41 = newXMLElement("a", namespace="urn:u", %37, (), %40)
+    nested = %41;
+    %43 = invoke-direct ballerina/io:println(nested) -> bb15;
   }
   bb15 {
-    %43 = ConstantLoad <nil>
-    %44 = %43;
-    %45 = invoke-direct ballerina/lang.xml:elements(nested,%44) -> bb16;
+    %44 = ConstantLoad <nil>
+    %45 = %44;
+    %46 = invoke-direct ballerina/lang.xml:elements(nested,%45) -> bb16;
   }
   bb16 {
-    %46 = fp $anon/.:$xmlStep$main$1
-    %47 = invoke-direct ballerina/lang.xml:map(%45,%46) -> bb17;
+    %47 = fp $anon/.:$xmlStep$main$1
+    %48 = invoke-direct ballerina/lang.xml:map(%46,%47) -> bb17;
   }
   bb17 {
-    %48 = invoke-direct ballerina/io:println(%47) -> bb18;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb18;
   }
   bb18 {
-    %49 = ConstantLoad xmlns
-    %50 = ConstantLoad 
-    %51 = newMap {| string... |}{%49=%50}
-    %52 = newXMLElement("b", (), (), %51)
-    top = %52;
-    %54 = invoke-direct ballerina/io:println(top) -> bb19;
+    %50 = ConstantLoad xmlns
+    %51 = ConstantLoad 
+    %52 = newMap {| string... |}{%50=%51}
+    %53 = newXMLElement("b", (), (), %52)
+    top = %53;
+    %55 = invoke-direct ballerina/io:println(top) -> bb19;
   }
   bb19 {
-    %55 = <xml:Element>(top)
-    %56 = invoke-direct ballerina/lang.xml:getName(%55) -> bb20;
+    %56 = <xml:Element>(top)
+    %57 = invoke-direct ballerina/lang.xml:getName(%56) -> bb20;
   }
   bb20 {
-    %57 = invoke-direct ballerina/io:println(%56) -> bb21;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb21;
   }
   bb21 {
-    %58 = invoke-direct $anon/.:undeclareBlockDefault() -> bb22;
+    %59 = invoke-direct $anon/.:undeclareBlockDefault() -> bb22;
   }
   bb22 {
     return;

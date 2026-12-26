@@ -29,65 +29,68 @@ main() -> nil{
     %22 = ConstantLoad code
     %21 = $desugar$1[%22];
     c = %21;
-    %23 = ConstantLoad code
-    %24 = ConstantLoad 1
-    %25 = newArray [string...][%24]{%23}
-    %26 = ConstantLoad typedesc
-    %27 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$1,%25,%26) -> bb3;
+    %23 = $desugar$1;
+    %24 = ConstantLoad code
+    %25 = ConstantLoad 1
+    %26 = newArray [string...][%25]{%24}
+    %27 = ConstantLoad typedesc
+    %28 = invoke-direct ballerina/lang.__internal:mappingRest(%23,%26,%27) -> bb3;
   }
   bb3 {
-    r = %27;
-    %28 = c;
-    %29 = invoke-direct ballerina/io:println(m,%28,r) -> bb4;
+    r = %28;
+    %29 = c;
+    %30 = invoke-direct ballerina/io:println(m,%29,r) -> bb4;
   }
   bb4 {
-    %30 = newMap {| anydata... |}{}
-    all = %30;
+    %31 = newMap {| anydata... |}{}
+    all = %31;
     $desugar$2 = e;
-    %33 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$2) -> bb5;
+    %34 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$2) -> bb5;
   }
   bb5 {
-    $desugar$3 = %33;
-    %35 = ConstantLoad 0
-    %36 = newArray [string...][%35]{}
-    %37 = ConstantLoad typedesc
-    %38 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$3,%36,%37) -> bb6;
+    $desugar$3 = %34;
+    %36 = $desugar$3;
+    %37 = ConstantLoad 0
+    %38 = newArray [string...][%37]{}
+    %39 = ConstantLoad typedesc
+    %40 = invoke-direct ballerina/lang.__internal:mappingRest(%36,%38,%39) -> bb6;
   }
   bb6 {
-    all = %38;
-    %39 = ConstantLoad 1
-    %40 = ConstantLoad 1
-    %41 = newArray [anydata...][%40]{%39}
-    %42 = ConstantLoad x
-    all[%42] = %41;
-    %43 = invoke-direct ballerina/io:println(all) -> bb7;
+    all = %40;
+    %41 = ConstantLoad 1
+    %42 = ConstantLoad 1
+    %43 = newArray [anydata...][%42]{%41}
+    %44 = ConstantLoad x
+    all[%44] = %43;
+    %45 = invoke-direct ballerina/io:println(all) -> bb7;
   }
   bb7 {
-    %44 = newMap {| again: boolean, anydata... |}{}
-    open = %44;
-    %46 = ConstantLoad 1
-    %47 = newArray [error<readonly&{| again: boolean, code: int, anydata... |}>, never...][%46]{e}
-    $desugar$4 = %47;
-    %50 = ConstantLoad 0
-    %49 = $desugar$4[%50];
-    $desugar$5 = %49;
-    %52 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$5) -> bb8;
+    %46 = newMap {| again: boolean, anydata... |}{}
+    open = %46;
+    %48 = ConstantLoad 1
+    %49 = newArray [error<readonly&{| again: boolean, code: int, anydata... |}>, never...][%48]{e}
+    $desugar$4 = %49;
+    %52 = ConstantLoad 0
+    %51 = $desugar$4[%52];
+    $desugar$5 = %51;
+    %54 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$5) -> bb8;
   }
   bb8 {
-    $desugar$6 = %52;
-    %55 = ConstantLoad code
-    %54 = $desugar$6[%55];
-    c = %54;
-    %56 = ConstantLoad code
-    %57 = ConstantLoad 1
-    %58 = newArray [string...][%57]{%56}
-    %59 = ConstantLoad typedesc
-    %60 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$6,%58,%59) -> bb9;
+    $desugar$6 = %54;
+    %57 = ConstantLoad code
+    %56 = $desugar$6[%57];
+    c = %56;
+    %58 = $desugar$6;
+    %59 = ConstantLoad code
+    %60 = ConstantLoad 1
+    %61 = newArray [string...][%60]{%59}
+    %62 = ConstantLoad typedesc
+    %63 = invoke-direct ballerina/lang.__internal:mappingRest(%58,%61,%62) -> bb9;
   }
   bb9 {
-    open = %60;
-    %61 = c;
-    %62 = invoke-direct ballerina/io:println(%61,open) -> bb10;
+    open = %63;
+    %64 = c;
+    %65 = invoke-direct ballerina/io:println(%64,open) -> bb10;
   }
   bb10 {
     return;

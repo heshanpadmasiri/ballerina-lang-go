@@ -52,7 +52,7 @@ main() -> nil{
     GOTO bb8;
   }
   bb8 {
-    PushScopeFrame 44
+    PushScopeFrame 46
     %0 = ConstantLoad 99
     %1 = %0;
     %2 = ConstantLoad 0
@@ -66,65 +66,67 @@ main() -> nil{
     %8 = invoke-direct ballerina/io:println(%7) -> bb10;
   }
   bb10 {
-    %9 = ConstantLoad 30
-    %10 = %9;
-    %11 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb11;
+    %9 = (2, arr);
+    %10 = ConstantLoad 30
+    %11 = %10;
+    %12 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb11;
   }
   bb11 {
-    %12 = %11;
-    %13 = invoke-direct ballerina/lang.array:indexOf((2, arr),%10,%12) -> bb12;
+    %13 = %12;
+    %14 = invoke-direct ballerina/lang.array:indexOf(%9,%11,%13) -> bb12;
   }
   bb12 {
-    atLength = %13;
-    %15 = atLength is nil
-    %16 = %15;
-    %17 = invoke-direct ballerina/io:println(%16) -> bb13;
+    atLength = %14;
+    %16 = atLength is nil
+    %17 = %16;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb13;
   }
   bb13 {
-    %18 = ConstantLoad 30
-    %19 = %18;
-    %21 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb14;
+    %19 = (2, arr);
+    %20 = ConstantLoad 30
+    %21 = %20;
+    %23 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb14;
   }
   bb14 {
-    %22 = %21;
-    %23 = ConstantLoad 1000
     %24 = %23;
-    %20 = + %22 %24;
-    %25 = %20;
-    %26 = invoke-direct ballerina/lang.array:indexOf((2, arr),%19,%25) -> bb15;
+    %25 = ConstantLoad 1000
+    %26 = %25;
+    %22 = + %24 %26;
+    %27 = %22;
+    %28 = invoke-direct ballerina/lang.array:indexOf(%19,%21,%27) -> bb15;
   }
   bb15 {
-    pastLength = %26;
-    %28 = pastLength is nil
-    %29 = %28;
-    %30 = invoke-direct ballerina/io:println(%29) -> bb16;
+    pastLength = %28;
+    %30 = pastLength is nil
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb16;
   }
   bb16 {
-    %31 = ConstantLoad 1
-    %32 = %31;
-    %33 = invoke-direct ballerina/lang.array:remove((2, arr),%32) -> bb17;
+    %33 = ConstantLoad 1
+    %34 = %33;
+    %35 = invoke-direct ballerina/lang.array:remove((2, arr),%34) -> bb17;
   }
   bb17 {
-    removed = %33;
-    %35 = removed;
-    %36 = invoke-direct ballerina/io:println(%35) -> bb18;
+    removed = %35;
+    %37 = removed;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb18;
   }
   bb18 {
-    %37 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb19;
+    %39 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb19;
   }
   bb19 {
-    %38 = %37;
-    %39 = invoke-direct ballerina/io:println(%38) -> bb20;
+    %40 = %39;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb20;
   }
   bb20 {
-    %40 = invoke-direct ballerina/lang.array:removeAll((2, arr)) -> bb21;
+    %42 = invoke-direct ballerina/lang.array:removeAll((2, arr)) -> bb21;
   }
   bb21 {
-    %41 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb22;
+    %43 = invoke-direct ballerina/lang.array:length((2, arr)) -> bb22;
   }
   bb22 {
-    %42 = %41;
-    %43 = invoke-direct ballerina/io:println(%42) -> bb23;
+    %44 = %43;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb23;
   }
   bb23 {
     PopScopeFrame

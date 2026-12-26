@@ -108,12 +108,13 @@ main() -> nil{
     $desugar$2 = %46;
     %48 = fp $anon/.:$anonFunc$_5
     readField = %48;
-    %50 = newMap {| a: int, never... |}{} defaults{a=$anon/.:$default$4}
-    %51 = invoke-indirect readField(%50) as (r) -> bb18;
+    %50 = readField;
+    %51 = newMap {| a: int, never... |}{} defaults{a=$anon/.:$default$4}
+    %52 = invoke-indirect %50(%51) as (r) -> bb18;
   }
   bb18 {
-    %52 = %51;
-    %53 = invoke-direct ballerina/io:println(%52) -> bb19;
+    %53 = %52;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb19;
   }
   bb19 {
     return;
@@ -185,11 +186,12 @@ $default$1(string) -> string{
 }
 $default$2(int) -> string{
   bb0 {
-    %3 = x;
-    %4 = invoke-direct ballerina/lang.value:toString(%3) -> bb1;
+    %3 = (1, s);
+    %4 = x;
+    %5 = invoke-direct ballerina/lang.value:toString(%4) -> bb1;
   }
   bb1 {
-    %2 = + (1, s) %4;
+    %2 = + %3 %5;
     %0 = %2;
     return;
   }

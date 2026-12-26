@@ -46,20 +46,21 @@ main() -> nil{
     %19 = invoke-direct ballerina/io:println(counter) -> bb5;
   }
   bb5 {
-    %20 = invoke-direct $anon/.:next() -> bb6;
+    %20 = arr;
+    %21 = invoke-direct $anon/.:next() -> bb6;
   }
   bb6 {
-    %21 = %20;
-    %22 = ConstantLoad 2
-    %23 = %22;
-    %24 = invoke-direct ballerina/lang.array:indexOf(arr,%21,%23) -> bb7;
+    %22 = %21;
+    %23 = ConstantLoad 2
+    %24 = %23;
+    %25 = invoke-direct ballerina/lang.array:indexOf(%20,%22,%24) -> bb7;
   }
   bb7 {
-    %25 = %24;
-    %26 = invoke-direct ballerina/io:println(%25) -> bb8;
+    %26 = %25;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb8;
   }
   bb8 {
-    %27 = invoke-direct ballerina/io:println(counter) -> bb9;
+    %28 = invoke-direct ballerina/io:println(counter) -> bb9;
   }
   bb9 {
     return;

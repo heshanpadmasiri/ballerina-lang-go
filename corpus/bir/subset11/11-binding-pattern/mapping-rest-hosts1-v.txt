@@ -42,34 +42,35 @@ main() -> nil{
     %25 ? bb4 : bb5;
   }
   bb4 {
-    PushScopeFrame 18
+    PushScopeFrame 19
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $bp$1 = %0;
     %3 = ConstantLoad a
     %2 = $bp$1[%3];
     a = %2;
-    %5 = ConstantLoad a
-    %6 = ConstantLoad 1
-    %7 = newArray [string...][%6]{%5}
-    %8 = ConstantLoad typedesc
-    %9 = invoke-direct ballerina/lang.__internal:mappingRest($bp$1,%7,%8) -> bb6;
+    %5 = $bp$1;
+    %6 = ConstantLoad a
+    %7 = ConstantLoad 1
+    %8 = newArray [string...][%7]{%6}
+    %9 = ConstantLoad typedesc
+    %10 = invoke-direct ballerina/lang.__internal:mappingRest(%5,%8,%9) -> bb6;
   }
   bb5 {
     $desugar$3 = rs;
     %29 = invoke-direct ballerina/lang.array:length($desugar$3) -> bb8;
   }
   bb6 {
-    r = %9;
-    %11 = a;
-    %12 = ConstantLoad  
-    %13 = invoke-direct ballerina/io:println(%11,%12,r) -> bb7;
+    r = %10;
+    %12 = a;
+    %13 = ConstantLoad  
+    %14 = invoke-direct ballerina/io:println(%12,%13,r) -> bb7;
   }
   bb7 {
-    %15 = (1, $desugar$1);
-    %16 = ConstantLoad 1
-    %17 = %16;
-    %14 = + %15 %17;
-    (1, $desugar$1) = %14;
+    %16 = (1, $desugar$1);
+    %17 = ConstantLoad 1
+    %18 = %17;
+    %15 = + %16 %18;
+    (1, $desugar$1) = %15;
     PopScopeFrame
     GOTO bb3;
   }
@@ -89,34 +90,35 @@ main() -> nil{
     %39 ? bb10 : bb11;
   }
   bb10 {
-    PushScopeFrame 15
+    PushScopeFrame 16
     %0 = (1, $desugar$3)[(1, $desugar$6)];
     (1, $bp$2) = %0;
     %2 = ConstantLoad b
     %1 = (1, $bp$2)[%2];
     (1, b) = %1;
-    %3 = ConstantLoad b
-    %4 = ConstantLoad 1
-    %5 = newArray [string...][%4]{%3}
-    %6 = ConstantLoad typedesc
-    %7 = invoke-direct ballerina/lang.__internal:mappingRest((1, $bp$2),%5,%6) -> bb12;
+    %3 = (1, $bp$2);
+    %4 = ConstantLoad b
+    %5 = ConstantLoad 1
+    %6 = newArray [string...][%5]{%4}
+    %7 = ConstantLoad typedesc
+    %8 = invoke-direct ballerina/lang.__internal:mappingRest(%3,%6,%7) -> bb12;
   }
   bb11 {
     q1 = $desugar$5;
     %43 = invoke-direct ballerina/io:println(q1) -> bb14;
   }
   bb12 {
-    (1, r) = %7;
-    %8 = ConstantLoad 2
-    %9 = newArray [int, {| a: int, b: never, c: string, never... |}, never...][%8]{(1, b), (1, r)}
-    %10 = invoke-direct ballerina/lang.array:push((1, $desugar$5),%9) -> bb13;
+    (1, r) = %8;
+    %9 = ConstantLoad 2
+    %10 = newArray [int, {| a: int, b: never, c: string, never... |}, never...][%9]{(1, b), (1, r)}
+    %11 = invoke-direct ballerina/lang.array:push((1, $desugar$5),%10) -> bb13;
   }
   bb13 {
-    %12 = (1, $desugar$6);
-    %13 = ConstantLoad 1
-    %14 = %13;
-    %11 = + %12 %14;
-    (1, $desugar$6) = %11;
+    %13 = (1, $desugar$6);
+    %14 = ConstantLoad 1
+    %15 = %14;
+    %12 = + %13 %15;
+    (1, $desugar$6) = %12;
     PopScopeFrame
     GOTO bb9;
   }
@@ -140,35 +142,36 @@ main() -> nil{
     %56 ? bb17 : bb18;
   }
   bb17 {
-    PushScopeFrame 15
+    PushScopeFrame 16
     %0 = (1, $desugar$7)[(1, $desugar$10)];
     (1, x) = %0;
     (1, $bp$3) = (1, x);
     %2 = ConstantLoad c
     %1 = (1, $bp$3)[%2];
     (1, c) = %1;
-    %3 = ConstantLoad c
-    %4 = ConstantLoad 1
-    %5 = newArray [string...][%4]{%3}
-    %6 = ConstantLoad typedesc
-    %7 = invoke-direct ballerina/lang.__internal:mappingRest((1, $bp$3),%5,%6) -> bb19;
+    %3 = (1, $bp$3);
+    %4 = ConstantLoad c
+    %5 = ConstantLoad 1
+    %6 = newArray [string...][%5]{%4}
+    %7 = ConstantLoad typedesc
+    %8 = invoke-direct ballerina/lang.__internal:mappingRest(%3,%6,%7) -> bb19;
   }
   bb18 {
     q2 = $desugar$9;
     %60 = invoke-direct ballerina/io:println(q2) -> bb21;
   }
   bb19 {
-    (1, r) = %7;
-    %8 = ConstantLoad 2
-    %9 = newArray [string, {| a: int, b: int, c: never, never... |}, never...][%8]{(1, c), (1, r)}
-    %10 = invoke-direct ballerina/lang.array:push((1, $desugar$9),%9) -> bb20;
+    (1, r) = %8;
+    %9 = ConstantLoad 2
+    %10 = newArray [string, {| a: int, b: int, c: never, never... |}, never...][%9]{(1, c), (1, r)}
+    %11 = invoke-direct ballerina/lang.array:push((1, $desugar$9),%10) -> bb20;
   }
   bb20 {
-    %12 = (1, $desugar$10);
-    %13 = ConstantLoad 1
-    %14 = %13;
-    %11 = + %12 %14;
-    (1, $desugar$10) = %11;
+    %13 = (1, $desugar$10);
+    %14 = ConstantLoad 1
+    %15 = %14;
+    %12 = + %13 %15;
+    (1, $desugar$10) = %12;
     PopScopeFrame
     GOTO bb16;
   }
@@ -189,42 +192,44 @@ main() -> nil{
     %75 = ConstantLoad b
     %74 = $bp$4[%75];
     $desugar$11 = %74;
-    %77 = ConstantLoad 0
-    %78 = newArray [string...][%77]{}
-    %79 = ConstantLoad typedesc
-    %80 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$11,%78,%79) -> bb22;
+    %77 = $desugar$11;
+    %78 = ConstantLoad 0
+    %79 = newArray [string...][%78]{}
+    %80 = ConstantLoad typedesc
+    %81 = invoke-direct ballerina/lang.__internal:mappingRest(%77,%79,%80) -> bb22;
   }
   bb22 {
-    inner = %80;
-    %82 = n;
-    %83 = ConstantLoad  
-    %84 = invoke-direct ballerina/io:println(%82,%83,inner) -> bb23;
+    inner = %81;
+    %83 = n;
+    %84 = ConstantLoad  
+    %85 = invoke-direct ballerina/io:println(%83,%84,inner) -> bb23;
   }
   bb23 {
     $bp$5 = g;
-    %87 = ConstantLoad a
-    %86 = $bp$5[%87];
-    x1 = %86;
-    %90 = ConstantLoad b
-    %89 = $bp$5[%90];
-    x2 = %89;
-    %93 = ConstantLoad c
-    %92 = $bp$5[%93];
-    x3 = %92;
-    %95 = ConstantLoad a
-    %96 = ConstantLoad b
-    %97 = ConstantLoad c
-    %98 = ConstantLoad 3
-    %99 = newArray [string...][%98]{%95, %96, %97}
-    %100 = ConstantLoad typedesc
-    %101 = invoke-direct ballerina/lang.__internal:mappingRest($bp$5,%99,%100) -> bb24;
+    %88 = ConstantLoad a
+    %87 = $bp$5[%88];
+    x1 = %87;
+    %91 = ConstantLoad b
+    %90 = $bp$5[%91];
+    x2 = %90;
+    %94 = ConstantLoad c
+    %93 = $bp$5[%94];
+    x3 = %93;
+    %96 = $bp$5;
+    %97 = ConstantLoad a
+    %98 = ConstantLoad b
+    %99 = ConstantLoad c
+    %100 = ConstantLoad 3
+    %101 = newArray [string...][%100]{%97, %98, %99}
+    %102 = ConstantLoad typedesc
+    %103 = invoke-direct ballerina/lang.__internal:mappingRest(%96,%101,%102) -> bb24;
   }
   bb24 {
-    none = %101;
-    %103 = x1;
-    %104 = x2;
-    %105 = ConstantLoad  
-    %106 = invoke-direct ballerina/io:println(%103,%104,x3,%105,none) -> bb25;
+    none = %103;
+    %105 = x1;
+    %106 = x2;
+    %107 = ConstantLoad  
+    %108 = invoke-direct ballerina/io:println(%105,%106,x3,%107,none) -> bb25;
   }
   bb25 {
     return;

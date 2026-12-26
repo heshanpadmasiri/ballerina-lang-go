@@ -15,25 +15,26 @@ main() -> nil{
     %13 = ConstantLoad age
     %12 = $bp$0[%13];
     years = %12;
-    %15 = ConstantLoad name
-    %16 = ConstantLoad age
-    %17 = ConstantLoad 2
-    %18 = newArray [string...][%17]{%15, %16}
-    %19 = ConstantLoad typedesc
-    %20 = invoke-direct ballerina/lang.__internal:mappingRest($bp$0,%18,%19) -> bb1;
+    %15 = $bp$0;
+    %16 = ConstantLoad name
+    %17 = ConstantLoad age
+    %18 = ConstantLoad 2
+    %19 = newArray [string...][%18]{%16, %17}
+    %20 = ConstantLoad typedesc
+    %21 = invoke-direct ballerina/lang.__internal:mappingRest(%15,%19,%20) -> bb1;
   }
   bb1 {
-    other = %20;
-    %22 = invoke-direct ballerina/io:println(name) -> bb2;
+    other = %21;
+    %23 = invoke-direct ballerina/io:println(name) -> bb2;
   }
   bb2 {
-    %23 = years;
-    %24 = invoke-direct ballerina/io:println(%23) -> bb3;
+    %24 = years;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb3;
   }
   bb3 {
-    %26 = ConstantLoad city
-    %25 = other[%26];
-    %27 = invoke-direct ballerina/io:println(%25) -> bb4;
+    %27 = ConstantLoad city
+    %26 = other[%27];
+    %28 = invoke-direct ballerina/io:println(%26) -> bb4;
   }
   bb4 {
     return;

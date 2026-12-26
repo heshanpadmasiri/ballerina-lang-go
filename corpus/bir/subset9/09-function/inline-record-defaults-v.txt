@@ -60,12 +60,13 @@ main() -> nil{
   bb8 {
     %20 = closure_fp $anon/.:$anonFunc$_0
     outerFn = %20;
-    %22 = newMap {| a: int, never... |}{} defaults{a=$anon/.:$default$1}
-    %23 = invoke-indirect outerFn(%22) as () -> bb9;
+    %22 = outerFn;
+    %23 = newMap {| a: int, never... |}{} defaults{a=$anon/.:$default$1}
+    %24 = invoke-indirect %22(%23) as () -> bb9;
   }
   bb9 {
-    %24 = %23;
-    %25 = invoke-direct ballerina/io:println(%24) -> bb10;
+    %25 = %24;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb10;
   }
   bb10 {
     return;
@@ -75,11 +76,12 @@ $anonFunc$_0({| a: int, never... |}) -> int{
   bb0 {
     %2 = closure_fp $anon/.:$anonFunc$_1
     innerFn = %2;
-    %4 = newMap {| b: int, never... |}{} defaults{b=$anon/.:$default$2}
-    %5 = invoke-indirect innerFn(%4) as () -> bb1;
+    %4 = innerFn;
+    %5 = newMap {| b: int, never... |}{} defaults{b=$anon/.:$default$2}
+    %6 = invoke-indirect %4(%5) as () -> bb1;
   }
   bb1 {
-    %0 = %5;
+    %0 = %6;
     return;
   }
 }
@@ -87,11 +89,12 @@ $anonFunc$_1({| b: int, never... |}) -> int{
   bb0 {
     %2 = closure_fp $anon/.:$anonFunc$_2
     nestedFn = %2;
-    %4 = newMap {| c: int, never... |}{} defaults{c=$anon/.:$default$3}
-    %5 = invoke-indirect nestedFn(%4) as () -> bb1;
+    %4 = nestedFn;
+    %5 = newMap {| c: int, never... |}{} defaults{c=$anon/.:$default$3}
+    %6 = invoke-indirect %4(%5) as () -> bb1;
   }
   bb1 {
-    %0 = %5;
+    %0 = %6;
     return;
   }
 }

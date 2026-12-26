@@ -62,16 +62,17 @@ class $service$0 {
 
   init() -> nil{
     bb0 {
-      %3 = ConstantLoad service init 
-      %4 = invoke-direct $anon/.:nextServiceId() -> bb1;
+      %2 = trace;
+      %4 = ConstantLoad service init 
+      %5 = invoke-direct $anon/.:nextServiceId() -> bb1;
     }
     bb1 {
-      %5 = %4;
-      %6 = invoke-direct ballerina/lang.value:toString(%5) -> bb2;
+      %6 = %5;
+      %7 = invoke-direct ballerina/lang.value:toString(%6) -> bb2;
     }
     bb2 {
-      %2 = + %3 %6;
-      %7 = invoke-direct ballerina/lang.array:push(trace,%2) -> bb3;
+      %3 = + %4 %7;
+      %8 = invoke-direct ballerina/lang.array:push(%2,%3) -> bb3;
     }
     bb3 {
       return;
@@ -82,16 +83,17 @@ class $service$1 {
 
   init() -> nil{
     bb0 {
-      %3 = ConstantLoad service init 
-      %4 = invoke-direct $anon/.:nextServiceId() -> bb1;
+      %2 = trace;
+      %4 = ConstantLoad service init 
+      %5 = invoke-direct $anon/.:nextServiceId() -> bb1;
     }
     bb1 {
-      %5 = %4;
-      %6 = invoke-direct ballerina/lang.value:toString(%5) -> bb2;
+      %6 = %5;
+      %7 = invoke-direct ballerina/lang.value:toString(%6) -> bb2;
     }
     bb2 {
-      %2 = + %3 %6;
-      %7 = invoke-direct ballerina/lang.array:push(trace,%2) -> bb3;
+      %3 = + %4 %7;
+      %8 = invoke-direct ballerina/lang.array:push(%2,%3) -> bb3;
     }
     bb3 {
       return;

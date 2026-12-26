@@ -221,7 +221,7 @@ main() -> nil{
     %52 ? bb23 : bb24;
   }
   bb23 {
-    PushScopeFrame 12
+    PushScopeFrame 13
     %0 = (1, $desugar$5)[(1, $desugar$15)];
     $desugar$16 = %0;
     %3 = ConstantLoad 0
@@ -230,21 +230,22 @@ main() -> nil{
     %5 = ConstantLoad 1
     %4 = $desugar$16[%5];
     (1, dept) = %4;
-    %6 = invoke-direct $anon/.:deptNameOrNil((1, dept)) -> bb25;
+    %6 = (1, $desugar$0);
+    %7 = invoke-direct $anon/.:deptNameOrNil((1, dept)) -> bb25;
   }
   bb24 {
     joined = $desugar$0;
     %56 = invoke-direct ballerina/io:println(joined) -> bb27;
   }
   bb25 {
-    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%6) -> bb26;
+    %8 = invoke-direct ballerina/lang.array:push(%6,%7) -> bb26;
   }
   bb26 {
-    %9 = (1, $desugar$15);
-    %10 = ConstantLoad 1
-    %11 = %10;
-    %8 = + %9 %11;
-    (1, $desugar$15) = %8;
+    %10 = (1, $desugar$15);
+    %11 = ConstantLoad 1
+    %12 = %11;
+    %9 = + %10 %12;
+    (1, $desugar$15) = %9;
     PopScopeFrame
     GOTO bb22;
   }

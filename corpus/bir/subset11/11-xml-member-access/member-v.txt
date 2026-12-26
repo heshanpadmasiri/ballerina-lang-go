@@ -3,77 +3,78 @@ main() -> nil{
   bb0 {
     %1 = newXMLElement("a", ())
     first = %1;
-    %4 = newXMLElement("b", ())
-    %5 = ConstantLoad text
-    %6 = newXMLText(%5)
-    %7 = ConstantLoad note
-    %8 = newXMLComment(%7)
-    %9 = ConstantLoad p
-    %10 = ConstantLoad data
-    %11 = newXMLPI(%9, %10)
-    %12 = newXMLSequence{%4, %6, %8, %11}
-    %3 = + first %12;
+    %4 = first;
+    %5 = newXMLElement("b", ())
+    %6 = ConstantLoad text
+    %7 = newXMLText(%6)
+    %8 = ConstantLoad note
+    %9 = newXMLComment(%8)
+    %10 = ConstantLoad p
+    %11 = ConstantLoad data
+    %12 = newXMLPI(%10, %11)
+    %13 = newXMLSequence{%5, %7, %9, %12}
+    %3 = + %4 %13;
     x = %3;
-    %16 = ConstantLoad 0
-    %15 = x[%16];
-    %14 = === %15 first;
-    %17 = %14;
-    %18 = invoke-direct ballerina/io:println(%17) -> bb1;
+    %17 = ConstantLoad 0
+    %16 = x[%17];
+    %15 = === %16 first;
+    %18 = %15;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb1;
   }
   bb1 {
-    %20 = ConstantLoad 1
-    %19 = x[%20];
-    %21 = invoke-direct ballerina/io:println(%19) -> bb2;
+    %21 = ConstantLoad 1
+    %20 = x[%21];
+    %22 = invoke-direct ballerina/io:println(%20) -> bb2;
   }
   bb2 {
-    %23 = ConstantLoad 2
-    %22 = x[%23];
-    %24 = invoke-direct ballerina/io:println(%22) -> bb3;
+    %24 = ConstantLoad 2
+    %23 = x[%24];
+    %25 = invoke-direct ballerina/io:println(%23) -> bb3;
   }
   bb3 {
-    %26 = ConstantLoad 3
-    %25 = x[%26];
-    %27 = invoke-direct ballerina/io:println(%25) -> bb4;
+    %27 = ConstantLoad 3
+    %26 = x[%27];
+    %28 = invoke-direct ballerina/io:println(%26) -> bb4;
   }
   bb4 {
-    %29 = ConstantLoad 4
-    %28 = x[%29];
-    %30 = invoke-direct ballerina/io:println(%28) -> bb5;
+    %30 = ConstantLoad 4
+    %29 = x[%30];
+    %31 = invoke-direct ballerina/io:println(%29) -> bb5;
   }
   bb5 {
-    %32 = ConstantLoad 0
-    %33 = xmlFilter(x, [{"", "a"} | {"", "b"}])
-    %31 = %33[%32];
-    %34 = invoke-direct ballerina/io:println(%31) -> bb6;
+    %33 = ConstantLoad 0
+    %34 = xmlFilter(x, [{"", "a"} | {"", "b"}])
+    %32 = %34[%33];
+    %35 = invoke-direct ballerina/io:println(%32) -> bb6;
   }
   bb6 {
-    %36 = ConstantLoad 5
-    %35 = x[%36];
-    %37 = invoke-direct ballerina/lang.xml:length(%35) -> bb7;
+    %37 = ConstantLoad 5
+    %36 = x[%37];
+    %38 = invoke-direct ballerina/lang.xml:length(%36) -> bb7;
   }
   bb7 {
-    %38 = %37;
-    %39 = invoke-direct ballerina/io:println(%38) -> bb8;
+    %39 = %38;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb8;
   }
   bb8 {
-    %41 = ConstantLoad 9223372036854775807
-    %40 = x[%41];
-    %42 = invoke-direct ballerina/lang.xml:length(%40) -> bb9;
+    %42 = ConstantLoad 9223372036854775807
+    %41 = x[%42];
+    %43 = invoke-direct ballerina/lang.xml:length(%41) -> bb9;
   }
   bb9 {
-    %43 = %42;
-    %44 = invoke-direct ballerina/io:println(%43) -> bb10;
+    %44 = %43;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb10;
   }
   bb10 {
-    %45 = newXMLSequence{}
-    empty = %45;
-    %48 = ConstantLoad 0
-    %47 = empty[%48];
-    %49 = invoke-direct ballerina/lang.xml:length(%47) -> bb11;
+    %46 = newXMLSequence{}
+    empty = %46;
+    %49 = ConstantLoad 0
+    %48 = empty[%49];
+    %50 = invoke-direct ballerina/lang.xml:length(%48) -> bb11;
   }
   bb11 {
-    %50 = %49;
-    %51 = invoke-direct ballerina/io:println(%50) -> bb12;
+    %51 = %50;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb12;
   }
   bb12 {
     return;

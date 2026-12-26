@@ -43,15 +43,18 @@ main() -> nil{
     %10 = invoke-direct ballerina/io:println(ro,%8,mi,%9,r) -> bb5;
   }
   bb5 {
-    %11 = ConstantLoad  
+    %11 = ie;
     %12 = ConstantLoad  
-    %13 = ConstantLoad  
-    %14 = invoke-indirect fn() as () -> bb6;
+    %13 = ns;
+    %14 = ConstantLoad  
+    %15 = checked;
+    %16 = ConstantLoad  
+    %17 = invoke-indirect fn() as () -> bb6;
   }
   bb6 {
-    %15 = %14;
-    %16 = ConstantLoad  
-    %17 = invoke-direct ballerina/io:println(ie,%11,ns,%12,checked,%13,%15,%16,tup) -> bb7;
+    %18 = %17;
+    %19 = ConstantLoad  
+    %20 = invoke-direct ballerina/io:println(%11,%12,%13,%14,%15,%16,%18,%19,tup) -> bb7;
   }
   bb7 {
     return;

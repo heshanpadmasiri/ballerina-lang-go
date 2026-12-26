@@ -91,11 +91,12 @@ main() -> nil{
     %31 = invoke-direct ballerina/io:println(elementClone) -> bb20;
   }
   bb20 {
-    %32 = newXMLElement("t", ())
-    %33 = invoke-direct ballerina/lang.xml:setChildren(elementClone,%32) -> bb21;
+    %32 = elementClone;
+    %33 = newXMLElement("t", ())
+    %34 = invoke-direct ballerina/lang.xml:setChildren(%32,%33) -> bb21;
   }
   bb21 {
-    %34 = invoke-direct ballerina/io:println(element) -> bb22;
+    %35 = invoke-direct ballerina/io:println(element) -> bb22;
   }
   bb22 {
     return;

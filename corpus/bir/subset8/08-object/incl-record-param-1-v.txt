@@ -52,66 +52,71 @@ main() -> nil{
   }
   bb4 {
     c = %3;
-    %6 = ConstantLoad 1
-    %7 = %6;
-    %8 = newMap {| bar: int, foo: int, anydata... |}{} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
-    %9 = invoke-indirect c.foo(%7,%8) as (base, values) -> bb5;
+    %6 = c;
+    %7 = ConstantLoad 1
+    %8 = %7;
+    %9 = newMap {| bar: int, foo: int, anydata... |}{} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
+    %10 = invoke-indirect %6.foo(%8,%9) as (base, values) -> bb5;
   }
   bb5 {
-    %10 = %9;
-    %11 = invoke-direct ballerina/io:println(%10) -> bb6;
+    %11 = %10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
   }
   bb6 {
-    %12 = ConstantLoad 1
-    %13 = %12;
-    %14 = ConstantLoad foo
-    %15 = ConstantLoad 10
-    %16 = newMap {| bar: int, foo: int, anydata... |}{%14=%15} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
-    %17 = invoke-indirect c.foo(%13,%16) as (base, values) -> bb7;
+    %13 = c;
+    %14 = ConstantLoad 1
+    %15 = %14;
+    %16 = ConstantLoad foo
+    %17 = ConstantLoad 10
+    %18 = newMap {| bar: int, foo: int, anydata... |}{%16=%17} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
+    %19 = invoke-indirect %13.foo(%15,%18) as (base, values) -> bb7;
   }
   bb7 {
-    %18 = %17;
-    %19 = invoke-direct ballerina/io:println(%18) -> bb8;
+    %20 = %19;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb8;
   }
   bb8 {
-    %20 = ConstantLoad 1
-    %21 = %20;
-    %22 = ConstantLoad bar
-    %23 = ConstantLoad 5
-    %24 = newMap {| bar: int, foo: int, anydata... |}{%22=%23} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
-    %25 = invoke-indirect c.foo(%21,%24) as (base, values) -> bb9;
+    %22 = c;
+    %23 = ConstantLoad 1
+    %24 = %23;
+    %25 = ConstantLoad bar
+    %26 = ConstantLoad 5
+    %27 = newMap {| bar: int, foo: int, anydata... |}{%25=%26} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
+    %28 = invoke-indirect %22.foo(%24,%27) as (base, values) -> bb9;
   }
   bb9 {
-    %26 = %25;
-    %27 = invoke-direct ballerina/io:println(%26) -> bb10;
+    %29 = %28;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb10;
   }
   bb10 {
-    %28 = ConstantLoad 1
-    %29 = %28;
-    %30 = ConstantLoad foo
-    %31 = ConstantLoad 1
-    %32 = ConstantLoad bar
-    %33 = ConstantLoad 5
-    %34 = newMap {| bar: int, foo: int, anydata... |}{%30=%31, %32=%33} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
-    %35 = invoke-indirect c.foo(%29,%34) as (base, values) -> bb11;
+    %31 = c;
+    %32 = ConstantLoad 1
+    %33 = %32;
+    %34 = ConstantLoad foo
+    %35 = ConstantLoad 1
+    %36 = ConstantLoad bar
+    %37 = ConstantLoad 5
+    %38 = newMap {| bar: int, foo: int, anydata... |}{%34=%35, %36=%37} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
+    %39 = invoke-indirect %31.foo(%33,%38) as (base, values) -> bb11;
   }
   bb11 {
-    %36 = %35;
-    %37 = invoke-direct ballerina/io:println(%36) -> bb12;
+    %40 = %39;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb12;
   }
   bb12 {
-    %38 = ConstantLoad 1
-    %39 = %38;
-    %40 = ConstantLoad foo
-    %41 = ConstantLoad 1
-    %42 = ConstantLoad bar
-    %43 = ConstantLoad 5
-    %44 = newMap {| bar: int, foo: int, anydata... |}{%40=%41, %42=%43} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
-    %45 = invoke-indirect c.foo(%39,%44) as (base, values) -> bb13;
+    %42 = c;
+    %43 = ConstantLoad 1
+    %44 = %43;
+    %45 = ConstantLoad foo
+    %46 = ConstantLoad 1
+    %47 = ConstantLoad bar
+    %48 = ConstantLoad 5
+    %49 = newMap {| bar: int, foo: int, anydata... |}{%45=%46, %47=%48} defaults{foo=$anon/.:$default$0, bar=$anon/.:$default$1}
+    %50 = invoke-indirect %42.foo(%44,%49) as (base, values) -> bb13;
   }
   bb13 {
-    %46 = %45;
-    %47 = invoke-direct ballerina/io:println(%46) -> bb14;
+    %51 = %50;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb14;
   }
   bb14 {
     return;

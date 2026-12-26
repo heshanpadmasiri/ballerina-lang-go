@@ -50,7 +50,7 @@ main() -> nil{
     lock-start "$anon/.:counter" GOTO bb1;
   }
   bb1 {
-    PushScopeFrame 9
+    PushScopeFrame 10
     %0 = newObject $anon/.:Foo
     %1 = invoke-direct $anon/.:Foo.init(%0) -> bb2;
   }
@@ -68,12 +68,13 @@ main() -> nil{
   }
   bb5 {
     f = %2;
-    %6 = ConstantLoad count
-    %7 = invoke-indirect f->[%6].$resource$get$count() as () -> bb6;
+    %6 = counter;
+    %7 = ConstantLoad count
+    %8 = invoke-indirect f->[%7].$resource$get$count() as () -> bb6;
   }
   bb6 {
-    %8 = %7;
-    %5 = + counter %8;
+    %9 = %8;
+    %5 = + %6 %9;
     counter = %5;
     PopScopeFrame
     lock-end "$anon/.:counter" GOTO bb7;

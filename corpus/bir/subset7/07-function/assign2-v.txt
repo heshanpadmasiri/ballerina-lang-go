@@ -23,56 +23,58 @@ main() -> nil{
   bb2 {
     %17 = fp $anon/.:max
     g = %17;
-    %19 = ConstantLoad 1
-    %20 = %19;
-    %21 = ConstantLoad 2
-    %22 = %21;
-    %23 = ConstantLoad 3
-    %24 = %23;
-    %25 = ConstantLoad 4
-    %26 = %25;
-    %27 = ConstantLoad 5
-    %28 = %27;
-    %29 = invoke-indirect g(%20,%22,%24,%26,%28) as () -> bb3;
+    %19 = f;
+    %20 = ConstantLoad 1
+    %21 = %20;
+    %22 = ConstantLoad 2
+    %23 = %22;
+    %24 = ConstantLoad 3
+    %25 = %24;
+    %26 = ConstantLoad 4
+    %27 = %26;
+    %28 = ConstantLoad 5
+    %29 = %28;
+    %30 = invoke-indirect g(%21,%23,%25,%27,%29) as () -> bb3;
   }
   bb3 {
-    %30 = %29;
-    %31 = invoke-indirect f(%30) as () -> bb4;
+    %31 = %30;
+    %32 = invoke-indirect %19(%31) as () -> bb4;
   }
   bb4 {
-    %32 = %31;
-    %33 = invoke-direct ballerina/io:println(%32) -> bb5;
+    %33 = %32;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb5;
   }
   bb5 {
-    %34 = ConstantLoad 1
-    %35 = %34;
-    %36 = ConstantLoad 2
+    %35 = f;
+    %36 = ConstantLoad 1
     %37 = %36;
-    %38 = ConstantLoad 3
+    %38 = ConstantLoad 2
     %39 = %38;
-    %40 = ConstantLoad 4
+    %40 = ConstantLoad 3
     %41 = %40;
-    %42 = ConstantLoad 5
+    %42 = ConstantLoad 4
     %43 = %42;
-    %44 = invoke-indirect g(%35,%37,%39,%41,%43) as () -> bb6;
+    %44 = ConstantLoad 5
+    %45 = %44;
+    %46 = invoke-indirect g(%37,%39,%41,%43,%45) as () -> bb6;
   }
   bb6 {
-    %45 = %44;
-    %46 = ConstantLoad 1
     %47 = %46;
-    %48 = ConstantLoad 2
+    %48 = ConstantLoad 1
     %49 = %48;
-    %50 = ConstantLoad 3
+    %50 = ConstantLoad 2
     %51 = %50;
-    %52 = invoke-indirect g(%47,%49,%51) as () -> bb7;
+    %52 = ConstantLoad 3
+    %53 = %52;
+    %54 = invoke-indirect g(%49,%51,%53) as () -> bb7;
   }
   bb7 {
-    %53 = %52;
-    %54 = invoke-indirect f(%45,%53) as () -> bb8;
+    %55 = %54;
+    %56 = invoke-indirect %35(%47,%55) as () -> bb8;
   }
   bb8 {
-    %55 = %54;
-    %56 = invoke-direct ballerina/io:println(%55) -> bb9;
+    %57 = %56;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb9;
   }
   bb9 {
     return;

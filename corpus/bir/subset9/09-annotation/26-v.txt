@@ -68,16 +68,17 @@ class SimpleListener {
 
   resource get value $resource$get$value() -> int{
     bb0 {
-      %2 = ConstantLoad 42
-      %3 = %2;
-      %4 = invoke-indirect self.beta(%3) as () -> bb1;
+      %2 = self;
+      %3 = ConstantLoad 42
+      %4 = %3;
+      %5 = invoke-indirect self.beta(%4) as () -> bb1;
     }
     bb1 {
-      %5 = %4;
-      %6 = invoke-indirect self.alpha(%5) as () -> bb2;
+      %6 = %5;
+      %7 = invoke-indirect %2.alpha(%6) as () -> bb2;
     }
     bb2 {
-      %0 = %6;
+      %0 = %7;
       return;
     }
   }

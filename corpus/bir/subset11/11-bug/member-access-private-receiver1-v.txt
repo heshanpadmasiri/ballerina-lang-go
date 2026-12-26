@@ -288,89 +288,90 @@ main() -> nil{
     %30 = invoke-direct ballerina/io:println(%29) -> bb20;
   }
   bb20 {
-    %31 = newObject $anon/.:M
-    %32 = invoke-direct $anon/.:M.init(%31) -> bb21;
+    %31 = a;
+    %32 = newObject $anon/.:M
+    %33 = invoke-direct $anon/.:M.init(%32) -> bb21;
   }
   bb21 {
-    %34 = %32 is nil
-    %34 ? bb22 : bb23;
+    %35 = %33 is nil
+    %35 ? bb22 : bb23;
   }
   bb22 {
-    %33 = %31;
+    %34 = %32;
     GOTO bb24;
   }
   bb23 {
-    %33 = %32;
+    %34 = %33;
     GOTO bb24;
   }
   bb24 {
-    %35 = invoke-indirect a.mixed(%33) as (o) -> bb25;
+    %36 = invoke-indirect %31.mixed(%34) as (o) -> bb25;
   }
   bb25 {
-    %36 = %35;
-    %37 = invoke-direct ballerina/io:println(%36) -> bb26;
+    %37 = %36;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb26;
   }
   bb26 {
-    %38 = newObject $anon/.:D
-    %39 = invoke-direct $anon/.:D.init(%38) -> bb27;
+    %39 = newObject $anon/.:D
+    %40 = invoke-direct $anon/.:D.init(%39) -> bb27;
   }
   bb27 {
-    %41 = %39 is nil
-    %41 ? bb28 : bb29;
+    %42 = %40 is nil
+    %42 ? bb28 : bb29;
   }
   bb28 {
-    %40 = %38;
+    %41 = %39;
     GOTO bb30;
   }
   bb29 {
-    %40 = %39;
+    %41 = %40;
     GOTO bb30;
   }
   bb30 {
-    %42 = newObject $anon/.:D
-    %43 = invoke-direct $anon/.:D.init(%42) -> bb31;
+    %43 = newObject $anon/.:D
+    %44 = invoke-direct $anon/.:D.init(%43) -> bb31;
   }
   bb31 {
-    %45 = %43 is nil
-    %45 ? bb32 : bb33;
+    %46 = %44 is nil
+    %46 ? bb32 : bb33;
   }
   bb32 {
-    %44 = %42;
+    %45 = %43;
     GOTO bb34;
   }
   bb33 {
-    %44 = %43;
+    %45 = %44;
     GOTO bb34;
   }
   bb34 {
-    %46 = invoke-indirect %40.peer(%44) as (o) -> bb35;
+    %47 = invoke-indirect %41.peer(%45) as (o) -> bb35;
   }
   bb35 {
-    %47 = %46;
-    %48 = invoke-direct ballerina/io:println(%47) -> bb36;
+    %48 = %47;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb36;
   }
   bb36 {
-    %49 = newObject $anon/.:I
-    %50 = invoke-direct $anon/.:I.init(%49) -> bb37;
+    %50 = newObject $anon/.:I
+    %51 = invoke-direct $anon/.:I.init(%50) -> bb37;
   }
   bb37 {
-    %52 = %50 is nil
-    %52 ? bb38 : bb39;
+    %53 = %51 is nil
+    %53 ? bb38 : bb39;
   }
   bb38 {
-    %51 = %49;
+    %52 = %50;
     GOTO bb40;
   }
   bb39 {
-    %51 = %50;
+    %52 = %51;
     GOTO bb40;
   }
   bb40 {
-    %53 = invoke-indirect %51.get() as () -> bb41;
+    %54 = invoke-indirect %52.get() as () -> bb41;
   }
   bb41 {
-    %54 = %53;
-    %55 = invoke-direct ballerina/io:println(%54) -> bb42;
+    %55 = %54;
+    %56 = invoke-direct ballerina/io:println(%55) -> bb42;
   }
   bb42 {
     return;

@@ -25,16 +25,17 @@ main() -> nil{
     %15 ? bb3 : bb4;
   }
   bb3 {
-    PushScopeFrame 12
+    PushScopeFrame 13
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, x) = %0;
-    %1 = ConstantLoad id
-    %3 = (1, x);
-    %4 = ConstantLoad 3
-    %5 = %4;
-    %2 = * %3 %5;
-    %6 = newMap {| id: int, never... |}{%1=%2}
-    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%6) -> bb5;
+    %1 = (1, $desugar$2);
+    %2 = ConstantLoad id
+    %4 = (1, x);
+    %5 = ConstantLoad 3
+    %6 = %5;
+    %3 = * %4 %6;
+    %7 = newMap {| id: int, never... |}{%2=%3}
+    %8 = invoke-direct ballerina/lang.array:push(%1,%7) -> bb5;
   }
   bb4 {
     %18 = ConstantLoad 1
@@ -44,11 +45,11 @@ main() -> nil{
     %22 = invoke-direct ballerina/io:println(r) -> bb6;
   }
   bb5 {
-    %9 = (1, $desugar$3);
-    %10 = ConstantLoad 1
-    %11 = %10;
-    %8 = + %9 %11;
-    (1, $desugar$3) = %8;
+    %10 = (1, $desugar$3);
+    %11 = ConstantLoad 1
+    %12 = %11;
+    %9 = + %10 %12;
+    (1, $desugar$3) = %9;
     PopScopeFrame
     GOTO bb2;
   }

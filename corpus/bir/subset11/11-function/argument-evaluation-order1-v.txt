@@ -1,0 +1,465 @@
+module $anon.. v 0.0.0;
+scale  function(int, int) returns int;
+shared  object { function atPoint({| x: int, never... |}, int, int) returns int; int base; function describe(string, string, string) returns string; function mix(int, int, int) returns int };
+total  int;
+class Counter {
+  base int
+
+  atPoint({| x: int, never... |},int,int) -> int{
+    bb0 {
+      %9 = ConstantLoad x
+      %8 = p[%9];
+      %10 = %8;
+      %11 = ConstantLoad 100
+      %12 = %11;
+      %7 = * %10 %12;
+      %13 = %7;
+      %15 = b;
+      %16 = ConstantLoad 10
+      %17 = %16;
+      %14 = * %15 %17;
+      %18 = %14;
+      %6 = + %13 %18;
+      %19 = %6;
+      %20 = c;
+      %5 = + %19 %20;
+      %0 = %5;
+      return;
+    }
+  }
+
+  describe(string,string,string) -> string{
+    bb0 {
+      %6 = + a b;
+      %5 = + %6 c;
+      %0 = %5;
+      return;
+    }
+  }
+
+  init(int) -> nil{
+    bb0 {
+      %3 = ConstantLoad base
+      self[%3] = base;
+      return;
+    }
+  }
+
+  mix(int,int,int) -> int{
+    bb0 {
+      %10 = ConstantLoad base
+      %9 = self[%10];
+      %11 = %9;
+      %12 = ConstantLoad 1000
+      %13 = %12;
+      %8 = * %11 %13;
+      %14 = %8;
+      %16 = a;
+      %17 = ConstantLoad 100
+      %18 = %17;
+      %15 = * %16 %18;
+      %19 = %15;
+      %7 = + %14 %19;
+      %20 = %7;
+      %22 = b;
+      %23 = ConstantLoad 10
+      %24 = %23;
+      %21 = * %22 %24;
+      %25 = %21;
+      %6 = + %20 %25;
+      %26 = %6;
+      %27 = c;
+      %5 = + %26 %27;
+      %0 = %5;
+      return;
+    }
+  }
+}
+class Api {
+  base int
+
+  init(int) -> nil{
+    bb0 {
+      %3 = ConstantLoad base
+      self[%3] = base;
+      return;
+    }
+  }
+
+  resource get items/[string] Api.$resource$get$items$[string](string,int) -> string{
+    bb0 {
+      %7 = ConstantLoad base
+      %6 = self[%7];
+      %8 = %6;
+      %9 = invoke-direct ballerina/lang.value:toString(%8) -> bb1;
+    }
+    bb1 {
+      %5 = + %9 id;
+      %10 = n;
+      %11 = invoke-direct ballerina/lang.value:toString(%10) -> bb2;
+    }
+    bb2 {
+      %4 = + %5 %11;
+      %0 = %4;
+      return;
+    }
+  }
+}
+plus(int,int) -> int{
+  bb0 {
+    %5 = a;
+    %6 = ConstantLoad 10
+    %7 = %6;
+    %4 = * %5 %7;
+    %8 = %4;
+    %9 = b;
+    %3 = + %8 %9;
+    %0 = %3;
+    return;
+  }
+}
+minus(int,int) -> int{
+  bb0 {
+    %5 = a;
+    %6 = ConstantLoad 10
+    %7 = %6;
+    %4 = * %5 %7;
+    %8 = %4;
+    %9 = b;
+    %3 = - %8 %9;
+    %0 = %3;
+    return;
+  }
+}
+changeAll() -> int{
+  bb0 {
+    %1 = ConstantLoad 9
+    total = %1;
+    %2 = newObject $anon/.:Counter
+    %3 = ConstantLoad 9
+    %4 = invoke-direct $anon/.:Counter.init(%2,%3) -> bb1;
+  }
+  bb1 {
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
+  }
+  bb2 {
+    %5 = %2;
+    GOTO bb4;
+  }
+  bb3 {
+    %5 = %4;
+    GOTO bb4;
+  }
+  bb4 {
+    shared = %5;
+    %7 = fp $anon/.:minus
+    scale = %7;
+    %8 = ConstantLoad 7
+    %0 = %8;
+    return;
+  }
+}
+reset() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    total = %1;
+    %2 = newObject $anon/.:Counter
+    %3 = ConstantLoad 1
+    %4 = invoke-direct $anon/.:Counter.init(%2,%3) -> bb1;
+  }
+  bb1 {
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
+  }
+  bb2 {
+    %5 = %2;
+    GOTO bb4;
+  }
+  bb3 {
+    %5 = %4;
+    GOTO bb4;
+  }
+  bb4 {
+    shared = %5;
+    %7 = fp $anon/.:plus
+    scale = %7;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = total;
+    %2 = invoke-direct $anon/.:changeAll() -> bb1;
+  }
+  bb1 {
+    %3 = %2;
+    %4 = invoke-direct $anon/.:plus(%1,%3) -> bb2;
+  }
+  bb2 {
+    %5 = %4;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb3;
+  }
+  bb3 {
+    %7 = invoke-direct $anon/.:reset() -> bb4;
+  }
+  bb4 {
+    %8 = shared;
+    %9 = total;
+    %10 = ConstantLoad c
+    %11 = invoke-direct $anon/.:changeAll() -> bb5;
+  }
+  bb5 {
+    %12 = %11;
+    %13 = newMap mapping{%10=%12}
+    %14 = invoke-indirect %8.mix(%9,...%13) as (a, b = $default$3, c = $default$4) -> bb6;
+  }
+  bb6 {
+    %15 = %14;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb7;
+  }
+  bb7 {
+    %17 = invoke-direct $anon/.:reset() -> bb8;
+  }
+  bb8 {
+    %18 = scale;
+    %19 = invoke-direct $anon/.:changeAll() -> bb9;
+  }
+  bb9 {
+    %20 = %19;
+    %21 = invoke-indirect %18(%20) as (a, b = $default$5) -> bb10;
+  }
+  bb10 {
+    %22 = %21;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb11;
+  }
+  bb11 {
+    %24 = invoke-direct $anon/.:reset() -> bb12;
+  }
+  bb12 {
+    %25 = shared;
+    %26 = total;
+    %27 = ConstantLoad c
+    %28 = invoke-direct $anon/.:changeAll() -> bb13;
+  }
+  bb13 {
+    %29 = %28;
+    %30 = newMap mapping{%27=%29}
+    %31 = start invoke-indirect %25.mix(%26,...%30) as (a, b = $default$3, c = $default$4) isolated=false -> bb14;
+  }
+  bb14 {
+    started = %31;
+    %34 = wait started -> bb15;
+  }
+  bb15 {
+    %35 = %34 is error
+    %35 ? bb16 : bb17;
+  }
+  bb16 {
+    panic %34;
+  }
+  bb17 {
+    %33 = %34;
+    GOTO bb18;
+  }
+  bb18 {
+    waited = %33;
+    %37 = waited;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb19;
+  }
+  bb19 {
+    %39 = ConstantLoad x
+    label = %39;
+    %41 = ConstantLoad x
+    %42 = ConstantLoad 1
+    %43 = newMap {| x: int, never... |}{%41=%42}
+    point = %43;
+    %45 = closure_fp $anon/.:$anonFunc$_0
+    changeLocals = %45;
+    %47 = newObject $anon/.:Counter
+    %48 = ConstantLoad 1
+    %49 = invoke-direct $anon/.:Counter.init(%47,%48) -> bb20;
+  }
+  bb20 {
+    %51 = %49 is nil
+    %51 ? bb21 : bb22;
+  }
+  bb21 {
+    %50 = %47;
+    GOTO bb23;
+  }
+  bb22 {
+    %50 = %49;
+    GOTO bb23;
+  }
+  bb23 {
+    counter = %50;
+    %53 = counter;
+    %54 = label;
+    %55 = ConstantLoad c
+    %56 = invoke-indirect changeLocals() as () -> bb24;
+  }
+  bb24 {
+    %57 = %56;
+    %58 = invoke-direct ballerina/lang.value:toString(%57) -> bb25;
+  }
+  bb25 {
+    %59 = newMap mapping{%55=%58}
+    %60 = invoke-indirect %53.describe(%54,...%59) as (a, b = $default$1, c = $default$2) -> bb26;
+  }
+  bb26 {
+    %61 = invoke-direct ballerina/io:println(%60) -> bb27;
+  }
+  bb27 {
+    %62 = ConstantLoad x
+    %63 = ConstantLoad 1
+    %64 = newMap {| x: int, never... |}{%62=%63}
+    point = %64;
+    %65 = counter;
+    %66 = point;
+    %67 = invoke-indirect changeLocals() as () -> bb28;
+  }
+  bb28 {
+    %68 = %67;
+    %69 = invoke-indirect %65.atPoint(%66,%68) as (p, b, c = $default$0) -> bb29;
+  }
+  bb29 {
+    %70 = %69;
+    %71 = invoke-direct ballerina/io:println(%70) -> bb30;
+  }
+  bb30 {
+    %72 = ConstantLoad x
+    label = %72;
+    %74 = label;
+    %75 = invoke-indirect changeLocals() as () -> bb31;
+  }
+  bb31 {
+    %76 = %75;
+    %77 = invoke-direct ballerina/lang.value:toString(%76) -> bb32;
+  }
+  bb32 {
+    %73 = + %74 %77;
+    %78 = invoke-direct ballerina/io:println(%73) -> bb33;
+  }
+  bb33 {
+    %79 = newObject $anon/.:Api
+    %80 = ConstantLoad 1
+    %81 = invoke-direct $anon/.:Api.init(%79,%80) -> bb34;
+  }
+  bb34 {
+    %83 = %81 is nil
+    %83 ? bb35 : bb36;
+  }
+  bb35 {
+    %82 = %79;
+    GOTO bb37;
+  }
+  bb36 {
+    %82 = %81;
+    GOTO bb37;
+  }
+  bb37 {
+    api = %82;
+    %85 = ConstantLoad x
+    label = %85;
+    %86 = closure_fp $anon/.:$anonFunc$_1
+    changeApi = %86;
+    %88 = api;
+    %89 = ConstantLoad items
+    %90 = label;
+    %91 = invoke-indirect changeApi() as () -> bb38;
+  }
+  bb38 {
+    %92 = %91;
+    %93 = invoke-indirect %88->[%89,%90].$resource$get$items$[string](%92) as (n) -> bb39;
+  }
+  bb39 {
+    found = %93;
+    %95 = invoke-direct ballerina/io:println(found) -> bb40;
+  }
+  bb40 {
+    return;
+  }
+}
+$anonFunc$_0() -> int{
+  bb0 {
+    %1 = ConstantLoad changed
+    (1, label) = %1;
+    %2 = ConstantLoad x
+    %3 = ConstantLoad 9
+    %4 = newMap {| x: int, never... |}{%2=%3}
+    (1, point) = %4;
+    %5 = ConstantLoad 7
+    %0 = %5;
+    return;
+  }
+}
+$anonFunc$_1() -> int{
+  bb0 {
+    %1 = newObject $anon/.:Api
+    %2 = ConstantLoad 9
+    %3 = invoke-direct $anon/.:Api.init(%1,%2) -> bb1;
+  }
+  bb1 {
+    %5 = %3 is nil
+    %5 ? bb2 : bb3;
+  }
+  bb2 {
+    %4 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %4 = %3;
+    GOTO bb4;
+  }
+  bb4 {
+    (1, api) = %4;
+    %6 = invoke-indirect (1, changeLocals)() as () -> bb5;
+  }
+  bb5 {
+    %0 = %6;
+    return;
+  }
+}
+$default$0({| x: int, never... |},int) -> int{
+  bb0 {
+    %3 = ConstantLoad 3
+    %0 = %3;
+    return;
+  }
+}
+$default$1(string) -> string{
+  bb0 {
+    %2 = ConstantLoad -
+    %0 = %2;
+    return;
+  }
+}
+$default$2(string,string) -> string{
+  bb0 {
+    %3 = ConstantLoad 3
+    %0 = %3;
+    return;
+  }
+}
+$default$3(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 2
+    %0 = %2;
+    return;
+  }
+}
+$default$4(int,int) -> int{
+  bb0 {
+    %3 = ConstantLoad 3
+    %0 = %3;
+    return;
+  }
+}
+$default$5(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 2
+    %0 = %2;
+    return;
+  }
+}

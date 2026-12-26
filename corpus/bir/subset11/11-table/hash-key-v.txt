@@ -362,13 +362,14 @@ main() -> nil{
     %266 = invoke-direct ballerina/io:println(%263) -> bb44;
   }
   bb44 {
-    %267 = ConstantLoad typedesc
-    %268 = invoke-direct ballerina/lang.value:cloneWithType(ti,%267) -> bb45;
+    %267 = ti;
+    %268 = ConstantLoad typedesc
+    %269 = invoke-direct ballerina/lang.value:cloneWithType(%267,%268) -> bb45;
   }
   bb45 {
-    converted = %268;
-    %270 = converted is table<{| k: float, v: string, never... |}> key(k)
-    %270 ? bb46 : bb48;
+    converted = %269;
+    %271 = converted is table<{| k: float, v: string, never... |}> key(k)
+    %271 ? bb46 : bb48;
   }
   bb46 {
     PushScopeFrame 3
@@ -381,7 +382,7 @@ main() -> nil{
     GOTO bb48;
   }
   bb48 {
-    PushScopeFrame 12
+    PushScopeFrame 13
     %0 = ConstantLoad k
     %1 = ConstantLoad a
     %2 = ConstantLoad v
@@ -390,13 +391,14 @@ main() -> nil{
     %5 = ConstantLoad 1
     %6 = newArray [json...][%5]{%4}
     j = %6;
-    %8 = ConstantLoad typedesc
-    %9 = invoke-direct ballerina/lang.value:fromJsonWithType(j,%8) -> bb49;
+    %8 = j;
+    %9 = ConstantLoad typedesc
+    %10 = invoke-direct ballerina/lang.value:fromJsonWithType(%8,%9) -> bb49;
   }
   bb49 {
-    fromJson = %9;
-    %11 = fromJson is table<{| k: string, v: string, never... |}> key(k)
-    %11 ? bb50 : bb52;
+    fromJson = %10;
+    %12 = fromJson is table<{| k: string, v: string, never... |}> key(k)
+    %12 ? bb50 : bb52;
   }
   bb50 {
     PushScopeFrame 3

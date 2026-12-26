@@ -57,17 +57,18 @@ main() -> nil{
     %6 ? bb12 : bb15;
   }
   bb12 {
-    PushScopeFrame 8
-    %0 = ConstantLoad left
-    %1 = ConstantLoad 6
-    %2 = ConstantLoad right
-    %3 = ConstantLoad 7
-    %4 = newMap {| left: int, right: int, never... |}{%0=%1, %2=%3}
-    %5 = invoke-indirect (1, narrowedRecord)(%4) as (pair) -> bb13;
+    PushScopeFrame 9
+    %0 = (1, narrowedRecord);
+    %1 = ConstantLoad left
+    %2 = ConstantLoad 6
+    %3 = ConstantLoad right
+    %4 = ConstantLoad 7
+    %5 = newMap {| left: int, right: int, never... |}{%1=%2, %3=%4}
+    %6 = invoke-indirect %0(%5) as (pair) -> bb13;
   }
   bb13 {
-    %6 = %5;
-    %7 = invoke-direct ballerina/io:println(%6) -> bb14;
+    %7 = %6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb14;
   }
   bb14 {
     PopScopeFrame

@@ -13,18 +13,19 @@ main() -> nil{
     %11 = ConstantLoad a
     %10 = $bp$0[%11];
     a = %10;
-    %13 = ConstantLoad a
-    %14 = ConstantLoad 1
-    %15 = newArray [string...][%14]{%13}
-    %16 = ConstantLoad typedesc
-    %17 = invoke-direct ballerina/lang.__internal:mappingRest($bp$0,%15,%16) -> bb1;
+    %13 = $bp$0;
+    %14 = ConstantLoad a
+    %15 = ConstantLoad 1
+    %16 = newArray [string...][%15]{%14}
+    %17 = ConstantLoad typedesc
+    %18 = invoke-direct ballerina/lang.__internal:mappingRest(%13,%16,%17) -> bb1;
   }
   bb1 {
-    rest = %17;
+    rest = %18;
     rb = rest;
-    %20 = a;
-    %21 = ConstantLoad  
-    %22 = invoke-direct ballerina/io:println(%20,%21,rb) -> bb2;
+    %21 = a;
+    %22 = ConstantLoad  
+    %23 = invoke-direct ballerina/io:println(%21,%22,rb) -> bb2;
   }
   bb2 {
     return;

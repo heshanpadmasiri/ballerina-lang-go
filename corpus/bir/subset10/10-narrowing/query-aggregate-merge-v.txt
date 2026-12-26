@@ -219,7 +219,7 @@ main() -> nil{
     %63 ? bb26 : bb27;
   }
   bb26 {
-    PushScopeFrame 28
+    PushScopeFrame 29
     %0 = (1, $desugar$13)[(1, $desugar$18)];
     $desugar$19 = %0;
     %3 = ConstantLoad 0
@@ -231,11 +231,12 @@ main() -> nil{
     %7 = ConstantLoad 2
     %6 = $desugar$19[%7];
     (1, z) = %6;
-    %8 = ConstantLoad 0
-    %9 = newArray [int...][%8]{}
-    $desugar$20 = %9;
-    %11 = (1, x);
-    %12 = invoke-direct ballerina/lang.array:push($desugar$20,%11) -> bb28;
+    %8 = (1, $desugar$0);
+    %9 = ConstantLoad 0
+    %10 = newArray [int...][%9]{}
+    $desugar$20 = %10;
+    %12 = (1, x);
+    %13 = invoke-direct ballerina/lang.array:push($desugar$20,%12) -> bb28;
   }
   bb27 {
     a = $desugar$0;
@@ -243,19 +244,19 @@ main() -> nil{
   }
   bb28 {
     $desugar$21 = (1, y);
-    %14 = invoke-direct ballerina/lang.array:length($desugar$21) -> bb29;
+    %15 = invoke-direct ballerina/lang.array:length($desugar$21) -> bb29;
   }
   bb29 {
-    $desugar$22 = %14;
-    %16 = ConstantLoad 0
-    $desugar$23 = %16;
+    $desugar$22 = %15;
+    %17 = ConstantLoad 0
+    $desugar$23 = %17;
     GOTO bb30;
   }
   bb30 {
-    %19 = $desugar$23;
-    %20 = $desugar$22;
-    %18 = < %19 %20;
-    %18 ? bb31 : bb32;
+    %20 = $desugar$23;
+    %21 = $desugar$22;
+    %19 = < %20 %21;
+    %19 ? bb31 : bb32;
   }
   bb31 {
     PushScopeFrame 7
@@ -264,8 +265,8 @@ main() -> nil{
     %2 = invoke-direct ballerina/lang.array:push((1, $desugar$20),%1) -> bb33;
   }
   bb32 {
-    %21 = (1, z);
-    %22 = invoke-direct ballerina/lang.array:push($desugar$20,%21) -> bb34;
+    %22 = (1, z);
+    %23 = invoke-direct ballerina/lang.array:push($desugar$20,%22) -> bb34;
   }
   bb33 {
     %4 = (1, $desugar$23);
@@ -277,14 +278,14 @@ main() -> nil{
     GOTO bb30;
   }
   bb34 {
-    %23 = invoke-direct ballerina/lang.array:push((1, $desugar$0),$desugar$20) -> bb35;
+    %24 = invoke-direct ballerina/lang.array:push(%8,$desugar$20) -> bb35;
   }
   bb35 {
-    %25 = (1, $desugar$18);
-    %26 = ConstantLoad 1
-    %27 = %26;
-    %24 = + %25 %27;
-    (1, $desugar$18) = %24;
+    %26 = (1, $desugar$18);
+    %27 = ConstantLoad 1
+    %28 = %27;
+    %25 = + %26 %28;
+    (1, $desugar$18) = %25;
     PopScopeFrame
     GOTO bb25;
   }

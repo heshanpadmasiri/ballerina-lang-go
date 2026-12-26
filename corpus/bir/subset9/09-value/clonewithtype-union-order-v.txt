@@ -8,84 +8,88 @@ main() -> nil|error{
     %5 = newMap {| anydata... |}{%4=d}
     %6 = newMap {| anydata... |}{%3=%5}
     v1 = %6;
-    %9 = ConstantLoad typedesc
-    %10 = invoke-direct ballerina/lang.value:cloneWithType(v1,%9) -> bb1;
+    %9 = v1;
+    %10 = ConstantLoad typedesc
+    %11 = invoke-direct ballerina/lang.value:cloneWithType(%9,%10) -> bb1;
   }
   bb1 {
-    %11 = %10 is error
-    %11 ? bb2 : bb3;
+    %12 = %11 is error
+    %12 ? bb2 : bb3;
   }
   bb2 {
-    %0 = %10;
+    %0 = %11;
     return;
   }
   bb3 {
-    %8 = %10;
+    %8 = %11;
     GOTO bb4;
   }
   bb4 {
     r1 = %8;
-    %13 = invoke-direct ballerina/io:println(r1) -> bb5;
+    %14 = invoke-direct ballerina/io:println(r1) -> bb5;
   }
   bb5 {
-    %15 = ConstantLoad typedesc
-    %16 = invoke-direct ballerina/lang.value:cloneWithType(v1,%15) -> bb6;
+    %16 = v1;
+    %17 = ConstantLoad typedesc
+    %18 = invoke-direct ballerina/lang.value:cloneWithType(%16,%17) -> bb6;
   }
   bb6 {
-    %17 = %16 is error
-    %17 ? bb7 : bb8;
+    %19 = %18 is error
+    %19 ? bb7 : bb8;
   }
   bb7 {
-    %0 = %16;
+    %0 = %18;
     return;
   }
   bb8 {
-    %14 = %16;
+    %15 = %18;
     GOTO bb9;
   }
   bb9 {
-    r1b = %14;
-    %19 = invoke-direct ballerina/io:println(r1b) -> bb10;
+    r1b = %15;
+    %21 = invoke-direct ballerina/io:println(r1b) -> bb10;
   }
   bb10 {
-    %20 = ConstantLoad f2
-    %21 = ConstantLoad f3
-    %22 = newMap {| anydata... |}{%21=d}
-    %23 = newMap {| anydata... |}{%20=%22}
-    v2 = %23;
-    %26 = ConstantLoad typedesc
-    %27 = invoke-direct ballerina/lang.value:cloneWithType(v2,%26) -> bb11;
+    %22 = ConstantLoad f2
+    %23 = ConstantLoad f3
+    %24 = newMap {| anydata... |}{%23=d}
+    %25 = newMap {| anydata... |}{%22=%24}
+    v2 = %25;
+    %28 = v2;
+    %29 = ConstantLoad typedesc
+    %30 = invoke-direct ballerina/lang.value:cloneWithType(%28,%29) -> bb11;
   }
   bb11 {
-    %28 = %27 is error
-    %28 ? bb12 : bb13;
+    %31 = %30 is error
+    %31 ? bb12 : bb13;
   }
   bb12 {
-    %0 = %27;
+    %0 = %30;
     return;
   }
   bb13 {
-    %25 = %27;
+    %27 = %30;
     GOTO bb14;
   }
   bb14 {
-    r2 = %25;
-    %30 = invoke-direct ballerina/io:println(r2) -> bb15;
+    r2 = %27;
+    %33 = invoke-direct ballerina/io:println(r2) -> bb15;
   }
   bb15 {
-    %31 = ConstantLoad f1
-    %32 = ConstantLoad f3
-    %33 = ConstantLoad true
-    %34 = newMap {| anydata... |}{%32=%33}
-    %35 = newMap {| anydata... |}{%31=%34}
-    v3 = %35;
-    %37 = ConstantLoad typedesc
-    %38 = invoke-direct ballerina/lang.value:cloneWithType(v3,%37) -> bb16;
+    %34 = ConstantLoad f1
+    %35 = ConstantLoad f3
+    %36 = ConstantLoad true
+    %37 = newMap {| anydata... |}{%35=%36}
+    %38 = newMap {| anydata... |}{%34=%37}
+    v3 = %38;
+    %40 = v3;
+    %41 = ConstantLoad typedesc
+    %42 = invoke-direct ballerina/lang.value:cloneWithType(%40,%41) -> bb16;
   }
   bb16 {
-    r3 = %38;
-    %40 = r3 is error
-    %40 ? bb17 : bb19;
+    r3 = %42;
+    %44 = r3 is error
+    %44 ? bb17 : bb19;
   }
   bb17 {
     PushScopeFrame 2
@@ -105,8 +109,8 @@ main() -> nil|error{
     GOTO bb21;
   }
   bb21 {
-    %41 = ConstantLoad <nil>
-    %0 = %41;
+    %45 = ConstantLoad <nil>
+    %0 = %45;
     return;
   }
 }

@@ -31,7 +31,7 @@ main() -> nil{
     %24 ? bb3 : bb4;
   }
   bb3 {
-    PushScopeFrame 24
+    PushScopeFrame 25
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, $bp$0) = %0;
     %2 = ConstantLoad 0
@@ -57,24 +57,25 @@ main() -> nil{
     %10 = ConstantLoad code
     %9 = $desugar$5[%10];
     (1, c) = %9;
-    %13 = (1, n);
-    %14 = (1, c);
-    %12 = + %13 %14;
-    %15 = %12;
-    %16 = invoke-direct ballerina/lang.string:length((1, m)) -> bb7;
+    %11 = (1, $desugar$2);
+    %14 = (1, n);
+    %15 = (1, c);
+    %13 = + %14 %15;
+    %16 = %13;
+    %17 = invoke-direct ballerina/lang.string:length((1, m)) -> bb7;
   }
   bb7 {
-    %17 = %16;
-    %11 = + %15 %17;
-    %18 = %11;
-    %19 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%18) -> bb8;
+    %18 = %17;
+    %12 = + %16 %18;
+    %19 = %12;
+    %20 = invoke-direct ballerina/lang.array:push(%11,%19) -> bb8;
   }
   bb8 {
-    %21 = (1, $desugar$3);
-    %22 = ConstantLoad 1
-    %23 = %22;
-    %20 = + %21 %23;
-    (1, $desugar$3) = %20;
+    %22 = (1, $desugar$3);
+    %23 = ConstantLoad 1
+    %24 = %23;
+    %21 = + %22 %24;
+    (1, $desugar$3) = %21;
     PopScopeFrame
     GOTO bb2;
   }

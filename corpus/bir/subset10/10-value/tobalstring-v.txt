@@ -318,190 +318,191 @@ cd
   bb46 {
     %176 = ConstantLoad abc
     badVal = %176;
-    %178 = ConstantLoad typedesc
-    %179 = invoke-direct ballerina/lang.value:cloneWithType(badVal,%178) -> bb47;
+    %178 = badVal;
+    %179 = ConstantLoad typedesc
+    %180 = invoke-direct ballerina/lang.value:cloneWithType(%178,%179) -> bb47;
   }
   bb47 {
-    convErr = %179;
-    %181 = ConstantLoad 1
-    %182 = newArray [nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...][%181]{convErr}
-    convErrWrapper = %182;
-    %184 = invoke-direct ballerina/lang.value:toBalString(convErrWrapper) -> bb48;
+    convErr = %180;
+    %182 = ConstantLoad 1
+    %183 = newArray [nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...][%182]{convErr}
+    convErrWrapper = %183;
+    %185 = invoke-direct ballerina/lang.value:toBalString(convErrWrapper) -> bb48;
   }
   bb48 {
-    %185 = invoke-direct ballerina/io:println(%184) -> bb49;
+    %186 = invoke-direct ballerina/io:println(%185) -> bb49;
   }
   bb49 {
-    %186 = ConstantLoad a
-    %187 = ConstantLoad STRING
-    %188 = ConstantLoad b
-    %189 = ConstantLoad 12
-    %190 = ConstantLoad c
-    %191 = ConstantLoad 12.4
-    %192 = ConstantLoad d
-    %193 = ConstantLoad true
-    %194 = ConstantLoad e
-    %195 = ConstantLoad x
+    %187 = ConstantLoad a
+    %188 = ConstantLoad STRING
+    %189 = ConstantLoad b
+    %190 = ConstantLoad 12
+    %191 = ConstantLoad c
+    %192 = ConstantLoad 12.4
+    %193 = ConstantLoad d
+    %194 = ConstantLoad true
+    %195 = ConstantLoad e
     %196 = ConstantLoad x
-    %197 = ConstantLoad y
-    %198 = ConstantLoad <nil>
-    %199 = newMap {| json... |}{%195=%196, %197=%198}
-    %200 = newMap {| json... |}{%186=%187, %188=%189, %190=%191, %192=%193, %194=%199}
-    jsonVal = %200;
-    %202 = invoke-direct ballerina/lang.value:toBalString(jsonVal) -> bb50;
+    %197 = ConstantLoad x
+    %198 = ConstantLoad y
+    %199 = ConstantLoad <nil>
+    %200 = newMap {| json... |}{%196=%197, %198=%199}
+    %201 = newMap {| json... |}{%187=%188, %189=%190, %191=%192, %193=%194, %195=%200}
+    jsonVal = %201;
+    %203 = invoke-direct ballerina/lang.value:toBalString(jsonVal) -> bb50;
   }
   bb50 {
-    %203 = invoke-direct ballerina/io:println(%202) -> bb51;
+    %204 = invoke-direct ballerina/io:println(%203) -> bb51;
   }
   bb51 {
-    %204 = ConstantLoad TOM
-    %205 = ConstantLoad 10
-    %206 = ConstantLoad 90.12
-    %208 = ConstantLoad 0
-    %209 = %208;
-    %210 = ConstantLoad 0
-    %211 = %210;
-    %207 = / %209 %211;
-    %212 = ConstantLoad 4
-    %213 = newArray [string, int, decimal, float, never...][%212]{%204, %205, %206, %207}
-    tupleVal = %213;
-    %215 = invoke-direct ballerina/lang.value:toBalString(tupleVal) -> bb52;
+    %205 = ConstantLoad TOM
+    %206 = ConstantLoad 10
+    %207 = ConstantLoad 90.12
+    %209 = ConstantLoad 0
+    %210 = %209;
+    %211 = ConstantLoad 0
+    %212 = %211;
+    %208 = / %210 %212;
+    %213 = ConstantLoad 4
+    %214 = newArray [string, int, decimal, float, never...][%213]{%205, %206, %207, %208}
+    tupleVal = %214;
+    %216 = invoke-direct ballerina/lang.value:toBalString(tupleVal) -> bb52;
   }
   bb52 {
-    %216 = invoke-direct ballerina/io:println(%215) -> bb53;
+    %217 = invoke-direct ballerina/io:println(%216) -> bb53;
   }
   bb53 {
-    %217 = ConstantLoad 1
-    %218 = ConstantLoad 2
+    %218 = ConstantLoad 1
     %219 = ConstantLoad 2
-    %220 = newArray [anydata...][%219]{%217, %218}
-    selfRef = %220;
-    %222 = ConstantLoad 2
-    selfRef[%222] = selfRef;
-    %223 = invoke-direct ballerina/lang.value:toBalString(selfRef) -> bb54;
+    %220 = ConstantLoad 2
+    %221 = newArray [anydata...][%220]{%218, %219}
+    selfRef = %221;
+    %223 = ConstantLoad 2
+    selfRef[%223] = selfRef;
+    %224 = invoke-direct ballerina/lang.value:toBalString(selfRef) -> bb54;
   }
   bb54 {
-    %224 = invoke-direct ballerina/io:println(%223) -> bb55;
+    %225 = invoke-direct ballerina/io:println(%224) -> bb55;
   }
   bb55 {
-    %225 = ConstantLoad 0
-    %226 = newArray [anydata...][%225]{}
-    selfFirst = %226;
-    %228 = invoke-direct ballerina/lang.array:push(selfFirst,selfFirst) -> bb56;
+    %226 = ConstantLoad 0
+    %227 = newArray [anydata...][%226]{}
+    selfFirst = %227;
+    %229 = invoke-direct ballerina/lang.array:push(selfFirst,selfFirst) -> bb56;
   }
   bb56 {
-    %229 = invoke-direct ballerina/lang.value:toBalString(selfFirst) -> bb57;
+    %230 = invoke-direct ballerina/lang.value:toBalString(selfFirst) -> bb57;
   }
   bb57 {
-    %230 = invoke-direct ballerina/io:println(%229) -> bb58;
+    %231 = invoke-direct ballerina/io:println(%230) -> bb58;
   }
   bb58 {
-    %231 = newMap {| anydata... |}{}
-    selfMap = %231;
-    %233 = ConstantLoad self
-    selfMap[%233] = selfMap;
-    %234 = invoke-direct ballerina/lang.value:toBalString(selfMap) -> bb59;
+    %232 = newMap {| anydata... |}{}
+    selfMap = %232;
+    %234 = ConstantLoad self
+    selfMap[%234] = selfMap;
+    %235 = invoke-direct ballerina/lang.value:toBalString(selfMap) -> bb59;
   }
   bb59 {
-    %235 = invoke-direct ballerina/io:println(%234) -> bb60;
+    %236 = invoke-direct ballerina/io:println(%235) -> bb60;
   }
   bb60 {
-    %236 = fp $anon/.:$anonFunc$_0
-    fn = %236;
+    %237 = fp $anon/.:$anonFunc$_0
+    fn = %237;
     fnVal = fn;
-    %239 = invoke-direct ballerina/lang.value:toBalString(fnVal) -> bb61;
+    %240 = invoke-direct ballerina/lang.value:toBalString(fnVal) -> bb61;
   }
   bb61 {
-    %240 = invoke-direct ballerina/io:println(%239) -> bb62;
+    %241 = invoke-direct ballerina/io:println(%240) -> bb62;
   }
   bb62 {
-    %241 = newObject $anon/.:Counter
-    %242 = invoke-direct $anon/.:Counter.init(%241) -> bb63;
+    %242 = newObject $anon/.:Counter
+    %243 = invoke-direct $anon/.:Counter.init(%242) -> bb63;
   }
   bb63 {
-    %244 = %242 is nil
-    %244 ? bb64 : bb65;
+    %245 = %243 is nil
+    %245 ? bb64 : bb65;
   }
   bb64 {
-    %243 = %241;
+    %244 = %242;
     GOTO bb66;
   }
   bb65 {
-    %243 = %242;
+    %244 = %243;
     GOTO bb66;
   }
   bb66 {
-    counter = %243;
+    counter = %244;
     objVal = counter;
-    %247 = invoke-direct ballerina/lang.value:toBalString(objVal) -> bb67;
+    %248 = invoke-direct ballerina/lang.value:toBalString(objVal) -> bb67;
   }
   bb67 {
-    %248 = invoke-direct ballerina/io:println(%247) -> bb68;
+    %249 = invoke-direct ballerina/io:println(%248) -> bb68;
   }
   bb68 {
-    %249 = newObject $anon/.:Counter
-    %250 = invoke-direct $anon/.:Counter.init(%249) -> bb69;
+    %250 = newObject $anon/.:Counter
+    %251 = invoke-direct $anon/.:Counter.init(%250) -> bb69;
   }
   bb69 {
-    %252 = %250 is nil
-    %252 ? bb70 : bb71;
+    %253 = %251 is nil
+    %253 ? bb70 : bb71;
   }
   bb70 {
-    %251 = %249;
+    %252 = %250;
     GOTO bb72;
   }
   bb71 {
-    %251 = %250;
+    %252 = %251;
     GOTO bb72;
   }
   bb72 {
-    %253 = newStream stream<int, nil|error> %251
-    strm = %253;
+    %254 = newStream stream<int, nil|error> %252
+    strm = %254;
     streamVal = strm;
-    %256 = invoke-direct ballerina/lang.value:toBalString(streamVal) -> bb73;
+    %257 = invoke-direct ballerina/lang.value:toBalString(streamVal) -> bb73;
   }
   bb73 {
-    %257 = invoke-direct ballerina/io:println(%256) -> bb74;
+    %258 = invoke-direct ballerina/io:println(%257) -> bb74;
   }
   bb74 {
-    %258 = ConstantLoad typedesc
-    td = %258;
+    %259 = ConstantLoad typedesc
+    td = %259;
     typedescVal = td;
-    %261 = invoke-direct ballerina/lang.value:toBalString(typedescVal) -> bb75;
+    %262 = invoke-direct ballerina/lang.value:toBalString(typedescVal) -> bb75;
   }
   bb75 {
-    %262 = invoke-direct ballerina/io:println(%261) -> bb76;
+    %263 = invoke-direct ballerina/io:println(%262) -> bb76;
   }
   bb76 {
-    %263 = ConstantLoad hi
-    %264 = newXMLText(%263)
-    %265 = newXMLElement("a", %264)
-    xmlVal = %265;
+    %264 = ConstantLoad hi
+    %265 = newXMLText(%264)
+    %266 = newXMLElement("a", %265)
+    xmlVal = %266;
     xmlAny = xmlVal;
-    %268 = invoke-direct ballerina/lang.value:toBalString(xmlAny) -> bb77;
+    %269 = invoke-direct ballerina/lang.value:toBalString(xmlAny) -> bb77;
   }
   bb77 {
-    %269 = invoke-direct ballerina/io:println(%268) -> bb78;
+    %270 = invoke-direct ballerina/io:println(%269) -> bb78;
   }
   bb78 {
-    %270 = start invoke-direct $anon/.:compute() isolated=false -> bb79;
+    %271 = start invoke-direct $anon/.:compute() isolated=false -> bb79;
   }
   bb79 {
-    fut = %270;
+    fut = %271;
     futVal = fut;
-    %273 = invoke-direct ballerina/lang.value:toBalString(futVal) -> bb80;
+    %274 = invoke-direct ballerina/lang.value:toBalString(futVal) -> bb80;
   }
   bb80 {
-    %274 = invoke-direct ballerina/io:println(%273) -> bb81;
+    %275 = invoke-direct ballerina/io:println(%274) -> bb81;
   }
   bb81 {
-    %275 = wait fut -> bb82;
+    %276 = wait fut -> bb82;
   }
   bb82 {
-    result = %275;
-    %277 = result is int
-    %278 = %277;
-    %279 = invoke-direct ballerina/io:println(%278) -> bb83;
+    result = %276;
+    %278 = result is int
+    %279 = %278;
+    %280 = invoke-direct ballerina/io:println(%279) -> bb83;
   }
   bb83 {
     return;

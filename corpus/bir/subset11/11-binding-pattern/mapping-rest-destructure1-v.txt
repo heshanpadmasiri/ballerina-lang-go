@@ -21,16 +21,17 @@ main() -> nil{
     %19 = ConstantLoad name
     %18 = $desugar$0[%19];
     n = %18;
-    %20 = ConstantLoad name
-    %21 = ConstantLoad 1
-    %22 = newArray [string...][%21]{%20}
-    %23 = ConstantLoad typedesc
-    %24 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$0,%22,%23) -> bb1;
+    %20 = $desugar$0;
+    %21 = ConstantLoad name
+    %22 = ConstantLoad 1
+    %23 = newArray [string...][%22]{%21}
+    %24 = ConstantLoad typedesc
+    %25 = invoke-direct ballerina/lang.__internal:mappingRest(%20,%23,%24) -> bb1;
   }
   bb1 {
-    rest = %24;
-    %25 = ConstantLoad  
-    %26 = invoke-direct ballerina/io:println(n,%25,rest) -> bb2;
+    rest = %25;
+    %26 = ConstantLoad  
+    %27 = invoke-direct ballerina/io:println(n,%26,rest) -> bb2;
   }
   bb2 {
     return;

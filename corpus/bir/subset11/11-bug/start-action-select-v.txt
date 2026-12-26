@@ -275,11 +275,12 @@ main() -> nil{
     %73 ? bb36 : bb37;
   }
   bb36 {
-    PushScopeFrame 9
+    PushScopeFrame 10
     %0 = (1, $desugar$16)[(1, $desugar$19)];
     (1, i) = %0;
-    %1 = (1, i);
-    %2 = start invoke-direct $anon/.:times(%1) isolated=false -> bb38;
+    %1 = (1, $desugar$18);
+    %2 = (1, i);
+    %3 = start invoke-direct $anon/.:times(%2) isolated=false -> bb38;
   }
   bb37 {
     casted = $desugar$18;
@@ -288,15 +289,15 @@ main() -> nil{
     %80 = wait %78 -> bb40;
   }
   bb38 {
-    %3 = <future<int>>(%2)
-    %4 = invoke-direct ballerina/lang.array:push((1, $desugar$18),%3) -> bb39;
+    %4 = <future<int>>(%3)
+    %5 = invoke-direct ballerina/lang.array:push(%1,%4) -> bb39;
   }
   bb39 {
-    %6 = (1, $desugar$19);
-    %7 = ConstantLoad 1
-    %8 = %7;
-    %5 = + %6 %8;
-    (1, $desugar$19) = %5;
+    %7 = (1, $desugar$19);
+    %8 = ConstantLoad 1
+    %9 = %8;
+    %6 = + %7 %9;
+    (1, $desugar$19) = %6;
     PopScopeFrame
     GOTO bb35;
   }
@@ -380,39 +381,40 @@ main() -> nil{
     %111 ? bb53 : bb54;
   }
   bb53 {
-    PushScopeFrame 11
+    PushScopeFrame 12
     %0 = (1, $desugar$25)[(1, $desugar$28)];
     (1, f) = %0;
-    %2 = wait (1, f) -> bb55;
+    %1 = (1, $desugar$27);
+    %3 = wait (1, f) -> bb55;
   }
   bb54 {
     waited = $desugar$27;
     %116 = invoke-direct ballerina/io:println(waited) -> bb60;
   }
   bb55 {
-    %3 = %2 is error
-    %3 ? bb56 : bb57;
+    %4 = %3 is error
+    %4 ? bb56 : bb57;
   }
   bb56 {
-    (1, %114) = %2;
+    (1, %114) = %3;
     PopScopeFrame
     panic %114;
   }
   bb57 {
-    %1 = %2;
+    %2 = %3;
     GOTO bb58;
   }
   bb58 {
-    %4 = <int>(%1)
-    %5 = %4;
-    %6 = invoke-direct ballerina/lang.array:push((1, $desugar$27),%5) -> bb59;
+    %5 = <int>(%2)
+    %6 = %5;
+    %7 = invoke-direct ballerina/lang.array:push(%1,%6) -> bb59;
   }
   bb59 {
-    %8 = (1, $desugar$28);
-    %9 = ConstantLoad 1
-    %10 = %9;
-    %7 = + %8 %10;
-    (1, $desugar$28) = %7;
+    %9 = (1, $desugar$28);
+    %10 = ConstantLoad 1
+    %11 = %10;
+    %8 = + %9 %11;
+    (1, $desugar$28) = %8;
     PopScopeFrame
     GOTO bb52;
   }
@@ -511,7 +513,7 @@ main() -> nil{
     %160 ? bb72 : bb73;
   }
   bb72 {
-    PushScopeFrame 17
+    PushScopeFrame 18
     %1 = (1, $desugar$33)[(1, $desugar$37)];
     %0 = (1, $desugar$29)[%1];
     (1, i) = %0;
@@ -544,19 +546,20 @@ main() -> nil{
     %8 = %7;
     %5 = + %6 %8;
     (1, $desugar$39) = %5;
-    %9 = (1, i);
-    %10 = start invoke-direct $anon/.:times(%9) isolated=false -> bb76;
+    %9 = (1, $desugar$31);
+    %10 = (1, i);
+    %11 = start invoke-direct $anon/.:times(%10) isolated=false -> bb76;
   }
   bb76 {
-    %11 = <future<int>>(%10)
-    %12 = invoke-direct ballerina/lang.array:push((1, $desugar$31),%11) -> bb77;
+    %12 = <future<int>>(%11)
+    %13 = invoke-direct ballerina/lang.array:push(%9,%12) -> bb77;
   }
   bb77 {
-    %14 = (1, $desugar$37);
-    %15 = ConstantLoad 1
-    %16 = %15;
-    %13 = + %14 %16;
-    (1, $desugar$37) = %13;
+    %15 = (1, $desugar$37);
+    %16 = ConstantLoad 1
+    %17 = %16;
+    %14 = + %15 %17;
+    (1, $desugar$37) = %14;
     PopScopeFrame
     GOTO bb71;
   }

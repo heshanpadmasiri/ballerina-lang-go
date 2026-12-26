@@ -19,8 +19,9 @@ main() -> nil{
   }
   bb4 {
     eRo = %9;
-    %11 = newXMLElement("b", ())
-    %12 = invoke-direct ballerina/lang.xml:setChildren(eRo,%11) -> bb5;
+    %11 = eRo;
+    %12 = newXMLElement("b", ())
+    %13 = invoke-direct ballerina/lang.xml:setChildren(%11,%12) -> bb5;
   }
   bb5 {
     return;

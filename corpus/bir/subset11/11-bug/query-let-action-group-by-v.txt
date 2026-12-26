@@ -159,7 +159,7 @@ main() -> nil{
     %52 ? bb21 : bb22;
   }
   bb21 {
-    PushScopeFrame 25
+    PushScopeFrame 26
     %0 = (1, $desugar$13)[(1, $desugar$15)];
     $desugar$16 = %0;
     %3 = ConstantLoad 0
@@ -168,27 +168,28 @@ main() -> nil{
     %5 = ConstantLoad 1
     %4 = $desugar$16[%5];
     (1, f) = %4;
-    %6 = ConstantLoad 0
-    %7 = newArray [future<int>...][%6]{}
-    $desugar$17 = %7;
+    %6 = (1, $desugar$0);
+    %7 = ConstantLoad 0
+    %8 = newArray [future<int>...][%7]{}
+    $desugar$17 = %8;
     $desugar$18 = (1, f);
-    %10 = invoke-direct ballerina/lang.array:length($desugar$18) -> bb23;
+    %11 = invoke-direct ballerina/lang.array:length($desugar$18) -> bb23;
   }
   bb22 {
     r = $desugar$0;
     %56 = invoke-direct ballerina/io:println(r) -> bb30;
   }
   bb23 {
-    $desugar$19 = %10;
-    %12 = ConstantLoad 0
-    $desugar$20 = %12;
+    $desugar$19 = %11;
+    %13 = ConstantLoad 0
+    $desugar$20 = %13;
     GOTO bb24;
   }
   bb24 {
-    %15 = $desugar$20;
-    %16 = $desugar$19;
-    %14 = < %15 %16;
-    %14 ? bb25 : bb26;
+    %16 = $desugar$20;
+    %17 = $desugar$19;
+    %15 = < %16 %17;
+    %15 ? bb25 : bb26;
   }
   bb25 {
     PushScopeFrame 6
@@ -196,7 +197,7 @@ main() -> nil{
     %1 = invoke-direct ballerina/lang.array:push((1, $desugar$17),%0) -> bb27;
   }
   bb26 {
-    %17 = invoke-direct ballerina/lang.array:length($desugar$17) -> bb28;
+    %18 = invoke-direct ballerina/lang.array:length($desugar$17) -> bb28;
   }
   bb27 {
     %3 = (1, $desugar$20);
@@ -208,16 +209,16 @@ main() -> nil{
     GOTO bb24;
   }
   bb28 {
-    %18 = ConstantLoad 2
-    %19 = newArray [int...][%18]{(1, i), %17}
-    %20 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%19) -> bb29;
+    %19 = ConstantLoad 2
+    %20 = newArray [int...][%19]{(1, i), %18}
+    %21 = invoke-direct ballerina/lang.array:push(%6,%20) -> bb29;
   }
   bb29 {
-    %22 = (1, $desugar$15);
-    %23 = ConstantLoad 1
-    %24 = %23;
-    %21 = + %22 %24;
-    (1, $desugar$15) = %21;
+    %23 = (1, $desugar$15);
+    %24 = ConstantLoad 1
+    %25 = %24;
+    %22 = + %23 %25;
+    (1, $desugar$15) = %22;
     PopScopeFrame
     GOTO bb20;
   }

@@ -493,592 +493,601 @@ main() -> nil{
     %185 = newMap {| string... |}{%183=%184}
     localBinding = %185;
     %187 = ConstantLoad {urn:order}x
-    %188 = newXMLSequence{}
-    %189 = invoke-direct ballerina/lang.xml:createElement(%187,localBinding,%188) -> bb87;
+    %188 = localBinding;
+    %189 = newXMLSequence{}
+    %190 = invoke-direct ballerina/lang.xml:createElement(%187,%188,%189) -> bb87;
   }
   bb87 {
-    prunedChild = %189;
-    %191 = ConstantLoad root
-    %192 = invoke-direct ballerina/lang.xml:createElement(%191,orderedBindings,prunedChild) -> bb88;
+    prunedChild = %190;
+    %192 = ConstantLoad root
+    %193 = invoke-direct ballerina/lang.xml:createElement(%192,orderedBindings,prunedChild) -> bb88;
   }
   bb88 {
-    prunedRoot = %192;
-    %194 = invoke-direct ballerina/io:println(prunedRoot) -> bb89;
+    prunedRoot = %193;
+    %195 = invoke-direct ballerina/io:println(prunedRoot) -> bb89;
   }
   bb89 {
-    %195 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
-    %196 = ConstantLoad urn:default
-    %197 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
-    %198 = ConstantLoad urn:default
-    %199 = newMap {| string... |}{%195=%196, %197=%198}
-    defaultFirst = %199;
-    %201 = ConstantLoad {urn:default}x
-    %202 = newXMLSequence{}
-    %203 = invoke-direct ballerina/lang.xml:createElement(%201,defaultFirst,%202) -> bb90;
+    %196 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
+    %197 = ConstantLoad urn:default
+    %198 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
+    %199 = ConstantLoad urn:default
+    %200 = newMap {| string... |}{%196=%197, %198=%199}
+    defaultFirst = %200;
+    %202 = ConstantLoad {urn:default}x
+    %203 = defaultFirst;
+    %204 = newXMLSequence{}
+    %205 = invoke-direct ballerina/lang.xml:createElement(%202,%203,%204) -> bb90;
   }
   bb90 {
-    defaultElement = %203;
-    %205 = invoke-direct ballerina/io:println(defaultElement) -> bb91;
+    defaultElement = %205;
+    %207 = invoke-direct ballerina/io:println(defaultElement) -> bb91;
   }
   bb91 {
-    %206 = invoke-direct ballerina/lang.xml:getAttributes(defaultElement) -> bb92;
+    %208 = invoke-direct ballerina/lang.xml:getAttributes(defaultElement) -> bb92;
   }
   bb92 {
-    %207 = invoke-direct ballerina/io:println(%206) -> bb93;
+    %209 = invoke-direct ballerina/io:println(%208) -> bb93;
   }
   bb93 {
-    %208 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
-    %209 = ConstantLoad urn:conflict
-    %210 = newMap {| string... |}{%208=%209}
-    conflictingDefault = %210;
+    %210 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
+    %211 = ConstantLoad urn:conflict
+    %212 = newMap {| string... |}{%210=%211}
+    conflictingDefault = %212;
     GOTO bb94;
   }
   bb94 {
-    %213 = ConstantLoad plain
-    %214 = newXMLSequence{}
-    %215 = invoke-direct ballerina/lang.xml:createElement(%213,conflictingDefault,%214) -> bb95;
+    %215 = ConstantLoad plain
+    %216 = conflictingDefault;
+    %217 = newXMLSequence{}
+    %218 = invoke-direct ballerina/lang.xml:createElement(%215,%216,%217) -> bb95;
   }
   bb95 {
-    %212 = %215;
+    %214 = %218;
     GOTO bb96;
   }
   bb96 {
-    defaultFailure = %212;
-    %217 = defaultFailure is error
-    %218 = %217;
-    %219 = invoke-direct ballerina/io:println(%218) -> bb97;
+    defaultFailure = %214;
+    %220 = defaultFailure is error
+    %221 = %220;
+    %222 = invoke-direct ballerina/io:println(%221) -> bb97;
   }
   bb97 {
     GOTO bb98;
   }
   bb98 {
-    %221 = ConstantLoad plain
-    %222 = invoke-direct ballerina/lang.xml:setName(defaultElement,%221) -> bb99;
+    %224 = ConstantLoad plain
+    %225 = invoke-direct ballerina/lang.xml:setName(defaultElement,%224) -> bb99;
   }
   bb99 {
-    %220 = %222;
+    %223 = %225;
     GOTO bb100;
   }
   bb100 {
-    conflictingRename = %220;
-    %224 = conflictingRename is error
-    %225 = %224;
-    %226 = invoke-direct ballerina/io:println(%225) -> bb101;
+    conflictingRename = %223;
+    %227 = conflictingRename is error
+    %228 = %227;
+    %229 = invoke-direct ballerina/io:println(%228) -> bb101;
   }
   bb101 {
-    %227 = invoke-direct ballerina/lang.xml:getName(defaultElement) -> bb102;
+    %230 = invoke-direct ballerina/lang.xml:getName(defaultElement) -> bb102;
   }
   bb102 {
-    %228 = invoke-direct ballerina/io:println(%227) -> bb103;
+    %231 = invoke-direct ballerina/io:println(%230) -> bb103;
   }
   bb103 {
     GOTO bb104;
   }
   bb104 {
-    %230 = newXMLElement("x", ())
-    %231 = ConstantLoad {bad
-    %232 = invoke-direct ballerina/lang.xml:elements(%230,%231) -> bb105;
+    %233 = newXMLElement("x", ())
+    %234 = ConstantLoad {bad
+    %235 = invoke-direct ballerina/lang.xml:elements(%233,%234) -> bb105;
   }
   bb105 {
-    %229 = %232;
+    %232 = %235;
     GOTO bb106;
   }
   bb106 {
-    malformedElementFilter = %229;
+    malformedElementFilter = %232;
     GOTO bb107;
   }
   bb107 {
-    %235 = newXMLElement("y", ())
-    %236 = newXMLElement("x", %235)
-    %237 = ConstantLoad {bad
-    %238 = invoke-direct ballerina/lang.xml:elementChildren(%236,%237) -> bb108;
+    %238 = newXMLElement("y", ())
+    %239 = newXMLElement("x", %238)
+    %240 = ConstantLoad {bad
+    %241 = invoke-direct ballerina/lang.xml:elementChildren(%239,%240) -> bb108;
   }
   bb108 {
-    %234 = %238;
+    %237 = %241;
     GOTO bb109;
   }
   bb109 {
-    malformedChildFilter = %234;
-    %240 = malformedElementFilter is error
-    %241 = %240;
-    %242 = invoke-direct ballerina/io:println(%241) -> bb110;
+    malformedChildFilter = %237;
+    %243 = malformedElementFilter is error
+    %244 = %243;
+    %245 = invoke-direct ballerina/io:println(%244) -> bb110;
   }
   bb110 {
-    %243 = malformedChildFilter is error
-    %244 = %243;
-    %245 = invoke-direct ballerina/io:println(%244) -> bb111;
+    %246 = malformedChildFilter is error
+    %247 = %246;
+    %248 = invoke-direct ballerina/io:println(%247) -> bb111;
   }
   bb111 {
     GOTO bb112;
   }
   bb112 {
-    %247 = ConstantLoad {}x
-    %248 = newMap {| string... |}{}
-    %249 = newXMLSequence{}
-    %250 = invoke-direct ballerina/lang.xml:createElement(%247,%248,%249) -> bb113;
+    %250 = ConstantLoad {}x
+    %251 = newMap {| string... |}{}
+    %252 = newXMLSequence{}
+    %253 = invoke-direct ballerina/lang.xml:createElement(%250,%251,%252) -> bb113;
   }
   bb113 {
-    %246 = %250;
+    %249 = %253;
     GOTO bb114;
   }
   bb114 {
-    malformedName = %246;
+    malformedName = %249;
     GOTO bb115;
   }
   bb115 {
-    %253 = ConstantLoad {urn:{u}x
-    %254 = newMap {| string... |}{}
-    %255 = newXMLSequence{}
-    %256 = invoke-direct ballerina/lang.xml:createElement(%253,%254,%255) -> bb116;
+    %256 = ConstantLoad {urn:{u}x
+    %257 = newMap {| string... |}{}
+    %258 = newXMLSequence{}
+    %259 = invoke-direct ballerina/lang.xml:createElement(%256,%257,%258) -> bb116;
   }
   bb116 {
-    %252 = %256;
+    %255 = %259;
     GOTO bb117;
   }
   bb117 {
-    malformedBraceName = %252;
+    malformedBraceName = %255;
     GOTO bb118;
   }
   bb118 {
-    %259 = ConstantLoad bad-
-    %260 = invoke-direct ballerina/lang.xml:createComment(%259) -> bb119;
+    %262 = ConstantLoad bad-
+    %263 = invoke-direct ballerina/lang.xml:createComment(%262) -> bb119;
   }
   bb119 {
-    %258 = %260;
+    %261 = %263;
     GOTO bb120;
   }
   bb120 {
-    trailingComment = %258;
+    trailingComment = %261;
     GOTO bb121;
   }
   bb121 {
-    %263 = ConstantLoad bad target
-    %264 = ConstantLoad x
-    %265 = invoke-direct ballerina/lang.xml:createProcessingInstruction(%263,%264) -> bb122;
+    %266 = ConstantLoad bad target
+    %267 = ConstantLoad x
+    %268 = invoke-direct ballerina/lang.xml:createProcessingInstruction(%266,%267) -> bb122;
   }
   bb122 {
-    %262 = %265;
+    %265 = %268;
     GOTO bb123;
   }
   bb123 {
-    malformedTarget = %262;
+    malformedTarget = %265;
     GOTO bb124;
   }
   bb124 {
-    %268 = ConstantLoad 
-    %269 = invoke-direct ballerina/lang.xml:createText(%268) -> bb125;
+    %271 = ConstantLoad 
+    %272 = invoke-direct ballerina/lang.xml:createText(%271) -> bb125;
   }
   bb125 {
-    %267 = %269;
+    %270 = %272;
     GOTO bb126;
   }
   bb126 {
-    badText = %267;
-    %271 = malformedName is error
-    %272 = %271;
-    %273 = invoke-direct ballerina/io:println(%272) -> bb127;
+    badText = %270;
+    %274 = malformedName is error
+    %275 = %274;
+    %276 = invoke-direct ballerina/io:println(%275) -> bb127;
   }
   bb127 {
-    %274 = malformedBraceName is error
-    %275 = %274;
-    %276 = invoke-direct ballerina/io:println(%275) -> bb128;
+    %277 = malformedBraceName is error
+    %278 = %277;
+    %279 = invoke-direct ballerina/io:println(%278) -> bb128;
   }
   bb128 {
-    %277 = trailingComment is error
-    %278 = %277;
-    %279 = invoke-direct ballerina/io:println(%278) -> bb129;
+    %280 = trailingComment is error
+    %281 = %280;
+    %282 = invoke-direct ballerina/io:println(%281) -> bb129;
   }
   bb129 {
-    %280 = malformedTarget is error
-    %281 = %280;
-    %282 = invoke-direct ballerina/io:println(%281) -> bb130;
+    %283 = malformedTarget is error
+    %284 = %283;
+    %285 = invoke-direct ballerina/io:println(%284) -> bb130;
   }
   bb130 {
-    %283 = badText is error
-    %284 = %283;
-    %285 = invoke-direct ballerina/io:println(%284) -> bb131;
+    %286 = badText is error
+    %287 = %286;
+    %288 = invoke-direct ballerina/io:println(%287) -> bb131;
   }
   bb131 {
-    %286 = ConstantLoad {http://www.w3.org/2000/xmlns/}ns0
-    %287 = ConstantLoad urn:occupied
-    %288 = newMap {| string... |}{%286=%287}
-    collisionBinding = %288;
-    %290 = ConstantLoad {urn:generated}value
-    %291 = ConstantLoad v
-    %292 = newMap {| string... |}{%290=%291}
-    generatedAttribute = %292;
-    %294 = ConstantLoad child
-    %295 = newXMLSequence{}
-    %296 = invoke-direct ballerina/lang.xml:createElement(%294,generatedAttribute,%295) -> bb132;
+    %289 = ConstantLoad {http://www.w3.org/2000/xmlns/}ns0
+    %290 = ConstantLoad urn:occupied
+    %291 = newMap {| string... |}{%289=%290}
+    collisionBinding = %291;
+    %293 = ConstantLoad {urn:generated}value
+    %294 = ConstantLoad v
+    %295 = newMap {| string... |}{%293=%294}
+    generatedAttribute = %295;
+    %297 = ConstantLoad child
+    %298 = generatedAttribute;
+    %299 = newXMLSequence{}
+    %300 = invoke-direct ballerina/lang.xml:createElement(%297,%298,%299) -> bb132;
   }
   bb132 {
-    generatedChild = %296;
-    %298 = ConstantLoad root
-    %299 = invoke-direct ballerina/lang.xml:concat(generatedChild,generatedChild) -> bb133;
+    generatedChild = %300;
+    %302 = ConstantLoad root
+    %303 = collisionBinding;
+    %304 = invoke-direct ballerina/lang.xml:concat(generatedChild,generatedChild) -> bb133;
   }
   bb133 {
-    %300 = invoke-direct ballerina/lang.xml:createElement(%298,collisionBinding,%299) -> bb134;
+    %305 = invoke-direct ballerina/lang.xml:createElement(%302,%303,%304) -> bb134;
   }
   bb134 {
-    collisionRoot = %300;
-    %302 = invoke-direct ballerina/io:println(collisionRoot) -> bb135;
+    collisionRoot = %305;
+    %307 = invoke-direct ballerina/io:println(collisionRoot) -> bb135;
   }
   bb135 {
-    %303 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
-    %304 = ConstantLoad urn:shared
-    %305 = newMap {| string... |}{%303=%304}
-    inheritedNs0 = %305;
-    %307 = ConstantLoad {urn:other}value
-    %308 = ConstantLoad v
-    %309 = ConstantLoad {http://www.w3.org/2000/xmlns/}ns0
-    %310 = ConstantLoad urn:shared
-    %311 = newMap {| string... |}{%307=%308, %309=%310}
-    prunedNs0AndAttribute = %311;
-    %313 = ConstantLoad {urn:shared}child
-    %314 = newXMLSequence{}
-    %315 = invoke-direct ballerina/lang.xml:createElement(%313,prunedNs0AndAttribute,%314) -> bb136;
+    %308 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
+    %309 = ConstantLoad urn:shared
+    %310 = newMap {| string... |}{%308=%309}
+    inheritedNs0 = %310;
+    %312 = ConstantLoad {urn:other}value
+    %313 = ConstantLoad v
+    %314 = ConstantLoad {http://www.w3.org/2000/xmlns/}ns0
+    %315 = ConstantLoad urn:shared
+    %316 = newMap {| string... |}{%312=%313, %314=%315}
+    prunedNs0AndAttribute = %316;
+    %318 = ConstantLoad {urn:shared}child
+    %319 = prunedNs0AndAttribute;
+    %320 = newXMLSequence{}
+    %321 = invoke-direct ballerina/lang.xml:createElement(%318,%319,%320) -> bb136;
   }
   bb136 {
-    prunedCollisionChild = %315;
-    %317 = ConstantLoad root
-    %318 = invoke-direct ballerina/lang.xml:createElement(%317,inheritedNs0,prunedCollisionChild) -> bb137;
+    prunedCollisionChild = %321;
+    %323 = ConstantLoad root
+    %324 = invoke-direct ballerina/lang.xml:createElement(%323,inheritedNs0,prunedCollisionChild) -> bb137;
   }
   bb137 {
-    prunedCollisionRoot = %318;
-    %320 = invoke-direct ballerina/io:println(prunedCollisionRoot) -> bb138;
+    prunedCollisionRoot = %324;
+    %326 = invoke-direct ballerina/io:println(prunedCollisionRoot) -> bb138;
   }
   bb138 {
-    %321 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
-    %322 = ConstantLoad urn:reuse
-    %323 = newMap {| string... |}{%321=%322}
-    defaultNamespace = %323;
-    %325 = ConstantLoad {urn:reuse}child
-    %326 = newMap {| string... |}{}
-    %327 = newXMLSequence{}
-    %328 = invoke-direct ballerina/lang.xml:createElement(%325,%326,%327) -> bb139;
+    %327 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
+    %328 = ConstantLoad urn:reuse
+    %329 = newMap {| string... |}{%327=%328}
+    defaultNamespace = %329;
+    %331 = ConstantLoad {urn:reuse}child
+    %332 = newMap {| string... |}{}
+    %333 = newXMLSequence{}
+    %334 = invoke-direct ballerina/lang.xml:createElement(%331,%332,%333) -> bb139;
   }
   bb139 {
-    defaultChild = %328;
-    %330 = ConstantLoad {urn:reuse}root
-    %331 = invoke-direct ballerina/lang.xml:createElement(%330,defaultNamespace,defaultChild) -> bb140;
+    defaultChild = %334;
+    %336 = ConstantLoad {urn:reuse}root
+    %337 = invoke-direct ballerina/lang.xml:createElement(%336,defaultNamespace,defaultChild) -> bb140;
   }
   bb140 {
-    defaultRoot = %331;
-    %333 = invoke-direct ballerina/io:println(defaultRoot) -> bb141;
+    defaultRoot = %337;
+    %339 = invoke-direct ballerina/io:println(defaultRoot) -> bb141;
   }
   bb141 {
-    %334 = ConstantLoad {http://www.w3.org/XML/1998/namespace}lang
-    %335 = ConstantLoad en
-    %336 = ConstantLoad plain
-    %337 = ConstantLoad a&"b
-    %338 = newMap {| string... |}{%334=%335, %336=%337}
-    reservedAndEscaped = %338;
-    %340 = ConstantLoad escaped
-    %341 = ConstantLoad x<&
-    %342 = invoke-direct ballerina/lang.xml:createText(%341) -> bb142;
+    %340 = ConstantLoad {http://www.w3.org/XML/1998/namespace}lang
+    %341 = ConstantLoad en
+    %342 = ConstantLoad plain
+    %343 = ConstantLoad a&"b
+    %344 = newMap {| string... |}{%340=%341, %342=%343}
+    reservedAndEscaped = %344;
+    %346 = ConstantLoad escaped
+    %347 = reservedAndEscaped;
+    %348 = ConstantLoad x<&
+    %349 = invoke-direct ballerina/lang.xml:createText(%348) -> bb142;
   }
   bb142 {
-    %343 = invoke-direct ballerina/lang.xml:createElement(%340,reservedAndEscaped,%342) -> bb143;
+    %350 = invoke-direct ballerina/lang.xml:createElement(%346,%347,%349) -> bb143;
   }
   bb143 {
-    escaped = %343;
-    %345 = invoke-direct ballerina/io:println(escaped) -> bb144;
+    escaped = %350;
+    %352 = invoke-direct ballerina/io:println(escaped) -> bb144;
   }
   bb144 {
-    %346 = invoke-direct ballerina/io:println(escaped) -> bb145;
+    %353 = invoke-direct ballerina/io:println(escaped) -> bb145;
   }
   bb145 {
-    %347 = invoke-direct ballerina/lang.xml:getAttributes(escaped) -> bb146;
+    %354 = invoke-direct ballerina/lang.xml:getAttributes(escaped) -> bb146;
   }
   bb146 {
-    %348 = invoke-direct ballerina/io:println(%347) -> bb147;
+    %355 = invoke-direct ballerina/io:println(%354) -> bb147;
   }
   bb147 {
-    %350 = ConstantLoad <root xmlns="urn:default-parent"><child/></root>
-    %351 = invoke-direct ballerina/lang.xml:fromString(%350) -> bb148;
+    %357 = ConstantLoad <root xmlns="urn:default-parent"><child/></root>
+    %358 = invoke-direct ballerina/lang.xml:fromString(%357) -> bb148;
   }
   bb148 {
-    %352 = %351 is error
-    %352 ? bb149 : bb150;
+    %359 = %358 is error
+    %359 ? bb149 : bb150;
   }
   bb149 {
-    panic %351;
+    panic %358;
   }
   bb150 {
-    %349 = %351;
+    %356 = %358;
     GOTO bb151;
   }
   bb151 {
-    inheritedDefault = %349;
-    %354 = <xml:Element>(inheritedDefault)
-    %355 = invoke-direct ballerina/lang.xml:getChildren(%354) -> bb152;
+    inheritedDefault = %356;
+    %361 = <xml:Element>(inheritedDefault)
+    %362 = invoke-direct ballerina/lang.xml:getChildren(%361) -> bb152;
   }
   bb152 {
-    %356 = ConstantLoad 0
-    %357 = %356;
-    %358 = invoke-direct ballerina/lang.xml:get(%355,%357) -> bb153;
+    %363 = ConstantLoad 0
+    %364 = %363;
+    %365 = invoke-direct ballerina/lang.xml:get(%362,%364) -> bb153;
   }
   bb153 {
-    %359 = <xml:Element>(%358)
-    inheritedDefaultChild = %359;
-    %361 = invoke-direct ballerina/lang.xml:getName(inheritedDefaultChild) -> bb154;
+    %366 = <xml:Element>(%365)
+    inheritedDefaultChild = %366;
+    %368 = invoke-direct ballerina/lang.xml:getName(inheritedDefaultChild) -> bb154;
   }
   bb154 {
-    %362 = invoke-direct ballerina/io:println(%361) -> bb155;
+    %369 = invoke-direct ballerina/io:println(%368) -> bb155;
   }
   bb155 {
-    %363 = invoke-direct ballerina/lang.xml:getAttributes(inheritedDefaultChild) -> bb156;
+    %370 = invoke-direct ballerina/lang.xml:getAttributes(inheritedDefaultChild) -> bb156;
   }
   bb156 {
-    %364 = invoke-direct ballerina/lang.map:length(%363) -> bb157;
+    %371 = invoke-direct ballerina/lang.map:length(%370) -> bb157;
   }
   bb157 {
-    %365 = %364;
-    %366 = invoke-direct ballerina/io:println(%365) -> bb158;
+    %372 = %371;
+    %373 = invoke-direct ballerina/io:println(%372) -> bb158;
   }
   bb158 {
-    %367 = ConstantLoad  
-    nonXMLWhitespace = %367;
-    %369 = invoke-direct ballerina/lang.__internal:escapeXMLContent(nonXMLWhitespace) -> bb159;
+    %374 = ConstantLoad  
+    nonXMLWhitespace = %374;
+    %376 = invoke-direct ballerina/lang.__internal:escapeXMLContent(nonXMLWhitespace) -> bb159;
   }
   bb159 {
-    %370 = evalTemplate[xml](" ", %369, " ")
-    whitespaceValue = %370;
-    %372 = invoke-direct ballerina/lang.xml:strip(whitespaceValue) -> bb160;
+    %377 = evalTemplate[xml](" ", %376, " ")
+    whitespaceValue = %377;
+    %379 = invoke-direct ballerina/lang.xml:strip(whitespaceValue) -> bb160;
   }
   bb160 {
-    strippedWhitespace = %372;
-    %374 = invoke-direct ballerina/lang.xml:length(strippedWhitespace) -> bb161;
+    strippedWhitespace = %379;
+    %381 = invoke-direct ballerina/lang.xml:length(strippedWhitespace) -> bb161;
   }
   bb161 {
-    %375 = %374;
-    %376 = invoke-direct ballerina/io:println(%375) -> bb162;
+    %382 = %381;
+    %383 = invoke-direct ballerina/io:println(%382) -> bb162;
   }
   bb162 {
-    %378 = invoke-direct ballerina/lang.xml:data(strippedWhitespace) -> bb163;
+    %385 = invoke-direct ballerina/lang.xml:data(strippedWhitespace) -> bb163;
   }
   bb163 {
-    %381 = ConstantLoad  
-    %380 = + %381 nonXMLWhitespace;
-    %382 = ConstantLoad  
-    %379 = + %380 %382;
-    %377 = == %378 %379;
-    %383 = %377;
-    %384 = invoke-direct ballerina/io:println(%383) -> bb164;
+    %388 = ConstantLoad  
+    %387 = + %388 nonXMLWhitespace;
+    %389 = ConstantLoad  
+    %386 = + %387 %389;
+    %384 = == %385 %386;
+    %390 = %384;
+    %391 = invoke-direct ballerina/io:println(%390) -> bb164;
   }
   bb164 {
-    %385 = ConstantLoad {http://www.w3.org/2000/xmlns/}xml
-    %386 = ConstantLoad urn:not-xml
-    %387 = newMap {| string... |}{%385=%386}
-    badXMLBinding = %387;
-    %389 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
-    %390 = ConstantLoad http://www.w3.org/2000/xmlns/
-    %391 = newMap {| string... |}{%389=%390}
-    badXMLNSBinding = %391;
+    %392 = ConstantLoad {http://www.w3.org/2000/xmlns/}xml
+    %393 = ConstantLoad urn:not-xml
+    %394 = newMap {| string... |}{%392=%393}
+    badXMLBinding = %394;
+    %396 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
+    %397 = ConstantLoad http://www.w3.org/2000/xmlns/
+    %398 = newMap {| string... |}{%396=%397}
+    badXMLNSBinding = %398;
     GOTO bb165;
   }
   bb165 {
-    %394 = ConstantLoad x
-    %395 = newXMLSequence{}
-    %396 = invoke-direct ballerina/lang.xml:createElement(%394,badXMLBinding,%395) -> bb166;
+    %401 = ConstantLoad x
+    %402 = badXMLBinding;
+    %403 = newXMLSequence{}
+    %404 = invoke-direct ballerina/lang.xml:createElement(%401,%402,%403) -> bb166;
   }
   bb166 {
-    %393 = %396;
+    %400 = %404;
     GOTO bb167;
   }
   bb167 {
-    badXMLBindingResult = %393;
+    badXMLBindingResult = %400;
     GOTO bb168;
   }
   bb168 {
-    %399 = ConstantLoad x
-    %400 = newXMLSequence{}
-    %401 = invoke-direct ballerina/lang.xml:createElement(%399,badXMLNSBinding,%400) -> bb169;
+    %407 = ConstantLoad x
+    %408 = badXMLNSBinding;
+    %409 = newXMLSequence{}
+    %410 = invoke-direct ballerina/lang.xml:createElement(%407,%408,%409) -> bb169;
   }
   bb169 {
-    %398 = %401;
+    %406 = %410;
     GOTO bb170;
   }
   bb170 {
-    badXMLNSBindingResult = %398;
-    %403 = badXMLBindingResult is error
-    %404 = %403;
-    %405 = invoke-direct ballerina/io:println(%404) -> bb171;
+    badXMLNSBindingResult = %406;
+    %412 = badXMLBindingResult is error
+    %413 = %412;
+    %414 = invoke-direct ballerina/io:println(%413) -> bb171;
   }
   bb171 {
-    %406 = badXMLNSBindingResult is error
-    %407 = %406;
-    %408 = invoke-direct ballerina/io:println(%407) -> bb172;
+    %415 = badXMLNSBindingResult is error
+    %416 = %415;
+    %417 = invoke-direct ballerina/io:println(%416) -> bb172;
   }
   bb172 {
-    %409 = ConstantLoad 
-    emptyInsertion = %409;
-    %411 = invoke-direct ballerina/lang.__internal:escapeXMLContent(emptyInsertion) -> bb173;
+    %418 = ConstantLoad 
+    emptyInsertion = %418;
+    %420 = invoke-direct ballerina/lang.__internal:escapeXMLContent(emptyInsertion) -> bb173;
   }
   bb173 {
-    %412 = evalTemplate[xml]("<readonly><child/>", %411, "</readonly>")
-    readonlyValue = %412;
-    %414 = <xml<xml:Element>>(readonlyValue)
-    readonlyElement = %414;
-    %416 = invoke-direct ballerina/lang.xml:getChildren(readonlyElement) -> bb174;
+    %421 = evalTemplate[xml]("<readonly><child/>", %420, "</readonly>")
+    readonlyValue = %421;
+    %423 = <xml<xml:Element>>(readonlyValue)
+    readonlyElement = %423;
+    %425 = invoke-direct ballerina/lang.xml:getChildren(readonlyElement) -> bb174;
   }
   bb174 {
-    %417 = ConstantLoad 0
-    %418 = %417;
-    %419 = invoke-direct ballerina/lang.xml:get(%416,%418) -> bb175;
+    %426 = ConstantLoad 0
+    %427 = %426;
+    %428 = invoke-direct ballerina/lang.xml:get(%425,%427) -> bb175;
   }
   bb175 {
-    %420 = <xml<xml:Element>>(%419)
-    readonlyChild = %420;
+    %429 = <xml<xml:Element>>(%428)
+    readonlyChild = %429;
     GOTO bb176;
   }
   bb176 {
-    %423 = ConstantLoad changed
-    %424 = invoke-direct ballerina/lang.xml:setName(readonlyElement,%423) -> bb177;
+    %432 = ConstantLoad changed
+    %433 = invoke-direct ballerina/lang.xml:setName(readonlyElement,%432) -> bb177;
   }
   bb177 {
-    %422 = %424;
+    %431 = %433;
     GOTO bb178;
   }
   bb178 {
-    readonlyNameFailure = %422;
+    readonlyNameFailure = %431;
     GOTO bb179;
   }
   bb179 {
-    %427 = ConstantLoad changed
-    %428 = invoke-direct ballerina/lang.xml:setChildren(readonlyElement,%427) -> bb180;
+    %436 = ConstantLoad changed
+    %437 = invoke-direct ballerina/lang.xml:setChildren(readonlyElement,%436) -> bb180;
   }
   bb180 {
-    %426 = %428;
+    %435 = %437;
     GOTO bb181;
   }
   bb181 {
-    readonlyChildFailure = %426;
+    readonlyChildFailure = %435;
     GOTO bb182;
   }
   bb182 {
-    %431 = ConstantLoad changed
-    %432 = invoke-direct ballerina/lang.xml:setName(readonlyChild,%431) -> bb183;
+    %440 = ConstantLoad changed
+    %441 = invoke-direct ballerina/lang.xml:setName(readonlyChild,%440) -> bb183;
   }
   bb183 {
-    %430 = %432;
+    %439 = %441;
     GOTO bb184;
   }
   bb184 {
-    nestedReadonlyFailure = %430;
-    %434 = invoke-direct ballerina/lang.xml:getAttributes(readonlyElement) -> bb185;
+    nestedReadonlyFailure = %439;
+    %443 = invoke-direct ballerina/lang.xml:getAttributes(readonlyElement) -> bb185;
   }
   bb185 {
-    readonlyAttributes = %434;
+    readonlyAttributes = %443;
     GOTO bb186;
   }
   bb186 {
-    %437 = ConstantLoad safe
-    %438 = ConstantLoad yes
-    %439 = invoke-direct $anon/.:setAttribute(readonlyAttributes,%437,%438) -> bb187;
+    %446 = ConstantLoad safe
+    %447 = ConstantLoad yes
+    %448 = invoke-direct $anon/.:setAttribute(readonlyAttributes,%446,%447) -> bb187;
   }
   bb187 {
-    %436 = %439;
+    %445 = %448;
     GOTO bb188;
   }
   bb188 {
-    readonlyAttributeFailure = %436;
-    %441 = readonlyNameFailure is error
-    %442 = %441;
-    %443 = invoke-direct ballerina/io:println(%442) -> bb189;
+    readonlyAttributeFailure = %445;
+    %450 = readonlyNameFailure is error
+    %451 = %450;
+    %452 = invoke-direct ballerina/io:println(%451) -> bb189;
   }
   bb189 {
-    %444 = readonlyAttributeFailure is error
-    %445 = %444;
-    %446 = invoke-direct ballerina/io:println(%445) -> bb190;
+    %453 = readonlyAttributeFailure is error
+    %454 = %453;
+    %455 = invoke-direct ballerina/io:println(%454) -> bb190;
   }
   bb190 {
-    %447 = readonlyChildFailure is error
-    %448 = %447;
-    %449 = invoke-direct ballerina/io:println(%448) -> bb191;
+    %456 = readonlyChildFailure is error
+    %457 = %456;
+    %458 = invoke-direct ballerina/io:println(%457) -> bb191;
   }
   bb191 {
-    %450 = nestedReadonlyFailure is error
-    %451 = %450;
-    %452 = invoke-direct ballerina/io:println(%451) -> bb192;
+    %459 = nestedReadonlyFailure is error
+    %460 = %459;
+    %461 = invoke-direct ballerina/io:println(%460) -> bb192;
   }
   bb192 {
-    %453 = invoke-direct ballerina/io:println(readonlyElement) -> bb193;
+    %462 = invoke-direct ballerina/io:println(readonlyElement) -> bb193;
   }
   bb193 {
-    %454 = invoke-direct ballerina/lang.__internal:escapeXMLContent(emptyInsertion) -> bb194;
+    %463 = invoke-direct ballerina/lang.__internal:escapeXMLContent(emptyInsertion) -> bb194;
   }
   bb194 {
-    %455 = evalTemplate[xml]("<p:wrapper xmlns:p=\"urn:readonly\" id=\"reachable\"><nested/>", %454, "</p:wrapper>")
-    readonlyReachability = %455;
-    %457 = <xml<xml:Element>>(readonlyReachability)
-    reachableRoot = %457;
-    %459 = invoke-direct ballerina/lang.xml:getChildren(reachableRoot) -> bb195;
+    %464 = evalTemplate[xml]("<p:wrapper xmlns:p=\"urn:readonly\" id=\"reachable\"><nested/>", %463, "</p:wrapper>")
+    readonlyReachability = %464;
+    %466 = <xml<xml:Element>>(readonlyReachability)
+    reachableRoot = %466;
+    %468 = invoke-direct ballerina/lang.xml:getChildren(reachableRoot) -> bb195;
   }
   bb195 {
-    %460 = ConstantLoad 0
-    %461 = %460;
-    %462 = invoke-direct ballerina/lang.xml:get(%459,%461) -> bb196;
+    %469 = ConstantLoad 0
+    %470 = %469;
+    %471 = invoke-direct ballerina/lang.xml:get(%468,%470) -> bb196;
   }
   bb196 {
-    %463 = <xml<xml:Element>>(%462)
-    reachableChild = %463;
+    %472 = <xml<xml:Element>>(%471)
+    reachableChild = %472;
     GOTO bb197;
   }
   bb197 {
-    %466 = ConstantLoad changed
-    %467 = invoke-direct ballerina/lang.xml:setName(reachableRoot,%466) -> bb198;
+    %475 = ConstantLoad changed
+    %476 = invoke-direct ballerina/lang.xml:setName(reachableRoot,%475) -> bb198;
   }
   bb198 {
-    %465 = %467;
+    %474 = %476;
     GOTO bb199;
   }
   bb199 {
-    reachableNameFailure = %465;
+    reachableNameFailure = %474;
     GOTO bb200;
   }
   bb200 {
-    %470 = ConstantLoad changed
-    %471 = invoke-direct ballerina/lang.xml:setChildren(reachableChild,%470) -> bb201;
+    %479 = ConstantLoad changed
+    %480 = invoke-direct ballerina/lang.xml:setChildren(reachableChild,%479) -> bb201;
   }
   bb201 {
-    %469 = %471;
+    %478 = %480;
     GOTO bb202;
   }
   bb202 {
-    reachableChildrenFailure = %469;
+    reachableChildrenFailure = %478;
     GOTO bb203;
   }
   bb203 {
-    %474 = invoke-direct ballerina/lang.xml:getAttributes(reachableRoot) -> bb204;
+    %483 = invoke-direct ballerina/lang.xml:getAttributes(reachableRoot) -> bb204;
   }
   bb204 {
-    %475 = ConstantLoad id
-    %476 = ConstantLoad changed
-    %477 = invoke-direct $anon/.:setAttribute(%474,%475,%476) -> bb205;
+    %484 = ConstantLoad id
+    %485 = ConstantLoad changed
+    %486 = invoke-direct $anon/.:setAttribute(%483,%484,%485) -> bb205;
   }
   bb205 {
-    %473 = %477;
+    %482 = %486;
     GOTO bb206;
   }
   bb206 {
-    reachableAttributeFailure = %473;
-    %479 = reachableNameFailure is error
-    %480 = %479;
-    %481 = invoke-direct ballerina/io:println(%480) -> bb207;
+    reachableAttributeFailure = %482;
+    %488 = reachableNameFailure is error
+    %489 = %488;
+    %490 = invoke-direct ballerina/io:println(%489) -> bb207;
   }
   bb207 {
-    %482 = reachableAttributeFailure is error
-    %483 = %482;
-    %484 = invoke-direct ballerina/io:println(%483) -> bb208;
+    %491 = reachableAttributeFailure is error
+    %492 = %491;
+    %493 = invoke-direct ballerina/io:println(%492) -> bb208;
   }
   bb208 {
-    %485 = reachableChildrenFailure is error
-    %486 = %485;
-    %487 = invoke-direct ballerina/io:println(%486) -> bb209;
+    %494 = reachableChildrenFailure is error
+    %495 = %494;
+    %496 = invoke-direct ballerina/io:println(%495) -> bb209;
   }
   bb209 {
-    %488 = invoke-direct ballerina/io:println(readonlyReachability) -> bb210;
+    %497 = invoke-direct ballerina/io:println(readonlyReachability) -> bb210;
   }
   bb210 {
     return;
@@ -1094,24 +1103,24 @@ main() -> nil{
     [bb64, bb65] -> bb66, %123
     [bb73, bb74] -> bb75, %149
     [bb79, bb80] -> bb81, %161
-    [bb94, bb95] -> bb96, %212
-    [bb98, bb99] -> bb100, %220
-    [bb104, bb105] -> bb106, %229
-    [bb107, bb108] -> bb109, %234
-    [bb112, bb113] -> bb114, %246
-    [bb115, bb116] -> bb117, %252
-    [bb118, bb119] -> bb120, %258
-    [bb121, bb122] -> bb123, %262
-    [bb124, bb125] -> bb126, %267
-    [bb165, bb166] -> bb167, %393
-    [bb168, bb169] -> bb170, %398
-    [bb176, bb177] -> bb178, %422
-    [bb179, bb180] -> bb181, %426
-    [bb182, bb183] -> bb184, %430
-    [bb186, bb187] -> bb188, %436
-    [bb197, bb198] -> bb199, %465
-    [bb200, bb201] -> bb202, %469
-    [bb203, bb205] -> bb206, %473
+    [bb94, bb95] -> bb96, %214
+    [bb98, bb99] -> bb100, %223
+    [bb104, bb105] -> bb106, %232
+    [bb107, bb108] -> bb109, %237
+    [bb112, bb113] -> bb114, %249
+    [bb115, bb116] -> bb117, %255
+    [bb118, bb119] -> bb120, %261
+    [bb121, bb122] -> bb123, %265
+    [bb124, bb125] -> bb126, %270
+    [bb165, bb166] -> bb167, %400
+    [bb168, bb169] -> bb170, %406
+    [bb176, bb177] -> bb178, %431
+    [bb179, bb180] -> bb181, %435
+    [bb182, bb183] -> bb184, %439
+    [bb186, bb187] -> bb188, %445
+    [bb197, bb198] -> bb199, %474
+    [bb200, bb201] -> bb202, %478
+    [bb203, bb205] -> bb206, %482
   }
 }
 setAttribute({| string... |},string,string) -> nil{

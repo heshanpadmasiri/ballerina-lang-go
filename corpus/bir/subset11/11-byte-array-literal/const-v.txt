@@ -33,25 +33,26 @@ main() -> nil{
   bb3 {
     %11 = ConstantLoad [72,105]
     exact = %11;
-    %13 = ConstantLoad  
-    %14 = ConstantLoad [72,105]
-    %15 = invoke-direct $anon/.:isReadonly(%14) -> bb4;
+    %13 = exact;
+    %14 = ConstantLoad  
+    %15 = ConstantLoad [72,105]
+    %16 = invoke-direct $anon/.:isReadonly(%15) -> bb4;
   }
   bb4 {
-    %16 = %15;
-    %17 = invoke-direct ballerina/io:println(exact,%13,%16) -> bb5;
+    %17 = %16;
+    %18 = invoke-direct ballerina/io:println(%13,%14,%17) -> bb5;
   }
   bb5 {
-    %18 = ConstantLoad [[171],[1]]
-    %19 = ConstantLoad  
-    %21 = ConstantLoad 1
-    %22 = ConstantLoad [[171],[1]]
-    %20 = %22[%21];
-    %23 = invoke-direct $anon/.:isReadonly(%20) -> bb6;
+    %19 = ConstantLoad [[171],[1]]
+    %20 = ConstantLoad  
+    %22 = ConstantLoad 1
+    %23 = ConstantLoad [[171],[1]]
+    %21 = %23[%22];
+    %24 = invoke-direct $anon/.:isReadonly(%21) -> bb6;
   }
   bb6 {
-    %24 = %23;
-    %25 = invoke-direct ballerina/io:println(%18,%19,%24) -> bb7;
+    %25 = %24;
+    %26 = invoke-direct ballerina/io:println(%19,%20,%25) -> bb7;
   }
   bb7 {
     return;

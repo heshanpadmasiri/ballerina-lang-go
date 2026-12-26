@@ -17,16 +17,17 @@ main() -> nil{
     %15 = ConstantLoad 0
     %14 = $desugar$0[%15];
     a = %14;
-    %16 = ConstantLoad 1
-    %17 = %16;
-    %18 = ConstantLoad typedesc
-    %19 = invoke-direct ballerina/lang.__internal:listRest($desugar$0,%17,%18) -> bb1;
+    %16 = $desugar$0;
+    %17 = ConstantLoad 1
+    %18 = %17;
+    %19 = ConstantLoad typedesc
+    %20 = invoke-direct ballerina/lang.__internal:listRest(%16,%18,%19) -> bb1;
   }
   bb1 {
-    r = %19;
-    %20 = a;
-    %21 = ConstantLoad  
-    %22 = invoke-direct ballerina/io:println(%20,%21,r) -> bb2;
+    r = %20;
+    %21 = a;
+    %22 = ConstantLoad  
+    %23 = invoke-direct ballerina/io:println(%21,%22,r) -> bb2;
   }
   bb2 {
     return;

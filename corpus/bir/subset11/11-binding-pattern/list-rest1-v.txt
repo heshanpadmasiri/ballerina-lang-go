@@ -12,18 +12,19 @@ main() -> nil{
     %10 = ConstantLoad 0
     %9 = $bp$0[%10];
     first = %9;
-    %12 = ConstantLoad 2
-    %13 = %12;
-    %14 = ConstantLoad typedesc
-    %15 = invoke-direct ballerina/lang.__internal:listRest($bp$0,%13,%14) -> bb1;
+    %12 = $bp$0;
+    %13 = ConstantLoad 2
+    %14 = %13;
+    %15 = ConstantLoad typedesc
+    %16 = invoke-direct ballerina/lang.__internal:listRest(%12,%14,%15) -> bb1;
   }
   bb1 {
-    rest = %15;
-    %17 = first;
-    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
+    rest = %16;
+    %18 = first;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb2;
   }
   bb2 {
-    %19 = invoke-direct ballerina/io:println(rest) -> bb3;
+    %20 = invoke-direct ballerina/io:println(rest) -> bb3;
   }
   bb3 {
     return;
