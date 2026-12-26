@@ -76,13 +76,16 @@ func lookupTarget(reg *modules.Registry, lookupKey string) (callTarget, error) {
 
 func execCall(ctx *extern.Context, call *bir.Call, frame *Frame) *bir.BIRBasicBlock {
 	var result values.BalValue
-	if direct, ok := call.Invocation.(*bir.InvokeDirect); ok {
-		// Most calls are direct. Not preparing them makes programs with many calls about 5% faster.
-		args := extractArgs(ctx, direct.Args, frame)
-		result = directTarget(ctx, direct, &call.RuntimeData).call(ctx, args, nil)
-	} else {
-		prepared := prepareInvocation(ctx, call.Invocation, &call.RuntimeData, frame)
+	// This does not use prepareInvocation, because each Go call added here makes calls measurably slower.
+	switch invocation := call.Invocation.(type) {
+	case *bir.InvokeDirect:
+		args := extractArgs(ctx, invocation.Args, frame)
+		result = directTarget(ctx, invocation, &call.RuntimeData).call(ctx, args, nil)
+	case *bir.InvokeIndirect:
+		prepared := prepareIndirect(ctx, invocation, &call.RuntimeData, frame)
 		result = prepared.target.call(ctx, prepared.args, prepared.parentFrame)
+	default:
+		panic(fmt.Sprintf("unexpected invocation: %T", invocation))
 	}
 	if call.LhsOp != nil {
 		setOperandValue(ctx, call.LhsOp, frame, result)
@@ -112,16 +115,16 @@ func prepareInvocation(ctx *extern.Context, invocation bir.Invocation, runtimeDa
 func prepareIndirect(ctx *extern.Context, invocation *bir.InvokeIndirect, runtimeData *atomic.Value, frame *Frame) preparedCall {
 	switch callee := invocation.Callee.(type) {
 	case *bir.FunctionValue:
-		args := matchArgs(ctx, invocation, 0, runtimeData, frame)
 		fn := getOperandValue(ctx, &callee.Fn, frame).(*values.Function)
+		args := matchArgs(ctx, invocation, 0, runtimeData, frame)
 		return preparedCall{
 			target:      resolveTarget(ctx, fn.LookupKey, runtimeData),
 			parentFrame: parentFrameFromFunctionValue(fn),
 			args:        withReceiver(fn, args),
 		}
 	case *bir.Method:
-		args := matchArgs(ctx, invocation, 1, runtimeData, frame)
 		receiver := getOperandValue(ctx, &callee.Receiver, frame).(*values.Object)
+		args := matchArgs(ctx, invocation, 1, runtimeData, frame)
 		args[0] = receiver
 		lookupKey, found := receiver.MethodLookupKey(callee.Name)
 		if !found {
@@ -129,10 +132,10 @@ func prepareIndirect(ctx *extern.Context, invocation *bir.InvokeIndirect, runtim
 		}
 		return preparedCall{target: resolveTarget(ctx, lookupKey, runtimeData), args: args}
 	case *bir.ResourceMethod:
-		args := matchArgs(ctx, invocation, 0, runtimeData, frame)
 		receiver := getOperandValue(ctx, &callee.Receiver, frame).(*values.Object)
 		entry := selectedResourceEntry(ctx, receiver, callee)
 		path := extractArgs(ctx, callee.Path, frame)
+		args := matchArgs(ctx, invocation, 0, runtimeData, frame)
 		return preparedCall{
 			target: resolveTarget(ctx, entry.FunctionLookupKey, runtimeData),
 			args:   buildResourceCallArgs(ctx, receiver, entry, path, args),
@@ -145,12 +148,9 @@ func prepareIndirect(ctx *extern.Context, invocation *bir.InvokeIndirect, runtim
 // resolveTarget returns the function registered under lookupKey. An indirect call can have a different
 // one each time it runs; runtimeData keeps the last.
 func resolveTarget(ctx *extern.Context, lookupKey string, runtimeData *atomic.Value) *callTarget {
-	var updated callData
-	if data, ok := runtimeData.Load().(*callData); ok {
-		if data.target.lookupKey == lookupKey {
-			return &data.target
-		}
-		updated.defaults = data.defaults
+	data, _ := runtimeData.Load().(*callData)
+	if data != nil && data.target.lookupKey == lookupKey {
+		return &data.target
 	}
 	reg := ctx.Env.Registry.(*modules.Registry)
 	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
@@ -161,8 +161,11 @@ func resolveTarget(ctx *extern.Context, lookupKey string, runtimeData *atomic.Va
 	if err != nil {
 		panicWithExternError(err)
 	}
-	updated.target = target
-	runtimeData.Store(&updated)
+	updated := &callData{target: target}
+	if data != nil {
+		updated.defaults = data.defaults
+	}
+	runtimeData.Store(updated)
 	return &updated.target
 }
 
@@ -213,20 +216,20 @@ func defaultArgs(params []bir.Param, args []values.BalValue) []values.BalValue {
 }
 
 func resolveDefaults(ctx *extern.Context, params []bir.Param, runtimeData *atomic.Value, frame *Frame) []callTarget {
-	var updated callData
-	if data, ok := runtimeData.Load().(*callData); ok {
-		if data.defaults != nil {
-			return data.defaults
-		}
+	data, _ := runtimeData.Load().(*callData)
+	if data != nil && data.defaults != nil {
+		return data.defaults
+	}
+	updated := &callData{defaults: make([]callTarget, len(params))}
+	if data != nil {
 		updated.target = data.target
 	}
-	updated.defaults = make([]callTarget, len(params))
 	for i := range params {
 		if params[i].Default != nil {
 			updated.defaults[i] = resolveDefault(ctx, params[i].Default, frame)
 		}
 	}
-	runtimeData.Store(&updated)
+	runtimeData.Store(updated)
 	return updated.defaults
 }
 
