@@ -73,7 +73,7 @@ main() -> nil{
     PushScopeFrame 5
     %0 = ConstantLoad 4
     %1 = %0;
-    %2 = invoke-indirect (1, v).run(%1) as (p = $default$3) scope 1 -> bb10;
+    %2 = invoke-indirect (1, v).run(%1) as (p = $default$3) -> bb10;
   }
   bb10 {
     %3 = %2;

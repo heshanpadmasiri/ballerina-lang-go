@@ -261,8 +261,6 @@ type functionContext struct {
 	loopVarStack         []ast.LExpr // Stack to track loop variables (nil for while, varRef for desugared foreach)
 	generatedFunctions   []*ast.BLangFunction
 	workerFutureSlots    map[model.SymbolRef]*ast.BLangVarRef
-	// queries has the queries being desugared, outermost first.
-	queries []queryContext
 	// uniqueNamePrefix is unique within the module. Append to it to build
 	// unique names for generated functions, prefixing the result with a
 	// `$<kind>` tag (see constants.WorkerClosurePrefix) so generated names group by
@@ -363,54 +361,6 @@ func (ctx *functionContext) currentLoopVar() ast.LExpr {
 		return nil
 	}
 	return ctx.loopVarStack[len(ctx.loopVarStack)-1]
-}
-
-// queryContext is the state of a query being desugared.
-type queryContext struct {
-	// setup has the statements that run before the loops of the query. They declare its variables.
-	setup     *[]ast.StatementNode
-	variables map[model.SymbolRef]struct{}
-}
-
-// enterQuery starts desugaring a query. The returned function ends it.
-func (ctx *functionContext) enterQuery(setup *[]ast.StatementNode) (exit func()) {
-	ctx.queries = append(ctx.queries, queryContext{setup: setup, variables: make(map[model.SymbolRef]struct{})})
-	return func() { ctx.queries = ctx.queries[:len(ctx.queries)-1] }
-}
-
-// setupDeclaring returns the setup of the innermost query with a variable that one of functions uses. If
-// they use none, it returns that of the outermost query.
-func (ctx *functionContext) setupDeclaring(functions []*ast.BLangFunction) *[]ast.StatementNode {
-	for _, query := range slices.Backward(ctx.queries[1:]) {
-		finder := &symbolFinder{ctx: ctx, symbols: query.variables}
-		for _, fn := range functions {
-			ast.Walk(finder, fn)
-		}
-		if finder.found {
-			return query.setup
-		}
-	}
-	return ctx.queries[0].setup
-}
-
-// symbolFinder visits a tree to find uses of any of symbols.
-type symbolFinder struct {
-	ctx     *functionContext
-	symbols map[model.SymbolRef]struct{}
-	found   bool
-}
-
-func (f *symbolFinder) Visit(node ast.BLangNode) ast.Visitor {
-	if ref, ok := node.(ast.BNodeWithSymbol); ok {
-		if _, used := f.symbols[f.ctx.unnarrowedSymbol(ref.Symbol())]; used {
-			f.found = true
-		}
-	}
-	return f
-}
-
-func (f *symbolFinder) VisitTypeData(_ *ast.TypeData) ast.Visitor {
-	return f
 }
 
 func (ctx *functionContext) nextDesugarSymbolName() string {
@@ -1400,8 +1350,6 @@ type desugaredTypeDescResult struct {
 }
 
 // desugarLocalTypeDesc desugars the defaults of a type descriptor written inside a function.
-// In a query, the parameter defaults are declared before the loops, so that every clause and the code that
-// uses the result can call a function with that type.
 func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.StatementNode {
 	return desugarLocalTypeDescDefaults(cx, desugarTypeDesc(cx, typeDesc, cx.currentScope()))
 }
@@ -1409,23 +1357,38 @@ func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.Stateme
 func desugarLocalTypeDescDefaults(cx *functionContext, defaults desugaredTypeDescResult) []ast.StatementNode {
 	var stmts []ast.StatementNode
 	if len(defaults.functions) > 0 {
-		setup := &stmts
-		if len(cx.queries) > 0 {
-			setup = cx.setupDeclaring(defaults.functions)
-		}
+		symbols := &symbolCollector{ctx: cx, symbols: make(map[model.SymbolRef]struct{})}
 		functions := make([]*ast.BLangFunction, len(defaults.functions))
 		for i, fn := range defaults.functions {
+			ast.Walk(symbols, fn)
 			functions[i] = desugarNestedFunction(cx, fn)
 			setPositionIfMissing(functions[i], fn.GetPosition())
 		}
-		paramDefaults := &BLangLocalParamDefaults{Functions: functions}
+		paramDefaults := &BLangLocalParamDefaults{Functions: functions, Symbols: symbols.symbols}
 		paramDefaults.SetPosition(functions[0].GetPosition())
-		*setup = append(*setup, paramDefaults)
+		stmts = append(stmts, paramDefaults)
 	}
 	for _, field := range defaults.recordFields {
 		stmts = append(stmts, desugarRecordFieldDefault(cx, field))
 	}
 	return stmts
+}
+
+// symbolCollector visits a tree to collect the symbols that it refers to.
+type symbolCollector struct {
+	ctx     *functionContext
+	symbols map[model.SymbolRef]struct{}
+}
+
+func (c *symbolCollector) Visit(node ast.BLangNode) ast.Visitor {
+	if ref, ok := node.(ast.BNodeWithSymbol); ok {
+		c.symbols[c.ctx.unnarrowedSymbol(ref.Symbol())] = struct{}{}
+	}
+	return c
+}
+
+func (c *symbolCollector) VisitTypeData(_ *ast.TypeData) ast.Visitor {
+	return c
 }
 
 // recordFieldDefaultFnType builds the type of a record field default function, `function () returns fieldTy`.
@@ -2164,6 +2127,8 @@ var _ ast.BLangExpression = &BLangExpressionThunk{}
 type BLangLocalParamDefaults struct {
 	ast.AbstractStatement
 	Functions []*ast.BLangFunction
+	// Symbols has the symbols that Functions refer to.
+	Symbols map[model.SymbolRef]struct{}
 }
 
 var _ ast.StatementNode = &BLangLocalParamDefaults{}

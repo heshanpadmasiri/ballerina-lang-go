@@ -41,8 +41,11 @@ type packageContext struct {
 	serviceClasses map[*ast.BLangService]bir.QualifiedName
 	// functionSlots maps each function of the package to its index in birPkg.Functions.
 	functionSlots map[model.SymbolRef]int
-	// capturingDefaults has the parameter defaults that use variables of the function they are declared in.
+	// capturingDefaults has the parameter defaults that use local variables.
 	capturingDefaults map[model.SymbolRef]struct{}
+	// unscopedDefaults has the parameter defaults used by calls where no local variables of theirs are in
+	// scope. They can be used before they are generated.
+	unscopedDefaults []model.SymbolRef
 }
 
 func (c *packageContext) typeContext() semtypes.Context {
@@ -94,6 +97,7 @@ type context interface {
 	getLocalVar(symRef model.SymbolRef) (*bir.BIROperand, bool)
 	addParamDefault(fn model.SymbolRef)
 	declaresParamDefault(fn model.SymbolRef) bool
+	declaresAny(symbols map[model.SymbolRef]struct{}) bool
 
 	numLocals() int
 
@@ -203,6 +207,15 @@ func (b *blockContext) addLocalVar(name model.Name, ty semtypes.SemType, symbol 
 func (b *blockContext) getLocalVar(symRef model.SymbolRef) (*bir.BIROperand, bool) {
 	op, ok := b.vars[symRef]
 	return op, ok
+}
+
+func (b *blockContext) declaresAny(symbols map[model.SymbolRef]struct{}) bool {
+	for symRef := range symbols {
+		if _, ok := b.vars[symRef]; ok {
+			return true
+		}
+	}
+	return false
 }
 
 func (b *blockContext) addParamDefault(fn model.SymbolRef) {
@@ -479,6 +492,12 @@ func GenBir(ctx *compilerctx.CompilerContext, ast *ast.BLangPackage) *bir.BIRPac
 			birPkg.GracefulStopFunction = birFunc
 		case model.ModuleImmediateStopFunctionName:
 			birPkg.ImmediateStopFunction = birFunc
+		}
+	}
+	for _, symRef := range genCtx.unscopedDefaults {
+		if _, captures := genCtx.capturingDefaults[symRef]; captures {
+			ctx.Unimplemented("default of a parameter that uses a local variable is not supported where the variable is not in scope", ctx.GetSymbol(symRef).Location())
+			return nil
 		}
 	}
 	for symRef, slot := range genCtx.functionSlots {
@@ -1127,19 +1146,22 @@ func handleExprFunctionBody(ctx context, body *ast.BLangExprFunctionBody) bool {
 	return true
 }
 
-// localParamDefaults generates the functions that produce parameter defaults. The body of one can call
-// a function whose type declares another, so all of them are declared first.
+// localParamDefaults generates the functions that produce parameter defaults. They belong to the innermost
+// block with a variable that they use, because a type can be used outside the block where it is written. The
+// body of one can call a function whose type declares another, so all of them are declared first.
 func localParamDefaults(ctx context, curBB *bir.BIRBasicBlock, stmt *desugar.BLangLocalParamDefaults) (statementEffect, bool) {
-	for _, fn := range stmt.Functions {
-		ctx.addParamDefault(fn.Symbol())
+	owner, _, _, capturing := findBlock(ctx, func(block context) bool { return block.declaresAny(stmt.Symbols) })
+	if capturing {
+		for _, fn := range stmt.Functions {
+			owner.addParamDefault(fn.Symbol())
+			ctx.function().pkgCtx.capturingDefaults[fn.Symbol()] = struct{}{}
+		}
+	} else {
+		owner = ctx
 	}
 	for _, fn := range stmt.Functions {
-		generated, ok := nestedFunction(ctx, fn)
-		if !ok {
+		if _, ok := nestedFunction(owner, fn); !ok {
 			return statementEffect{}, false
-		}
-		if generated.isClosure {
-			ctx.function().pkgCtx.capturingDefaults[fn.Symbol()] = struct{}{}
 		}
 	}
 	return statementEffect{block: curBB}, true
@@ -2470,8 +2492,8 @@ func calleeType(ctx context, callee model.SymbolRef, sig model.UntypedFunctionSi
 		if _, levelsUp, crossed, ok := findBlock(ctx, func(block context) bool { return block.declaresParamDefault(param.Symbol) }); ok {
 			ty.Scope = levelsUp
 			ctx.function().isClosure = ctx.function().isClosure || crossed
-		} else if _, captures := pkgCtx.capturingDefaults[param.Symbol]; captures && isOmittedArg(args[i]) {
-			ctx.unimplemented("default of a parameter that uses a query variable is not supported outside the query", ctx.getSymbol(param.Symbol).Location())
+		} else if isOmittedArg(args[i]) {
+			pkgCtx.unscopedDefaults = append(pkgCtx.unscopedDefaults, param.Symbol)
 		}
 	}
 	return ty

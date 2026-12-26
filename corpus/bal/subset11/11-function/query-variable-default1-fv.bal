@@ -25,6 +25,12 @@ class Runner {
 var runners = from int i in [1, 2]
     select <object {function run(int s = i) returns int;}>new Runner(); // @error the default uses a variable of a module-level query
 
+class Client {
+    function run() returns int {
+        return runners[0].run();
+    }
+}
+
 public function main() {
-    io:println(runners[0].run());
+    io:println(new Client().run());
 }

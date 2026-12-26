@@ -222,7 +222,7 @@ $anonFunc$_3() -> int{
   bb0 {
     %1 = fp $anon/.:$anonFunc$_4
     g = %1;
-    %3 = invoke-indirect g() as (a = $default$0) -> bb1;
+    %3 = invoke-indirect g() as (a = $default$0) scope 2 -> bb1;
   }
   bb1 {
     %0 = %3;
@@ -250,7 +250,7 @@ $anonFunc$_4(int|string) -> int{
 }
 $default$0() -> int|string{
   bb0 {
-    %0 = (3, y);
+    %0 = (1, y);
     return;
   }
 }

@@ -1018,6 +1018,9 @@ func walkArrowFunction(cx *functionContext, expr *ast.BLangArrowFunction) desuga
 
 func walkNewExpression(cx *functionContext, expr *ast.BLangNewExpression) desugaredNode[ast.BLangActionOrExpression] {
 	var initStmts []ast.StatementNode
+	if expr.TypeDescriptor != nil {
+		initStmts = desugarLocalTypeDesc(cx, expr.TypeDescriptor)
+	}
 	argsInit, args := walkCallArgs(cx, expr.ArgsExprs, expr.GetPosition(), func() (model.UntypedFunctionSignature, bool) {
 		return initFunctionSymbol(cx, expr)
 	})

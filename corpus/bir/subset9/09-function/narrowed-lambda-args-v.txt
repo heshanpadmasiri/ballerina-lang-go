@@ -10,7 +10,7 @@ main() -> nil{
     PushScopeFrame 5
     %0 = ConstantLoad 12
     %1 = %0;
-    %2 = invoke-indirect (1, narrowed)(%1) as (y = $default$1) scope 1 -> bb2;
+    %2 = invoke-indirect (1, narrowed)(%1) as (y = $default$1) -> bb2;
   }
   bb2 {
     %3 = %2;
@@ -27,7 +27,7 @@ main() -> nil{
   }
   bb5 {
     PushScopeFrame 8
-    %0 = invoke-indirect (2, narrowed)() as (z = $default$2) scope 1 -> bb6;
+    %0 = invoke-indirect (2, narrowed)() as (z = $default$2) -> bb6;
   }
   bb6 {
     %1 = %0;
@@ -36,7 +36,7 @@ main() -> nil{
   bb7 {
     %3 = ConstantLoad 11
     %4 = %3;
-    %5 = invoke-indirect (2, narrowed)(%4) as (z = $default$2) scope 1 -> bb8;
+    %5 = invoke-indirect (2, narrowed)(%4) as (z = $default$2) -> bb8;
   }
   bb8 {
     %6 = %5;
@@ -120,7 +120,7 @@ main() -> nil{
   }
   bb24 {
     PushScopeFrame 8
-    %0 = invoke-indirect (1, negated)() as (n = $default$3) scope 1 -> bb25;
+    %0 = invoke-indirect (1, negated)() as (n = $default$3) -> bb25;
   }
   bb25 {
     %1 = %0;
@@ -129,7 +129,7 @@ main() -> nil{
   bb26 {
     %3 = ConstantLoad 16
     %4 = %3;
-    %5 = invoke-indirect (1, negated)(%4) as (n = $default$3) scope 1 -> bb27;
+    %5 = invoke-indirect (1, negated)(%4) as (n = $default$3) -> bb27;
   }
   bb27 {
     %6 = %5;

@@ -84,11 +84,59 @@ public function main() {
         io:println(next.value.run(1) * 100 + next.value.run()); // @output 204
     }
 
+    var generated = new stream<object {isolated function run(int s = 6) returns int;}>(new RunnerGenerator());
+    var first = generated.next();
+    if first !is () {
+        io:println(first.value.run(1) * 100 + first.value.run()); // @output 207
+    }
+
+    // The type is written in an inner block that narrows the variable for the code after it.
+    any narrowed = values[0];
+    if offset > 1 {
+        if narrowed !is object {function run(int s = offset) returns int;} {
+            return;
+        }
+    } else {
+        return;
+    }
+    io:println(narrowed.run()); // @output 9
+
+    // The default uses a variable of a nested query.
+    int[][] grouped = from int i in [1]
+        where i > 0
+        select from int j in [1, 2]
+            group by int k = j
+            select (<object {function run(int s = k) returns int;}>new Runner()).run();
+    io:println(grouped); // @output [[2,3]]
+
     Factory factory = new;
     io:println(factory.create().run(1) * 100 + factory.create().run()); // @output 205
+    io:println(factory.runWithBase(runners[0])); // @output 12
+}
+
+isolated class IsolatedRunner {
+    isolated function init() {
+    }
+
+    isolated function run(int s = 0) returns int {
+        return s + 1;
+    }
+}
+
+class RunnerGenerator {
+    public isolated function next() returns record {|IsolatedRunner value;|}? {
+        return {value: new IsolatedRunner()};
+    }
 }
 
 class Factory {
+    int base = 1;
+
+    function runWithBase(any value) returns int {
+        self.base += 10;
+        return value is object {function run(int s = self.base) returns int;} ? value.run() : 0;
+    }
+
     function create() returns object {function run(int s = 4) returns int;} {
         return new Runner();
     }

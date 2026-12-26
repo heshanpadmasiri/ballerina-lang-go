@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: default of a parameter that uses a local variable is not supported where the variable is not in scope
+  --> query-variable-default2-fv.bal:29:42
+   |
+29 |             select <object {function run(int s = j) returns int;}>new Runner(); // @error the default uses a variable of a nested query
+   |                                          ^^^^^^^^^

@@ -9,7 +9,7 @@ main() -> nil{
   bb1 {
     PushScopeFrame 4
     %0 = fp $anon/.:$anonFunc$_1
-    %1 = invoke-indirect (1, narrowedWithLambdaArg)(%0) as (callback, result = $default$0) scope 1 -> bb2;
+    %1 = invoke-indirect (1, narrowedWithLambdaArg)(%0) as (callback, result = $default$0) -> bb2;
   }
   bb2 {
     %2 = %1;
@@ -30,7 +30,7 @@ main() -> nil{
   }
   bb5 {
     PushScopeFrame 3
-    %0 = invoke-indirect (1, narrowedWithInlineRecord)() as (input = $default$2) scope 1 -> bb6;
+    %0 = invoke-indirect (1, narrowedWithInlineRecord)() as (input = $default$2) -> bb6;
   }
   bb6 {
     %1 = %0;
@@ -74,7 +74,7 @@ $anonFunc$_2({| value: int, never... |}) -> int{
 }
 $default$0(function(int) returns int) -> int{
   bb0 {
-    %2 = invoke-indirect callback() as (x = $default$1) scope 1 -> bb1;
+    %2 = invoke-indirect callback() as (x = $default$1) -> bb1;
   }
   bb1 {
     %0 = %2;
