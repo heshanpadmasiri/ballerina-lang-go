@@ -1254,6 +1254,16 @@ func anyAssignsVariable(exprs []ast.BLangExpression) bool {
 	return slices.ContainsFunc(exprs, func(expr ast.BLangExpression) bool { return canAssignVariable(expr) })
 }
 
+// lastAssigningArg returns the index of the last argument that can assign to a variable, or -1.
+func lastAssigningArg(args []ast.BLangExpression) int {
+	for i, arg := range slices.Backward(args) {
+		if canAssignVariable(arg) {
+			return i
+		}
+	}
+	return -1
+}
+
 // canAssignVariable reports whether evaluating expr may assign to a variable.
 func canAssignVariable(expr ast.BLangActionOrExpression) bool {
 	switch expr := expr.(type) {
@@ -2396,7 +2406,7 @@ func generateCallSite(ctx context, bb *bir.BIRBasicBlock, invocable ast.Invocabl
 		fn = snapshotIfNeeded(ctx, fn, anyAssignsVariable(callable.CallArgs()), ctx.function().loc(callable.GetPosition()))
 		return indirectInvocation(ctx, fn.block, &bir.FunctionValue{Fn: *fn.result}, callable)
 	}
-	args, curBB, ok := callArgs(ctx, bb, callable.CallArgs(), nil, ctx.function().loc(callable.GetPosition()))
+	args, curBB, ok := callArgs(ctx, bb, callable.CallArgs(), false, ctx.function().loc(callable.GetPosition()))
 	if !ok {
 		return callEffect{}, false
 	}
@@ -2419,16 +2429,17 @@ func functionVariable(ctx context, symRef model.SymbolRef) *bir.BIROperand {
 	return &bir.BIROperand{VariableDcl: global}
 }
 
-// callArgs generates arguments of a call. later has the arguments that are evaluated after them.
-func callArgs(ctx context, curBB *bir.BIRBasicBlock, args, later []ast.BLangExpression, pos bir.Location) ([]bir.BIROperand, *bir.BIRBasicBlock, bool) {
+// callArgs generates arguments of a call. laterAssigns tells if the arguments that are evaluated after
+// them can assign to a variable.
+func callArgs(ctx context, curBB *bir.BIRBasicBlock, args []ast.BLangExpression, laterAssigns bool, pos bir.Location) ([]bir.BIROperand, *bir.BIRBasicBlock, bool) {
 	operands := make([]bir.BIROperand, len(args))
-	laterAssigns := anyAssignsVariable(later)
+	lastAssigning := lastAssigningArg(args)
 	for i, arg := range args {
 		effect, ok := handleActionOrExpression(ctx, curBB, arg)
 		if !ok {
 			return nil, nil, false
 		}
-		effect = snapshotIfNeeded(ctx, effect, laterAssigns || anyAssignsVariable(args[i+1:]), pos)
+		effect = snapshotIfNeeded(ctx, effect, laterAssigns || i < lastAssigning, pos)
 		curBB = effect.block
 		operands[i] = *effect.result
 	}
@@ -2442,11 +2453,12 @@ func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee
 	sig, _ := ctx.compilerContext().GetFunctionSignature(symRef)
 	pos := ctx.function().loc(call.GetPosition())
 	args := call.CallArgs()
+	lastAssigning := lastAssigningArg(args)
 	positionalCount := slices.IndexFunc(args, isOmittedArg)
 	if positionalCount < 0 {
 		positionalCount = len(args)
 	}
-	positional, curBB, ok := callArgs(ctx, curBB, args[:positionalCount], args[positionalCount:], pos)
+	positional, curBB, ok := callArgs(ctx, curBB, args[:positionalCount], lastAssigning >= positionalCount, pos)
 	if !ok {
 		return callEffect{}, false
 	}
@@ -2459,7 +2471,7 @@ func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee
 		name := ctx.addTempVar(semtypes.String)
 		curBB.Instructions = append(curBB.Instructions, bir.NewConstantLoad(name, sig.ParamNames[i], pos))
 		var value []bir.BIROperand
-		value, curBB, ok = callArgs(ctx, curBB, args[i:i+1], args[i+1:], pos)
+		value, curBB, ok = callArgs(ctx, curBB, args[i:i+1], i < lastAssigning, pos)
 		if !ok {
 			return callEffect{}, false
 		}
@@ -3207,7 +3219,7 @@ func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, class bir.QualifiedNa
 	newObj := bir.NewObjectConstructor(class.String(), object, ctx.function().loc(pos))
 	curBB.Instructions = append(curBB.Instructions, newObj)
 
-	args, curBB, ok := callArgs(ctx, curBB, argExprs, nil, ctx.function().loc(pos))
+	args, curBB, ok := callArgs(ctx, curBB, argExprs, false, ctx.function().loc(pos))
 	if !ok {
 		return expressionEffect{}, false
 	}
