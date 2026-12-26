@@ -66,24 +66,25 @@ main() -> nil{
     %1 = newObject $anon/.:DecFn
     %2 = fp $anon/.:$anonFunc$_0
     %3 = ConstantLoad 1
-    %4 = invoke-direct $anon/.:DecFn.init(%1,%2,%3) -> bb1;
+    %4 = %3;
+    %5 = invoke-direct $anon/.:DecFn.init(%1,%2,%4) -> bb1;
   }
   bb1 {
-    %6 = %4 is nil
-    %6 ? bb2 : bb3;
+    %7 = %5 is nil
+    %7 ? bb2 : bb3;
   }
   bb2 {
-    %5 = %1;
+    %6 = %1;
     GOTO bb4;
   }
   bb3 {
-    %5 = %4;
+    %6 = %5;
     GOTO bb4;
   }
   bb4 {
-    d = %5;
-    %8 = d is object { decimal value }
-    %8 ? bb5 : bb7;
+    d = %6;
+    %9 = d is object { decimal value }
+    %9 ? bb5 : bb7;
   }
   bb5 {
     PushScopeFrame 4

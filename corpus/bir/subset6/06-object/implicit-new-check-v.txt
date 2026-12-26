@@ -43,43 +43,44 @@ main() -> nil|error{
   bb0 {
     %2 = newObject $anon/.:Counter
     %3 = ConstantLoad 5
-    %4 = invoke-direct $anon/.:Counter.init(%2,%3) -> bb1;
+    %4 = %3;
+    %5 = invoke-direct $anon/.:Counter.init(%2,%4) -> bb1;
   }
   bb1 {
-    %6 = %4 is nil
-    %6 ? bb2 : bb3;
+    %7 = %5 is nil
+    %7 ? bb2 : bb3;
   }
   bb2 {
-    %5 = %2;
+    %6 = %2;
     GOTO bb4;
   }
   bb3 {
-    %5 = %4;
+    %6 = %5;
     GOTO bb4;
   }
   bb4 {
-    %7 = %5 is error
-    %7 ? bb5 : bb6;
+    %8 = %6 is error
+    %8 ? bb5 : bb6;
   }
   bb5 {
-    %0 = %5;
+    %0 = %6;
     return;
   }
   bb6 {
-    %1 = %5;
+    %1 = %6;
     GOTO bb7;
   }
   bb7 {
     c = %1;
-    %9 = invoke-indirect c.get() as () -> bb8;
+    %10 = invoke-indirect c.get() as () -> bb8;
   }
   bb8 {
-    %10 = %9;
-    %11 = invoke-direct ballerina/io:println(%10) -> bb9;
+    %11 = %10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb9;
   }
   bb9 {
-    %12 = ConstantLoad <nil>
-    %0 = %12;
+    %13 = ConstantLoad <nil>
+    %0 = %13;
     return;
   }
 }

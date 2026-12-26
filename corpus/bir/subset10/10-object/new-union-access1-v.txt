@@ -259,30 +259,31 @@ main() -> nil|error{
     %42 = .@ td %41;
     %43 = xmlFilter(x, [{"", "a"}])
     %44 = ConstantLoad 1
-    %45 = invoke-direct $anon/.:IntArgs.init(%23,%24,%27,%42,%43,%44) -> bb38;
+    %45 = %44;
+    %46 = invoke-direct $anon/.:IntArgs.init(%23,%24,%27,%42,%43,%45) -> bb38;
   }
   bb38 {
-    %47 = %45 is nil
-    %47 ? bb39 : bb40;
+    %48 = %46 is nil
+    %48 ? bb39 : bb40;
   }
   bb39 {
-    %46 = %23;
+    %47 = %23;
     GOTO bb41;
   }
   bb40 {
-    %46 = %45;
+    %47 = %46;
     GOTO bb41;
   }
   bb41 {
-    a = %46;
-    %49 = invoke-indirect a.kind() as () -> bb42;
+    a = %47;
+    %50 = invoke-indirect a.kind() as () -> bb42;
   }
   bb42 {
-    %50 = invoke-direct ballerina/io:println(%49) -> bb43;
+    %51 = invoke-direct ballerina/io:println(%50) -> bb43;
   }
   bb43 {
-    %51 = a is object { nil|{| name: string, never... |} ann; xml filtered; function kind() returns string; json lax; nil|{| value: int, never... |} next }
-    %51 ? bb44 : bb46;
+    %52 = a is object { nil|{| name: string, never... |} ann; xml filtered; function kind() returns string; json lax; nil|{| value: int, never... |} next }
+    %52 ? bb44 : bb46;
   }
   bb44 {
     PushScopeFrame 12

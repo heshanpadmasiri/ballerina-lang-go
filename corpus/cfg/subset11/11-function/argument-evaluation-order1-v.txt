@@ -75,219 +75,275 @@
     )
   )
 )
+(Pair
+  (init
+    (bb0 () ()
+      (assignment (position 60:9 60:28)
+        (field-based-access (position 60:9 60:19) first (position 60:14 60:19)
+          (simple-var-ref (position 60:9 60:13) self (position 60:9 60:13)))
+        (simple-var-ref (position 60:22 60:27) first (position 60:22 60:27)))
+      (assignment (position 61:9 61:30)
+        (field-based-access (position 61:9 61:20) second (position 61:14 61:20)
+          (simple-var-ref (position 61:9 61:13) self (position 61:9 61:13)))
+        (simple-var-ref (position 61:23 61:29) second (position 61:23 61:29)))
+    )
+  )
+  (sum
+    (bb0 () ()
+      (return (position 65:9 65:60)
+        (binary-expr (position 65:16 65:59) +
+          (binary-expr (position 65:16 65:51) +
+            (binary-expr (position 65:16 65:32) *
+              (field-based-access (position 65:16 65:26) first (position 65:21 65:26)
+                (simple-var-ref (position 65:16 65:20) self (position 65:16 65:20)))
+              (literal (position 65:29 65:32) 100))
+            (binary-expr (position 65:35 65:51) *
+              (field-based-access (position 65:35 65:46) second (position 65:40 65:46)
+                (simple-var-ref (position 65:35 65:39) self (position 65:35 65:39)))
+              (literal (position 65:49 65:51) 10)))
+          (simple-var-ref (position 65:54 65:59) extra (position 65:54 65:59))))
+    )
+  )
+)
 (changeAll
   (bb0 () ()
-    (assignment (position 68:5 68:15)
-      (simple-var-ref (position 68:5 68:10) total (position 68:5 68:10))
-      (literal (position 68:13 68:14) 9))
-    (assignment (position 69:5 69:22)
-      (simple-var-ref (position 69:5 69:11) shared (position 69:5 69:11))
-      (new (position 69:14 69:21) (
-        (literal (position 69:19 69:20) 9))))
-    (assignment (position 70:5 70:19)
-      (simple-var-ref (position 70:5 70:10) scale (position 70:5 70:10))
-      (simple-var-ref (position 70:13 70:18) minus (position 70:13 70:18)))
-    (return (position 71:5 71:14)
-      (literal (position 71:12 71:13) 7))
+    (assignment (position 83:5 83:15)
+      (simple-var-ref (position 83:5 83:10) total (position 83:5 83:10))
+      (literal (position 83:13 83:14) 9))
+    (assignment (position 84:5 84:22)
+      (simple-var-ref (position 84:5 84:11) shared (position 84:5 84:11))
+      (new (position 84:14 84:21) (
+        (literal (position 84:19 84:20) 9))))
+    (assignment (position 85:5 85:19)
+      (simple-var-ref (position 85:5 85:10) scale (position 85:5 85:10))
+      (simple-var-ref (position 85:13 85:18) minus (position 85:13 85:18)))
+    (assignment (position 86:5 86:23)
+      (simple-var-ref (position 86:5 86:9) pair (position 86:5 86:9))
+      (new (position 86:12 86:22) (
+        (literal (position 86:17 86:18) 9)
+        (literal (position 86:20 86:21) 9))))
+    (return (position 87:5 87:14)
+      (literal (position 87:12 87:13) 7))
   )
 )
 (main
   (bb0 () ()
-    (expression-stmt (position 82:5 82:42)
-      (invocation (position 82:5 82:41) io (position 82:5 82:7) println (position 82:8 82:15) (
-        (invocation (position 82:16 82:40) plus (position 82:16 82:20) (
-          (simple-var-ref (position 82:21 82:26) total (position 82:21 82:26))
-          (invocation (position 82:28 82:39) changeAll (position 82:28 82:37) ()))))))
-    (expression-stmt (position 83:5 83:13)
-      (invocation (position 83:5 83:12) reset (position 83:5 83:10) ()))
-    (expression-stmt (position 84:5 84:52)
-      (invocation (position 84:5 84:51) io (position 84:5 84:7) println (position 84:8 84:15) (
-        (invocation (position 84:16 84:50) mix (position 84:23 84:26) expr:
-          (simple-var-ref (position 84:16 84:22) shared (position 84:16 84:22)) (
-          (simple-var-ref (position 84:27 84:32) total (position 84:27 84:32)) <default> (position 84:16 84:50)
-          (invocation (position 84:38 84:49) changeAll (position 84:38 84:47) ()))))))
-    (expression-stmt (position 85:5 85:13)
-      (invocation (position 85:5 85:12) reset (position 85:5 85:10) ()))
-    (expression-stmt (position 86:5 86:36)
-      (invocation (position 86:5 86:35) io (position 86:5 86:7) println (position 86:8 86:15) (
-        (invocation (position 86:16 86:34) scale (position 86:16 86:21) (
-          (invocation (position 86:22 86:33) changeAll (position 86:22 86:31) ()) <default> (position 86:16 86:34))))))
-    (expression-stmt (position 87:5 87:13)
-      (invocation (position 87:5 87:12) reset (position 87:5 87:10) ()))
-    (var-def (position 88:5 88:68)
-      (variable (position 88:5 88:68) started (position 88:17 88:24) (type
-        (constrained-type (position 88:5 88:16)
-          (builtin-ref-type (position 88:5 88:16) future)
-          (value-type (position 88:12 88:15) int))) (expr
-        (start-action (position 88:27 88:67)
-          (invocation (position 88:33 88:67) mix (position 88:40 88:43) expr:
-            (simple-var-ref (position 88:33 88:39) shared (position 88:33 88:39)) (
-            (simple-var-ref (position 88:44 88:49) total (position 88:44 88:49)) <default> (position 88:33 88:67)
-            (invocation (position 88:55 88:66) changeAll (position 88:55 88:64) ())))))))
-    (var-def (position 89:5 89:42)
-      (variable (position 89:5 89:42) waited (position 89:9 89:15) (type
-        (value-type (position 89:5 89:8) int)) (expr
-        (check-panicked-expr (position 89:18 89:41)
-          (single-wait-action (position 89:29 89:41)
-            (simple-var-ref (position 89:34 89:41) started (position 89:34 89:41)))))))
-    (expression-stmt (position 90:5 90:24)
-      (invocation (position 90:5 90:23) io (position 90:5 90:7) println (position 90:8 90:15) (
-        (simple-var-ref (position 90:16 90:22) waited (position 90:16 90:22)))))
-    (var-def (position 92:5 92:24)
-      (variable (position 92:5 92:24) label (position 92:12 92:17) (type
-        (value-type (position 92:5 92:11) string)) (expr
-        (literal (position 92:20 92:23) x))))
-    (var-def (position 93:5 93:26)
-      (variable (position 93:5 93:26) point (position 93:11 93:16) (type
-        (user-defined-type (position 93:5 93:10) Point (position 93:5 93:10))) (expr
-        (mapping-constructor-expr (position 93:19 93:25)
-          (key-value (position 93:20 93:24)
-            (key (position 93:20 93:21)
-              (literal (position 93:20 93:21) x))
-            (literal (position 93:23 93:24) 1))))))
-    (var-def (position 94:5 98:7)
-      (variable (position 94:5 98:7) changeLocals (position 94:9 94:21) (expr
-        (lambda (position 94:24 98:6)
-          (function (position 94:24 98:6) $anonFunc$_0 (position <built-in>) () (
-            (return-type-desc (position 94:43 94:46)
-              (value-type (position 94:43 94:46) int)))
-            (block-function-body (position 94:47 98:6)
-              (assignment (position 95:9 95:27)
-                (simple-var-ref (position 95:9 95:14) label (position 95:9 95:14))
-                (literal (position 95:17 95:26) changed))
-              (assignment (position 96:9 96:24)
-                (simple-var-ref (position 96:9 96:14) point (position 96:9 96:14))
-                (mapping-constructor-expr (position 96:17 96:23)
-                  (key-value (position 96:18 96:22)
-                    (key (position 96:18 96:19)
-                      (literal (position 96:18 96:19) x))
-                    (literal (position 96:21 96:22) 9))))
-              (return (position 97:9 97:18)
-                (literal (position 97:16 97:17) 7))))))))
-    (var-def (position 99:5 99:31)
-      (variable (position 99:5 99:31) counter (position 99:13 99:20) (type
-        (user-defined-type (position 99:5 99:12) Counter (position 99:5 99:12))) (expr
-        (new (position 99:23 99:30) (
-          (literal (position 99:28 99:29) 1))))))
-    (expression-stmt (position 100:5 100:72)
-      (invocation (position 100:5 100:71) io (position 100:5 100:7) println (position 100:8 100:15) (
-        (invocation (position 100:16 100:70) describe (position 100:24 100:32) expr:
-          (simple-var-ref (position 100:16 100:23) counter (position 100:16 100:23)) (
-          (simple-var-ref (position 100:33 100:38) label (position 100:33 100:38)) <default> (position 100:16 100:70)
-          (invocation (position 100:44 100:69) lang.value (position 100:44 100:69) toString (position 100:59 100:67) (
-            (invocation (position 100:44 100:58) changeLocals (position 100:44 100:56) ()))))))))
-    (assignment (position 101:5 101:20)
-      (simple-var-ref (position 101:5 101:10) point (position 101:5 101:10))
-      (mapping-constructor-expr (position 101:13 101:19)
-        (key-value (position 101:14 101:18)
-          (key (position 101:14 101:15)
-            (literal (position 101:14 101:15) x))
-          (literal (position 101:17 101:18) 1))))
-    (expression-stmt (position 102:5 102:56)
-      (invocation (position 102:5 102:55) io (position 102:5 102:7) println (position 102:8 102:15) (
-        (invocation (position 102:16 102:54) atPoint (position 102:24 102:31) expr:
-          (simple-var-ref (position 102:16 102:23) counter (position 102:16 102:23)) (
-          (simple-var-ref (position 102:32 102:37) point (position 102:32 102:37))
-          (invocation (position 102:39 102:53) changeLocals (position 102:39 102:51) ()) <default> (position 102:16 102:54))))))
-    (assignment (position 103:5 103:17)
-      (simple-var-ref (position 103:5 103:10) label (position 103:5 103:10))
-      (literal (position 103:13 103:16) x))
-    (expression-stmt (position 104:5 104:51)
-      (invocation (position 104:5 104:50) io (position 104:5 104:7) println (position 104:8 104:15) (
-        (binary-expr (position 104:16 104:49) +
-          (simple-var-ref (position 104:16 104:21) label (position 104:16 104:21))
-          (invocation (position 104:24 104:49) lang.value (position 104:24 104:49) toString (position 104:39 104:47) (
-            (invocation (position 104:24 104:38) changeLocals (position 104:24 104:36) ())))))))
-    (var-def (position 106:5 106:23)
-      (variable (position 106:5 106:23) api (position 106:9 106:12) (type
-        (user-defined-type (position 106:5 106:8) Api (position 106:5 106:8))) (expr
-        (new (position 106:15 106:22) (
-          (literal (position 106:20 106:21) 1))))))
-    (assignment (position 107:5 107:17)
-      (simple-var-ref (position 107:5 107:10) label (position 107:5 107:10))
-      (literal (position 107:13 107:16) x))
-    (var-def (position 108:5 111:7)
-      (variable (position 108:5 111:7) changeApi (position 108:9 108:18) (expr
-        (lambda (position 108:21 111:6)
-          (function (position 108:21 111:6) $anonFunc$_1 (position <built-in>) () (
-            (return-type-desc (position 108:40 108:43)
-              (value-type (position 108:40 108:43) int)))
-            (block-function-body (position 108:44 111:6)
-              (assignment (position 109:9 109:23)
-                (simple-var-ref (position 109:9 109:12) api (position 109:9 109:12))
-                (new (position 109:15 109:22) (
-                  (literal (position 109:20 109:21) 9))))
-              (return (position 110:9 110:31)
-                (invocation (position 110:16 110:30) changeLocals (position 110:16 110:28) ()))))))))
-    (var-def (position 112:5 112:53)
-      (variable (position 112:5 112:53) found (position 112:12 112:17) (type
-        (value-type (position 112:5 112:11) string)) (expr
-        (client-resource-access (position 112:20 112:52) get expr:
-          (simple-var-ref (position 112:20 112:23) api (position 112:20 112:23)) name:items (position 112:26 112:31) computed: (position 112:32 112:39)
-          (simple-var-ref (position 112:33 112:38) label (position 112:33 112:38))
-          (invocation (position 112:40 112:51) changeApi (position 112:40 112:49) ())))))
-    (expression-stmt (position 113:5 113:23)
-      (invocation (position 113:5 113:22) io (position 113:5 113:7) println (position 113:8 113:15) (
-        (simple-var-ref (position 113:16 113:21) found (position 113:16 113:21)))))
+    (expression-stmt (position 98:5 98:42)
+      (invocation (position 98:5 98:41) io (position 98:5 98:7) println (position 98:8 98:15) (
+        (invocation (position 98:16 98:40) plus (position 98:16 98:20) (
+          (simple-var-ref (position 98:21 98:26) total (position 98:21 98:26))
+          (invocation (position 98:28 98:39) changeAll (position 98:28 98:37) ()))))))
+    (expression-stmt (position 99:5 99:13)
+      (invocation (position 99:5 99:12) reset (position 99:5 99:10) ()))
+    (expression-stmt (position 100:5 100:52)
+      (invocation (position 100:5 100:51) io (position 100:5 100:7) println (position 100:8 100:15) (
+        (invocation (position 100:16 100:50) mix (position 100:23 100:26) expr:
+          (simple-var-ref (position 100:16 100:22) shared (position 100:16 100:22)) (
+          (simple-var-ref (position 100:27 100:32) total (position 100:27 100:32)) <default> (position 100:16 100:50)
+          (invocation (position 100:38 100:49) changeAll (position 100:38 100:47) ()))))))
+    (expression-stmt (position 101:5 101:13)
+      (invocation (position 101:5 101:12) reset (position 101:5 101:10) ()))
+    (expression-stmt (position 102:5 102:36)
+      (invocation (position 102:5 102:35) io (position 102:5 102:7) println (position 102:8 102:15) (
+        (invocation (position 102:16 102:34) scale (position 102:16 102:21) (
+          (invocation (position 102:22 102:33) changeAll (position 102:22 102:31) ()) <default> (position 102:16 102:34))))))
+    (expression-stmt (position 103:5 103:13)
+      (invocation (position 103:5 103:12) reset (position 103:5 103:10) ()))
+    (var-def (position 104:5 104:68)
+      (variable (position 104:5 104:68) started (position 104:17 104:24) (type
+        (constrained-type (position 104:5 104:16)
+          (builtin-ref-type (position 104:5 104:16) future)
+          (value-type (position 104:12 104:15) int))) (expr
+        (start-action (position 104:27 104:67)
+          (invocation (position 104:33 104:67) mix (position 104:40 104:43) expr:
+            (simple-var-ref (position 104:33 104:39) shared (position 104:33 104:39)) (
+            (simple-var-ref (position 104:44 104:49) total (position 104:44 104:49)) <default> (position 104:33 104:67)
+            (invocation (position 104:55 104:66) changeAll (position 104:55 104:64) ())))))))
+    (var-def (position 105:5 105:42)
+      (variable (position 105:5 105:42) waited (position 105:9 105:15) (type
+        (value-type (position 105:5 105:8) int)) (expr
+        (check-panicked-expr (position 105:18 105:41)
+          (single-wait-action (position 105:29 105:41)
+            (simple-var-ref (position 105:34 105:41) started (position 105:34 105:41)))))))
+    (expression-stmt (position 106:5 106:24)
+      (invocation (position 106:5 106:23) io (position 106:5 106:7) println (position 106:8 106:15) (
+        (simple-var-ref (position 106:16 106:22) waited (position 106:16 106:22)))))
+    (expression-stmt (position 108:5 108:13)
+      (invocation (position 108:5 108:12) reset (position 108:5 108:10) ()))
+    (var-def (position 109:5 109:45)
+      (variable (position 109:5 109:45) created (position 109:10 109:17) (type
+        (user-defined-type (position 109:5 109:9) Pair (position 109:5 109:9))) (expr
+        (new (position 109:20 109:44) (
+          (simple-var-ref (position 109:25 109:30) total (position 109:25 109:30))
+          (invocation (position 109:32 109:43) changeAll (position 109:32 109:41) ()))))))
+    (expression-stmt (position 110:5 110:31)
+      (invocation (position 110:5 110:30) io (position 110:5 110:7) println (position 110:8 110:15) (
+        (field-based-access (position 110:16 110:29) first (position 110:24 110:29)
+          (simple-var-ref (position 110:16 110:23) created (position 110:16 110:23))))))
+    (assignment (position 111:5 111:23)
+      (simple-var-ref (position 111:5 111:9) pair (position 111:5 111:9))
+      (new (position 111:12 111:22) (
+        (literal (position 111:17 111:18) 1)
+        (literal (position 111:20 111:21) 2))))
+    (expression-stmt (position 112:5 112:28)
+      (invocation (position 112:5 112:27) io (position 112:5 112:7) println (position 112:8 112:15) (
+        (invocation (position 112:16 112:26) sum (position 112:21 112:24) expr:
+          (simple-var-ref (position 112:16 112:20) pair (position 112:16 112:20)) ( <default> (position 112:16 112:26))))))
+    (var-def (position 114:5 114:24)
+      (variable (position 114:5 114:24) label (position 114:12 114:17) (type
+        (value-type (position 114:5 114:11) string)) (expr
+        (literal (position 114:20 114:23) x))))
+    (var-def (position 115:5 115:26)
+      (variable (position 115:5 115:26) point (position 115:11 115:16) (type
+        (user-defined-type (position 115:5 115:10) Point (position 115:5 115:10))) (expr
+        (mapping-constructor-expr (position 115:19 115:25)
+          (key-value (position 115:20 115:24)
+            (key (position 115:20 115:21)
+              (literal (position 115:20 115:21) x))
+            (literal (position 115:23 115:24) 1))))))
+    (var-def (position 116:5 120:7)
+      (variable (position 116:5 120:7) changeLocals (position 116:9 116:21) (expr
+        (lambda (position 116:24 120:6)
+          (function (position 116:24 120:6) $anonFunc$_0 (position <built-in>) () (
+            (return-type-desc (position 116:43 116:46)
+              (value-type (position 116:43 116:46) int)))
+            (block-function-body (position 116:47 120:6)
+              (assignment (position 117:9 117:27)
+                (simple-var-ref (position 117:9 117:14) label (position 117:9 117:14))
+                (literal (position 117:17 117:26) changed))
+              (assignment (position 118:9 118:24)
+                (simple-var-ref (position 118:9 118:14) point (position 118:9 118:14))
+                (mapping-constructor-expr (position 118:17 118:23)
+                  (key-value (position 118:18 118:22)
+                    (key (position 118:18 118:19)
+                      (literal (position 118:18 118:19) x))
+                    (literal (position 118:21 118:22) 9))))
+              (return (position 119:9 119:18)
+                (literal (position 119:16 119:17) 7))))))))
+    (var-def (position 121:5 121:31)
+      (variable (position 121:5 121:31) counter (position 121:13 121:20) (type
+        (user-defined-type (position 121:5 121:12) Counter (position 121:5 121:12))) (expr
+        (new (position 121:23 121:30) (
+          (literal (position 121:28 121:29) 1))))))
+    (expression-stmt (position 122:5 122:72)
+      (invocation (position 122:5 122:71) io (position 122:5 122:7) println (position 122:8 122:15) (
+        (invocation (position 122:16 122:70) describe (position 122:24 122:32) expr:
+          (simple-var-ref (position 122:16 122:23) counter (position 122:16 122:23)) (
+          (simple-var-ref (position 122:33 122:38) label (position 122:33 122:38)) <default> (position 122:16 122:70)
+          (invocation (position 122:44 122:69) lang.value (position 122:44 122:69) toString (position 122:59 122:67) (
+            (invocation (position 122:44 122:58) changeLocals (position 122:44 122:56) ()))))))))
+    (assignment (position 123:5 123:20)
+      (simple-var-ref (position 123:5 123:10) point (position 123:5 123:10))
+      (mapping-constructor-expr (position 123:13 123:19)
+        (key-value (position 123:14 123:18)
+          (key (position 123:14 123:15)
+            (literal (position 123:14 123:15) x))
+          (literal (position 123:17 123:18) 1))))
+    (expression-stmt (position 124:5 124:56)
+      (invocation (position 124:5 124:55) io (position 124:5 124:7) println (position 124:8 124:15) (
+        (invocation (position 124:16 124:54) atPoint (position 124:24 124:31) expr:
+          (simple-var-ref (position 124:16 124:23) counter (position 124:16 124:23)) (
+          (simple-var-ref (position 124:32 124:37) point (position 124:32 124:37))
+          (invocation (position 124:39 124:53) changeLocals (position 124:39 124:51) ()) <default> (position 124:16 124:54))))))
+    (assignment (position 125:5 125:17)
+      (simple-var-ref (position 125:5 125:10) label (position 125:5 125:10))
+      (literal (position 125:13 125:16) x))
+    (expression-stmt (position 126:5 126:51)
+      (invocation (position 126:5 126:50) io (position 126:5 126:7) println (position 126:8 126:15) (
+        (binary-expr (position 126:16 126:49) +
+          (simple-var-ref (position 126:16 126:21) label (position 126:16 126:21))
+          (invocation (position 126:24 126:49) lang.value (position 126:24 126:49) toString (position 126:39 126:47) (
+            (invocation (position 126:24 126:38) changeLocals (position 126:24 126:36) ())))))))
+    (var-def (position 128:5 128:23)
+      (variable (position 128:5 128:23) api (position 128:9 128:12) (type
+        (user-defined-type (position 128:5 128:8) Api (position 128:5 128:8))) (expr
+        (new (position 128:15 128:22) (
+          (literal (position 128:20 128:21) 1))))))
+    (assignment (position 129:5 129:17)
+      (simple-var-ref (position 129:5 129:10) label (position 129:5 129:10))
+      (literal (position 129:13 129:16) x))
+    (var-def (position 130:5 133:7)
+      (variable (position 130:5 133:7) changeApi (position 130:9 130:18) (expr
+        (lambda (position 130:21 133:6)
+          (function (position 130:21 133:6) $anonFunc$_1 (position <built-in>) () (
+            (return-type-desc (position 130:40 130:43)
+              (value-type (position 130:40 130:43) int)))
+            (block-function-body (position 130:44 133:6)
+              (assignment (position 131:9 131:23)
+                (simple-var-ref (position 131:9 131:12) api (position 131:9 131:12))
+                (new (position 131:15 131:22) (
+                  (literal (position 131:20 131:21) 9))))
+              (return (position 132:9 132:31)
+                (invocation (position 132:16 132:30) changeLocals (position 132:16 132:28) ()))))))))
+    (var-def (position 134:5 134:53)
+      (variable (position 134:5 134:53) found (position 134:12 134:17) (type
+        (value-type (position 134:5 134:11) string)) (expr
+        (client-resource-access (position 134:20 134:52) get expr:
+          (simple-var-ref (position 134:20 134:23) api (position 134:20 134:23)) name:items (position 134:26 134:31) computed: (position 134:32 134:39)
+          (simple-var-ref (position 134:33 134:38) label (position 134:33 134:38))
+          (invocation (position 134:40 134:51) changeApi (position 134:40 134:49) ())))))
+    (expression-stmt (position 135:5 135:23)
+      (invocation (position 135:5 135:22) io (position 135:5 135:7) println (position 135:8 135:15) (
+        (simple-var-ref (position 135:16 135:21) found (position 135:16 135:21)))))
   )
 )
 (minus
   (bb0 () ()
-    (return (position 64:5 64:23)
-      (binary-expr (position 64:12 64:22) -
-        (binary-expr (position 64:12 64:18) *
-          (simple-var-ref (position 64:12 64:13) a (position 64:12 64:13))
-          (literal (position 64:16 64:18) 10))
-        (simple-var-ref (position 64:21 64:22) b (position 64:21 64:22))))
+    (return (position 79:5 79:23)
+      (binary-expr (position 79:12 79:22) -
+        (binary-expr (position 79:12 79:18) *
+          (simple-var-ref (position 79:12 79:13) a (position 79:12 79:13))
+          (literal (position 79:16 79:18) 10))
+        (simple-var-ref (position 79:21 79:22) b (position 79:21 79:22))))
   )
 )
 (plus
   (bb0 () ()
-    (return (position 60:5 60:23)
-      (binary-expr (position 60:12 60:22) +
-        (binary-expr (position 60:12 60:18) *
-          (simple-var-ref (position 60:12 60:13) a (position 60:12 60:13))
-          (literal (position 60:16 60:18) 10))
-        (simple-var-ref (position 60:21 60:22) b (position 60:21 60:22))))
+    (return (position 75:5 75:23)
+      (binary-expr (position 75:12 75:22) +
+        (binary-expr (position 75:12 75:18) *
+          (simple-var-ref (position 75:12 75:13) a (position 75:12 75:13))
+          (literal (position 75:16 75:18) 10))
+        (simple-var-ref (position 75:21 75:22) b (position 75:21 75:22))))
   )
 )
 (reset
   (bb0 () ()
-    (assignment (position 75:5 75:15)
-      (simple-var-ref (position 75:5 75:10) total (position 75:5 75:10))
-      (literal (position 75:13 75:14) 1))
-    (assignment (position 76:5 76:22)
-      (simple-var-ref (position 76:5 76:11) shared (position 76:5 76:11))
-      (new (position 76:14 76:21) (
-        (literal (position 76:19 76:20) 1))))
-    (assignment (position 77:5 77:18)
-      (simple-var-ref (position 77:5 77:10) scale (position 77:5 77:10))
-      (simple-var-ref (position 77:13 77:17) plus (position 77:13 77:17)))
+    (assignment (position 91:5 91:15)
+      (simple-var-ref (position 91:5 91:10) total (position 91:5 91:10))
+      (literal (position 91:13 91:14) 1))
+    (assignment (position 92:5 92:22)
+      (simple-var-ref (position 92:5 92:11) shared (position 92:5 92:11))
+      (new (position 92:14 92:21) (
+        (literal (position 92:19 92:20) 1))))
+    (assignment (position 93:5 93:18)
+      (simple-var-ref (position 93:5 93:10) scale (position 93:5 93:10))
+      (simple-var-ref (position 93:13 93:17) plus (position 93:13 93:17)))
   )
 )
 ($anonFunc$_0
   (bb0 () ()
-    (assignment (position 95:9 95:27)
-      (simple-var-ref (position 95:9 95:14) label (position 95:9 95:14))
-      (literal (position 95:17 95:26) changed))
-    (assignment (position 96:9 96:24)
-      (simple-var-ref (position 96:9 96:14) point (position 96:9 96:14))
-      (mapping-constructor-expr (position 96:17 96:23)
-        (key-value (position 96:18 96:22)
-          (key (position 96:18 96:19)
-            (literal (position 96:18 96:19) x))
-          (literal (position 96:21 96:22) 9))))
-    (return (position 97:9 97:18)
-      (literal (position 97:16 97:17) 7))
+    (assignment (position 117:9 117:27)
+      (simple-var-ref (position 117:9 117:14) label (position 117:9 117:14))
+      (literal (position 117:17 117:26) changed))
+    (assignment (position 118:9 118:24)
+      (simple-var-ref (position 118:9 118:14) point (position 118:9 118:14))
+      (mapping-constructor-expr (position 118:17 118:23)
+        (key-value (position 118:18 118:22)
+          (key (position 118:18 118:19)
+            (literal (position 118:18 118:19) x))
+          (literal (position 118:21 118:22) 9))))
+    (return (position 119:9 119:18)
+      (literal (position 119:16 119:17) 7))
   )
 )
 ($anonFunc$_1
   (bb0 () ()
-    (assignment (position 109:9 109:23)
-      (simple-var-ref (position 109:9 109:12) api (position 109:9 109:12))
-      (new (position 109:15 109:22) (
-        (literal (position 109:20 109:21) 9))))
-    (return (position 110:9 110:31)
-      (invocation (position 110:16 110:30) changeLocals (position 110:16 110:28) ()))
+    (assignment (position 131:9 131:23)
+      (simple-var-ref (position 131:9 131:12) api (position 131:9 131:12))
+      (new (position 131:15 131:22) (
+        (literal (position 131:20 131:21) 9))))
+    (return (position 132:9 132:31)
+      (invocation (position 132:16 132:30) changeLocals (position 132:16 132:28) ()))
   )
 )

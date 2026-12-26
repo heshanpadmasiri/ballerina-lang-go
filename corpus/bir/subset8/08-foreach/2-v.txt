@@ -79,22 +79,23 @@ class Words {
       %4 = ConstantLoad data
       %3 = self[%4];
       %5 = ConstantLoad 2
-      %6 = invoke-direct $anon/.:WordIterator.init(%2,%3,%5) -> bb1;
+      %6 = %5;
+      %7 = invoke-direct $anon/.:WordIterator.init(%2,%3,%6) -> bb1;
     }
     bb1 {
-      %8 = %6 is nil
-      %8 ? bb2 : bb3;
+      %9 = %7 is nil
+      %9 ? bb2 : bb3;
     }
     bb2 {
-      %7 = %2;
+      %8 = %2;
       GOTO bb4;
     }
     bb3 {
-      %7 = %6;
+      %8 = %7;
       GOTO bb4;
     }
     bb4 {
-      %0 = %7;
+      %0 = %8;
       return;
     }
   }

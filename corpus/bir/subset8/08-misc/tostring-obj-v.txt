@@ -14,23 +14,24 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Box
     %2 = ConstantLoad 42
-    %3 = invoke-direct $anon/.:Box.init(%1,%2) -> bb1;
+    %3 = %2;
+    %4 = invoke-direct $anon/.:Box.init(%1,%3) -> bb1;
   }
   bb1 {
-    %5 = %3 is nil
-    %5 ? bb2 : bb3;
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
   }
   bb2 {
-    %4 = %1;
+    %5 = %1;
     GOTO bb4;
   }
   bb3 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb4;
   }
   bb4 {
-    b = %4;
-    %7 = invoke-direct ballerina/io:println(b) -> bb5;
+    b = %5;
+    %8 = invoke-direct ballerina/io:println(b) -> bb5;
   }
   bb5 {
     return;

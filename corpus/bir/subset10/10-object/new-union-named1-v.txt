@@ -38,27 +38,28 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:IntShape
     %2 = ConstantLoad 2
-    %3 = ConstantLoad width
-    %4 = ConstantLoad 3
-    %5 = newMap {| height: int, width: int, never... |}{%3=%4} defaults{width=$anon/.:$default$0, height=$anon/.:$default$1}
-    %6 = invoke-direct $anon/.:IntShape.init(%1,%2,%5) -> bb1;
+    %3 = %2;
+    %4 = ConstantLoad width
+    %5 = ConstantLoad 3
+    %6 = newMap {| height: int, width: int, never... |}{%4=%5} defaults{width=$anon/.:$default$0, height=$anon/.:$default$1}
+    %7 = invoke-direct $anon/.:IntShape.init(%1,%3,%6) -> bb1;
   }
   bb1 {
-    %8 = %6 is nil
-    %8 ? bb2 : bb3;
+    %9 = %7 is nil
+    %9 ? bb2 : bb3;
   }
   bb2 {
-    %7 = %1;
+    %8 = %1;
     GOTO bb4;
   }
   bb3 {
-    %7 = %6;
+    %8 = %7;
     GOTO bb4;
   }
   bb4 {
-    a = %7;
-    %10 = a is object { int area }
-    %10 ? bb5 : bb7;
+    a = %8;
+    %11 = a is object { int area }
+    %11 ? bb5 : bb7;
   }
   bb5 {
     PushScopeFrame 4
@@ -72,30 +73,31 @@ main() -> nil{
     GOTO bb7;
   }
   bb7 {
-    PushScopeFrame 10
+    PushScopeFrame 11
     %0 = newObject $anon/.:StringShape
     %1 = ConstantLoad 1
-    %2 = ConstantLoad label
-    %3 = ConstantLoad box
-    %4 = newMap {| label: string, never... |}{%2=%3} defaults{label=$anon/.:$default$2}
-    %5 = invoke-direct $anon/.:StringShape.init(%0,%1,%4) -> bb8;
+    %2 = %1;
+    %3 = ConstantLoad label
+    %4 = ConstantLoad box
+    %5 = newMap {| label: string, never... |}{%3=%4} defaults{label=$anon/.:$default$2}
+    %6 = invoke-direct $anon/.:StringShape.init(%0,%2,%5) -> bb8;
   }
   bb8 {
-    %7 = %5 is nil
-    %7 ? bb9 : bb10;
+    %8 = %6 is nil
+    %8 ? bb9 : bb10;
   }
   bb9 {
-    %6 = %0;
+    %7 = %0;
     GOTO bb11;
   }
   bb10 {
-    %6 = %5;
+    %7 = %6;
     GOTO bb11;
   }
   bb11 {
-    b = %6;
-    %9 = b is object { string label }
-    %9 ? bb12 : bb14;
+    b = %7;
+    %10 = b is object { string label }
+    %10 ? bb12 : bb14;
   }
   bb12 {
     PushScopeFrame 3

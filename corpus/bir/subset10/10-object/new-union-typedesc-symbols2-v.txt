@@ -41,26 +41,27 @@ main() -> nil{
     %4 = fp $anon/.:$default$0
     $desugar$0 = %4;
     %6 = v is {| a: int, never... |}
-    %7 = invoke-direct $anon/.:First.init(%3,%6) -> bb1;
+    %7 = %6;
+    %8 = invoke-direct $anon/.:First.init(%3,%7) -> bb1;
   }
   bb1 {
-    %9 = %7 is nil
-    %9 ? bb2 : bb3;
+    %10 = %8 is nil
+    %10 ? bb2 : bb3;
   }
   bb2 {
-    %8 = %3;
+    %9 = %3;
     GOTO bb4;
   }
   bb3 {
-    %8 = %7;
+    %9 = %8;
     GOTO bb4;
   }
   bb4 {
-    a = %8;
-    %11 = invoke-indirect a.kind() as () -> bb5;
+    a = %9;
+    %12 = invoke-indirect a.kind() as () -> bb5;
   }
   bb5 {
-    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
     return;

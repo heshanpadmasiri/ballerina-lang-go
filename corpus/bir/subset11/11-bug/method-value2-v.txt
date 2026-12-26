@@ -39,82 +39,83 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
     %2 = ConstantLoad 10
-    %3 = invoke-direct $anon/.:Counter.init(%1,%2) -> bb1;
+    %3 = %2;
+    %4 = invoke-direct $anon/.:Counter.init(%1,%3) -> bb1;
   }
   bb1 {
-    %5 = %3 is nil
-    %5 ? bb2 : bb3;
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
   }
   bb2 {
-    %4 = %1;
+    %5 = %1;
     GOTO bb4;
   }
   bb3 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb4;
   }
   bb4 {
-    c = %4;
-    %7 = method_value c.add
-    f = %7;
-    %9 = ConstantLoad 1
-    %10 = %9;
-    %11 = invoke-indirect f(%10) as () -> bb5;
+    c = %5;
+    %8 = method_value c.add
+    f = %8;
+    %10 = ConstantLoad 1
+    %11 = %10;
+    %12 = invoke-indirect f(%11) as () -> bb5;
   }
   bb5 {
-    %12 = %11;
-    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
+    %13 = %12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb6;
   }
   bb6 {
-    %14 = method_value c.add
-    %15 = ConstantLoad 2
-    %16 = %15;
-    %17 = invoke-direct $anon/.:apply(%14,%16) -> bb7;
+    %15 = method_value c.add
+    %16 = ConstantLoad 2
+    %17 = %16;
+    %18 = invoke-direct $anon/.:apply(%15,%17) -> bb7;
   }
   bb7 {
-    %18 = %17;
-    %19 = invoke-direct ballerina/io:println(%18) -> bb8;
+    %19 = %18;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb8;
   }
   bb8 {
-    %20 = ConstantLoad fn
-    %21 = method_value c.add
-    %22 = newMap {| fn: function(int) returns int, never... |}{%20=%21}
-    h = %22;
-    %25 = ConstantLoad fn
-    %24 = h[%25];
-    g = %24;
-    %27 = ConstantLoad 3
-    %28 = %27;
-    %29 = invoke-indirect g(%28) as () -> bb9;
+    %21 = ConstantLoad fn
+    %22 = method_value c.add
+    %23 = newMap {| fn: function(int) returns int, never... |}{%21=%22}
+    h = %23;
+    %26 = ConstantLoad fn
+    %25 = h[%26];
+    g = %25;
+    %28 = ConstantLoad 3
+    %29 = %28;
+    %30 = invoke-indirect g(%29) as () -> bb9;
   }
   bb9 {
-    %30 = %29;
-    %31 = invoke-direct ballerina/io:println(%30) -> bb10;
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb10;
   }
   bb10 {
-    %32 = ConstantLoad 1
-    %33 = ConstantLoad 2
+    %33 = ConstantLoad 1
     %34 = ConstantLoad 2
-    %35 = newArray [int, int, never...][%34]{%32, %33}
-    %36 = method_value c.add
-    %37 = invoke-direct ballerina/lang.array:map(%35,%36) -> bb11;
+    %35 = ConstantLoad 2
+    %36 = newArray [int, int, never...][%35]{%33, %34}
+    %37 = method_value c.add
+    %38 = invoke-direct ballerina/lang.array:map(%36,%37) -> bb11;
   }
   bb11 {
-    totals = %37;
-    %39 = invoke-direct ballerina/io:println(totals) -> bb12;
+    totals = %38;
+    %40 = invoke-direct ballerina/io:println(totals) -> bb12;
   }
   bb12 {
-    %40 = ConstantLoad 4
-    %41 = %40;
-    %42 = start invoke-indirect f(%41) as () isolated=false -> bb13;
+    %41 = ConstantLoad 4
+    %42 = %41;
+    %43 = start invoke-indirect f(%42) as () isolated=false -> bb13;
   }
   bb13 {
-    fut = %42;
-    %44 = wait fut -> bb14;
+    fut = %43;
+    %45 = wait fut -> bb14;
   }
   bb14 {
-    last = %44;
-    %46 = invoke-direct ballerina/io:println(last) -> bb15;
+    last = %45;
+    %47 = invoke-direct ballerina/io:println(last) -> bb15;
   }
   bb15 {
     return;

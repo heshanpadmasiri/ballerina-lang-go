@@ -283,119 +283,123 @@ main() -> nil{
   }
   bb8 {
     %22 = newObject $anon/.:Summary
-    %23 = newMap {| int... |}{}
-    %24 = ConstantLoad 0
-    %25 = newArray [int...][%24]{}
-    %26 = invoke-direct $anon/.:Summary.init(%22,shared,%23,%25) -> bb9;
+    %23 = shared;
+    %24 = newMap {| int... |}{}
+    %25 = ConstantLoad 0
+    %26 = newArray [int...][%25]{}
+    %27 = invoke-direct $anon/.:Summary.init(%22,%23,%24,%26) -> bb9;
   }
   bb9 {
-    %28 = %26 is nil
-    %28 ? bb10 : bb11;
+    %29 = %27 is nil
+    %29 ? bb10 : bb11;
   }
   bb10 {
-    %27 = %22;
+    %28 = %22;
     GOTO bb12;
   }
   bb11 {
-    %27 = %26;
+    %28 = %27;
     GOTO bb12;
   }
   bb12 {
-    s2 = %27;
-    %30 = invoke-indirect s2.get() as () -> bb13;
+    s2 = %28;
+    %31 = invoke-indirect s2.get() as () -> bb13;
   }
   bb13 {
-    %31 = %30;
-    %32 = invoke-direct ballerina/io:println(%31) -> bb14;
+    %32 = %31;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb14;
   }
   bb14 {
-    %33 = newObject $anon/.:Isolatable
-    %34 = ConstantLoad 10
-    %35 = ConstantLoad 1
-    %36 = newArray [int...][%35]{%34}
-    %37 = ConstantLoad 20
-    %38 = invoke-direct $anon/.:Isolatable.init(%33,%36,%37,s) -> bb15;
+    %34 = newObject $anon/.:Isolatable
+    %35 = ConstantLoad 10
+    %36 = ConstantLoad 1
+    %37 = newArray [int...][%36]{%35}
+    %38 = ConstantLoad 20
+    %39 = %38;
+    %40 = invoke-direct $anon/.:Isolatable.init(%34,%37,%39,s) -> bb15;
   }
   bb15 {
-    %40 = %38 is nil
-    %40 ? bb16 : bb17;
+    %42 = %40 is nil
+    %42 ? bb16 : bb17;
   }
   bb16 {
-    %39 = %33;
+    %41 = %34;
     GOTO bb18;
   }
   bb17 {
-    %39 = %38;
+    %41 = %40;
     GOTO bb18;
   }
   bb18 {
-    i = %39;
-    %42 = invoke-indirect i.get() as () -> bb19;
+    i = %41;
+    %44 = invoke-indirect i.get() as () -> bb19;
   }
   bb19 {
-    %43 = %42;
-    %44 = invoke-direct ballerina/io:println(%43) -> bb20;
+    %45 = %44;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb20;
   }
   bb20 {
-    %45 = invoke-indirect i.summaryTotal() as () -> bb21;
+    %47 = invoke-indirect i.summaryTotal() as () -> bb21;
   }
   bb21 {
-    %46 = %45;
-    %47 = invoke-direct ballerina/io:println(%46) -> bb22;
+    %48 = %47;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb22;
   }
   bb22 {
-    %48 = newObject $anon/.:Chosen
-    %49 = ConstantLoad true
-    %50 = ConstantLoad 4
-    %51 = invoke-direct $anon/.:Chosen.init(%48,%49,%50) -> bb23;
+    %50 = newObject $anon/.:Chosen
+    %51 = ConstantLoad true
+    %52 = %51;
+    %53 = ConstantLoad 4
+    %54 = %53;
+    %55 = invoke-direct $anon/.:Chosen.init(%50,%52,%54) -> bb23;
   }
   bb23 {
-    %53 = %51 is nil
-    %53 ? bb24 : bb25;
+    %57 = %55 is nil
+    %57 ? bb24 : bb25;
   }
   bb24 {
-    %52 = %48;
+    %56 = %50;
     GOTO bb26;
   }
   bb25 {
-    %52 = %51;
+    %56 = %55;
     GOTO bb26;
   }
   bb26 {
-    c = %52;
-    %55 = invoke-indirect c.size() as () -> bb27;
+    c = %56;
+    %59 = invoke-indirect c.size() as () -> bb27;
   }
   bb27 {
-    %56 = %55;
-    %57 = invoke-direct ballerina/io:println(%56) -> bb28;
+    %60 = %59;
+    %61 = invoke-direct ballerina/io:println(%60) -> bb28;
   }
   bb28 {
-    %58 = newObject $anon/.:Plain
-    %59 = invoke-direct $anon/.:Plain.init(%58,shared) -> bb29;
+    %62 = newObject $anon/.:Plain
+    %63 = invoke-direct $anon/.:Plain.init(%62,shared) -> bb29;
   }
   bb29 {
-    %61 = %59 is nil
-    %61 ? bb30 : bb31;
+    %65 = %63 is nil
+    %65 ? bb30 : bb31;
   }
   bb30 {
-    %60 = %58;
+    %64 = %62;
     GOTO bb32;
   }
   bb31 {
-    %60 = %59;
+    %64 = %63;
     GOTO bb32;
   }
   bb32 {
-    p = %60;
-    %63 = ConstantLoad 5
-    %64 = ConstantLoad 1
-    shared[%64] = %63;
-    %66 = ConstantLoad 1
-    %68 = ConstantLoad arr
-    %67 = p[%68];
-    %65 = %67[%66];
-    %69 = %65;
-    %70 = invoke-direct ballerina/io:println(%69) -> bb33;
+    p = %64;
+    %67 = ConstantLoad 5
+    %68 = ConstantLoad 1
+    shared[%68] = %67;
+    %70 = ConstantLoad 1
+    %72 = ConstantLoad arr
+    %71 = p[%72];
+    %69 = %71[%70];
+    %73 = %69;
+    %74 = invoke-direct ballerina/io:println(%73) -> bb33;
   }
   bb33 {
     return;

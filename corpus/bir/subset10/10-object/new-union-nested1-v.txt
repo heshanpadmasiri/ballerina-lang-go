@@ -66,46 +66,48 @@ main() -> nil{
     %1 = newObject $anon/.:IntOuter
     %2 = newObject $anon/.:IntBox
     %3 = ConstantLoad 5
-    %4 = invoke-direct $anon/.:IntBox.init(%2,%3) -> bb1;
+    %4 = %3;
+    %5 = invoke-direct $anon/.:IntBox.init(%2,%4) -> bb1;
   }
   bb1 {
-    %6 = %4 is nil
-    %6 ? bb2 : bb3;
+    %7 = %5 is nil
+    %7 ? bb2 : bb3;
   }
   bb2 {
-    %5 = %2;
+    %6 = %2;
     GOTO bb4;
   }
   bb3 {
-    %5 = %4;
+    %6 = %5;
     GOTO bb4;
   }
   bb4 {
-    %7 = ConstantLoad 1
-    %8 = invoke-direct $anon/.:IntOuter.init(%1,%5,%7) -> bb5;
+    %8 = ConstantLoad 1
+    %9 = %8;
+    %10 = invoke-direct $anon/.:IntOuter.init(%1,%6,%9) -> bb5;
   }
   bb5 {
-    %10 = %8 is nil
-    %10 ? bb6 : bb7;
+    %12 = %10 is nil
+    %12 ? bb6 : bb7;
   }
   bb6 {
-    %9 = %1;
+    %11 = %1;
     GOTO bb8;
   }
   bb7 {
-    %9 = %8;
+    %11 = %10;
     GOTO bb8;
   }
   bb8 {
-    o = %9;
-    %12 = invoke-indirect o.kind() as () -> bb9;
+    o = %11;
+    %14 = invoke-indirect o.kind() as () -> bb9;
   }
   bb9 {
-    %13 = invoke-direct ballerina/io:println(%12) -> bb10;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb10;
   }
   bb10 {
-    %14 = o is object { object { int value }|object { string value } inner; function kind() returns string }
-    %14 ? bb11 : bb13;
+    %16 = o is object { object { int value }|object { string value } inner; function kind() returns string }
+    %16 ? bb11 : bb13;
   }
   bb11 {
     PushScopeFrame 5

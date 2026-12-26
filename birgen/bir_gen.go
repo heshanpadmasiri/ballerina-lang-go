@@ -369,10 +369,6 @@ func emitBlockBody(blk context, bb *bir.BIRBasicBlock, stmts []ast.StatementNode
 	return statementEffect{block: cur}, true
 }
 
-func buildLookupKey(pkg model.PackageIdentifier, name string) string {
-	return pkg.Organization + "/" + pkg.Package + ":" + name
-}
-
 func packageIDFromIdentifier(ctx *compilerctx.CompilerContext, pkg model.PackageIdentifier) *model.PackageID {
 	return ctx.NewPackageID(model.Name(pkg.Organization), model.CreateNameComps(model.Name(pkg.Package)), model.Name(pkg.Version))
 }
@@ -2475,7 +2471,7 @@ func calleeType(ctx context, callee model.SymbolRef, sig model.UntypedFunctionSi
 			ty.Scope = levelsUp
 			ctx.function().isClosure = ctx.function().isClosure || crossed
 		} else if _, captures := pkgCtx.capturingDefaults[param.Symbol]; captures && isOmittedArg(args[i]) {
-			ctx.internalError("captured variables of a parameter default are not in scope", ctx.getSymbol(param.Symbol).Location())
+			ctx.unimplemented("default of a parameter that uses a query variable is not supported outside the query", ctx.getSymbol(param.Symbol).Location())
 		}
 	}
 	return ty
@@ -2913,13 +2909,13 @@ func transformClassDefinition(
 	className := class.GetName().GetValue()
 	span := parent.StartChild("Class", className)
 	defer span.End()
-	classLookupKey := buildLookupKey(ctx.CompilerContext.SymbolPackage(class.Symbol()), ctx.CompilerContext.SymbolName(class.Symbol()))
+	classLookupKey := qualifiedName(ctx.CompilerContext.SymbolPackage(class.Symbol()), ctx.CompilerContext.SymbolName(class.Symbol())).String()
 	methodLookupKey := func(methodName string, symRef model.SymbolRef) string {
-		return buildLookupKey(ctx.CompilerContext.SymbolPackage(symRef), className+"."+ctx.CompilerContext.SymbolName(symRef))
+		return qualifiedName(ctx.CompilerContext.SymbolPackage(symRef), className+"."+ctx.CompilerContext.SymbolName(symRef)).String()
 	}
 	resourceNames := func(rm *ast.BLangResourceMethod, memberName string) (model.Name, string) {
 		name := className + "." + memberName
-		return model.Name(name), buildLookupKey(ctx.CompilerContext.SymbolPackage(rm.Symbol()), name)
+		return model.Name(name), qualifiedName(ctx.CompilerContext.SymbolPackage(rm.Symbol()), name).String()
 	}
 	birClassDef := transformClassBody(ctx, class.Scope(), classLookupKey, model.Name(className), class.Fields, class.InitFunction, class.Methods, class.ResourceMethods, methodLookupKey, resourceNames, class.GetPosition(), span)
 	if birClassDef == nil {
@@ -2936,15 +2932,15 @@ func transformService(
 	span := parent.StartChild("Service", className)
 	defer span.End()
 	pkg := model.PackageIdentifierFromID(ctx.packageID)
-	classLookupKey := buildLookupKey(pkg, className)
-	ctx.serviceClasses[svc] = qualifiedName(pkg, className)
+	class := qualifiedName(pkg, className)
+	ctx.serviceClasses[svc] = class
 	methodLookupKey := func(methodName string, _ model.SymbolRef) string {
-		return buildLookupKey(pkg, className+"."+methodName)
+		return qualifiedName(pkg, className+"."+methodName).String()
 	}
 	resourceNames := func(_ *ast.BLangResourceMethod, memberName string) (model.Name, string) {
-		return model.Name(memberName), buildLookupKey(pkg, className+"."+memberName)
+		return model.Name(memberName), qualifiedName(pkg, className+"."+memberName).String()
 	}
-	birClassDef := transformClassBody(ctx, svc.Scope(), classLookupKey, model.Name(className), svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods, methodLookupKey, resourceNames, svc.GetPosition(), span)
+	birClassDef := transformClassBody(ctx, svc.Scope(), class.String(), model.Name(className), svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods, methodLookupKey, resourceNames, svc.GetPosition(), span)
 	if birClassDef == nil {
 		return nil
 	}
@@ -3186,16 +3182,11 @@ func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, class bir.QualifiedNa
 	newObj := bir.NewObjectConstructor(class.String(), object, ctx.function().loc(pos))
 	curBB.Instructions = append(curBB.Instructions, newObj)
 
-	var args []bir.BIROperand
-	args = append(args, *object)
-	for _, arg := range argExprs {
-		argEffect, ok := handleActionOrExpression(ctx, curBB, arg)
-		if !ok {
-			return argEffect, false
-		}
-		curBB = argEffect.block
-		args = append(args, *argEffect.result)
+	args, curBB, ok := callArgs(ctx, curBB, argExprs, nil, ctx.function().loc(pos))
+	if !ok {
+		return expressionEffect{}, false
 	}
+	args = slices.Insert(args, 0, *object)
 
 	initResult := ctx.addTempVar(semtypes.Union(semtypes.Nil, semtypes.Error))
 	initDoneBB := ctx.function().addBB()

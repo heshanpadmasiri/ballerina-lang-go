@@ -40,26 +40,27 @@ main() -> nil{
     %1 = newObject $anon/.:WithFn
     %2 = fp $anon/.:$anonFunc$_0
     %3 = ConstantLoad 1
-    %4 = invoke-direct $anon/.:WithFn.init(%1,%2,%3) -> bb1;
+    %4 = %3;
+    %5 = invoke-direct $anon/.:WithFn.init(%1,%2,%4) -> bb1;
   }
   bb1 {
-    %6 = %4 is nil
-    %6 ? bb2 : bb3;
+    %7 = %5 is nil
+    %7 ? bb2 : bb3;
   }
   bb2 {
-    %5 = %1;
+    %6 = %1;
     GOTO bb4;
   }
   bb3 {
-    %5 = %4;
+    %6 = %5;
     GOTO bb4;
   }
   bb4 {
-    w = %5;
-    %8 = invoke-indirect w.kind() as () -> bb5;
+    w = %6;
+    %9 = invoke-indirect w.kind() as () -> bb5;
   }
   bb5 {
-    %9 = invoke-direct ballerina/io:println(%8) -> bb6;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
     return;

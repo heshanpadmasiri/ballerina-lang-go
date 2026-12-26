@@ -52,7 +52,22 @@ client class Api {
     }
 }
 
+class Pair {
+    int first;
+    int second;
+
+    function init(int first, int second) {
+        self.first = first;
+        self.second = second;
+    }
+
+    function sum(int extra = changeAll()) returns int {
+        return self.first * 100 + self.second * 10 + extra;
+    }
+}
+
 int total = 1;
+Pair pair = new (1, 2);
 Counter shared = new (1);
 function (int a, int b = 2) returns int scale = plus;
 
@@ -68,6 +83,7 @@ function changeAll() returns int {
     total = 9;
     shared = new (9);
     scale = minus;
+    pair = new (9, 9);
     return 7;
 }
 
@@ -77,7 +93,7 @@ function reset() {
     scale = plus;
 }
 
-// A later argument changes the variables that the call and its earlier arguments read.
+// A later argument, or a default, changes the variables that the call and its earlier arguments read.
 public function main() {
     io:println(plus(total, changeAll())); // @output 17
     reset();
@@ -88,6 +104,12 @@ public function main() {
     future<int> started = start shared.mix(total, c = changeAll());
     int waited = checkpanic wait started;
     io:println(waited); // @output 1127
+
+    reset();
+    Pair created = new (total, changeAll());
+    io:println(created.first); // @output 1
+    pair = new (1, 2);
+    io:println(pair.sum()); // @output 127
 
     string label = "x";
     Point point = {x: 1};

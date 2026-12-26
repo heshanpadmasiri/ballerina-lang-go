@@ -35,113 +35,116 @@ main() -> nil|error{
     %4 = invoke-direct ballerina/lang.value:clone(%3) -> bb1;
   }
   bb1 {
-    %5 = invoke-direct $anon/.:A.init(%1,%4) -> bb2;
+    %5 = %4;
+    %6 = invoke-direct $anon/.:A.init(%1,%5) -> bb2;
   }
   bb2 {
-    %7 = %5 is nil
-    %7 ? bb3 : bb4;
+    %8 = %6 is nil
+    %8 ? bb3 : bb4;
   }
   bb3 {
-    %6 = %1;
+    %7 = %1;
     GOTO bb5;
   }
   bb4 {
-    %6 = %5;
+    %7 = %6;
     GOTO bb5;
   }
   bb5 {
-    x = %6;
-    %9 = x is object { int v }
-    %10 = %9;
-    %11 = invoke-direct ballerina/io:println(%10) -> bb6;
+    x = %7;
+    %10 = x is object { int v }
+    %11 = %10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
   }
   bb6 {
-    %12 = newObject $anon/.:A
-    %15 = ConstantLoad 2
-    %16 = %15;
-    %17 = ConstantLoad typedesc
-    %18 = invoke-direct ballerina/lang.value:cloneWithType(%16,%17) -> bb7;
+    %13 = newObject $anon/.:A
+    %16 = ConstantLoad 2
+    %17 = %16;
+    %18 = ConstantLoad typedesc
+    %19 = invoke-direct ballerina/lang.value:cloneWithType(%17,%18) -> bb7;
   }
   bb7 {
-    %19 = %18 is error
-    %19 ? bb8 : bb9;
+    %20 = %19 is error
+    %20 ? bb8 : bb9;
   }
   bb8 {
-    %0 = %18;
+    %0 = %19;
     return;
   }
   bb9 {
-    %14 = %18;
+    %15 = %19;
     GOTO bb10;
   }
   bb10 {
-    %20 = %14;
-    %21 = ConstantLoad typedesc
-    %22 = invoke-direct ballerina/lang.value:cloneWithType(%20,%21) -> bb11;
+    %21 = %15;
+    %22 = ConstantLoad typedesc
+    %23 = invoke-direct ballerina/lang.value:cloneWithType(%21,%22) -> bb11;
   }
   bb11 {
-    %23 = %22 is error
-    %23 ? bb12 : bb13;
+    %24 = %23 is error
+    %24 ? bb12 : bb13;
   }
   bb12 {
-    %0 = %22;
+    %0 = %23;
     return;
   }
   bb13 {
-    %13 = %22;
+    %14 = %23;
     GOTO bb14;
   }
   bb14 {
-    %24 = invoke-direct $anon/.:A.init(%12,%13) -> bb15;
+    %25 = %14;
+    %26 = invoke-direct $anon/.:A.init(%13,%25) -> bb15;
   }
   bb15 {
-    %26 = %24 is nil
-    %26 ? bb16 : bb17;
+    %28 = %26 is nil
+    %28 ? bb16 : bb17;
   }
   bb16 {
-    %25 = %12;
+    %27 = %13;
     GOTO bb18;
   }
   bb17 {
-    %25 = %24;
+    %27 = %26;
     GOTO bb18;
   }
   bb18 {
-    y = %25;
-    %28 = y is object { int v }
-    %29 = %28;
-    %30 = invoke-direct ballerina/io:println(%29) -> bb19;
+    y = %27;
+    %30 = y is object { int v }
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb19;
   }
   bb19 {
-    %31 = newObject $anon/.:A
-    %32 = ConstantLoad 3
-    %33 = %32;
-    %34 = invoke-direct ballerina/lang.value:clone(%33) -> bb20;
+    %33 = newObject $anon/.:A
+    %34 = ConstantLoad 3
+    %35 = %34;
+    %36 = invoke-direct ballerina/lang.value:clone(%35) -> bb20;
   }
   bb20 {
-    %35 = %34;
-    %36 = invoke-direct $anon/.:id(%35) -> bb21;
+    %37 = %36;
+    %38 = invoke-direct $anon/.:id(%37) -> bb21;
   }
   bb21 {
-    %37 = invoke-direct $anon/.:A.init(%31,%36) -> bb22;
+    %39 = %38;
+    %40 = invoke-direct $anon/.:A.init(%33,%39) -> bb22;
   }
   bb22 {
-    %39 = %37 is nil
-    %39 ? bb23 : bb24;
+    %42 = %40 is nil
+    %42 ? bb23 : bb24;
   }
   bb23 {
-    %38 = %31;
+    %41 = %33;
     GOTO bb25;
   }
   bb24 {
-    %38 = %37;
+    %41 = %40;
     GOTO bb25;
   }
   bb25 {
-    z = %38;
-    %41 = z is object { int v }
-    %42 = %41;
-    %43 = invoke-direct ballerina/io:println(%42) -> bb26;
+    z = %41;
+    %44 = z is object { int v }
+    %45 = %44;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb26;
   }
   bb26 {
     return;

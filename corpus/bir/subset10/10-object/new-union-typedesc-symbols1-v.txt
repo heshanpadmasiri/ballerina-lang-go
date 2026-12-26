@@ -56,79 +56,83 @@ main() -> nil{
     m = rec;
     %8 = newObject $anon/.:First
     %9 = fn is object { function run() returns nil }
-    %10 = ConstantLoad 1
-    %11 = invoke-direct $anon/.:First.init(%8,%9,%10) -> bb1;
+    %10 = %9;
+    %11 = ConstantLoad 1
+    %12 = %11;
+    %13 = invoke-direct $anon/.:First.init(%8,%10,%12) -> bb1;
   }
   bb1 {
-    %13 = %11 is nil
-    %13 ? bb2 : bb3;
+    %15 = %13 is nil
+    %15 ? bb2 : bb3;
   }
   bb2 {
-    %12 = %8;
+    %14 = %8;
     GOTO bb4;
   }
   bb3 {
-    %12 = %11;
+    %14 = %13;
     GOTO bb4;
   }
   bb4 {
-    a = %12;
-    %15 = newObject $anon/.:First
-    %16 = <function(int) returns int>(fn)
-    %17 = ConstantLoad 1
-    %18 = invoke-direct $anon/.:First.init(%15,%16,%17) -> bb5;
+    a = %14;
+    %17 = newObject $anon/.:First
+    %18 = <function(int) returns int>(fn)
+    %19 = ConstantLoad 1
+    %20 = %19;
+    %21 = invoke-direct $anon/.:First.init(%17,%18,%20) -> bb5;
   }
   bb5 {
-    %20 = %18 is nil
-    %20 ? bb6 : bb7;
+    %23 = %21 is nil
+    %23 ? bb6 : bb7;
   }
   bb6 {
-    %19 = %15;
+    %22 = %17;
     GOTO bb8;
   }
   bb7 {
-    %19 = %18;
+    %22 = %21;
     GOTO bb8;
   }
   bb8 {
-    b = %19;
-    %22 = newObject $anon/.:First
-    %23 = fp $anon/.:$default$0
-    $desugar$0 = %23;
-    %25 = <{| a: int, never... |}>(m)
-    %26 = ConstantLoad 1
-    %27 = invoke-direct $anon/.:First.init(%22,%25,%26) -> bb9;
+    b = %22;
+    %25 = newObject $anon/.:First
+    %26 = fp $anon/.:$default$0
+    $desugar$0 = %26;
+    %28 = <{| a: int, never... |}>(m)
+    %29 = ConstantLoad 1
+    %30 = %29;
+    %31 = invoke-direct $anon/.:First.init(%25,%28,%30) -> bb9;
   }
   bb9 {
-    %29 = %27 is nil
-    %29 ? bb10 : bb11;
+    %33 = %31 is nil
+    %33 ? bb10 : bb11;
   }
   bb10 {
-    %28 = %22;
+    %32 = %25;
     GOTO bb12;
   }
   bb11 {
-    %28 = %27;
+    %32 = %31;
     GOTO bb12;
   }
   bb12 {
-    c = %28;
-    %31 = invoke-indirect a.kind() as () -> bb13;
+    c = %32;
+    %35 = invoke-indirect a.kind() as () -> bb13;
   }
   bb13 {
-    %32 = invoke-direct ballerina/io:println(%31) -> bb14;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb14;
   }
   bb14 {
-    %33 = invoke-indirect b.kind() as () -> bb15;
+    %37 = invoke-indirect b.kind() as () -> bb15;
   }
   bb15 {
-    %34 = invoke-direct ballerina/io:println(%33) -> bb16;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb16;
   }
   bb16 {
-    %35 = invoke-indirect c.kind() as () -> bb17;
+    %39 = invoke-indirect c.kind() as () -> bb17;
   }
   bb17 {
-    %36 = invoke-direct ballerina/io:println(%35) -> bb18;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb18;
   }
   bb18 {
     return;

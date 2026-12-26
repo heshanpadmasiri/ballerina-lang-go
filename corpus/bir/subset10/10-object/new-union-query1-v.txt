@@ -75,7 +75,8 @@ main() -> nil{
   }
   bb4 {
     %20 = ConstantLoad 1
-    %21 = invoke-direct $anon/.:IntList.init(%7,$desugar$2,%20) -> bb6;
+    %21 = %20;
+    %22 = invoke-direct $anon/.:IntList.init(%7,$desugar$2,%21) -> bb6;
   }
   bb5 {
     %8 = (1, $desugar$3);
@@ -87,23 +88,23 @@ main() -> nil{
     GOTO bb2;
   }
   bb6 {
-    %23 = %21 is nil
-    %23 ? bb7 : bb8;
+    %24 = %22 is nil
+    %24 ? bb7 : bb8;
   }
   bb7 {
-    %22 = %7;
+    %23 = %7;
     GOTO bb9;
   }
   bb8 {
-    %22 = %21;
+    %23 = %22;
     GOTO bb9;
   }
   bb9 {
-    l = %22;
-    %25 = invoke-indirect l.kind() as () -> bb10;
+    l = %23;
+    %26 = invoke-indirect l.kind() as () -> bb10;
   }
   bb10 {
-    %26 = invoke-direct ballerina/io:println(%25) -> bb11;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb11;
   }
   bb11 {
     return;

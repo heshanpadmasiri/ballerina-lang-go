@@ -60,27 +60,28 @@ main() -> nil{
   }
   bb2 {
     %12 = ConstantLoad 1
-    %13 = invoke-direct $anon/.:XmlArg.init(%6,%11,%12) -> bb3;
+    %13 = %12;
+    %14 = invoke-direct $anon/.:XmlArg.init(%6,%11,%13) -> bb3;
   }
   bb3 {
-    %15 = %13 is nil
-    %15 ? bb4 : bb5;
+    %16 = %14 is nil
+    %16 ? bb4 : bb5;
   }
   bb4 {
-    %14 = %6;
+    %15 = %6;
     GOTO bb6;
   }
   bb5 {
-    %14 = %13;
+    %15 = %14;
     GOTO bb6;
   }
   bb6 {
-    s = %14;
-    %17 = invoke-direct $anon/.:show(s) -> bb7;
+    s = %15;
+    %18 = invoke-direct $anon/.:show(s) -> bb7;
   }
   bb7 {
-    %18 = s is object { int marker; xml value }
-    %18 ? bb8 : bb11;
+    %19 = s is object { int marker; xml value }
+    %19 ? bb8 : bb11;
   }
   bb8 {
     PushScopeFrame 7

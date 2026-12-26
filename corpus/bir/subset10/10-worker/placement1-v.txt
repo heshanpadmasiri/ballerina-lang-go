@@ -84,67 +84,68 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
     %2 = ConstantLoad 41
-    %3 = invoke-direct $anon/.:Counter.init(%1,%2) -> bb1;
+    %3 = %2;
+    %4 = invoke-direct $anon/.:Counter.init(%1,%3) -> bb1;
   }
   bb1 {
-    %5 = %3 is nil
-    %5 ? bb2 : bb3;
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
   }
   bb2 {
-    %4 = %1;
+    %5 = %1;
     GOTO bb4;
   }
   bb3 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb4;
   }
   bb4 {
-    counter = %4;
-    %8 = ConstantLoad value
-    %7 = counter[%8];
-    %9 = %7;
-    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
+    counter = %5;
+    %9 = ConstantLoad value
+    %8 = counter[%9];
+    %10 = %8;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb5;
   }
   bb5 {
-    %11 = invoke-indirect counter.doubled() as () -> bb6;
+    %12 = invoke-indirect counter.doubled() as () -> bb6;
   }
   bb6 {
-    %12 = %11;
-    %13 = invoke-direct ballerina/io:println(%12) -> bb7;
+    %13 = %12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb7;
   }
   bb7 {
-    %14 = newObject $anon/.:Greeter
-    %15 = invoke-direct $anon/.:Greeter.init(%14) -> bb8;
+    %15 = newObject $anon/.:Greeter
+    %16 = invoke-direct $anon/.:Greeter.init(%15) -> bb8;
   }
   bb8 {
-    %17 = %15 is nil
-    %17 ? bb9 : bb10;
+    %18 = %16 is nil
+    %18 ? bb9 : bb10;
   }
   bb9 {
-    %16 = %14;
+    %17 = %15;
     GOTO bb11;
   }
   bb10 {
-    %16 = %15;
+    %17 = %16;
     GOTO bb11;
   }
   bb11 {
-    greeter = %16;
-    %19 = ConstantLoad greeting
-    %20 = invoke-indirect greeter->[%19].$resource$get$greeting() as () -> bb12;
+    greeter = %17;
+    %20 = ConstantLoad greeting
+    %21 = invoke-indirect greeter->[%20].$resource$get$greeting() as () -> bb12;
   }
   bb12 {
-    greeting = %20;
-    %22 = invoke-direct ballerina/io:println(greeting) -> bb13;
+    greeting = %21;
+    %23 = invoke-direct ballerina/io:println(greeting) -> bb13;
   }
   bb13 {
-    %23 = closure_fp $anon/.:$anonFunc$_0
-    anon = %23;
-    %25 = invoke-indirect anon() as () -> bb14;
+    %24 = closure_fp $anon/.:$anonFunc$_0
+    anon = %24;
+    %26 = invoke-indirect anon() as () -> bb14;
   }
   bb14 {
-    %26 = %25;
-    %27 = invoke-direct ballerina/io:println(%26) -> bb15;
+    %27 = %26;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb15;
   }
   bb15 {
     return;

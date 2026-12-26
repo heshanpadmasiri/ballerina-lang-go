@@ -92,67 +92,69 @@ main() -> nil|error{
     %39 = invoke-direct ballerina/lang.value:clone(%38) -> bb16;
   }
   bb16 {
-    %40 = invoke-direct $anon/.:Holder.init(%36,%39) -> bb17;
+    %40 = %39;
+    %41 = invoke-direct $anon/.:Holder.init(%36,%40) -> bb17;
   }
   bb17 {
-    %42 = %40 is nil
-    %42 ? bb18 : bb19;
+    %43 = %41 is nil
+    %43 ? bb18 : bb19;
   }
   bb18 {
-    %41 = %36;
+    %42 = %36;
     GOTO bb20;
   }
   bb19 {
-    %41 = %40;
+    %42 = %41;
     GOTO bb20;
   }
   bb20 {
-    h1 = %41;
-    %45 = ConstantLoad val
-    %44 = h1[%45];
-    %46 = %44;
-    %47 = invoke-direct ballerina/io:println(%46) -> bb21;
+    h1 = %42;
+    %46 = ConstantLoad val
+    %45 = h1[%46];
+    %47 = %45;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb21;
   }
   bb21 {
-    %48 = newObject $anon/.:Holder
-    %50 = ConstantLoad 7
-    %51 = %50;
-    %52 = ConstantLoad typedesc
-    %53 = invoke-direct ballerina/lang.value:cloneWithType(%51,%52) -> bb22;
+    %49 = newObject $anon/.:Holder
+    %51 = ConstantLoad 7
+    %52 = %51;
+    %53 = ConstantLoad typedesc
+    %54 = invoke-direct ballerina/lang.value:cloneWithType(%52,%53) -> bb22;
   }
   bb22 {
-    %54 = %53 is error
-    %54 ? bb23 : bb24;
+    %55 = %54 is error
+    %55 ? bb23 : bb24;
   }
   bb23 {
-    %0 = %53;
+    %0 = %54;
     return;
   }
   bb24 {
-    %49 = %53;
+    %50 = %54;
     GOTO bb25;
   }
   bb25 {
-    %55 = invoke-direct $anon/.:Holder.init(%48,%49) -> bb26;
+    %56 = %50;
+    %57 = invoke-direct $anon/.:Holder.init(%49,%56) -> bb26;
   }
   bb26 {
-    %57 = %55 is nil
-    %57 ? bb27 : bb28;
+    %59 = %57 is nil
+    %59 ? bb27 : bb28;
   }
   bb27 {
-    %56 = %48;
+    %58 = %49;
     GOTO bb29;
   }
   bb28 {
-    %56 = %55;
+    %58 = %57;
     GOTO bb29;
   }
   bb29 {
-    h2 = %56;
-    %60 = ConstantLoad val
-    %59 = h2[%60];
-    %61 = %59;
-    %62 = invoke-direct ballerina/io:println(%61) -> bb30;
+    h2 = %58;
+    %62 = ConstantLoad val
+    %61 = h2[%62];
+    %63 = %61;
+    %64 = invoke-direct ballerina/io:println(%63) -> bb30;
   }
   bb30 {
     return;

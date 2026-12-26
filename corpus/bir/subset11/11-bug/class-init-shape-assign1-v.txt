@@ -98,87 +98,88 @@ main() -> nil|error{
   bb1 {
     $desugar$1 = %4;
     %6 = newObject $anon/.:WithArgs
-    %7 = invoke-direct $anon/.:WithArgs.init(%6,$desugar$0,$desugar$1) -> bb2;
+    %7 = $desugar$0;
+    %8 = invoke-direct $anon/.:WithArgs.init(%6,%7,$desugar$1) -> bb2;
   }
   bb2 {
-    %9 = %7 is nil
-    %9 ? bb3 : bb4;
+    %10 = %8 is nil
+    %10 ? bb3 : bb4;
   }
   bb3 {
-    %8 = %6;
+    %9 = %6;
     GOTO bb5;
   }
   bb4 {
-    %8 = %7;
+    %9 = %8;
     GOTO bb5;
   }
   bb5 {
-    p = %8;
-    %11 = invoke-indirect p.get() as () -> bb6;
+    p = %9;
+    %12 = invoke-indirect p.get() as () -> bb6;
   }
   bb6 {
-    %12 = %11;
-    %13 = invoke-direct ballerina/io:println(%12) -> bb7;
+    %13 = %12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb7;
   }
   bb7 {
-    %14 = newObject $anon/.:Plain
-    %15 = invoke-direct $anon/.:Plain.init(%14) -> bb8;
+    %15 = newObject $anon/.:Plain
+    %16 = invoke-direct $anon/.:Plain.init(%15) -> bb8;
   }
   bb8 {
-    %17 = %15 is nil
-    %17 ? bb9 : bb10;
+    %18 = %16 is nil
+    %18 ? bb9 : bb10;
   }
   bb9 {
-    %16 = %14;
+    %17 = %15;
     GOTO bb11;
   }
   bb10 {
-    %16 = %15;
+    %17 = %16;
     GOTO bb11;
   }
   bb11 {
-    w = %16;
-    %19 = invoke-indirect w.get() as () -> bb12;
+    w = %17;
+    %20 = invoke-indirect w.get() as () -> bb12;
   }
   bb12 {
-    %20 = %19;
-    %21 = invoke-direct ballerina/io:println(%20) -> bb13;
+    %21 = %20;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb13;
   }
   bb13 {
-    %23 = newObject $anon/.:Fallible
-    %24 = invoke-direct $anon/.:Fallible.init(%23) -> bb14;
+    %24 = newObject $anon/.:Fallible
+    %25 = invoke-direct $anon/.:Fallible.init(%24) -> bb14;
   }
   bb14 {
-    %26 = %24 is nil
-    %26 ? bb15 : bb16;
+    %27 = %25 is nil
+    %27 ? bb15 : bb16;
   }
   bb15 {
-    %25 = %23;
+    %26 = %24;
     GOTO bb17;
   }
   bb16 {
-    %25 = %24;
+    %26 = %25;
     GOTO bb17;
   }
   bb17 {
-    %27 = %25 is error
-    %27 ? bb18 : bb19;
+    %28 = %26 is error
+    %28 ? bb18 : bb19;
   }
   bb18 {
-    %0 = %25;
+    %0 = %26;
     return;
   }
   bb19 {
-    %22 = %25;
+    %23 = %26;
     GOTO bb20;
   }
   bb20 {
-    f = %22;
-    %29 = invoke-direct $anon/.:total(f) -> bb21;
+    f = %23;
+    %30 = invoke-direct $anon/.:total(f) -> bb21;
   }
   bb21 {
-    %30 = %29;
-    %31 = invoke-direct ballerina/io:println(%30) -> bb22;
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb22;
   }
   bb22 {
     return;

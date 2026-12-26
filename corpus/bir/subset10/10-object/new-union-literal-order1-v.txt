@@ -50,51 +50,53 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Decimal
     %2 = ConstantLoad 1.50
-    %3 = invoke-direct $anon/.:Decimal.init(%1,%2) -> bb1;
+    %3 = %2;
+    %4 = invoke-direct $anon/.:Decimal.init(%1,%3) -> bb1;
   }
   bb1 {
-    %5 = %3 is nil
-    %5 ? bb2 : bb3;
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
   }
   bb2 {
-    %4 = %1;
+    %5 = %1;
     GOTO bb4;
   }
   bb3 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb4;
   }
   bb4 {
-    d = %4;
-    %7 = newObject $anon/.:Decimal
-    %8 = ConstantLoad 1.50
-    %9 = invoke-direct $anon/.:Decimal.init(%7,%8) -> bb5;
+    d = %5;
+    %8 = newObject $anon/.:Decimal
+    %9 = ConstantLoad 1.50
+    %10 = %9;
+    %11 = invoke-direct $anon/.:Decimal.init(%8,%10) -> bb5;
   }
   bb5 {
-    %11 = %9 is nil
-    %11 ? bb6 : bb7;
+    %13 = %11 is nil
+    %13 ? bb6 : bb7;
   }
   bb6 {
-    %10 = %7;
+    %12 = %8;
     GOTO bb8;
   }
   bb7 {
-    %10 = %9;
+    %12 = %11;
     GOTO bb8;
   }
   bb8 {
-    e = %10;
-    %14 = d is object { decimal value }
-    %13 = %14;
-    %14 ? bb9 : bb10;
+    e = %12;
+    %16 = d is object { decimal value }
+    %15 = %16;
+    %16 ? bb9 : bb10;
   }
   bb9 {
-    %15 = e is object { decimal value }
-    %13 = %15;
+    %17 = e is object { decimal value }
+    %15 = %17;
     GOTO bb10;
   }
   bb10 {
-    %13 ? bb11 : bb13;
+    %15 ? bb11 : bb13;
   }
   bb11 {
     PushScopeFrame 8
@@ -112,56 +114,60 @@ main() -> nil{
     GOTO bb13;
   }
   bb13 {
-    PushScopeFrame 17
+    PushScopeFrame 21
     %0 = newObject $anon/.:Float
     %1 = ConstantLoad 1.5
-    %2 = ConstantLoad 1
-    %3 = invoke-direct $anon/.:Float.init(%0,%1,%2) -> bb14;
+    %2 = %1;
+    %3 = ConstantLoad 1
+    %4 = %3;
+    %5 = invoke-direct $anon/.:Float.init(%0,%2,%4) -> bb14;
   }
   bb14 {
-    %5 = %3 is nil
-    %5 ? bb15 : bb16;
+    %7 = %5 is nil
+    %7 ? bb15 : bb16;
   }
   bb15 {
-    %4 = %0;
+    %6 = %0;
     GOTO bb17;
   }
   bb16 {
-    %4 = %3;
+    %6 = %5;
     GOTO bb17;
   }
   bb17 {
-    f = %4;
-    %7 = newObject $anon/.:Float
-    %8 = ConstantLoad 1.5
-    %9 = ConstantLoad 1
-    %10 = invoke-direct $anon/.:Float.init(%7,%8,%9) -> bb18;
+    f = %6;
+    %9 = newObject $anon/.:Float
+    %10 = ConstantLoad 1.5
+    %11 = %10;
+    %12 = ConstantLoad 1
+    %13 = %12;
+    %14 = invoke-direct $anon/.:Float.init(%9,%11,%13) -> bb18;
   }
   bb18 {
-    %12 = %10 is nil
-    %12 ? bb19 : bb20;
+    %16 = %14 is nil
+    %16 ? bb19 : bb20;
   }
   bb19 {
-    %11 = %7;
+    %15 = %9;
     GOTO bb21;
   }
   bb20 {
-    %11 = %10;
+    %15 = %14;
     GOTO bb21;
   }
   bb21 {
-    g = %11;
-    %15 = f is object { float value }
-    %14 = %15;
-    %15 ? bb22 : bb23;
+    g = %15;
+    %19 = f is object { float value }
+    %18 = %19;
+    %19 ? bb22 : bb23;
   }
   bb22 {
-    %16 = g is object { float value }
-    %14 = %16;
+    %20 = g is object { float value }
+    %18 = %20;
     GOTO bb23;
   }
   bb23 {
-    %14 ? bb24 : bb26;
+    %18 ? bb24 : bb26;
   }
   bb24 {
     PushScopeFrame 8
@@ -179,56 +185,59 @@ main() -> nil{
     GOTO bb26;
   }
   bb26 {
-    PushScopeFrame 17
+    PushScopeFrame 20
     %0 = newObject $anon/.:HexFloat
     %1 = ConstantLoad 5
-    %2 = ConstantLoad x
-    %3 = invoke-direct $anon/.:HexFloat.init(%0,%1,%2) -> bb27;
+    %2 = %1;
+    %3 = ConstantLoad x
+    %4 = invoke-direct $anon/.:HexFloat.init(%0,%2,%3) -> bb27;
   }
   bb27 {
-    %5 = %3 is nil
-    %5 ? bb28 : bb29;
+    %6 = %4 is nil
+    %6 ? bb28 : bb29;
   }
   bb28 {
-    %4 = %0;
+    %5 = %0;
     GOTO bb30;
   }
   bb29 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb30;
   }
   bb30 {
-    h = %4;
-    %7 = newObject $anon/.:HexDecimal
-    %8 = ConstantLoad 5
-    %9 = ConstantLoad 1
-    %10 = invoke-direct $anon/.:HexDecimal.init(%7,%8,%9) -> bb31;
+    h = %5;
+    %8 = newObject $anon/.:HexDecimal
+    %9 = ConstantLoad 5
+    %10 = %9;
+    %11 = ConstantLoad 1
+    %12 = %11;
+    %13 = invoke-direct $anon/.:HexDecimal.init(%8,%10,%12) -> bb31;
   }
   bb31 {
-    %12 = %10 is nil
-    %12 ? bb32 : bb33;
+    %15 = %13 is nil
+    %15 ? bb32 : bb33;
   }
   bb32 {
-    %11 = %7;
+    %14 = %8;
     GOTO bb34;
   }
   bb33 {
-    %11 = %10;
+    %14 = %13;
     GOTO bb34;
   }
   bb34 {
-    i = %11;
-    %15 = h is object { float value }
-    %14 = %15;
-    %15 ? bb35 : bb36;
+    i = %14;
+    %18 = h is object { float value }
+    %17 = %18;
+    %18 ? bb35 : bb36;
   }
   bb35 {
-    %16 = i is object { decimal value }
-    %14 = %16;
+    %19 = i is object { decimal value }
+    %17 = %19;
     GOTO bb36;
   }
   bb36 {
-    %14 ? bb37 : bb39;
+    %17 ? bb37 : bb39;
   }
   bb37 {
     PushScopeFrame 8

@@ -22,47 +22,48 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:IntValue
     %2 = ConstantLoad 1
-    %3 = invoke-direct $anon/.:IntValue.init(%1,%2) -> bb1;
+    %3 = %2;
+    %4 = invoke-direct $anon/.:IntValue.init(%1,%3) -> bb1;
   }
   bb1 {
-    %5 = %3 is nil
-    %5 ? bb2 : bb3;
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
   }
   bb2 {
-    %4 = %1;
+    %5 = %1;
     GOTO bb4;
   }
   bb3 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb4;
   }
   bb4 {
-    fromConst = %4;
-    %7 = fromConst is object
-    %8 = %7;
-    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
+    fromConst = %5;
+    %8 = fromConst is object
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb5 {
-    %10 = newObject $anon/.:StringValue
-    %11 = invoke-direct $anon/.:StringValue.init(%10,laterGlobal) -> bb6;
+    %11 = newObject $anon/.:StringValue
+    %12 = invoke-direct $anon/.:StringValue.init(%11,laterGlobal) -> bb6;
   }
   bb6 {
-    %13 = %11 is nil
-    %13 ? bb7 : bb8;
+    %14 = %12 is nil
+    %14 ? bb7 : bb8;
   }
   bb7 {
-    %12 = %10;
+    %13 = %11;
     GOTO bb9;
   }
   bb8 {
-    %12 = %11;
+    %13 = %12;
     GOTO bb9;
   }
   bb9 {
-    fromGlobal = %12;
-    %15 = fromGlobal is object
-    %16 = %15;
-    %17 = invoke-direct ballerina/io:println(%16) -> bb10;
+    fromGlobal = %13;
+    %16 = fromGlobal is object
+    %17 = %16;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb10;
   }
   bb10 {
     return;

@@ -27,26 +27,28 @@ main() -> nil{
     %4 = invoke-direct ballerina/lang.string:length(s) -> bb1;
   }
   bb1 {
-    %5 = ConstantLoad 0
-    %6 = invoke-direct $anon/.:IntHolder.init(%3,%4,%5) -> bb2;
+    %5 = %4;
+    %6 = ConstantLoad 0
+    %7 = %6;
+    %8 = invoke-direct $anon/.:IntHolder.init(%3,%5,%7) -> bb2;
   }
   bb2 {
-    %8 = %6 is nil
-    %8 ? bb3 : bb4;
+    %10 = %8 is nil
+    %10 ? bb3 : bb4;
   }
   bb3 {
-    %7 = %3;
+    %9 = %3;
     GOTO bb5;
   }
   bb4 {
-    %7 = %6;
+    %9 = %8;
     GOTO bb5;
   }
   bb5 {
-    h = %7;
-    %10 = h is object
-    %11 = %10;
-    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
+    h = %9;
+    %12 = h is object
+    %13 = %12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb6;
   }
   bb6 {
     return;

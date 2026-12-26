@@ -229,32 +229,33 @@ main() -> nil{
   }
   bb36 {
     %90 = newObject $anon/.:Box
-    %91 = ConstantLoad x
-    %92 = ConstantLoad 11
-    %93 = ConstantLoad y
-    %94 = ConstantLoad 12
-    %95 = ConstantLoad z
-    %96 = ConstantLoad 13
-    %97 = newMap {| x: int, y: int, z: int, never... |}{%91=%92, %93=%94, %95=%96}
-    %98 = invoke-direct $anon/.:Box.init(%90,p,%97) -> bb37;
+    %91 = p;
+    %92 = ConstantLoad x
+    %93 = ConstantLoad 11
+    %94 = ConstantLoad y
+    %95 = ConstantLoad 12
+    %96 = ConstantLoad z
+    %97 = ConstantLoad 13
+    %98 = newMap {| x: int, y: int, z: int, never... |}{%92=%93, %94=%95, %96=%97}
+    %99 = invoke-direct $anon/.:Box.init(%90,%91,%98) -> bb37;
   }
   bb37 {
-    %100 = %98 is nil
-    %100 ? bb38 : bb39;
+    %101 = %99 is nil
+    %101 ? bb38 : bb39;
   }
   bb38 {
-    %99 = %90;
+    %100 = %90;
     GOTO bb40;
   }
   bb39 {
-    %99 = %98;
+    %100 = %99;
     GOTO bb40;
   }
   bb40 {
-    supplied = %99;
-    %103 = ConstantLoad value
-    %102 = supplied[%103];
-    %104 = invoke-direct ballerina/io:println(%102) -> bb41;
+    supplied = %100;
+    %104 = ConstantLoad value
+    %103 = supplied[%104];
+    %105 = invoke-direct ballerina/io:println(%103) -> bb41;
   }
   bb41 {
     return;

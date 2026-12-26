@@ -59,24 +59,25 @@ main() -> nil{
   bb2 {
     $desugar$1 = %3;
     %5 = newObject $anon/.:Counter
-    %6 = invoke-direct $anon/.:Counter.init(%5,$desugar$0,$desugar$1) -> bb3;
+    %6 = $desugar$1;
+    %7 = invoke-direct $anon/.:Counter.init(%5,$desugar$0,%6) -> bb3;
   }
   bb3 {
-    %8 = %6 is nil
-    %8 ? bb4 : bb5;
+    %9 = %7 is nil
+    %9 ? bb4 : bb5;
   }
   bb4 {
-    %7 = %5;
+    %8 = %5;
     GOTO bb6;
   }
   bb5 {
-    %7 = %6;
+    %8 = %7;
     GOTO bb6;
   }
   bb6 {
-    defaulted = %7;
-    %10 = defaulted is object { private int count; function describe() returns string; private string label }
-    %10 ? bb7 : bb10;
+    defaulted = %8;
+    %11 = defaulted is object { private int count; function describe() returns string; private string label }
+    %11 ? bb7 : bb10;
   }
   bb7 {
     PushScopeFrame 2
@@ -90,28 +91,29 @@ main() -> nil{
     GOTO bb10;
   }
   bb10 {
-    PushScopeFrame 8
+    PushScopeFrame 9
     %0 = newObject $anon/.:Counter
     %1 = ConstantLoad named
     %2 = ConstantLoad 7
-    %3 = invoke-direct $anon/.:Counter.init(%0,%1,%2) -> bb11;
+    %3 = %2;
+    %4 = invoke-direct $anon/.:Counter.init(%0,%1,%3) -> bb11;
   }
   bb11 {
-    %5 = %3 is nil
-    %5 ? bb12 : bb13;
+    %6 = %4 is nil
+    %6 ? bb12 : bb13;
   }
   bb12 {
-    %4 = %0;
+    %5 = %0;
     GOTO bb14;
   }
   bb13 {
-    %4 = %3;
+    %5 = %4;
     GOTO bb14;
   }
   bb14 {
-    named = %4;
-    %7 = named is object { private int count; function describe() returns string; private string label }
-    %7 ? bb15 : bb18;
+    named = %5;
+    %8 = named is object { private int count; function describe() returns string; private string label }
+    %8 ? bb15 : bb18;
   }
   bb15 {
     PushScopeFrame 2
@@ -125,7 +127,7 @@ main() -> nil{
     GOTO bb18;
   }
   bb18 {
-    PushScopeFrame 13
+    PushScopeFrame 14
     %0 = invoke-direct $anon/.:$default$0() -> bb19;
   }
   bb19 {
@@ -134,25 +136,26 @@ main() -> nil{
     %3 = - %2;
     $desugar$3 = %3;
     %5 = newObject $anon/.:Counter
-    %6 = invoke-direct $anon/.:Counter.init(%5,$desugar$2,$desugar$3) -> bb20;
+    %6 = $desugar$3;
+    %7 = invoke-direct $anon/.:Counter.init(%5,$desugar$2,%6) -> bb20;
   }
   bb20 {
-    %8 = %6 is nil
-    %8 ? bb21 : bb22;
+    %9 = %7 is nil
+    %9 ? bb21 : bb22;
   }
   bb21 {
-    %7 = %5;
+    %8 = %5;
     GOTO bb23;
   }
   bb22 {
-    %7 = %6;
+    %8 = %7;
     GOTO bb23;
   }
   bb23 {
-    failed = %7;
-    %10 = failed is error
-    %11 = %10;
-    %12 = invoke-direct ballerina/io:println(%11) -> bb24;
+    failed = %8;
+    %11 = failed is error
+    %12 = %11;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb24;
   }
   bb24 {
     PopScopeFrame

@@ -51,35 +51,37 @@ main() -> nil{
     GOTO bb3;
   }
   bb3 {
-    %15 = ConstantLoad 1
-    %16 = %15;
-    %14 = == x %16;
-    %13 = %14;
-    %14 ? bb4 : bb5;
+    %13 = %10;
+    %16 = ConstantLoad 1
+    %17 = %16;
+    %15 = == x %17;
+    %14 = %15;
+    %15 ? bb4 : bb5;
   }
   bb4 {
-    %13 = y;
+    %14 = y;
     GOTO bb5;
   }
   bb5 {
-    %17 = invoke-direct $anon/.:IntArgs.init(%9,%10,%13) -> bb6;
+    %18 = %14;
+    %19 = invoke-direct $anon/.:IntArgs.init(%9,%13,%18) -> bb6;
   }
   bb6 {
-    %19 = %17 is nil
-    %19 ? bb7 : bb8;
+    %21 = %19 is nil
+    %21 ? bb7 : bb8;
   }
   bb7 {
-    %18 = %9;
+    %20 = %9;
     GOTO bb9;
   }
   bb8 {
-    %18 = %17;
+    %20 = %19;
     GOTO bb9;
   }
   bb9 {
-    a = %18;
-    %21 = a is object { boolean flag; int value }
-    %21 ? bb10 : bb12;
+    a = %20;
+    %23 = a is object { boolean flag; int value }
+    %23 ? bb10 : bb12;
   }
   bb10 {
     PushScopeFrame 8
@@ -97,7 +99,7 @@ main() -> nil{
     GOTO bb12;
   }
   bb12 {
-    PushScopeFrame 10
+    PushScopeFrame 11
     %0 = newObject $anon/.:StringArgs
     %2 = (1, x) is string
     %2 ? bb13 : bb14;
@@ -120,24 +122,25 @@ main() -> nil{
     GOTO bb17;
   }
   bb17 {
-    %5 = invoke-direct $anon/.:StringArgs.init(%0,%1,%4) -> bb18;
+    %5 = %4;
+    %6 = invoke-direct $anon/.:StringArgs.init(%0,%1,%5) -> bb18;
   }
   bb18 {
-    %7 = %5 is nil
-    %7 ? bb19 : bb20;
+    %8 = %6 is nil
+    %8 ? bb19 : bb20;
   }
   bb19 {
-    %6 = %0;
+    %7 = %0;
     GOTO bb21;
   }
   bb20 {
-    %6 = %5;
+    %7 = %6;
     GOTO bb21;
   }
   bb21 {
-    o = %6;
-    %9 = o is object { boolean flag; string value }
-    %9 ? bb22 : bb24;
+    o = %7;
+    %10 = o is object { boolean flag; string value }
+    %10 ? bb22 : bb24;
   }
   bb22 {
     PushScopeFrame 7
@@ -175,7 +178,7 @@ main() -> nil{
     GOTO bb28;
   }
   bb28 {
-    PushScopeFrame 18
+    PushScopeFrame 19
     %0 = ConstantLoad q
     z = %0;
     %2 = newObject $anon/.:StringArgs
@@ -200,7 +203,8 @@ main() -> nil{
     %9 = invoke-direct ballerina/lang.string:length(z) -> bb34;
   }
   bb33 {
-    %13 = invoke-direct $anon/.:StringArgs.init(%2,%3,%6) -> bb35;
+    %13 = %6;
+    %14 = invoke-direct $anon/.:StringArgs.init(%2,%3,%13) -> bb35;
   }
   bb34 {
     %10 = %9;
@@ -211,21 +215,21 @@ main() -> nil{
     GOTO bb33;
   }
   bb35 {
-    %15 = %13 is nil
-    %15 ? bb36 : bb37;
+    %16 = %14 is nil
+    %16 ? bb36 : bb37;
   }
   bb36 {
-    %14 = %2;
+    %15 = %2;
     GOTO bb38;
   }
   bb37 {
-    %14 = %13;
+    %15 = %14;
     GOTO bb38;
   }
   bb38 {
-    t = %14;
-    %17 = t is object { boolean flag; string value }
-    %17 ? bb39 : bb41;
+    t = %15;
+    %18 = t is object { boolean flag; string value }
+    %18 ? bb39 : bb41;
   }
   bb39 {
     PushScopeFrame 7
@@ -242,7 +246,7 @@ main() -> nil{
     GOTO bb41;
   }
   bb41 {
-    PushScopeFrame 13
+    PushScopeFrame 14
     %0 = ConstantLoad failed
     %1 = newError error(%0)
     u = %1;
@@ -259,28 +263,29 @@ main() -> nil{
   }
   bb44 {
     %7 = ConstantLoad true
-    %8 = invoke-direct $anon/.:StringArgs.init(%3,%4,%7) -> bb46;
+    %8 = %7;
+    %9 = invoke-direct $anon/.:StringArgs.init(%3,%4,%8) -> bb46;
   }
   bb45 {
     %4 = %6;
     GOTO bb44;
   }
   bb46 {
-    %10 = %8 is nil
-    %10 ? bb47 : bb48;
+    %11 = %9 is nil
+    %11 ? bb47 : bb48;
   }
   bb47 {
-    %9 = %3;
+    %10 = %3;
     GOTO bb49;
   }
   bb48 {
-    %9 = %8;
+    %10 = %9;
     GOTO bb49;
   }
   bb49 {
-    m = %9;
-    %12 = m is object { boolean flag; string value }
-    %12 ? bb50 : bb52;
+    m = %10;
+    %13 = m is object { boolean flag; string value }
+    %13 ? bb50 : bb52;
   }
   bb50 {
     PushScopeFrame 3
@@ -306,13 +311,15 @@ main() -> nil{
     %2 ? bb54 : bb55;
   }
   bb54 {
-    PushScopeFrame 16
+    PushScopeFrame 18
     %0 = newObject $anon/.:IntArgs
-    %2 = (1, i);
-    %3 = ConstantLoad 0
-    %4 = %3;
-    %1 = == %2 %4;
-    %5 = invoke-direct $anon/.:IntArgs.init(%0,(1, i),%1) -> bb56;
+    %1 = (1, i);
+    %3 = (1, i);
+    %4 = ConstantLoad 0
+    %5 = %4;
+    %2 = == %3 %5;
+    %6 = %2;
+    %7 = invoke-direct $anon/.:IntArgs.init(%0,%1,%6) -> bb56;
   }
   bb55 {
     PopScopeFrame
@@ -323,29 +330,29 @@ main() -> nil{
     return;
   }
   bb56 {
-    %7 = %5 is nil
-    %7 ? bb57 : bb58;
+    %9 = %7 is nil
+    %9 ? bb57 : bb58;
   }
   bb57 {
-    %6 = %0;
+    %8 = %0;
     GOTO bb59;
   }
   bb58 {
-    %6 = %5;
+    %8 = %7;
     GOTO bb59;
   }
   bb59 {
-    w = %6;
-    %9 = w is object { boolean flag; int value }
-    %10 = %9;
-    %11 = invoke-direct ballerina/io:println(%10) -> bb60;
+    w = %8;
+    %11 = w is object { boolean flag; int value }
+    %12 = %11;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb60;
   }
   bb60 {
-    %13 = (1, i);
-    %14 = ConstantLoad 1
-    %15 = %14;
-    %12 = + %13 %15;
-    (1, i) = %12;
+    %15 = (1, i);
+    %16 = ConstantLoad 1
+    %17 = %16;
+    %14 = + %15 %17;
+    (1, i) = %14;
     PopScopeFrame
     GOTO bb53;
   }
@@ -366,25 +373,27 @@ $anonFunc$_0() -> boolean{
     GOTO bb3;
   }
   bb3 {
-    %5 = ConstantLoad true
-    %6 = invoke-direct $anon/.:IntArgs.init(%1,%2,%5) -> bb4;
+    %5 = %2;
+    %6 = ConstantLoad true
+    %7 = %6;
+    %8 = invoke-direct $anon/.:IntArgs.init(%1,%5,%7) -> bb4;
   }
   bb4 {
-    %8 = %6 is nil
-    %8 ? bb5 : bb6;
+    %10 = %8 is nil
+    %10 ? bb5 : bb6;
   }
   bb5 {
-    %7 = %1;
+    %9 = %1;
     GOTO bb7;
   }
   bb6 {
-    %7 = %6;
+    %9 = %8;
     GOTO bb7;
   }
   bb7 {
-    inner = %7;
-    %10 = inner is object { boolean flag; int value }
-    %0 = %10;
+    inner = %9;
+    %12 = inner is object { boolean flag; int value }
+    %0 = %12;
     return;
   }
 }

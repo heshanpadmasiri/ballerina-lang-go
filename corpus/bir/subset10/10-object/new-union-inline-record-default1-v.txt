@@ -62,32 +62,33 @@ main() -> nil{
     $desugar$0 = %7;
     %9 = <{| a: int, never... |}>(y)
     %10 = ConstantLoad 1
-    %11 = invoke-direct $anon/.:First.init(%6,%9,%10) -> bb1;
+    %11 = %10;
+    %12 = invoke-direct $anon/.:First.init(%6,%9,%11) -> bb1;
   }
   bb1 {
-    %13 = %11 is nil
-    %13 ? bb2 : bb3;
+    %14 = %12 is nil
+    %14 ? bb2 : bb3;
   }
   bb2 {
-    %12 = %6;
+    %13 = %6;
     GOTO bb4;
   }
   bb3 {
-    %12 = %11;
+    %13 = %12;
     GOTO bb4;
   }
   bb4 {
-    c = %12;
-    %15 = invoke-indirect c.kind() as () -> bb5;
+    c = %13;
+    %16 = invoke-indirect c.kind() as () -> bb5;
   }
   bb5 {
-    %16 = invoke-direct ballerina/io:println(%15) -> bb6;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb6;
   }
   bb6 {
-    %18 = ConstantLoad a
-    %17 = c[%18];
-    %19 = %17;
-    %20 = invoke-direct ballerina/io:println(%19) -> bb7;
+    %19 = ConstantLoad a
+    %18 = c[%19];
+    %20 = %18;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb7;
   }
   bb7 {
     return;
