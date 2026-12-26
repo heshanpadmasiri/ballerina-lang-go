@@ -36,7 +36,7 @@ client class Cl {
     }
 }
 
-final auth:ListenerBasicAuthProvider provider = new Local();
+final auth:ListenerBasicAuthProvider provider = new Local(); // @error
 
 function init() {
     auth:UserDetails|auth:Error d = provider.authenticate("x"); // @error

@@ -30,12 +30,12 @@ class LineGen {
     }
 }
 
-final Gen gen = new;
-final stream<string, error?> lines = new (new LineGen());
+final Gen gen = new; // @error
+final stream<string, error?> lines = new (new LineGen()); // @error
 
 function init() returns error? {
-    check io:fileWriteLinesFromStream("out.txt", lines); // @error
-    stream<int> s = new (gen); // @error
+    check io:fileWriteLinesFromStream("out.txt", lines);
+    stream<int> s = new (gen);
     record {| int value; |}? r = s.next(); // @error
     io:println(r);
     var close = function (stream<int> t) {

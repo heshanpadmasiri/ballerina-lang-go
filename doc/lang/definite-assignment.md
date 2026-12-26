@@ -170,6 +170,26 @@ var f = function () returns int
 x = 1;          // too late for f
 ```
 
+### If E is an XML step with an extension, `E1/*[E2]` or `E1/*.m(E2, …, En)`
+
+- x is definitely assigned before E1 iff x is definitely assigned before E.
+- x is definitely assigned before E2 iff x is definitely assigned after E1, and before Ei iff x is definitely assigned
+  after Ei-1, for i in 3, …, n.
+- x is definitely assigned after E iff x is definitely assigned after E1. (E2, …, En are evaluated for each item that E1
+  gives, and there may be none.)
+
+The same rule applies to the steps `/<n>` and `/**/<n>`, and to a step with several extensions, whose operands are
+evaluated in order.
+
+Lean: `xmlStepExpr` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean);
+`stepped_not_checked` in [Never.lean](../proof/definite-assignment/DefiniteAssignment/Never.lean).
+
+```ballerina
+int x;
+xml r = items/*.get(fatal()); // fatal returns never
+_ = x;          // error: items may be empty
+```
+
 ### If E has any other form with operands E1, …, En
 
 - x is definitely assigned before E1 iff x is definitely assigned before E.
@@ -179,21 +199,24 @@ x = 1;          // too late for f
 
 This covers list, mapping, table, object and error constructors, templates, member and field access, calls, `new`,
 method references, type casts, `typeof`, `is`, `checkpanic`, the arithmetic, bitwise, shift, range, relational,
-equality and unary operators, XML navigation, `start`, `wait`, send, receive, `flush` and `commit`.
+equality and unary operators, XML filters, XML steps without an extension, `start`, `wait`, send, receive, `flush` and `commit`.
+
+The operands of `start f(E1, …, En)` are those of the call, not the call itself. The call runs on another strand, so
+that its static type is `never` does not matter.
 
 Lean: `operation`, `sequence` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean).
 
 ### 2.1 Query expressions and query actions
 
 Let Q be a query. Its clauses run in order, and those after a `from` or `join` run once for each member, possibly
-zero times.
+zero times. The expressions of `limit` and `collect` clauses are the exception: they run once.
 
 #### If Q has the form `from T P in E1 …`
 
 - x is definitely assigned before E1 iff x is definitely assigned before the `from` clause.
 - x is definitely assigned before the next clause iff x is declared by P or x is definitely assigned after E1.
-- x is definitely assigned after Q iff x is definitely assigned after E1. Nothing that a later clause assigns
-  counts.
+- x is definitely assigned after Q iff x is definitely assigned after E1, or after a `limit` or `collect` clause of
+  Q. Nothing that another clause assigns counts.
 
 Lean: `fromClause` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean).
 
@@ -221,12 +244,17 @@ Lean: `letClause` in [Constructs.lean](../proof/definite-assignment/DefiniteAssi
 
 #### If a clause has the form `join T P in E1 on E2 equals E3`
 
-- x is definitely assigned before E1 iff x is definitely assigned before the clause.
-- x is definitely assigned before E2 iff x is declared by P or x is definitely assigned after E1.
-- x is definitely assigned before E3 iff x is definitely assigned after E2.
-- x is definitely assigned before the next clause iff x is definitely assigned after E3.
+The compiler evaluates E2 before E1.
 
-Lean: `joinClause` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean).
+- x is definitely assigned before E2 iff x is definitely assigned before the clause.
+- x is definitely assigned before E1 iff x is definitely assigned after E2.
+- x is definitely assigned before E3 iff x is declared by P or x is definitely assigned after E1.
+- x is definitely assigned before the next clause iff x is definitely assigned after E3. For an `outer join`, iff x is
+  definitely assigned before E3, since E3 is not evaluated when E1 has no member, and the next clause still runs.
+
+Lean: `joinClause` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean);
+`joinedOn_not_checked`, `joinedOuter_not_checked` in
+[Never.lean](../proof/definite-assignment/DefiniteAssignment/Never.lean).
 
 #### If a clause has the form `group by K`
 
@@ -241,8 +269,26 @@ Lean: `groupByClause` in [Constructs.lean](../proof/definite-assignment/Definite
 
 Lean: `wrapper` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean).
 
-`order by`, `limit`, `select`, `collect` and `on conflict` follow the last rule of section 2: their expressions are
-evaluated in order.
+#### If a clause has the form `limit E1` or `collect E1`
+
+E1 is evaluated once, whatever the members, so what the clauses before it assign does not count.
+
+- x is definitely assigned before E1 iff x is declared by a clause of Q before it, or x is definitely assigned after the
+  collection of the first `from` clause of Q, or after an earlier `limit` clause of Q.
+
+Lean: `limitClause`, `collectClause` in
+[Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean); `collected_not_checked` in
+[Never.lean](../proof/definite-assignment/DefiniteAssignment/Never.lean).
+
+```ballerina
+int x;
+int[] ys = from int i in xs
+    where check error("stop") // type never
+    limit x     // error: evaluated even if xs is empty
+    select i;
+```
+
+`order by`, `select` and `on conflict` follow the last rule of section 2: their expressions are evaluated in order.
 
 ## 3. Statements
 
@@ -318,10 +364,10 @@ x += 1;         // error
 
 ### If S has the form `E1[E2] = E3;` or `E1.f = E3;`, where E1 is not `self`
 
-- No variable is assigned. The operands follow the last rule of section 2, so a variable in E1 must be definitely
-  assigned.
+- No variable is assigned. The operands follow the last rule of section 2, in the order E3, E1, E2, since the value is
+  evaluated before the target. So a variable in E1 must be definitely assigned.
 
-Lean: `operation` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean).
+Lean: `memberAssignmentStmt` in [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean).
 
 ```ballerina
 int[] a;
@@ -613,24 +659,33 @@ must be in the failure set of the `retry` body. If the body has no check, `shoul
 
 | If the construct is | then these must be definitely assigned |
 |---|---|
-| a call or `start` of a function or method of this module, including client remote method calls and resource access | every variable of this module |
+| a call or `start` of a function of this module | every variable of this module |
+| a method call on an object or a stream, a client remote method call or a client resource access, or a `start` of one | every variable of this module |
 | `new` of a class of this module, or an object constructor | every variable of this module |
-| a mapping or error constructor that leaves out a field whose default is defined in this module and is not a constant expression | every variable of this module |
-| `foreach`, `from` or `join` over an object whose class is in this module (it calls `iterator` and `next`) | every variable of this module |
+| a mapping or error constructor that leaves out, or has a spread that may leave out, a field whose default is defined in this module and is not a constant expression | every variable of this module |
+| `foreach`, `from` or `join` over an object or a stream, other than a range expression (it calls methods such as `iterator` and `next`) | every variable of this module |
 | `retry<T>` where T is a class of this module (it calls `init` and `shouldRetry`) | every variable of this module |
-| a call through a function value | every variable of this module |
-| a function or method of this module used as a value, such as `f` in `xs.map(f)` | every variable of this module |
+| a call or `start` of a function value | every variable of this module |
+| a function of this module used as a value, such as `f` in `xs.map(f)`, or a method of any object used as a value | every variable of this module |
 | `self` used for anything other than `self.x`, such as `f(self)`, `self.m()` or `return self` | every field of the object |
 | `t.@a` where t is a typedesc value, not the name of a type | every annotation value of this module that is not constant |
-| a call, `new` or default that runs only code of an imported module | nothing more: imported code reads only variables of other modules, which are always definitely assigned |
+| a call or `start` of an imported function, `new` of an imported class, or a default defined in an imported module | nothing more: imported code reads only variables of other modules, which are always definitely assigned |
+
+The rule for a method call does not depend on the static type of the object. That type says which methods the object has,
+not which class it is of, and a method of an imported class can run code of this module: `start` of a listener runs the
+methods of the services attached to it. It is the same for a function value, which can be any function. A method call on
+any other value, such as `xs.map(f)` where `xs` is a list, calls a function of the language library, so it is a call of
+an imported function.
 
 A call that is not on `self` does not require the fields to be definitely assigned, because the called code has no
 reference to the object.
 
 Lean: `rdOf`, `Operation.target`, `Unchanged.target` in
 [Constructs.lean](../proof/definite-assignment/DefiniteAssignment/Constructs.lean); `Checked` in
-[References.lean](../proof/definite-assignment/DefiniteAssignment/References.lean); `no_field_read_without_escape`
-in [Escape.lean](../proof/definite-assignment/DefiniteAssignment/Escape.lean).
+[References.lean](../proof/definite-assignment/DefiniteAssignment/References.lean); `methodsImported_unsound`,
+`viaMethod_not_checked`, `viaValue_not_checked` in
+[Init.lean](../proof/definite-assignment/DefiniteAssignment/Init.lean); `no_field_read_without_escape` in
+[Escape.lean](../proof/definite-assignment/DefiniteAssignment/Escape.lean).
 
 ### 5.2 Default expressions
 
@@ -703,13 +758,14 @@ var g = function () returns int
 ```
 
 **Consequence.** A module-level initializer cannot run code of this module, use one of its functions as a value, or
-call through a function value. By 5.1, that requires every variable of this module to be definitely assigned,
+call a function value or a method of an object. By 5.1, that requires every variable of this module to be definitely assigned,
 including v itself. v is never definitely assigned before its own initializer: naming v in E is a cycle.
 
 ```ballerina
 int a = f();                 // error, f of this module
 final C c = new;             // error, C of this module
 int[] n = [1].map(f);        // error, f of this module
+int o = obj.size();          // error, a method call
 int k = m:f();               // OK, m is imported
 int[] q = [1].map(function (int i) returns int => i);  // OK
 ```
@@ -721,7 +777,7 @@ no theorem that states it in general.
 
 - A variable x of this module is definitely assigned before B iff x has an initializer.
 - Section 5.1 applies in B: until every variable of this module is definitely assigned, B cannot run code of this
-  module.
+  module, call a function value or call a method of an object.
 - It is an error if a variable of this module is not definitely assigned after B, or not definitely assigned after E
   in a `return E;` whose static type is not a subtype of `error`.
 - Nothing is required at a `return E;` whose static type is a subtype of `error`, at a failed `check` that leaves B,
@@ -836,6 +892,13 @@ Lean: `F_sound`, `failureSet_sound` in [Sound.lean](../proof/definite-assignment
 
 - **The compiler.** The theorems relate the rules to a model of execution written in Lean. They do not show that the
   model matches the interpreter, or that the compiler computes these rules.
+- **Known evaluation order bugs.** The rules evaluate operands in the order of the language specification. The compiler
+  evaluates the key of a member access before the container
+  ([#1634](https://github.com/ballerina-nutcracker/ballerina/issues/1634),
+  [#1789](https://github.com/ballerina-nutcracker/ballerina/issues/1789)), and the arguments of a method call that omits
+  a defaultable argument before the receiver
+  ([#2083](https://github.com/ballerina-nutcracker/ballerina/issues/2083)). Until those are fixed, a program can read x
+  with no value in `E1[x]` or `E1.m(x)` when E1 has an operand of type `never`.
 - **Constant conditions.** `if` and `while` treat only the literals `true` and `false` specially. A condition such
   as `(true)`, or a constant whose type is the singleton `true`, is an ordinary condition in the proof.
 - **Facts from the type checker.** The proof takes as given that a match is exhaustive, that an expression has type
@@ -849,11 +912,12 @@ Lean: `F_sound`, `failureSet_sound` in [Sound.lean](../proof/definite-assignment
   defaults, marked as a proposal, which is not used here.
 - **Typedesc values given to imported code.** Imported code can run a default, or read an annotation value, of this
   module through one. The model does not cover this.
-- **Starting a listener inside `init`.** The rules hold only if such a call is treated as a call through a function
-  value. An imported function that starts a listener is not covered.
+- **Starting a listener inside `init`.** Calling the listener's `start` is a method call, so it needs every variable of
+  this module. An imported function that starts a listener is not covered.
 
 How the wording was checked: Lean 4.20.0 builds the proof, without `sorry`. The rules of sections 2 to 4 and the
 requirements of 5.1 were coded as worded here and compared with a hand transcription of the Lean rules on random
 programs: 200,000 for all rules before the failure set was added, and 100,000 with the failure set and the present
-`trap` rule. There were no differences. The starting points in section 5 were compared with the Lean definitions by
+`trap` rule. There were no differences. That comparison was made before the rule for method calls stopped depending on
+the class of the object. The starting points in section 5 were compared with the Lean definitions by
 reading.

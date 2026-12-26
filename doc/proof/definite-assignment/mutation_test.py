@@ -191,6 +191,20 @@ MUTATIONS = [
         "| .foreachStmt vs e body, s => (Fx e s).bind .normal fun n => .bound vs n (Fx body)",
     ),
     (
+        "xml step: the extension always runs",
+        "what the extension of an XML step assigns counts after the step, as if the XML value always had an item",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .xmlStepExpr e extension, s => (Fx e s).bind .normal fun n => .loop .any (.leave .normal n) (Fx extension n)",
+        "  | .xmlStepExpr e extension, s => (Fx e s).bind .normal (Fx extension)",
+    ),
+    (
+        "xml step: the extension is not checked",
+        "an extension of an XML step may read any variable",
+        "DefiniteAssignment/References.lean",
+        "  | .xmlStepExpr e extension, s => Checked rd e s ∧ Checked rd extension (F e s)",
+        "  | .xmlStepExpr e _, s => Checked rd e s",
+    ),
+    (
         "trap: ignores the panic",
         "after `trap e`, everything e assigns before its end counts as assigned",
         "DefiniteAssignment/Constructs.lean",
@@ -262,33 +276,54 @@ MUTATIONS = [
     ),
     (
         "foreach over an object: methods read nothing",
-        "at runtime `foreach` over an object of this module calls no `iterator()` or `next()`",
+        "at runtime `foreach` over an object calls no `iterator()` or `next()`",
         "DefiniteAssignment/Constructs.lean",
-        "  | .foreachObjectHere vs e body, x => .overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ body)",
-        "  | .foreachObjectHere vs e body, x => .overObject (fun _ => False) (Gx κ e x) vs (Gx κ body)",
+        "  | .foreachObject vs e body, x => .overObject (rdOf κ .unknown) (Gx κ e x) vs (Gx κ body)",
+        "  | .foreachObject vs e body, x => .overObject (fun _ => False) (Gx κ e x) vs (Gx κ body)",
     ),
     (
         "foreach over an object: method reads not checked",
-        "the check of `foreach` over an object of this module ignores what `iterator()` and `next()` read",
+        "the check of `foreach` over an object ignores what `iterator()` and `next()` read",
         "DefiniteAssignment/References.lean",
-        "      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd body ((F e s \\ ofList vs) ∪ ofList vs)",
+        "      Checked rd e s ∧ rd .unknown ⊆ F e s ∧ Checked rd body ((F e s \\ ofList vs) ∪ ofList vs)",
         "      Checked rd e s ∧ True ∧ Checked rd body ((F e s \\ ofList vs) ∪ ofList vs)",
     ),
     (
         "from over an object: methods read nothing",
-        "at runtime a `from` clause over an object of this module calls no `iterator()` or `next()`",
+        "at runtime a `from` clause over an object calls no `iterator()` or `next()`",
         "DefiniteAssignment/Constructs.lean",
-        "  | .fromObjectHere vs e rest, x => .overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ rest)",
-        "  | .fromObjectHere vs e rest, x => .overObject (fun _ => False) (Gx κ e x) vs (Gx κ rest)",
+        "  | .fromObject vs e rest, x => .overObject (rdOf κ .unknown) (Gx κ e x) vs (Gx κ rest)",
+        "  | .fromObject vs e rest, x => .overObject (fun _ => False) (Gx κ e x) vs (Gx κ rest)",
     ),
     (
         "join over an object: method reads not checked",
-        "the check of a `join` clause over an object of this module ignores what `iterator()` and `next()` read",
+        "the check of a `join` clause over an object ignores what `iterator()` and `next()` read",
         "DefiniteAssignment/References.lean",
-        """  | .joinObjectHere vs e l r rest, s =>
-      Checked rd e s ∧ rd .here ⊆ F e s ∧""",
-        """  | .joinObjectHere vs e l r rest, s =>
+        """  | .joinObject vs e r rest, s =>
+      Checked rd e s ∧ rd .unknown ⊆ F e s ∧""",
+        """  | .joinObject vs e r rest, s =>
       Checked rd e s ∧ True ∧""",
+    ),
+    (
+        "foreach over an object: methods taken to be imported",
+        "the check of `foreach` over an object asks only for what imported code may read",
+        "DefiniteAssignment/References.lean",
+        "  | .foreachObject vs e body, s =>\n      Checked rd e s ∧ rd .unknown ⊆ F e s",
+        "  | .foreachObject vs e body, s =>\n      Checked rd e s ∧ rd .imported ⊆ F e s",
+    ),
+    (
+        "method call: taken to run imported code",
+        "a method call may read only variables of other modules",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .methodCallExpr => some .unknown",
+        "  | .methodCallExpr => some .imported",
+    ),
+    (
+        "start of a function value: taken to run imported code",
+        "a `start` of a method or a function value may read only variables of other modules",
+        "DefiniteAssignment/Constructs.lean",
+        "  | .startUnknown => some .unknown",
+        "  | .startUnknown => some .imported",
     ),
     (
         "call: what it may read not checked",
@@ -329,7 +364,7 @@ MUTATIONS = [
         "call: code of this module reads nothing",
         "the declaration table gives code of this module no variable to read, as a free `rd` could",
         "DefiniteAssignment/Constructs.lean",
-        "  | .here => fun v => κ v ≠ .local",
+        "  | .here => fun v => κ v ≠ .local ∧ κ v ≠ .field",
         "  | .here => fun _ => False",
     ),
     (
@@ -542,22 +577,20 @@ MUTATIONS = [
         "",
     ),
     (
-        "imports-only: foreach over an object of this module allowed",
-        "the imports-only rule lets `foreach` iterate over an object of a class of this module",
+        "imports-only: foreach over an object allowed",
+        "the imports-only rule lets `foreach` iterate over an object",
         "DefiniteAssignment/Init.lean",
-        "  | .foreachObjectHere _ _ _ => False",
-        "  | .foreachObjectHere _ e body => ImportsOnly e ∧ ImportsOnly body",
+        "  | .foreachObject _ _ _ => False",
+        "  | .foreachObject _ e body => ImportsOnly e ∧ ImportsOnly body",
     ),
     (
-        "imports-only: from and join over an object of this module allowed",
-        "the imports-only rule lets a query iterate over an object of a class of this module",
+        "imports-only: from and join over an object allowed",
+        "the imports-only rule lets a query iterate over an object",
         "DefiniteAssignment/Init.lean",
-        """  | .fromObjectHere _ _ _ => False
-  | .fromObjectImported _ e rest => ImportsOnly e ∧ ImportsOnly rest
-  | .joinObjectHere _ _ _ _ _ => False""",
-        """  | .fromObjectHere _ e rest => ImportsOnly e ∧ ImportsOnly rest
-  | .fromObjectImported _ e rest => ImportsOnly e ∧ ImportsOnly rest
-  | .joinObjectHere _ e l r rest => ImportsOnly e ∧ ImportsOnly l ∧ ImportsOnly r ∧ ImportsOnly rest""",
+        """  | .fromObject _ _ _ => False
+  | .joinObject _ _ _ _ => False""",
+        """  | .fromObject _ e rest => ImportsOnly e ∧ ImportsOnly rest
+  | .joinObject _ e r rest => ImportsOnly e ∧ ImportsOnly r ∧ ImportsOnly rest""",
     ),
     (
         "parameter default: later parameters",
@@ -827,7 +860,10 @@ def main() -> int:
                 continue
             target.write_text(source.replace(old, new), encoding="utf-8")
             ok, output = build(project)
-        if ok:
+        if re.search(r"unknown identifier|unexpected token", output):
+            print(f"{name}: BROKEN, the mutated text is not valid Lean")
+            failed = True
+        elif ok:
             print(f"{name}: NOT CAUGHT, the build still passes with: {meaning}")
             failed = True
         else:

@@ -151,6 +151,72 @@ theorem trapped_reads_unassigned : ReadsUnassigned κL trapped empty := by
 theorem trapped_not_checked : ¬ Checked (rdOf κL) trapped empty :=
   fun h => no_unassigned_read _ empty empty (sub_refl _) h trapped_reads_unassigned
 
+/-- `int x; items/*.get(fatal()); return x;` -/
+def stepped : C Unit :=
+  .localNoInitVarDeclStmt x (.sequence
+    (.xmlStepExpr (.unchanged .literal) (.operation .functionCallImported stopCall)) (.returnStmt (.localRef x)))
+
+/-- **An XML step completes when there is no item.** `fatal()` never completes, but it runs once for each item, so the
+step completes when `items` is empty, and the program reads `x` with no value. -/
+theorem stepped_reads_unassigned : ReadsUnassigned κL stepped empty := by
+  refine ⟨_, empty, ?_, rfl⟩
+  show Gx κL (.sequence _ (.returnStmt (.localRef x))) (empty \ ofList [x]) .unassignedRead empty
+  rw [empty_diff]
+  exact Or.inr ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩, Gs.loop.done (by decide) ⟨rfl, rfl⟩⟩,
+    Or.inl ⟨by decide, Or.inr ⟨rfl, id⟩, rfl⟩⟩
+
+/-- So the check rejects it. -/
+theorem stepped_not_checked : ¬ Checked (rdOf κL) stepped empty :=
+  fun h => no_unassigned_read _ empty empty (sub_refl _) h stepped_reads_unassigned
+
+/-- `int x; from var _ in items where fatal() collect x;`. The `collect` clause runs once, whatever the members. -/
+def collected : C Unit :=
+  .localNoInitVarDeclStmt x (.sequence
+    (.fromClause [] (.unchanged .literal) (.whereClause stopCall .none)) (.operation .collectClause (.localRef x)))
+
+/-- **A `collect` clause runs even when there is no member**, or none that the clauses before it let through. `fatal()`
+never completes, but it does not run when `items` is empty, and the clause reads `x` with no value. The same holds for
+a `limit` clause. -/
+theorem collected_reads_unassigned : ReadsUnassigned κL collected empty := by
+  refine ⟨_, empty, ?_, rfl⟩
+  show Gx κL (.sequence _ (.operation .collectClause (.localRef x))) (empty \ ofList [x]) .unassignedRead empty
+  rw [empty_diff]
+  exact Or.inr ⟨empty, Or.inr ⟨empty, ⟨rfl, rfl⟩, Gs.loop.done (by decide) ⟨Or.inl rfl, rfl⟩⟩,
+    Or.inl ⟨Or.inr ⟨rfl, id⟩, rfl⟩⟩
+
+/-- So the check rejects it. -/
+theorem collected_not_checked : ¬ Checked (rdOf κL) collected empty :=
+  fun h => no_unassigned_read _ empty empty (sub_refl _) h collected_reads_unassigned
+
+/-- `int x; from var _ in items join var _ in fatal() on x equals 1`. -/
+def joinedOn : C Unit :=
+  .localNoInitVarDeclStmt x (.fromClause [] (.unchanged .literal)
+    (.joinClause [] (.sequence (.localRef x) stopCall) (.unchanged .literal) .none))
+
+/-- The compiler evaluates what follows `on` before the collection, so the program reads `x` with no value although
+the collection never completes, and the check rejects it. -/
+theorem joinedOn_not_checked : ¬ Checked (rdOf κL) joinedOn empty := by
+  intro h
+  rcases h.2.1.1 with h | h
+  · exact h.1.1
+  · cases h
+
+/-- `int x; from var _ in items outer join var _ in items on 1 equals fatal() select x`. -/
+def joinedOuter : C Unit :=
+  .localNoInitVarDeclStmt x (.fromClause [] (.unchanged .literal)
+    (.joinClause [] (.sequence (.unchanged .literal) (.unchanged .literal))
+      (.nilConditionalExpr .none stopCall) (.operation .selectClause (.localRef x))))
+
+/-- The clauses after an outer join run for a member that matches nothing, even if the joined collection is empty and
+`fatal()` never runs, so the check rejects the program. -/
+theorem joinedOuter_not_checked : ¬ Checked (rdOf κL) joinedOuter empty := by
+  intro h
+  rcases h.2.2.2.1.2 with h | h
+  · rcases h.1 with h | h
+    · exact h.1.1
+    · cases h
+  · cases h
+
 end NeverExample
 
 /-- **What the compiler must guarantee.** If `e` has no run that completes, then `neverExpr e` has exactly the runs

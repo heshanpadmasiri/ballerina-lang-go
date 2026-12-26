@@ -19,7 +19,7 @@ record {|
         int value;
         return value; // @error
     };
-|} holder = {};
+|} holder = {}; // @error
 
 public function main() {
     _ = holder;

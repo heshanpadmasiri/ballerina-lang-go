@@ -50,6 +50,7 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
       Checked rd value (s \ ofList vs) ∧ Checked rd body (F value (s \ ofList vs) ∪ ofList vs)
   | .logicalExpr a b, s => Checked rd a s ∧ Checked rd b (F a s)
   | .nilConditionalExpr a b, s => Checked rd a s ∧ Checked rd b (F a s)
+  | .xmlStepExpr e extension, s => Checked rd e s ∧ Checked rd extension (F e s)
   | .ternaryConditionalExpr c a b, s => Checked rd c s ∧ Checked rd a (F c s) ∧ Checked rd b (F c s)
   | .checkExpr e, s => Checked rd e s
   | .trapExpr e, s => Checked rd e s
@@ -58,22 +59,14 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
   | .whereClause e rest, s => Checked rd e s ∧ Checked rd rest (F e s)
   | .letClause vs e rest, s =>
       Checked rd e (s \ ofList vs) ∧ Checked rd rest (F e (s \ ofList vs) ∪ ofList vs)
-  | .joinClause vs e l r rest, s =>
-      Checked rd e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
-        Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
-        Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
-  | .fromObjectHere vs e rest, s =>
-      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd rest ((F e s \ ofList vs) ∪ ofList vs)
-  | .joinObjectHere vs e l r rest, s =>
-      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
-        Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
-        Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
-  | .fromObjectImported vs e rest, s =>
-      Checked rd e s ∧ rd .imported ⊆ F e s ∧ Checked rd rest ((F e s \ ofList vs) ∪ ofList vs)
-  | .joinObjectImported vs e l r rest, s =>
-      Checked rd e s ∧ rd .imported ⊆ F e s ∧ Checked rd l ((F e s \ ofList vs) ∪ ofList vs) ∧
-        Checked rd r (F l ((F e s \ ofList vs) ∪ ofList vs)) ∧
-        Checked rd rest (F r (F l ((F e s \ ofList vs) ∪ ofList vs)))
+  | .joinClause vs e r rest, s =>
+      Checked rd e s ∧ Checked rd r ((F e s \ ofList vs) ∪ ofList vs) ∧
+        Checked rd rest (F r ((F e s \ ofList vs) ∪ ofList vs))
+  | .fromObject vs e rest, s =>
+      Checked rd e s ∧ rd .unknown ⊆ F e s ∧ Checked rd rest ((F e s \ ofList vs) ∪ ofList vs)
+  | .joinObject vs e r rest, s =>
+      Checked rd e s ∧ rd .unknown ⊆ F e s ∧ Checked rd r ((F e s \ ofList vs) ∪ ofList vs) ∧
+        Checked rd rest (F r ((F e s \ ofList vs) ∪ ofList vs))
   | .groupByClause vs keys rest, s =>
       Checked rd keys s ∧ Checked rd rest ((F keys s \ ofList vs) ∪ ofList vs)
   | .localInitVarDeclStmt vs e rest, s =>
@@ -97,10 +90,8 @@ def Checked (rd : Defined → VSet V) : C V → VSet V → Prop
         Checked rd rest (((F guard ((s \ ofList vs) ∪ ofList vs) \ ofList vs) ∪ (s ∩ ofList vs)) ∩ s)
   | .noClause, _ => True
   | .foreachStmt vs e body, s => Checked rd e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
-  | .foreachObjectHere vs e body, s =>
-      Checked rd e s ∧ rd .here ⊆ F e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
-  | .foreachObjectImported vs e body, s =>
-      Checked rd e s ∧ rd .imported ⊆ F e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
+  | .foreachObject vs e body, s =>
+      Checked rd e s ∧ rd .unknown ⊆ F e s ∧ Checked rd body ((F e s \ ofList vs) ∪ ofList vs)
   | .whileStmt e body, s => Checked rd e s ∧ Checked rd body ((condOf e).onTrue (F e s))
   | .breakStmt, _ => True
   | .continueStmt, _ => True
@@ -342,6 +333,12 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
     exact Safe.bind (ihc s x h hc.1) fun y hy =>
       have hsy := Fx_sound c s x h .normal y hy
       Safe.join (iha _ y hsy hc.2.1) (ihb _ y hsy hc.2.2)
+  | xmlStepExpr e extension ihe ihx =>
+    intro s x h hc
+    exact Safe.bind (ihe s x h hc.1) fun y hy =>
+      Safe.loop (k := .any) (A := .leave .normal (F e s)) (sub_refl _) (Fx_ext extension _)
+        (fun _ hx' => Sound.leave .normal hx') (Fx_sound extension _) (fun x' _ => Safe.leave x' (by decide))
+        (fun x' hx' => ihx (F e s) x' hx' hc.2) y (Fx_sound e s x h .normal y hy)
   | checkExpr e ih => intro s x h hc; exact Safe.check (ih s x h hc)
   | trapExpr e ih =>
     intro s x h hc
@@ -361,73 +358,47 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
     have hd := diff_sub_diff (ofList vs) h
     exact Safe.restore vs x (Safe.bind (ihe _ _ hd hc.1) fun y hy =>
       ihr _ _ (union_sub_union _ (Fx_sound e _ _ hd .normal y hy)) hc.2)
-  | joinClause vs e l r rest ihe ihl ihr ihrest =>
+  | joinClause vs e r rest ihe ihr ihrest =>
     intro s x h hc
     refine Safe.bind (ihe s x h hc.1) fun y hy =>
       Safe.each vs
-        (kF := fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p)
+        (kF := fun m => (Fx r m).op.bind .normal fun p => (Fx rest p).optional p)
         ?_ ?_ ?_ (Fx_sound e s x h .normal y hy)
     · intro m
-      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+      exact Ext.bind .normal (Ext.op (Fx_ext r m))
         (Ext.optional (sub_refl _) (Fx_ext rest _))
     · intro s' x' h'
       exact Sound.bind .normal
-        (Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
+        (Sound.op (Fx_sound (κ := κ) r s' x' h'))
         fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
     · intro x' hx'
-      have hlr := Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l _ x' hx') fun y₂ hy₂ => Fx_sound (κ := κ) r _ y₂ hy₂)
+      have hlr := Sound.op (Fx_sound (κ := κ) r _ x' hx')
       refine Safe.bind
-        (Safe.op (Safe.bind (ihl _ x' hx' hc.2.1) fun y₂ hy₂ =>
-          ihr _ y₂ (Fx_sound (κ := κ) l _ x' hx' .normal y₂ hy₂) hc.2.2.1))
+        (Safe.op (ihr _ x' hx' hc.2.1))
+        fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2)
+      have := hlr .normal p hp
+      simpa [F, Fs.op, Fs.bind] using this
+  | fromObject vs e rest ihe ihr =>
+    intro s x h hc
+    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext rest) (Fx_sound rest)
+      (fun x' hx' => ihr _ x' hx' hc.2.2)
+  | joinObject vs e r rest ihe ihr ihrest =>
+    intro s x h hc
+    refine Safe.overObject vs
+        (kF := fun m => (Fx r m).op.bind .normal fun p => (Fx rest p).optional p)
+        (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 ?_ ?_ ?_
+    · intro m
+      exact Ext.bind .normal (Ext.op (Fx_ext r m))
+        (Ext.optional (sub_refl _) (Fx_ext rest _))
+    · intro s' x' h'
+      exact Sound.bind .normal
+        (Sound.op (Fx_sound (κ := κ) r s' x' h'))
+        fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
+    · intro x' hx'
+      have hlr := Sound.op (Fx_sound (κ := κ) r _ x' hx')
+      refine Safe.bind
+        (Safe.op (ihr _ x' hx' hc.2.2.1))
         fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2)
-      have := hlr .normal p hp
-      simpa [F, Fs.op, Fs.bind] using this
-  | fromObjectHere vs e rest ihe ihr =>
-    intro s x h hc
-    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext rest) (Fx_sound rest)
-      (fun x' hx' => ihr _ x' hx' hc.2.2)
-  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
-    intro s x h hc
-    refine Safe.overObject vs
-        (kF := fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p)
-        (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 ?_ ?_ ?_
-    · intro m
-      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
-        (Ext.optional (sub_refl _) (Fx_ext rest _))
-    · intro s' x' h'
-      exact Sound.bind .normal
-        (Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
-        fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
-    · intro x' hx'
-      have hlr := Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l _ x' hx') fun y₂ hy₂ => Fx_sound (κ := κ) r _ y₂ hy₂)
-      refine Safe.bind
-        (Safe.op (Safe.bind (ihl _ x' hx' hc.2.2.1) fun y₂ hy₂ =>
-          ihr _ y₂ (Fx_sound (κ := κ) l _ x' hx' .normal y₂ hy₂) hc.2.2.2.1))
-        fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2.2)
-      have := hlr .normal p hp
-      simpa [F, Fs.op, Fs.bind] using this
-  | fromObjectImported vs e rest ihe ihr =>
-    intro s x h hc
-    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext rest) (Fx_sound rest)
-      (fun x' hx' => ihr _ x' hx' hc.2.2)
-  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
-    intro s x h hc
-    refine Safe.overObject vs
-        (kF := fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p)
-        (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 ?_ ?_ ?_
-    · intro m
-      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
-        (Ext.optional (sub_refl _) (Fx_ext rest _))
-    · intro s' x' h'
-      exact Sound.bind .normal
-        (Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l s' x' h') fun y₂ hy₂ => Fx_sound r _ y₂ hy₂))
-        fun p hp => Sound.optional hp (Fx_sound rest _ p hp)
-    · intro x' hx'
-      have hlr := Sound.op (Sound.bind .normal (Fx_sound (κ := κ) l _ x' hx') fun y₂ hy₂ => Fx_sound (κ := κ) r _ y₂ hy₂)
-      refine Safe.bind
-        (Safe.op (Safe.bind (ihl _ x' hx' hc.2.2.1) fun y₂ hy₂ =>
-          ihr _ y₂ (Fx_sound (κ := κ) l _ x' hx' .normal y₂ hy₂) hc.2.2.2.1))
-        fun p hp => Safe.optional p (ihrest _ p ?_ hc.2.2.2.2)
       have := hlr .normal p hp
       simpa [F, Fs.op, Fs.bind] using this
   | groupByClause vs keys rest ihk ihr =>
@@ -504,11 +475,7 @@ theorem checked_safe (c : C V) : ∀ s x, s ⊆ x → Checked (rdOf κ) c s → 
     exact Safe.bind (ihe s x h hc.1) fun y hy =>
       Safe.each vs (Fx_ext body) (Fx_sound body) (fun x' hx' => ihb _ x' hx' hc.2)
         (Fx_sound e s x h .normal y hy)
-  | foreachObjectHere vs e body ihe ihb =>
-    intro s x h hc
-    exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext body) (Fx_sound body)
-      (fun x' hx' => ihb _ x' hx' hc.2.2)
-  | foreachObjectImported vs e body ihe ihb =>
+  | foreachObject vs e body ihe ihb =>
     intro s x h hc
     exact Safe.overObject vs (Fx_sound e s x h) (ihe s x h hc.1) hc.2.1 (Fx_ext body) (Fx_sound body)
       (fun x' hx' => ihb _ x' hx' hc.2.2)
@@ -665,26 +632,26 @@ namespace IterExample
 /-- No variable has a value. -/
 def noVars : VSet Unit := fun _ => False
 
-/-- **`foreach` over an object calls its methods.** `foreach var _ in obj { }`, where `obj` is an object of a
-class of this module and the module's one variable has no value: the call of `iterator()` has a run that reads it.
+/-- **`foreach` over an object calls its methods.** `foreach var _ in obj { }`, where `obj` is an object of any
+class and the module's one variable has no value: the call of `iterator()` has a run that reads it.
 -/
 theorem iter_reads_unassigned :
-    ReadsUnassigned (fun _ => .module) (.foreachObjectHere [] .none .none : C Unit) noVars :=
+    ReadsUnassigned (fun _ => .module) (.foreachObject [] .none .none : C Unit) noVars :=
   ⟨_, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), ⟨(fun h => by cases h), (fun h => by cases h)⟩, id⟩, rfl⟩⟩)⟩⟩
 
 /-- So the check rejects it. -/
 theorem iter_not_checked :
-    ¬ Checked (rdOf (fun _ => .module)) (.foreachObjectHere [] .none .none : C Unit) noVars :=
+    ¬ Checked (rdOf (fun _ => .module)) (.foreachObject [] .none .none : C Unit) noVars :=
   fun h => no_unassigned_read _ noVars noVars (fun _ h => h) h iter_reads_unassigned
 
-/-- `from var _ in obj` over an object of a class of this module calls `iterator()` too. -/
+/-- `from var _ in obj` over an object of any class calls `iterator()` too. -/
 theorem from_reads_unassigned :
-    ReadsUnassigned (fun _ => .module) (.fromObjectHere [] .none .none : C Unit) noVars :=
+    ReadsUnassigned (fun _ => .module) (.fromObject [] .none .none : C Unit) noVars :=
   ⟨_, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), ⟨(fun h => by cases h), (fun h => by cases h)⟩, id⟩, rfl⟩⟩)⟩⟩
 
 /-- And so does `join var _ in obj on l equals r`. -/
 theorem join_reads_unassigned :
-    ReadsUnassigned (fun _ => .module) (.joinObjectHere [] .none .none .none .none : C Unit) noVars :=
+    ReadsUnassigned (fun _ => .module) (.joinObject [] .none .none .none : C Unit) noVars :=
   ⟨_, Or.inl ⟨by decide, Or.inl (Or.inr ⟨_, ⟨rfl, rfl⟩, ⟨Or.inr ⟨rfl, (), ⟨(fun h => by cases h), (fun h => by cases h)⟩, id⟩, rfl⟩⟩)⟩⟩
 
 end IterExample

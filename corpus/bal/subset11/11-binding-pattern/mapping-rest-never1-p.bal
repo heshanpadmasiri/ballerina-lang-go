@@ -14,12 +14,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
-function stop() returns never {
-    panic error("stop"); // @panic
-}
-
 // The pattern is bound to a value of type never
-public never {a: _, ...r} = stop();
+public never {a: _, ...r} = checkpanic error("stop"); // @panic
 
 public function main() {
 }

@@ -18,37 +18,31 @@ import ballerina/io;
 
 int value;
 
-final (function ())[] fns = [show];
-final record {| function () f; |} holder = {f: show};
-final map<function ()> named = {s: show};
-final any anyValue = show;
-final readonly roValue = 1;
-final error<record {| function () f; |}> detailErr = error("m", f = show);
-final error openErr = error("m", f = show);
-final error<record {| int code; |}> causeErr = error("m", openErr, code = 1);
+final (function ())[] fns = [show]; // @error
+final record {| function () f; |} holder = {f: show}; // @error
+final map<function ()> named = {s: show}; // @error
+final any anyValue = show; // @error
+final error<record {| function () f; |}> detailErr = error("m", f = show); // @error
+final error openErr = error("m", f = show); // @error
 
 class Holder {
     function () f = show;
 }
 
-final Holder objHolder = new;
+final Holder objHolder = new; // @error
 
 function init() {
-    function () a = fns[0]; // @error
-    a();
-    function () b = holder.f; // @error
-    b();
-    function ()? c = named["s"]; // @error
+    function () a = fns[0];
+    a(); // @error
+    function () b = holder.f;
+    b(); // @error
+    function ()? c = named["s"];
     if c is function () {
-        c();
+        c(); // @error
     }
-    io:println(anyValue is function ()); // @error
-    io:println(roValue); // @error
-    io:println(detailErr); // @error
-    io:println(openErr.message()); // @error
-    io:println(causeErr.cause()); // @error
-    function () d = objHolder.f; // @error
-    d();
+    io:println(anyValue is function (), detailErr, openErr);
+    function () d = objHolder.f;
+    d(); // @error
     value = 5;
 }
 

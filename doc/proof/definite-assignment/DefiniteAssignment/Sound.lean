@@ -108,6 +108,10 @@ theorem Fx_and_failureSet_ext (c : C V) : (∀ s, Ext s (Fx c s)) ∧ ∀ s, s �
     refine ⟨?_, ?_⟩
     · intro s; exact Ext.bind .normal (ihc.1 s) (Ext.meet (iha.1 _) (ihb.1 _))
     · intro s; exact sub_firstOf (ihc.1 s) (ihc.2 s) (sub_trans (ihc.1 s .normal) (sub_inter (iha.2 _) (ihb.2 _)))
+  | xmlStepExpr e extension ihe ihx =>
+    refine ⟨?_, ?_⟩
+    · intro s; exact Ext.bind .normal (ihe.1 s) (Ext.loop .any (Ext.leave .normal _) (ihx.1 _))
+    · intro s; exact sub_firstOf (ihe.1 s) (ihe.2 s) (sub_trans (ihe.1 s .normal) (sub_inter (ihx.2 _) (sub_refl _)))
   | checkExpr e ih =>
     refine ⟨?_, ?_⟩
     · intro s; exact Ext.check (ih.1 s)
@@ -134,32 +138,22 @@ theorem Fx_and_failureSet_ext (c : C V) : (∀ s, Ext s (Fx c s)) ∧ ∀ s, s �
       exact Ext.restore vs (Ext.bind .normal (ihe.1 _) (Ext.mono (sub_union_left _ _) (ihr.1 _)))
     · intro s; exact sub_restore vs (sub_firstOf (ihe.1 _) (ihe.2 _) (sub_trans (ihe.1 _ .normal) (sub_trans
           (sub_union_left _ _) (ihr.2 _))))
-  | joinClause vs e l r rest ihe ihl ihr ihrest =>
+  | joinClause vs e r rest ihe ihr ihrest =>
     refine ⟨?_, ?_⟩
     · intro s
       exact Ext.bind .normal (ihe.1 s) (Ext.each vs fun m =>
-        Ext.bind .normal (Ext.op (Ext.bind .normal (ihl.1 m) (ihr.1 _)))
+        Ext.bind .normal (Ext.op (ihr.1 m))
           (Ext.optional (sub_refl _) (ihrest.1 _)))
     · intro s; exact ihe.2 s
-  | fromObjectHere vs e rest ihe ihr =>
+  | fromObject vs e rest ihe ihr =>
     refine ⟨?_, ?_⟩
     · intro s; exact Ext.overObject vs (ihe.1 s) ihr.1
     · intro s; exact ihe.2 s
-  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
+  | joinObject vs e r rest ihe ihr ihrest =>
     refine ⟨?_, ?_⟩
     · intro s
       exact Ext.overObject vs (ihe.1 s) fun m =>
-        Ext.bind .normal (Ext.op (Ext.bind .normal (ihl.1 m) (ihr.1 _))) (Ext.optional (sub_refl _) (ihrest.1 _))
-    · intro s; exact ihe.2 s
-  | fromObjectImported vs e rest ihe ihr =>
-    refine ⟨?_, ?_⟩
-    · intro s; exact Ext.overObject vs (ihe.1 s) ihr.1
-    · intro s; exact ihe.2 s
-  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
-    refine ⟨?_, ?_⟩
-    · intro s
-      exact Ext.overObject vs (ihe.1 s) fun m =>
-        Ext.bind .normal (Ext.op (Ext.bind .normal (ihl.1 m) (ihr.1 _))) (Ext.optional (sub_refl _) (ihrest.1 _))
+        Ext.bind .normal (Ext.op (ihr.1 m)) (Ext.optional (sub_refl _) (ihrest.1 _))
     · intro s; exact ihe.2 s
   | groupByClause vs keys rest ihk ihr =>
     refine ⟨?_, ?_⟩
@@ -248,11 +242,7 @@ theorem Fx_and_failureSet_ext (c : C V) : (∀ s, Ext s (Fx c s)) ∧ ∀ s, s �
     refine ⟨?_, ?_⟩
     · intro s; exact Ext.bind .normal (ihe.1 s) (Ext.each vs ihb.1)
     · intro s; exact ihe.2 s
-  | foreachObjectHere vs e body ihe ihb =>
-    refine ⟨?_, ?_⟩
-    · intro s; exact Ext.overObject vs (ihe.1 s) ihb.1
-    · intro s; exact ihe.2 s
-  | foreachObjectImported vs e body ihe ihb =>
+  | foreachObject vs e body ihe ihb =>
     refine ⟨?_, ?_⟩
     · intro s; exact Ext.overObject vs (ihe.1 s) ihb.1
     · intro s; exact ihe.2 s
@@ -369,6 +359,10 @@ theorem failureSet_under (c : C V) : ∀ s, Under (failureSet c s) (Fx c s) := b
   | ternaryConditionalExpr c a b ihc iha ihb =>
     intro s
     exact Under.first (ihc s) (Ext.meet (Fx_ext _ _) (Fx_ext _ _)) (Under.meet (iha _) (ihb _))
+  | xmlStepExpr e extension ihe ihx =>
+    intro s
+    exact Under.first (ihe s) (Ext.loop .any (Ext.leave .normal _) (Fx_ext _ _))
+      ⟨fun v hv => ⟨trivial, (ihx _).1 v hv.1⟩, fun v hv => hv.2⟩
   | checkExpr e ih =>
     intro s
     exact Under.check (ih s)
@@ -389,25 +383,18 @@ theorem failureSet_under (c : C V) : ∀ s, Under (failureSet c s) (Fx c s) := b
   | letClause vs e rest ihe ihr =>
     intro s
     exact Under.restore vs (Under.first (ihe _) (Ext.mono (sub_union_left _ _) (Fx_ext _ _)) (ihr _))
-  | joinClause vs e l r rest ihe ihl ihr ihrest =>
+  | joinClause vs e r rest ihe ihr ihrest =>
     intro s
     exact Under.keep (ihe s) (Ext.each vs fun m =>
-      Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+      Ext.bind .normal (Ext.op (Fx_ext r m))
         (Ext.optional (sub_refl _) (Fx_ext rest _)))
-  | fromObjectHere vs e rest ihe ihr =>
+  | fromObject vs e rest ihe ihr =>
     intro s
     exact Under.overObject vs (ihe s) (Fx_ext rest)
-  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
+  | joinObject vs e r rest ihe ihr ihrest =>
     intro s
     exact Under.overObject vs (ihe s) fun m =>
-      Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _))) (Ext.optional (sub_refl _) (Fx_ext rest _))
-  | fromObjectImported vs e rest ihe ihr =>
-    intro s
-    exact Under.overObject vs (ihe s) (Fx_ext rest)
-  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
-    intro s
-    exact Under.overObject vs (ihe s) fun m =>
-      Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _))) (Ext.optional (sub_refl _) (Fx_ext rest _))
+      Ext.bind .normal (Ext.op (Fx_ext r m)) (Ext.optional (sub_refl _) (Fx_ext rest _))
   | groupByClause vs keys rest ihk ihr =>
     intro s
     exact Under.first (Under.op (ihk s)) (Ext.bound vs (Fx_ext _ _)) (Under.restore vs (ihr _))
@@ -480,10 +467,7 @@ theorem failureSet_under (c : C V) : ∀ s, Under (failureSet c s) (Fx c s) := b
   | foreachStmt vs e body ihe ihb =>
     intro s
     exact Under.keep (ihe s) (Ext.each vs (Fx_ext body))
-  | foreachObjectHere vs e body ihe ihb =>
-    intro s
-    exact Under.overObject vs (ihe s) (Fx_ext body)
-  | foreachObjectImported vs e body ihe ihb =>
+  | foreachObject vs e body ihe ihb =>
     intro s
     exact Under.overObject vs (ihe s) (Fx_ext body)
   | whileStmt e body ihe ihb =>
@@ -588,6 +572,10 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
   | ternaryConditionalExpr c a b ihc iha ihb =>
     intro s x h
     exact Sound.bind .normal (ihc s x h) fun y hy => Sound.meet (iha _ y hy) (ihb _ y hy)
+  | xmlStepExpr e extension ihe ihx =>
+    intro s x h
+    exact Sound.bind .normal (ihe s x h) fun y hy =>
+      Sound.loop (sub_refl _) (Fx_ext extension _) (fun _ hx' => Sound.leave .normal hx') (ihx _) y hy
   | checkExpr e ih => intro s x h; exact Sound.check (ih s x h)
   | trapExpr e ih =>
     intro s x h; exact Sound.trapped (Fx_ext e s) (ih s x h)
@@ -602,36 +590,25 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
     intro s x h
     exact Sound.restore vs h (Sound.bind .normal (ihe _ _ (diff_sub_diff _ h)) fun y hy =>
       ihr _ _ (union_sub_union _ hy))
-  | joinClause vs e l r rest ihe ihl ihr ihrest =>
+  | joinClause vs e r rest ihe ihr ihrest =>
     intro s x h
     refine Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs ?_ ?_ hy
     · intro m
-      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+      exact Ext.bind .normal (Ext.op (Fx_ext r m))
         (Ext.optional (sub_refl _) (Fx_ext rest _))
     · intro s' x' h'
-      exact Sound.bind .normal (Sound.op (Sound.bind .normal (ihl s' x' h') fun y₂ hy₂ => ihr _ y₂ hy₂))
+      exact Sound.bind .normal (Sound.op (ihr s' x' h'))
         fun p hp => Sound.optional hp (ihrest _ p hp)
-  | fromObjectHere vs e rest ihe ihr =>
+  | fromObject vs e rest ihe ihr =>
     intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext rest) ihr
-  | joinObjectHere vs e l r rest ihe ihl ihr ihrest =>
+  | joinObject vs e r rest ihe ihr ihrest =>
     intro s x h
     refine Sound.overObject _ vs (ihe s x h) ?_ ?_
     · intro m
-      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
+      exact Ext.bind .normal (Ext.op (Fx_ext r m))
         (Ext.optional (sub_refl _) (Fx_ext rest _))
     · intro s' x' h'
-      exact Sound.bind .normal (Sound.op (Sound.bind .normal (ihl s' x' h') fun y₂ hy₂ => ihr _ y₂ hy₂))
-        fun p hp => Sound.optional hp (ihrest _ p hp)
-  | fromObjectImported vs e rest ihe ihr =>
-    intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext rest) ihr
-  | joinObjectImported vs e l r rest ihe ihl ihr ihrest =>
-    intro s x h
-    refine Sound.overObject _ vs (ihe s x h) ?_ ?_
-    · intro m
-      exact Ext.bind .normal (Ext.op (Ext.bind .normal (Fx_ext l m) (Fx_ext r _)))
-        (Ext.optional (sub_refl _) (Fx_ext rest _))
-    · intro s' x' h'
-      exact Sound.bind .normal (Sound.op (Sound.bind .normal (ihl s' x' h') fun y₂ hy₂ => ihr _ y₂ hy₂))
+      exact Sound.bind .normal (Sound.op (ihr s' x' h'))
         fun p hp => Sound.optional hp (ihrest _ p hp)
   | groupByClause vs keys rest ihk ihr =>
     intro s x h
@@ -690,9 +667,7 @@ theorem Fx_sound (c : C V) : ∀ s x, s ⊆ x → Sound (Fx c s) (Gx κ c x) := 
   | foreachStmt vs e body ihe ihb =>
     intro s x h
     exact Sound.bind .normal (ihe s x h) fun y hy => Sound.each vs (Fx_ext body) ihb hy
-  | foreachObjectHere vs e body ihe ihb =>
-    intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext body) ihb
-  | foreachObjectImported vs e body ihe ihb =>
+  | foreachObject vs e body ihe ihb =>
     intro s x h; exact Sound.overObject _ vs (ihe s x h) (Fx_ext body) ihb
   | whileStmt e body ihe ihb =>
     intro s x h
@@ -1032,12 +1007,9 @@ theorem Gx_foreach (vs : List V) (e body : C V) (x : VSet V) :
 
 /-- `foreach` over an object: `each` after calling `iterator()`, with a call of `next()` before each member. -/
 theorem Fx_foreachObject (vs : List V) (e body : C V) (s : VSet V) :
-    Fx (.foreachObjectHere vs e body) s = Fs.overObject (Fx e s) vs (Fx body) ∧
-    Fx (.foreachObjectImported vs e body) s = Fs.overObject (Fx e s) vs (Fx body) := ⟨rfl, rfl⟩
+    Fx (.foreachObject vs e body) s = Fs.overObject (Fx e s) vs (Fx body) := rfl
 theorem Gx_foreachObject (vs : List V) (e body : C V) (x : VSet V) :
-    Gx κ (.foreachObjectHere vs e body) x = Gs.overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ body) ∧
-    Gx κ (.foreachObjectImported vs e body) x = Gs.overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ body) :=
-  ⟨rfl, rfl⟩
+    Gx κ (.foreachObject vs e body) x = Gs.overObject (rdOf κ .unknown) (Gx κ e x) vs (Gx κ body) := rfl
 
 /-- A query's `from` clause: `each` over the rest of the query. -/
 theorem Fx_from (vs : List V) (e rest : C V) (s : VSet V) :
@@ -1045,24 +1017,21 @@ theorem Fx_from (vs : List V) (e rest : C V) (s : VSet V) :
 theorem Gx_from (vs : List V) (e rest : C V) (x : VSet V) :
     Gx κ (.fromClause vs e rest) x = (Gx κ e x).bind .normal fun y => Gs.each vs y (Gx κ rest) := rfl
 
-/-- A query's `join` clause: `each` over the joined collection, matching `l` with `r`. -/
-theorem Fx_join (vs : List V) (e l r rest : C V) (s : VSet V) :
-    Fx (.joinClause vs e l r rest) s =
+/-- A query's `join` clause: `each` over the joined collection, matching with `r`. -/
+theorem Fx_join (vs : List V) (e r rest : C V) (s : VSet V) :
+    Fx (.joinClause vs e r rest) s =
       (Fx e s).bind .normal fun n =>
-        Fs.each vs n fun m => ((Fx l m).bind .normal (Fx r)).op.bind .normal fun p => (Fx rest p).optional p := rfl
-theorem Gx_join (vs : List V) (e l r rest : C V) (x : VSet V) :
-    Gx κ (.joinClause vs e l r rest) x =
+        Fs.each vs n fun m => (Fx r m).op.bind .normal fun p => (Fx rest p).optional p := rfl
+theorem Gx_join (vs : List V) (e r rest : C V) (x : VSet V) :
+    Gx κ (.joinClause vs e r rest) x =
       (Gx κ e x).bind .normal fun y =>
-        Gs.each vs y fun m => ((Gx κ l m).bind .normal (Gx κ r)).op.bind .normal fun p => (Gx κ rest p).optional p :=
+        Gs.each vs y fun m => (Gx κ r m).op.bind .normal fun p => (Gx κ rest p).optional p :=
   rfl
 
 /-- A query's `from` over an object: `each` after calling `iterator()`. -/
 theorem Fx_fromObject (vs : List V) (e rest : C V) (s : VSet V) :
-    Fx (.fromObjectHere vs e rest) s = Fs.overObject (Fx e s) vs (Fx rest) ∧
-    Fx (.fromObjectImported vs e rest) s = Fs.overObject (Fx e s) vs (Fx rest) := ⟨rfl, rfl⟩
+    Fx (.fromObject vs e rest) s = Fs.overObject (Fx e s) vs (Fx rest) := rfl
 theorem Gx_fromObject (vs : List V) (e rest : C V) (x : VSet V) :
-    Gx κ (.fromObjectHere vs e rest) x = Gs.overObject (rdOf κ .here) (Gx κ e x) vs (Gx κ rest) ∧
-    Gx κ (.fromObjectImported vs e rest) x = Gs.overObject (rdOf κ .imported) (Gx κ e x) vs (Gx κ rest) :=
-  ⟨rfl, rfl⟩
+    Gx κ (.fromObject vs e rest) x = Gs.overObject (rdOf κ .unknown) (Gx κ e x) vs (Gx κ rest) := rfl
 
 end DA

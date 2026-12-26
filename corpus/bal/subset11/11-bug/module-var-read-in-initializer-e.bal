@@ -26,7 +26,7 @@ int[] query = from int i in [1, 2]
 configurable int config = value; // @error
 
 function () returns int stored = function () returns int => value; // @error
-int called = call(function () returns int {
+int called = call(function () returns int { // @error
     return value; // @error
 });
 
