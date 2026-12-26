@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: default of a parameter that uses a query variable is not supported outside the query
+  --> query-variable-default1-fv.bal:26:34
+   |
+26 |     select <object {function run(int s = i) returns int;}>new Runner(); // @error the default uses a variable of a module-level query
+   |                                  ^^^^^^^^^

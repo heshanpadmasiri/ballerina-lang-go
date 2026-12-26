@@ -261,9 +261,8 @@ type functionContext struct {
 	loopVarStack         []ast.LExpr // Stack to track loop variables (nil for while, varRef for desugared foreach)
 	generatedFunctions   []*ast.BLangFunction
 	workerFutureSlots    map[model.SymbolRef]*ast.BLangVarRef
-	// querySetup has the statements that run before the loops of the innermost query being desugared,
-	// nil outside a query.
-	querySetup *[]ast.StatementNode
+	// queries has the queries being desugared, outermost first.
+	queries []queryContext
 	// uniqueNamePrefix is unique within the module. Append to it to build
 	// unique names for generated functions, prefixing the result with a
 	// `$<kind>` tag (see constants.WorkerClosurePrefix) so generated names group by
@@ -366,12 +365,52 @@ func (ctx *functionContext) currentLoopVar() ast.LExpr {
 	return ctx.loopVarStack[len(ctx.loopVarStack)-1]
 }
 
-// enterQuery makes setup the statements that run before the loops of the query being desugared, until
-// the returned function is called.
+// queryContext is the state of a query being desugared.
+type queryContext struct {
+	// setup has the statements that run before the loops of the query. They declare its variables.
+	setup     *[]ast.StatementNode
+	variables map[model.SymbolRef]struct{}
+}
+
+// enterQuery starts desugaring a query. The returned function ends it.
 func (ctx *functionContext) enterQuery(setup *[]ast.StatementNode) (exit func()) {
-	enclosing := ctx.querySetup
-	ctx.querySetup = setup
-	return func() { ctx.querySetup = enclosing }
+	ctx.queries = append(ctx.queries, queryContext{setup: setup, variables: make(map[model.SymbolRef]struct{})})
+	return func() { ctx.queries = ctx.queries[:len(ctx.queries)-1] }
+}
+
+// setupDeclaring returns the setup of the innermost query with a variable that one of functions uses. If
+// they use none, it returns that of the outermost query.
+func (ctx *functionContext) setupDeclaring(functions []*ast.BLangFunction) *[]ast.StatementNode {
+	for _, query := range slices.Backward(ctx.queries[1:]) {
+		finder := &symbolFinder{ctx: ctx, symbols: query.variables}
+		for _, fn := range functions {
+			ast.Walk(finder, fn)
+		}
+		if finder.found {
+			return query.setup
+		}
+	}
+	return ctx.queries[0].setup
+}
+
+// symbolFinder visits a tree to find uses of any of symbols.
+type symbolFinder struct {
+	ctx     *functionContext
+	symbols map[model.SymbolRef]struct{}
+	found   bool
+}
+
+func (f *symbolFinder) Visit(node ast.BLangNode) ast.Visitor {
+	if ref, ok := node.(ast.BNodeWithSymbol); ok {
+		if _, used := f.symbols[f.ctx.unnarrowedSymbol(ref.Symbol())]; used {
+			f.found = true
+		}
+	}
+	return f
+}
+
+func (f *symbolFinder) VisitTypeData(_ *ast.TypeData) ast.Visitor {
+	return f
 }
 
 func (ctx *functionContext) nextDesugarSymbolName() string {
@@ -1361,8 +1400,8 @@ type desugaredTypeDescResult struct {
 }
 
 // desugarLocalTypeDesc desugars the defaults of a type descriptor written inside a function.
-// In a query, the parameter defaults are declared before the loops: each loop declares the variables of
-// the query again, so any of them can call a function whose type is written in an earlier clause.
+// In a query, the parameter defaults are declared before the loops, so that every clause and the code that
+// uses the result can call a function with that type.
 func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.StatementNode {
 	return desugarLocalTypeDescDefaults(cx, desugarTypeDesc(cx, typeDesc, cx.currentScope()))
 }
@@ -1370,6 +1409,10 @@ func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.Stateme
 func desugarLocalTypeDescDefaults(cx *functionContext, defaults desugaredTypeDescResult) []ast.StatementNode {
 	var stmts []ast.StatementNode
 	if len(defaults.functions) > 0 {
+		setup := &stmts
+		if len(cx.queries) > 0 {
+			setup = cx.setupDeclaring(defaults.functions)
+		}
 		functions := make([]*ast.BLangFunction, len(defaults.functions))
 		for i, fn := range defaults.functions {
 			functions[i] = desugarNestedFunction(cx, fn)
@@ -1377,11 +1420,7 @@ func desugarLocalTypeDescDefaults(cx *functionContext, defaults desugaredTypeDes
 		}
 		paramDefaults := &BLangLocalParamDefaults{Functions: functions}
 		paramDefaults.SetPosition(functions[0].GetPosition())
-		if cx.querySetup != nil {
-			*cx.querySetup = append(*cx.querySetup, paramDefaults)
-		} else {
-			stmts = append(stmts, paramDefaults)
-		}
+		*setup = append(*setup, paramDefaults)
 	}
 	for _, field := range defaults.recordFields {
 		stmts = append(stmts, desugarRecordFieldDefault(cx, field))
@@ -1444,6 +1483,15 @@ func desugarTypeDesc(ctx desugarContext, typeDesc ast.BType, parentScope model.S
 			result.append(desugarTypeDesc(ctx, key, parentScope))
 		}
 		return result
+	case *ast.BLangStreamType:
+		var result desugaredTypeDescResult
+		if value, ok := td.ValueType.TypeDescriptor.(ast.BType); ok {
+			result.append(desugarTypeDesc(ctx, value, parentScope))
+		}
+		if completion, ok := td.CompletionType.TypeDescriptor.(ast.BType); ok {
+			result.append(desugarTypeDesc(ctx, completion, parentScope))
+		}
+		return result
 	case *ast.BLangErrorTypeNode:
 		if detail, ok := td.DetailType.TypeDescriptor.(ast.BType); ok {
 			return desugarTypeDesc(ctx, detail, parentScope)
@@ -1477,6 +1525,12 @@ func desugarTypeDesc(ctx desugarContext, typeDesc ast.BType, parentScope model.S
 			result.append(desugarTypeDesc(ctx, rhs, parentScope))
 		}
 		return result
+	case *ast.BLangReturnTypeDescriptor:
+		return desugarTypeDesc(ctx, td.TypeDescriptor, parentScope)
+	case nil, *ast.BLangValueType, *ast.BLangBuiltInRefTypeNode, *ast.BLangUserDefinedType, *ast.BLangFiniteTypeNode:
+		// These contain no other type descriptors.
+	default:
+		ctx.internalError(fmt.Sprintf("unexpected type descriptor: %T", td), td.GetPosition())
 	}
 	return desugaredTypeDescResult{}
 }

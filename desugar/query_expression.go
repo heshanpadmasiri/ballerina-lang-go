@@ -457,13 +457,16 @@ func queryRowBindingsFromVarDef(
 	if !ok {
 		return nil, false
 	}
-	if varDef.Pattern == nil {
-		return []queryRowBinding{root}, true
-	}
-	root.pattern = varDef.Pattern
 	bindings := []queryRowBinding{root}
-	for _, v := range ast.BindingPatternVariables(varDef.Pattern) {
-		bindings = append(bindings, queryRowBinding{varName: v.Name, symbol: v.Symbol(), valueTy: cx.symbolType(v.Symbol())})
+	if varDef.Pattern != nil {
+		bindings[0].pattern = varDef.Pattern
+		for _, v := range ast.BindingPatternVariables(varDef.Pattern) {
+			bindings = append(bindings, queryRowBinding{varName: v.Name, symbol: v.Symbol(), valueTy: cx.symbolType(v.Symbol())})
+		}
+	}
+	variables := cx.queries[len(cx.queries)-1].variables
+	for _, binding := range bindings {
+		variables[cx.unnarrowedSymbol(binding.symbol)] = struct{}{}
 	}
 	return bindings, true
 }
@@ -476,7 +479,8 @@ func declareQueryVariableTypeDefaults(cx *functionContext, varDef *ast.BLangVari
 		return
 	}
 	fieldDefaults := desugarLocalTypeDesc(cx, typeNode)
-	*cx.querySetup = append(*cx.querySetup, fieldDefaults...)
+	setup := cx.queries[len(cx.queries)-1].setup
+	*setup = append(*setup, fieldDefaults...)
 }
 
 func createQueryBindingDeclarations(bindings []queryRowBinding, pos diagnostics.Location) []ast.StatementNode {

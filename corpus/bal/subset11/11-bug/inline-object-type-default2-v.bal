@@ -71,6 +71,27 @@ public function main() {
         order by offset
         select from int i in [1, 2]
             select v.run() + i); // @output [[10,11]]
+    // The type is written in a nested query, and the method is called after both queries.
+    var rows = from int i in [1]
+        where i > 0
+        select from any v in values
+            select <object {function run(int s = offset) returns int;}>v;
+    io:println(rows[0][0].run()); // @output 9
+
+    stream<object {function run(int s = 3) returns int;}> runnerStream = runners.toStream();
+    var next = runnerStream.next();
+    if next !is () {
+        io:println(next.value.run(1) * 100 + next.value.run()); // @output 204
+    }
+
+    Factory factory = new;
+    io:println(factory.create().run(1) * 100 + factory.create().run()); // @output 205
+}
+
+class Factory {
+    function create() returns object {function run(int s = 4) returns int;} {
+        return new Runner();
+    }
 }
 
 function runWorker() {
