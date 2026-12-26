@@ -18,6 +18,7 @@ package exec
 
 import (
 	"fmt"
+	"slices"
 	"sync/atomic"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
@@ -34,11 +35,14 @@ type callTarget struct {
 	native    extern.NativeFunc
 }
 
+// maxCallTargets limits the search in resolveTarget. A call with more targets looks up the others each time.
+const maxCallTargets = 4
+
 // callData is what the runtime attaches to a call instruction, so that running it again skips the
 // registry. Concurrent strands share it, so it is not mutated once stored.
 type callData struct {
-	// target is the function that the call ran last. It is empty if only defaults are known.
-	target callTarget
+	// targets has functions that the call ran. An indirect call can run a different one each time.
+	targets []callTarget
 	// defaults has the function for each defaultable parameter of an indirect call.
 	defaults []callTarget
 }
@@ -95,7 +99,7 @@ func execCall(ctx *extern.Context, call *bir.Call, frame *Frame) *bir.BIRBasicBl
 
 func directTarget(ctx *extern.Context, direct *bir.InvokeDirect, runtimeData *atomic.Value) *callTarget {
 	if data, ok := runtimeData.Load().(*callData); ok {
-		return &data.target
+		return &data.targets[0]
 	}
 	return resolveTarget(ctx, direct.Function.String(), runtimeData)
 }
@@ -145,12 +149,16 @@ func prepareIndirect(ctx *extern.Context, invocation *bir.InvokeIndirect, runtim
 	}
 }
 
-// resolveTarget returns the function registered under lookupKey. An indirect call can have a different
-// one each time it runs; runtimeData keeps the last.
+// resolveTarget returns the function registered under lookupKey. runtimeData keeps the first few that the
+// call runs.
 func resolveTarget(ctx *extern.Context, lookupKey string, runtimeData *atomic.Value) *callTarget {
 	data, _ := runtimeData.Load().(*callData)
-	if data != nil && data.target.lookupKey == lookupKey {
-		return &data.target
+	if data != nil {
+		for i := range data.targets {
+			if data.targets[i].lookupKey == lookupKey {
+				return &data.targets[i]
+			}
+		}
 	}
 	reg := ctx.Env.Registry.(*modules.Registry)
 	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
@@ -161,12 +169,16 @@ func resolveTarget(ctx *extern.Context, lookupKey string, runtimeData *atomic.Va
 	if err != nil {
 		panicWithExternError(err)
 	}
-	updated := &callData{target: target}
+	updated := &callData{}
 	if data != nil {
-		updated.defaults = data.defaults
+		*updated = *data
 	}
+	if len(updated.targets) == maxCallTargets {
+		return &target
+	}
+	updated.targets = append(slices.Clone(updated.targets), target)
 	runtimeData.Store(updated)
-	return &updated.target
+	return &target
 }
 
 // matchArgs matches the arguments of a call against the type of the callee at the call site. The result
@@ -222,7 +234,7 @@ func resolveDefaults(ctx *extern.Context, params []bir.Param, runtimeData *atomi
 	}
 	updated := &callData{defaults: make([]callTarget, len(params))}
 	if data != nil {
-		updated.target = data.target
+		updated.targets = data.targets
 	}
 	for i := range params {
 		if params[i].Default != nil {

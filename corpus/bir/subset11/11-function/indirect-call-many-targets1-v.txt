@@ -1,0 +1,200 @@
+module $anon.. v 0.0.0;
+class Adder {
+  amount int
+
+  add(int) -> int{
+    bb0 {
+      %4 = value;
+      %6 = ConstantLoad amount
+      %5 = self[%6];
+      %7 = %5;
+      %3 = + %4 %7;
+      %0 = %3;
+      return;
+    }
+  }
+
+  init(int) -> nil{
+    bb0 {
+      %3 = ConstantLoad amount
+      self[%3] = amount;
+      return;
+    }
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newObject $anon/.:Adder
+    %2 = ConstantLoad 6
+    %3 = %2;
+    %4 = invoke-direct $anon/.:Adder.init(%1,%3) -> bb1;
+  }
+  bb1 {
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
+  }
+  bb2 {
+    %5 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %5 = %4;
+    GOTO bb4;
+  }
+  bb4 {
+    adder = %5;
+    %8 = ConstantLoad 7
+    offset = %8;
+    %10 = fp $anon/.:addOne
+    %11 = fp $anon/.:addTwo
+    %12 = fp $anon/.:addThree
+    %13 = fp $anon/.:addFour
+    %14 = fp $anon/.:addFive
+    %15 = closure_fp $anon/.:$anonFunc$_0
+    %16 = closure_fp $anon/.:$anonFunc$_1
+    %17 = ConstantLoad 7
+    %18 = newArray [function(int) returns int...][%17]{%10, %11, %12, %13, %14, %15, %16}
+    functions = %18;
+    %20 = ConstantLoad 0
+    $desugar$0 = %20;
+    %22 = ConstantLoad 2
+    $desugar$1 = %22;
+    GOTO bb5;
+  }
+  bb5 {
+    %25 = $desugar$0;
+    %26 = $desugar$1;
+    %24 = < %25 %26;
+    %24 ? bb6 : bb7;
+  }
+  bb6 {
+    PushScopeFrame 17
+    _ = (1, $desugar$0);
+    %1 = ConstantLoad 0
+    total = %1;
+    $desugar$2 = (1, functions);
+    %4 = ConstantLoad 0
+    $desugar$3 = %4;
+    %6 = invoke-direct ballerina/lang.array:length($desugar$2) -> bb8;
+  }
+  bb7 {
+    return;
+  }
+  bb8 {
+    $desugar$4 = %6;
+    GOTO bb9;
+  }
+  bb9 {
+    %9 = $desugar$3;
+    %10 = $desugar$4;
+    %8 = < %9 %10;
+    %8 ? bb10 : bb11;
+  }
+  bb10 {
+    PushScopeFrame 16
+    %0 = (1, $desugar$2)[(1, $desugar$3)];
+    f = %0;
+    %4 = (1, total);
+    %5 = ConstantLoad 10
+    %6 = %5;
+    %3 = * %4 %6;
+    %7 = %3;
+    %8 = ConstantLoad 0
+    %9 = %8;
+    %10 = invoke-indirect f(%9) as () -> bb12;
+  }
+  bb11 {
+    %11 = total;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb13;
+  }
+  bb12 {
+    %11 = %10;
+    %2 = + %7 %11;
+    (1, total) = %2;
+    %13 = (1, $desugar$3);
+    %14 = ConstantLoad 1
+    %15 = %14;
+    %12 = + %13 %15;
+    (1, $desugar$3) = %12;
+    PopScopeFrame
+    GOTO bb9;
+  }
+  bb13 {
+    %14 = (1, $desugar$0);
+    %15 = ConstantLoad 1
+    %16 = %15;
+    %13 = + %14 %16;
+    (1, $desugar$0) = %13;
+    PopScopeFrame
+    GOTO bb5;
+  }
+}
+addOne(int) -> int{
+  bb0 {
+    %3 = value;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+addTwo(int) -> int{
+  bb0 {
+    %3 = value;
+    %4 = ConstantLoad 2
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+addThree(int) -> int{
+  bb0 {
+    %3 = value;
+    %4 = ConstantLoad 3
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+addFour(int) -> int{
+  bb0 {
+    %3 = value;
+    %4 = ConstantLoad 4
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+addFive(int) -> int{
+  bb0 {
+    %3 = value;
+    %4 = ConstantLoad 5
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_0(int) -> int{
+  bb0 {
+    %2 = value;
+    %3 = invoke-indirect (1, adder).add(%2) as (value) -> bb1;
+  }
+  bb1 {
+    %0 = %3;
+    return;
+  }
+}
+$anonFunc$_1(int) -> int{
+  bb0 {
+    %3 = value;
+    %4 = (1, offset);
+    %2 = + %3 %4;
+    %0 = %2;
+    return;
+  }
+}
