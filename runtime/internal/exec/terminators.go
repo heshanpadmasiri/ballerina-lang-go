@@ -18,7 +18,6 @@ package exec
 
 import (
 	"fmt"
-	"sync/atomic"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -30,8 +29,7 @@ func execStartAction(ctx *extern.Context, action *bir.StartAction, frame *Frame)
 	if ctx.HoldsLock() {
 		panic(values.NewError(semtypes.Error, "attempted strand start while holding a lock", nil, "", nil))
 	}
-	var runtimeData atomic.Value
-	call := prepareInvocation(ctx, action.Invocation, &runtimeData, frame)
+	call := prepareInvocation(ctx, action.Invocation, &action.RuntimeData, frame)
 	spawnFrames := snapshotSpawnFrames(ctx.CallStack.(*callStack))
 	spawnFrames[len(spawnFrames)-1].location = action.Pos
 	future := startFuture(ctx, call, spawnFrames, action.IsIsolated, action.LhsOp.VariableDcl.GetType())

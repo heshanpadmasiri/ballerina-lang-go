@@ -71,6 +71,8 @@ type (
 		birTerminatorBase
 		Invocation Invocation
 		IsIsolated bool
+		// RuntimeData is for the use of the runtime. Strands that run the action share it.
+		RuntimeData atomic.Value
 	}
 
 	SingleWaitAction struct {
