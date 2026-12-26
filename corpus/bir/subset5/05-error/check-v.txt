@@ -1,10 +1,10 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = bar() -> bb1;
+    %1 = invoke-direct $anon/.:bar() -> bb1;
   }
   bb1 {
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     return;
@@ -20,7 +20,7 @@ foo() -> int|error{
 }
 bar() -> error{
   bb0 {
-    %2 = foo() -> bb1;
+    %2 = invoke-direct $anon/.:foo() -> bb1;
   }
   bb1 {
     %3 = %2 is error
@@ -37,7 +37,7 @@ bar() -> error{
   bb4 {
     a = %1;
     %5 = a;
-    %6 = println(%5) -> bb5;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb5;
   }
   bb5 {
     %7 = ConstantLoad unexpected

@@ -20,10 +20,10 @@ main() -> nil{
     x = %16;
     %18 = x is {| m: string, v: {| a: int, b: int, never... |}, never... |}
     %19 = %18;
-    %20 = println(%19) -> bb1;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb1;
   }
   bb1 {
-    %21 = println(x) -> bb2;
+    %21 = invoke-direct ballerina/io:println(x) -> bb2;
   }
   bb2 {
     return;

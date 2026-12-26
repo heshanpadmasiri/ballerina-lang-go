@@ -7,7 +7,7 @@ inferredUnion() -> nil|boolean|int|float|decimal|string|error|[json...]|{| json.
     %2 = ConstantLoad 1
     %3 = newArray [int:Unsigned8...][%2]{%1}
     %4 = ConstantLoad typedesc
-    %5 = depend(%3,%4) -> bb1;
+    %5 = invoke-direct $anon/.:depend(%3,%4) -> bb1;
   }
   bb1 {
     %0 = %5;
@@ -20,7 +20,7 @@ namedUnion() -> nil|boolean|int|float|decimal|string|error|[json...]|{| json... 
     %2 = ConstantLoad 1
     %3 = newArray [int:Unsigned8...][%2]{%1}
     %4 = ConstantLoad typedesc
-    %5 = depend(%3,%4) -> bb1;
+    %5 = invoke-direct $anon/.:depend(%3,%4) -> bb1;
   }
   bb1 {
     %0 = %5;
@@ -30,7 +30,7 @@ namedUnion() -> nil|boolean|int|float|decimal|string|error|[json...]|{| json... 
 main() -> nil{
   bb0 {
     %1 = ConstantLoad declared
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     return;

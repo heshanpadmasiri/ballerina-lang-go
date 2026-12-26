@@ -24,7 +24,7 @@ class A {
     bb0 {
       %2 = method_value self.get
       f = %2;
-      %4 = f() -> bb1;
+      %4 = invoke-indirect f() as () -> bb1;
     }
     bb1 {
       %0 = %4;
@@ -35,7 +35,7 @@ class A {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:A
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:A.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -51,11 +51,11 @@ main() -> nil{
   }
   bb4 {
     a = %3;
-    %6 = a.viaSelf() -> bb5;
+    %6 = invoke-indirect a.viaSelf() as () -> bb5;
   }
   bb5 {
     %7 = %6;
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
     return;

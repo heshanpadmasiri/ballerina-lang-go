@@ -11,7 +11,7 @@ main() -> nil{
     %9 = newArray [int, int, never...][%8]{%6, %7}
     %1 = == %5 %9;
     %10 = %1;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     %13 = ConstantLoad 1
@@ -24,7 +24,7 @@ main() -> nil{
     %20 = newArray [int, int, never...][%19]{%17, %18}
     %12 = === %16 %20;
     %21 = %12;
-    %22 = println(%21) -> bb2;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb2;
   }
   bb2 {
     %24 = ConstantLoad 1
@@ -43,7 +43,7 @@ main() -> nil{
     %37 = newArray [[int, int, never...], int, never...][%36]{%34, %35}
     %23 = == %30 %37;
     %38 = %23;
-    %39 = println(%38) -> bb3;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb3;
   }
   bb3 {
     %41 = ConstantLoad 1
@@ -56,7 +56,7 @@ main() -> nil{
     %48 = newArray [int, int, never...][%47]{%45, %46}
     %40 = === %44 %48;
     %49 = %40;
-    %50 = println(%49) -> bb4;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb4;
   }
   bb4 {
     %52 = ConstantLoad 1
@@ -75,7 +75,7 @@ main() -> nil{
     %65 = newArray [[int, int, never...], int, never...][%64]{%62, %63}
     %51 = === %58 %65;
     %66 = %51;
-    %67 = println(%66) -> bb5;
+    %67 = invoke-direct ballerina/io:println(%66) -> bb5;
   }
   bb5 {
     %69 = ConstantLoad 1
@@ -88,7 +88,7 @@ main() -> nil{
     %76 = newArray [int, int, never...][%75]{%73, %74}
     %68 = == %72 %76;
     %77 = %68;
-    %78 = println(%77) -> bb6;
+    %78 = invoke-direct ballerina/io:println(%77) -> bb6;
   }
   bb6 {
     %80 = ConstantLoad 1
@@ -101,7 +101,7 @@ main() -> nil{
     %87 = newArray [int, int, never...][%86]{%84, %85}
     %79 = === %83 %87;
     %88 = %79;
-    %89 = println(%88) -> bb7;
+    %89 = invoke-direct ballerina/io:println(%88) -> bb7;
   }
   bb7 {
     %91 = ConstantLoad 1
@@ -120,7 +120,7 @@ main() -> nil{
     %104 = newArray [[int, int, never...], int, never...][%103]{%101, %102}
     %90 = == %97 %104;
     %105 = %90;
-    %106 = println(%105) -> bb8;
+    %106 = invoke-direct ballerina/io:println(%105) -> bb8;
   }
   bb8 {
     %108 = ConstantLoad a
@@ -133,7 +133,7 @@ main() -> nil{
     %115 = newArray [string, int, never...][%114]{%112, %113}
     %107 = == %111 %115;
     %116 = %107;
-    %117 = println(%116) -> bb9;
+    %117 = invoke-direct ballerina/io:println(%116) -> bb9;
   }
   bb9 {
     %119 = ConstantLoad a
@@ -146,7 +146,7 @@ main() -> nil{
     %126 = newArray [string, int, never...][%125]{%123, %124}
     %118 = === %122 %126;
     %127 = %118;
-    %128 = println(%127) -> bb10;
+    %128 = invoke-direct ballerina/io:println(%127) -> bb10;
   }
   bb10 {
     %130 = ConstantLoad 1
@@ -165,7 +165,7 @@ main() -> nil{
     %143 = newArray [[int, int, never...], int, never...][%142]{%140, %141}
     %129 = == %136 %143;
     %144 = %129;
-    %145 = println(%144) -> bb11;
+    %145 = invoke-direct ballerina/io:println(%144) -> bb11;
   }
   bb11 {
     %147 = ConstantLoad ab
@@ -178,7 +178,7 @@ main() -> nil{
     %154 = newArray [string, int, never...][%153]{%151, %152}
     %146 = == %150 %154;
     %155 = %146;
-    %156 = println(%155) -> bb12;
+    %156 = invoke-direct ballerina/io:println(%155) -> bb12;
   }
   bb12 {
     %158 = ConstantLoad ab
@@ -191,7 +191,7 @@ main() -> nil{
     %165 = newArray [string, int, never...][%164]{%162, %163}
     %157 = == %161 %165;
     %166 = %157;
-    %167 = println(%166) -> bb13;
+    %167 = invoke-direct ballerina/io:println(%166) -> bb13;
   }
   bb13 {
     %169 = ConstantLoad ab
@@ -210,7 +210,7 @@ main() -> nil{
     %182 = newArray [[string, int, never...], int, never...][%181]{%179, %180}
     %168 = == %175 %182;
     %183 = %168;
-    %184 = println(%183) -> bb14;
+    %184 = invoke-direct ballerina/io:println(%183) -> bb14;
   }
   bb14 {
     %186 = ConstantLoad ab
@@ -229,7 +229,7 @@ main() -> nil{
     %199 = newArray [[string, int, never...], int, never...][%198]{%196, %197}
     %185 = == %192 %199;
     %200 = %185;
-    %201 = println(%200) -> bb15;
+    %201 = invoke-direct ballerina/io:println(%200) -> bb15;
   }
   bb15 {
     return;

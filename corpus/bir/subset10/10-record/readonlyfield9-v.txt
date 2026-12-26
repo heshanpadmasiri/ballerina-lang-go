@@ -13,7 +13,7 @@ main() -> nil{
     %10 = ConstantLoad otherValue
     %9 = mr[%10];
     %11 = %9;
-    %12 = println(%11) -> bb1;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb1;
   }
   bb1 {
     u = mr;
@@ -23,7 +23,7 @@ main() -> nil{
     %17 = ConstantLoad otherValue
     %16 = u[%17];
     %18 = %16;
-    %19 = println(%18) -> bb2;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb2;
   }
   bb2 {
     %20 = ConstantLoad value
@@ -35,7 +35,7 @@ main() -> nil{
     op[%25] = %24;
     %27 = ConstantLoad extra
     %26 = op[%27];
-    %28 = println(%26) -> bb3;
+    %28 = invoke-direct ballerina/io:println(%26) -> bb3;
   }
   bb3 {
     return;

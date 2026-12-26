@@ -34,7 +34,7 @@ class Lookalike {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Square
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Square.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -50,15 +50,15 @@ main() -> nil{
   }
   bb4 {
     s = %3;
-    %6 = s.area() -> bb5;
+    %6 = invoke-indirect s.area() as () -> bb5;
   }
   bb5 {
     %7 = %6;
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
     %9 = newObject $anon/.:Square
-    %10 = %9.init() -> bb7;
+    %10 = invoke-direct $anon/.:Square.init(%9) -> bb7;
   }
   bb7 {
     %12 = %10 is nil
@@ -76,16 +76,16 @@ main() -> nil{
     a = %11;
     %14 = a is object&object { public function area() returns int }
     %15 = %14;
-    %16 = println(%15) -> bb11;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb11;
   }
   bb11 {
     %17 = a is object&object { public function area() returns int }
     %18 = %17;
-    %19 = println(%18) -> bb12;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb12;
   }
   bb12 {
     %20 = newObject $anon/.:Lookalike
-    %21 = %20.init() -> bb13;
+    %21 = invoke-direct $anon/.:Lookalike.init(%20) -> bb13;
   }
   bb13 {
     %23 = %21 is nil
@@ -103,7 +103,7 @@ main() -> nil{
     b = %22;
     %25 = b is object&object { public function area() returns int }
     %26 = %25;
-    %27 = println(%26) -> bb17;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb17;
   }
   bb17 {
     return;

@@ -4,17 +4,17 @@ class A {
 
   init() -> nil{
     bb0 {
-      %2 = createLatch() -> bb1;
+      %2 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
     }
     bb1 {
       $desugar$0 = %2;
       %5 = closure_fp $anon/.:$worker:A.init:w
       $desugar$2 = %5;
-      %7 = start $desugar$2() isolated=false -> bb2;
+      %7 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
     }
     bb2 {
       $desugar$1 = %7;
-      %8 = openLatch($desugar$0) -> bb3;
+      %8 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
     }
     bb3 {
       %9 = wait $desugar$1 -> bb4;
@@ -31,17 +31,17 @@ class B {
 
   init() -> nil{
     bb0 {
-      %2 = createLatch() -> bb1;
+      %2 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
     }
     bb1 {
       $desugar$0 = %2;
       %5 = closure_fp $anon/.:$worker:B.init:w
       $desugar$2 = %5;
-      %7 = start $desugar$2() isolated=false -> bb2;
+      %7 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
     }
     bb2 {
       $desugar$1 = %7;
-      %8 = openLatch($desugar$0) -> bb3;
+      %8 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
     }
     bb3 {
       %9 = wait $desugar$1 -> bb4;
@@ -55,17 +55,17 @@ class B {
 }
 shadowed() -> int{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:shadowed:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %8 = wait $desugar$1 -> bb4;
@@ -78,7 +78,7 @@ shadowed() -> int{
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:A
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:A.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -95,7 +95,7 @@ main() -> nil{
   bb4 {
     a = %3;
     %6 = newObject $anon/.:B
-    %7 = %6.init() -> bb5;
+    %7 = invoke-direct $anon/.:B.init(%6) -> bb5;
   }
   bb5 {
     %9 = %7 is nil
@@ -114,20 +114,20 @@ main() -> nil{
     %12 = ConstantLoad value
     %11 = a[%12];
     %13 = %11;
-    %14 = println(%13) -> bb9;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb9;
   }
   bb9 {
     %16 = ConstantLoad value
     %15 = b[%16];
     %17 = %15;
-    %18 = println(%17) -> bb10;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb10;
   }
   bb10 {
-    %19 = shadowed() -> bb11;
+    %19 = invoke-direct $anon/.:shadowed() -> bb11;
   }
   bb11 {
     %20 = %19;
-    %21 = println(%20) -> bb12;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb12;
   }
   bb12 {
     return;
@@ -135,7 +135,7 @@ main() -> nil{
 }
 $worker:A.init:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1
@@ -145,7 +145,7 @@ $worker:A.init:w() -> int{
 }
 $worker:B.init:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 2
@@ -155,7 +155,7 @@ $worker:B.init:w() -> int{
 }
 $worker:shadowed:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 3

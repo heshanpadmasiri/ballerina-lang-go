@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %2 = ConstantLoad true
-    %3 = fromString(%2) -> bb1;
+    %3 = invoke-direct ballerina/lang.boolean:fromString(%2) -> bb1;
   }
   bb1 {
     %4 = %3 is error
@@ -17,11 +17,11 @@ main() -> nil{
   }
   bb4 {
     %5 = %1;
-    %6 = println(%5) -> bb5;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb5;
   }
   bb5 {
     %8 = ConstantLoad false
-    %9 = fromString(%8) -> bb6;
+    %9 = invoke-direct ballerina/lang.boolean:fromString(%8) -> bb6;
   }
   bb6 {
     %10 = %9 is error
@@ -36,11 +36,11 @@ main() -> nil{
   }
   bb9 {
     %11 = %7;
-    %12 = println(%11) -> bb10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb10;
   }
   bb10 {
     %14 = ConstantLoad TRUE
-    %15 = fromString(%14) -> bb11;
+    %15 = invoke-direct ballerina/lang.boolean:fromString(%14) -> bb11;
   }
   bb11 {
     %16 = %15 is error
@@ -55,11 +55,11 @@ main() -> nil{
   }
   bb14 {
     %17 = %13;
-    %18 = println(%17) -> bb15;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb15;
   }
   bb15 {
     %20 = ConstantLoad False
-    %21 = fromString(%20) -> bb16;
+    %21 = invoke-direct ballerina/lang.boolean:fromString(%20) -> bb16;
   }
   bb16 {
     %22 = %21 is error
@@ -74,11 +74,11 @@ main() -> nil{
   }
   bb19 {
     %23 = %19;
-    %24 = println(%23) -> bb20;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb20;
   }
   bb20 {
     %26 = ConstantLoad 1
-    %27 = fromString(%26) -> bb21;
+    %27 = invoke-direct ballerina/lang.boolean:fromString(%26) -> bb21;
   }
   bb21 {
     %28 = %27 is error
@@ -93,11 +93,11 @@ main() -> nil{
   }
   bb24 {
     %29 = %25;
-    %30 = println(%29) -> bb25;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb25;
   }
   bb25 {
     %32 = ConstantLoad 0
-    %33 = fromString(%32) -> bb26;
+    %33 = invoke-direct ballerina/lang.boolean:fromString(%32) -> bb26;
   }
   bb26 {
     %34 = %33 is error
@@ -112,37 +112,37 @@ main() -> nil{
   }
   bb29 {
     %35 = %31;
-    %36 = println(%35) -> bb30;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb30;
   }
   bb30 {
     %37 = ConstantLoad yes
-    %38 = fromString(%37) -> bb31;
+    %38 = invoke-direct ballerina/lang.boolean:fromString(%37) -> bb31;
   }
   bb31 {
     invalidWord = %38;
     %40 = ConstantLoad  true 
-    %41 = fromString(%40) -> bb32;
+    %41 = invoke-direct ballerina/lang.boolean:fromString(%40) -> bb32;
   }
   bb32 {
     invalidWhitespace = %41;
     %43 = ConstantLoad 
-    %44 = fromString(%43) -> bb33;
+    %44 = invoke-direct ballerina/lang.boolean:fromString(%43) -> bb33;
   }
   bb33 {
     invalidEmpty = %44;
     %46 = invalidWord is error
     %47 = %46;
-    %48 = println(%47) -> bb34;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb34;
   }
   bb34 {
     %49 = invalidWhitespace is error
     %50 = %49;
-    %51 = println(%50) -> bb35;
+    %51 = invoke-direct ballerina/io:println(%50) -> bb35;
   }
   bb35 {
     %52 = invalidEmpty is error
     %53 = %52;
-    %54 = println(%53) -> bb36;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb36;
   }
   bb36 {
     return;

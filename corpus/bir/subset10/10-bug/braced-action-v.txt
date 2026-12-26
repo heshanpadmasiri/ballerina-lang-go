@@ -33,7 +33,7 @@ helper() -> int{
 main() -> nil|error{
   bb0 {
     %1 = newObject $anon/.:Client
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Client.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -49,7 +49,7 @@ main() -> nil|error{
   }
   bb4 {
     c = %3;
-    %6 = start helper() isolated=false -> bb5;
+    %6 = start invoke-direct $anon/.:helper() isolated=false -> bb5;
   }
   bb5 {
     first = %6;
@@ -64,10 +64,10 @@ main() -> nil|error{
   }
   bb8 {
     trapped = %8;
-    %11 = println(trapped) -> bb9;
+    %11 = invoke-direct ballerina/io:println(trapped) -> bb9;
   }
   bb9 {
-    %12 = start helper() isolated=false -> bb10;
+    %12 = start invoke-direct $anon/.:helper() isolated=false -> bb10;
   }
   bb10 {
     second = %12;
@@ -75,10 +75,10 @@ main() -> nil|error{
   }
   bb11 {
     waited = %14;
-    %16 = println(waited) -> bb12;
+    %16 = invoke-direct ballerina/io:println(waited) -> bb12;
   }
   bb12 {
-    %17 = start helper() isolated=false -> bb13;
+    %17 = start invoke-direct $anon/.:helper() isolated=false -> bb13;
   }
   bb13 {
     started = %17;
@@ -99,18 +99,18 @@ main() -> nil|error{
   bb17 {
     startedValue = %19;
     %23 = startedValue;
-    %24 = println(%23) -> bb18;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb18;
   }
   bb18 {
-    %25 = c.$remote$value() -> bb19;
+    %25 = invoke-indirect c.$remote$value() as () -> bb19;
   }
   bb19 {
     remoteValue = %25;
     %27 = remoteValue;
-    %28 = println(%27) -> bb20;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb20;
   }
   bb20 {
-    %29 = start helper() isolated=false -> bb21;
+    %29 = start invoke-direct $anon/.:helper() isolated=false -> bb21;
   }
   bb21 {
     third = %29;
@@ -132,13 +132,13 @@ main() -> nil|error{
   }
   bb26 {
     nested = %31;
-    %35 = println(nested) -> bb27;
+    %35 = invoke-direct ballerina/io:println(nested) -> bb27;
   }
   bb27 {
     GOTO bb28;
   }
   bb28 {
-    %37 = c.$remote$broken() -> bb29;
+    %37 = invoke-indirect c.$remote$broken() as () -> bb29;
   }
   bb29 {
     %36 = %37;
@@ -151,10 +151,10 @@ main() -> nil|error{
   }
   bb31 {
     PushScopeFrame 2
-    %0 = message((1, panicked)) -> bb32;
+    %0 = invoke-direct ballerina/lang.error:message((1, panicked)) -> bb32;
   }
   bb32 {
-    %1 = println(%0) -> bb33;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb33;
   }
   bb33 {
     PopScopeFrame
@@ -165,7 +165,7 @@ main() -> nil|error{
     GOTO bb35;
   }
   bb35 {
-    %2 = (1, c).$remote$value() -> bb36;
+    %2 = invoke-indirect (1, c).$remote$value() as () -> bb36;
   }
   bb36 {
     %1 = %2;
@@ -187,7 +187,7 @@ main() -> nil|error{
   bb40 {
     checked = %0;
     %5 = checked;
-    %6 = println(%5) -> bb41;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb41;
   }
   bb41 {
     %9 = ConstantLoad 1
@@ -200,7 +200,7 @@ main() -> nil|error{
     %15 = %14;
     %7 = * %13 %15;
     %16 = %7;
-    %17 = println(%16) -> bb42;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb42;
   }
   bb42 {
     PopScopeFrame

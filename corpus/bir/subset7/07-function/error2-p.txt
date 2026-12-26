@@ -8,12 +8,12 @@ main() -> nil{
     %5 = ConstantLoad 1
     %6 = - %5;
     %7 = %6;
-    %8 = f(%4,%7) -> bb1;
+    %8 = invoke-indirect f(%4,%7) as (, ) -> bb1;
   }
   bb1 {
     res = %8;
     %10 = res;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;
@@ -27,7 +27,7 @@ bar([int...]...) -> int{
     %7 = ConstantLoad 1
     %6 = vals[%7];
     %8 = %6;
-    %9 = foo(%5,%8) -> bb1;
+    %9 = invoke-direct $anon/.:foo(%5,%8) -> bb1;
   }
   bb1 {
     %10 = %9 is error
@@ -51,7 +51,7 @@ foo([int...]...) -> int|error{
     sum = %2;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(vals) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(vals) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;

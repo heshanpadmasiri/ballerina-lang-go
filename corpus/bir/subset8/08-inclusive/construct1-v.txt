@@ -10,13 +10,13 @@ main() -> nil{
     %7 = ConstantLoad x
     s = %7;
     %9 = r[s];
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %11 = ConstantLoad y
     s = %11;
     %12 = r[s];
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     return;

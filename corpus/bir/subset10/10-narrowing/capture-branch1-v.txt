@@ -8,7 +8,7 @@ flag() -> boolean{
 }
 main() -> nil{
   bb0 {
-    %1 = flag() -> bb1;
+    %1 = invoke-direct $anon/.:flag() -> bb1;
   }
   bb1 {
     condition = %1;
@@ -20,7 +20,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = closure_fp $anon/.:$anonFunc$_0
     setter = %0;
-    %2 = setter() -> bb3;
+    %2 = invoke-indirect setter() as () -> bb3;
   }
   bb3 {
     PopScopeFrame
@@ -37,7 +37,7 @@ main() -> nil{
     %2 = %1;
     %0 = + (2, x) %2;
     %3 = %0;
-    %4 = println(%3) -> bb6;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb6;
   }
   bb6 {
     PopScopeFrame

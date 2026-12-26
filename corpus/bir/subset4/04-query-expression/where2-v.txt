@@ -8,7 +8,7 @@ main() -> nil{
     %5 = newArray [int...][%4]{%1, %2, %3}
     xs = %5;
     $desugar$0 = xs;
-    %8 = length($desugar$0) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %8;
@@ -39,7 +39,7 @@ main() -> nil{
   bb4 {
     out1 = $desugar$2;
     $desugar$4 = xs;
-    %22 = length($desugar$4) -> bb8;
+    %22 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb5 {
     PushScopeFrame 4
@@ -59,7 +59,7 @@ main() -> nil{
     %6 = * %7 %9;
     (1, y) = %6;
     %10 = (1, y);
-    %11 = push((1, $desugar$2),%10) -> bb7;
+    %11 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%10) -> bb7;
   }
   bb7 {
     %13 = (1, $desugar$3);
@@ -103,7 +103,7 @@ main() -> nil{
   }
   bb11 {
     out2 = $desugar$6;
-    %35 = println(out1) -> bb15;
+    %35 = invoke-direct ballerina/io:println(out1) -> bb15;
   }
   bb12 {
     PushScopeFrame 4
@@ -122,7 +122,7 @@ main() -> nil{
     %13 = %12;
     %10 = + %11 %13;
     %14 = %10;
-    %15 = push((1, $desugar$6),%14) -> bb14;
+    %15 = invoke-direct ballerina/lang.array:push((1, $desugar$6),%14) -> bb14;
   }
   bb14 {
     %17 = (1, $desugar$7);
@@ -134,7 +134,7 @@ main() -> nil{
     GOTO bb9;
   }
   bb15 {
-    %36 = println(out2) -> bb16;
+    %36 = invoke-direct ballerina/io:println(out2) -> bb16;
   }
   bb16 {
     return;

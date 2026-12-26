@@ -6,13 +6,13 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = newArray [int...][%3]{%1, %2}
     xs = %4;
-    %6 = cloneReadOnly(xs) -> bb1;
+    %6 = invoke-direct ballerina/lang.value:cloneReadOnly(xs) -> bb1;
   }
   bb1 {
     ys = %6;
     %8 = ConstantLoad 3
     %9 = %8;
-    %10 = push(ys,%9) -> bb2;
+    %10 = invoke-direct ballerina/lang.array:push(ys,%9) -> bb2;
   }
   bb2 {
     return;

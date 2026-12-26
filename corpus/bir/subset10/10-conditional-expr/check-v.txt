@@ -46,12 +46,12 @@ checked(boolean) -> int|error{
   bb1 {
     %4 = ConstantLoad true
     %5 = %4;
-    %6 = value(%5) -> bb4;
+    %6 = invoke-direct $anon/.:value(%5) -> bb4;
   }
   bb2 {
     %7 = ConstantLoad false
     %8 = %7;
-    %9 = value(%8) -> bb5;
+    %9 = invoke-direct $anon/.:value(%8) -> bb5;
   }
   bb3 {
     %10 = %3 is error
@@ -89,20 +89,20 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad true
     %2 = %1;
-    %3 = checked(%2) -> bb1;
+    %3 = invoke-direct $anon/.:checked(%2) -> bb1;
   }
   bb1 {
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     %5 = ConstantLoad false
     %6 = %5;
-    %7 = checked(%6) -> bb3;
+    %7 = invoke-direct $anon/.:checked(%6) -> bb3;
   }
   bb3 {
     %8 = %7 is error
     %9 = %8;
-    %10 = println(%9) -> bb4;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad true
@@ -114,12 +114,12 @@ main() -> nil{
     GOTO bb7;
   }
   bb6 {
-    %15 = panicValue() -> bb8;
+    %15 = invoke-direct $anon/.:panicValue() -> bb8;
   }
   bb7 {
     safe = %11;
     %18 = safe;
-    %19 = println(%18) -> bb12;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb12;
   }
   bb8 {
     %16 = %15 is error
@@ -142,7 +142,7 @@ main() -> nil{
   bb13 {
     %23 = ConstantLoad false
     %24 = %23;
-    %25 = condition(%24) -> bb14;
+    %25 = invoke-direct $anon/.:condition(%24) -> bb14;
   }
   bb14 {
     %26 = %25 is error
@@ -181,7 +181,7 @@ main() -> nil{
     %32 ? bb23 : bb24;
   }
   bb23 {
-    %34 = panicValue() -> bb26;
+    %34 = invoke-direct $anon/.:panicValue() -> bb26;
   }
   bb24 {
     %36 = ConstantLoad 2
@@ -221,7 +221,7 @@ main() -> nil{
     GOTO bb34;
   }
   bb33 {
-    %43 = panicValue() -> bb35;
+    %43 = invoke-direct $anon/.:panicValue() -> bb35;
   }
   bb34 {
     %38 = %39;
@@ -246,17 +246,17 @@ main() -> nil{
     elsePanic = %38;
     %46 = conditionPanic is error
     %47 = %46;
-    %48 = println(%47) -> bb40;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb40;
   }
   bb40 {
     %49 = thenPanic is error
     %50 = %49;
-    %51 = println(%50) -> bb41;
+    %51 = invoke-direct ballerina/io:println(%50) -> bb41;
   }
   bb41 {
     %52 = elsePanic is error
     %53 = %52;
-    %54 = println(%53) -> bb42;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb42;
   }
   bb42 {
     return;

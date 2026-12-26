@@ -15,7 +15,7 @@ main() -> nil{
   bb2 {
     PushScopeFrame 2
     %0 = (1, x);
-    %1 = println(%0) -> bb4;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb4;
   }
   bb3 {
     GOTO bb1;

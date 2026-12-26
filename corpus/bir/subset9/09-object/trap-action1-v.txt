@@ -56,7 +56,7 @@ class Client {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Client
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Client.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -75,7 +75,7 @@ main() -> nil{
     GOTO bb5;
   }
   bb5 {
-    %7 = c.$remote$value() -> bb6;
+    %7 = invoke-indirect c.$remote$value() as () -> bb6;
   }
   bb6 {
     %6 = %7;
@@ -83,14 +83,14 @@ main() -> nil{
   }
   bb7 {
     remoteValue = %6;
-    %9 = println(remoteValue) -> bb8;
+    %9 = invoke-direct ballerina/io:println(remoteValue) -> bb8;
   }
   bb8 {
     GOTO bb9;
   }
   bb9 {
     %11 = ConstantLoad albums
-    %12 = c->[%11].$resource$get$albums() -> bb10;
+    %12 = invoke-indirect c->[%11].$resource$get$albums() as () -> bb10;
   }
   bb10 {
     %10 = %12;
@@ -98,13 +98,13 @@ main() -> nil{
   }
   bb11 {
     resourceValue = %10;
-    %14 = println(resourceValue) -> bb12;
+    %14 = invoke-direct ballerina/io:println(resourceValue) -> bb12;
   }
   bb12 {
     GOTO bb13;
   }
   bb13 {
-    %16 = c.$remote$broken() -> bb14;
+    %16 = invoke-indirect c.$remote$broken() as () -> bb14;
   }
   bb14 {
     %15 = %16;
@@ -117,10 +117,10 @@ main() -> nil{
   }
   bb16 {
     PushScopeFrame 2
-    %0 = message((1, remotePanic)) -> bb17;
+    %0 = invoke-direct ballerina/lang.error:message((1, remotePanic)) -> bb17;
   }
   bb17 {
-    %1 = println(%0) -> bb18;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb18;
   }
   bb18 {
     PopScopeFrame
@@ -132,7 +132,7 @@ main() -> nil{
   }
   bb20 {
     %1 = ConstantLoad broken
-    %2 = (1, c)->[%1].$resource$get$broken() -> bb21;
+    %2 = invoke-indirect (1, c)->[%1].$resource$get$broken() as () -> bb21;
   }
   bb21 {
     %0 = %2;
@@ -145,10 +145,10 @@ main() -> nil{
   }
   bb23 {
     PushScopeFrame 2
-    %0 = message((1, resourcePanic)) -> bb24;
+    %0 = invoke-direct ballerina/lang.error:message((1, resourcePanic)) -> bb24;
   }
   bb24 {
-    %1 = println(%0) -> bb25;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb25;
   }
   bb25 {
     PopScopeFrame
@@ -162,7 +162,7 @@ main() -> nil{
     GOTO bb27;
   }
   bb27 {
-    %4 = (2, c).$remote$returnError(failure) -> bb28;
+    %4 = invoke-indirect (2, c).$remote$returnError(failure) as (failure) -> bb28;
   }
   bb28 {
     %3 = %4;
@@ -172,14 +172,14 @@ main() -> nil{
     remoteError = %3;
     %6 = === remoteError failure;
     %7 = %6;
-    %8 = println(%7) -> bb30;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb30;
   }
   bb30 {
     GOTO bb31;
   }
   bb31 {
     %10 = ConstantLoad failure
-    %11 = (2, c)->[%10].$resource$get$failure(failure) -> bb32;
+    %11 = invoke-indirect (2, c)->[%10].$resource$get$failure(failure) as (failure) -> bb32;
   }
   bb32 {
     %9 = %11;
@@ -189,7 +189,7 @@ main() -> nil{
     resourceError = %9;
     %13 = === resourceError failure;
     %14 = %13;
-    %15 = println(%14) -> bb34;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb34;
   }
   bb34 {
     GOTO bb35;
@@ -198,7 +198,7 @@ main() -> nil{
     GOTO bb36;
   }
   bb36 {
-    %18 = (2, c).$remote$broken() -> bb37;
+    %18 = invoke-indirect (2, c).$remote$broken() as () -> bb37;
   }
   bb37 {
     %17 = %18;
@@ -215,10 +215,10 @@ main() -> nil{
   }
   bb40 {
     PushScopeFrame 2
-    %0 = message((1, nested)) -> bb41;
+    %0 = invoke-direct ballerina/lang.error:message((1, nested)) -> bb41;
   }
   bb41 {
-    %1 = println(%0) -> bb42;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb42;
   }
   bb42 {
     PopScopeFrame
@@ -227,7 +227,7 @@ main() -> nil{
   bb43 {
     PushScopeFrame 2
     %0 = ConstantLoad continued
-    %1 = println(%0) -> bb44;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb44;
   }
   bb44 {
     PopScopeFrame

@@ -13,14 +13,14 @@ main() -> nil{
     $desugar$0 = %2;
     %4 = ConstantLoad 0
     %5 = %4;
-    %6 = push($desugar$0,%5) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:push($desugar$0,%5) -> bb1;
   }
   bb1 {
-    %7 = panicValues() -> bb2;
+    %7 = invoke-direct $anon/.:panicValues() -> bb2;
   }
   bb2 {
     $desugar$1 = %7;
-    %9 = length($desugar$1) -> bb3;
+    %9 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb3;
   }
   bb3 {
     $desugar$2 = %9;
@@ -38,7 +38,7 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$1)[(1, $desugar$3)];
     %1 = %0;
-    %2 = push((1, $desugar$0),%1) -> bb7;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%1) -> bb7;
   }
   bb6 {
     _ = $desugar$0;

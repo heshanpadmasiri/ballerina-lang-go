@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 trace(string,int) -> int{
   bb0 {
-    %3 = println(tag) -> bb1;
+    %3 = invoke-direct ballerina/io:println(tag) -> bb1;
   }
   bb1 {
     %0 = value;
@@ -11,14 +11,14 @@ trace(string,int) -> int{
 makeTagged() -> {| p: int, never... |}{
   bb0 {
     %1 = ConstantLoad operand
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad p
     %4 = ConstantLoad p
     %5 = ConstantLoad 1
     %6 = %5;
-    %7 = trace(%4,%6) -> bb2;
+    %7 = invoke-direct $anon/.:trace(%4,%6) -> bb2;
   }
   bb2 {
     %8 = newMap {| p: int, never... |}{%3=%7}
@@ -28,7 +28,7 @@ makeTagged() -> {| p: int, never... |}{
 }
 optional(string,int) -> nil|int{
   bb0 {
-    %3 = println(tag) -> bb1;
+    %3 = invoke-direct ballerina/io:println(tag) -> bb1;
   }
   bb1 {
     %0 = value;
@@ -41,22 +41,22 @@ main() -> nil{
     %2 = ConstantLoad q
     %3 = ConstantLoad 2
     %4 = %3;
-    %5 = trace(%2,%4) -> bb1;
+    %5 = invoke-direct $anon/.:trace(%2,%4) -> bb1;
   }
   bb1 {
-    %6 = makeTagged() -> bb2;
+    %6 = invoke-direct $anon/.:makeTagged() -> bb2;
   }
   bb2 {
     %7 = ConstantLoad s
     %8 = ConstantLoad s
     %9 = ConstantLoad 3
     %10 = %9;
-    %11 = trace(%8,%10) -> bb3;
+    %11 = invoke-direct $anon/.:trace(%8,%10) -> bb3;
   }
   bb3 {
     %12 = newMap {| int... |}{%1=%5, ...%6, %7=%11}
     ordered = %12;
-    %14 = println(ordered) -> bb4;
+    %14 = invoke-direct ballerina/io:println(ordered) -> bb4;
   }
   bb4 {
     %15 = ConstantLoad p
@@ -68,20 +68,20 @@ main() -> nil{
     %21 = ConstantLoad 5
     %22 = ConstantLoad p
     destination[%22] = %21;
-    %23 = println(src) -> bb5;
+    %23 = invoke-direct ballerina/io:println(src) -> bb5;
   }
   bb5 {
-    %24 = println(destination) -> bb6;
+    %24 = invoke-direct ballerina/io:println(destination) -> bb6;
   }
   bb6 {
-    %25 = makeTagged() -> bb7;
+    %25 = invoke-direct $anon/.:makeTagged() -> bb7;
   }
   bb7 {
     %26 = ConstantLoad r
     %27 = ConstantLoad r
     %28 = ConstantLoad 4
     %29 = %28;
-    %30 = optional(%27,%29) -> bb8;
+    %30 = invoke-direct $anon/.:optional(%27,%29) -> bb8;
   }
   bb8 {
     %31 = %30;
@@ -100,7 +100,7 @@ main() -> nil{
   bb11 {
     %35 = newMap {| nil|int... |}{...%25, %26=%34}
     lifted = %35;
-    %37 = println(lifted) -> bb12;
+    %37 = invoke-direct ballerina/io:println(lifted) -> bb12;
   }
   bb12 {
     %38 = ConstantLoad v
@@ -120,7 +120,7 @@ main() -> nil{
     %51 = copied[%52];
     %49 = %51[%50];
     %53 = %49;
-    %54 = println(%53) -> bb13;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb13;
   }
   bb13 {
     return;

@@ -15,7 +15,7 @@ main() -> nil{
     %5 = value[%6];
     %3 = %5[%4];
     %7 = %3;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad y
@@ -23,7 +23,7 @@ main() -> nil{
     %11 = value[%12];
     %9 = %11[%10];
     %13 = %9;
-    %14 = println(%13) -> bb2;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb2;
   }
   bb2 {
     return;
@@ -38,7 +38,7 @@ $default$0() -> int{
 }
 $default$1() -> int{
   bb0 {
-    %1 = next() -> bb1;
+    %1 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     %0 = %1;

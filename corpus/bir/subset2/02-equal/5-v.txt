@@ -3,19 +3,19 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 2
     %2 = %1;
-    %3 = mkInt(%2) -> bb1;
+    %3 = invoke-direct $anon/.:mkInt(%2) -> bb1;
   }
   bb1 {
     x = %3;
     y = x;
     %6 = === x y;
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %9 = !== x y;
     %10 = %9;
-    %11 = println(%10) -> bb3;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb3;
   }
   bb3 {
     return;

@@ -6,15 +6,15 @@ main() -> nil{
     %3 = ConstantLoad five
     %4 = ConstantLoad 5
     %5 = %4;
-    %6 = put(m,%3,%5) -> bb1;
+    %6 = invoke-direct $anon/.:put(m,%3,%5) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad five
-    %8 = get(m,%7) -> bb2;
+    %8 = invoke-direct $anon/.:get(m,%7) -> bb2;
   }
   bb2 {
     %9 = %8;
-    %10 = println(%9) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     return;

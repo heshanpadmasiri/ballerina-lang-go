@@ -10,7 +10,7 @@ main() -> nil{
     %7 = ConstantLoad 40
     %8 = newMap {| age: int, name: string, never... |}{%5=name, %6=%7}
     a = %8;
-    %10 = println(a) -> bb1;
+    %10 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     %11 = ConstantLoad age
@@ -18,7 +18,7 @@ main() -> nil{
     %13 = ConstantLoad name
     %14 = newMap {| age: int, name: string, never... |}{%11=%12, %13=name}
     b = %14;
-    %16 = println(b) -> bb2;
+    %16 = invoke-direct ballerina/io:println(b) -> bb2;
   }
   bb2 {
     %17 = ConstantLoad age
@@ -27,7 +27,7 @@ main() -> nil{
     %20 = ConstantLoad 1
     %21 = newMap {| age: int, extra: int, name: string, never... |}{%17=age, %18=name, %19=%20}
     c = %21;
-    %23 = println(c) -> bb3;
+    %23 = invoke-direct ballerina/io:println(c) -> bb3;
   }
   bb3 {
     %24 = ConstantLoad name
@@ -35,7 +35,7 @@ main() -> nil{
     %26 = ConstantLoad 40
     %27 = newMap {| age: int, name: string, never... |}{%24=name, %25=%26}
     p = %27;
-    %29 = println(p) -> bb4;
+    %29 = invoke-direct ballerina/io:println(p) -> bb4;
   }
   bb4 {
     return;

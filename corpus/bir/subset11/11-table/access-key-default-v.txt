@@ -16,7 +16,7 @@ main() -> nil{
     %14 = newMap {| a: int, never... |}{} defaults{a=$anon/.:$default$1}
     %13 = u[%14];
     r = %13;
-    %16 = println(r) -> bb1;
+    %16 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
     return;

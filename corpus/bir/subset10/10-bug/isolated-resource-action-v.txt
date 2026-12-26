@@ -27,7 +27,7 @@ class Baz {
   qux(client object { public isolated resource function get count() returns int }) -> int{
     bb0 {
       %3 = ConstantLoad count
-      %4 = f->[%3].$resource$get$count() -> bb1;
+      %4 = invoke-indirect f->[%3].$resource$get$count() as () -> bb1;
     }
     bb1 {
       %0 = %4;
@@ -38,7 +38,7 @@ class Baz {
 bar(client object { public isolated resource function get count() returns int }) -> int{
   bb0 {
     %2 = ConstantLoad count
-    %3 = f->[%2].$resource$get$count() -> bb1;
+    %3 = invoke-indirect f->[%2].$resource$get$count() as () -> bb1;
   }
   bb1 {
     %0 = %3;
@@ -52,7 +52,7 @@ main() -> nil{
   bb1 {
     PushScopeFrame 9
     %0 = newObject $anon/.:Foo
-    %1 = %0.init() -> bb2;
+    %1 = invoke-direct $anon/.:Foo.init(%0) -> bb2;
   }
   bb2 {
     %3 = %1 is nil
@@ -69,7 +69,7 @@ main() -> nil{
   bb5 {
     f = %2;
     %6 = ConstantLoad count
-    %7 = f->[%6].$resource$get$count() -> bb6;
+    %7 = invoke-indirect f->[%6].$resource$get$count() as () -> bb6;
   }
   bb6 {
     %8 = %7;
@@ -83,7 +83,7 @@ main() -> nil{
   }
   bb8 {
     PushScopeFrame 1
-    %0 = println(counter) -> bb9;
+    %0 = invoke-direct ballerina/io:println(counter) -> bb9;
   }
   bb9 {
     PopScopeFrame
@@ -91,7 +91,7 @@ main() -> nil{
   }
   bb10 {
     %1 = newObject $anon/.:Foo
-    %2 = %1.init() -> bb11;
+    %2 = invoke-direct $anon/.:Foo.init(%1) -> bb11;
   }
   bb11 {
     %4 = %2 is nil
@@ -106,15 +106,15 @@ main() -> nil{
     GOTO bb14;
   }
   bb14 {
-    %5 = bar(%3) -> bb15;
+    %5 = invoke-direct $anon/.:bar(%3) -> bb15;
   }
   bb15 {
     %6 = %5;
-    %7 = println(%6) -> bb16;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb16;
   }
   bb16 {
     %8 = newObject $anon/.:Baz
-    %9 = %8.init() -> bb17;
+    %9 = invoke-direct $anon/.:Baz.init(%8) -> bb17;
   }
   bb17 {
     %11 = %9 is nil
@@ -130,7 +130,7 @@ main() -> nil{
   }
   bb20 {
     %12 = newObject $anon/.:Foo
-    %13 = %12.init() -> bb21;
+    %13 = invoke-direct $anon/.:Foo.init(%12) -> bb21;
   }
   bb21 {
     %15 = %13 is nil
@@ -145,11 +145,11 @@ main() -> nil{
     GOTO bb24;
   }
   bb24 {
-    %16 = %10.qux(%14) -> bb25;
+    %16 = invoke-indirect %10.qux(%14) as (f) -> bb25;
   }
   bb25 {
     %17 = %16;
-    %18 = println(%17) -> bb26;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb26;
   }
   bb26 {
     return;

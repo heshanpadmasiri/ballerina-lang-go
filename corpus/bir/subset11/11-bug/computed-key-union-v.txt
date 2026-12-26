@@ -15,11 +15,11 @@ main() -> nil{
     %5 = ConstantLoad x
     %6 = newMap {| a: int, string... |}{%3=%4, [k]=%5}
     r = %6;
-    %8 = isR1(r) -> bb1;
+    %8 = invoke-direct $anon/.:isR1(r) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9,r) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9,r) -> bb2;
   }
   bb2 {
     return;

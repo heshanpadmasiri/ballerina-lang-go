@@ -5,7 +5,7 @@ main() -> nil{
     %2 = %1;
     %3 = ConstantLoad 1E+6112
     %4 = %3;
-    %5 = quantize(%2,%4) -> bb1;
+    %5 = invoke-direct ballerina/lang.decimal:quantize(%2,%4) -> bb1;
   }
   bb1 {
     %6 = %5;

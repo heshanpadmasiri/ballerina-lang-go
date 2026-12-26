@@ -9,14 +9,14 @@ class foo {
 
   resource get test/[string]/[int] foo.$resource$get$test$[string]$[int](string,int,[int...]) -> nil{
     bb0 {
-      %5 = println(foo) -> bb1;
+      %5 = invoke-direct ballerina/io:println(foo) -> bb1;
     }
     bb1 {
       %6 = bar;
-      %7 = println(%6) -> bb2;
+      %7 = invoke-direct ballerina/io:println(%6) -> bb2;
     }
     bb2 {
-      %8 = println(vals) -> bb3;
+      %8 = invoke-direct ballerina/io:println(vals) -> bb3;
     }
     bb3 {
       return;
@@ -26,7 +26,7 @@ class foo {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:foo
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:foo.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -48,7 +48,7 @@ main() -> nil{
     %9 = %8;
     %10 = ConstantLoad 0
     %11 = newArray [int...][%10]{}
-    %12 = f->[%6,%7,%9].$resource$get$test$[string]$[int](%11) -> bb5;
+    %12 = invoke-indirect f->[%6,%7,%9].$resource$get$test$[string]$[int](%11) as (vals) -> bb5;
   }
   bb5 {
     return;

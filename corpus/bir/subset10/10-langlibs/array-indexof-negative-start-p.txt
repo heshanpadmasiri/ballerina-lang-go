@@ -13,7 +13,7 @@ main() -> nil{
     %10 = ConstantLoad 1
     %11 = - %10;
     %12 = %11;
-    %13 = indexOf(arr,%9,%12) -> bb1;
+    %13 = invoke-direct ballerina/lang.array:indexOf(arr,%9,%12) -> bb1;
   }
   bb1 {
     %14 = %13;

@@ -18,7 +18,7 @@ main() -> nil{
     $desugar$0 = xs;
     %16 = ConstantLoad 0
     $desugar$1 = %16;
-    %18 = length($desugar$0) -> bb1;
+    %18 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %18;
@@ -44,10 +44,10 @@ main() -> nil{
     %10 = b;
     %8 = + %9 %10;
     %11 = %8;
-    %12 = push((1, sums),%11) -> bb5;
+    %12 = invoke-direct ballerina/lang.array:push((1, sums),%11) -> bb5;
   }
   bb4 {
-    %23 = println(sums) -> bb6;
+    %23 = invoke-direct ballerina/io:println(sums) -> bb6;
   }
   bb5 {
     %14 = (1, $desugar$1);

@@ -8,12 +8,12 @@ main() -> nil{
     %4 = ConstantLoad 2
     %5 = newMap {| int... |}{[moduleKey]=%3, [localKey]=%4}
     m = %5;
-    %7 = println(m) -> bb1;
+    %7 = invoke-direct ballerina/io:println(m) -> bb1;
   }
   bb1 {
     %8 = + moduleKey localKey;
     s = %8;
-    %10 = println(s) -> bb2;
+    %10 = invoke-direct ballerina/io:println(s) -> bb2;
   }
   bb2 {
     return;

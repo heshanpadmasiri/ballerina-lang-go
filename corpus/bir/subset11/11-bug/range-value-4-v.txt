@@ -11,7 +11,7 @@ class Holder {
       %5 = %4;
       %6 = ConstantLoad true
       %7 = %6;
-      %8 = createIntRange(%3,%5,%7) -> bb1;
+      %8 = invoke-direct ballerina/lang.__internal:createIntRange(%3,%5,%7) -> bb1;
     }
     bb1 {
       %9 = ConstantLoad r
@@ -32,7 +32,7 @@ class Holder {
       %3 = %2;
       %4 = ConstantLoad true
       %5 = %4;
-      %6 = createIntRange(%1,%3,%5) -> bb2;
+      %6 = invoke-direct ballerina/lang.__internal:createIntRange(%1,%3,%5) -> bb2;
     }
     bb2 {
       %7 = ConstantLoad r
@@ -52,17 +52,17 @@ sum(int) -> int{
     %4 = n;
     %5 = ConstantLoad true
     %6 = %5;
-    %7 = createIntRange(%3,%4,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.__internal:createIntRange(%3,%4,%6) -> bb1;
   }
   bb1 {
     r = %7;
-    %9 = r.iterator() -> bb2;
+    %9 = invoke-indirect r.iterator() as () -> bb2;
   }
   bb2 {
     it = %9;
     %11 = ConstantLoad 0
     total = %11;
-    %13 = it.next() -> bb3;
+    %13 = invoke-indirect it.next() as () -> bb3;
   }
   bb3 {
     next = %13;
@@ -80,7 +80,7 @@ sum(int) -> int{
     %4 = %2;
     %0 = + %1 %4;
     (1, total) = %0;
-    %5 = (1, it).next() -> bb7;
+    %5 = invoke-indirect (1, it).next() as () -> bb7;
   }
   bb6 {
     %0 = total;
@@ -132,20 +132,20 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 4
     %2 = %1;
-    %3 = sum(%2) -> bb1;
+    %3 = invoke-direct $anon/.:sum(%2) -> bb1;
   }
   bb1 {
     %4 = %3;
-    %5 = println(%4) -> bb2;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     %6 = ConstantLoad 3
     %7 = %6;
-    %8 = count(%7) -> bb3;
+    %8 = invoke-direct $anon/.:count(%7) -> bb3;
   }
   bb3 {
     %9 = %8;
-    %10 = println(%9) -> bb4;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb4;
   }
   bb4 {
     lock-start "$anon/.:range" GOTO bb5;
@@ -154,7 +154,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = range is object&object { public function iterator() returns object { public function next() returns nil|error|{| value: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object, never... |} } }
     %1 = %0;
-    %2 = println(%1) -> bb6;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -162,7 +162,7 @@ main() -> nil{
   }
   bb7 {
     %11 = newObject $anon/.:Holder
-    %12 = %11.init() -> bb8;
+    %12 = invoke-direct $anon/.:Holder.init(%11) -> bb8;
   }
   bb8 {
     %14 = %12 is nil
@@ -178,7 +178,7 @@ main() -> nil{
   }
   bb11 {
     h = %13;
-    %16 = h.reset() -> bb12;
+    %16 = invoke-indirect h.reset() as () -> bb12;
   }
   bb12 {
     return;

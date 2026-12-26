@@ -9,29 +9,29 @@ next() -> int{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad {"x":1,"y":5}
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad {"x":1,"y":9}
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     %5 = ConstantLoad {"x":1,"y":9}
-    %6 = println(%5) -> bb3;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb3;
   }
   bb3 {
     %7 = ConstantLoad {"x":1,"y":3}
-    %8 = println(%7) -> bb4;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb4;
   }
   bb4 {
     %9 = ConstantLoad {"x":1,"y":9}
-    %10 = println(%9) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb5 {
     %11 = ConstantLoad {"x":1,"y":9}
     %12 = %11 is readonly&{| x: 1, y: 9, never... |}
     %13 = %12;
-    %14 = println(%13) -> bb6;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb6;
   }
   bb6 {
     return;
@@ -46,7 +46,7 @@ $default$0() -> int{
 }
 $default$1() -> int{
   bb0 {
-    %1 = next() -> bb1;
+    %1 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     %0 = %1;
@@ -55,7 +55,7 @@ $default$1() -> int{
 }
 $default$2() -> int{
   bb0 {
-    %1 = next() -> bb1;
+    %1 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     %0 = %1;

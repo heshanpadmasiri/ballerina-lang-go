@@ -15,43 +15,43 @@ main() -> nil{
     %8 = + %9 %11;
     b = %8;
     %13 = b;
-    %14 = f(%13) -> bb1;
+    %14 = invoke-indirect f(%13) as () -> bb1;
   }
   bb1 {
     c = %14;
     %16 = c;
-    %17 = println(%16) -> bb2;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb2;
   }
   bb2 {
     %18 = a;
-    %19 = println(%18) -> bb3;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb3;
   }
   bb3 {
     %20 = ConstantLoad 10
     %21 = %20;
-    %22 = f1(%21) -> bb4;
+    %22 = invoke-indirect f1(%21) as () -> bb4;
   }
   bb4 {
     d = %22;
     %24 = a;
-    %25 = println(%24) -> bb5;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb5;
   }
   bb5 {
     %26 = d;
-    %27 = println(%26) -> bb6;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb6;
   }
   bb6 {
     %28 = ConstantLoad 6
     %29 = %28;
-    %30 = f(%29) -> bb7;
+    %30 = invoke-indirect f(%29) as () -> bb7;
   }
   bb7 {
     %31 = %30;
-    %32 = println(%31) -> bb8;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb8;
   }
   bb8 {
     %33 = a;
-    %34 = println(%33) -> bb9;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb9;
   }
   bb9 {
     return;

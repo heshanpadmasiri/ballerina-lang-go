@@ -56,7 +56,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Bar
     %2 = ConstantLoad 5
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Bar.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -76,11 +76,11 @@ main() -> nil{
     %8 = %7;
     %9 = ConstantLoad 10
     %10 = %9;
-    %11 = f.foo(%8,%10) -> bb5;
+    %11 = invoke-indirect f.foo(%8,%10) as (, ) -> bb5;
   }
   bb5 {
     %12 = %11;
-    %13 = println(%12) -> bb6;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
     return;

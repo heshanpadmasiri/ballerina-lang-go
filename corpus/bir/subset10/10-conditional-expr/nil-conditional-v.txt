@@ -31,7 +31,7 @@ abort() -> never{
 }
 neverResult() -> nil{
   bb0 {
-    %2 = abort() -> bb1;
+    %2 = invoke-direct $anon/.:abort() -> bb1;
   }
   bb1 {
     %3 = %2 is nil
@@ -48,7 +48,7 @@ neverResult() -> nil{
   }
   bb4 {
     %5 = %1;
-    %6 = takeNever(%5) -> bb5;
+    %6 = invoke-direct $anon/.:takeNever(%5) -> bb5;
   }
   bb5 {
     return;
@@ -57,7 +57,7 @@ neverResult() -> nil{
 takeNever(never) -> nil{
   bb0 {
     %2 = value;
-    %3 = takeNever(%2) -> bb1;
+    %3 = invoke-direct $anon/.:takeNever(%2) -> bb1;
   }
   bb1 {
     return;
@@ -147,7 +147,7 @@ checkedRhs(nil|int,boolean) -> int|error{
   }
   bb1 {
     %6 = good;
-    %7 = checkedValue(%6) -> bb3;
+    %7 = invoke-direct $anon/.:checkedValue(%6) -> bb3;
   }
   bb2 {
     %3 = lhs;
@@ -229,14 +229,14 @@ main() -> nil{
   bb0 {
     %2 = ConstantLoad 10
     %3 = %2;
-    %4 = lhs(%3) -> bb1;
+    %4 = invoke-direct $anon/.:lhs(%3) -> bb1;
   }
   bb1 {
     %5 = %4 is nil
     %5 ? bb2 : bb3;
   }
   bb2 {
-    %6 = rhs() -> bb4;
+    %6 = invoke-direct $anon/.:rhs() -> bb4;
   }
   bb3 {
     %1 = %4;
@@ -250,7 +250,7 @@ main() -> nil{
     nonNil = %1;
     %9 = ConstantLoad 30
     %10 = %9;
-    %11 = lhs(%10) -> bb6;
+    %11 = invoke-direct $anon/.:lhs(%10) -> bb6;
   }
   bb6 {
     %12 = %11 is nil
@@ -259,7 +259,7 @@ main() -> nil{
   bb7 {
     %13 = ConstantLoad 40
     %14 = %13;
-    %15 = lhs(%14) -> bb9;
+    %15 = invoke-direct $anon/.:lhs(%14) -> bb9;
   }
   bb8 {
     %8 = %11;
@@ -287,14 +287,14 @@ main() -> nil{
     nonNilComposite = %8;
     %22 = ConstantLoad <nil>
     %23 = %22;
-    %24 = lhs(%23) -> bb14;
+    %24 = invoke-direct $anon/.:lhs(%23) -> bb14;
   }
   bb14 {
     %25 = %24 is nil
     %25 ? bb15 : bb16;
   }
   bb15 {
-    %26 = rhs() -> bb17;
+    %26 = invoke-direct $anon/.:rhs() -> bb17;
   }
   bb16 {
     %21 = %24;
@@ -339,7 +339,7 @@ main() -> nil{
     staticallyNil = %35;
     %41 = ConstantLoad <nil>
     %42 = %41;
-    %43 = lhs(%42) -> bb25;
+    %43 = invoke-direct $anon/.:lhs(%42) -> bb25;
   }
   bb25 {
     %44 = %43 is nil
@@ -348,7 +348,7 @@ main() -> nil{
   bb26 {
     %45 = ConstantLoad 20
     %46 = %45;
-    %47 = lhs(%46) -> bb28;
+    %47 = invoke-direct $anon/.:lhs(%46) -> bb28;
   }
   bb27 {
     %40 = %43;
@@ -363,7 +363,7 @@ main() -> nil{
     %48 ? bb30 : bb31;
   }
   bb30 {
-    %49 = rhs() -> bb32;
+    %49 = invoke-direct $anon/.:rhs() -> bb32;
   }
   bb31 {
     %39 = %40;
@@ -381,7 +381,7 @@ main() -> nil{
   bb34 {
     %54 = ConstantLoad 30
     %55 = %54;
-    %56 = lhs(%55) -> bb37;
+    %56 = invoke-direct $anon/.:lhs(%55) -> bb37;
   }
   bb35 {
     %59 = ConstantLoad 60
@@ -391,14 +391,14 @@ main() -> nil{
   bb36 {
     lazyOuterBranch = %51;
     %61 = ConstantLoad mixed
-    %62 = mixedResult(%61) -> bb42;
+    %62 = invoke-direct $anon/.:mixedResult(%61) -> bb42;
   }
   bb37 {
     %57 = %56 is nil
     %57 ? bb38 : bb39;
   }
   bb38 {
-    %58 = rhs() -> bb40;
+    %58 = invoke-direct $anon/.:rhs() -> bb40;
   }
   bb39 {
     %53 = %56;
@@ -416,19 +416,19 @@ main() -> nil{
     mixedString = %62;
     %64 = ConstantLoad <nil>
     %65 = %64;
-    %66 = mixedResult(%65) -> bb43;
+    %66 = invoke-direct $anon/.:mixedResult(%65) -> bb43;
   }
   bb43 {
     mixedNil = %66;
     %68 = ConstantLoad <nil>
     %69 = %68;
-    %70 = nilSubtype(%69) -> bb44;
+    %70 = invoke-direct $anon/.:nilSubtype(%69) -> bb44;
   }
   bb44 {
     nilSubtypeResult = %70;
     %72 = ConstantLoad <nil>
     %73 = %72;
-    %74 = optionalNever(%73) -> bb45;
+    %74 = invoke-direct $anon/.:optionalNever(%73) -> bb45;
   }
   bb45 {
     optionalNeverResult = %74;
@@ -436,7 +436,7 @@ main() -> nil{
     %77 = %76;
     %78 = ConstantLoad false
     %79 = %78;
-    %80 = checkedRhs(%77,%79) -> bb46;
+    %80 = invoke-direct $anon/.:checkedRhs(%77,%79) -> bb46;
   }
   bb46 {
     lazyCheck = %80;
@@ -444,19 +444,19 @@ main() -> nil{
     %83 = %82;
     %84 = ConstantLoad false
     %85 = %84;
-    %86 = checkedRhs(%83,%85) -> bb47;
+    %86 = invoke-direct $anon/.:checkedRhs(%83,%85) -> bb47;
   }
   bb47 {
     failedCheck = %86;
     %88 = ConstantLoad <nil>
     %89 = %88;
-    %90 = checkedOuter(%89) -> bb48;
+    %90 = invoke-direct $anon/.:checkedOuter(%89) -> bb48;
   }
   bb48 {
     outerNil = %90;
     %92 = ConstantLoad outer
     %93 = newError error(%92)
-    %94 = checkedOuter(%93) -> bb49;
+    %94 = invoke-direct $anon/.:checkedOuter(%93) -> bb49;
   }
   bb49 {
     outerError = %94;
@@ -470,7 +470,7 @@ main() -> nil{
   bb51 {
     %101 = ConstantLoad false
     %102 = %101;
-    %103 = nullableCheckedValue(%102) -> bb53;
+    %103 = invoke-direct $anon/.:nullableCheckedValue(%102) -> bb53;
   }
   bb52 {
     %97 = %98;
@@ -521,7 +521,7 @@ main() -> nil{
   bb63 {
     %115 = ConstantLoad false
     %116 = %115;
-    %117 = nullableCheckedValue(%116) -> bb65;
+    %117 = invoke-direct $anon/.:nullableCheckedValue(%116) -> bb65;
   }
   bb64 {
     %111 = %112;
@@ -567,7 +567,7 @@ main() -> nil{
   bb74 {
     %127 = ConstantLoad false
     %128 = %127;
-    %129 = nullableCheckedValue(%128) -> bb75;
+    %129 = invoke-direct $anon/.:nullableCheckedValue(%128) -> bb75;
   }
   bb75 {
     %130 = %129 is error
@@ -604,7 +604,7 @@ main() -> nil{
   bb83 {
     %137 = ConstantLoad false
     %138 = %137;
-    %139 = nullableCheckedValue(%138) -> bb84;
+    %139 = invoke-direct $anon/.:nullableCheckedValue(%138) -> bb84;
   }
   bb84 {
     %140 = %139 is error
@@ -660,7 +660,7 @@ main() -> nil{
   bb96 {
     %153 = ConstantLoad false
     %154 = %153;
-    %155 = checkedValue(%154) -> bb98;
+    %155 = invoke-direct $anon/.:checkedValue(%154) -> bb98;
   }
   bb97 {
     %150 = %151;
@@ -688,89 +688,89 @@ main() -> nil{
   bb103 {
     outerCheckpanic = %148;
     %158 = nonNil;
-    %159 = println(%158) -> bb104;
+    %159 = invoke-direct ballerina/io:println(%158) -> bb104;
   }
   bb104 {
     %160 = nonNilComposite;
-    %161 = println(%160) -> bb105;
+    %161 = invoke-direct ballerina/io:println(%160) -> bb105;
   }
   bb105 {
     %162 = fallback;
-    %163 = println(%162) -> bb106;
+    %163 = invoke-direct ballerina/io:println(%162) -> bb106;
   }
   bb106 {
-    %164 = println(staticallyNonNil) -> bb107;
+    %164 = invoke-direct ballerina/io:println(staticallyNonNil) -> bb107;
   }
   bb107 {
     %165 = staticallyNil;
-    %166 = println(%165) -> bb108;
+    %166 = invoke-direct ballerina/io:println(%165) -> bb108;
   }
   bb108 {
     %167 = nested;
-    %168 = println(%167) -> bb109;
+    %168 = invoke-direct ballerina/io:println(%167) -> bb109;
   }
   bb109 {
     %169 = lazyOuterBranch;
-    %170 = println(%169) -> bb110;
+    %170 = invoke-direct ballerina/io:println(%169) -> bb110;
   }
   bb110 {
-    %171 = println(mixedString) -> bb111;
+    %171 = invoke-direct ballerina/io:println(mixedString) -> bb111;
   }
   bb111 {
-    %172 = println(mixedNil) -> bb112;
+    %172 = invoke-direct ballerina/io:println(mixedNil) -> bb112;
   }
   bb112 {
     %173 = nilSubtypeResult;
-    %174 = println(%173) -> bb113;
+    %174 = invoke-direct ballerina/io:println(%173) -> bb113;
   }
   bb113 {
     %175 = optionalNeverResult;
-    %176 = println(%175) -> bb114;
+    %176 = invoke-direct ballerina/io:println(%175) -> bb114;
   }
   bb114 {
-    %177 = println(lazyCheck) -> bb115;
+    %177 = invoke-direct ballerina/io:println(lazyCheck) -> bb115;
   }
   bb115 {
     %178 = failedCheck is error
     %179 = %178;
-    %180 = println(%179) -> bb116;
+    %180 = invoke-direct ballerina/io:println(%179) -> bb116;
   }
   bb116 {
-    %181 = println(outerNil) -> bb117;
+    %181 = invoke-direct ballerina/io:println(outerNil) -> bb117;
   }
   bb117 {
     %182 = outerError is error
     %183 = %182;
-    %184 = println(%183) -> bb118;
+    %184 = invoke-direct ballerina/io:println(%183) -> bb118;
   }
   bb118 {
-    %185 = println(lazyCheckpanic) -> bb119;
+    %185 = invoke-direct ballerina/io:println(lazyCheckpanic) -> bb119;
   }
   bb119 {
     %186 = trappedCheckpanic is error
     %187 = %186;
-    %188 = println(%187) -> bb120;
+    %188 = invoke-direct ballerina/io:println(%187) -> bb120;
   }
   bb120 {
     %189 = lhsCheckpanic is error
     %190 = %189;
-    %191 = println(%190) -> bb121;
+    %191 = invoke-direct ballerina/io:println(%190) -> bb121;
   }
   bb121 {
     %192 = wrappedLhsCheckpanic is error
     %193 = %192;
-    %194 = println(%193) -> bb122;
+    %194 = invoke-direct ballerina/io:println(%193) -> bb122;
   }
   bb122 {
     %195 = outerCheckpanic is error
     %196 = %195;
-    %197 = println(%196) -> bb123;
+    %197 = invoke-direct ballerina/io:println(%196) -> bb123;
   }
   bb123 {
-    %198 = println(lhsCalls) -> bb124;
+    %198 = invoke-direct ballerina/io:println(lhsCalls) -> bb124;
   }
   bb124 {
-    %199 = println(rhsCalls) -> bb125;
+    %199 = invoke-direct ballerina/io:println(rhsCalls) -> bb125;
   }
   bb125 {
     return;

@@ -4,7 +4,7 @@ main() -> nil{
     GOTO bb1;
   }
   bb1 {
-    %2 = nestedScopeCheckpanic() -> bb2;
+    %2 = invoke-direct $anon/.:nestedScopeCheckpanic() -> bb2;
   }
   bb2 {
     %1 = %2;
@@ -12,7 +12,7 @@ main() -> nil{
   }
   bb3 {
     result = %1;
-    %4 = println(result) -> bb4;
+    %4 = invoke-direct ballerina/io:println(result) -> bb4;
   }
   bb4 {
     return;
@@ -34,7 +34,7 @@ nestedScopeCheckpanic() -> nil{
   }
   bb2 {
     PushScopeFrame 3
-    %1 = alwaysErr() -> bb3;
+    %1 = invoke-direct $anon/.:alwaysErr() -> bb3;
   }
   bb3 {
     %2 = %1 is error

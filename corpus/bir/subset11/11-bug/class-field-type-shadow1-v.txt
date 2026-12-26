@@ -18,7 +18,7 @@ class Person {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Person
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Person.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -38,7 +38,7 @@ main() -> nil{
     %6 = p[%7];
     %9 = ConstantLoad Name
     %8 = p[%9];
-    %10 = println(%6,%8) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%6,%8) -> bb5;
   }
   bb5 {
     return;

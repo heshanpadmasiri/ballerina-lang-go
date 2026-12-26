@@ -7,7 +7,7 @@ class SimpleListener {
       _ = svc;
       _ = attachPoint;
       %6 = ConstantLoad attached
-      %7 = println(%6) -> bb1;
+      %7 = invoke-direct ballerina/io:println(%6) -> bb1;
     }
     bb1 {
       return;
@@ -56,11 +56,11 @@ class $service$0 {
 makeListener() -> object { public function attach(service object, nil) returns nil; public function detach(service object) returns nil|error; public function gracefulStop() returns nil|error; public function immediateStop() returns nil|error; public function start() returns nil|error }{
   bb0 {
     %1 = ConstantLoad making listener
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = newObject $anon/.:SimpleListener
-    %4 = %3.init() -> bb2;
+    %4 = invoke-direct $anon/.:SimpleListener.init(%3) -> bb2;
   }
   bb2 {
     %6 = %4 is nil
@@ -96,7 +96,7 @@ $gracefulStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -112,7 +112,7 @@ $gracefulStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.gracefulStop() -> bb5;
+    %3 = invoke-indirect $listener.gracefulStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -145,7 +145,7 @@ $immediateStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -161,7 +161,7 @@ $immediateStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.immediateStop() -> bb5;
+    %3 = invoke-indirect $listener.immediateStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -194,7 +194,7 @@ $start() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -210,7 +210,7 @@ $start() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.start() -> bb5;
+    %3 = invoke-indirect $listener.start() as () -> bb5;
   }
   bb4 {
     return;

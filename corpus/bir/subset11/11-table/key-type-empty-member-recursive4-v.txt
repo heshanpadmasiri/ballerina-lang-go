@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 show(table<{| id: int, shape: {| kind: "circle", never... |}, never... |}&{| id: int|string, shape: {| kind: "circle", never... |}, never... |}|{| id: string, shape: {| kind: "square", never... |}, never... |}&{| id: int|string, shape: {| kind: "circle", never... |}, never... |}> key(id)) -> nil{
   bb0 {
-    %2 = println(t) -> bb1;
+    %2 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     return;
@@ -25,7 +25,7 @@ main() -> nil{
     g = %13;
     %16 = ConstantLoad members
     %15 = g[%16];
-    %17 = show(%15) -> bb1;
+    %17 = invoke-direct $anon/.:show(%15) -> bb1;
   }
   bb1 {
     %19 = ConstantLoad members
@@ -33,7 +33,7 @@ main() -> nil{
     current = %18;
     %22 = ConstantLoad 1
     %21 = current[%22];
-    %23 = println(%21) -> bb2;
+    %23 = invoke-direct ballerina/io:println(%21) -> bb2;
   }
   bb2 {
     %24 = ConstantLoad members

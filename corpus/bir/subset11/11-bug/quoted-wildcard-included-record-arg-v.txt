@@ -3,7 +3,7 @@ class C {
 
   init({| _: int, x: int, never... |}) -> nil{
     bb0 {
-      %3 = println(r) -> bb1;
+      %3 = invoke-direct ballerina/io:println(r) -> bb1;
     }
     bb1 {
       return;
@@ -12,7 +12,7 @@ class C {
 }
 f({| _: int, x: int, never... |}) -> nil{
   bb0 {
-    %2 = println(r) -> bb1;
+    %2 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
     return;
@@ -20,7 +20,7 @@ f({| _: int, x: int, never... |}) -> nil{
 }
 h({| x: int, int... |}) -> nil{
   bb0 {
-    %2 = println(r) -> bb1;
+    %2 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
     return;
@@ -32,7 +32,7 @@ g(int,int) -> nil{
     %5 = y;
     %3 = + %4 %5;
     %6 = %3;
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     return;
@@ -45,7 +45,7 @@ main() -> nil{
     %3 = ConstantLoad x
     %4 = ConstantLoad 2
     %5 = newMap {| _: int, x: int, never... |}{%1=%2, %3=%4}
-    %6 = f(%5) -> bb1;
+    %6 = invoke-direct $anon/.:f(%5) -> bb1;
   }
   bb1 {
     %7 = newObject $anon/.:C
@@ -54,7 +54,7 @@ main() -> nil{
     %10 = ConstantLoad x
     %11 = ConstantLoad 8
     %12 = newMap {| _: int, x: int, never... |}{%8=%9, %10=%11}
-    %13 = %7.init(%12) -> bb2;
+    %13 = invoke-direct $anon/.:C.init(%7,%12) -> bb2;
   }
   bb2 {
     %15 = %13 is nil
@@ -75,19 +75,19 @@ main() -> nil{
     %19 = ConstantLoad _
     %20 = ConstantLoad 4
     %21 = newMap {| x: int, int... |}{%17=%18, %19=%20}
-    %22 = h(%21) -> bb6;
+    %22 = invoke-direct $anon/.:h(%21) -> bb6;
   }
   bb6 {
     %23 = ConstantLoad 1
     $desugar$0 = %23;
     %25 = $desugar$0;
-    %26 = $default$0(%25) -> bb7;
+    %26 = invoke-direct $anon/.:$default$0(%25) -> bb7;
   }
   bb7 {
     $desugar$1 = %26;
     %28 = $desugar$0;
     %29 = $desugar$1;
-    %30 = g(%28,%29) -> bb8;
+    %30 = invoke-direct $anon/.:g(%28,%29) -> bb8;
   }
   bb8 {
     return;

@@ -10,7 +10,7 @@ main() -> nil{
     %7 = newMap {| amount: decimal, id: int, ratio: float, never... |}{%1=%2, %3=%4, %5=%6}
     %8 = newHashTable table<{| amount: decimal, id: int, ratio: float, never... |}> key(id) [%7]
     t = %8;
-    %10 = println(t) -> bb1;
+    %10 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     return;

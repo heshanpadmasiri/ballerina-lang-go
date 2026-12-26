@@ -6,16 +6,16 @@ whileCond  int;
 whileTrue  int;
 main() -> nil{
   bb0 {
-    %1 = println(inBranch) -> bb1;
+    %1 = invoke-direct ballerina/io:println(inBranch) -> bb1;
   }
   bb1 {
-    %2 = println(whileTrue) -> bb2;
+    %2 = invoke-direct ballerina/io:println(whileTrue) -> bb2;
   }
   bb2 {
-    %3 = println(whileCond) -> bb3;
+    %3 = invoke-direct ballerina/io:println(whileCond) -> bb3;
   }
   bb3 {
-    %4 = println(foreachBody) -> bb4;
+    %4 = invoke-direct ballerina/io:println(foreachBody) -> bb4;
   }
   bb4 {
     return;

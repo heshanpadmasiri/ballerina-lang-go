@@ -39,7 +39,7 @@ discardLength() -> nil{
   }
   bb1 {
     PushScopeFrame 2
-    %0 = length(iv) -> bb2;
+    %0 = invoke-direct ballerina/lang.array:length(iv) -> bb2;
   }
   bb2 {
     %1 = %0;
@@ -64,18 +64,18 @@ main() -> nil{
     x = %4;
     %6 = x;
     %7 = x;
-    %8 = push(iv,%7) -> bb2;
+    %8 = invoke-direct ballerina/lang.array:push(iv,%7) -> bb2;
   }
   bb2 {
     PopScopeFrame
     lock-end "$anon/.:iv" GOTO bb3;
   }
   bb3 {
-    %1 = discardLength() -> bb4;
+    %1 = invoke-direct $anon/.:discardLength() -> bb4;
   }
   bb4 {
     %2 = newObject $anon/.:Holder
-    %3 = %2.init() -> bb5;
+    %3 = invoke-direct $anon/.:Holder.init(%2) -> bb5;
   }
   bb5 {
     %5 = %3 is nil
@@ -90,18 +90,18 @@ main() -> nil{
     GOTO bb8;
   }
   bb8 {
-    %6 = %4.discard() -> bb9;
+    %6 = invoke-indirect %4.discard() as () -> bb9;
   }
   bb9 {
     lock-start "$anon/.:iv" GOTO bb10;
   }
   bb10 {
     PushScopeFrame 3
-    %0 = length(iv) -> bb11;
+    %0 = invoke-direct ballerina/lang.array:length(iv) -> bb11;
   }
   bb11 {
     %1 = %0;
-    %2 = println(%1) -> bb12;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb12;
   }
   bb12 {
     PopScopeFrame

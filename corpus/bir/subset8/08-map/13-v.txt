@@ -6,15 +6,15 @@ main() -> nil{
     %3 = newMap {| any... |}{}
     m = %3;
     %5 = max;
-    %6 = populate(m,%5) -> bb1;
+    %6 = invoke-direct $anon/.:populate(m,%5) -> bb1;
   }
   bb1 {
     %7 = max;
-    %8 = retrieve(m,%7) -> bb2;
+    %8 = invoke-direct $anon/.:retrieve(m,%7) -> bb2;
   }
   bb2 {
     %9 = %8;
-    %10 = println(%9) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     return;

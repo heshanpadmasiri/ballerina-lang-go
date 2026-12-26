@@ -29,49 +29,49 @@ main() -> nil{
     %27 = ConstantLoad value
     %26 = mr[%27];
     %28 = %26;
-    %29 = println(%28) -> bb1;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb1;
   }
   bb1 {
     %31 = ConstantLoad value
     %30 = mr[%31];
     %32 = %30;
-    %33 = println(%32) -> bb2;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb2;
   }
   bb2 {
     %35 = ConstantLoad value
     %34 = ro[%35];
     %36 = %34;
-    %37 = println(%36) -> bb3;
+    %37 = invoke-direct ballerina/io:println(%36) -> bb3;
   }
   bb3 {
     %39 = ConstantLoad value
     %38 = ro[%39];
     %40 = %38;
-    %41 = println(%40) -> bb4;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb4;
   }
   bb4 {
     %43 = ConstantLoad value
     %42 = m[%43];
     %44 = %42;
-    %45 = println(%44) -> bb5;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb5;
   }
   bb5 {
     %47 = ConstantLoad value
     %46 = mp[%47];
     %48 = %46;
-    %49 = println(%48) -> bb6;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb6;
   }
   bb6 {
     %51 = ConstantLoad value
     %50 = u[%51];
     %52 = %50;
-    %53 = println(%52) -> bb7;
+    %53 = invoke-direct ballerina/io:println(%52) -> bb7;
   }
   bb7 {
     %54 = ConstantLoad value
     %55 = opt[%54];
     %56 = %55;
-    %57 = println(%56) -> bb8;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb8;
   }
   bb8 {
     %60 = ConstantLoad value
@@ -81,13 +81,13 @@ main() -> nil{
     %63 = %62;
     %58 = + %61 %63;
     %64 = %58;
-    %65 = println(%64) -> bb9;
+    %65 = invoke-direct ballerina/io:println(%64) -> bb9;
   }
   bb9 {
     %67 = ConstantLoad a
     %66 = rm[%67];
     %68 = %66;
-    %69 = println(%68) -> bb10;
+    %69 = invoke-direct ballerina/io:println(%68) -> bb10;
   }
   bb10 {
     %70 = ConstantLoad otherValue
@@ -101,7 +101,7 @@ main() -> nil{
     %78 = ConstantLoad otherValue
     %77 = mr[%78];
     %79 = %77;
-    %80 = println(%79) -> bb11;
+    %80 = invoke-direct ballerina/io:println(%79) -> bb11;
   }
   bb11 {
     return;

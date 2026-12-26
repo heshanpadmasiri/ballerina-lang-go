@@ -9,20 +9,20 @@ main() -> nil{
     f1 = %5;
     %7 = ConstantLoad 1
     %8 = %7;
-    %9 = f1(%8) -> bb1;
+    %9 = invoke-indirect f1(%8) as () -> bb1;
   }
   bb1 {
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %11 = <function(2|3) returns "b"|"c">(fx)
     f2 = %11;
     %13 = ConstantLoad 3
     %14 = %13;
-    %15 = f2(%14) -> bb3;
+    %15 = invoke-indirect f2(%14) as () -> bb3;
   }
   bb3 {
-    %16 = println(%15) -> bb4;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb4;
   }
   bb4 {
     %17 = closure_fp $anon/.:$anonFunc$_1
@@ -31,10 +31,10 @@ main() -> nil{
     fxx = %19;
     %21 = ConstantLoad 3
     %22 = %21;
-    %23 = fxx(%22) -> bb5;
+    %23 = invoke-indirect fxx(%22) as () -> bb5;
   }
   bb5 {
-    %24 = println(%23) -> bb6;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb6;
   }
   bb6 {
     return;

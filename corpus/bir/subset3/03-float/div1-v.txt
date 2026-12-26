@@ -7,11 +7,11 @@ main() -> nil{
     y = %3;
     %5 = x;
     %6 = y;
-    %7 = div(%5,%6) -> bb1;
+    %7 = invoke-direct $anon/.:div(%5,%6) -> bb1;
   }
   bb1 {
     %8 = %7;
-    %9 = println(%8) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     return;

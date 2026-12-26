@@ -6,7 +6,7 @@ main() -> nil{
     %3 = newMap mapping{%1=%2}
     x = %3;
     y = x;
-    %6 = printEq(x,y) -> bb1;
+    %6 = invoke-direct $anon/.:printEq(x,y) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad v
@@ -14,7 +14,7 @@ main() -> nil{
     %9 = newMap mapping{%7=%8}
     %10 = ConstantLoad 1
     %11 = %10;
-    %12 = printEq(%9,%11) -> bb2;
+    %12 = invoke-direct $anon/.:printEq(%9,%11) -> bb2;
   }
   bb2 {
     %13 = ConstantLoad v
@@ -23,7 +23,7 @@ main() -> nil{
     %16 = ConstantLoad 1
     %17 = ConstantLoad 1
     %18 = newArray list[%17]{%16}
-    %19 = printEq(%15,%18) -> bb3;
+    %19 = invoke-direct $anon/.:printEq(%15,%18) -> bb3;
   }
   bb3 {
     %20 = ConstantLoad v
@@ -32,12 +32,12 @@ main() -> nil{
     %23 = ConstantLoad v
     %24 = ConstantLoad 1
     %25 = newMap mapping{%23=%24}
-    %26 = printEq(%22,%25) -> bb4;
+    %26 = invoke-direct $anon/.:printEq(%22,%25) -> bb4;
   }
   bb4 {
     %27 = newMap mapping{}
     %28 = newMap mapping{}
-    %29 = printEq(%27,%28) -> bb5;
+    %29 = invoke-direct $anon/.:printEq(%27,%28) -> bb5;
   }
   bb5 {
     %30 = ConstantLoad v
@@ -46,7 +46,7 @@ main() -> nil{
     %33 = ConstantLoad v
     %34 = ConstantLoad 2
     %35 = newMap mapping{%33=%34}
-    %36 = printEq(%32,%35) -> bb6;
+    %36 = invoke-direct $anon/.:printEq(%32,%35) -> bb6;
   }
   bb6 {
     return;
@@ -56,12 +56,12 @@ printEq(any,any) -> nil{
   bb0 {
     %3 = === x y;
     %4 = %3;
-    %5 = println(%4) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb1;
   }
   bb1 {
     %6 = !== x y;
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

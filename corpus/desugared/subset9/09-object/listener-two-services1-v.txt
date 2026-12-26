@@ -96,12 +96,12 @@
           (simple-var-ref (position 47:1 48:2) $desugar$0 (position 47:1 48:2))
           (literal (position 47:1 48:2) <nil>))))
       (var-def (position 50:1 51:2)
-        (variable (position 50:1 51:2) $desugar$1 (position 50:1 51:2) (expr
+        (variable (position 50:1 51:2) $desugar$2 (position 50:1 51:2) (expr
           (service-init (position 50:1 51:2)))))
       (expression-stmt (position 50:1 51:2)
         (invocation (position 50:1 51:2) attach (position <built-in>) expr:
           (simple-var-ref (position 50:12 50:13) l (position 50:12 50:13)) (
-          (simple-var-ref (position 50:1 51:2) $desugar$1 (position 50:1 51:2))
+          (simple-var-ref (position 50:1 51:2) $desugar$2 (position 50:1 51:2))
           (literal (position 50:1 51:2) <nil>))))))
   (function (position 53:1 54:2) main (position 53:17 53:21) () (
     (return-type-desc (position <built-in>)

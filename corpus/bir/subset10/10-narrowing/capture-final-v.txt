@@ -12,11 +12,11 @@ main() -> nil{
     PushScopeFrame 5
     %0 = closure_fp $anon/.:$anonFunc$_0
     inherited = %0;
-    %2 = inherited() -> bb2;
+    %2 = invoke-indirect inherited() as () -> bb2;
   }
   bb2 {
     %3 = %2;
-    %4 = println(%3) -> bb3;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb3;
   }
   bb3 {
     PopScopeFrame
@@ -26,11 +26,11 @@ main() -> nil{
     PushScopeFrame 5
     %0 = closure_fp $anon/.:$anonFunc$_1
     fresh = %0;
-    %2 = fresh() -> bb5;
+    %2 = invoke-indirect fresh() as () -> bb5;
   }
   bb5 {
     %3 = %2;
-    %4 = println(%3) -> bb6;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -50,7 +50,7 @@ $anonFunc$_1() -> int{
   }
   bb1 {
     PushScopeFrame 1
-    %0 = length((3, y)) -> bb2;
+    %0 = invoke-direct ballerina/lang.string:length((3, y)) -> bb2;
   }
   bb2 {
     (1, %0) = %0;

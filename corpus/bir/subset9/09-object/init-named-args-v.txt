@@ -30,7 +30,7 @@ main() -> nil|error{
     %2 = newObject $anon/.:Listener
     %3 = ConstantLoad /tmp
     %4 = ConstantLoad true
-    %5 = %2.init(%3,%4) -> bb1;
+    %5 = invoke-direct $anon/.:Listener.init(%2,%3,%4) -> bb1;
   }
   bb1 {
     %7 = %5 is nil
@@ -58,16 +58,16 @@ main() -> nil|error{
   }
   bb7 {
     named = %1;
-    %10 = named.describe() -> bb8;
+    %10 = invoke-indirect named.describe() as () -> bb8;
   }
   bb8 {
-    %11 = println(%10) -> bb9;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb9;
   }
   bb9 {
     %13 = newObject $anon/.:Listener
     %14 = ConstantLoad /var
     %15 = ConstantLoad true
-    %16 = %13.init(%14,%15) -> bb10;
+    %16 = invoke-direct $anon/.:Listener.init(%13,%14,%15) -> bb10;
   }
   bb10 {
     %18 = %16 is nil
@@ -95,20 +95,20 @@ main() -> nil|error{
   }
   bb16 {
     mixed = %12;
-    %21 = mixed.describe() -> bb17;
+    %21 = invoke-indirect mixed.describe() as () -> bb17;
   }
   bb17 {
-    %22 = println(%21) -> bb18;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb18;
   }
   bb18 {
     %24 = ConstantLoad /etc
     $desugar$0 = %24;
-    %26 = $default$0($desugar$0) -> bb19;
+    %26 = invoke-direct $anon/.:$default$0($desugar$0) -> bb19;
   }
   bb19 {
     $desugar$1 = %26;
     %28 = newObject $anon/.:Listener
-    %29 = %28.init($desugar$0,$desugar$1) -> bb20;
+    %29 = invoke-direct $anon/.:Listener.init(%28,$desugar$0,$desugar$1) -> bb20;
   }
   bb20 {
     %31 = %29 is nil
@@ -136,10 +136,10 @@ main() -> nil|error{
   }
   bb26 {
     defaulted = %23;
-    %34 = defaulted.describe() -> bb27;
+    %34 = invoke-indirect defaulted.describe() as () -> bb27;
   }
   bb27 {
-    %35 = println(%34) -> bb28;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb28;
   }
   bb28 {
     return;

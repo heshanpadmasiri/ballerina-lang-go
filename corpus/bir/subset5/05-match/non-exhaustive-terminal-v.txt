@@ -9,7 +9,7 @@ main() -> nil{
   }
   bb1 {
     %7 = ConstantLoad reachable
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb2 {
     PushScopeFrame 1

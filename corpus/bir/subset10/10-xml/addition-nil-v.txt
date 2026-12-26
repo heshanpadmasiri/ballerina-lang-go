@@ -21,7 +21,7 @@ main() -> nil{
     result = %7;
     %9 = result is nil
     %10 = %9;
-    %11 = println(%10) -> bb4;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb4;
   }
   bb4 {
     %12 = newXMLElement("a", ())
@@ -39,7 +39,7 @@ main() -> nil{
     GOTO bb7;
   }
   bb7 {
-    %16 = println(%15) -> bb8;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb8;
   }
   bb8 {
     %17 = ConstantLoad <nil>
@@ -62,7 +62,7 @@ main() -> nil{
     result = %23;
     %24 = result is nil
     %25 = %24;
-    %26 = println(%25) -> bb12;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb12;
   }
   bb12 {
     %27 = ConstantLoad p
@@ -82,7 +82,7 @@ main() -> nil{
     GOTO bb15;
   }
   bb15 {
-    %33 = println(%32) -> bb16;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb16;
   }
   bb16 {
     return;

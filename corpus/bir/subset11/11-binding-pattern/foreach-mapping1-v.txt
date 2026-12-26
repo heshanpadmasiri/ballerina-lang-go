@@ -20,7 +20,7 @@ main() -> nil{
     $desugar$0 = people;
     %18 = ConstantLoad 0
     $desugar$1 = %18;
-    %20 = length($desugar$0) -> bb1;
+    %20 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %20;
@@ -43,14 +43,14 @@ main() -> nil{
     %5 = $bp$0[%6];
     age = %5;
     %9 = age;
-    %10 = toString(%9) -> bb5;
+    %10 = invoke-direct ballerina/lang.value:toString(%9) -> bb5;
   }
   bb4 {
-    %25 = println(seen) -> bb7;
+    %25 = invoke-direct ballerina/io:println(seen) -> bb7;
   }
   bb5 {
     %8 = + name %10;
-    %11 = push((1, seen),%8) -> bb6;
+    %11 = invoke-direct ballerina/lang.array:push((1, seen),%8) -> bb6;
   }
   bb6 {
     %13 = (1, $desugar$1);

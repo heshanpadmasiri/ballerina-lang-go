@@ -27,7 +27,7 @@ valueFromLock() -> error|{| int... |}{
     GOTO bb2;
   }
   bb2 {
-    %1 = c.$remote$value() -> bb3;
+    %1 = invoke-indirect c.$remote$value() as () -> bb3;
   }
   bb3 {
     %0 = %1;
@@ -51,7 +51,7 @@ valueFromLock() -> error|{| int... |}{
 }
 main() -> nil|error{
   bb0 {
-    %2 = valueFromLock() -> bb1;
+    %2 = invoke-direct $anon/.:valueFromLock() -> bb1;
   }
   bb1 {
     %3 = %2 is error
@@ -70,7 +70,7 @@ main() -> nil|error{
     %6 = ConstantLoad answer
     %5 = result[%6];
     %7 = %5;
-    %8 = println(%7) -> bb5;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb5;
   }
   bb5 {
     return;

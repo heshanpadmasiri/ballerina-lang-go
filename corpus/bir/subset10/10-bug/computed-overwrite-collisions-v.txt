@@ -11,7 +11,7 @@ main() -> nil{
     %9 = ConstantLoad id
     %8 = afterSpecific[%9];
     %10 = %8;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad 3
@@ -22,7 +22,7 @@ main() -> nil{
     %18 = ConstantLoad id
     %17 = beforeSpecific[%18];
     %19 = %17;
-    %20 = println(%19) -> bb2;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb2;
   }
   bb2 {
     %21 = ConstantLoad id
@@ -35,7 +35,7 @@ main() -> nil{
     %29 = ConstantLoad id
     %28 = afterSpread[%29];
     %30 = %28;
-    %31 = println(%30) -> bb3;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb3;
   }
   bb3 {
     %32 = ConstantLoad 5
@@ -44,7 +44,7 @@ main() -> nil{
     %36 = ConstantLoad id
     %35 = beforeSpread[%36];
     %37 = %35;
-    %38 = println(%37) -> bb4;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb4;
   }
   bb4 {
     %39 = ConstantLoad id
@@ -55,7 +55,7 @@ main() -> nil{
     %45 = ConstantLoad id
     %44 = inferred[%45];
     %46 = %44;
-    %47 = println(%46) -> bb5;
+    %47 = invoke-direct ballerina/io:println(%46) -> bb5;
   }
   bb5 {
     %48 = ConstantLoad 6
@@ -66,7 +66,7 @@ main() -> nil{
     %54 = ConstantLoad id
     %53 = repeated[%54];
     %55 = %53;
-    %56 = println(%55) -> bb6;
+    %56 = invoke-direct ballerina/io:println(%55) -> bb6;
   }
   bb6 {
     return;

@@ -6,7 +6,7 @@ main() -> nil{
     %1 = %3[%2];
     %4 = %1 is decimal
     %5 = %4;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad f
@@ -14,7 +14,7 @@ main() -> nil{
     %7 = %9[%8];
     %10 = %7 is float
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad b
@@ -22,7 +22,7 @@ main() -> nil{
     %13 = %15[%14];
     %16 = %13 is int:Unsigned8
     %17 = %16;
-    %18 = println(%17) -> bb3;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb3;
   }
   bb3 {
     %20 = ConstantLoad 0
@@ -32,7 +32,7 @@ main() -> nil{
     %19 = %21[%20];
     %24 = %19 is float
     %25 = %24;
-    %26 = println(%25) -> bb4;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb4;
   }
   bb4 {
     %28 = ConstantLoad k
@@ -42,11 +42,11 @@ main() -> nil{
     %27 = %29[%28];
     %32 = %27 is decimal
     %33 = %32;
-    %34 = println(%33) -> bb5;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb5;
   }
   bb5 {
     %35 = ConstantLoad {"d":1,"f":2.0,"b":3,"fs":[1.0,2.0],"u":"s","lit":"b","ro":6,"md":{"k":4}}
-    %36 = println(%35) -> bb6;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb6;
   }
   bb6 {
     %37 = newMap {| b: int:Unsigned8, d: decimal, f: float, fs: [float...], lit: "a"|"b", md: {| decimal... |}, ro: int, u: int|string, never... |}{} defaults{d=$anon/.:$default$0, f=$anon/.:$default$1, b=$anon/.:$default$2, fs=$anon/.:$default$3, u=$anon/.:$default$4, lit=$anon/.:$default$5, ro=$anon/.:$default$6, md=$anon/.:$default$7}
@@ -54,7 +54,7 @@ main() -> nil{
     %40 = ConstantLoad {"d":1,"f":2.0,"b":3,"fs":[1.0,2.0],"u":"s","lit":"b","ro":6,"md":{"k":4}}
     %39 = == r %40;
     %41 = %39;
-    %42 = println(%41) -> bb7;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb7;
   }
   bb7 {
     return;

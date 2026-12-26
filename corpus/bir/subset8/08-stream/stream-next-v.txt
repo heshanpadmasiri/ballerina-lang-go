@@ -32,7 +32,7 @@ class Counter {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -59,7 +59,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb6;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb6;
   }
   bb6 {
     PopScopeFrame

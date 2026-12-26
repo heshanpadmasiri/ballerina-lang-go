@@ -13,24 +13,24 @@ getLate() -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = println(before) -> bb1;
+    %1 = invoke-direct ballerina/io:println(before) -> bb1;
   }
   bb1 {
-    %2 = println(after) -> bb2;
+    %2 = invoke-direct ballerina/io:println(after) -> bb2;
   }
   bb2 {
-    %3 = readEarly() -> bb3;
+    %3 = invoke-indirect readEarly() as () -> bb3;
   }
   bb3 {
     %4 = %3;
-    %5 = println(%4) -> bb4;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb4;
   }
   bb4 {
-    %6 = readLate() -> bb5;
+    %6 = invoke-indirect readLate() as () -> bb5;
   }
   bb5 {
     %7 = %6;
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
     return;

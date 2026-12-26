@@ -62,7 +62,7 @@ main() -> nil{
     GOTO bb5;
   }
   bb5 {
-    %17 = %9.init(%10,%13) -> bb6;
+    %17 = invoke-direct $anon/.:IntArgs.init(%9,%10,%13) -> bb6;
   }
   bb6 {
     %19 = %17 is nil
@@ -90,7 +90,7 @@ main() -> nil{
     %5 = ConstantLoad flag
     %4 = (1, a)[%5];
     %6 = %4;
-    %7 = println(%2,%3,%6) -> bb11;
+    %7 = invoke-direct ballerina/io:println(%2,%3,%6) -> bb11;
   }
   bb11 {
     PopScopeFrame
@@ -120,7 +120,7 @@ main() -> nil{
     GOTO bb17;
   }
   bb17 {
-    %5 = %0.init(%1,%4) -> bb18;
+    %5 = invoke-direct $anon/.:StringArgs.init(%0,%1,%4) -> bb18;
   }
   bb18 {
     %7 = %5 is nil
@@ -147,7 +147,7 @@ main() -> nil{
     %4 = ConstantLoad flag
     %3 = (1, o)[%4];
     %5 = %3;
-    %6 = println(%0,%2,%5) -> bb23;
+    %6 = invoke-direct ballerina/io:println(%0,%2,%5) -> bb23;
   }
   bb23 {
     PopScopeFrame
@@ -164,11 +164,11 @@ main() -> nil{
     PushScopeFrame 5
     %0 = closure_fp $anon/.:$anonFunc$_0
     f = %0;
-    %2 = f() -> bb26;
+    %2 = invoke-indirect f() as () -> bb26;
   }
   bb26 {
     %3 = %2;
-    %4 = println(%3) -> bb27;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb27;
   }
   bb27 {
     PopScopeFrame
@@ -197,10 +197,10 @@ main() -> nil{
     %7 ? bb32 : bb33;
   }
   bb32 {
-    %9 = length(z) -> bb34;
+    %9 = invoke-direct ballerina/lang.string:length(z) -> bb34;
   }
   bb33 {
-    %13 = %2.init(%3,%6) -> bb35;
+    %13 = invoke-direct $anon/.:StringArgs.init(%2,%3,%6) -> bb35;
   }
   bb34 {
     %10 = %9;
@@ -235,7 +235,7 @@ main() -> nil{
     %4 = ConstantLoad flag
     %3 = (1, t)[%4];
     %5 = %3;
-    %6 = println(%0,%2,%5) -> bb40;
+    %6 = invoke-direct ballerina/io:println(%0,%2,%5) -> bb40;
   }
   bb40 {
     PopScopeFrame
@@ -251,7 +251,7 @@ main() -> nil{
     %5 ? bb42 : bb43;
   }
   bb42 {
-    %6 = message(u) -> bb45;
+    %6 = invoke-direct ballerina/lang.error:message(u) -> bb45;
   }
   bb43 {
     %4 = u;
@@ -259,7 +259,7 @@ main() -> nil{
   }
   bb44 {
     %7 = ConstantLoad true
-    %8 = %3.init(%4,%7) -> bb46;
+    %8 = invoke-direct $anon/.:StringArgs.init(%3,%4,%7) -> bb46;
   }
   bb45 {
     %4 = %6;
@@ -286,7 +286,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad value
     %0 = (1, m)[%1];
-    %2 = println(%0) -> bb51;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb51;
   }
   bb51 {
     PopScopeFrame
@@ -312,7 +312,7 @@ main() -> nil{
     %3 = ConstantLoad 0
     %4 = %3;
     %1 = == %2 %4;
-    %5 = %0.init((1, i),%1) -> bb56;
+    %5 = invoke-direct $anon/.:IntArgs.init(%0,(1, i),%1) -> bb56;
   }
   bb55 {
     PopScopeFrame
@@ -338,7 +338,7 @@ main() -> nil{
     w = %6;
     %9 = w is object { boolean flag; int value }
     %10 = %9;
-    %11 = println(%10) -> bb60;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb60;
   }
   bb60 {
     %13 = (1, i);
@@ -367,7 +367,7 @@ $anonFunc$_0() -> boolean{
   }
   bb3 {
     %5 = ConstantLoad true
-    %6 = %1.init(%2,%5) -> bb4;
+    %6 = invoke-direct $anon/.:IntArgs.init(%1,%2,%5) -> bb4;
   }
   bb4 {
     %8 = %6 is nil

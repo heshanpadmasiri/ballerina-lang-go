@@ -21,7 +21,7 @@ main() -> nil{
     %16 = $desugar$0[%17];
     age = %16;
     %18 = age;
-    %19 = println(name,%18) -> bb1;
+    %19 = invoke-direct ballerina/io:println(name,%18) -> bb1;
   }
   bb1 {
     %20 = ConstantLoad name
@@ -36,7 +36,7 @@ main() -> nil{
     %30 = ConstantLoad name
     %29 = $desugar$1[%30];
     n = %29;
-    %31 = println(n) -> bb2;
+    %31 = invoke-direct ballerina/io:println(n) -> bb2;
   }
   bb2 {
     %32 = ConstantLoad a
@@ -73,7 +73,7 @@ main() -> nil{
     y = %60;
     %62 = x;
     %63 = y;
-    %64 = println(%62,%63) -> bb3;
+    %64 = invoke-direct ballerina/io:println(%62,%63) -> bb3;
   }
   bb3 {
     return;

@@ -28,7 +28,7 @@ useStore(object { function get(string, typedesc<anydata>) returns nil|boolean|in
   bb0 {
     %3 = ConstantLoad key
     %4 = ConstantLoad typedesc
-    %5 = s.get(%3,%4) -> bb1;
+    %5 = invoke-indirect s.get(%3,%4) as (key, td) -> bb1;
   }
   bb1 {
     %6 = %5 is error
@@ -53,7 +53,7 @@ useClient(client object { public remote function $remote$fetch(typedesc<anydata>
     %4 = ConstantLoad 1
     %5 = %4;
     %6 = ConstantLoad typedesc
-    %7 = c->[%3,%5].$resource$get$items$[int](%6) -> bb1;
+    %7 = invoke-indirect c->[%3,%5].$resource$get$items$[int](%6) as (targetType) -> bb1;
   }
   bb1 {
     %8 = %7 is error
@@ -70,7 +70,7 @@ useClient(client object { public remote function $remote$fetch(typedesc<anydata>
   bb4 {
     _ = %2;
     %11 = ConstantLoad typedesc
-    %12 = c.$remote$fetch(%11) -> bb5;
+    %12 = invoke-indirect c.$remote$fetch(%11) as (targetType) -> bb5;
   }
   bb5 {
     %13 = %12 is error
@@ -92,7 +92,7 @@ useClient(client object { public remote function $remote$fetch(typedesc<anydata>
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Store
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Store.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -109,7 +109,7 @@ main() -> nil{
   bb4 {
     _ = %3;
     %6 = newObject $anon/.:Client
-    %7 = %6.init() -> bb5;
+    %7 = invoke-direct $anon/.:Client.init(%6) -> bb5;
   }
   bb5 {
     %9 = %7 is nil
@@ -126,7 +126,7 @@ main() -> nil{
   bb8 {
     _ = %8;
     %11 = ConstantLoad declared
-    %12 = println(%11) -> bb9;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb9;
   }
   bb9 {
     return;

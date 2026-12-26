@@ -6,16 +6,16 @@ main() -> nil{
     %4 = ConstantLoad f
     %3 = r[%4];
     f = %3;
-    %6 = f() -> bb1;
+    %6 = invoke-indirect f() as () -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %10 = ConstantLoad next
     %9 = r[%10];
-    %11 = println(%9) -> bb3;
+    %11 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     return;
@@ -23,27 +23,20 @@ main() -> nil{
 }
 $anonFunc$_0() -> int{
   bb0 {
-    %2 = fp $anon/.:$default$2
-    $desugar$0 = %2;
-    %3 = fp $anon/.:$anonFunc$_1
-    g = %3;
-    %6 = $desugar$0() -> bb1;
+    %1 = fp $anon/.:$anonFunc$_1
+    g = %1;
+    %4 = invoke-indirect g() as (x = $default$2) -> bb1;
   }
   bb1 {
-    $desugar$1 = %6;
-    %8 = $desugar$1;
-    %9 = g(%8) -> bb2;
+    %5 = %4;
+    %6 = ConstantLoad 3
+    %7 = %6;
+    %8 = invoke-indirect g(%7) as (x = $default$2) -> bb2;
   }
   bb2 {
-    %10 = %9;
-    %11 = ConstantLoad 3
-    %12 = %11;
-    %13 = g(%12) -> bb3;
-  }
-  bb3 {
-    %14 = %13;
-    %5 = + %10 %14;
-    %0 = %5;
+    %9 = %8;
+    %3 = + %5 %9;
+    %0 = %3;
     return;
   }
 }

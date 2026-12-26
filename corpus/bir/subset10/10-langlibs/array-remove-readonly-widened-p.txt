@@ -10,7 +10,7 @@ main() -> nil{
     widened = ro;
     %8 = ConstantLoad 0
     %9 = %8;
-    %10 = remove(widened,%9) -> bb1;
+    %10 = invoke-direct ballerina/lang.array:remove(widened,%9) -> bb1;
   }
   bb1 {
     %11 = %10;

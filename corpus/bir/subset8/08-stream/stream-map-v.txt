@@ -51,7 +51,7 @@ class Doubler {
   init() -> nil{
     bb0 {
       %2 = newObject $anon/.:Counter
-      %3 = %2.init() -> bb1;
+      %3 = invoke-direct $anon/.:Counter.init(%2) -> bb1;
     }
     bb1 {
       %5 = %3 is nil
@@ -76,7 +76,7 @@ class Doubler {
     bb0 {
       %3 = ConstantLoad c
       %2 = self[%3];
-      %4 = %2.next() -> bb1;
+      %4 = invoke-indirect %2.next() as () -> bb1;
     }
     bb1 {
       r = %4;
@@ -109,7 +109,7 @@ class Doubler {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Doubler
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Doubler.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -136,7 +136,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r1)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb6;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -154,7 +154,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r2)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb9;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb9;
   }
   bb9 {
     PopScopeFrame
@@ -172,7 +172,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r3)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb12;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb12;
   }
   bb12 {
     PopScopeFrame
@@ -188,7 +188,7 @@ main() -> nil{
   bb14 {
     PushScopeFrame 2
     %0 = ConstantLoad done
-    %1 = println(%0) -> bb15;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb15;
   }
   bb15 {
     PopScopeFrame

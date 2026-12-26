@@ -9,11 +9,11 @@ main() -> nil{
     %6 = newMap {| a: 1, never... |}{%4=%5}
     %7 = newMap {| k: readonly&{| a: 1, never... |}, s: {| a: int, never... |}, never... |}{%1=%2, %3=%6}
     h = %7;
-    %9 = println(h) -> bb1;
+    %9 = invoke-direct ballerina/io:println(h) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad {"a":1}
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;

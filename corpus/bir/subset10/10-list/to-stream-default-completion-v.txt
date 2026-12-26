@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 makeStream([int...]) -> stream<int>{
   bb0 {
-    %2 = toStream(values) -> bb1;
+    %2 = invoke-direct ballerina/lang.array:toStream(values) -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -21,37 +21,37 @@ main() -> nil{
     %2 = ConstantLoad 2
     %3 = ConstantLoad 2
     %4 = newArray [int...][%3]{%1, %2}
-    %5 = makeStream(%4) -> bb1;
+    %5 = invoke-direct $anon/.:makeStream(%4) -> bb1;
   }
   bb1 {
     s = %5;
-    %7 = takeNext(s) -> bb2;
+    %7 = invoke-direct $anon/.:takeNext(s) -> bb2;
   }
   bb2 {
-    %8 = println(%7) -> bb3;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb3;
   }
   bb3 {
     %9 = streamNext s
-    %10 = println(%9) -> bb4;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb4;
   }
   bb4 {
     %11 = streamNext s
     %12 = %11 is nil
     %13 = %12;
-    %14 = println(%13) -> bb5;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb5;
   }
   bb5 {
     %15 = ConstantLoad 3
     %16 = ConstantLoad 1
     %17 = newArray [int, never...][%16]{%15}
-    %18 = toStream(%17) -> bb6;
+    %18 = invoke-direct ballerina/lang.array:toStream(%17) -> bb6;
   }
   bb6 {
     explicit = %18;
     implicit = explicit;
     back = implicit;
     %22 = streamNext back
-    %23 = println(%22) -> bb7;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb7;
   }
   bb7 {
     return;

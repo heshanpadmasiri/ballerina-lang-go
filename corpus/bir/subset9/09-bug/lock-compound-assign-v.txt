@@ -57,14 +57,14 @@ main() -> nil{
   bb2 {
     %1 = ConstantLoad 2
     %2 = %1;
-    %3 = increment(%2) -> bb3;
+    %3 = invoke-direct $anon/.:increment(%2) -> bb3;
   }
   bb3 {
-    %4 = println(count) -> bb4;
+    %4 = invoke-direct ballerina/io:println(count) -> bb4;
   }
   bb4 {
     %5 = newObject $anon/.:Counter
-    %6 = %5.init() -> bb5;
+    %6 = invoke-direct $anon/.:Counter.init(%5) -> bb5;
   }
   bb5 {
     %8 = %6 is nil
@@ -91,7 +91,7 @@ main() -> nil{
     %0 = + lockGuard %2;
     lockGuard = %0;
     %4 = (1, value);
-    %5 = (1, c).$remote$next() -> bb10;
+    %5 = invoke-indirect (1, c).$remote$next() as () -> bb10;
   }
   bb10 {
     %6 = %5;
@@ -102,7 +102,7 @@ main() -> nil{
   }
   bb11 {
     %12 = value;
-    %13 = println(%12) -> bb12;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb12;
   }
   bb12 {
     return;

@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 runner(function(int) returns int,int) -> int{
   bb0 {
     %3 = val;
-    %4 = f(%3) -> bb1;
+    %4 = invoke-indirect f(%3) as () -> bb1;
   }
   bb1 {
     %0 = %4;
@@ -18,18 +18,18 @@ main() -> nil{
     %6 = val;
     %7 = ConstantLoad 2
     %8 = %7;
-    %9 = runner(func,%8) -> bb1;
+    %9 = invoke-direct $anon/.:runner(func,%8) -> bb1;
   }
   bb1 {
     %10 = %9;
     %5 = + %6 %10;
     res = %5;
     %12 = res;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     %14 = val;
-    %15 = println(%14) -> bb3;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb3;
   }
   bb3 {
     return;

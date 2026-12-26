@@ -9,7 +9,7 @@ main() -> nil{
   bb1 {
     %5 = ConstantLoad 12
     %6 = %5;
-    %7 = f(%6) -> bb4;
+    %7 = invoke-indirect f(%6) as (y) -> bb4;
   }
   bb2 {
     %8 = ConstantLoad 0
@@ -20,7 +20,7 @@ main() -> nil{
     %9 = ConstantLoad 1
     %10 = newArray [float, never...][%9]{%3}
     a = %10;
-    %12 = println(a) -> bb5;
+    %12 = invoke-direct ballerina/io:println(a) -> bb5;
   }
   bb4 {
     %3 = %7;

@@ -22,7 +22,7 @@ main() -> nil{
   }
   bb3 {
     %9 = total;
-    %10 = println(%9) -> bb8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb8;
   }
   bb4 {
     PushScopeFrame 2
@@ -36,10 +36,10 @@ main() -> nil{
     PushScopeFrame 8
     %0 = closure_fp $anon/.:$anonFunc$_0
     setter = %0;
-    %2 = setter() -> bb6;
+    %2 = invoke-indirect setter() as () -> bb6;
   }
   bb6 {
-    %3 = println((1, v)) -> bb7;
+    %3 = invoke-direct ballerina/io:println((1, v)) -> bb7;
   }
   bb7 {
     %5 = (2, i);

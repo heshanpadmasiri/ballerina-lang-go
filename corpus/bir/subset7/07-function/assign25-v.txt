@@ -9,11 +9,11 @@ main() -> nil{
     %6 = ConstantLoad x
     %7 = ConstantLoad 2
     %8 = newMap {| x: int, never... |}{%6=%7}
-    %9 = f(%5,%8) -> bb1;
+    %9 = invoke-indirect f(%5,%8) as (a, b) -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;
@@ -26,7 +26,7 @@ foo({| x: int, anydata... |},[{| x: int, anydata... |}...]...) -> int{
     a = %3;
     %6 = ConstantLoad 0
     $desugar$0 = %6;
-    %8 = length(rest) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
   }
   bb1 {
     $desugar$1 = %8;

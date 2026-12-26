@@ -11,7 +11,7 @@ main() -> nil{
     %8 = newMap {| leaf: {| value: float, never... |}, weight: decimal, never... |}{%2=%5, %6=%7}
     %9 = newMap {| middle: {| leaf: {| value: float, never... |}, weight: decimal, never... |}, never... |}{%1=%8}
     nested = %9;
-    %11 = println(nested) -> bb1;
+    %11 = invoke-direct ballerina/io:println(nested) -> bb1;
   }
   bb1 {
     %13 = ConstantLoad value
@@ -22,7 +22,7 @@ main() -> nil{
     %12 = %14[%13];
     %18 = %12 is float
     %19 = %18;
-    %20 = println(%19) -> bb2;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb2;
   }
   bb2 {
     %22 = ConstantLoad weight
@@ -31,7 +31,7 @@ main() -> nil{
     %21 = %23[%22];
     %25 = %21 is decimal
     %26 = %25;
-    %27 = println(%26) -> bb3;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb3;
   }
   bb3 {
     %28 = ConstantLoad a
@@ -41,7 +41,7 @@ main() -> nil{
     %32 = newMap {| a: int, b: int, never... |}{%28=%29, %30=%31}
     %33 = newMap {| a: int, b: int, never... |}{...%32}
     p = %33;
-    %35 = println(p) -> bb4;
+    %35 = invoke-direct ballerina/io:println(p) -> bb4;
   }
   bb4 {
     return;

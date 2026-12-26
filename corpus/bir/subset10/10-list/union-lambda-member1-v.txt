@@ -15,11 +15,11 @@ main() -> nil{
     h = %0;
     %3 = ConstantLoad 3
     %4 = %3;
-    %5 = h(%4) -> bb2;
+    %5 = invoke-indirect h(%4) as () -> bb2;
   }
   bb2 {
     %6 = %5;
-    %7 = println(%6) -> bb3;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb3;
   }
   bb3 {
     PopScopeFrame
@@ -41,11 +41,11 @@ main() -> nil{
     h = %0;
     %3 = ConstantLoad 3
     %4 = %3;
-    %5 = h(%4) -> bb6;
+    %5 = invoke-indirect h(%4) as () -> bb6;
   }
   bb6 {
     %6 = %5;
-    %7 = println(%6) -> bb7;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb7;
   }
   bb7 {
     PopScopeFrame

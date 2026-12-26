@@ -3,7 +3,7 @@ main() -> nil{
   bb0 {
     %1 = newMap {| next: nil|{| next: nil|..., v: string, never... |}, v: string, never... |}{} defaults{v=$anon/.:$default$0, next=$anon/.:$default$1}
     l = %1;
-    %3 = println(l) -> bb1;
+    %3 = invoke-direct ballerina/io:println(l) -> bb1;
   }
   bb1 {
     return;
@@ -24,7 +24,7 @@ $default$1() -> nil|{| next: nil|..., v: string, never... |}{
     %5 = ConstantLoad <nil>
     %6 = newMap {| anydata... |}{%2=%3, %4=%5}
     %7 = ConstantLoad typedesc
-    %8 = cloneWithType(%6,%7) -> bb1;
+    %8 = invoke-direct ballerina/lang.value:cloneWithType(%6,%7) -> bb1;
   }
   bb1 {
     %9 = %8 is error

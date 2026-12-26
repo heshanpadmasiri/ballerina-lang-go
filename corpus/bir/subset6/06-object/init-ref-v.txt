@@ -3,7 +3,7 @@ class Foo {
 
   foo() -> nil{
     bb0 {
-      %2 = self.init() -> bb1;
+      %2 = invoke-indirect self.init() as () -> bb1;
     }
     bb1 {
       return;
@@ -13,7 +13,7 @@ class Foo {
   init() -> nil{
     bb0 {
       %2 = ConstantLoad init called
-      %3 = println(%2) -> bb1;
+      %3 = invoke-direct ballerina/io:println(%2) -> bb1;
     }
     bb1 {
       return;
@@ -23,7 +23,7 @@ class Foo {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Foo
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Foo.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -39,7 +39,7 @@ main() -> nil{
   }
   bb4 {
     f = %3;
-    %6 = f.foo() -> bb5;
+    %6 = invoke-indirect f.foo() as () -> bb5;
   }
   bb5 {
     return;

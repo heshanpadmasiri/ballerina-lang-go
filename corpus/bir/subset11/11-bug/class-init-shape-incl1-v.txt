@@ -45,7 +45,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Derived
     %2 = ConstantLoad d
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Derived.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -61,10 +61,10 @@ main() -> nil{
   }
   bb4 {
     b = %4;
-    %7 = b.describe() -> bb5;
+    %7 = invoke-indirect b.describe() as () -> bb5;
   }
   bb5 {
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
     return;

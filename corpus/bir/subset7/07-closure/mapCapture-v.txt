@@ -9,24 +9,24 @@ main() -> nil{
     f1 = %5;
     %7 = ConstantLoad 10
     %8 = %7;
-    %9 = f1(%8) -> bb1;
+    %9 = invoke-indirect f1(%8) as () -> bb1;
   }
   bb1 {
     f = %9;
-    %11 = println(r) -> bb2;
+    %11 = invoke-direct ballerina/io:println(r) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad 20
     %13 = %12;
-    %14 = f(%13) -> bb3;
+    %14 = invoke-indirect f(%13) as () -> bb3;
   }
   bb3 {
     i = %14;
     %16 = i;
-    %17 = println(%16) -> bb4;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb4;
   }
   bb4 {
-    %18 = println(r) -> bb5;
+    %18 = invoke-direct ballerina/io:println(r) -> bb5;
   }
   bb5 {
     return;

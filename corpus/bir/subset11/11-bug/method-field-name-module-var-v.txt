@@ -41,7 +41,7 @@ class P {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:P
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:P.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -58,35 +58,28 @@ main() -> nil{
   bb4 {
     p = %3;
     %6 = ConstantLoad 1
-    $desugar$0 = %6;
-    %8 = $desugar$0;
-    %9 = $default$0(%8) -> bb5;
+    %7 = %6;
+    %8 = invoke-indirect p.sum(%7) as (a, b = $default$0) -> bb5;
   }
   bb5 {
-    $desugar$1 = %9;
-    %11 = $desugar$0;
-    %12 = $desugar$1;
-    %13 = p.sum(%11,%12) -> bb6;
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
-    %14 = %13;
-    %15 = println(%14) -> bb7;
+    %11 = invoke-indirect p.get() as () -> bb7;
   }
   bb7 {
-    %16 = p.get() -> bb8;
+    %12 = %11;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb8;
   }
   bb8 {
-    %17 = %16;
-    %18 = println(%17) -> bb9;
+    %14 = invoke-indirect p.getField() as () -> bb9;
   }
   bb9 {
-    %19 = p.getField() -> bb10;
+    %15 = %14;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb10;
   }
   bb10 {
-    %20 = %19;
-    %21 = println(%20) -> bb11;
-  }
-  bb11 {
     return;
   }
 }

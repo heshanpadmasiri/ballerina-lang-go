@@ -13,12 +13,12 @@ main() -> nil{
     %10 = m;
     %11 = <{| int... |}>(im)
     im2 = %11;
-    %13 = println(im2) -> bb1;
+    %13 = invoke-direct ballerina/io:println(im2) -> bb1;
   }
   bb1 {
     %14 = === im im2;
     %15 = %14;
-    %16 = println(%15) -> bb2;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb2;
   }
   bb2 {
     return;

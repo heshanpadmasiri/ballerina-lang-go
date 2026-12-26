@@ -11,7 +11,7 @@ main() -> nil{
     %8 = newMap {| int... |}{%6=%7}
     %9 = newMap {| inner: readonly&{| int... |}, {| int... |}... |}{%1=%4, %5=%8}
     nestedMapping = %9;
-    %11 = println(nestedMapping) -> bb1;
+    %11 = invoke-direct ballerina/io:println(nestedMapping) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad y
@@ -21,7 +21,7 @@ main() -> nil{
     nestedMapping[%15] = %14;
     %17 = ConstantLoad other
     %16 = nestedMapping[%17];
-    %18 = println(%16) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%16) -> bb2;
   }
   bb2 {
     %19 = ConstantLoad inner
@@ -31,7 +31,7 @@ main() -> nil{
     %23 = newArray [int...][%22]{%20, %21}
     %24 = newMap {| inner: readonly&[int...], [int...]... |}{%19=%23}
     nestedList = %24;
-    %26 = println(nestedList) -> bb3;
+    %26 = invoke-direct ballerina/io:println(nestedList) -> bb3;
   }
   bb3 {
     %27 = ConstantLoad 3
@@ -42,7 +42,7 @@ main() -> nil{
     %32 = ConstantLoad inner
     %33 = newMap {| inner: readonly&[int...], [int...]... |}{%32=frozen}
     referenced = %33;
-    %35 = println(referenced) -> bb4;
+    %35 = invoke-direct ballerina/io:println(referenced) -> bb4;
   }
   bb4 {
     return;

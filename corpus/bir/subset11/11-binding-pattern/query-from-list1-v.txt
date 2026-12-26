@@ -13,7 +13,7 @@ main() -> nil{
     %10 = newArray [[string, int, never...]...][%9]{%4, %8}
     people = %10;
     $desugar$0 = people;
-    %13 = length($desugar$0) -> bb1;
+    %13 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %13;
@@ -49,7 +49,7 @@ main() -> nil{
   }
   bb4 {
     names = $desugar$2;
-    %27 = println(names) -> bb8;
+    %27 = invoke-direct ballerina/io:println(names) -> bb8;
   }
   bb5 {
     PushScopeFrame 4
@@ -63,7 +63,7 @@ main() -> nil{
     GOTO bb2;
   }
   bb6 {
-    %10 = push((1, $desugar$2),(1, name)) -> bb7;
+    %10 = invoke-direct ballerina/lang.array:push((1, $desugar$2),(1, name)) -> bb7;
   }
   bb7 {
     %12 = (1, $desugar$3);

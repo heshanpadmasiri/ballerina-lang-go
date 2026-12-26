@@ -14,7 +14,7 @@ class Reader {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Reader
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Reader.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -33,11 +33,11 @@ main() -> nil{
     %7 = ConstantLoad readValue
     %6 = reader[%7];
     readValue = %6;
-    %9 = readValue() -> bb5;
+    %9 = invoke-indirect readValue() as () -> bb5;
   }
   bb5 {
     %10 = %9;
-    %11 = println(%10) -> bb6;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb6;
   }
   bb6 {
     return;

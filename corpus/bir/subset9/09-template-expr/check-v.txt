@@ -2,17 +2,17 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad ok
-    %2 = build(%1) -> bb1;
+    %2 = invoke-direct $anon/.:build(%1) -> bb1;
   }
   bb1 {
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     %4 = ConstantLoad bad
-    %5 = build(%4) -> bb3;
+    %5 = invoke-direct $anon/.:build(%4) -> bb3;
   }
   bb3 {
-    %6 = println(%5) -> bb4;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb4;
   }
   bb4 {
     return;
@@ -20,7 +20,7 @@ main() -> nil{
 }
 build(string) -> string|error{
   bb0 {
-    %3 = validate(s) -> bb1;
+    %3 = invoke-direct $anon/.:validate(s) -> bb1;
   }
   bb1 {
     %4 = %3 is error

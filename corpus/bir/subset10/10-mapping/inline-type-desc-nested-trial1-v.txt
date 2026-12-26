@@ -22,17 +22,13 @@ main() -> nil{
     %19 = newMap {| x: boolean, never... |}{%13=%18}
     r = %19;
     %21 = ConstantLoad x
-    %24 = fp $anon/.:$default$2
-    $desugar$2 = %24;
-    %25 = fp $anon/.:$default$3
-    $desugar$3 = %25;
-    %26 = v is function({| y: int, never... |}|{| y: string, never... |}, [int, int, never...]|[int, string, never...]) returns nil
-    %27 = newMap {| x: boolean, never... |}{%21=%26}
-    p = %27;
-    %29 = println(r) -> bb1;
+    %22 = v is function({| y: int, never... |}|{| y: string, never... |}, [int, int, never...]|[int, string, never...]) returns nil
+    %23 = newMap {| x: boolean, never... |}{%21=%22}
+    p = %23;
+    %25 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
-    %30 = println(p) -> bb2;
+    %26 = invoke-direct ballerina/io:println(p) -> bb2;
   }
   bb2 {
     return;

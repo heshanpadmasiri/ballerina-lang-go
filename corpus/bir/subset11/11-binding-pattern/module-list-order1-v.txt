@@ -19,10 +19,10 @@ pair() -> [int, int, never...]{
 }
 main() -> nil{
   bb0 {
-    %1 = println(total) -> bb1;
+    %1 = invoke-direct ballerina/io:println(total) -> bb1;
   }
   bb1 {
-    %2 = println(calls) -> bb2;
+    %2 = invoke-direct ballerina/io:println(calls) -> bb2;
   }
   bb2 {
     return;

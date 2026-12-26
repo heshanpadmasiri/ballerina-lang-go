@@ -3,171 +3,135 @@ moduleLambda  function(int) returns int;
 moduleLambdaAlias  function(int) returns int;
 main() -> nil{
   bb0 {
-    %1 = $default$0() -> bb1;
+    %1 = invoke-indirect moduleLambda() as (value = $default$0) -> bb1;
   }
   bb1 {
-    $desugar$0 = %1;
-    %3 = $desugar$0;
-    %4 = moduleLambda(%3) -> bb2;
+    %2 = %1;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
+    %4 = ConstantLoad 6
     %5 = %4;
-    %6 = println(%5) -> bb3;
+    %6 = invoke-indirect moduleLambda(%5) as (value = $default$0) -> bb3;
   }
   bb3 {
-    %7 = ConstantLoad 6
-    %8 = %7;
-    %9 = moduleLambda(%8) -> bb4;
+    %7 = %6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb4;
   }
   bb4 {
-    %10 = %9;
-    %11 = println(%10) -> bb5;
+    %9 = invoke-indirect moduleLambdaAlias() as (value = $default$0) -> bb5;
   }
   bb5 {
-    %12 = $default$0() -> bb6;
+    %10 = %9;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb6;
   }
   bb6 {
-    $desugar$1 = %12;
-    %14 = $desugar$1;
-    %15 = moduleLambdaAlias(%14) -> bb7;
+    %12 = ConstantLoad 7
+    %13 = %12;
+    %14 = invoke-indirect moduleLambdaAlias(%13) as (value = $default$0) -> bb7;
   }
   bb7 {
-    %16 = %15;
-    %17 = println(%16) -> bb8;
+    %15 = %14;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb8;
   }
   bb8 {
-    %18 = ConstantLoad 7
-    %19 = %18;
-    %20 = moduleLambdaAlias(%19) -> bb9;
+    %17 = fp $anon/.:$anonFunc$_1
+    lambda = %17;
+    %19 = invoke-indirect lambda() as (value = $default$1) -> bb9;
   }
   bb9 {
-    %21 = %20;
-    %22 = println(%21) -> bb10;
+    %20 = %19;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb10;
   }
   bb10 {
-    %24 = fp $anon/.:$default$1
-    $desugar$2 = %24;
-    %25 = fp $anon/.:$anonFunc$_1
-    lambda = %25;
-    %27 = $desugar$2() -> bb11;
+    %22 = ConstantLoad 8
+    %23 = %22;
+    %24 = invoke-indirect lambda(%23) as (value = $default$1) -> bb11;
   }
   bb11 {
-    $desugar$3 = %27;
-    %29 = $desugar$3;
-    %30 = lambda(%29) -> bb12;
+    %25 = %24;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb12;
   }
   bb12 {
-    %31 = %30;
-    %32 = println(%31) -> bb13;
+    lambdaAlias = lambda;
+    %28 = invoke-indirect lambdaAlias() as (value = $default$1) -> bb13;
   }
   bb13 {
-    %33 = ConstantLoad 8
-    %34 = %33;
-    %35 = lambda(%34) -> bb14;
+    %29 = %28;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb14;
   }
   bb14 {
-    %36 = %35;
-    %37 = println(%36) -> bb15;
+    %31 = ConstantLoad 9
+    %32 = %31;
+    %33 = invoke-indirect lambdaAlias(%32) as (value = $default$1) -> bb15;
   }
   bb15 {
-    lambdaAlias = lambda;
-    %39 = $desugar$2() -> bb16;
+    %34 = %33;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb16;
   }
   bb16 {
-    $desugar$4 = %39;
-    %41 = $desugar$4;
-    %42 = lambdaAlias(%41) -> bb17;
+    typedLambda = lambda;
+    %37 = invoke-indirect typedLambda() as (x = $default$2) -> bb17;
   }
   bb17 {
-    %43 = %42;
-    %44 = println(%43) -> bb18;
+    %38 = %37;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb18;
   }
   bb18 {
-    %45 = ConstantLoad 9
-    %46 = %45;
-    %47 = lambdaAlias(%46) -> bb19;
+    %40 = ConstantLoad 11
+    %41 = %40;
+    %42 = invoke-indirect typedLambda(%41) as (x = $default$2) -> bb19;
   }
   bb19 {
-    %48 = %47;
-    %49 = println(%48) -> bb20;
+    %43 = %42;
+    %44 = invoke-direct ballerina/io:println(%43) -> bb20;
   }
   bb20 {
-    %51 = fp $anon/.:$default$2
-    $desugar$5 = %51;
-    typedLambda = lambda;
-    %53 = $desugar$5() -> bb21;
+    %45 = fp $anon/.:$anonFunc$_2
+    includedRecordLambda = %45;
+    %47 = ConstantLoad left
+    %48 = ConstantLoad 1
+    %49 = ConstantLoad right
+    %50 = ConstantLoad 2
+    %51 = newMap {| left: int, right: int, never... |}{%47=%48, %49=%50}
+    %52 = invoke-indirect includedRecordLambda(%51) as (pair) -> bb21;
   }
   bb21 {
-    $desugar$6 = %53;
-    %55 = $desugar$6;
-    %56 = typedLambda(%55) -> bb22;
+    %53 = %52;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb22;
   }
   bb22 {
-    %57 = %56;
-    %58 = println(%57) -> bb23;
+    includedRecordLambdaAlias = includedRecordLambda;
+    %56 = ConstantLoad left
+    %57 = ConstantLoad 3
+    %58 = ConstantLoad right
+    %59 = ConstantLoad 4
+    %60 = newMap {| left: int, right: int, never... |}{%56=%57, %58=%59}
+    %61 = invoke-indirect includedRecordLambdaAlias(%60) as (pair) -> bb23;
   }
   bb23 {
-    %59 = ConstantLoad 11
-    %60 = %59;
-    %61 = typedLambda(%60) -> bb24;
+    %62 = %61;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb24;
   }
   bb24 {
-    %62 = %61;
-    %63 = println(%62) -> bb25;
+    %64 = fp $anon/.:$anonFunc$_3
+    groupedLambda = %64;
+    %66 = invoke-indirect groupedLambda() as (value = $default$3) -> bb25;
   }
   bb25 {
-    %64 = fp $anon/.:$anonFunc$_2
-    includedRecordLambda = %64;
-    %66 = ConstantLoad left
-    %67 = ConstantLoad 1
-    %68 = ConstantLoad right
-    %69 = ConstantLoad 2
-    %70 = newMap {| left: int, right: int, never... |}{%66=%67, %68=%69}
-    %71 = includedRecordLambda(%70) -> bb26;
+    %67 = %66;
+    %68 = invoke-direct ballerina/io:println(%67) -> bb26;
   }
   bb26 {
-    %72 = %71;
-    %73 = println(%72) -> bb27;
+    %69 = ConstantLoad 10
+    %70 = %69;
+    %71 = invoke-indirect groupedLambda(%70) as (value = $default$3) -> bb27;
   }
   bb27 {
-    includedRecordLambdaAlias = includedRecordLambda;
-    %75 = ConstantLoad left
-    %76 = ConstantLoad 3
-    %77 = ConstantLoad right
-    %78 = ConstantLoad 4
-    %79 = newMap {| left: int, right: int, never... |}{%75=%76, %77=%78}
-    %80 = includedRecordLambdaAlias(%79) -> bb28;
+    %72 = %71;
+    %73 = invoke-direct ballerina/io:println(%72) -> bb28;
   }
   bb28 {
-    %81 = %80;
-    %82 = println(%81) -> bb29;
-  }
-  bb29 {
-    %84 = fp $anon/.:$default$3
-    $desugar$7 = %84;
-    %85 = fp $anon/.:$anonFunc$_3
-    groupedLambda = %85;
-    %87 = $desugar$7() -> bb30;
-  }
-  bb30 {
-    $desugar$8 = %87;
-    %89 = $desugar$8;
-    %90 = groupedLambda(%89) -> bb31;
-  }
-  bb31 {
-    %91 = %90;
-    %92 = println(%91) -> bb32;
-  }
-  bb32 {
-    %93 = ConstantLoad 10
-    %94 = %93;
-    %95 = groupedLambda(%94) -> bb33;
-  }
-  bb33 {
-    %96 = %95;
-    %97 = println(%96) -> bb34;
-  }
-  bb34 {
     return;
   }
 }

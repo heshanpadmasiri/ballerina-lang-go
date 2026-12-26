@@ -130,46 +130,46 @@
             (simple-var-ref (position 52:1 54:2) $desugar$0 (position 52:1 54:2))
             (literal (position 52:1 54:2) <nil>)))))
       (var-def (position 52:16 52:18)
-        (variable (position 52:16 52:18) $desugar$2 (position 52:16 52:18) (expr
+        (variable (position 52:16 52:18) $desugar$3 (position 52:16 52:18) (expr
           (simple-var-ref (position 52:16 52:18) fx (position 52:16 52:18)))))
       (expression-stmt (position 52:16 52:18)
         (invocation (position 52:16 52:18) lang.__internal (position <built-in>) registerListener (position <built-in>) (
           (simple-var-ref (position 47:14 47:24) $moduleListeners (position 47:14 47:24))
-          (simple-var-ref (position 52:16 52:18) $desugar$2 (position 52:16 52:18)))))
+          (simple-var-ref (position 52:16 52:18) $desugar$3 (position 52:16 52:18)))))
       (expression-stmt (position 52:1 54:2)
         (checked-expr (position 52:1 54:2)
           (invocation (position 52:1 54:2) attach (position <built-in>) expr:
-            (simple-var-ref (position 52:16 52:18) $desugar$2 (position 52:16 52:18)) (
+            (simple-var-ref (position 52:16 52:18) $desugar$3 (position 52:16 52:18)) (
             (simple-var-ref (position 52:1 54:2) $desugar$0 (position 52:1 54:2))
             (literal (position 52:1 54:2) <nil>)))))
       (var-def (position 56:1 58:2)
-        (variable (position 56:1 58:2) $desugar$3 (position 56:1 58:2) (expr
+        (variable (position 56:1 58:2) $desugar$5 (position 56:1 58:2) (expr
           (service-init (position 56:1 58:2)))))
       (var-def (position 56:12 56:14)
-        (variable (position 56:12 56:14) $desugar$4 (position 56:12 56:14) (expr
+        (variable (position 56:12 56:14) $desugar$6 (position 56:12 56:14) (expr
           (simple-var-ref (position 56:12 56:14) fx (position 56:12 56:14)))))
       (expression-stmt (position 56:12 56:14)
         (invocation (position 56:12 56:14) lang.__internal (position <built-in>) registerListener (position <built-in>) (
           (simple-var-ref (position 47:14 47:24) $moduleListeners (position 47:14 47:24))
-          (simple-var-ref (position 56:12 56:14) $desugar$4 (position 56:12 56:14)))))
+          (simple-var-ref (position 56:12 56:14) $desugar$6 (position 56:12 56:14)))))
       (expression-stmt (position 56:1 58:2)
         (checked-expr (position 56:1 58:2)
           (invocation (position 56:1 58:2) attach (position <built-in>) expr:
-            (simple-var-ref (position 56:12 56:14) $desugar$4 (position 56:12 56:14)) (
-            (simple-var-ref (position 56:1 58:2) $desugar$3 (position 56:1 58:2))
+            (simple-var-ref (position 56:12 56:14) $desugar$6 (position 56:12 56:14)) (
+            (simple-var-ref (position 56:1 58:2) $desugar$5 (position 56:1 58:2))
             (literal (position 56:1 58:2) <nil>)))))
       (var-def (position 56:16 56:18)
-        (variable (position 56:16 56:18) $desugar$5 (position 56:16 56:18) (expr
+        (variable (position 56:16 56:18) $desugar$8 (position 56:16 56:18) (expr
           (simple-var-ref (position 56:16 56:18) vx (position 56:16 56:18)))))
       (expression-stmt (position 56:16 56:18)
         (invocation (position 56:16 56:18) lang.__internal (position <built-in>) registerListener (position <built-in>) (
           (simple-var-ref (position 47:14 47:24) $moduleListeners (position 47:14 47:24))
-          (simple-var-ref (position 56:16 56:18) $desugar$5 (position 56:16 56:18)))))
+          (simple-var-ref (position 56:16 56:18) $desugar$8 (position 56:16 56:18)))))
       (expression-stmt (position 56:1 58:2)
         (checked-expr (position 56:1 58:2)
           (invocation (position 56:1 58:2) attach (position <built-in>) expr:
-            (simple-var-ref (position 56:16 56:18) $desugar$5 (position 56:16 56:18)) (
-            (simple-var-ref (position 56:1 58:2) $desugar$3 (position 56:1 58:2))
+            (simple-var-ref (position 56:16 56:18) $desugar$8 (position 56:16 56:18)) (
+            (simple-var-ref (position 56:1 58:2) $desugar$5 (position 56:1 58:2))
             (literal (position 56:1 58:2) <nil>)))))))
   (function (position 60:1 66:2) main (position 60:17 60:21) () (
     (return-type-desc (position <built-in>)

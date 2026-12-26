@@ -50,7 +50,7 @@ class Emit {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Emit
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Emit.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -70,7 +70,7 @@ main() -> nil{
     %7 = streamClose s
     c = %7;
     %9 = c;
-    %10 = println(%9) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb5 {
     %11 = streamNext s
@@ -83,7 +83,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb7;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb7;
   }
   bb7 {
     PopScopeFrame

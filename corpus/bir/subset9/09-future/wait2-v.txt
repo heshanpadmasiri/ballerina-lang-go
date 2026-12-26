@@ -64,11 +64,11 @@ identity(future<int>) -> future<int>{
 }
 main() -> nil{
   bb0 {
-    %1 = start firstError() isolated=false -> bb1;
+    %1 = start invoke-direct $anon/.:firstError() isolated=false -> bb1;
   }
   bb1 {
     failed = %1;
-    %3 = start number() isolated=false -> bb2;
+    %3 = start invoke-direct $anon/.:number() isolated=false -> bb2;
   }
   bb2 {
     succeeded = %3;
@@ -76,14 +76,14 @@ main() -> nil{
   }
   bb3 {
     firstSuccess = %5;
-    %7 = println(firstSuccess) -> bb4;
+    %7 = invoke-direct ballerina/io:println(firstSuccess) -> bb4;
   }
   bb4 {
-    %8 = start firstError() isolated=false -> bb5;
+    %8 = start invoke-direct $anon/.:firstError() isolated=false -> bb5;
   }
   bb5 {
     earlierError = %8;
-    %10 = start lastError() isolated=false -> bb6;
+    %10 = start invoke-direct $anon/.:lastError() isolated=false -> bb6;
   }
   bb6 {
     laterError = %10;
@@ -91,17 +91,17 @@ main() -> nil{
   }
   bb7 {
     allFailed = %12;
-    %14 = message(allFailed) -> bb8;
+    %14 = invoke-direct ballerina/lang.error:message(allFailed) -> bb8;
   }
   bb8 {
-    %15 = println(%14) -> bb9;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb9;
   }
   bb9 {
-    %16 = start number() isolated=false -> bb10;
+    %16 = start invoke-direct $anon/.:number() isolated=false -> bb10;
   }
   bb10 {
     numberFuture = %16;
-    %18 = start text() isolated=false -> bb11;
+    %18 = start invoke-direct $anon/.:text() isolated=false -> bb11;
   }
   bb11 {
     textFuture = %18;
@@ -109,18 +109,18 @@ main() -> nil{
   }
   bb12 {
     heterogeneous = %20;
-    %22 = println(heterogeneous) -> bb13;
+    %22 = invoke-direct ballerina/io:println(heterogeneous) -> bb13;
   }
   bb13 {
     %23 = ConstantLoad true
     %24 = %23;
-    %25 = start optionalError(%24) isolated=false -> bb14;
+    %25 = start invoke-direct $anon/.:optionalError(%24) isolated=false -> bb14;
   }
   bb14 {
     optionalFailure = %25;
     %27 = ConstantLoad false
     %28 = %27;
-    %29 = start optionalError(%28) isolated=false -> bb15;
+    %29 = start invoke-direct $anon/.:optionalError(%28) isolated=false -> bb15;
   }
   bb15 {
     optionalSuccess = %29;
@@ -130,18 +130,18 @@ main() -> nil{
     optionalSuccessResult = %31;
     %33 = optionalSuccessResult is nil
     %34 = %33;
-    %35 = println(%34) -> bb17;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb17;
   }
   bb17 {
     %36 = ConstantLoad true
     %37 = %36;
-    %38 = start optionalError(%37) isolated=false -> bb18;
+    %38 = start invoke-direct $anon/.:optionalError(%37) isolated=false -> bb18;
   }
   bb18 {
     optionalFailureOne = %38;
     %40 = ConstantLoad true
     %41 = %40;
-    %42 = start optionalError(%41) isolated=false -> bb19;
+    %42 = start invoke-direct $anon/.:optionalError(%41) isolated=false -> bb19;
   }
   bb19 {
     optionalFailureTwo = %42;
@@ -151,31 +151,31 @@ main() -> nil{
     optionalFailureResult = %44;
     %46 = optionalFailureResult is error
     %47 = %46;
-    %48 = println(%47) -> bb21;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb21;
   }
   bb21 {
-    %49 = start number() isolated=false -> bb22;
+    %49 = start invoke-direct $anon/.:number() isolated=false -> bb22;
   }
   bb22 {
     expressionFirst = %49;
-    %51 = start number() isolated=false -> bb23;
+    %51 = start invoke-direct $anon/.:number() isolated=false -> bb23;
   }
   bb23 {
     expressionSecond = %51;
-    %53 = identity(expressionFirst) -> bb24;
+    %53 = invoke-direct $anon/.:identity(expressionFirst) -> bb24;
   }
   bb24 {
-    %54 = identity(expressionSecond) -> bb25;
+    %54 = invoke-direct $anon/.:identity(expressionSecond) -> bb25;
   }
   bb25 {
     %55 = wait %53 | %54 -> bb26;
   }
   bb26 {
     expressionResult = %55;
-    %57 = println(expressionResult) -> bb27;
+    %57 = invoke-direct ballerina/io:println(expressionResult) -> bb27;
   }
   bb27 {
-    %58 = start firstError() isolated=false -> bb28;
+    %58 = start invoke-direct $anon/.:firstError() isolated=false -> bb28;
   }
   bb28 {
     duplicate = %58;
@@ -183,13 +183,13 @@ main() -> nil{
   }
   bb29 {
     duplicateResult = %60;
-    %62 = message(duplicateResult) -> bb30;
+    %62 = invoke-direct ballerina/lang.error:message(duplicateResult) -> bb30;
   }
   bb30 {
-    %63 = println(%62) -> bb31;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb31;
   }
   bb31 {
-    %64 = start number() isolated=false -> bb32;
+    %64 = start invoke-direct $anon/.:number() isolated=false -> bb32;
   }
   bb32 {
     claimed = %64;
@@ -203,14 +203,14 @@ main() -> nil{
   }
   bb34 {
     claimedResult = %70;
-    %72 = println(claimedResult) -> bb35;
+    %72 = invoke-direct ballerina/io:println(claimedResult) -> bb35;
   }
   bb35 {
-    %73 = start number() isolated=false -> bb36;
+    %73 = start invoke-direct $anon/.:number() isolated=false -> bb36;
   }
   bb36 {
     completed = %73;
-    %75 = start crash() isolated=false -> bb37;
+    %75 = start invoke-direct $anon/.:crash() isolated=false -> bb37;
   }
   bb37 {
     ignoredPanic = %75;
@@ -218,7 +218,7 @@ main() -> nil{
   }
   bb38 {
     completedResult = %77;
-    %79 = println(completedResult) -> bb39;
+    %79 = invoke-direct ballerina/io:println(completedResult) -> bb39;
   }
   bb39 {
     return;

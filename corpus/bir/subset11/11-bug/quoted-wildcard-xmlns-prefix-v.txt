@@ -6,7 +6,7 @@ main() -> nil{
     %3 = newMap {| string... |}{%1=%2}
     %4 = newXMLElement("_:a", namespace="urn:module", (), (), %3)
     moduleScoped = %4;
-    %6 = println(moduleScoped) -> bb1;
+    %6 = invoke-direct ballerina/io:println(moduleScoped) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad xmlns:_
@@ -14,7 +14,7 @@ main() -> nil{
     %9 = newMap {| string... |}{%7=%8}
     %10 = newXMLElement("_:b", namespace="urn:local", (), (), %9)
     localScoped = %10;
-    %12 = println(localScoped) -> bb2;
+    %12 = invoke-direct ballerina/io:println(localScoped) -> bb2;
   }
   bb2 {
     return;

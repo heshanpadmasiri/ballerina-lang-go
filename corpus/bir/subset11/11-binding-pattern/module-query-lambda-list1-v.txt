@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 sums  [int...];
 call(function() returns int) -> int{
   bb0 {
-    %2 = f() -> bb1;
+    %2 = invoke-indirect f() as () -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -11,7 +11,7 @@ call(function() returns int) -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = println(sums) -> bb1;
+    %1 = invoke-direct ballerina/io:println(sums) -> bb1;
   }
   bb1 {
     return;

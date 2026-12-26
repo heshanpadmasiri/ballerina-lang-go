@@ -5,7 +5,7 @@ main() -> nil{
     d = %1;
     %4 = ConstantLoad value
     %3 = d[%4];
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     return;
@@ -14,7 +14,7 @@ main() -> nil{
 $default$0() -> xml{
   bb0 {
     %1 = ConstantLoad x
-    %2 = escapeXMLContent(%1) -> bb1;
+    %2 = invoke-direct ballerina/lang.__internal:escapeXMLContent(%1) -> bb1;
   }
   bb1 {
     %3 = evalTemplate[xml]("<a>", %2, "</a>")

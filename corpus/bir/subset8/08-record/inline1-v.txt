@@ -9,7 +9,7 @@ main() -> nil{
     r = %5;
     %8 = ConstantLoad anotherVeryLongFieldName
     %7 = r[%8];
-    %9 = println(%7) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     return;

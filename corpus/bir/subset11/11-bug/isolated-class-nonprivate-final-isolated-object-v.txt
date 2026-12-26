@@ -46,7 +46,7 @@ class Worker {
   init() -> nil{
     bb0 {
       %2 = newObject $anon/.:SimpleCounter
-      %3 = %2.init() -> bb1;
+      %3 = invoke-direct $anon/.:SimpleCounter.init(%2) -> bb1;
     }
     bb1 {
       %5 = %3 is nil
@@ -64,7 +64,7 @@ class Worker {
       %6 = ConstantLoad counter
       self[%6] = %4;
       %7 = newObject $anon/.:SimpleCounter
-      %8 = %7.init() -> bb5;
+      %8 = invoke-direct $anon/.:SimpleCounter.init(%7) -> bb5;
     }
     bb5 {
       %10 = %8 is nil
@@ -94,7 +94,7 @@ class Worker {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Worker
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Worker.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -112,36 +112,36 @@ main() -> nil{
     w = %3;
     %7 = ConstantLoad counter
     %6 = w[%7];
-    %8 = %6.next() -> bb5;
+    %8 = invoke-indirect %6.next() as () -> bb5;
   }
   bb5 {
     %9 = %8;
-    %10 = println(%9) -> bb6;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
     %12 = ConstantLoad counter
     %11 = w[%12];
-    %13 = %11.next() -> bb7;
+    %13 = invoke-indirect %11.next() as () -> bb7;
   }
   bb7 {
     %14 = %13;
-    %15 = println(%14) -> bb8;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb8;
   }
   bb8 {
     %17 = ConstantLoad other
     %16 = w[%17];
-    %18 = %16.next() -> bb9;
+    %18 = invoke-indirect %16.next() as () -> bb9;
   }
   bb9 {
     %19 = %18;
-    %20 = println(%19) -> bb10;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb10;
   }
   bb10 {
     %22 = ConstantLoad mixed
     %21 = w[%22];
     %23 = %21 is [int...]
     %24 = %23;
-    %25 = println(%24) -> bb11;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb11;
   }
   bb11 {
     return;

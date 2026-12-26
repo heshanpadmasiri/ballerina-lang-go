@@ -224,13 +224,13 @@
             (simple-var-ref (position 46:1 56:2) $desugar$0 (position 46:1 56:2))
             (list-constructor-expr (position 46:1 56:2))))))
       (var-def (position 82:1 92:2)
-        (variable (position 82:1 92:2) $desugar$1 (position 82:1 92:2) (expr
+        (variable (position 82:1 92:2) $desugar$2 (position 82:1 92:2) (expr
           (service-init (position 82:1 92:2)))))
       (expression-stmt (position 82:1 92:2)
         (checked-expr (position 82:1 92:2)
           (invocation (position 82:1 92:2) attach (position <built-in>) expr:
             (simple-var-ref (position 82:26 82:42) explicitListener (position 82:26 82:42)) (
-            (simple-var-ref (position 82:1 92:2) $desugar$1 (position 82:1 92:2))
+            (simple-var-ref (position 82:1 92:2) $desugar$2 (position 82:1 92:2))
             (list-constructor-expr (position 82:1 92:2))))))))
   (function (position 94:1 95:2) main (position 94:17 94:21) () (
     (return-type-desc (position <built-in>)

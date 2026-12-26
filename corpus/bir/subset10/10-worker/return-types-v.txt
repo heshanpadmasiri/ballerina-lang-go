@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
@@ -13,23 +13,23 @@ main() -> nil{
     $desugar$7 = %11;
     %13 = closure_fp $anon/.:$worker:main:errorWorker
     $desugar$8 = %13;
-    %15 = start $desugar$5() isolated=false -> bb2;
+    %15 = start invoke-indirect $desugar$5() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %15;
-    %16 = start $desugar$6() isolated=false -> bb3;
+    %16 = start invoke-indirect $desugar$6() as () isolated=false -> bb3;
   }
   bb3 {
     $desugar$2 = %16;
-    %17 = start $desugar$7() isolated=false -> bb4;
+    %17 = start invoke-indirect $desugar$7() as () isolated=false -> bb4;
   }
   bb4 {
     $desugar$3 = %17;
-    %18 = start $desugar$8() isolated=false -> bb5;
+    %18 = start invoke-indirect $desugar$8() as () isolated=false -> bb5;
   }
   bb5 {
     $desugar$4 = %18;
-    %19 = openLatch($desugar$0) -> bb6;
+    %19 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb6;
   }
   bb6 {
     %20 = wait $desugar$1 -> bb7;
@@ -37,7 +37,7 @@ main() -> nil{
   bb7 {
     nilResult = %20;
     %22 = nilResult;
-    %23 = println(%22) -> bb8;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb8;
   }
   bb8 {
     %24 = wait $desugar$2 -> bb9;
@@ -45,7 +45,7 @@ main() -> nil{
   bb9 {
     scalar = %24;
     %26 = scalar;
-    %27 = println(%26) -> bb10;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb10;
   }
   bb10 {
     %28 = wait $desugar$3 -> bb11;
@@ -55,22 +55,22 @@ main() -> nil{
     %31 = ConstantLoad first
     %30 = pair[%31];
     %32 = %30;
-    %33 = println(%32) -> bb12;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb12;
   }
   bb12 {
     %35 = ConstantLoad second
     %34 = pair[%35];
-    %36 = println(%34) -> bb13;
+    %36 = invoke-direct ballerina/io:println(%34) -> bb13;
   }
   bb13 {
     %37 = wait $desugar$4 -> bb14;
   }
   bb14 {
     e = %37;
-    %39 = message(e) -> bb15;
+    %39 = invoke-direct ballerina/lang.error:message(e) -> bb15;
   }
   bb15 {
-    %40 = println(%39) -> bb16;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb16;
   }
   bb16 {
     return;
@@ -78,7 +78,7 @@ main() -> nil{
 }
 $worker:main:errorWorker() -> error{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad normal error value
@@ -89,11 +89,11 @@ $worker:main:errorWorker() -> error{
 }
 $worker:main:nilWorker() -> nil{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad nil
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;
@@ -101,7 +101,7 @@ $worker:main:nilWorker() -> nil{
 }
 $worker:main:scalarWorker() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 42
@@ -111,7 +111,7 @@ $worker:main:scalarWorker() -> int{
 }
 $worker:main:structuredWorker() -> {| first: int, second: string, never... |}{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad first

@@ -16,7 +16,7 @@ main() -> nil{
     %3 = newMap {| p: int, never... |}{%1=%2}
     c = %3;
     %5 = ConstantLoad q
-    %6 = bump(c) -> bb1;
+    %6 = invoke-direct $anon/.:bump(c) -> bb1;
   }
   bb1 {
     %7 = newMap {| p: int, q: int, never... |}{...c, %5=%6}
@@ -24,19 +24,19 @@ main() -> nil{
     %10 = ConstantLoad p
     %9 = built[%10];
     %11 = %9;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad q
     %13 = built[%14];
     %15 = %13;
-    %16 = println(%15) -> bb3;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb3;
   }
   bb3 {
     %18 = ConstantLoad p
     %17 = c[%18];
     %19 = %17;
-    %20 = println(%19) -> bb4;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb4;
   }
   bb4 {
     return;

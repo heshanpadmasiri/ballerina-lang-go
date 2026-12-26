@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 helper() -> nil{
   bb0 {
     %1 = ConstantLoad helper
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     return;
@@ -18,7 +18,7 @@ main() -> nil{
     %7 = ConstantLoad fn
     %6 = f[%7];
     g = %6;
-    %9 = g() -> bb1;
+    %9 = invoke-indirect g() as () -> bb1;
   }
   bb1 {
     %10 = ConstantLoad Foo
@@ -29,7 +29,7 @@ main() -> nil{
     %14 = t[%15];
     %16 = %14 is typedesc
     %17 = %16;
-    %18 = println(%17) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
     return;

@@ -6,7 +6,7 @@ main() -> nil{
     %3 = ConstantLoad y
     %4 = ConstantLoad 2
     %5 = newMap mapping{%1=%2, %3=%4}
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     return;

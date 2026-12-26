@@ -28,7 +28,7 @@ main() -> nil{
   }
   bb5 {
     sum = %5;
-    %12 = println(sum) -> bb6;
+    %12 = invoke-direct ballerina/io:println(sum) -> bb6;
   }
   bb6 {
     GOTO bb7;
@@ -51,7 +51,7 @@ main() -> nil{
   }
   bb11 {
     negated = %13;
-    %17 = println(negated) -> bb12;
+    %17 = invoke-direct ballerina/io:println(negated) -> bb12;
   }
   bb12 {
     %18 = ConstantLoad <nil>
@@ -81,7 +81,7 @@ main() -> nil{
     nilSum = %20;
     %27 = nilSum is nil
     %28 = %27;
-    %29 = println(%28) -> bb18;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb18;
   }
   bb18 {
     %30 = ConstantLoad 0
@@ -109,7 +109,7 @@ main() -> nil{
   }
   bb23 {
     divided = %32;
-    %39 = println(divided) -> bb24;
+    %39 = invoke-direct ballerina/io:println(divided) -> bb24;
   }
   bb24 {
     return;

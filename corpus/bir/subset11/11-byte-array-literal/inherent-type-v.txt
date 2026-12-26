@@ -27,16 +27,16 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = newArray [int:Unsigned8, int:Unsigned8, never...][%3]{%1, %2}
     inferred = %4;
-    %6 = isByteArray2(inferred) -> bb1;
+    %6 = invoke-direct $anon/.:isByteArray2(inferred) -> bb1;
   }
   bb1 {
     %7 = %6;
     %8 = ConstantLoad  
-    %9 = isReadonly(inferred) -> bb2;
+    %9 = invoke-direct $anon/.:isReadonly(inferred) -> bb2;
   }
   bb2 {
     %10 = %9;
-    %11 = println(%7,%8,%10) -> bb3;
+    %11 = invoke-direct ballerina/io:println(%7,%8,%10) -> bb3;
   }
   bb3 {
     %12 = ConstantLoad 72
@@ -44,16 +44,16 @@ main() -> nil{
     %14 = ConstantLoad 2
     %15 = newArray [int:Unsigned8, int:Unsigned8, never...][%14]{%12, %13}
     open = %15;
-    %17 = isByteArray2(open) -> bb4;
+    %17 = invoke-direct $anon/.:isByteArray2(open) -> bb4;
   }
   bb4 {
     %18 = %17;
     %19 = ConstantLoad  
-    %20 = isReadonly(open) -> bb5;
+    %20 = invoke-direct $anon/.:isReadonly(open) -> bb5;
   }
   bb5 {
     %21 = %20;
-    %22 = println(%18,%19,%21) -> bb6;
+    %22 = invoke-direct ballerina/io:println(%18,%19,%21) -> bb6;
   }
   bb6 {
     %23 = ConstantLoad 72
@@ -61,11 +61,11 @@ main() -> nil{
     %25 = ConstantLoad 2
     %26 = newArray [int:Unsigned8, int:Unsigned8, never...][%25]{%23, %24}
     wider = %26;
-    %28 = isByteArray2(wider) -> bb7;
+    %28 = invoke-direct $anon/.:isByteArray2(wider) -> bb7;
   }
   bb7 {
     %29 = %28;
-    %30 = println(%29) -> bb8;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb8;
   }
   bb8 {
     %31 = ConstantLoad 72
@@ -73,33 +73,33 @@ main() -> nil{
     %33 = ConstantLoad 2
     %34 = newArray [int:Unsigned8, int:Unsigned8, never...][%33]{%31, %32}
     top = %34;
-    %36 = isByteArray2(top) -> bb9;
+    %36 = invoke-direct $anon/.:isByteArray2(top) -> bb9;
   }
   bb9 {
     %37 = %36;
     %38 = ConstantLoad  
-    %39 = isReadonly(top) -> bb10;
+    %39 = invoke-direct $anon/.:isReadonly(top) -> bb10;
   }
   bb10 {
     %40 = %39;
-    %41 = println(%37,%38,%40) -> bb11;
+    %41 = invoke-direct ballerina/io:println(%37,%38,%40) -> bb11;
   }
   bb11 {
     %42 = ConstantLoad 171
     %43 = ConstantLoad 1
     %44 = newArray [int:Unsigned8, never...][%43]{%42}
     single = %44;
-    %46 = isSingleton171(single) -> bb12;
+    %46 = invoke-direct $anon/.:isSingleton171(single) -> bb12;
   }
   bb12 {
     %47 = %46;
-    %48 = println(%47) -> bb13;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb13;
   }
   bb13 {
     %49 = ConstantLoad 1
     %50 = ConstantLoad 0
     open[%50] = %49;
-    %51 = println(open) -> bb14;
+    %51 = invoke-direct ballerina/io:println(open) -> bb14;
   }
   bb14 {
     return;

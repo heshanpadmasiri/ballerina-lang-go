@@ -17,8 +17,6 @@
 package exec
 
 import (
-	"fmt"
-
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/runtime/internal/modules"
@@ -97,16 +95,17 @@ func withReceiver(fnValue *values.Function, args []values.BalValue) []values.Bal
 
 func newLookupKeyHandle(env *extern.Env, lookupKey string, parentFrame *Frame) (*InvokableHandle, error) {
 	reg := env.Registry.(*modules.Registry)
-	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
-		return newNativeHandle(builtin, reg.GetFunctionDescriptor(lookupKey)), nil
+	target, err := lookupTarget(reg, lookupKey)
+	if err != nil {
+		return nil, err
 	}
-	if fn := reg.GetBIRFunction(lookupKey); fn != nil {
-		return newBIRHandle(fn, parentFrame), nil
-	}
-	if handle := nativeHandleFor(reg, lookupKey); handle != nil {
-		return handle, nil
-	}
-	return nil, fmt.Errorf("function not found: %s", lookupKey)
+	return newInvokableHandle(
+		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
+			return target.invoke(ctx, args, parentFrame)
+		},
+		reg.GetFunctionDescriptor(lookupKey),
+		0,
+	), nil
 }
 
 func parentFrameFromFunctionValue(fnValue *values.Function) *Frame {

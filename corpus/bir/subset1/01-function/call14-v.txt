@@ -3,27 +3,27 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 23
     %2 = %1;
-    %3 = foobar() -> bb1;
+    %3 = invoke-direct $anon/.:foobar() -> bb1;
   }
   bb1 {
     %4 = %3;
-    %5 = sum(%2,%4) -> bb2;
+    %5 = invoke-direct $anon/.:sum(%2,%4) -> bb2;
   }
   bb2 {
     %6 = %5;
-    %7 = baz(%6) -> bb3;
+    %7 = invoke-direct $anon/.:baz(%6) -> bb3;
   }
   bb3 {
     %8 = %7;
-    %9 = bar(%8) -> bb4;
+    %9 = invoke-direct $anon/.:bar(%8) -> bb4;
   }
   bb4 {
     %10 = %9;
-    %11 = foo(%10) -> bb5;
+    %11 = invoke-direct $anon/.:foo(%10) -> bb5;
   }
   bb5 {
     %12 = %11;
-    %13 = println(%12) -> bb6;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
     return;

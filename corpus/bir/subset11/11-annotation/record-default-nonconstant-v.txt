@@ -18,7 +18,7 @@ main() -> nil{
   }
   bb1 {
     PushScopeFrame 1
-    %0 = println((1, c)) -> bb2;
+    %0 = invoke-direct ballerina/io:println((1, c)) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -32,7 +32,7 @@ main() -> nil{
 }
 $default$0() -> int{
   bb0 {
-    %1 = seed() -> bb1;
+    %1 = invoke-direct $anon/.:seed() -> bb1;
   }
   bb1 {
     %0 = %1;

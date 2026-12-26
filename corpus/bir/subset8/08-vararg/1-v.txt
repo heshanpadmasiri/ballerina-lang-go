@@ -3,33 +3,33 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 1
     %2 = %1;
-    %3 = addAll(%2) -> bb1;
+    %3 = invoke-direct $anon/.:addAll(%2) -> bb1;
   }
   bb1 {
     %4 = %3;
-    %5 = println(%4) -> bb2;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     %6 = ConstantLoad 1
     %7 = %6;
     %8 = ConstantLoad 2
     %9 = %8;
-    %10 = addAll(%7,%9) -> bb3;
+    %10 = invoke-direct $anon/.:addAll(%7,%9) -> bb3;
   }
   bb3 {
     %11 = %10;
-    %12 = println(%11) -> bb4;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     %13 = ConstantLoad 1
     %14 = %13;
     %15 = ConstantLoad 2
     %16 = %15;
-    %17 = addAll(%14,%16) -> bb5;
+    %17 = invoke-direct $anon/.:addAll(%14,%16) -> bb5;
   }
   bb5 {
     %18 = %17;
-    %19 = println(%18) -> bb6;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb6;
   }
   bb6 {
     %20 = ConstantLoad 1
@@ -38,11 +38,11 @@ main() -> nil{
     %23 = %22;
     %24 = ConstantLoad 3
     %25 = %24;
-    %26 = addAll(%21,%23,%25) -> bb7;
+    %26 = invoke-direct $anon/.:addAll(%21,%23,%25) -> bb7;
   }
   bb7 {
     %27 = %26;
-    %28 = println(%27) -> bb8;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb8;
   }
   bb8 {
     return;
@@ -54,7 +54,7 @@ addAll([int...]...) -> int{
     sum = %2;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(args) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(args) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;

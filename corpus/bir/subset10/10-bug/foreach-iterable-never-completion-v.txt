@@ -40,7 +40,7 @@ class Naturals {
   iterator() -> object { int n; public isolated function next() returns {| value: int, never... |} }{
     bb0 {
       %2 = newObject $anon/.:Counter
-      %3 = %2.init() -> bb1;
+      %3 = invoke-direct $anon/.:Counter.init(%2) -> bb1;
     }
     bb1 {
       %5 = %3 is nil
@@ -63,7 +63,7 @@ class Naturals {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Naturals
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Naturals.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -80,7 +80,7 @@ main() -> nil{
   bb4 {
     naturals = %3;
     $desugar$0 = naturals;
-    %7 = $desugar$0.iterator() -> bb5;
+    %7 = invoke-indirect $desugar$0.iterator() as () -> bb5;
   }
   bb5 {
     $desugar$2 = %7;
@@ -92,7 +92,7 @@ main() -> nil{
   }
   bb7 {
     PushScopeFrame 10
-    %0 = (1, $desugar$2).next() -> bb9;
+    %0 = invoke-indirect (1, $desugar$2).next() as () -> bb9;
   }
   bb8 {
     return;
@@ -127,7 +127,7 @@ main() -> nil{
   bb13 {
     PushScopeFrame 2
     %0 = (1, i);
-    %1 = println(%0) -> bb14;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb14;
   }
   bb14 {
     PopScopeFrame

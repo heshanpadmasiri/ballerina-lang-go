@@ -6,10 +6,10 @@ main() -> nil{
     %3 = newXMLText(%2)
     %4 = newXMLSequence{%1, %3}
     xs = %4;
-    %6 = iterator(xs) -> bb1;
+    %6 = invoke-direct ballerina/lang.xml:iterator(xs) -> bb1;
   }
   bb1 {
-    %7 = %6.next() -> bb2;
+    %7 = invoke-indirect %6.next() as () -> bb2;
   }
   bb2 {
     next = %7;
@@ -22,7 +22,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad value
     %0 = (1, next)[%1];
-    %2 = println(%0) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb4;
   }
   bb4 {
     PopScopeFrame
@@ -32,10 +32,10 @@ main() -> nil{
     PushScopeFrame 8
     %0 = newXMLElement("e", ())
     element = %0;
-    %2 = iterator(element) -> bb6;
+    %2 = invoke-direct ballerina/lang.xml:iterator(element) -> bb6;
   }
   bb6 {
-    %3 = %2.next() -> bb7;
+    %3 = invoke-indirect %2.next() as () -> bb7;
   }
   bb7 {
     elementNext = %3;
@@ -48,7 +48,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad value
     %0 = (1, elementNext)[%1];
-    %2 = println(%0) -> bb9;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb9;
   }
   bb9 {
     PopScopeFrame

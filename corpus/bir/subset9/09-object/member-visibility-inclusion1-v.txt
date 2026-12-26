@@ -32,7 +32,7 @@ class C {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:C
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:C.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -50,16 +50,16 @@ main() -> nil{
     u = %3;
     t = u;
     a = u;
-    %8 = t.f() -> bb5;
+    %8 = invoke-indirect t.f() as () -> bb5;
   }
   bb5 {
     %9 = %8;
-    %10 = println(%9) -> bb6;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
     %11 = a is object { function f() returns int; int x }
     %12 = %11;
-    %13 = println(%12) -> bb7;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb7;
   }
   bb7 {
     return;

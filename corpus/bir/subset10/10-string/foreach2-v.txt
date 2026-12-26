@@ -18,7 +18,7 @@ count(string) -> int{
     $desugar$0 = s;
     %5 = ConstantLoad 0
     $desugar$1 = %5;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.string:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %7;
@@ -57,7 +57,7 @@ firstVowel(string) -> nil|string:Char{
     $desugar$0 = s;
     %3 = ConstantLoad 0
     $desugar$1 = %3;
-    %5 = length($desugar$0) -> bb1;
+    %5 = invoke-direct ballerina/lang.string:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %5;
@@ -121,7 +121,7 @@ printChars(int|string) -> nil{
     $desugar$0 = (1, x);
     %1 = ConstantLoad 0
     $desugar$1 = %1;
-    %3 = length($desugar$0) -> bb2;
+    %3 = invoke-direct ballerina/lang.string:length($desugar$0) -> bb2;
   }
   bb2 {
     $desugar$2 = %3;
@@ -137,7 +137,7 @@ printChars(int|string) -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     c = %0;
-    %2 = println(c) -> bb6;
+    %2 = invoke-direct ballerina/io:println(c) -> bb6;
   }
   bb5 {
     PopScopeFrame
@@ -164,7 +164,7 @@ main() -> nil{
     $desugar$0 = %1;
     %3 = ConstantLoad 0
     $desugar$1 = %3;
-    %5 = length($desugar$0) -> bb1;
+    %5 = invoke-direct ballerina/lang.string:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %5;
@@ -180,7 +180,7 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     c = %0;
-    %2 = println(c) -> bb5;
+    %2 = invoke-direct ballerina/io:println(c) -> bb5;
   }
   bb4 {
     %10 = ConstantLoad cd
@@ -188,7 +188,7 @@ main() -> nil{
     $desugar$3 = p;
     %13 = ConstantLoad 0
     $desugar$4 = %13;
-    %15 = length($desugar$3) -> bb6;
+    %15 = invoke-direct ballerina/lang.string:length($desugar$3) -> bb6;
   }
   bb5 {
     %4 = (1, $desugar$1);
@@ -213,7 +213,7 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$3)[(1, $desugar$4)];
     c = %0;
-    %2 = println(c) -> bb10;
+    %2 = invoke-direct ballerina/io:println(c) -> bb10;
   }
   bb9 {
     %20 = ConstantLoad z
@@ -221,7 +221,7 @@ main() -> nil{
     $desugar$6 = ch;
     %23 = ConstantLoad 0
     $desugar$7 = %23;
-    %25 = length($desugar$6) -> bb11;
+    %25 = invoke-direct ballerina/lang.string:length($desugar$6) -> bb11;
   }
   bb10 {
     %4 = (1, $desugar$4);
@@ -246,10 +246,10 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$6)[(1, $desugar$7)];
     c = %0;
-    %2 = println(c) -> bb15;
+    %2 = invoke-direct ballerina/io:println(c) -> bb15;
   }
   bb14 {
-    %30 = getStr() -> bb16;
+    %30 = invoke-direct $anon/.:getStr() -> bb16;
   }
   bb15 {
     %4 = (1, $desugar$7);
@@ -264,7 +264,7 @@ main() -> nil{
     $desugar$9 = %30;
     %32 = ConstantLoad 0
     $desugar$10 = %32;
-    %34 = length($desugar$9) -> bb17;
+    %34 = invoke-direct ballerina/lang.string:length($desugar$9) -> bb17;
   }
   bb17 {
     $desugar$11 = %34;
@@ -280,10 +280,10 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$9)[(1, $desugar$10)];
     c = %0;
-    %2 = println(c) -> bb21;
+    %2 = invoke-direct ballerina/io:println(c) -> bb21;
   }
   bb20 {
-    %39 = println(calls) -> bb22;
+    %39 = invoke-direct ballerina/io:println(calls) -> bb22;
   }
   bb21 {
     %4 = (1, $desugar$10);
@@ -299,7 +299,7 @@ main() -> nil{
     $desugar$12 = %40;
     %42 = ConstantLoad 0
     $desugar$13 = %42;
-    %44 = length($desugar$12) -> bb23;
+    %44 = invoke-direct ballerina/lang.string:length($desugar$12) -> bb23;
   }
   bb23 {
     $desugar$14 = %44;
@@ -316,15 +316,15 @@ main() -> nil{
     %0 = (1, $desugar$12)[(1, $desugar$13)];
     c = %0;
     %2 = ConstantLoad  
-    %3 = length(c) -> bb27;
+    %3 = invoke-direct ballerina/lang.string:length(c) -> bb27;
   }
   bb26 {
     %49 = ConstantLoad héllo😀
-    %50 = count(%49) -> bb29;
+    %50 = invoke-direct $anon/.:count(%49) -> bb29;
   }
   bb27 {
     %4 = %3;
-    %5 = println(c,%2,%4) -> bb28;
+    %5 = invoke-direct ballerina/io:println(c,%2,%4) -> bb28;
   }
   bb28 {
     %7 = (1, $desugar$13);
@@ -337,7 +337,7 @@ main() -> nil{
   }
   bb29 {
     %51 = %50;
-    %52 = println(%51) -> bb30;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb30;
   }
   bb30 {
     %53 = ConstantLoad ab
@@ -345,7 +345,7 @@ main() -> nil{
     $desugar$15 = src;
     %56 = ConstantLoad 0
     $desugar$16 = %56;
-    %58 = length($desugar$15) -> bb31;
+    %58 = invoke-direct ballerina/lang.string:length($desugar$15) -> bb31;
   }
   bb31 {
     $desugar$17 = %58;
@@ -364,10 +364,10 @@ main() -> nil{
     %3 = ConstantLoad z
     %2 = + (1, src) %3;
     (1, src) = %2;
-    %4 = println(c) -> bb35;
+    %4 = invoke-direct ballerina/io:println(c) -> bb35;
   }
   bb34 {
-    %63 = println(src) -> bb36;
+    %63 = invoke-direct ballerina/io:println(src) -> bb36;
   }
   bb35 {
     %6 = (1, $desugar$16);
@@ -383,7 +383,7 @@ main() -> nil{
     $desugar$18 = %64;
     %66 = ConstantLoad 0
     $desugar$19 = %66;
-    %68 = length($desugar$18) -> bb37;
+    %68 = invoke-direct ballerina/lang.string:length($desugar$18) -> bb37;
   }
   bb37 {
     $desugar$20 = %68;
@@ -403,7 +403,7 @@ main() -> nil{
     $desugar$21 = %2;
     %4 = ConstantLoad 0
     $desugar$22 = %4;
-    %6 = length($desugar$21) -> bb41;
+    %6 = invoke-direct ballerina/lang.string:length($desugar$21) -> bb41;
   }
   bb40 {
     %73 = ConstantLoad 0
@@ -413,7 +413,7 @@ main() -> nil{
     $desugar$24 = %76;
     %78 = ConstantLoad 0
     $desugar$25 = %78;
-    %80 = length($desugar$24) -> bb46;
+    %80 = invoke-direct ballerina/lang.string:length($desugar$24) -> bb46;
   }
   bb41 {
     $desugar$23 = %6;
@@ -430,7 +430,7 @@ main() -> nil{
     %0 = (1, $desugar$21)[(1, $desugar$22)];
     b = %0;
     %2 = + (1, a) b;
-    %3 = println(%2) -> bb45;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb45;
   }
   bb44 {
     %12 = (1, $desugar$19);
@@ -465,13 +465,13 @@ main() -> nil{
     %0 = (1, $desugar$24)[(1, $desugar$25)];
     c = %0;
     %2 = closure_fp $anon/.:$anonFunc$_0
-    %3 = push((1, fs),%2) -> bb50;
+    %3 = invoke-direct ballerina/lang.array:push((1, fs),%2) -> bb50;
   }
   bb49 {
     $desugar$27 = fs;
     %86 = ConstantLoad 0
     $desugar$28 = %86;
-    %88 = length($desugar$27) -> bb51;
+    %88 = invoke-direct ballerina/lang.array:length($desugar$27) -> bb51;
   }
   bb50 {
     %5 = (1, $desugar$25);
@@ -496,14 +496,14 @@ main() -> nil{
     PushScopeFrame 8
     %0 = (1, $desugar$27)[(1, $desugar$28)];
     f = %0;
-    %2 = f() -> bb55;
+    %2 = invoke-indirect f() as () -> bb55;
   }
   bb54 {
     %93 = ConstantLoad xyez
-    %94 = firstVowel(%93) -> bb57;
+    %94 = invoke-direct $anon/.:firstVowel(%93) -> bb57;
   }
   bb55 {
-    %3 = println(%2) -> bb56;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb56;
   }
   bb56 {
     %5 = (1, $desugar$28);
@@ -515,32 +515,32 @@ main() -> nil{
     GOTO bb52;
   }
   bb57 {
-    %95 = println(%94) -> bb58;
+    %95 = invoke-direct ballerina/io:println(%94) -> bb58;
   }
   bb58 {
     %96 = ConstantLoad xyz
-    %97 = firstVowel(%96) -> bb59;
+    %97 = invoke-direct $anon/.:firstVowel(%96) -> bb59;
   }
   bb59 {
     %98 = %97 is nil
     %99 = %98;
-    %100 = println(%99) -> bb60;
+    %100 = invoke-direct ballerina/io:println(%99) -> bb60;
   }
   bb60 {
     %101 = ConstantLoad pq
-    %102 = printChars(%101) -> bb61;
+    %102 = invoke-direct $anon/.:printChars(%101) -> bb61;
   }
   bb61 {
     %103 = ConstantLoad 3
     %104 = %103;
-    %105 = printChars(%104) -> bb62;
+    %105 = invoke-direct $anon/.:printChars(%104) -> bb62;
   }
   bb62 {
     %106 = ConstantLoad o
     $desugar$30 = %106;
     %108 = ConstantLoad 0
     $desugar$31 = %108;
-    %110 = length($desugar$30) -> bb63;
+    %110 = invoke-direct ballerina/lang.string:length($desugar$30) -> bb63;
   }
   bb63 {
     $desugar$32 = %110;
@@ -558,7 +558,7 @@ main() -> nil{
     c = %0;
     %2 = c is string:Char
     %3 = %2;
-    %4 = println(%3) -> bb67;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb67;
   }
   bb66 {
     return;

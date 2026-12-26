@@ -44,11 +44,11 @@ main() -> nil{
     arr = %4;
     %6 = newObject $anon/.:IntList
     %7 = fp $anon/.:$anonFunc$_0
-    %8 = map(arr,%7) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:map(arr,%7) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad 1
-    %10 = %6.init(%8,%9) -> bb2;
+    %10 = invoke-direct $anon/.:IntList.init(%6,%8,%9) -> bb2;
   }
   bb2 {
     %12 = %10 is nil
@@ -64,10 +64,10 @@ main() -> nil{
   }
   bb5 {
     l = %11;
-    %14 = l.kind() -> bb6;
+    %14 = invoke-indirect l.kind() as () -> bb6;
   }
   bb6 {
-    %15 = println(%14) -> bb7;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb7;
   }
   bb7 {
     return;

@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 printAndReturn(int) -> int{
   bb0 {
     %2 = value;
-    %3 = println(%2) -> bb1;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb1;
   }
   bb1 {
     %0 = value;
@@ -20,31 +20,31 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 1
     %2 = %1;
-    %3 = start printAndReturn(%2) isolated=false -> bb1;
+    %3 = start invoke-direct $anon/.:printAndReturn(%2) isolated=false -> bb1;
   }
   bb1 {
     %4 = %3;
     %5 = ConstantLoad 2
     %6 = %5;
-    %7 = start printAndReturn(%6) isolated=false -> bb2;
+    %7 = start invoke-direct $anon/.:printAndReturn(%6) isolated=false -> bb2;
   }
   bb2 {
     second = %7;
     %9 = ConstantLoad 0
     %10 = %9;
-    %11 = println(%10) -> bb3;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb3;
   }
   bb3 {
     %12 = wait second -> bb4;
   }
   bb4 {
     secondResult = %12;
-    %14 = println(secondResult) -> bb5;
+    %14 = invoke-direct ballerina/io:println(secondResult) -> bb5;
   }
   bb5 {
     %15 = ConstantLoad 3
     %16 = %15;
-    %17 = start printAndReturn(%16) isolated=false -> bb6;
+    %17 = start invoke-direct $anon/.:printAndReturn(%16) isolated=false -> bb6;
   }
   bb6 {
     completed = %17;
@@ -52,12 +52,12 @@ main() -> nil{
   }
   bb7 {
     completedResult = %19;
-    %21 = println(completedResult) -> bb8;
+    %21 = invoke-direct ballerina/io:println(completedResult) -> bb8;
   }
   bb8 {
     %22 = ConstantLoad 4
     %23 = %22;
-    %24 = start printAndReturn(%23) isolated=false -> bb9;
+    %24 = start invoke-direct $anon/.:printAndReturn(%23) isolated=false -> bb9;
   }
   bb9 {
     %25 = %24;
@@ -65,16 +65,16 @@ main() -> nil{
   }
   bb10 {
     completedResult = %26;
-    %27 = println(completedResult) -> bb11;
+    %27 = invoke-direct ballerina/io:println(completedResult) -> bb11;
   }
   bb11 {
-    %28 = start crash() isolated=false -> bb12;
+    %28 = start invoke-direct $anon/.:crash() isolated=false -> bb12;
   }
   bb12 {
     failed = %28;
     %30 = ConstantLoad 5
     %31 = %30;
-    %32 = start printAndReturn(%31) isolated=false -> bb13;
+    %32 = start invoke-direct $anon/.:printAndReturn(%31) isolated=false -> bb13;
   }
   bb13 {
     %33 = %32;
@@ -91,18 +91,18 @@ main() -> nil{
     trapped = %34;
     %37 = trapped is error
     %38 = %37;
-    %39 = println(%38) -> bb17;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb17;
   }
   bb17 {
     %40 = ConstantLoad 6
     %41 = %40;
-    %42 = start printAndReturn(%41) isolated=false -> bb18;
+    %42 = start invoke-direct $anon/.:printAndReturn(%41) isolated=false -> bb18;
   }
   bb18 {
     %43 = %42;
     %44 = ConstantLoad 7
     %45 = %44;
-    %46 = println(%45) -> bb19;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb19;
   }
   bb19 {
     return;

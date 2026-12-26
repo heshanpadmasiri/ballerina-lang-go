@@ -16,10 +16,10 @@ main() -> nil{
     mapping = %12;
     %14 = mapping is {| m: int, v: {| a: int, never... |}, never... |}
     %15 = %14;
-    %16 = println(%15) -> bb1;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb1;
   }
   bb1 {
-    %17 = println(mapping) -> bb2;
+    %17 = invoke-direct ballerina/io:println(mapping) -> bb2;
   }
   bb2 {
     return;

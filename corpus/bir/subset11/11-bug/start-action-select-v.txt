@@ -36,7 +36,7 @@ main() -> nil{
     %4 = ConstantLoad 3
     %5 = newArray [int, int, int, never...][%4]{%1, %2, %3}
     $desugar$0 = %5;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %7;
@@ -58,7 +58,7 @@ main() -> nil{
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, i) = %0;
     %1 = (1, i);
-    %2 = start times(%1) isolated=false -> bb5;
+    %2 = start invoke-direct $anon/.:times(%1) isolated=false -> bb5;
   }
   bb4 {
     futures = $desugar$2;
@@ -68,11 +68,11 @@ main() -> nil{
     $desugar$5 = futures;
     %23 = ConstantLoad 0
     $desugar$6 = %23;
-    %25 = length($desugar$5) -> bb7;
+    %25 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb7;
   }
   bb5 {
     $desugar$4 = %2;
-    %4 = push((1, $desugar$2),$desugar$4) -> bb6;
+    %4 = invoke-direct ballerina/lang.array:push((1, $desugar$2),$desugar$4) -> bb6;
   }
   bb6 {
     %6 = (1, $desugar$3);
@@ -100,7 +100,7 @@ main() -> nil{
     %3 = wait f -> bb11;
   }
   bb10 {
-    %31 = println(results) -> bb16;
+    %31 = invoke-direct ballerina/io:println(results) -> bb16;
   }
   bb11 {
     %4 = %3 is error
@@ -118,7 +118,7 @@ main() -> nil{
   bb14 {
     value = %2;
     %6 = value;
-    %7 = push((1, results),%6) -> bb15;
+    %7 = invoke-direct ballerina/lang.array:push((1, results),%6) -> bb15;
   }
   bb15 {
     %9 = (1, $desugar$6);
@@ -137,7 +137,7 @@ main() -> nil{
     %36 = ConstantLoad 4
     %37 = newArray [int, int, int, int, never...][%36]{%32, %33, %34, %35}
     $desugar$8 = %37;
-    %39 = length($desugar$8) -> bb17;
+    %39 = invoke-direct ballerina/lang.array:length($desugar$8) -> bb17;
   }
   bb17 {
     $desugar$9 = %39;
@@ -174,7 +174,7 @@ main() -> nil{
     $desugar$13 = filtered;
     %53 = ConstantLoad 0
     $desugar$14 = %53;
-    %55 = length($desugar$13) -> bb25;
+    %55 = invoke-direct ballerina/lang.array:length($desugar$13) -> bb25;
   }
   bb21 {
     PushScopeFrame 4
@@ -194,11 +194,11 @@ main() -> nil{
     %10 = + %11 %13;
     (1, j) = %10;
     %14 = (1, j);
-    %15 = start times(%14) isolated=false -> bb23;
+    %15 = start invoke-direct $anon/.:times(%14) isolated=false -> bb23;
   }
   bb23 {
     $desugar$12 = %15;
-    %17 = push((1, $desugar$10),$desugar$12) -> bb24;
+    %17 = invoke-direct ballerina/lang.array:push((1, $desugar$10),$desugar$12) -> bb24;
   }
   bb24 {
     %19 = (1, $desugar$11);
@@ -230,7 +230,7 @@ main() -> nil{
     %62 = ConstantLoad 1
     %63 = newArray [int, never...][%62]{%61}
     $desugar$16 = %63;
-    %65 = length($desugar$16) -> bb34;
+    %65 = invoke-direct ballerina/lang.array:length($desugar$16) -> bb34;
   }
   bb29 {
     %4 = %3 is error
@@ -248,7 +248,7 @@ main() -> nil{
   bb32 {
     value = %2;
     %6 = value;
-    %7 = println(%6) -> bb33;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb33;
   }
   bb33 {
     %9 = (1, $desugar$14);
@@ -279,7 +279,7 @@ main() -> nil{
     %0 = (1, $desugar$16)[(1, $desugar$19)];
     (1, i) = %0;
     %1 = (1, i);
-    %2 = start times(%1) isolated=false -> bb38;
+    %2 = start invoke-direct $anon/.:times(%1) isolated=false -> bb38;
   }
   bb37 {
     casted = $desugar$18;
@@ -289,7 +289,7 @@ main() -> nil{
   }
   bb38 {
     %3 = <future<int>>(%2)
-    %4 = push((1, $desugar$18),%3) -> bb39;
+    %4 = invoke-direct ballerina/lang.array:push((1, $desugar$18),%3) -> bb39;
   }
   bb39 {
     %6 = (1, $desugar$19);
@@ -314,7 +314,7 @@ main() -> nil{
   bb43 {
     castedValue = %77;
     %83 = castedValue;
-    %84 = println(%83) -> bb44;
+    %84 = invoke-direct ballerina/io:println(%83) -> bb44;
   }
   bb44 {
     %85 = ConstantLoad 1
@@ -322,7 +322,7 @@ main() -> nil{
     %87 = ConstantLoad 2
     %88 = newArray [int, int, never...][%87]{%85, %86}
     $desugar$20 = %88;
-    %90 = length($desugar$20) -> bb45;
+    %90 = invoke-direct ballerina/lang.array:length($desugar$20) -> bb45;
   }
   bb45 {
     $desugar$21 = %90;
@@ -344,16 +344,16 @@ main() -> nil{
     %0 = (1, $desugar$20)[(1, $desugar$23)];
     (1, i) = %0;
     %1 = (1, i);
-    %2 = start times(%1) isolated=false -> bb49;
+    %2 = start invoke-direct $anon/.:times(%1) isolated=false -> bb49;
   }
   bb48 {
     pending = $desugar$22;
     $desugar$25 = pending;
-    %103 = length($desugar$25) -> bb51;
+    %103 = invoke-direct ballerina/lang.array:length($desugar$25) -> bb51;
   }
   bb49 {
     $desugar$24 = %2;
-    %4 = push((1, $desugar$22),$desugar$24) -> bb50;
+    %4 = invoke-direct ballerina/lang.array:push((1, $desugar$22),$desugar$24) -> bb50;
   }
   bb50 {
     %6 = (1, $desugar$23);
@@ -387,7 +387,7 @@ main() -> nil{
   }
   bb54 {
     waited = $desugar$27;
-    %116 = println(waited) -> bb60;
+    %116 = invoke-direct ballerina/io:println(waited) -> bb60;
   }
   bb55 {
     %3 = %2 is error
@@ -405,7 +405,7 @@ main() -> nil{
   bb58 {
     %4 = <int>(%1)
     %5 = %4;
-    %6 = push((1, $desugar$27),%5) -> bb59;
+    %6 = invoke-direct ballerina/lang.array:push((1, $desugar$27),%5) -> bb59;
   }
   bb59 {
     %8 = (1, $desugar$28);
@@ -423,7 +423,7 @@ main() -> nil{
     %120 = ConstantLoad 3
     %121 = newArray [int, int, int, never...][%120]{%117, %118, %119}
     $desugar$29 = %121;
-    %123 = length($desugar$29) -> bb61;
+    %123 = invoke-direct ballerina/lang.array:length($desugar$29) -> bb61;
   }
   bb61 {
     $desugar$30 = %123;
@@ -455,17 +455,17 @@ main() -> nil{
     (1, i) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, i)}
-    %3 = push((1, $desugar$32),%2) -> bb65;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$32),%2) -> bb65;
   }
   bb64 {
     %143 = ConstantLoad false
     %144 = ConstantLoad 1
     %145 = newArray list[%144]{%143}
-    %146 = querySort($desugar$32,%145,$desugar$33,$desugar$34) -> bb67;
+    %146 = invoke-direct ballerina/lang.__internal:querySort($desugar$32,%145,$desugar$33,$desugar$34) -> bb67;
   }
   bb65 {
     %4 = (1, $desugar$35);
-    %5 = push((1, $desugar$33),%4) -> bb66;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$33),%4) -> bb66;
   }
   bb66 {
     %7 = (1, $desugar$35);
@@ -477,7 +477,7 @@ main() -> nil{
     GOTO bb62;
   }
   bb67 {
-    %147 = length($desugar$33) -> bb68;
+    %147 = invoke-direct ballerina/lang.array:length($desugar$33) -> bb68;
   }
   bb68 {
     $desugar$36 = %147;
@@ -525,7 +525,7 @@ main() -> nil{
     $desugar$40 = ordered;
     %165 = ConstantLoad 0
     $desugar$41 = %165;
-    %167 = length($desugar$40) -> bb78;
+    %167 = invoke-direct ballerina/lang.array:length($desugar$40) -> bb78;
   }
   bb74 {
     PushScopeFrame 4
@@ -545,11 +545,11 @@ main() -> nil{
     %5 = + %6 %8;
     (1, $desugar$39) = %5;
     %9 = (1, i);
-    %10 = start times(%9) isolated=false -> bb76;
+    %10 = start invoke-direct $anon/.:times(%9) isolated=false -> bb76;
   }
   bb76 {
     %11 = <future<int>>(%10)
-    %12 = push((1, $desugar$31),%11) -> bb77;
+    %12 = invoke-direct ballerina/lang.array:push((1, $desugar$31),%11) -> bb77;
   }
   bb77 {
     %14 = (1, $desugar$37);
@@ -589,7 +589,7 @@ main() -> nil{
     %183 = ConstantLoad 3
     %184 = newArray [int, int, int, never...][%183]{%180, %181, %182}
     $desugar$45 = %184;
-    %186 = length($desugar$45) -> bb87;
+    %186 = invoke-direct ballerina/lang.array:length($desugar$45) -> bb87;
   }
   bb82 {
     %4 = %3 is error
@@ -607,7 +607,7 @@ main() -> nil{
   bb85 {
     value = %2;
     %6 = value;
-    %7 = println(%6) -> bb86;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb86;
   }
   bb86 {
     %9 = (1, $desugar$41);
@@ -636,7 +636,7 @@ main() -> nil{
     (1, i) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, i)}
-    %3 = push((1, $desugar$44),%2) -> bb91;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$44),%2) -> bb91;
   }
   bb90 {
     %193 = ConstantLoad 0
@@ -645,7 +645,7 @@ main() -> nil{
     %196 = ConstantLoad 0
     %197 = newArray list[%196]{}
     $desugar$49 = %197;
-    %199 = length($desugar$44) -> bb92;
+    %199 = invoke-direct ballerina/lang.array:length($desugar$44) -> bb92;
   }
   bb91 {
     %5 = (1, $desugar$47);
@@ -681,22 +681,22 @@ main() -> nil{
     %4 = % %5 %7;
     (1, k) = %4;
     %8 = (1, k);
-    %9 = push($desugar$52,%8) -> bb96;
+    %9 = invoke-direct ballerina/lang.array:push($desugar$52,%8) -> bb96;
   }
   bb95 {
     %207 = ConstantLoad false
     %208 = ConstantLoad true
     %209 = ConstantLoad 2
     %210 = newArray list[%209]{%207, %208}
-    %211 = queryGroup($desugar$48,$desugar$49,%210) -> bb99;
+    %211 = invoke-direct ballerina/lang.__internal:queryGroup($desugar$48,$desugar$49,%210) -> bb99;
   }
   bb96 {
     %10 = ConstantLoad 1
     %11 = newArray list[%10]{(1, k)}
-    %12 = push((1, $desugar$49),%11) -> bb97;
+    %12 = invoke-direct ballerina/lang.array:push((1, $desugar$49),%11) -> bb97;
   }
   bb97 {
-    %13 = push((1, $desugar$48),$desugar$52) -> bb98;
+    %13 = invoke-direct ballerina/lang.array:push((1, $desugar$48),$desugar$52) -> bb98;
   }
   bb98 {
     %15 = (1, $desugar$51);
@@ -709,7 +709,7 @@ main() -> nil{
   }
   bb99 {
     $desugar$53 = %211;
-    %213 = length($desugar$53) -> bb100;
+    %213 = invoke-direct ballerina/lang.array:length($desugar$53) -> bb100;
   }
   bb100 {
     $desugar$54 = %213;
@@ -734,18 +734,18 @@ main() -> nil{
     %4 = $desugar$56[%5];
     (1, k) = %4;
     %6 = (1, k);
-    %7 = start times(%6) isolated=false -> bb104;
+    %7 = start invoke-direct $anon/.:times(%6) isolated=false -> bb104;
   }
   bb103 {
     grouped = $desugar$43;
     $desugar$58 = grouped;
     %222 = ConstantLoad 0
     $desugar$59 = %222;
-    %224 = length($desugar$58) -> bb106;
+    %224 = invoke-direct ballerina/lang.array:length($desugar$58) -> bb106;
   }
   bb104 {
     $desugar$57 = %7;
-    %9 = push((1, $desugar$43),$desugar$57) -> bb105;
+    %9 = invoke-direct ballerina/lang.array:push((1, $desugar$43),$desugar$57) -> bb105;
   }
   bb105 {
     %11 = (1, $desugar$55);
@@ -774,7 +774,7 @@ main() -> nil{
   }
   bb109 {
     %230 = newObject $anon/.:Client
-    %231 = %230.init() -> bb115;
+    %231 = invoke-direct $anon/.:Client.init(%230) -> bb115;
   }
   bb110 {
     %4 = %3 is error
@@ -792,7 +792,7 @@ main() -> nil{
   bb113 {
     value = %2;
     %6 = value;
-    %7 = println(%6) -> bb114;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb114;
   }
   bb114 {
     %9 = (1, $desugar$59);
@@ -822,7 +822,7 @@ main() -> nil{
     %237 = ConstantLoad 2
     %238 = newArray [int, int, never...][%237]{%235, %236}
     $desugar$61 = %238;
-    %240 = length($desugar$61) -> bb119;
+    %240 = invoke-direct ballerina/lang.array:length($desugar$61) -> bb119;
   }
   bb119 {
     $desugar$62 = %240;
@@ -844,16 +844,16 @@ main() -> nil{
     %0 = (1, $desugar$61)[(1, $desugar$64)];
     (1, i) = %0;
     %1 = (1, i);
-    %2 = (1, cl).$remote$scale(%1) -> bb123;
+    %2 = invoke-indirect (1, cl).$remote$scale(%1) as (i) -> bb123;
   }
   bb122 {
     scaled = $desugar$63;
-    %252 = println(scaled) -> bb125;
+    %252 = invoke-direct ballerina/io:println(scaled) -> bb125;
   }
   bb123 {
     $desugar$65 = %2;
     %4 = $desugar$65;
-    %5 = push((1, $desugar$63),%4) -> bb124;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$63),%4) -> bb124;
   }
   bb124 {
     %7 = (1, $desugar$64);
@@ -867,7 +867,7 @@ main() -> nil{
   bb125 {
     %253 = ConstantLoad 8
     %254 = %253;
-    %255 = start times(%254) isolated=false -> bb126;
+    %255 = start invoke-direct $anon/.:times(%254) isolated=false -> bb126;
   }
   bb126 {
     single = %255;
@@ -876,7 +876,7 @@ main() -> nil{
   bb127 {
     %258 = <int|error>(%257)
     waitedAny = %258;
-    %260 = println(waitedAny) -> bb128;
+    %260 = invoke-direct ballerina/io:println(waitedAny) -> bb128;
   }
   bb128 {
     return;

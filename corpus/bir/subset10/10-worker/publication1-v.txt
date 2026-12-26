@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 chain(int) -> int{
   bb0 {
-    %2 = createLatch() -> bb1;
+    %2 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %2;
@@ -13,23 +13,23 @@ chain(int) -> int{
     $desugar$7 = %12;
     %14 = closure_fp $anon/.:$worker:chain:d
     $desugar$8 = %14;
-    %16 = start $desugar$5() isolated=true -> bb2;
+    %16 = start invoke-indirect $desugar$5() as () isolated=true -> bb2;
   }
   bb2 {
     $desugar$1 = %16;
-    %17 = start $desugar$6() isolated=true -> bb3;
+    %17 = start invoke-indirect $desugar$6() as () isolated=true -> bb3;
   }
   bb3 {
     $desugar$2 = %17;
-    %18 = start $desugar$7() isolated=true -> bb4;
+    %18 = start invoke-indirect $desugar$7() as () isolated=true -> bb4;
   }
   bb4 {
     $desugar$3 = %18;
-    %19 = start $desugar$8() isolated=true -> bb5;
+    %19 = start invoke-indirect $desugar$8() as () isolated=true -> bb5;
   }
   bb5 {
     $desugar$4 = %19;
-    %20 = openLatch($desugar$0) -> bb6;
+    %20 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb6;
   }
   bb6 {
     %21 = wait $desugar$1 -> bb7;
@@ -58,11 +58,11 @@ main() -> nil{
     PushScopeFrame 9
     %1 = (1, total);
     %2 = (1, i);
-    %3 = chain(%2) -> bb4;
+    %3 = invoke-direct $anon/.:chain(%2) -> bb4;
   }
   bb3 {
     %9 = total;
-    %10 = println(%9) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb4 {
     %4 = %3;
@@ -82,7 +82,7 @@ main() -> nil{
 }
 $worker:chain:a() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = wait (1, $desugar$2) -> bb2;
@@ -99,7 +99,7 @@ $worker:chain:a() -> int{
 }
 $worker:chain:b() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = wait (1, $desugar$3) -> bb2;
@@ -116,7 +116,7 @@ $worker:chain:b() -> int{
 }
 $worker:chain:c() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = wait (1, $desugar$4) -> bb2;
@@ -133,7 +133,7 @@ $worker:chain:c() -> int{
 }
 $worker:chain:d() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %0 = (1, seed);

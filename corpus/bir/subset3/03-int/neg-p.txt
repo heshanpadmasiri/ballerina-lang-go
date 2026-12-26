@@ -9,11 +9,11 @@ main() -> nil{
     %1 = - %4 %6;
     INT_MIN = %1;
     %8 = INT_MIN;
-    %9 = neg(%8) -> bb1;
+    %9 = invoke-direct $anon/.:neg(%8) -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;

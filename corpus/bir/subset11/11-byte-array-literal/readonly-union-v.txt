@@ -8,7 +8,7 @@ main() -> nil{
     %5 = ConstantLoad  
     %6 = x is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %7 = %6;
-    %8 = println(x,%5,%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(x,%5,%7) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad 1
@@ -19,7 +19,7 @@ main() -> nil{
     %14 = ConstantLoad  
     %15 = y is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %16 = %15;
-    %17 = println(y,%14,%16) -> bb2;
+    %17 = invoke-direct ballerina/io:println(y,%14,%16) -> bb2;
   }
   bb2 {
     %18 = ConstantLoad 171
@@ -29,7 +29,7 @@ main() -> nil{
     %22 = ConstantLoad  
     %23 = z is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %24 = %23;
-    %25 = println(z,%22,%24) -> bb3;
+    %25 = invoke-direct ballerina/io:println(z,%22,%24) -> bb3;
   }
   bb3 {
     return;

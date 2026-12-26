@@ -70,37 +70,37 @@ paintNotEqual("blue"|"green"|"red"|"yellow") -> "crimson"|"green"|"navy"|"yellow
 main() -> nil{
   bb0 {
     %1 = ConstantLoad red
-    %2 = paint(%1) -> bb1;
+    %2 = invoke-direct $anon/.:paint(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad  
     %4 = ConstantLoad blue
-    %5 = paint(%4) -> bb2;
+    %5 = invoke-direct $anon/.:paint(%4) -> bb2;
   }
   bb2 {
     %6 = ConstantLoad  
     %7 = ConstantLoad green
-    %8 = paint(%7) -> bb3;
+    %8 = invoke-direct $anon/.:paint(%7) -> bb3;
   }
   bb3 {
-    %9 = println(%2,%3,%5,%6,%8) -> bb4;
+    %9 = invoke-direct ballerina/io:println(%2,%3,%5,%6,%8) -> bb4;
   }
   bb4 {
     %10 = ConstantLoad red
-    %11 = paintNotEqual(%10) -> bb5;
+    %11 = invoke-direct $anon/.:paintNotEqual(%10) -> bb5;
   }
   bb5 {
     %12 = ConstantLoad  
     %13 = ConstantLoad blue
-    %14 = paintNotEqual(%13) -> bb6;
+    %14 = invoke-direct $anon/.:paintNotEqual(%13) -> bb6;
   }
   bb6 {
     %15 = ConstantLoad  
     %16 = ConstantLoad yellow
-    %17 = paintNotEqual(%16) -> bb7;
+    %17 = invoke-direct $anon/.:paintNotEqual(%16) -> bb7;
   }
   bb7 {
-    %18 = println(%11,%12,%14,%15,%17) -> bb8;
+    %18 = invoke-direct ballerina/io:println(%11,%12,%14,%15,%17) -> bb8;
   }
   bb8 {
     return;

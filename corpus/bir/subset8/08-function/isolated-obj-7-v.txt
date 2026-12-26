@@ -26,7 +26,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
     %2 = ConstantLoad 42
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Counter.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -42,11 +42,11 @@ main() -> nil{
   }
   bb4 {
     c = %4;
-    %7 = c.getInitial() -> bb5;
+    %7 = invoke-indirect c.getInitial() as () -> bb5;
   }
   bb5 {
     %8 = %7;
-    %9 = println(%8) -> bb6;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb6;
   }
   bb6 {
     return;

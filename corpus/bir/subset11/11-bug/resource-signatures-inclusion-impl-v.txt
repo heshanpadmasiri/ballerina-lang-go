@@ -18,7 +18,7 @@ class Impl {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Impl
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Impl.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -35,11 +35,11 @@ main() -> nil{
   bb4 {
     i = %3;
     %6 = ConstantLoad name
-    %7 = i->[%6].$resource$get$name() -> bb5;
+    %7 = invoke-indirect i->[%6].$resource$get$name() as () -> bb5;
   }
   bb5 {
     s = %7;
-    %9 = println(s) -> bb6;
+    %9 = invoke-direct ballerina/io:println(s) -> bb6;
   }
   bb6 {
     return;

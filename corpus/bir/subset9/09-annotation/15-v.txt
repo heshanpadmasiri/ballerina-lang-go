@@ -13,7 +13,7 @@ module $anon.. v 0.0.0;
       $desugar$0 = extras;
       %10 = ConstantLoad 0
       $desugar$1 = %10;
-      %12 = length($desugar$0) -> bb1;
+      %12 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
     }
     bb1 {
       $desugar$2 = %12;
@@ -87,7 +87,7 @@ class MetadataClient {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -109,12 +109,12 @@ main() -> nil{
     %9 = %8;
     %10 = ConstantLoad 3
     %11 = %10;
-    %12 = counter.add(%7,%9,%11) -> bb5;
+    %12 = invoke-indirect counter.add(%7,%9,%11) as (amount) -> bb5;
   }
   bb5 {
     result = %12;
     %14 = result;
-    %15 = println(%14) -> bb6;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb6;
   }
   bb6 {
     %16 = ConstantLoad typedesc
@@ -128,7 +128,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad name
     %0 = (1, serviceInfo)[%1];
-    %2 = println(%0) -> bb8;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb8;
   }
   bb8 {
     PopScopeFrame

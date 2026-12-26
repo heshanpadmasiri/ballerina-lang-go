@@ -10,17 +10,17 @@ main() -> nil{
     m = r1;
     %8 = m is {| n: int, x: float, never... |}
     %9 = %8;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %11 = m is {| n: nil|int, x: nil|float, never... |}
     %12 = %11;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     %14 = m is {| n: int, x: float, y: float, never... |}
     %15 = %14;
-    %16 = println(%15) -> bb3;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb3;
   }
   bb3 {
     %17 = ConstantLoad n
@@ -32,12 +32,12 @@ main() -> nil{
     m = r2;
     %23 = m is {| n: int, x: float, never... |}
     %24 = %23;
-    %25 = println(%24) -> bb4;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb4;
   }
   bb4 {
     %26 = m is {| n: nil|int, x: nil|float, never... |}
     %27 = %26;
-    %28 = println(%27) -> bb5;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb5;
   }
   bb5 {
     %29 = ConstantLoad n
@@ -48,34 +48,34 @@ main() -> nil{
     m = %33;
     %34 = m is {| n: int, x: float, never... |}
     %35 = %34;
-    %36 = println(%35) -> bb6;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb6;
   }
   bb6 {
     %37 = m is {| n: nil|int, x: nil|float, never... |}
     %38 = %37;
-    %39 = println(%38) -> bb7;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb7;
   }
   bb7 {
     v = r1;
     %41 = v is {| int|float... |}
     %42 = %41;
-    %43 = println(%42) -> bb8;
+    %43 = invoke-direct ballerina/io:println(%42) -> bb8;
   }
   bb8 {
     %44 = v is {| nil|int|float... |}
     %45 = %44;
-    %46 = println(%45) -> bb9;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb9;
   }
   bb9 {
     v = r2;
     %47 = v is {| int|float... |}
     %48 = %47;
-    %49 = println(%48) -> bb10;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb10;
   }
   bb10 {
     %50 = v is {| nil|int|float... |}
     %51 = %50;
-    %52 = println(%51) -> bb11;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb11;
   }
   bb11 {
     return;

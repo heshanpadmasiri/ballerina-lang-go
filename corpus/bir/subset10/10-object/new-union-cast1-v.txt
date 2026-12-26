@@ -42,15 +42,15 @@ main() -> nil{
     arr = %10;
     %12 = newObject $anon/.:Fixed
     %13 = <[int, int, never...]>(x)
-    %14 = length(s) -> bb1;
+    %14 = invoke-direct ballerina/lang.string:length(s) -> bb1;
   }
   bb1 {
     %15 = ConstantLoad 3
     %16 = %15;
-    %17 = push(arr,%16) -> bb2;
+    %17 = invoke-direct ballerina/lang.array:push(arr,%16) -> bb2;
   }
   bb2 {
-    %18 = %12.init(%13,%14,%17) -> bb3;
+    %18 = invoke-direct $anon/.:Fixed.init(%12,%13,%14,%17) -> bb3;
   }
   bb3 {
     %20 = %18 is nil
@@ -78,7 +78,7 @@ main() -> nil{
     %3 = (1, f)[%4];
     %5 = %3;
     %6 = ConstantLoad  
-    %7 = println(%0,%2,%5,%6,(1, arr)) -> bb8;
+    %7 = invoke-direct ballerina/io:println(%0,%2,%5,%6,(1, arr)) -> bb8;
   }
   bb8 {
     PopScopeFrame

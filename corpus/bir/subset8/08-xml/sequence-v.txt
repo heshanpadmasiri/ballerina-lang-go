@@ -7,7 +7,7 @@ main() -> nil{
     %4 = newXMLText(%3)
     %5 = newXMLSequence{%1, %2, %4}
     seq = %5;
-    %7 = println(seq) -> bb1;
+    %7 = invoke-direct ballerina/io:println(seq) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad hello 
@@ -17,7 +17,7 @@ main() -> nil{
     %12 = newXMLText(%11)
     t2 = %12;
     %14 = + t1 t2;
-    %15 = println(%14) -> bb2;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb2;
   }
   bb2 {
     return;

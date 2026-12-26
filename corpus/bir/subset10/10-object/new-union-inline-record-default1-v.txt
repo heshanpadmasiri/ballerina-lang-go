@@ -31,7 +31,7 @@ class Second {
       %6 = ConstantLoad a
       %5 = value[%6];
       %7 = %5;
-      %8 = length(marker) -> bb1;
+      %8 = invoke-direct ballerina/lang.string:length(marker) -> bb1;
     }
     bb1 {
       %9 = %8;
@@ -62,7 +62,7 @@ main() -> nil{
     $desugar$0 = %7;
     %9 = <{| a: int, never... |}>(y)
     %10 = ConstantLoad 1
-    %11 = %6.init(%9,%10) -> bb1;
+    %11 = invoke-direct $anon/.:First.init(%6,%9,%10) -> bb1;
   }
   bb1 {
     %13 = %11 is nil
@@ -78,16 +78,16 @@ main() -> nil{
   }
   bb4 {
     c = %12;
-    %15 = c.kind() -> bb5;
+    %15 = invoke-indirect c.kind() as () -> bb5;
   }
   bb5 {
-    %16 = println(%15) -> bb6;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb6;
   }
   bb6 {
     %18 = ConstantLoad a
     %17 = c[%18];
     %19 = %17;
-    %20 = println(%19) -> bb7;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb7;
   }
   bb7 {
     return;

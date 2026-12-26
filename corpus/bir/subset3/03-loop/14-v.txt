@@ -17,12 +17,12 @@ main() -> nil{
     PushScopeFrame 7
     i = (1, $desugar$0);
     %1 = i;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb3 {
     %8 = ConstantLoad false
     %9 = %8;
-    %10 = println(%9) -> bb8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb8;
   }
   bb4 {
     %4 = i;
@@ -46,7 +46,7 @@ main() -> nil{
     PushScopeFrame 4
     %0 = ConstantLoad true
     %1 = %0;
-    %2 = println(%1) -> bb7;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb7;
   }
   bb7 {
     %3 = ConstantLoad <nil>

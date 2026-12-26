@@ -17,12 +17,12 @@ main() -> nil{
     %15 = %13;
     %9 = + %12 %15;
     %16 = %9;
-    %17 = println(%16) -> bb1;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb1;
   }
   bb1 {
     %18 = required is {| x: int, y: int, never... |}
     %19 = %18;
-    %20 = println(%19) -> bb2;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb2;
   }
   bb2 {
     %21 = ConstantLoad x
@@ -33,19 +33,19 @@ main() -> nil{
     inferred = %25;
     %27 = inferred is {| x: int, y: int, never... |}
     %28 = %27;
-    %29 = println(%28) -> bb3;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb3;
   }
   bb3 {
     %30 = inferred is {| x: int, y: int, never... |}
     %31 = %30;
-    %32 = println(%31) -> bb4;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb4;
   }
   bb4 {
-    %33 = length(inferred) -> bb5;
+    %33 = invoke-direct ballerina/lang.map:length(inferred) -> bb5;
   }
   bb5 {
     %34 = %33;
-    %35 = println(%34) -> bb6;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb6;
   }
   bb6 {
     %36 = ConstantLoad x
@@ -58,15 +58,15 @@ main() -> nil{
     openInferred = %42;
     %44 = openInferred is {| x: int, string... |}
     %45 = %44;
-    %46 = println(%45) -> bb7;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb7;
   }
   bb7 {
     %47 = openInferred is {| int... |}
     %48 = %47;
-    %49 = println(%48) -> bb8;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb8;
   }
   bb8 {
-    %50 = println(openInferred) -> bb9;
+    %50 = invoke-direct ballerina/io:println(openInferred) -> bb9;
   }
   bb9 {
     %51 = ConstantLoad v
@@ -81,12 +81,12 @@ main() -> nil{
     %60 = withNested[%61];
     %58 = %60[%59];
     %62 = %58;
-    %63 = println(%62) -> bb10;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb10;
   }
   bb10 {
     %64 = withNested is {| inner: {| v: int, never... |}, x: int, y: int, never... |}
     %65 = %64;
-    %66 = println(%65) -> bb11;
+    %66 = invoke-direct ballerina/io:println(%65) -> bb11;
   }
   bb11 {
     %67 = ConstantLoad z
@@ -95,14 +95,14 @@ main() -> nil{
     extended = %69;
     %71 = extended is {| x: int, y: int, z: int, never... |}
     %72 = %71;
-    %73 = println(%72) -> bb12;
+    %73 = invoke-direct ballerina/io:println(%72) -> bb12;
   }
   bb12 {
     widened = extended;
     %75 = ConstantLoad 10
     %76 = ConstantLoad x
     widened[%76] = %75;
-    %77 = println(widened) -> bb13;
+    %77 = invoke-direct ballerina/io:println(widened) -> bb13;
   }
   bb13 {
     %78 = ConstantLoad x
@@ -115,7 +115,7 @@ main() -> nil{
     %85 = ConstantLoad t
     %86 = ConstantLoad tag
     restWidened[%86] = %85;
-    %87 = println(restWidened) -> bb14;
+    %87 = invoke-direct ballerina/io:println(restWidened) -> bb14;
   }
   bb14 {
     return;

@@ -22,11 +22,11 @@ main() -> nil{
     %11 = %10;
     %12 = ConstantLoad 2
     %13 = %12;
-    %14 = f(%11,%13) -> bb1;
+    %14 = invoke-indirect f(%11,%13) as (, ) -> bb1;
   }
   bb1 {
     %15 = %14;
-    %16 = println(%15) -> bb2;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb2;
   }
   bb2 {
     %18 = ConstantLoad 1
@@ -36,11 +36,11 @@ main() -> nil{
     %20 = %19;
     %21 = ConstantLoad 2
     %22 = %21;
-    %23 = f(%20,%22) -> bb3;
+    %23 = invoke-indirect f(%20,%22) as (, ) -> bb3;
   }
   bb3 {
     %24 = %23;
-    %25 = println(%24) -> bb4;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb4;
   }
   bb4 {
     %27 = ConstantLoad 2
@@ -50,11 +50,11 @@ main() -> nil{
     %29 = %28;
     %30 = ConstantLoad 2
     %31 = %30;
-    %32 = f(%29,%31) -> bb5;
+    %32 = invoke-indirect f(%29,%31) as (, ) -> bb5;
   }
   bb5 {
     %33 = %32;
-    %34 = println(%33) -> bb6;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb6;
   }
   bb6 {
     return;

@@ -6,36 +6,36 @@ main() -> nil{
     comment = %2;
     %4 = + comment comment;
     commentSequence = %4;
-    %6 = itemsIdentical(commentSequence) -> bb1;
+    %6 = invoke-direct $anon/.:itemsIdentical(commentSequence) -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
-    %9 = clone(commentSequence) -> bb3;
+    %9 = invoke-direct ballerina/lang.value:clone(commentSequence) -> bb3;
   }
   bb3 {
     commentClone = %9;
-    %11 = println(commentClone) -> bb4;
+    %11 = invoke-direct ballerina/io:println(commentClone) -> bb4;
   }
   bb4 {
-    %12 = itemsIdentical(commentClone) -> bb5;
+    %12 = invoke-direct $anon/.:itemsIdentical(commentClone) -> bb5;
   }
   bb5 {
     %13 = %12;
-    %14 = println(%13) -> bb6;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb6;
   }
   bb6 {
-    %16 = firstItem(commentClone) -> bb7;
+    %16 = invoke-direct $anon/.:firstItem(commentClone) -> bb7;
   }
   bb7 {
-    %17 = firstItem(commentSequence) -> bb8;
+    %17 = invoke-direct $anon/.:firstItem(commentSequence) -> bb8;
   }
   bb8 {
     %15 = === %16 %17;
     %18 = %15;
-    %19 = println(%18) -> bb9;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb9;
   }
   bb9 {
     %20 = ConstantLoad target
@@ -44,26 +44,26 @@ main() -> nil{
     instruction = %22;
     %24 = + instruction instruction;
     instructionSequence = %24;
-    %26 = clone(instructionSequence) -> bb10;
+    %26 = invoke-direct ballerina/lang.value:clone(instructionSequence) -> bb10;
   }
   bb10 {
     instructionClone = %26;
-    %28 = itemsIdentical(instructionClone) -> bb11;
+    %28 = invoke-direct $anon/.:itemsIdentical(instructionClone) -> bb11;
   }
   bb11 {
     %29 = %28;
-    %30 = println(%29) -> bb12;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb12;
   }
   bb12 {
-    %32 = firstItem(instructionClone) -> bb13;
+    %32 = invoke-direct $anon/.:firstItem(instructionClone) -> bb13;
   }
   bb13 {
-    %33 = firstItem(instructionSequence) -> bb14;
+    %33 = invoke-direct $anon/.:firstItem(instructionSequence) -> bb14;
   }
   bb14 {
     %31 = === %32 %33;
     %34 = %31;
-    %35 = println(%34) -> bb15;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb15;
   }
   bb15 {
     return;
@@ -71,7 +71,7 @@ main() -> nil{
 }
 itemsIdentical(xml) -> boolean{
   bb0 {
-    %2 = collectItems(sequence) -> bb1;
+    %2 = invoke-direct $anon/.:collectItems(sequence) -> bb1;
   }
   bb1 {
     items = %2;
@@ -87,7 +87,7 @@ itemsIdentical(xml) -> boolean{
 firstItem(xml) -> xml{
   bb0 {
     %3 = ConstantLoad 0
-    %4 = collectItems(sequence) -> bb1;
+    %4 = invoke-direct $anon/.:collectItems(sequence) -> bb1;
   }
   bb1 {
     %2 = %4[%3];
@@ -101,7 +101,7 @@ collectItems(xml) -> [xml...]{
     %3 = newArray [xml...][%2]{}
     items = %3;
     $desugar$0 = sequence;
-    %6 = iterator($desugar$0) -> bb1;
+    %6 = invoke-direct ballerina/lang.xml:iterator($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;
@@ -113,7 +113,7 @@ collectItems(xml) -> [xml...]{
   }
   bb3 {
     PushScopeFrame 7
-    %0 = (1, $desugar$1).next() -> bb5;
+    %0 = invoke-indirect (1, $desugar$1).next() as () -> bb5;
   }
   bb4 {
     %0 = items;
@@ -134,7 +134,7 @@ collectItems(xml) -> [xml...]{
     %4 = ConstantLoad value
     %3 = $desugar$3[%4];
     item = %3;
-    %6 = push((1, items),item) -> bb8;
+    %6 = invoke-direct ballerina/lang.array:push((1, items),item) -> bb8;
   }
   bb8 {
     PopScopeFrame

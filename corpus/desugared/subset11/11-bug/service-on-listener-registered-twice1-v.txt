@@ -128,40 +128,40 @@
             (simple-var-ref (position 55:1 57:2) $desugar$0 (position 55:1 57:2))
             (literal (position 55:1 57:2) <nil>)))))
       (var-def (position 55:19 55:23)
-        (variable (position 55:19 55:23) $desugar$2 (position 55:19 55:23) (expr
+        (variable (position 55:19 55:23) $desugar$3 (position 55:19 55:23) (expr
           (group-expr (position 55:19 55:23)
             (simple-var-ref (position 55:20 55:22) ll (position 55:20 55:22))))))
       (expression-stmt (position 55:19 55:23)
         (invocation (position 55:19 55:23) lang.__internal (position <built-in>) registerListener (position <built-in>) (
           (simple-var-ref (position 47:17 47:27) $moduleListeners (position 47:17 47:27))
-          (simple-var-ref (position 55:19 55:23) $desugar$2 (position 55:19 55:23)))))
+          (simple-var-ref (position 55:19 55:23) $desugar$3 (position 55:19 55:23)))))
       (expression-stmt (position 55:1 57:2)
         (checked-expr (position 55:1 57:2)
           (invocation (position 55:1 57:2) attach (position <built-in>) expr:
-            (simple-var-ref (position 55:19 55:23) $desugar$2 (position 55:19 55:23)) (
+            (simple-var-ref (position 55:19 55:23) $desugar$3 (position 55:19 55:23)) (
             (simple-var-ref (position 55:1 57:2) $desugar$0 (position 55:1 57:2))
             (literal (position 55:1 57:2) <nil>)))))
       (var-def (position 59:1 61:2)
-        (variable (position 59:1 61:2) $desugar$3 (position 59:1 61:2) (expr
+        (variable (position 59:1 61:2) $desugar$5 (position 59:1 61:2) (expr
           (service-init (position 59:1 61:2)))))
       (expression-stmt (position 59:1 61:2)
         (checked-expr (position 59:1 61:2)
           (invocation (position 59:1 61:2) attach (position <built-in>) expr:
             (simple-var-ref (position 59:12 59:14) ll (position 59:12 59:14)) (
-            (simple-var-ref (position 59:1 61:2) $desugar$3 (position 59:1 61:2))
+            (simple-var-ref (position 59:1 61:2) $desugar$5 (position 59:1 61:2))
             (literal (position 59:1 61:2) <nil>)))))
       (var-def (position 59:16 59:21)
-        (variable (position 59:16 59:21) $desugar$4 (position 59:16 59:21) (expr
+        (variable (position 59:16 59:21) $desugar$7 (position 59:16 59:21) (expr
           (invocation (position 59:16 59:21) get (position 59:16 59:19) ()))))
       (expression-stmt (position 59:16 59:21)
         (invocation (position 59:16 59:21) lang.__internal (position <built-in>) registerListener (position <built-in>) (
           (simple-var-ref (position 47:17 47:27) $moduleListeners (position 47:17 47:27))
-          (simple-var-ref (position 59:16 59:21) $desugar$4 (position 59:16 59:21)))))
+          (simple-var-ref (position 59:16 59:21) $desugar$7 (position 59:16 59:21)))))
       (expression-stmt (position 59:1 61:2)
         (checked-expr (position 59:1 61:2)
           (invocation (position 59:1 61:2) attach (position <built-in>) expr:
-            (simple-var-ref (position 59:16 59:21) $desugar$4 (position 59:16 59:21)) (
-            (simple-var-ref (position 59:1 61:2) $desugar$3 (position 59:1 61:2))
+            (simple-var-ref (position 59:16 59:21) $desugar$7 (position 59:16 59:21)) (
+            (simple-var-ref (position 59:1 61:2) $desugar$5 (position 59:1 61:2))
             (literal (position 59:1 61:2) <nil>)))))))
   (function (position 49:1 51:2) get (position 49:10 49:13) () (
     (return-type-desc (position 49:24 49:25)

@@ -44,7 +44,7 @@ main() -> nil{
   bb6 {
     PushScopeFrame 2
     %0 = (2, x);
-    %1 = println(%0) -> bb7;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb7;
   }
   bb7 {
     PopScopeFrame

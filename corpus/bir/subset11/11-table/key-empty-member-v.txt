@@ -8,7 +8,7 @@ main() -> nil{
     %5 = newMap {| id: int, v: string, never... |}{%1=%2, %3=%4}
     %6 = newHashTable table<{| id: int, v: string, never... |}|{| id: int, v: never, never... |}> key(id) [%5]
     t = %6;
-    %8 = println(t) -> bb1;
+    %8 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     return;

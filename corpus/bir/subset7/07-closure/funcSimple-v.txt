@@ -11,30 +11,30 @@ main() -> nil{
     c = %7;
     %9 = ConstantLoad 3
     %10 = %9;
-    %11 = b(%10) -> bb1;
+    %11 = invoke-indirect b(%10) as () -> bb1;
   }
   bb1 {
     %12 = %11;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     %14 = val;
-    %15 = println(%14) -> bb3;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb3;
   }
   bb3 {
     %16 = ConstantLoad 10
     val = %16;
     %17 = ConstantLoad 3
     %18 = %17;
-    %19 = c(%18) -> bb4;
+    %19 = invoke-indirect c(%18) as () -> bb4;
   }
   bb4 {
     %20 = %19;
-    %21 = println(%20) -> bb5;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb5;
   }
   bb5 {
     %22 = val;
-    %23 = println(%22) -> bb6;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb6;
   }
   bb6 {
     return;
@@ -58,7 +58,7 @@ $anonFunc$_1(int) -> int{
   bb0 {
     %3 = (1, val);
     %4 = p;
-    %5 = (1, a)(%4) -> bb1;
+    %5 = invoke-indirect (1, a)(%4) as () -> bb1;
   }
   bb1 {
     %6 = %5;
@@ -71,7 +71,7 @@ $anonFunc$_1(int) -> int{
 $anonFunc$_2(int) -> int{
   bb0 {
     %3 = p;
-    %4 = (1, a)(%3) -> bb1;
+    %4 = invoke-indirect (1, a)(%3) as () -> bb1;
   }
   bb1 {
     %5 = %4;

@@ -14,13 +14,13 @@ inFunctionBody() -> nil|int{
     %9 = ConstantLoad 2
     $desugar$1 = %9;
     %11 = $desugar$1;
-    %12 = $default$0($desugar$0,%11) -> bb1;
+    %12 = invoke-direct ballerina/lang.array:$default$0($desugar$0,%11) -> bb1;
   }
   bb1 {
     $desugar$2 = %12;
     %14 = $desugar$1;
     %15 = $desugar$2;
-    %16 = indexOf($desugar$0,%14,%15) -> bb2;
+    %16 = invoke-direct ballerina/lang.array:indexOf($desugar$0,%14,%15) -> bb2;
   }
   bb2 {
     %0 = %16;
@@ -29,23 +29,23 @@ inFunctionBody() -> nil|int{
 }
 main() -> nil{
   bb0 {
-    %1 = println(moduleLevel) -> bb1;
+    %1 = invoke-direct ballerina/io:println(moduleLevel) -> bb1;
   }
   bb1 {
-    %2 = inFunctionBody() -> bb2;
+    %2 = invoke-direct $anon/.:inFunctionBody() -> bb2;
   }
   bb2 {
     %3 = %2;
-    %4 = println(%3) -> bb3;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb3;
   }
   bb3 {
     %5 = fp $anon/.:$anonFunc$_0
     lambda = %5;
-    %7 = lambda() -> bb4;
+    %7 = invoke-indirect lambda() as () -> bb4;
   }
   bb4 {
     %8 = %7;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     %10 = ConstantLoad 1
@@ -59,13 +59,13 @@ main() -> nil{
     %19 = ConstantLoad 2
     $desugar$2 = %19;
     %21 = $desugar$2;
-    %22 = $default$0($desugar$1,%21) -> bb6;
+    %22 = invoke-direct ballerina/lang.array:$default$0($desugar$1,%21) -> bb6;
   }
   bb6 {
     $desugar$3 = %22;
     %24 = $desugar$2;
     %25 = $desugar$3;
-    %26 = indexOf($desugar$1,%24,%25) -> bb7;
+    %26 = invoke-direct ballerina/lang.array:indexOf($desugar$1,%24,%25) -> bb7;
   }
   bb7 {
     %27 = %26 is nil
@@ -83,17 +83,17 @@ main() -> nil{
   bb10 {
     $desugar$4 = %17;
     %30 = $desugar$4;
-    %31 = $default$0($desugar$0,%30) -> bb11;
+    %31 = invoke-direct ballerina/lang.array:$default$0($desugar$0,%30) -> bb11;
   }
   bb11 {
     $desugar$5 = %31;
     %33 = $desugar$4;
     %34 = $desugar$5;
-    %35 = indexOf($desugar$0,%33,%34) -> bb12;
+    %35 = invoke-direct ballerina/lang.array:indexOf($desugar$0,%33,%34) -> bb12;
   }
   bb12 {
     %36 = %35;
-    %37 = println(%36) -> bb13;
+    %37 = invoke-direct ballerina/io:println(%36) -> bb13;
   }
   bb13 {
     return;
@@ -112,13 +112,13 @@ $anonFunc$_0() -> nil|int{
     %9 = ConstantLoad 6
     $desugar$1 = %9;
     %11 = $desugar$1;
-    %12 = $default$0($desugar$0,%11) -> bb1;
+    %12 = invoke-direct ballerina/lang.array:$default$0($desugar$0,%11) -> bb1;
   }
   bb1 {
     $desugar$2 = %12;
     %14 = $desugar$1;
     %15 = $desugar$2;
-    %16 = indexOf($desugar$0,%14,%15) -> bb2;
+    %16 = invoke-direct ballerina/lang.array:indexOf($desugar$0,%14,%15) -> bb2;
   }
   bb2 {
     %0 = %16;

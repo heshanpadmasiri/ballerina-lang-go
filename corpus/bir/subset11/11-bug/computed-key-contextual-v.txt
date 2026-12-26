@@ -15,11 +15,11 @@ main() -> nil{
     f = %4;
     %6 = f[k];
     %7 = %6;
-    %8 = isFloat(%7) -> bb1;
+    %8 = invoke-direct $anon/.:isFloat(%7) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     return;

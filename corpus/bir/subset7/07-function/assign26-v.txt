@@ -5,58 +5,58 @@ main() -> nil{
     f = %1;
     %3 = ConstantLoad 1
     %4 = %3;
-    %5 = f(%4) -> bb1;
+    %5 = invoke-indirect f(%4) as () -> bb1;
   }
   bb1 {
-    %6 = println(%5) -> bb2;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb2;
   }
   bb2 {
     %7 = fp $anon/.:bar
     f = %7;
     %8 = ConstantLoad 1
     %9 = %8;
-    %10 = f(%9) -> bb3;
+    %10 = invoke-indirect f(%9) as () -> bb3;
   }
   bb3 {
-    %11 = println(%10) -> bb4;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad 1
     %13 = - %12;
     %14 = %13;
-    %15 = f(%14) -> bb5;
+    %15 = invoke-indirect f(%14) as () -> bb5;
   }
   bb5 {
-    %16 = println(%15) -> bb6;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb6;
   }
   bb6 {
     %17 = fp $anon/.:foobar
     f1 = %17;
     %19 = ConstantLoad 1
     %20 = %19;
-    %21 = f1(%20) -> bb7;
+    %21 = invoke-indirect f1(%20) as () -> bb7;
   }
   bb7 {
-    %22 = println(%21) -> bb8;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb8;
   }
   bb8 {
     %23 = fp $anon/.:barbaz
     f1 = %23;
     %24 = ConstantLoad 1
     %25 = %24;
-    %26 = f1(%25) -> bb9;
+    %26 = invoke-indirect f1(%25) as () -> bb9;
   }
   bb9 {
-    %27 = println(%26) -> bb10;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb10;
   }
   bb10 {
     %28 = ConstantLoad 1
     %29 = - %28;
     %30 = %29;
-    %31 = f1(%30) -> bb11;
+    %31 = invoke-indirect f1(%30) as () -> bb11;
   }
   bb11 {
-    %32 = println(%31) -> bb12;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb12;
   }
   bb12 {
     return;

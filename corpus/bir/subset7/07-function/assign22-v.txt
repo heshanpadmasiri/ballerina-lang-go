@@ -13,7 +13,7 @@ main() -> nil{
     %10 = %9;
     %11 = ConstantLoad 5
     %12 = %11;
-    %13 = f(%4,%6,%8,%10,%12) -> bb1;
+    %13 = invoke-indirect f(%4,%6,%8,%10,%12) as (, ) -> bb1;
   }
   bb1 {
     %14 = fp $anon/.:bar
@@ -28,7 +28,7 @@ main() -> nil{
     %23 = %22;
     %24 = ConstantLoad 5
     %25 = %24;
-    %26 = g(%17,%19,%21,%23,%25) -> bb2;
+    %26 = invoke-indirect g(%17,%19,%21,%23,%25) as (, ) -> bb2;
   }
   bb2 {
     return;
@@ -39,7 +39,7 @@ foo(int,[int...]...) -> nil{
     result = init;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(rest) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;
@@ -69,7 +69,7 @@ foo(int,[int...]...) -> nil{
   }
   bb4 {
     %11 = result;
-    %12 = println(%11) -> bb5;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb5;
   }
   bb5 {
     return;
@@ -81,7 +81,7 @@ bar([int...]...) -> nil{
     result = %2;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(rest) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;
@@ -111,7 +111,7 @@ bar([int...]...) -> nil{
   }
   bb4 {
     %11 = result;
-    %12 = println(%11) -> bb5;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb5;
   }
   bb5 {
     return;

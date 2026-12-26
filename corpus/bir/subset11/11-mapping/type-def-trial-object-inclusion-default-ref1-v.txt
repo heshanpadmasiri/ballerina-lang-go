@@ -19,11 +19,11 @@ main() -> nil{
   bb0 {
     %1 = newMap {| f: {| x: boolean, never... |}|{| x: string, never... |}, never... |}{} defaults{f=$anon/.:$default$0}
     r = %1;
-    %3 = println(r) -> bb1;
+    %3 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
     %4 = newObject $anon/.:K
-    %5 = %4.init() -> bb2;
+    %5 = invoke-direct $anon/.:K.init(%4) -> bb2;
   }
   bb2 {
     %7 = %5 is nil
@@ -39,16 +39,12 @@ main() -> nil{
   }
   bb5 {
     o = %6;
-    %9 = $default$1() -> bb6;
+    %9 = invoke-indirect o.run() as (p = $default$1) -> bb6;
   }
   bb6 {
-    $desugar$0 = %9;
-    %11 = o.run($desugar$0) -> bb7;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb7;
   }
   bb7 {
-    %12 = println(%11) -> bb8;
-  }
-  bb8 {
     return;
   }
 }

@@ -8,17 +8,17 @@ main() -> nil{
     %6 = ConstantLoad x
     %5 = r1[%6];
     %7 = %5;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad y
     %9 = r1[%10];
-    %11 = println(%9) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %13 = ConstantLoad z
     %12 = r1[%13];
-    %14 = println(%12) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%12) -> bb3;
   }
   bb3 {
     %15 = ConstantLoad x
@@ -30,17 +30,17 @@ main() -> nil{
     %22 = ConstantLoad x
     %21 = r2[%22];
     %23 = %21;
-    %24 = println(%23) -> bb4;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb4;
   }
   bb4 {
     %26 = ConstantLoad y
     %25 = r2[%26];
-    %27 = println(%25) -> bb5;
+    %27 = invoke-direct ballerina/io:println(%25) -> bb5;
   }
   bb5 {
     %29 = ConstantLoad z
     %28 = r2[%29];
-    %30 = println(%28) -> bb6;
+    %30 = invoke-direct ballerina/io:println(%28) -> bb6;
   }
   bb6 {
     %31 = ConstantLoad z
@@ -50,17 +50,17 @@ main() -> nil{
     %36 = ConstantLoad x
     %35 = r3[%36];
     %37 = %35;
-    %38 = println(%37) -> bb7;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb7;
   }
   bb7 {
     %40 = ConstantLoad y
     %39 = r3[%40];
-    %41 = println(%39) -> bb8;
+    %41 = invoke-direct ballerina/io:println(%39) -> bb8;
   }
   bb8 {
     %43 = ConstantLoad z
     %42 = r3[%43];
-    %44 = println(%42) -> bb9;
+    %44 = invoke-direct ballerina/io:println(%42) -> bb9;
   }
   bb9 {
     %45 = ConstantLoad x
@@ -72,17 +72,17 @@ main() -> nil{
     %52 = ConstantLoad x
     %51 = r4[%52];
     %53 = %51;
-    %54 = println(%53) -> bb10;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb10;
   }
   bb10 {
     %56 = ConstantLoad y
     %55 = r4[%56];
-    %57 = println(%55) -> bb11;
+    %57 = invoke-direct ballerina/io:println(%55) -> bb11;
   }
   bb11 {
     %59 = ConstantLoad z
     %58 = r4[%59];
-    %60 = println(%58) -> bb12;
+    %60 = invoke-direct ballerina/io:println(%58) -> bb12;
   }
   bb12 {
     return;

@@ -12,7 +12,7 @@ main() -> nil{
     %9 = newArray [[int, boolean, never...]...][%8]{%7}
     %10 = ConstantLoad 1
     a[%10] = %9;
-    %11 = println(a) -> bb1;
+    %11 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad 0
@@ -30,7 +30,7 @@ main() -> nil{
     %24 = newArray [[int, boolean, never...], [int, boolean, never...], never...][%23]{%18, %22}
     %25 = ConstantLoad 1
     b[%25] = %24;
-    %26 = println(b) -> bb2;
+    %26 = invoke-direct ballerina/io:println(b) -> bb2;
   }
   bb2 {
     %27 = ConstantLoad 0
@@ -44,7 +44,7 @@ main() -> nil{
     %34 = c[%35] (fill);
     %36 = ConstantLoad 1
     %34[%36] = %33;
-    %37 = println(c) -> bb3;
+    %37 = invoke-direct ballerina/io:println(c) -> bb3;
   }
   bb3 {
     return;

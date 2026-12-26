@@ -9,21 +9,21 @@ class Listener {
       broad = svc;
       %5 = broad is object&service object { public function value() returns int }
       %6 = %5;
-      %7 = println(%6) -> bb1;
+      %7 = invoke-direct ballerina/io:println(%6) -> bb1;
     }
     bb1 {
-      %8 = svc.value() -> bb2;
+      %8 = invoke-indirect svc.value() as () -> bb2;
     }
     bb2 {
       %9 = %8;
-      %10 = println(%9) -> bb3;
+      %10 = invoke-direct ballerina/io:println(%9) -> bb3;
     }
     bb3 {
-      %11 = length(attachPoint) -> bb4;
+      %11 = invoke-direct ballerina/lang.array:length(attachPoint) -> bb4;
     }
     bb4 {
       %12 = %11;
-      %13 = println(%12) -> bb5;
+      %13 = invoke-direct ballerina/io:println(%12) -> bb5;
     }
     bb5 {
       return;
@@ -68,21 +68,21 @@ class ExplicitListener {
       broad = svc;
       %5 = broad is object&service object { public function value() returns int }
       %6 = %5;
-      %7 = println(%6) -> bb1;
+      %7 = invoke-direct ballerina/io:println(%6) -> bb1;
     }
     bb1 {
-      %8 = svc.value() -> bb2;
+      %8 = invoke-indirect svc.value() as () -> bb2;
     }
     bb2 {
       %9 = %8;
-      %10 = println(%9) -> bb3;
+      %10 = invoke-direct ballerina/io:println(%9) -> bb3;
     }
     bb3 {
-      %11 = length(attachPoint) -> bb4;
+      %11 = invoke-direct ballerina/lang.array:length(attachPoint) -> bb4;
     }
     bb4 {
       %12 = %11;
-      %13 = println(%12) -> bb5;
+      %13 = invoke-direct ballerina/io:println(%12) -> bb5;
     }
     bb5 {
       return;
@@ -147,7 +147,7 @@ class $service$0 {
 
   value() -> int{
     bb0 {
-      %2 = self.increment() -> bb1;
+      %2 = invoke-indirect self.increment() as () -> bb1;
     }
     bb1 {
       %0 = %2;
@@ -182,7 +182,7 @@ class $service$1 {
 
   value() -> int{
     bb0 {
-      %2 = self.increment() -> bb1;
+      %2 = invoke-indirect self.increment() as () -> bb1;
     }
     bb1 {
       %0 = %2;
@@ -200,7 +200,7 @@ $gracefulStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -216,7 +216,7 @@ $gracefulStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.gracefulStop() -> bb5;
+    %3 = invoke-indirect $listener.gracefulStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -249,7 +249,7 @@ $immediateStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -265,7 +265,7 @@ $immediateStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.immediateStop() -> bb5;
+    %3 = invoke-indirect $listener.immediateStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -298,7 +298,7 @@ $start() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -314,7 +314,7 @@ $start() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.start() -> bb5;
+    %3 = invoke-indirect $listener.start() as () -> bb5;
   }
   bb4 {
     return;

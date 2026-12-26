@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad {"y":2,"x":1}
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = newMap {| x: int, y: int, never... |}{} defaults{y=$anon/.:$default$0, x=$anon/.:$default$1}
@@ -10,7 +10,7 @@ main() -> nil{
     %6 = ConstantLoad {"y":2,"x":1}
     %5 = == d %6;
     %7 = %5;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

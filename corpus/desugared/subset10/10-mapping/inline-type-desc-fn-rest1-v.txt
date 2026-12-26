@@ -86,17 +86,13 @@
               (key (position 36:19 36:20)
                 (literal (position 36:19 36:20) x))
               (expression-thunk (position 36:22 36:80)
-              (var-def (position 36:53 36:54)
-                (variable (position 36:53 36:54) $desugar$0 (position <built-in>)))
-              (assignment (position 36:53 36:54)
-                (simple-var-ref (position 36:53 36:54) $desugar$0 (position <built-in>))
-                (lambda (position 36:53 36:54)
-                  (function (position 36:53 36:54) $default$2 (position 36:53 36:54) (
-                    (variable (position 36:53 36:54) a (position <built-in>) (type
-                      (value-type (position 36:53 36:54) )))) ()
-                    (block-function-body (position 36:53 36:54)
-                      (return (position 36:53 36:54)
-                        (literal (position 36:53 36:54) 2))))))
+              (local-param-defaults (position 36:53 36:54)
+              (function (position 36:53 36:54) $default$2 (position 36:53 36:54) (
+                (variable (position 36:53 36:54) a (position <built-in>) (type
+                  (value-type (position 36:53 36:54) )))) ()
+                (block-function-body (position 36:53 36:54)
+                  (return (position 36:53 36:54)
+                    (literal (position 36:53 36:54) 2)))))
               (type-test-expr is (position 36:22 36:80)
                 (simple-var-ref (position 36:22 36:24) fn (position 36:22 36:24))
                 (function-type (position 36:28 36:80) (
@@ -118,17 +114,13 @@
               (key (position 37:17 37:18)
                 (literal (position 37:17 37:18) x))
               (expression-thunk (position 37:20 37:76)
-              (var-def (position 37:46 37:47)
-                (variable (position 37:46 37:47) $desugar$1 (position <built-in>)))
-              (assignment (position 37:46 37:47)
-                (simple-var-ref (position 37:46 37:47) $desugar$1 (position <built-in>))
-                (lambda (position 37:46 37:47)
-                  (function (position 37:46 37:47) $default$3 (position 37:46 37:47) (
-                    (variable (position 37:46 37:47) a (position <built-in>) (type
-                      (value-type (position 37:46 37:47) )))) ()
-                    (block-function-body (position 37:46 37:47)
-                      (return (position 37:46 37:47)
-                        (literal (position 37:46 37:47) 2))))))
+              (local-param-defaults (position 37:46 37:47)
+              (function (position 37:46 37:47) $default$3 (position 37:46 37:47) (
+                (variable (position 37:46 37:47) a (position <built-in>) (type
+                  (value-type (position 37:46 37:47) )))) ()
+                (block-function-body (position 37:46 37:47)
+                  (return (position 37:46 37:47)
+                    (literal (position 37:46 37:47) 2)))))
               (type-conversion-expr (position 37:20 37:76)
                 (simple-var-ref (position 37:74 37:76) fn (position 37:74 37:76))
                 (function-type (position 37:21 37:73) (
@@ -148,17 +140,13 @@
           (simple-var-ref (position 39:8 39:12) cast (position 39:8 39:12))
           (user-defined-type (position 39:16 39:17) A (position 39:16 39:17)))
         (block-stmt (position 39:18 44:6)
-          (var-def (position 40:42 40:43)
-            (variable (position 40:42 40:43) $desugar$2 (position <built-in>)))
-          (assignment (position 40:42 40:43)
-            (simple-var-ref (position 40:42 40:43) $desugar$2 (position <built-in>))
-            (lambda (position 40:42 40:43)
-              (function (position 40:42 40:43) $default$4 (position 40:42 40:43) (
-                (variable (position 40:42 40:43) a (position <built-in>) (type
-                  (value-type (position 40:42 40:43) )))) ()
-                (block-function-body (position 40:42 40:43)
-                  (return (position 40:42 40:43)
-                    (literal (position 40:42 40:43) 2))))))
+          (local-param-defaults (position 40:42 40:43)
+          (function (position 40:42 40:43) $default$4 (position 40:42 40:43) (
+            (variable (position 40:42 40:43) a (position <built-in>) (type
+              (value-type (position 40:42 40:43) )))) ()
+            (block-function-body (position 40:42 40:43)
+              (return (position 40:42 40:43)
+                (literal (position 40:42 40:43) 2)))))
           (var-def (position 40:9 40:81)
             (variable (position 40:9 40:81) x (position 40:70 40:71) (type
               (union-type (position 40:9 40:69)
@@ -175,17 +163,13 @@
               (index-based-access (position 40:74 40:80)
                 (simple-var-ref (position 40:74 40:78) cast (position 40:74 40:78))
                 (literal (position 40:74 40:80) x)))))
-          (var-def (position 41:42 41:43)
-            (variable (position 41:42 41:43) $desugar$3 (position <built-in>)))
-          (assignment (position 41:42 41:43)
-            (simple-var-ref (position 41:42 41:43) $desugar$3 (position <built-in>))
-            (lambda (position 41:42 41:43)
-              (function (position 41:42 41:43) $default$5 (position 41:42 41:43) (
-                (variable (position 41:42 41:43) a (position <built-in>) (type
-                  (value-type (position 41:42 41:43) )))) ()
-                (block-function-body (position 41:42 41:43)
-                  (return (position 41:42 41:43)
-                    (literal (position 41:42 41:43) 2))))))
+          (local-param-defaults (position 41:42 41:43)
+          (function (position 41:42 41:43) $default$5 (position 41:42 41:43) (
+            (variable (position 41:42 41:43) a (position <built-in>) (type
+              (value-type (position 41:42 41:43) )))) ()
+            (block-function-body (position 41:42 41:43)
+              (return (position 41:42 41:43)
+                (literal (position 41:42 41:43) 2)))))
           (if (position 41:9 43:10)
             (type-test-expr is (position 41:12 41:69)
               (simple-var-ref (position 41:12 41:13) x (position 41:12 41:13))

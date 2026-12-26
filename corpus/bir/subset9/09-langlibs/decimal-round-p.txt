@@ -6,7 +6,7 @@ main() -> nil{
     %3 = ConstantLoad 6112
     %4 = - %3;
     %5 = %4;
-    %6 = round(%2,%5) -> bb1;
+    %6 = invoke-direct ballerina/lang.decimal:round(%2,%5) -> bb1;
   }
   bb1 {
     %7 = %6;

@@ -5,7 +5,7 @@ main() -> nil{
     a = %1;
     %4 = ConstantLoad xs
     %3 = a[%4];
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %6 = newMap {| f: {| a: {| b: nil|..., xs: [int...], never... |}, never... |}|{| a: {| b: nil|..., xs: [int...], never... |}, s: string, never... |}, never... |}{} defaults{f=$anon/.:$default$2}
@@ -16,7 +16,7 @@ main() -> nil{
     %12 = b[%13];
     %10 = %12[%11];
     %8 = %10[%9];
-    %14 = println(%8) -> bb2;
+    %14 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     return;

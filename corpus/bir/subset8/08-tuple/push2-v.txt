@@ -6,10 +6,10 @@ main() -> nil{
     %3 = newArray [int, string...][%2]{%1}
     x = %3;
     %5 = ConstantLoad foo
-    %6 = push(x,%5) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:push(x,%5) -> bb1;
   }
   bb1 {
-    %7 = println(x) -> bb2;
+    %7 = invoke-direct ballerina/io:println(x) -> bb2;
   }
   bb2 {
     return;

@@ -1,51 +1,51 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = addAll() -> bb1;
+    %1 = invoke-direct $anon/.:addAll() -> bb1;
   }
   bb1 {
     %2 = %1;
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     %4 = ConstantLoad 1
     %5 = %4;
-    %6 = addAll(%5) -> bb3;
+    %6 = invoke-direct $anon/.:addAll(%5) -> bb3;
   }
   bb3 {
     %7 = %6;
-    %8 = println(%7) -> bb4;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb4;
   }
   bb4 {
     %9 = ConstantLoad 1
     %10 = %9;
     %11 = ConstantLoad 2
     %12 = %11;
-    %13 = addAll(%10,%12) -> bb5;
+    %13 = invoke-direct $anon/.:addAll(%10,%12) -> bb5;
   }
   bb5 {
     %14 = %13;
-    %15 = println(%14) -> bb6;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb6;
   }
   bb6 {
     %16 = ConstantLoad 1
     %17 = %16;
-    %18 = addAllTo(%17) -> bb7;
+    %18 = invoke-direct $anon/.:addAllTo(%17) -> bb7;
   }
   bb7 {
     %19 = %18;
-    %20 = println(%19) -> bb8;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb8;
   }
   bb8 {
     %21 = ConstantLoad 1
     %22 = %21;
     %23 = ConstantLoad 2
     %24 = %23;
-    %25 = addAllTo(%22,%24) -> bb9;
+    %25 = invoke-direct $anon/.:addAllTo(%22,%24) -> bb9;
   }
   bb9 {
     %26 = %25;
-    %27 = println(%26) -> bb10;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb10;
   }
   bb10 {
     %28 = ConstantLoad 1
@@ -54,11 +54,11 @@ main() -> nil{
     %31 = %30;
     %32 = ConstantLoad 3
     %33 = %32;
-    %34 = addAllTo(%29,%31,%33) -> bb11;
+    %34 = invoke-direct $anon/.:addAllTo(%29,%31,%33) -> bb11;
   }
   bb11 {
     %35 = %34;
-    %36 = println(%35) -> bb12;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb12;
   }
   bb12 {
     return;
@@ -70,7 +70,7 @@ addAll([int...]...) -> int{
     sum = %2;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(args) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(args) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;
@@ -108,7 +108,7 @@ addAllTo(int,[int...]...) -> int{
     sum = base;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(args) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(args) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;

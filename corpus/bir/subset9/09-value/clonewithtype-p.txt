@@ -7,7 +7,7 @@ main() -> nil{
     %4 = ConstantLoad self
     m[%4] = cyclic;
     %6 = ConstantLoad typedesc
-    %7 = cloneWithType(cyclic,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.value:cloneWithType(cyclic,%6) -> bb1;
   }
   bb1 {
     %8 = %7 is error

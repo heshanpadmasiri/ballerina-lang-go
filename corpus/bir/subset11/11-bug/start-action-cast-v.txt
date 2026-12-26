@@ -62,7 +62,7 @@ times(int) -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = start one() isolated=false -> bb1;
+    %1 = start invoke-direct $anon/.:one() isolated=false -> bb1;
   }
   bb1 {
     %2 = <future<int>>(%1)
@@ -83,12 +83,12 @@ main() -> nil{
   bb5 {
     bracedValue = %4;
     %8 = bracedValue;
-    %9 = println(%8) -> bb6;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb6;
   }
   bb6 {
     %10 = ConstantLoad 2
     %11 = %10;
-    %12 = start times(%11) isolated=false -> bb7;
+    %12 = start invoke-direct $anon/.:times(%11) isolated=false -> bb7;
   }
   bb7 {
     %13 = <future<int>>(%12)
@@ -109,12 +109,12 @@ main() -> nil{
   bb11 {
     bareValue = %15;
     %19 = bareValue;
-    %20 = println(%19) -> bb12;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb12;
   }
   bb12 {
     %21 = ConstantLoad 3
     %22 = %21;
-    %23 = start times(%22) isolated=false -> bb13;
+    %23 = start invoke-direct $anon/.:times(%22) isolated=false -> bb13;
   }
   bb13 {
     %24 = <any>(%23)
@@ -142,7 +142,7 @@ main() -> nil{
   bb18 {
     widenedValue = %0;
     %4 = widenedValue;
-    %5 = println(%4) -> bb19;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb19;
   }
   bb19 {
     PopScopeFrame
@@ -151,7 +151,7 @@ main() -> nil{
   bb20 {
     PushScopeFrame 44
     %0 = newObject $anon/.:Counter
-    %1 = %0.init() -> bb21;
+    %1 = invoke-direct $anon/.:Counter.init(%0) -> bb21;
   }
   bb21 {
     %3 = %1 is nil
@@ -167,7 +167,7 @@ main() -> nil{
   }
   bb24 {
     c = %2;
-    %5 = start c.next() isolated=false -> bb25;
+    %5 = start invoke-indirect c.next() as () isolated=false -> bb25;
   }
   bb25 {
     %6 = <future<int>>(%5)
@@ -190,11 +190,11 @@ main() -> nil{
   bb29 {
     methodValue = %8;
     %12 = methodValue;
-    %13 = println(%12) -> bb30;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb30;
   }
   bb30 {
     %14 = newObject $anon/.:Client
-    %15 = %14.init() -> bb31;
+    %15 = invoke-direct $anon/.:Client.init(%14) -> bb31;
   }
   bb31 {
     %17 = %15 is nil
@@ -212,18 +212,18 @@ main() -> nil{
     cl = %16;
     %19 = ConstantLoad 5
     %20 = %19;
-    %21 = cl.$remote$scale(%20) -> bb35;
+    %21 = invoke-indirect cl.$remote$scale(%20) as (i) -> bb35;
   }
   bb35 {
     %22 = <int>(%21)
     remoteValue = %22;
     %24 = remoteValue;
-    %25 = println(%24) -> bb36;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb36;
   }
   bb36 {
     %26 = ConstantLoad 9
     %27 = %26;
-    %28 = start cl.$remote$scale(%27) isolated=false -> bb37;
+    %28 = start invoke-indirect cl.$remote$scale(%27) as (i) isolated=false -> bb37;
   }
   bb37 {
     %29 = <future<int>>(%28)
@@ -246,12 +246,12 @@ main() -> nil{
   bb41 {
     remoteFutureValue = %31;
     %35 = remoteFutureValue;
-    %36 = println(%35) -> bb42;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb42;
   }
   bb42 {
     %37 = ConstantLoad 6
     %38 = %37;
-    %39 = start times(%38) isolated=false -> bb43;
+    %39 = start invoke-direct $anon/.:times(%38) isolated=false -> bb43;
   }
   bb43 {
     %40 = <future<int>>(%39)
@@ -281,7 +281,7 @@ main() -> nil{
   bb48 {
     nestedValue = %0;
     %4 = nestedValue;
-    %5 = println(%4) -> bb49;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb49;
   }
   bb49 {
     PopScopeFrame
@@ -295,7 +295,7 @@ main() -> nil{
     startLater = %2;
     %5 = ConstantLoad 6
     %6 = %5;
-    %7 = startLater(%6) -> bb51;
+    %7 = invoke-indirect startLater(%6) as (k) -> bb51;
   }
   bb51 {
     %8 = wait %7 -> bb52;
@@ -317,7 +317,7 @@ main() -> nil{
   bb55 {
     closureValue = %4;
     %11 = closureValue;
-    %12 = println(%11) -> bb56;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb56;
   }
   bb56 {
     PopScopeFrame
@@ -331,7 +331,7 @@ $anonFunc$_0(int) -> future<int>{
     %4 = (1, base);
     %2 = + %3 %4;
     %5 = %2;
-    %6 = start times(%5) isolated=false -> bb1;
+    %6 = start invoke-direct $anon/.:times(%5) isolated=false -> bb1;
   }
   bb1 {
     %7 = <future<int>>(%6)

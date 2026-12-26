@@ -54,7 +54,7 @@ main() -> nil{
     %3 = ConstantLoad 1.50
     %4 = newMap {| decimal... |}{%2=%3}
     %5 = ConstantLoad 1
-    %6 = %1.init(%4,%5) -> bb1;
+    %6 = invoke-direct $anon/.:DecMap.init(%1,%4,%5) -> bb1;
   }
   bb1 {
     %8 = %6 is nil
@@ -80,7 +80,7 @@ main() -> nil{
     %2 = (1, m)[%3];
     %0 = %2[%1];
     %4 = %0;
-    %5 = println(%4) -> bb6;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -94,7 +94,7 @@ main() -> nil{
     %3 = ConstantLoad x
     %4 = newMap {| x: decimal, y: decimal, never... |}{%3=x} defaults{y=$anon/.:$default$0}
     %5 = ConstantLoad 0
-    %6 = %2.init(%4,%5) -> bb8;
+    %6 = invoke-direct $anon/.:PointHolder.init(%2,%4,%5) -> bb8;
   }
   bb8 {
     %8 = %6 is nil
@@ -126,7 +126,7 @@ main() -> nil{
     %8 = (1, p)[%9];
     %6 = %8[%7];
     %10 = %6;
-    %11 = println(%4,%5,%10) -> bb13;
+    %11 = invoke-direct ballerina/io:println(%4,%5,%10) -> bb13;
   }
   bb13 {
     PopScopeFrame

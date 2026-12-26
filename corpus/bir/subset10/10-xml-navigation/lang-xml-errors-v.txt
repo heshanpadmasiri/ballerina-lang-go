@@ -97,7 +97,7 @@ main() -> nil{
     $desugar$0 = invalid;
     %12 = ConstantLoad 0
     $desugar$1 = %12;
-    %14 = length($desugar$0) -> bb1;
+    %14 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %14;
@@ -113,17 +113,17 @@ main() -> nil{
     PushScopeFrame 11
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     xmlSource = %0;
-    %2 = fromString(xmlSource) -> bb5;
+    %2 = invoke-direct ballerina/lang.xml:fromString(xmlSource) -> bb5;
   }
   bb4 {
     %20 = ConstantLoad <outer xmlns:p="urn:u" xmlns:q="urn:u"><p:child q:a="v"/></outer>
-    %21 = fromString(%20) -> bb7;
+    %21 = invoke-direct ballerina/lang.xml:fromString(%20) -> bb7;
   }
   bb5 {
     result = %2;
     %4 = result is error
     %5 = %4;
-    %6 = println(%5) -> bb6;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb6;
   }
   bb6 {
     %8 = (1, $desugar$1);
@@ -148,7 +148,7 @@ main() -> nil{
   bb10 {
     parsed = %19;
     %25 = ConstantLoad 
-    %26 = fromString(%25) -> bb11;
+    %26 = invoke-direct ballerina/lang.xml:fromString(%25) -> bb11;
   }
   bb11 {
     %27 = %26 is error
@@ -163,34 +163,34 @@ main() -> nil{
   }
   bb14 {
     parsedEmpty = %24;
-    %29 = length(parsedEmpty) -> bb15;
+    %29 = invoke-direct ballerina/lang.xml:length(parsedEmpty) -> bb15;
   }
   bb15 {
     %30 = %29;
-    %31 = println(%30) -> bb16;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb16;
   }
   bb16 {
-    %32 = children(parsed) -> bb17;
+    %32 = invoke-direct ballerina/lang.xml:children(parsed) -> bb17;
   }
   bb17 {
     %33 = ConstantLoad 0
     %34 = %33;
-    %35 = get(%32,%34) -> bb18;
+    %35 = invoke-direct ballerina/lang.xml:get(%32,%34) -> bb18;
   }
   bb18 {
     %36 = <xml:Element>(%35)
     child = %36;
-    %38 = println(child) -> bb19;
+    %38 = invoke-direct ballerina/io:println(child) -> bb19;
   }
   bb19 {
-    %39 = getAttributes(child) -> bb20;
+    %39 = invoke-direct ballerina/lang.xml:getAttributes(child) -> bb20;
   }
   bb20 {
-    %40 = println(%39) -> bb21;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb21;
   }
   bb21 {
     %42 = ConstantLoad <p:x xmlns:p="urn:u" xmlns:q="urn:u"/>
-    %43 = fromString(%42) -> bb22;
+    %43 = invoke-direct ballerina/lang.xml:fromString(%42) -> bb22;
   }
   bb22 {
     %44 = %43 is error
@@ -206,7 +206,7 @@ main() -> nil{
   bb25 {
     a = %41;
     %47 = ConstantLoad <q:x xmlns:p="urn:u" xmlns:q="urn:u"/>
-    %48 = fromString(%47) -> bb26;
+    %48 = invoke-direct ballerina/lang.xml:fromString(%47) -> bb26;
   }
   bb26 {
     %49 = %48 is error
@@ -222,7 +222,7 @@ main() -> nil{
   bb29 {
     b = %46;
     %52 = ConstantLoad <p:x xmlns:p="urn:v" xmlns:q="urn:v"/>
-    %53 = fromString(%52) -> bb30;
+    %53 = invoke-direct ballerina/lang.xml:fromString(%52) -> bb30;
   }
   bb30 {
     %54 = %53 is error
@@ -239,18 +239,18 @@ main() -> nil{
     c = %51;
     %56 = == a b;
     %57 = %56;
-    %58 = println(%57) -> bb34;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb34;
   }
   bb34 {
     %59 = == a c;
     %60 = %59;
-    %61 = println(%60) -> bb35;
+    %61 = invoke-direct ballerina/io:println(%60) -> bb35;
   }
   bb35 {
     %62 = ConstantLoad original
     %63 = newMap {| string... |}{}
     %64 = newXMLSequence{}
-    %65 = createElement(%62,%63,%64) -> bb36;
+    %65 = invoke-direct ballerina/lang.xml:createElement(%62,%63,%64) -> bb36;
   }
   bb36 {
     element = %65;
@@ -258,7 +258,7 @@ main() -> nil{
   }
   bb37 {
     %68 = ConstantLoad {bad
-    %69 = setName(element,%68) -> bb38;
+    %69 = invoke-direct ballerina/lang.xml:setName(element,%68) -> bb38;
   }
   bb38 {
     %67 = %69;
@@ -268,13 +268,13 @@ main() -> nil{
     nameFailure = %67;
     %71 = nameFailure is error
     %72 = %71;
-    %73 = println(%72) -> bb40;
+    %73 = invoke-direct ballerina/io:println(%72) -> bb40;
   }
   bb40 {
-    %74 = getName(element) -> bb41;
+    %74 = invoke-direct ballerina/lang.xml:getName(element) -> bb41;
   }
   bb41 {
-    %75 = println(%74) -> bb42;
+    %75 = invoke-direct ballerina/io:println(%74) -> bb42;
   }
   bb42 {
     %76 = ConstantLoad xmlns
@@ -287,7 +287,7 @@ main() -> nil{
   }
   bb43 {
     %83 = ConstantLoad x
-    %84 = createElement(%83,badAttrs,emptyChildren) -> bb44;
+    %84 = invoke-direct ballerina/lang.xml:createElement(%83,badAttrs,emptyChildren) -> bb44;
   }
   bb44 {
     %82 = %84;
@@ -297,17 +297,17 @@ main() -> nil{
     constructorFailure = %82;
     %86 = constructorFailure is error
     %87 = %86;
-    %88 = println(%87) -> bb46;
+    %88 = invoke-direct ballerina/io:println(%87) -> bb46;
   }
   bb46 {
-    %89 = println(badAttrs) -> bb47;
+    %89 = invoke-direct ballerina/io:println(badAttrs) -> bb47;
   }
   bb47 {
     GOTO bb48;
   }
   bb48 {
     %91 = ConstantLoad bad--comment
-    %92 = createComment(%91) -> bb49;
+    %92 = invoke-direct ballerina/lang.xml:createComment(%91) -> bb49;
   }
   bb49 {
     %90 = %92;
@@ -320,7 +320,7 @@ main() -> nil{
   bb51 {
     %95 = ConstantLoad XML
     %96 = ConstantLoad bad
-    %97 = createProcessingInstruction(%95,%96) -> bb52;
+    %97 = invoke-direct ballerina/lang.xml:createProcessingInstruction(%95,%96) -> bb52;
   }
   bb52 {
     %94 = %97;
@@ -330,12 +330,12 @@ main() -> nil{
     piFailure = %94;
     %99 = commentFailure is error
     %100 = %99;
-    %101 = println(%100) -> bb54;
+    %101 = invoke-direct ballerina/io:println(%100) -> bb54;
   }
   bb54 {
     %102 = piFailure is error
     %103 = %102;
-    %104 = println(%103) -> bb55;
+    %104 = invoke-direct ballerina/io:println(%103) -> bb55;
   }
   bb55 {
     %105 = newXMLElement("a", ())
@@ -348,7 +348,7 @@ main() -> nil{
   }
   bb56 {
     %112 = fp $anon/.:failSecond
-    %113 = map(callbackSource,%112) -> bb57;
+    %113 = invoke-direct ballerina/lang.xml:map(callbackSource,%112) -> bb57;
   }
   bb57 {
     %111 = %113;
@@ -358,17 +358,17 @@ main() -> nil{
     callbackFailure = %111;
     %115 = callbackFailure is error
     %116 = %115;
-    %117 = println(%116) -> bb59;
+    %117 = invoke-direct ballerina/io:println(%116) -> bb59;
   }
   bb59 {
-    %118 = println(callbackCount) -> bb60;
+    %118 = invoke-direct ballerina/io:println(callbackCount) -> bb60;
   }
   bb60 {
     GOTO bb61;
   }
   bb61 {
     %120 = fp $anon/.:failFilterSecond
-    %121 = filter(callbackSource,%120) -> bb62;
+    %121 = invoke-direct ballerina/lang.xml:filter(callbackSource,%120) -> bb62;
   }
   bb62 {
     %119 = %121;
@@ -380,7 +380,7 @@ main() -> nil{
   }
   bb64 {
     %124 = fp $anon/.:failForEachSecond
-    %125 = forEach(callbackSource,%124) -> bb65;
+    %125 = invoke-direct ballerina/lang.xml:forEach(callbackSource,%124) -> bb65;
   }
   bb65 {
     %123 = %125;
@@ -391,41 +391,41 @@ main() -> nil{
     %127 = filterFailure is error
     %128 = %127;
     %129 = ConstantLoad :
-    %130 = println(%128,%129,filterFailureCount) -> bb67;
+    %130 = invoke-direct ballerina/io:println(%128,%129,filterFailureCount) -> bb67;
   }
   bb67 {
     %131 = forEachFailure is error
     %132 = %131;
     %133 = ConstantLoad :
-    %134 = println(%132,%133,forEachFailureCount) -> bb68;
+    %134 = invoke-direct ballerina/io:println(%132,%133,forEachFailureCount) -> bb68;
   }
   bb68 {
     %135 = ConstantLoad shared
     %136 = newMap {| string... |}{}
     %137 = newXMLSequence{}
-    %138 = createElement(%135,%136,%137) -> bb69;
+    %138 = invoke-direct ballerina/lang.xml:createElement(%135,%136,%137) -> bb69;
   }
   bb69 {
     shared = %138;
     %140 = ConstantLoad left
     %141 = newMap {| string... |}{}
-    %142 = createElement(%140,%141,shared) -> bb70;
+    %142 = invoke-direct ballerina/lang.xml:createElement(%140,%141,shared) -> bb70;
   }
   bb70 {
     left = %142;
     %144 = ConstantLoad right
     %145 = newMap {| string... |}{}
-    %146 = createElement(%144,%145,shared) -> bb71;
+    %146 = invoke-direct ballerina/lang.xml:createElement(%144,%145,shared) -> bb71;
   }
   bb71 {
     right = %146;
-    %148 = println(left,right) -> bb72;
+    %148 = invoke-direct ballerina/io:println(left,right) -> bb72;
   }
   bb72 {
     GOTO bb73;
   }
   bb73 {
-    %150 = setChildren(shared,left) -> bb74;
+    %150 = invoke-direct ballerina/lang.xml:setChildren(shared,left) -> bb74;
   }
   bb74 {
     %149 = %150;
@@ -435,23 +435,23 @@ main() -> nil{
     indirectCycle = %149;
     %152 = indirectCycle is error
     %153 = %152;
-    %154 = println(%153) -> bb76;
+    %154 = invoke-direct ballerina/io:println(%153) -> bb76;
   }
   bb76 {
-    %155 = println(shared) -> bb77;
+    %155 = invoke-direct ballerina/io:println(shared) -> bb77;
   }
   bb77 {
     %156 = ConstantLoad atomic
     %157 = newMap {| string... |}{}
     %158 = newXMLElement("old", ())
-    %159 = createElement(%156,%157,%158) -> bb78;
+    %159 = invoke-direct ballerina/lang.xml:createElement(%156,%157,%158) -> bb78;
   }
   bb78 {
     atomicParent = %159;
     GOTO bb79;
   }
   bb79 {
-    %162 = setChildren(atomicParent,atomicParent) -> bb80;
+    %162 = invoke-direct ballerina/lang.xml:setChildren(atomicParent,atomicParent) -> bb80;
   }
   bb80 {
     %161 = %162;
@@ -461,10 +461,10 @@ main() -> nil{
     directCycle = %161;
     %164 = directCycle is error
     %165 = %164;
-    %166 = println(%165) -> bb82;
+    %166 = invoke-direct ballerina/io:println(%165) -> bb82;
   }
   bb82 {
-    %167 = println(atomicParent) -> bb83;
+    %167 = invoke-direct ballerina/io:println(atomicParent) -> bb83;
   }
   bb83 {
     %168 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
@@ -476,16 +476,16 @@ main() -> nil{
     %174 = ConstantLoad {urn:order}x
     %175 = newMap {| string... |}{}
     %176 = newXMLSequence{}
-    %177 = createElement(%174,%175,%176) -> bb84;
+    %177 = invoke-direct ballerina/lang.xml:createElement(%174,%175,%176) -> bb84;
   }
   bb84 {
     inheritedName = %177;
     %179 = ConstantLoad root
-    %180 = createElement(%179,orderedBindings,inheritedName) -> bb85;
+    %180 = invoke-direct ballerina/lang.xml:createElement(%179,orderedBindings,inheritedName) -> bb85;
   }
   bb85 {
     inheritedRoot = %180;
-    %182 = println(inheritedRoot) -> bb86;
+    %182 = invoke-direct ballerina/io:println(inheritedRoot) -> bb86;
   }
   bb86 {
     %183 = ConstantLoad {http://www.w3.org/2000/xmlns/}q
@@ -494,16 +494,16 @@ main() -> nil{
     localBinding = %185;
     %187 = ConstantLoad {urn:order}x
     %188 = newXMLSequence{}
-    %189 = createElement(%187,localBinding,%188) -> bb87;
+    %189 = invoke-direct ballerina/lang.xml:createElement(%187,localBinding,%188) -> bb87;
   }
   bb87 {
     prunedChild = %189;
     %191 = ConstantLoad root
-    %192 = createElement(%191,orderedBindings,prunedChild) -> bb88;
+    %192 = invoke-direct ballerina/lang.xml:createElement(%191,orderedBindings,prunedChild) -> bb88;
   }
   bb88 {
     prunedRoot = %192;
-    %194 = println(prunedRoot) -> bb89;
+    %194 = invoke-direct ballerina/io:println(prunedRoot) -> bb89;
   }
   bb89 {
     %195 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
@@ -514,17 +514,17 @@ main() -> nil{
     defaultFirst = %199;
     %201 = ConstantLoad {urn:default}x
     %202 = newXMLSequence{}
-    %203 = createElement(%201,defaultFirst,%202) -> bb90;
+    %203 = invoke-direct ballerina/lang.xml:createElement(%201,defaultFirst,%202) -> bb90;
   }
   bb90 {
     defaultElement = %203;
-    %205 = println(defaultElement) -> bb91;
+    %205 = invoke-direct ballerina/io:println(defaultElement) -> bb91;
   }
   bb91 {
-    %206 = getAttributes(defaultElement) -> bb92;
+    %206 = invoke-direct ballerina/lang.xml:getAttributes(defaultElement) -> bb92;
   }
   bb92 {
-    %207 = println(%206) -> bb93;
+    %207 = invoke-direct ballerina/io:println(%206) -> bb93;
   }
   bb93 {
     %208 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
@@ -536,7 +536,7 @@ main() -> nil{
   bb94 {
     %213 = ConstantLoad plain
     %214 = newXMLSequence{}
-    %215 = createElement(%213,conflictingDefault,%214) -> bb95;
+    %215 = invoke-direct ballerina/lang.xml:createElement(%213,conflictingDefault,%214) -> bb95;
   }
   bb95 {
     %212 = %215;
@@ -546,14 +546,14 @@ main() -> nil{
     defaultFailure = %212;
     %217 = defaultFailure is error
     %218 = %217;
-    %219 = println(%218) -> bb97;
+    %219 = invoke-direct ballerina/io:println(%218) -> bb97;
   }
   bb97 {
     GOTO bb98;
   }
   bb98 {
     %221 = ConstantLoad plain
-    %222 = setName(defaultElement,%221) -> bb99;
+    %222 = invoke-direct ballerina/lang.xml:setName(defaultElement,%221) -> bb99;
   }
   bb99 {
     %220 = %222;
@@ -563,13 +563,13 @@ main() -> nil{
     conflictingRename = %220;
     %224 = conflictingRename is error
     %225 = %224;
-    %226 = println(%225) -> bb101;
+    %226 = invoke-direct ballerina/io:println(%225) -> bb101;
   }
   bb101 {
-    %227 = getName(defaultElement) -> bb102;
+    %227 = invoke-direct ballerina/lang.xml:getName(defaultElement) -> bb102;
   }
   bb102 {
-    %228 = println(%227) -> bb103;
+    %228 = invoke-direct ballerina/io:println(%227) -> bb103;
   }
   bb103 {
     GOTO bb104;
@@ -577,7 +577,7 @@ main() -> nil{
   bb104 {
     %230 = newXMLElement("x", ())
     %231 = ConstantLoad {bad
-    %232 = elements(%230,%231) -> bb105;
+    %232 = invoke-direct ballerina/lang.xml:elements(%230,%231) -> bb105;
   }
   bb105 {
     %229 = %232;
@@ -591,7 +591,7 @@ main() -> nil{
     %235 = newXMLElement("y", ())
     %236 = newXMLElement("x", %235)
     %237 = ConstantLoad {bad
-    %238 = elementChildren(%236,%237) -> bb108;
+    %238 = invoke-direct ballerina/lang.xml:elementChildren(%236,%237) -> bb108;
   }
   bb108 {
     %234 = %238;
@@ -601,12 +601,12 @@ main() -> nil{
     malformedChildFilter = %234;
     %240 = malformedElementFilter is error
     %241 = %240;
-    %242 = println(%241) -> bb110;
+    %242 = invoke-direct ballerina/io:println(%241) -> bb110;
   }
   bb110 {
     %243 = malformedChildFilter is error
     %244 = %243;
-    %245 = println(%244) -> bb111;
+    %245 = invoke-direct ballerina/io:println(%244) -> bb111;
   }
   bb111 {
     GOTO bb112;
@@ -615,7 +615,7 @@ main() -> nil{
     %247 = ConstantLoad {}x
     %248 = newMap {| string... |}{}
     %249 = newXMLSequence{}
-    %250 = createElement(%247,%248,%249) -> bb113;
+    %250 = invoke-direct ballerina/lang.xml:createElement(%247,%248,%249) -> bb113;
   }
   bb113 {
     %246 = %250;
@@ -629,7 +629,7 @@ main() -> nil{
     %253 = ConstantLoad {urn:{u}x
     %254 = newMap {| string... |}{}
     %255 = newXMLSequence{}
-    %256 = createElement(%253,%254,%255) -> bb116;
+    %256 = invoke-direct ballerina/lang.xml:createElement(%253,%254,%255) -> bb116;
   }
   bb116 {
     %252 = %256;
@@ -641,7 +641,7 @@ main() -> nil{
   }
   bb118 {
     %259 = ConstantLoad bad-
-    %260 = createComment(%259) -> bb119;
+    %260 = invoke-direct ballerina/lang.xml:createComment(%259) -> bb119;
   }
   bb119 {
     %258 = %260;
@@ -654,7 +654,7 @@ main() -> nil{
   bb121 {
     %263 = ConstantLoad bad target
     %264 = ConstantLoad x
-    %265 = createProcessingInstruction(%263,%264) -> bb122;
+    %265 = invoke-direct ballerina/lang.xml:createProcessingInstruction(%263,%264) -> bb122;
   }
   bb122 {
     %262 = %265;
@@ -666,7 +666,7 @@ main() -> nil{
   }
   bb124 {
     %268 = ConstantLoad 
-    %269 = createText(%268) -> bb125;
+    %269 = invoke-direct ballerina/lang.xml:createText(%268) -> bb125;
   }
   bb125 {
     %267 = %269;
@@ -676,27 +676,27 @@ main() -> nil{
     badText = %267;
     %271 = malformedName is error
     %272 = %271;
-    %273 = println(%272) -> bb127;
+    %273 = invoke-direct ballerina/io:println(%272) -> bb127;
   }
   bb127 {
     %274 = malformedBraceName is error
     %275 = %274;
-    %276 = println(%275) -> bb128;
+    %276 = invoke-direct ballerina/io:println(%275) -> bb128;
   }
   bb128 {
     %277 = trailingComment is error
     %278 = %277;
-    %279 = println(%278) -> bb129;
+    %279 = invoke-direct ballerina/io:println(%278) -> bb129;
   }
   bb129 {
     %280 = malformedTarget is error
     %281 = %280;
-    %282 = println(%281) -> bb130;
+    %282 = invoke-direct ballerina/io:println(%281) -> bb130;
   }
   bb130 {
     %283 = badText is error
     %284 = %283;
-    %285 = println(%284) -> bb131;
+    %285 = invoke-direct ballerina/io:println(%284) -> bb131;
   }
   bb131 {
     %286 = ConstantLoad {http://www.w3.org/2000/xmlns/}ns0
@@ -709,19 +709,19 @@ main() -> nil{
     generatedAttribute = %292;
     %294 = ConstantLoad child
     %295 = newXMLSequence{}
-    %296 = createElement(%294,generatedAttribute,%295) -> bb132;
+    %296 = invoke-direct ballerina/lang.xml:createElement(%294,generatedAttribute,%295) -> bb132;
   }
   bb132 {
     generatedChild = %296;
     %298 = ConstantLoad root
-    %299 = concat(generatedChild,generatedChild) -> bb133;
+    %299 = invoke-direct ballerina/lang.xml:concat(generatedChild,generatedChild) -> bb133;
   }
   bb133 {
-    %300 = createElement(%298,collisionBinding,%299) -> bb134;
+    %300 = invoke-direct ballerina/lang.xml:createElement(%298,collisionBinding,%299) -> bb134;
   }
   bb134 {
     collisionRoot = %300;
-    %302 = println(collisionRoot) -> bb135;
+    %302 = invoke-direct ballerina/io:println(collisionRoot) -> bb135;
   }
   bb135 {
     %303 = ConstantLoad {http://www.w3.org/2000/xmlns/}p
@@ -736,16 +736,16 @@ main() -> nil{
     prunedNs0AndAttribute = %311;
     %313 = ConstantLoad {urn:shared}child
     %314 = newXMLSequence{}
-    %315 = createElement(%313,prunedNs0AndAttribute,%314) -> bb136;
+    %315 = invoke-direct ballerina/lang.xml:createElement(%313,prunedNs0AndAttribute,%314) -> bb136;
   }
   bb136 {
     prunedCollisionChild = %315;
     %317 = ConstantLoad root
-    %318 = createElement(%317,inheritedNs0,prunedCollisionChild) -> bb137;
+    %318 = invoke-direct ballerina/lang.xml:createElement(%317,inheritedNs0,prunedCollisionChild) -> bb137;
   }
   bb137 {
     prunedCollisionRoot = %318;
-    %320 = println(prunedCollisionRoot) -> bb138;
+    %320 = invoke-direct ballerina/io:println(prunedCollisionRoot) -> bb138;
   }
   bb138 {
     %321 = ConstantLoad {http://www.w3.org/2000/xmlns/}xmlns
@@ -755,16 +755,16 @@ main() -> nil{
     %325 = ConstantLoad {urn:reuse}child
     %326 = newMap {| string... |}{}
     %327 = newXMLSequence{}
-    %328 = createElement(%325,%326,%327) -> bb139;
+    %328 = invoke-direct ballerina/lang.xml:createElement(%325,%326,%327) -> bb139;
   }
   bb139 {
     defaultChild = %328;
     %330 = ConstantLoad {urn:reuse}root
-    %331 = createElement(%330,defaultNamespace,defaultChild) -> bb140;
+    %331 = invoke-direct ballerina/lang.xml:createElement(%330,defaultNamespace,defaultChild) -> bb140;
   }
   bb140 {
     defaultRoot = %331;
-    %333 = println(defaultRoot) -> bb141;
+    %333 = invoke-direct ballerina/io:println(defaultRoot) -> bb141;
   }
   bb141 {
     %334 = ConstantLoad {http://www.w3.org/XML/1998/namespace}lang
@@ -775,27 +775,27 @@ main() -> nil{
     reservedAndEscaped = %338;
     %340 = ConstantLoad escaped
     %341 = ConstantLoad x<&
-    %342 = createText(%341) -> bb142;
+    %342 = invoke-direct ballerina/lang.xml:createText(%341) -> bb142;
   }
   bb142 {
-    %343 = createElement(%340,reservedAndEscaped,%342) -> bb143;
+    %343 = invoke-direct ballerina/lang.xml:createElement(%340,reservedAndEscaped,%342) -> bb143;
   }
   bb143 {
     escaped = %343;
-    %345 = println(escaped) -> bb144;
+    %345 = invoke-direct ballerina/io:println(escaped) -> bb144;
   }
   bb144 {
-    %346 = println(escaped) -> bb145;
+    %346 = invoke-direct ballerina/io:println(escaped) -> bb145;
   }
   bb145 {
-    %347 = getAttributes(escaped) -> bb146;
+    %347 = invoke-direct ballerina/lang.xml:getAttributes(escaped) -> bb146;
   }
   bb146 {
-    %348 = println(%347) -> bb147;
+    %348 = invoke-direct ballerina/io:println(%347) -> bb147;
   }
   bb147 {
     %350 = ConstantLoad <root xmlns="urn:default-parent"><child/></root>
-    %351 = fromString(%350) -> bb148;
+    %351 = invoke-direct ballerina/lang.xml:fromString(%350) -> bb148;
   }
   bb148 {
     %352 = %351 is error
@@ -811,51 +811,51 @@ main() -> nil{
   bb151 {
     inheritedDefault = %349;
     %354 = <xml:Element>(inheritedDefault)
-    %355 = getChildren(%354) -> bb152;
+    %355 = invoke-direct ballerina/lang.xml:getChildren(%354) -> bb152;
   }
   bb152 {
     %356 = ConstantLoad 0
     %357 = %356;
-    %358 = get(%355,%357) -> bb153;
+    %358 = invoke-direct ballerina/lang.xml:get(%355,%357) -> bb153;
   }
   bb153 {
     %359 = <xml:Element>(%358)
     inheritedDefaultChild = %359;
-    %361 = getName(inheritedDefaultChild) -> bb154;
+    %361 = invoke-direct ballerina/lang.xml:getName(inheritedDefaultChild) -> bb154;
   }
   bb154 {
-    %362 = println(%361) -> bb155;
+    %362 = invoke-direct ballerina/io:println(%361) -> bb155;
   }
   bb155 {
-    %363 = getAttributes(inheritedDefaultChild) -> bb156;
+    %363 = invoke-direct ballerina/lang.xml:getAttributes(inheritedDefaultChild) -> bb156;
   }
   bb156 {
-    %364 = length(%363) -> bb157;
+    %364 = invoke-direct ballerina/lang.map:length(%363) -> bb157;
   }
   bb157 {
     %365 = %364;
-    %366 = println(%365) -> bb158;
+    %366 = invoke-direct ballerina/io:println(%365) -> bb158;
   }
   bb158 {
     %367 = ConstantLoad  
     nonXMLWhitespace = %367;
-    %369 = escapeXMLContent(nonXMLWhitespace) -> bb159;
+    %369 = invoke-direct ballerina/lang.__internal:escapeXMLContent(nonXMLWhitespace) -> bb159;
   }
   bb159 {
     %370 = evalTemplate[xml](" ", %369, " ")
     whitespaceValue = %370;
-    %372 = strip(whitespaceValue) -> bb160;
+    %372 = invoke-direct ballerina/lang.xml:strip(whitespaceValue) -> bb160;
   }
   bb160 {
     strippedWhitespace = %372;
-    %374 = length(strippedWhitespace) -> bb161;
+    %374 = invoke-direct ballerina/lang.xml:length(strippedWhitespace) -> bb161;
   }
   bb161 {
     %375 = %374;
-    %376 = println(%375) -> bb162;
+    %376 = invoke-direct ballerina/io:println(%375) -> bb162;
   }
   bb162 {
-    %378 = data(strippedWhitespace) -> bb163;
+    %378 = invoke-direct ballerina/lang.xml:data(strippedWhitespace) -> bb163;
   }
   bb163 {
     %381 = ConstantLoad  
@@ -864,7 +864,7 @@ main() -> nil{
     %379 = + %380 %382;
     %377 = == %378 %379;
     %383 = %377;
-    %384 = println(%383) -> bb164;
+    %384 = invoke-direct ballerina/io:println(%383) -> bb164;
   }
   bb164 {
     %385 = ConstantLoad {http://www.w3.org/2000/xmlns/}xml
@@ -880,7 +880,7 @@ main() -> nil{
   bb165 {
     %394 = ConstantLoad x
     %395 = newXMLSequence{}
-    %396 = createElement(%394,badXMLBinding,%395) -> bb166;
+    %396 = invoke-direct ballerina/lang.xml:createElement(%394,badXMLBinding,%395) -> bb166;
   }
   bb166 {
     %393 = %396;
@@ -893,7 +893,7 @@ main() -> nil{
   bb168 {
     %399 = ConstantLoad x
     %400 = newXMLSequence{}
-    %401 = createElement(%399,badXMLNSBinding,%400) -> bb169;
+    %401 = invoke-direct ballerina/lang.xml:createElement(%399,badXMLNSBinding,%400) -> bb169;
   }
   bb169 {
     %398 = %401;
@@ -903,29 +903,29 @@ main() -> nil{
     badXMLNSBindingResult = %398;
     %403 = badXMLBindingResult is error
     %404 = %403;
-    %405 = println(%404) -> bb171;
+    %405 = invoke-direct ballerina/io:println(%404) -> bb171;
   }
   bb171 {
     %406 = badXMLNSBindingResult is error
     %407 = %406;
-    %408 = println(%407) -> bb172;
+    %408 = invoke-direct ballerina/io:println(%407) -> bb172;
   }
   bb172 {
     %409 = ConstantLoad 
     emptyInsertion = %409;
-    %411 = escapeXMLContent(emptyInsertion) -> bb173;
+    %411 = invoke-direct ballerina/lang.__internal:escapeXMLContent(emptyInsertion) -> bb173;
   }
   bb173 {
     %412 = evalTemplate[xml]("<readonly><child/>", %411, "</readonly>")
     readonlyValue = %412;
     %414 = <xml<xml:Element>>(readonlyValue)
     readonlyElement = %414;
-    %416 = getChildren(readonlyElement) -> bb174;
+    %416 = invoke-direct ballerina/lang.xml:getChildren(readonlyElement) -> bb174;
   }
   bb174 {
     %417 = ConstantLoad 0
     %418 = %417;
-    %419 = get(%416,%418) -> bb175;
+    %419 = invoke-direct ballerina/lang.xml:get(%416,%418) -> bb175;
   }
   bb175 {
     %420 = <xml<xml:Element>>(%419)
@@ -934,7 +934,7 @@ main() -> nil{
   }
   bb176 {
     %423 = ConstantLoad changed
-    %424 = setName(readonlyElement,%423) -> bb177;
+    %424 = invoke-direct ballerina/lang.xml:setName(readonlyElement,%423) -> bb177;
   }
   bb177 {
     %422 = %424;
@@ -946,7 +946,7 @@ main() -> nil{
   }
   bb179 {
     %427 = ConstantLoad changed
-    %428 = setChildren(readonlyElement,%427) -> bb180;
+    %428 = invoke-direct ballerina/lang.xml:setChildren(readonlyElement,%427) -> bb180;
   }
   bb180 {
     %426 = %428;
@@ -958,7 +958,7 @@ main() -> nil{
   }
   bb182 {
     %431 = ConstantLoad changed
-    %432 = setName(readonlyChild,%431) -> bb183;
+    %432 = invoke-direct ballerina/lang.xml:setName(readonlyChild,%431) -> bb183;
   }
   bb183 {
     %430 = %432;
@@ -966,7 +966,7 @@ main() -> nil{
   }
   bb184 {
     nestedReadonlyFailure = %430;
-    %434 = getAttributes(readonlyElement) -> bb185;
+    %434 = invoke-direct ballerina/lang.xml:getAttributes(readonlyElement) -> bb185;
   }
   bb185 {
     readonlyAttributes = %434;
@@ -975,7 +975,7 @@ main() -> nil{
   bb186 {
     %437 = ConstantLoad safe
     %438 = ConstantLoad yes
-    %439 = setAttribute(readonlyAttributes,%437,%438) -> bb187;
+    %439 = invoke-direct $anon/.:setAttribute(readonlyAttributes,%437,%438) -> bb187;
   }
   bb187 {
     %436 = %439;
@@ -985,40 +985,40 @@ main() -> nil{
     readonlyAttributeFailure = %436;
     %441 = readonlyNameFailure is error
     %442 = %441;
-    %443 = println(%442) -> bb189;
+    %443 = invoke-direct ballerina/io:println(%442) -> bb189;
   }
   bb189 {
     %444 = readonlyAttributeFailure is error
     %445 = %444;
-    %446 = println(%445) -> bb190;
+    %446 = invoke-direct ballerina/io:println(%445) -> bb190;
   }
   bb190 {
     %447 = readonlyChildFailure is error
     %448 = %447;
-    %449 = println(%448) -> bb191;
+    %449 = invoke-direct ballerina/io:println(%448) -> bb191;
   }
   bb191 {
     %450 = nestedReadonlyFailure is error
     %451 = %450;
-    %452 = println(%451) -> bb192;
+    %452 = invoke-direct ballerina/io:println(%451) -> bb192;
   }
   bb192 {
-    %453 = println(readonlyElement) -> bb193;
+    %453 = invoke-direct ballerina/io:println(readonlyElement) -> bb193;
   }
   bb193 {
-    %454 = escapeXMLContent(emptyInsertion) -> bb194;
+    %454 = invoke-direct ballerina/lang.__internal:escapeXMLContent(emptyInsertion) -> bb194;
   }
   bb194 {
     %455 = evalTemplate[xml]("<p:wrapper xmlns:p=\"urn:readonly\" id=\"reachable\"><nested/>", %454, "</p:wrapper>")
     readonlyReachability = %455;
     %457 = <xml<xml:Element>>(readonlyReachability)
     reachableRoot = %457;
-    %459 = getChildren(reachableRoot) -> bb195;
+    %459 = invoke-direct ballerina/lang.xml:getChildren(reachableRoot) -> bb195;
   }
   bb195 {
     %460 = ConstantLoad 0
     %461 = %460;
-    %462 = get(%459,%461) -> bb196;
+    %462 = invoke-direct ballerina/lang.xml:get(%459,%461) -> bb196;
   }
   bb196 {
     %463 = <xml<xml:Element>>(%462)
@@ -1027,7 +1027,7 @@ main() -> nil{
   }
   bb197 {
     %466 = ConstantLoad changed
-    %467 = setName(reachableRoot,%466) -> bb198;
+    %467 = invoke-direct ballerina/lang.xml:setName(reachableRoot,%466) -> bb198;
   }
   bb198 {
     %465 = %467;
@@ -1039,7 +1039,7 @@ main() -> nil{
   }
   bb200 {
     %470 = ConstantLoad changed
-    %471 = setChildren(reachableChild,%470) -> bb201;
+    %471 = invoke-direct ballerina/lang.xml:setChildren(reachableChild,%470) -> bb201;
   }
   bb201 {
     %469 = %471;
@@ -1050,12 +1050,12 @@ main() -> nil{
     GOTO bb203;
   }
   bb203 {
-    %474 = getAttributes(reachableRoot) -> bb204;
+    %474 = invoke-direct ballerina/lang.xml:getAttributes(reachableRoot) -> bb204;
   }
   bb204 {
     %475 = ConstantLoad id
     %476 = ConstantLoad changed
-    %477 = setAttribute(%474,%475,%476) -> bb205;
+    %477 = invoke-direct $anon/.:setAttribute(%474,%475,%476) -> bb205;
   }
   bb205 {
     %473 = %477;
@@ -1065,20 +1065,20 @@ main() -> nil{
     reachableAttributeFailure = %473;
     %479 = reachableNameFailure is error
     %480 = %479;
-    %481 = println(%480) -> bb207;
+    %481 = invoke-direct ballerina/io:println(%480) -> bb207;
   }
   bb207 {
     %482 = reachableAttributeFailure is error
     %483 = %482;
-    %484 = println(%483) -> bb208;
+    %484 = invoke-direct ballerina/io:println(%483) -> bb208;
   }
   bb208 {
     %485 = reachableChildrenFailure is error
     %486 = %485;
-    %487 = println(%486) -> bb209;
+    %487 = invoke-direct ballerina/io:println(%486) -> bb209;
   }
   bb209 {
-    %488 = println(readonlyReachability) -> bb210;
+    %488 = invoke-direct ballerina/io:println(readonlyReachability) -> bb210;
   }
   bb210 {
     return;

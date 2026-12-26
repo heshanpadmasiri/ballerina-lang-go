@@ -9,11 +9,11 @@ main() -> nil{
     i = %5;
     %7 = ConstantLoad 0
     v[i] = %7;
-    %8 = length(v) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:length(v) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     return;

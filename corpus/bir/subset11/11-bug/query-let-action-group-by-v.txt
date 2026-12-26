@@ -20,7 +20,7 @@ main() -> nil{
     %11 = ConstantLoad 3
     %12 = newArray [int, int, int, never...][%11]{%8, %9, %10}
     $desugar$2 = %12;
-    %14 = length($desugar$2) -> bb1;
+    %14 = invoke-direct ballerina/lang.array:length($desugar$2) -> bb1;
   }
   bb1 {
     $desugar$3 = %14;
@@ -40,10 +40,10 @@ main() -> nil{
     (1, i) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, i)}
-    %3 = push((1, $desugar$1),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$1),%2) -> bb5;
   }
   bb4 {
-    %21 = length($desugar$1) -> bb6;
+    %21 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb6;
   }
   bb5 {
     %5 = (1, $desugar$4);
@@ -73,7 +73,7 @@ main() -> nil{
     %3 = ConstantLoad 0
     %2 = $desugar$7[%3];
     (1, i) = %2;
-    %4 = start one() isolated=false -> bb10;
+    %4 = start invoke-direct $anon/.:one() isolated=false -> bb10;
   }
   bb9 {
     %29 = ConstantLoad 0
@@ -82,11 +82,11 @@ main() -> nil{
     %32 = ConstantLoad 0
     %33 = newArray list[%32]{}
     $desugar$9 = %33;
-    %35 = length($desugar$1) -> bb12;
+    %35 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb12;
   }
   bb10 {
     (1, f) = %4;
-    %5 = push($desugar$7,(1, f)) -> bb11;
+    %5 = invoke-direct ballerina/lang.array:push($desugar$7,(1, f)) -> bb11;
   }
   bb11 {
     %7 = (1, $desugar$6);
@@ -121,17 +121,17 @@ main() -> nil{
     (1, f) = %4;
     %6 = ConstantLoad 1
     %7 = newArray list[%6]{(1, i)}
-    %8 = push((1, $desugar$9),%7) -> bb16;
+    %8 = invoke-direct ballerina/lang.array:push((1, $desugar$9),%7) -> bb16;
   }
   bb15 {
     %42 = ConstantLoad true
     %43 = ConstantLoad false
     %44 = ConstantLoad 2
     %45 = newArray list[%44]{%42, %43}
-    %46 = queryGroup($desugar$8,$desugar$9,%45) -> bb18;
+    %46 = invoke-direct ballerina/lang.__internal:queryGroup($desugar$8,$desugar$9,%45) -> bb18;
   }
   bb16 {
-    %9 = push((1, $desugar$8),$desugar$12) -> bb17;
+    %9 = invoke-direct ballerina/lang.array:push((1, $desugar$8),$desugar$12) -> bb17;
   }
   bb17 {
     %11 = (1, $desugar$11);
@@ -144,7 +144,7 @@ main() -> nil{
   }
   bb18 {
     $desugar$13 = %46;
-    %48 = length($desugar$13) -> bb19;
+    %48 = invoke-direct ballerina/lang.array:length($desugar$13) -> bb19;
   }
   bb19 {
     $desugar$14 = %48;
@@ -172,11 +172,11 @@ main() -> nil{
     %7 = newArray [future<int>...][%6]{}
     $desugar$17 = %7;
     $desugar$18 = (1, f);
-    %10 = length($desugar$18) -> bb23;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$18) -> bb23;
   }
   bb22 {
     r = $desugar$0;
-    %56 = println(r) -> bb30;
+    %56 = invoke-direct ballerina/io:println(r) -> bb30;
   }
   bb23 {
     $desugar$19 = %10;
@@ -193,10 +193,10 @@ main() -> nil{
   bb25 {
     PushScopeFrame 6
     %0 = (1, $desugar$18)[(1, $desugar$20)];
-    %1 = push((1, $desugar$17),%0) -> bb27;
+    %1 = invoke-direct ballerina/lang.array:push((1, $desugar$17),%0) -> bb27;
   }
   bb26 {
-    %17 = length($desugar$17) -> bb28;
+    %17 = invoke-direct ballerina/lang.array:length($desugar$17) -> bb28;
   }
   bb27 {
     %3 = (1, $desugar$20);
@@ -210,7 +210,7 @@ main() -> nil{
   bb28 {
     %18 = ConstantLoad 2
     %19 = newArray [int...][%18]{(1, i), %17}
-    %20 = push((1, $desugar$0),%19) -> bb29;
+    %20 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%19) -> bb29;
   }
   bb29 {
     %22 = (1, $desugar$15);

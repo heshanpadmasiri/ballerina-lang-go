@@ -33,17 +33,17 @@ class Counter {
 }
 read(isolated object { isolated function get() returns int; private int n }) -> int{
   bb0 {
-    %2 = createLatch() -> bb1;
+    %2 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %2;
     %5 = closure_fp $anon/.:$worker:read:w
     $desugar$2 = %5;
-    %7 = start $desugar$2() isolated=true -> bb2;
+    %7 = start invoke-indirect $desugar$2() as () isolated=true -> bb2;
   }
   bb2 {
     $desugar$1 = %7;
-    %8 = openLatch($desugar$0) -> bb3;
+    %8 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %9 = wait $desugar$1 -> bb4;
@@ -56,7 +56,7 @@ read(isolated object { isolated function get() returns int; private int n }) -> 
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -71,11 +71,11 @@ main() -> nil{
     GOTO bb4;
   }
   bb4 {
-    %5 = read(%3) -> bb5;
+    %5 = invoke-direct $anon/.:read(%3) -> bb5;
   }
   bb5 {
     %6 = %5;
-    %7 = println(%6) -> bb6;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb6;
   }
   bb6 {
     return;
@@ -83,10 +83,10 @@ main() -> nil{
 }
 $worker:read:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
-    %2 = (1, c).get() -> bb2;
+    %2 = invoke-indirect (1, c).get() as () -> bb2;
   }
   bb2 {
     %0 = %2;

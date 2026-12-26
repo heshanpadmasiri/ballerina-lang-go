@@ -455,7 +455,7 @@ func (bw *birWriter) writeTerminator(buf *bytes.Buffer, term bir.BIRTerminator) 
 		bw.writeStringCPEntry(buf, term.TrueBB.ID.Value())
 		bw.writeStringCPEntry(buf, term.FalseBB.ID.Value())
 	case *bir.Call:
-		bw.writeCallSite(buf, term.CallSite)
+		bw.writeInvocation(buf, term.Invocation)
 		bw.writeCallContinuation(buf, term.LhsOp, term.ThenBB)
 	case *bir.Return:
 	case *bir.Panic:
@@ -467,7 +467,7 @@ func (bw *birWriter) writeTerminator(buf *bytes.Buffer, term bir.BIRTerminator) 
 		bw.writeStringCPEntry(buf, term.LockKey)
 		bw.writeStringCPEntry(buf, term.ThenBB.ID.Value())
 	case *bir.StartAction:
-		bw.writeCallSite(buf, term.Call)
+		bw.writeInvocation(buf, term.Invocation)
 		write(buf, term.IsIsolated)
 		bw.writeCallContinuation(buf, term.LhsOp, term.ThenBB)
 	case *bir.SingleWaitAction:
@@ -490,43 +490,8 @@ func (bw *birWriter) writeTerminator(buf *bytes.Buffer, term bir.BIRTerminator) 
 		}
 		bw.writeOperand(buf, term.LhsOp)
 		bw.writeStringCPEntry(buf, term.ThenBB.ID.Value())
-	case *bir.ResourceFunctionCall:
-		bw.writeCallSite(buf, term.CallSite)
-		bw.writeCallContinuation(buf, term.LhsOp, term.ThenBB)
 	default:
 		panic(fmt.Sprintf("unsupported terminator type: %T", term))
-	}
-}
-
-func (bw *birWriter) writeCallSite(buf *bytes.Buffer, call bir.CallSite) {
-	write(buf, uint8(call.Kind))
-	bw.writeLength(buf, len(call.Args))
-	for i := range call.Args {
-		bw.writeOperand(buf, &call.Args[i])
-	}
-	switch call.Kind {
-	case bir.CallKindFunction, bir.CallKindFunctionPointer, bir.CallKindMethod:
-		bw.writePackageCPEntry(buf, call.CalleePkg)
-		bw.writeStringCPEntry(buf, call.Name.Value())
-		bw.writeStringCPEntry(buf, call.FunctionLookupKey)
-		switch call.Kind {
-		case bir.CallKindFunctionPointer:
-			bw.writeOperand(buf, call.FpOperand)
-		case bir.CallKindMethod:
-			bw.writeOperand(buf, call.Receiver)
-		case bir.CallKindFunction,
-			bir.CallKindResource:
-		}
-	case bir.CallKindResource:
-		bw.writeOperand(buf, call.Receiver)
-		bw.writeStringCPEntry(buf, call.MethodName)
-		bw.writeStringCPEntry(buf, call.MemberName)
-		bw.writeLength(buf, len(call.PathSegments))
-		for i := range call.PathSegments {
-			bw.writeOperand(buf, &call.PathSegments[i])
-		}
-	default:
-		panic(fmt.Sprintf("unsupported call kind: %d", call.Kind))
 	}
 }
 

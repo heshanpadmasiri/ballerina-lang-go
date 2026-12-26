@@ -7,11 +7,11 @@ main() -> nil{
     %4 = ConstantLoad 5
     %5 = - %4;
     %6 = %5;
-    %7 = add(%3,%6) -> bb1;
+    %7 = invoke-direct $anon/.:add(%3,%6) -> bb1;
   }
   bb1 {
     %8 = %7;
-    %9 = println(%8) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     %10 = ConstantLoad 3
@@ -20,18 +20,18 @@ main() -> nil{
     %13 = ConstantLoad 5
     %14 = - %13;
     %15 = %14;
-    %16 = add(%12,%15) -> bb3;
+    %16 = invoke-direct $anon/.:add(%12,%15) -> bb3;
   }
   bb3 {
     %17 = %16;
     %18 = ConstantLoad 11
     %19 = - %18;
     %20 = %19;
-    %21 = add(%17,%20) -> bb4;
+    %21 = invoke-direct $anon/.:add(%17,%20) -> bb4;
   }
   bb4 {
     %22 = %21;
-    %23 = println(%22) -> bb5;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb5;
   }
   bb5 {
     %24 = ConstantLoad 3
@@ -40,7 +40,7 @@ main() -> nil{
     %27 = ConstantLoad 5
     %28 = - %27;
     %29 = %28;
-    %30 = add(%26,%29) -> bb6;
+    %30 = invoke-direct $anon/.:add(%26,%29) -> bb6;
   }
   bb6 {
     %31 = %30;
@@ -50,15 +50,15 @@ main() -> nil{
     %35 = ConstantLoad 9
     %36 = - %35;
     %37 = %36;
-    %38 = add(%34,%37) -> bb7;
+    %38 = invoke-direct $anon/.:add(%34,%37) -> bb7;
   }
   bb7 {
     %39 = %38;
-    %40 = add(%31,%39) -> bb8;
+    %40 = invoke-direct $anon/.:add(%31,%39) -> bb8;
   }
   bb8 {
     %41 = %40;
-    %42 = println(%41) -> bb9;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb9;
   }
   bb9 {
     %43 = ConstantLoad 3
@@ -67,7 +67,7 @@ main() -> nil{
     %46 = ConstantLoad 5
     %47 = - %46;
     %48 = %47;
-    %49 = add(%45,%48) -> bb10;
+    %49 = invoke-direct $anon/.:add(%45,%48) -> bb10;
   }
   bb10 {
     %50 = %49;
@@ -77,22 +77,22 @@ main() -> nil{
     %54 = ConstantLoad 9
     %55 = - %54;
     %56 = %55;
-    %57 = add(%53,%56) -> bb11;
+    %57 = invoke-direct $anon/.:add(%53,%56) -> bb11;
   }
   bb11 {
     %58 = %57;
-    %59 = add(%50,%58) -> bb12;
+    %59 = invoke-direct $anon/.:add(%50,%58) -> bb12;
   }
   bb12 {
     %60 = %59;
     %61 = ConstantLoad 12
     %62 = - %61;
     %63 = %62;
-    %64 = add(%60,%63) -> bb13;
+    %64 = invoke-direct $anon/.:add(%60,%63) -> bb13;
   }
   bb13 {
     %65 = %64;
-    %66 = println(%65) -> bb14;
+    %66 = invoke-direct ballerina/io:println(%65) -> bb14;
   }
   bb14 {
     %67 = ConstantLoad 3
@@ -101,7 +101,7 @@ main() -> nil{
     %70 = ConstantLoad 5
     %71 = - %70;
     %72 = %71;
-    %73 = add(%69,%72) -> bb15;
+    %73 = invoke-direct $anon/.:add(%69,%72) -> bb15;
   }
   bb15 {
     %74 = %73;
@@ -111,11 +111,11 @@ main() -> nil{
     %78 = ConstantLoad 9
     %79 = - %78;
     %80 = %79;
-    %81 = add(%77,%80) -> bb16;
+    %81 = invoke-direct $anon/.:add(%77,%80) -> bb16;
   }
   bb16 {
     %82 = %81;
-    %83 = add(%74,%82) -> bb17;
+    %83 = invoke-direct $anon/.:add(%74,%82) -> bb17;
   }
   bb17 {
     %84 = %83;
@@ -125,15 +125,15 @@ main() -> nil{
     %88 = ConstantLoad 7
     %89 = - %88;
     %90 = %89;
-    %91 = add(%87,%90) -> bb18;
+    %91 = invoke-direct $anon/.:add(%87,%90) -> bb18;
   }
   bb18 {
     %92 = %91;
-    %93 = add(%84,%92) -> bb19;
+    %93 = invoke-direct $anon/.:add(%84,%92) -> bb19;
   }
   bb19 {
     %94 = %93;
-    %95 = println(%94) -> bb20;
+    %95 = invoke-direct ballerina/io:println(%94) -> bb20;
   }
   bb20 {
     %96 = ConstantLoad 3
@@ -142,7 +142,7 @@ main() -> nil{
     %99 = ConstantLoad 5
     %100 = - %99;
     %101 = %100;
-    %102 = add(%98,%101) -> bb21;
+    %102 = invoke-direct $anon/.:add(%98,%101) -> bb21;
   }
   bb21 {
     %103 = %102;
@@ -152,11 +152,11 @@ main() -> nil{
     %107 = ConstantLoad 9
     %108 = - %107;
     %109 = %108;
-    %110 = add(%106,%109) -> bb22;
+    %110 = invoke-direct $anon/.:add(%106,%109) -> bb22;
   }
   bb22 {
     %111 = %110;
-    %112 = add(%103,%111) -> bb23;
+    %112 = invoke-direct $anon/.:add(%103,%111) -> bb23;
   }
   bb23 {
     %113 = %112;
@@ -166,22 +166,22 @@ main() -> nil{
     %117 = ConstantLoad 7
     %118 = - %117;
     %119 = %118;
-    %120 = add(%116,%119) -> bb24;
+    %120 = invoke-direct $anon/.:add(%116,%119) -> bb24;
   }
   bb24 {
     %121 = %120;
     %122 = ConstantLoad 5
     %123 = - %122;
     %124 = %123;
-    %125 = add(%121,%124) -> bb25;
+    %125 = invoke-direct $anon/.:add(%121,%124) -> bb25;
   }
   bb25 {
     %126 = %125;
-    %127 = add(%113,%126) -> bb26;
+    %127 = invoke-direct $anon/.:add(%113,%126) -> bb26;
   }
   bb26 {
     %128 = %127;
-    %129 = println(%128) -> bb27;
+    %129 = invoke-direct ballerina/io:println(%128) -> bb27;
   }
   bb27 {
     %130 = ConstantLoad 3
@@ -190,7 +190,7 @@ main() -> nil{
     %133 = ConstantLoad 5
     %134 = - %133;
     %135 = %134;
-    %136 = add(%132,%135) -> bb28;
+    %136 = invoke-direct $anon/.:add(%132,%135) -> bb28;
   }
   bb28 {
     %137 = %136;
@@ -200,11 +200,11 @@ main() -> nil{
     %141 = ConstantLoad 9
     %142 = - %141;
     %143 = %142;
-    %144 = add(%140,%143) -> bb29;
+    %144 = invoke-direct $anon/.:add(%140,%143) -> bb29;
   }
   bb29 {
     %145 = %144;
-    %146 = add(%137,%145) -> bb30;
+    %146 = invoke-direct $anon/.:add(%137,%145) -> bb30;
   }
   bb30 {
     %147 = %146;
@@ -214,7 +214,7 @@ main() -> nil{
     %151 = ConstantLoad 7
     %152 = - %151;
     %153 = %152;
-    %154 = add(%150,%153) -> bb31;
+    %154 = invoke-direct $anon/.:add(%150,%153) -> bb31;
   }
   bb31 {
     %155 = %154;
@@ -224,19 +224,19 @@ main() -> nil{
     %159 = ConstantLoad 50
     %160 = - %159;
     %161 = %160;
-    %162 = add(%158,%161) -> bb32;
+    %162 = invoke-direct $anon/.:add(%158,%161) -> bb32;
   }
   bb32 {
     %163 = %162;
-    %164 = add(%155,%163) -> bb33;
+    %164 = invoke-direct $anon/.:add(%155,%163) -> bb33;
   }
   bb33 {
     %165 = %164;
-    %166 = add(%147,%165) -> bb34;
+    %166 = invoke-direct $anon/.:add(%147,%165) -> bb34;
   }
   bb34 {
     %167 = %166;
-    %168 = println(%167) -> bb35;
+    %168 = invoke-direct ballerina/io:println(%167) -> bb35;
   }
   bb35 {
     return;

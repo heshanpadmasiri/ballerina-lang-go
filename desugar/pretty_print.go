@@ -39,6 +39,13 @@ func PrettyPrintFallback(p *ast.PrettyPrinter, node ast.BLangNode) {
 		}
 		p.PrintInner(n.Expr)
 		p.EndNode()
+	case *BLangLocalParamDefaults:
+		p.StartNode()
+		p.PrintString("local-param-defaults")
+		for _, fn := range n.Functions {
+			p.PrintInner(fn)
+		}
+		p.EndNode()
 	default:
 		panic(fmt.Sprintf("desugar pretty printer: unsupported node %T", n)) //nolint:forbidigo // Every desugar-owned node must have a printer case.
 	}

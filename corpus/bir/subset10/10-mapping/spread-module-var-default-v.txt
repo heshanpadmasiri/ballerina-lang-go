@@ -25,14 +25,14 @@ defaulted({| x: int, y: int, z: int, never... |}) -> {| x: int, y: int, z: int, 
 }
 main() -> nil{
   bb0 {
-    %1 = $default$0() -> bb1;
+    %1 = invoke-direct $anon/.:$default$0() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
-    %3 = defaulted($desugar$0) -> bb2;
+    %3 = invoke-direct $anon/.:defaulted($desugar$0) -> bb2;
   }
   bb2 {
-    %4 = println(%3) -> bb3;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb3;
   }
   bb3 {
     %5 = ConstantLoad x
@@ -42,18 +42,18 @@ main() -> nil{
     %9 = ConstantLoad z
     %10 = ConstantLoad 7
     %11 = newMap {| x: int, y: int, z: int, never... |}{%5=%6, %7=%8, %9=%10}
-    %12 = defaulted(%11) -> bb4;
+    %12 = invoke-direct $anon/.:defaulted(%11) -> bb4;
   }
   bb4 {
-    %13 = println(%12) -> bb5;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb5;
   }
   bb5 {
-    %14 = $default$1() -> bb6;
+    %14 = invoke-direct $anon/.:$default$1() -> bb6;
   }
   bb6 {
     $desugar$1 = %14;
     %16 = newObject $anon/.:Box
-    %17 = %16.init($desugar$1) -> bb7;
+    %17 = invoke-direct $anon/.:Box.init(%16,$desugar$1) -> bb7;
   }
   bb7 {
     %19 = %17 is nil
@@ -71,12 +71,12 @@ main() -> nil{
     box = %18;
     %22 = ConstantLoad initial
     %21 = box[%22];
-    %23 = println(%21) -> bb11;
+    %23 = invoke-direct ballerina/io:println(%21) -> bb11;
   }
   bb11 {
     %25 = ConstantLoad value
     %24 = box[%25];
-    %26 = println(%24) -> bb12;
+    %26 = invoke-direct ballerina/io:println(%24) -> bb12;
   }
   bb12 {
     %27 = newObject $anon/.:Box
@@ -87,7 +87,7 @@ main() -> nil{
     %32 = ConstantLoad z
     %33 = ConstantLoad 10
     %34 = newMap {| x: int, y: int, z: int, never... |}{%28=%29, %30=%31, %32=%33}
-    %35 = %27.init(%34) -> bb13;
+    %35 = invoke-direct $anon/.:Box.init(%27,%34) -> bb13;
   }
   bb13 {
     %37 = %35 is nil
@@ -105,12 +105,12 @@ main() -> nil{
     supplied = %36;
     %40 = ConstantLoad value
     %39 = supplied[%40];
-    %41 = println(%39) -> bb17;
+    %41 = invoke-direct ballerina/io:println(%39) -> bb17;
   }
   bb17 {
     %42 = newMap {| base: {| x: int, y: int, never... |}, full: {| x: int, y: int, z: int, never... |}, never... |}{} defaults{base=$anon/.:$default$2, full=$anon/.:$default$3}
     fields = %42;
-    %44 = println(fields) -> bb18;
+    %44 = invoke-direct ballerina/io:println(fields) -> bb18;
   }
   bb18 {
     return;

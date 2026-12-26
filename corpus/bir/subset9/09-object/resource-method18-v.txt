@@ -13,13 +13,13 @@ class foo {
 
   resource get test/[string] foo.$resource$get$test$[string](string) -> nil{
     bb0 {
-      %3 = println(bar) -> bb1;
+      %3 = invoke-direct ballerina/io:println(bar) -> bb1;
     }
     bb1 {
       %5 = ConstantLoad bar
       %4 = self[%5];
       %6 = %4;
-      %7 = println(%6) -> bb2;
+      %7 = invoke-direct ballerina/io:println(%6) -> bb2;
     }
     bb2 {
       return;
@@ -29,7 +29,7 @@ class foo {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:foo
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:foo.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -47,7 +47,7 @@ main() -> nil{
     f = %3;
     %6 = ConstantLoad test
     %7 = ConstantLoad a
-    %8 = f->[%6,%7].$resource$get$test$[string]() -> bb5;
+    %8 = invoke-indirect f->[%6,%7].$resource$get$test$[string]() as () -> bb5;
   }
   bb5 {
     return;

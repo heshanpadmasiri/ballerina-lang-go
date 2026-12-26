@@ -32,7 +32,7 @@ printError(string,nil|boolean|int|float|decimal|string|error|[json...]|{| json..
   }
   bb1 {
     PushScopeFrame 1
-    %0 = println((1, label)) -> bb2;
+    %0 = invoke-direct ballerina/io:println((1, label)) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -51,7 +51,7 @@ printNil(string,nil|boolean|int|float|decimal|string|error|[json...]|{| json... 
   }
   bb1 {
     PushScopeFrame 1
-    %0 = println((1, label)) -> bb2;
+    %0 = invoke-direct ballerina/io:println((1, label)) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -104,7 +104,7 @@ main() -> nil{
   }
   bb5 {
     %1 = ConstantLoad a
-    %2 = get((1, $desugar$0),%1) -> bb6;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$0),%1) -> bb6;
   }
   bb6 {
     %0 = %2;
@@ -156,7 +156,7 @@ main() -> nil{
   }
   bb16 {
     PushScopeFrame 1
-    %0 = println((1, required)) -> bb17;
+    %0 = invoke-direct ballerina/io:println((1, required)) -> bb17;
   }
   bb17 {
     PopScopeFrame
@@ -195,7 +195,7 @@ main() -> nil{
   }
   bb23 {
     %1 = ConstantLoad a
-    %2 = get((1, $desugar$3),%1) -> bb24;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$3),%1) -> bb24;
   }
   bb24 {
     %0 = %2;
@@ -272,7 +272,7 @@ main() -> nil{
   }
   bb38 {
     %1 = ConstantLoad b
-    %2 = get((1, $desugar$6),%1) -> bb39;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$6),%1) -> bb39;
   }
   bb39 {
     %0 = %2;
@@ -319,7 +319,7 @@ main() -> nil{
   }
   bb48 {
     nested = $desugar$7;
-    %13 = println(nested) -> bb49;
+    %13 = invoke-direct ballerina/io:println(nested) -> bb49;
   }
   bb49 {
     $desugar$9 = (1, j);
@@ -353,7 +353,7 @@ main() -> nil{
   }
   bb54 {
     %1 = ConstantLoad a
-    %2 = get((1, $desugar$9),%1) -> bb55;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$9),%1) -> bb55;
   }
   bb55 {
     %0 = %2;
@@ -430,7 +430,7 @@ main() -> nil{
   }
   bb69 {
     %1 = ConstantLoad b
-    %2 = get((1, $desugar$12),%1) -> bb70;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$12),%1) -> bb70;
   }
   bb70 {
     %0 = %2;
@@ -477,7 +477,7 @@ main() -> nil{
   }
   bb79 {
     parenthesized = $desugar$13;
-    %27 = println(parenthesized) -> bb80;
+    %27 = invoke-direct ballerina/io:println(parenthesized) -> bb80;
   }
   bb80 {
     %28 = ConstantLoad a
@@ -517,7 +517,7 @@ main() -> nil{
   }
   bb85 {
     %1 = ConstantLoad a
-    %2 = get((1, $desugar$15),%1) -> bb86;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$15),%1) -> bb86;
   }
   bb86 {
     %0 = %2;
@@ -594,7 +594,7 @@ main() -> nil{
   }
   bb100 {
     %1 = ConstantLoad b
-    %2 = get((1, $desugar$18),%1) -> bb101;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$18),%1) -> bb101;
   }
   bb101 {
     %0 = %2;
@@ -641,7 +641,7 @@ main() -> nil{
   }
   bb110 {
     nestedMap = $desugar$19;
-    %47 = println(nestedMap) -> bb111;
+    %47 = invoke-direct ballerina/io:println(nestedMap) -> bb111;
   }
   bb111 {
     %48 = ConstantLoad present
@@ -651,19 +651,19 @@ main() -> nil{
     %52 = newMap {| nil|int... |}{%48=%49, %50=%51}
     getMap = %52;
     %54 = ConstantLoad present
-    %55 = get(getMap,%54) -> bb112;
+    %55 = invoke-direct ballerina/lang.map:get(getMap,%54) -> bb112;
   }
   bb112 {
     getPresent = %55;
     %57 = getPresent;
-    %58 = println(%57) -> bb113;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb113;
   }
   bb113 {
     GOTO bb114;
   }
   bb114 {
     %60 = ConstantLoad nilValue
-    %61 = get(getMap,%60) -> bb115;
+    %61 = invoke-direct ballerina/lang.map:get(getMap,%60) -> bb115;
   }
   bb115 {
     %59 = %61;
@@ -677,7 +677,7 @@ main() -> nil{
   bb117 {
     PushScopeFrame 2
     %0 = ConstantLoad map get present nil
-    %1 = println(%0) -> bb118;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb118;
   }
   bb118 {
     PopScopeFrame
@@ -689,7 +689,7 @@ main() -> nil{
   }
   bb120 {
     %1 = ConstantLoad missing
-    %2 = get((1, getMap),%1) -> bb121;
+    %2 = invoke-direct ballerina/lang.map:get((1, getMap),%1) -> bb121;
   }
   bb121 {
     %0 = %2;
@@ -703,7 +703,7 @@ main() -> nil{
   bb123 {
     PushScopeFrame 2
     %0 = ConstantLoad map get missing error
-    %1 = println(%0) -> bb124;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb124;
   }
   bb124 {
     PopScopeFrame
@@ -750,7 +750,7 @@ main() -> nil{
   }
   bb132 {
     %1 = ConstantLoad a
-    %2 = get((1, $desugar$21),%1) -> bb133;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$21),%1) -> bb133;
   }
   bb133 {
     %0 = %2;
@@ -804,7 +804,7 @@ main() -> nil{
   }
   bb144 {
     PushScopeFrame 1
-    %0 = println((1, optionalPresent)) -> bb145;
+    %0 = invoke-direct ballerina/io:println((1, optionalPresent)) -> bb145;
   }
   bb145 {
     PopScopeFrame
@@ -844,7 +844,7 @@ main() -> nil{
   }
   bb151 {
     %1 = ConstantLoad missing
-    %2 = get((1, $desugar$24),%1) -> bb152;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$24),%1) -> bb152;
   }
   bb152 {
     %0 = %2;
@@ -890,7 +890,7 @@ main() -> nil{
     GOTO bb161;
   }
   bb161 {
-    %7 = printError(%0,$desugar$25) -> bb162;
+    %7 = invoke-direct $anon/.:printError(%0,$desugar$25) -> bb162;
   }
   bb162 {
     %8 = ConstantLoad optional missing
@@ -933,7 +933,7 @@ main() -> nil{
   }
   bb169 {
     %1 = ConstantLoad missing
-    %2 = get((1, $desugar$27),%1) -> bb170;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$27),%1) -> bb170;
   }
   bb170 {
     %0 = %2;
@@ -981,7 +981,7 @@ main() -> nil{
     GOTO bb180;
   }
   bb180 {
-    %15 = printNil(%8,$desugar$28) -> bb181;
+    %15 = invoke-direct $anon/.:printNil(%8,$desugar$28) -> bb181;
   }
   bb181 {
     $desugar$30 = (4, j);
@@ -1015,7 +1015,7 @@ main() -> nil{
   }
   bb186 {
     %1 = ConstantLoad presentNil
-    %2 = get((1, $desugar$30),%1) -> bb187;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$30),%1) -> bb187;
   }
   bb187 {
     %0 = %2;
@@ -1068,7 +1068,7 @@ main() -> nil{
   bb197 {
     PushScopeFrame 2
     %0 = ConstantLoad required present nil
-    %1 = println(%0) -> bb198;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb198;
   }
   bb198 {
     PopScopeFrame
@@ -1107,7 +1107,7 @@ main() -> nil{
   }
   bb204 {
     %1 = ConstantLoad absent
-    %2 = get((1, $desugar$33),%1) -> bb205;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$33),%1) -> bb205;
   }
   bb205 {
     %0 = %2;
@@ -1159,7 +1159,7 @@ main() -> nil{
   bb215 {
     PushScopeFrame 2
     %0 = ConstantLoad required absent differs
-    %1 = println(%0) -> bb216;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb216;
   }
   bb216 {
     PopScopeFrame
@@ -1201,7 +1201,7 @@ main() -> nil{
   }
   bb222 {
     %1 = ConstantLoad value
-    %2 = get((1, $desugar$36),%1) -> bb223;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$36),%1) -> bb223;
   }
   bb223 {
     %0 = %2;
@@ -1247,7 +1247,7 @@ main() -> nil{
     GOTO bb232;
   }
   bb232 {
-    %9 = printError(%2,$desugar$37) -> bb233;
+    %9 = invoke-direct $anon/.:printError(%2,$desugar$37) -> bb233;
   }
   bb233 {
     %10 = ConstantLoad optional nil receiver
@@ -1290,7 +1290,7 @@ main() -> nil{
   }
   bb240 {
     %1 = ConstantLoad value
-    %2 = get((1, $desugar$39),%1) -> bb241;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$39),%1) -> bb241;
   }
   bb241 {
     %0 = %2;
@@ -1338,7 +1338,7 @@ main() -> nil{
     GOTO bb251;
   }
   bb251 {
-    %17 = printNil(%10,$desugar$40) -> bb252;
+    %17 = invoke-direct $anon/.:printNil(%10,$desugar$40) -> bb252;
   }
   bb252 {
     %18 = ConstantLoad 1
@@ -1375,7 +1375,7 @@ main() -> nil{
   }
   bb257 {
     %1 = ConstantLoad value
-    %2 = get((1, $desugar$42),%1) -> bb258;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$42),%1) -> bb258;
   }
   bb258 {
     %0 = %2;
@@ -1421,7 +1421,7 @@ main() -> nil{
     GOTO bb267;
   }
   bb267 {
-    %27 = printError(%20,$desugar$43) -> bb268;
+    %27 = invoke-direct $anon/.:printError(%20,$desugar$43) -> bb268;
   }
   bb268 {
     %28 = ConstantLoad optional non-mapping receiver
@@ -1464,7 +1464,7 @@ main() -> nil{
   }
   bb275 {
     %1 = ConstantLoad value
-    %2 = get((1, $desugar$45),%1) -> bb276;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$45),%1) -> bb276;
   }
   bb276 {
     %0 = %2;
@@ -1512,7 +1512,7 @@ main() -> nil{
     GOTO bb286;
   }
   bb286 {
-    %35 = printError(%28,$desugar$46) -> bb287;
+    %35 = invoke-direct $anon/.:printError(%28,$desugar$46) -> bb287;
   }
   bb287 {
     %36 = ConstantLoad propagated earlier error
@@ -1547,7 +1547,7 @@ main() -> nil{
   }
   bb292 {
     %1 = ConstantLoad missing
-    %2 = get((1, $desugar$48),%1) -> bb293;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$48),%1) -> bb293;
   }
   bb293 {
     %0 = %2;
@@ -1624,7 +1624,7 @@ main() -> nil{
   }
   bb307 {
     %1 = ConstantLoad next
-    %2 = get((1, $desugar$51),%1) -> bb308;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$51),%1) -> bb308;
   }
   bb308 {
     %0 = %2;
@@ -1670,7 +1670,7 @@ main() -> nil{
     GOTO bb317;
   }
   bb317 {
-    %49 = printError(%36,$desugar$52) -> bb318;
+    %49 = invoke-direct $anon/.:printError(%36,$desugar$52) -> bb318;
   }
   bb318 {
     %50 = ConstantLoad required
@@ -1684,7 +1684,7 @@ main() -> nil{
     %59 = ConstantLoad required
     %58 = openJSON[%59];
     openJSONRequired = %58;
-    %61 = println(openJSONRequired) -> bb319;
+    %61 = invoke-direct ballerina/io:println(openJSONRequired) -> bb319;
   }
   bb319 {
     openJSONMap = openJSON;
@@ -1719,7 +1719,7 @@ main() -> nil{
   }
   bb324 {
     %1 = ConstantLoad nested
-    %2 = get((1, $desugar$54),%1) -> bb325;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$54),%1) -> bb325;
   }
   bb325 {
     %0 = %2;
@@ -1796,7 +1796,7 @@ main() -> nil{
   }
   bb339 {
     %1 = ConstantLoad value
-    %2 = get((1, $desugar$57),%1) -> bb340;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$57),%1) -> bb340;
   }
   bb340 {
     %0 = %2;
@@ -1843,10 +1843,10 @@ main() -> nil{
   }
   bb349 {
     openJSONValue = $desugar$58;
-    %76 = println(openJSONValue) -> bb350;
+    %76 = invoke-direct ballerina/io:println(openJSONValue) -> bb350;
   }
   bb350 {
-    %77 = receiver() -> bb351;
+    %77 = invoke-direct $anon/.:receiver() -> bb351;
   }
   bb351 {
     $desugar$60 = %77;
@@ -1880,7 +1880,7 @@ main() -> nil{
   }
   bb356 {
     %1 = ConstantLoad value
-    %2 = get((1, $desugar$60),%1) -> bb357;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$60),%1) -> bb357;
   }
   bb357 {
     %0 = %2;
@@ -1927,10 +1927,10 @@ main() -> nil{
   }
   bb366 {
     evaluatedOnce = $desugar$61;
-    %85 = println(evaluatedOnce) -> bb367;
+    %85 = invoke-direct ballerina/io:println(evaluatedOnce) -> bb367;
   }
   bb367 {
-    %86 = println(evaluations) -> bb368;
+    %86 = invoke-direct ballerina/io:println(evaluations) -> bb368;
   }
   bb368 {
     %87 = ConstantLoad name
@@ -1970,7 +1970,7 @@ main() -> nil{
   }
   bb373 {
     %1 = ConstantLoad name
-    %2 = get((1, $desugar$63),%1) -> bb374;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$63),%1) -> bb374;
   }
   bb374 {
     %0 = %2;
@@ -2016,7 +2016,7 @@ main() -> nil{
     GOTO bb383;
   }
   bb383 {
-    %99 = println($desugar$64) -> bb384;
+    %99 = invoke-direct ballerina/io:println($desugar$64) -> bb384;
   }
   bb384 {
     $desugar$66 = user;
@@ -2050,7 +2050,7 @@ main() -> nil{
   }
   bb389 {
     %1 = ConstantLoad age
-    %2 = get((1, $desugar$66),%1) -> bb390;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$66),%1) -> bb390;
   }
   bb390 {
     %0 = %2;
@@ -2096,10 +2096,10 @@ main() -> nil{
     GOTO bb399;
   }
   bb399 {
-    %106 = println($desugar$67) -> bb400;
+    %106 = invoke-direct ballerina/io:println($desugar$67) -> bb400;
   }
   bb400 {
-    %107 = strictAccesses() -> bb401;
+    %107 = invoke-direct $anon/.:strictAccesses() -> bb401;
   }
   bb401 {
     PopScopeFrame
@@ -2149,11 +2149,11 @@ strictAccesses() -> nil{
     %5 = rec[%6];
     recordValue = %5;
     %8 = recordValue;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     %10 = newObject $anon/.:Counter
-    %11 = %10.init() -> bb2;
+    %11 = invoke-direct $anon/.:Counter.init(%10) -> bb2;
   }
   bb2 {
     %13 = %11 is nil
@@ -2172,7 +2172,7 @@ strictAccesses() -> nil{
     %16 = ConstantLoad value
     %15 = counter[%16];
     %17 = %15;
-    %18 = println(%17) -> bb6;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb6;
   }
   bb6 {
     %19 = ConstantLoad fixed
@@ -2185,7 +2185,7 @@ strictAccesses() -> nil{
     %26 = ConstantLoad fixed
     %25 = openRecord[%26];
     %27 = %25;
-    %28 = println(%27) -> bb7;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb7;
   }
   bb7 {
     return;

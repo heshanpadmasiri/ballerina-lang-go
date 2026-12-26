@@ -9,7 +9,7 @@ main() -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad map<any>
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -23,7 +23,7 @@ main() -> nil{
   bb4 {
     PushScopeFrame 2
     %0 = ConstantLoad map<string>
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -37,7 +37,7 @@ main() -> nil{
   bb7 {
     PushScopeFrame 2
     %0 = ConstantLoad map<int?>
-    %1 = println(%0) -> bb8;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb8;
   }
   bb8 {
     PopScopeFrame
@@ -51,7 +51,7 @@ main() -> nil{
   bb10 {
     PushScopeFrame 2
     %0 = ConstantLoad map<int|string>
-    %1 = println(%0) -> bb11;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb11;
   }
   bb11 {
     PopScopeFrame

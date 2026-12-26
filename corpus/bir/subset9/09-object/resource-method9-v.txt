@@ -11,7 +11,7 @@ class foo {
     bb0 {
       %4 = ConstantLoad get test/
       %3 = + %4 name;
-      %5 = println(%3) -> bb1;
+      %5 = invoke-direct ballerina/io:println(%3) -> bb1;
     }
     bb1 {
       return;
@@ -21,11 +21,11 @@ class foo {
   resource get other/[int] foo.$resource$get$other$[int](int) -> nil{
     bb0 {
       %3 = ConstantLoad get other
-      %4 = println(%3) -> bb1;
+      %4 = invoke-direct ballerina/io:println(%3) -> bb1;
     }
     bb1 {
       %5 = id;
-      %6 = println(%5) -> bb2;
+      %6 = invoke-direct ballerina/io:println(%5) -> bb2;
     }
     bb2 {
       return;
@@ -36,7 +36,7 @@ class foo {
     bb0 {
       %4 = ConstantLoad post test/
       %3 = + %4 name;
-      %5 = println(%3) -> bb1;
+      %5 = invoke-direct ballerina/io:println(%3) -> bb1;
     }
     bb1 {
       return;
@@ -46,7 +46,7 @@ class foo {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:foo
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:foo.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -64,18 +64,18 @@ main() -> nil{
     f = %3;
     %6 = ConstantLoad test
     %7 = ConstantLoad a
-    %8 = f->[%6,%7].$resource$get$test$[string]() -> bb5;
+    %8 = invoke-indirect f->[%6,%7].$resource$get$test$[string]() as () -> bb5;
   }
   bb5 {
     %9 = ConstantLoad other
     %10 = ConstantLoad 42
     %11 = %10;
-    %12 = f->[%9,%11].$resource$get$other$[int]() -> bb6;
+    %12 = invoke-indirect f->[%9,%11].$resource$get$other$[int]() as () -> bb6;
   }
   bb6 {
     %13 = ConstantLoad test
     %14 = ConstantLoad b
-    %15 = f->[%13,%14].$resource$post$test$[string]() -> bb7;
+    %15 = invoke-indirect f->[%13,%14].$resource$post$test$[string]() as () -> bb7;
   }
   bb7 {
     return;

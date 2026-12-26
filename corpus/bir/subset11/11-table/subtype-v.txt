@@ -9,7 +9,7 @@ main() -> nil{
     d = keyless;
     %7 = newGenericTable readonly&table<readonly&{| id: int, name: string, never... |}> key() []
     ro = %7;
-    %9 = println(a,b,c,d,ro) -> bb1;
+    %9 = invoke-direct ballerina/io:println(a,b,c,d,ro) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad id
@@ -21,7 +21,7 @@ main() -> nil{
     keyId = %15;
     e = keyId;
     f = e;
-    %19 = println(f) -> bb2;
+    %19 = invoke-direct ballerina/io:println(f) -> bb2;
   }
   bb2 {
     return;

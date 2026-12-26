@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = whileInForeach() -> bb1;
+    %1 = invoke-direct $anon/.:whileInForeach() -> bb1;
   }
   bb1 {
     return;
@@ -48,7 +48,7 @@ whileInForeach() -> nil{
     %6 = (1, j);
     %0 = + %5 %6;
     %7 = %0;
-    %8 = println(%7) -> bb7;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb7;
   }
   bb6 {
     %8 = (1, $desugar$0);

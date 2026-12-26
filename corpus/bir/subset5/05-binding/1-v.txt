@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 foo(string) -> string{
   bb0 {
-    %2 = println(str) -> bb1;
+    %2 = invoke-direct ballerina/io:println(str) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad test string2
@@ -18,7 +18,7 @@ main() -> nil{
     %5 = ConstantLoad true
     _ = %5;
     %7 = ConstantLoad test string1
-    %8 = foo(%7) -> bb1;
+    %8 = invoke-direct $anon/.:foo(%7) -> bb1;
   }
   bb1 {
     _ = %8;

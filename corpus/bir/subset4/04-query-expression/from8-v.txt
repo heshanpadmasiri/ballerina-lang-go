@@ -32,7 +32,7 @@ main() -> nil{
     %6 = newArray [int...][%5]{%1, %2, %3, %4}
     xs = %6;
     $desugar$0 = xs;
-    %9 = length($desugar$0) -> bb1;
+    %9 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %9;
@@ -53,14 +53,14 @@ main() -> nil{
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, x) = %0;
     %1 = (1, x);
-    %2 = keyFor(%1) -> bb5;
+    %2 = invoke-direct $anon/.:keyFor(%1) -> bb5;
   }
   bb4 {
     out = $desugar$2;
     %21 = ConstantLoad a
     %20 = out[%21];
     %22 = %20;
-    %23 = println(%22) -> bb6;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb6;
   }
   bb5 {
     %3 = ConstantLoad 2
@@ -83,7 +83,7 @@ main() -> nil{
     %25 = ConstantLoad b
     %24 = out[%25];
     %26 = %24;
-    %27 = println(%26) -> bb7;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb7;
   }
   bb7 {
     return;

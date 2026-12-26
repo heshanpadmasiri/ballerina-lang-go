@@ -38,10 +38,10 @@ class StrFn {
 }
 main() -> nil{
   bb0 {
-    %1 = f.kind() -> bb1;
+    %1 = invoke-indirect f.kind() as () -> bb1;
   }
   bb1 {
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     return;

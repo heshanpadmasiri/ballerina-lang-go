@@ -4,7 +4,7 @@ main() -> nil{
     %1 = ConstantLoad whoops
     %2 = newError error(%1)
     err = %2;
-    %4 = println(err) -> bb1;
+    %4 = invoke-direct ballerina/io:println(err) -> bb1;
   }
   bb1 {
     return;

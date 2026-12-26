@@ -7,7 +7,7 @@ main() -> nil{
     r = %3;
     %5 = r is {| f: function(int, string...) returns int, never... |}
     %6 = %5;
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     %8 = r is {| f: function(int, string...) returns int, never... |}
@@ -22,11 +22,11 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad a
     %6 = ConstantLoad b
-    %7 = selected(%4,%5,%6) -> bb3;
+    %7 = invoke-indirect selected(%4,%5,%6) as () -> bb3;
   }
   bb3 {
     %8 = %7;
-    %9 = println(%8) -> bb4;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb4;
   }
   bb4 {
     PopScopeFrame
@@ -41,7 +41,7 @@ main() -> nil{
 $anonFunc$_0(int,[string...]...) -> int{
   bb0 {
     %4 = n;
-    %5 = length(rest) -> bb1;
+    %5 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
   }
   bb1 {
     %6 = %5;

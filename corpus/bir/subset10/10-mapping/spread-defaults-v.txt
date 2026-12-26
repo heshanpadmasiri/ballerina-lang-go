@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 tracedDefault() -> int{
   bb0 {
     %1 = ConstantLoad default evaluated
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad 7
@@ -18,7 +18,7 @@ main() -> nil{
     only = %3;
     %5 = newMap {| x: int, y: int, never... |}{...only} defaults{y=$anon/.:$default$0}
     filled = %5;
-    %7 = println(filled) -> bb1;
+    %7 = invoke-direct ballerina/io:println(filled) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad x
@@ -29,7 +29,7 @@ main() -> nil{
     complete = %12;
     %14 = newMap {| x: int, y: int, never... |}{...complete} defaults{y=$anon/.:$default$0}
     supplied = %14;
-    %16 = println(supplied) -> bb2;
+    %16 = invoke-direct ballerina/io:println(supplied) -> bb2;
   }
   bb2 {
     %17 = ConstantLoad x
@@ -40,7 +40,7 @@ main() -> nil{
     present = %21;
     %23 = newMap {| x: int, y: int, never... |}{...present} defaults{y=$anon/.:$default$0}
     fromOptional = %23;
-    %25 = println(fromOptional) -> bb3;
+    %25 = invoke-direct ballerina/io:println(fromOptional) -> bb3;
   }
   bb3 {
     %26 = ConstantLoad x
@@ -49,7 +49,7 @@ main() -> nil{
     absent = %28;
     %30 = newMap {| x: int, y: int, never... |}{...absent} defaults{y=$anon/.:$default$0}
     defaulted = %30;
-    %32 = println(defaulted) -> bb4;
+    %32 = invoke-direct ballerina/io:println(defaulted) -> bb4;
   }
   bb4 {
     return;
@@ -57,7 +57,7 @@ main() -> nil{
 }
 $default$0() -> int{
   bb0 {
-    %1 = tracedDefault() -> bb1;
+    %1 = invoke-direct $anon/.:tracedDefault() -> bb1;
   }
   bb1 {
     %0 = %1;

@@ -28,37 +28,37 @@ main() -> nil{
     v4 = %24;
     %26 = == v1 v1;
     %27 = %26;
-    %28 = println(%27) -> bb1;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb1;
   }
   bb1 {
     %29 = == v1 v2;
     %30 = %29;
-    %31 = println(%30) -> bb2;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb2;
   }
   bb2 {
     %32 = == v1 v3;
     %33 = %32;
-    %34 = println(%33) -> bb3;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb3;
   }
   bb3 {
     %35 = == v1 v4;
     %36 = %35;
-    %37 = println(%36) -> bb4;
+    %37 = invoke-direct ballerina/io:println(%36) -> bb4;
   }
   bb4 {
     %38 = == v4 v1;
     %39 = %38;
-    %40 = println(%39) -> bb5;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb5;
   }
   bb5 {
     %41 = === v1 v1;
     %42 = %41;
-    %43 = println(%42) -> bb6;
+    %43 = invoke-direct ballerina/io:println(%42) -> bb6;
   }
   bb6 {
     %44 = === v1 v2;
     %45 = %44;
-    %46 = println(%45) -> bb7;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb7;
   }
   bb7 {
     return;

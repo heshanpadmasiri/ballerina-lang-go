@@ -11,7 +11,7 @@ main() -> nil{
     arr = %7;
     %9 = ConstantLoad v
     $desugar$0 = arr;
-    %11 = length($desugar$0) -> bb1;
+    %11 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %11;
@@ -30,7 +30,7 @@ main() -> nil{
     %27 = ConstantLoad 0
     %28 = newArray list[%27]{}
     $desugar$6 = %28;
-    %30 = push($desugar$6,$desugar$5) -> bb2;
+    %30 = invoke-direct ballerina/lang.array:push($desugar$6,$desugar$5) -> bb2;
   }
   bb2 {
     %31 = ConstantLoad 0
@@ -56,7 +56,7 @@ main() -> nil{
     %36 = ConstantLoad true
     %37 = ConstantLoad 1
     %38 = newArray list[%37]{%36}
-    %39 = querySort($desugar$3,%38,$desugar$4,$desugar$6) -> bb11;
+    %39 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%38,$desugar$4,$desugar$6) -> bb11;
   }
   bb6 {
     PushScopeFrame 4
@@ -72,14 +72,14 @@ main() -> nil{
   bb7 {
     %3 = ConstantLoad 1
     %4 = newArray list[%3]{(1, y)}
-    %5 = push((1, $desugar$3),%4) -> bb8;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%4) -> bb8;
   }
   bb8 {
     %6 = (1, $desugar$7);
-    %7 = push((1, $desugar$4),%6) -> bb9;
+    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%6) -> bb9;
   }
   bb9 {
-    %8 = push((1, $desugar$5),(1, y)) -> bb10;
+    %8 = invoke-direct ballerina/lang.array:push((1, $desugar$5),(1, y)) -> bb10;
   }
   bb10 {
     %10 = (1, $desugar$7);
@@ -91,7 +91,7 @@ main() -> nil{
     GOTO bb3;
   }
   bb11 {
-    %40 = length($desugar$4) -> bb12;
+    %40 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb12;
   }
   bb12 {
     $desugar$8 = %40;
@@ -141,7 +141,7 @@ main() -> nil{
     %57 = ConstantLoad 1
     %58 = newMap {| m: int, v: [int...], never... |}{%9=$desugar$2, %56=%57}
     r = %58;
-    %60 = println(r) -> bb21;
+    %60 = invoke-direct ballerina/io:println(r) -> bb21;
   }
   bb18 {
     PushScopeFrame 4
@@ -164,7 +164,7 @@ main() -> nil{
     %12 = %11;
     %10 = * (1, y) %12;
     %13 = %10;
-    %14 = push((1, $desugar$2),%13) -> bb20;
+    %14 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%13) -> bb20;
   }
   bb20 {
     %16 = (1, $desugar$9);
@@ -178,7 +178,7 @@ main() -> nil{
   bb21 {
     %61 = r is {| m: int, v: [int...], never... |}
     %62 = %61;
-    %63 = println(%62) -> bb22;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb22;
   }
   bb22 {
     return;

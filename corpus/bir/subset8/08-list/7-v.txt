@@ -5,28 +5,28 @@ main() -> nil{
     %2 = ConstantLoad 2
     %3 = ConstantLoad 2
     %4 = newArray list[%3]{%1, %2}
-    %5 = foo(%4) -> bb1;
+    %5 = invoke-direct $anon/.:foo(%4) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad 2
     %7 = ConstantLoad 3
     %8 = ConstantLoad 2
     %9 = newArray list[%8]{%6, %7}
-    %10 = foo(%9) -> bb2;
+    %10 = invoke-direct $anon/.:foo(%9) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad 2
     %12 = ConstantLoad 3
     %13 = ConstantLoad 2
     %14 = newArray [int...][%13]{%11, %12}
-    %15 = foo1(%14) -> bb3;
+    %15 = invoke-direct $anon/.:foo1(%14) -> bb3;
   }
   bb3 {
     %16 = ConstantLoad 2
     %17 = ConstantLoad 3
     %18 = ConstantLoad 2
     %19 = newArray [2, 3, never...][%18]{%16, %17}
-    %20 = foo2(%19) -> bb4;
+    %20 = invoke-direct $anon/.:foo2(%19) -> bb4;
   }
   bb4 {
     return;
@@ -40,7 +40,7 @@ foo(any) -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -54,7 +54,7 @@ foo(any) -> nil{
   bb4 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -68,7 +68,7 @@ foo(any) -> nil{
   bb7 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb8;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb8;
   }
   bb8 {
     PopScopeFrame
@@ -77,7 +77,7 @@ foo(any) -> nil{
   bb9 {
     PushScopeFrame 2
     %0 = ConstantLoad a is any
-    %1 = println(%0) -> bb10;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb10;
   }
   bb10 {
     PopScopeFrame
@@ -97,7 +97,7 @@ foo1([int...]) -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -111,7 +111,7 @@ foo1([int...]) -> nil{
   bb4 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -120,7 +120,7 @@ foo1([int...]) -> nil{
   bb6 {
     PushScopeFrame 2
     %0 = ConstantLoad a is int[]
-    %1 = println(%0) -> bb7;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -139,7 +139,7 @@ foo2([2, 3, never...]) -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad a is [2,3]
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame

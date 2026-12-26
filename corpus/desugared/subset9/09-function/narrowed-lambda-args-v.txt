@@ -40,15 +40,11 @@
               (block-function-body (position 29:112 31:6)
                 (return (position 30:9 30:22)
                   (simple-var-ref (position 30:16 30:21) value (position 30:16 30:21)))))))))
-      (var-def (position 32:39 32:41)
-        (variable (position 32:39 32:41) $desugar$0 (position <built-in>)))
-      (assignment (position 32:39 32:41)
-        (simple-var-ref (position 32:39 32:41) $desugar$0 (position <built-in>))
-        (lambda (position 32:39 32:41)
-          (function (position 32:39 32:41) $default$1 (position 32:39 32:41) () ()
-            (block-function-body (position 32:39 32:41)
-              (return (position 32:39 32:41)
-                (literal (position 32:39 32:41) 30))))))
+      (local-param-defaults (position 32:39 32:41)
+      (function (position 32:39 32:41) $default$1 (position 32:39 32:41) () ()
+        (block-function-body (position 32:39 32:41)
+          (return (position 32:39 32:41)
+            (literal (position 32:39 32:41) 30)))))
       (if (position 32:5 37:6)
         (type-test-expr is (position 32:8 32:56)
           (simple-var-ref (position 32:8 32:16) narrowed (position 32:8 32:16))
@@ -63,15 +59,11 @@
               (invocation (position 33:20 33:36) narrowed (position 33:20 33:28) (
                 (literal (position 33:33 33:35) 12))))))) (
         (block-stmt (position 32:5 37:6)
-          (var-def (position 34:44 34:46)
-            (variable (position 34:44 34:46) $desugar$1 (position <built-in>)))
-          (assignment (position 34:44 34:46)
-            (simple-var-ref (position 34:44 34:46) $desugar$1 (position <built-in>))
-            (lambda (position 34:44 34:46)
-              (function (position 34:44 34:46) $default$2 (position 34:44 34:46) () ()
-                (block-function-body (position 34:44 34:46)
-                  (return (position 34:44 34:46)
-                    (literal (position 34:44 34:46) 20))))))
+          (local-param-defaults (position 34:44 34:46)
+          (function (position 34:44 34:46) $default$2 (position 34:44 34:46) () ()
+            (block-function-body (position 34:44 34:46)
+              (return (position 34:44 34:46)
+                (literal (position 34:44 34:46) 20)))))
           (if (position 34:12 37:6)
             (type-test-expr is (position 34:15 34:59)
               (simple-var-ref (position 34:15 34:23) narrowed (position 34:15 34:23))
@@ -83,12 +75,7 @@
             (block-stmt (position 34:60 37:6)
               (expression-stmt (position 35:9 35:32)
                 (invocation (position 35:9 35:31) io (position 35:9 35:11) println (position 35:12 35:19) (
-                  (expression-thunk (position 35:20 35:30)
-                  (var-def (position 35:20 35:30)
-                    (variable (position 35:20 35:30) $desugar$2 (position <built-in>) (expr
-                      (invocation (position 35:20 35:30) $desugar$1 (position <built-in>) ()))))
-                  (invocation (position 35:20 35:30) narrowed (position 35:20 35:28) (
-                    (simple-var-ref (position 35:20 35:30) $desugar$2 (position <built-in>))))))))
+                  (invocation (position 35:20 35:30) narrowed (position 35:20 35:28) ( <default> (position 35:20 35:30))))))
               (expression-stmt (position 36:9 36:38)
                 (invocation (position 36:9 36:37) io (position 36:9 36:11) println (position 36:12 36:19) (
                   (invocation (position 36:20 36:36) narrowed (position 36:20 36:28) (
@@ -158,12 +145,7 @@
           (block-stmt (position 49:39 52:6)
             (expression-stmt (position 50:9 50:37)
               (invocation (position 50:9 50:36) io (position 50:9 50:11) println (position 50:12 50:19) (
-                (expression-thunk (position 50:20 50:35)
-                (var-def (position 50:20 50:35)
-                  (variable (position 50:20 50:35) $desugar$3 (position <built-in>) (expr
-                    (invocation (position 50:20 50:35) $default$0 (position <built-in>) ()))))
-                (invocation (position 50:20 50:35) narrowedAlias (position 50:20 50:33) (
-                  (simple-var-ref (position 50:20 50:35) $desugar$3 (position <built-in>))))))))
+                (invocation (position 50:20 50:35) narrowedAlias (position 50:20 50:33) ( <default> (position 50:20 50:35))))))
             (expression-stmt (position 51:9 51:43)
               (invocation (position 51:9 51:42) io (position 51:9 51:11) println (position 51:12 51:19) (
                 (invocation (position 51:20 51:41) narrowedAlias (position 51:20 51:33) (
@@ -186,15 +168,11 @@
                   (block-function-body (position 54:84 56:6)
                     (return (position 55:9 55:22)
                       (simple-var-ref (position 55:16 55:21) value (position 55:16 55:21)))))))))
-          (var-def (position 57:37 57:38)
-            (variable (position 57:37 57:38) $desugar$4 (position <built-in>)))
-          (assignment (position 57:37 57:38)
-            (simple-var-ref (position 57:37 57:38) $desugar$4 (position <built-in>))
-            (lambda (position 57:37 57:38)
-              (function (position 57:37 57:38) $default$3 (position 57:37 57:38) () ()
-                (block-function-body (position 57:37 57:38)
-                  (return (position 57:37 57:38)
-                    (literal (position 57:37 57:38) 7))))))
+          (local-param-defaults (position 57:37 57:38)
+          (function (position 57:37 57:38) $default$3 (position 57:37 57:38) () ()
+            (block-function-body (position 57:37 57:38)
+              (return (position 57:37 57:38)
+                (literal (position 57:37 57:38) 7)))))
           (if (position 57:5 62:6)
             (type-test-expr !is (position 57:8 57:51)
               (simple-var-ref (position 57:8 57:15) negated (position 57:8 57:15))
@@ -210,12 +188,7 @@
             (block-stmt (position 59:12 62:6)
               (expression-stmt (position 60:9 60:31)
                 (invocation (position 60:9 60:30) io (position 60:9 60:11) println (position 60:12 60:19) (
-                  (expression-thunk (position 60:20 60:29)
-                  (var-def (position 60:20 60:29)
-                    (variable (position 60:20 60:29) $desugar$5 (position <built-in>) (expr
-                      (invocation (position 60:20 60:29) $desugar$4 (position <built-in>) ()))))
-                  (invocation (position 60:20 60:29) negated (position 60:20 60:27) (
-                    (simple-var-ref (position 60:20 60:29) $desugar$5 (position <built-in>))))))))
+                  (invocation (position 60:20 60:29) negated (position 60:20 60:27) ( <default> (position 60:20 60:29))))))
               (expression-stmt (position 61:9 61:37)
                 (invocation (position 61:9 61:36) io (position 61:9 61:11) println (position 61:12 61:19) (
                   (invocation (position 61:20 61:35) negated (position 61:20 61:27) (

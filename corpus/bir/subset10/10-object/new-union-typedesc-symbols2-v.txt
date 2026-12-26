@@ -41,7 +41,7 @@ main() -> nil{
     %4 = fp $anon/.:$default$0
     $desugar$0 = %4;
     %6 = v is {| a: int, never... |}
-    %7 = %3.init(%6) -> bb1;
+    %7 = invoke-direct $anon/.:First.init(%3,%6) -> bb1;
   }
   bb1 {
     %9 = %7 is nil
@@ -57,10 +57,10 @@ main() -> nil{
   }
   bb4 {
     a = %8;
-    %11 = a.kind() -> bb5;
+    %11 = invoke-indirect a.kind() as () -> bb5;
   }
   bb5 {
-    %12 = println(%11) -> bb6;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
   }
   bb6 {
     return;

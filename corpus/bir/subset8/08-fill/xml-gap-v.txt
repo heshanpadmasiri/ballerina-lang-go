@@ -7,11 +7,11 @@ main() -> nil{
     %4 = newXMLElement("r", ())
     %5 = ConstantLoad 2
     a[%5] = %4;
-    %6 = length(a) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(a) -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %10 = ConstantLoad 0
@@ -19,22 +19,22 @@ main() -> nil{
     v = %9;
     %12 = v is xml
     %13 = %12;
-    %14 = println(%13) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     %15 = v is xml:Text
     %16 = %15;
-    %17 = println(%16) -> bb4;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb4;
   }
   bb4 {
     %18 = v is xml:Element
     %19 = %18;
-    %20 = println(%19) -> bb5;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb5;
   }
   bb5 {
     %21 = v is int
     %22 = %21;
-    %23 = println(%22) -> bb6;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb6;
   }
   bb6 {
     return;

@@ -19,21 +19,10 @@ package bir
 import (
 	"sync/atomic"
 
-	"github.com/ballerina-nutcracker/ballerina/model"
-	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 )
 
 type BIRTerminator = BIRInstruction
-
-type CallKind uint8
-
-const (
-	CallKindFunction CallKind = iota
-	CallKindFunctionPointer
-	CallKindMethod
-	CallKindResource
-)
 
 type (
 	birTerminatorBase struct {
@@ -45,33 +34,11 @@ type (
 		birTerminatorBase
 	}
 
-	CallSite struct {
-		Kind              CallKind
-		Args              []BIROperand
-		Name              model.Name
-		CalleePkg         *model.PackageID
-		FunctionLookupKey string
-		FpOperand         *BIROperand
-		Receiver          *BIROperand
-		MethodName        string
-		// MemberName is the object member name (semtypes.ResourceMemberName) of the resource method a
-		// resource call statically selected; the call dispatches to the receiver's resource of that name.
-		MemberName   string
-		PathSegments []BIROperand
-	}
-
 	Call struct {
 		birTerminatorBase
-		CallSite
-		CachedTarget atomic.Pointer[CallTarget]
-	}
-
-	// CallTarget is shared by concurrent strands and must not be mutated once stored.
-	// Exactly one of BIRFunc and NativeFunc is set.
-	CallTarget struct {
-		LookupKey  string
-		BIRFunc    *BIRFunction
-		NativeFunc extern.NativeFunc
+		Invocation Invocation
+		// RuntimeData is for the use of the runtime. Strands that run the call share it.
+		RuntimeData atomic.Value
 	}
 
 	Return struct {
@@ -100,14 +67,9 @@ type (
 		LockKey string
 	}
 
-	ResourceFunctionCall struct {
-		birTerminatorBase
-		CallSite
-	}
-
 	StartAction struct {
 		birTerminatorBase
-		Call       CallSite
+		Invocation Invocation
 		IsIsolated bool
 	}
 
@@ -137,7 +99,6 @@ var (
 	_ BIRTerminator        = &Panic{}
 	_ BIRTerminator        = &LockStart{}
 	_ BIRTerminator        = &LockEnd{}
-	_ BIRAssignInstruction = &ResourceFunctionCall{}
 	_ BIRAssignInstruction = &StartAction{}
 	_ BIRAssignInstruction = &SingleWaitAction{}
 	_ BIRAssignInstruction = &AlternateWaitAction{}
@@ -162,9 +123,6 @@ func NewGoto(thenBB *BIRBasicBlock, pos Location) *Goto {
 }
 
 func (c *Call) GetKind() InstructionKind {
-	if c.Kind == CallKindFunctionPointer {
-		return InstructionKindFPCall
-	}
 	return InstructionKindCall
 }
 
@@ -172,12 +130,12 @@ func (c *Call) GetLhsOperand() *BIROperand {
 	return c.LhsOp
 }
 
-func NewCall(call CallSite, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *Call {
+func NewCall(invocation Invocation, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *Call {
 	return &Call{
-		Pos:      pos,
-		LhsOp:    lhsOp,
-		ThenBB:   thenBB,
-		CallSite: call,
+		Pos:        pos,
+		LhsOp:      lhsOp,
+		ThenBB:     thenBB,
+		Invocation: invocation,
 	}
 }
 
@@ -224,32 +182,15 @@ func NewPanic(errorOp *BIROperand, pos Location) *Panic {
 	}
 }
 
-func (r *ResourceFunctionCall) GetKind() InstructionKind {
-	return InstructionKindResourceCall
-}
-
-func (r *ResourceFunctionCall) GetLhsOperand() *BIROperand {
-	return r.LhsOp
-}
-
-func NewResourceFunctionCall(call CallSite, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *ResourceFunctionCall {
-	return &ResourceFunctionCall{
-		Pos:      pos,
-		LhsOp:    lhsOp,
-		ThenBB:   thenBB,
-		CallSite: call,
-	}
-}
-
 func (s *StartAction) GetKind() InstructionKind   { return InstructionKindAsyncCall }
 func (s *StartAction) GetLhsOperand() *BIROperand { return s.LhsOp }
 
-func NewStartAction(call CallSite, isolated bool, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *StartAction {
+func NewStartAction(invocation Invocation, isolated bool, thenBB *BIRBasicBlock, lhsOp *BIROperand, pos Location) *StartAction {
 	return &StartAction{
 		Pos:        pos,
 		LhsOp:      lhsOp,
 		ThenBB:     thenBB,
-		Call:       call,
+		Invocation: invocation,
 		IsIsolated: isolated,
 	}
 }

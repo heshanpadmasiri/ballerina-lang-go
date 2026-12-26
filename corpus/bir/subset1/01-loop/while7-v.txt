@@ -3,22 +3,22 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 1
     %2 = %1;
-    %3 = printClosestSquareNum(%2) -> bb1;
+    %3 = invoke-direct $anon/.:printClosestSquareNum(%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad 0
     %5 = %4;
-    %6 = printClosestSquareNum(%5) -> bb2;
+    %6 = invoke-direct $anon/.:printClosestSquareNum(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad 5
     %8 = %7;
-    %9 = printClosestSquareNum(%8) -> bb3;
+    %9 = invoke-direct $anon/.:printClosestSquareNum(%8) -> bb3;
   }
   bb3 {
     %10 = ConstantLoad 17
     %11 = %10;
-    %12 = printClosestSquareNum(%11) -> bb4;
+    %12 = invoke-direct $anon/.:printClosestSquareNum(%11) -> bb4;
   }
   bb4 {
     return;
@@ -39,7 +39,7 @@ printClosestSquareNum(int) -> nil{
   bb2 {
     PushScopeFrame 2
     %0 = (1, i);
-    %1 = isSquareNumber(%0) -> bb4;
+    %1 = invoke-direct $anon/.:isSquareNumber(%0) -> bb4;
   }
   bb3 {
     return;
@@ -50,7 +50,7 @@ printClosestSquareNum(int) -> nil{
   bb5 {
     PushScopeFrame 3
     %0 = (2, i);
-    %1 = println(%0) -> bb6;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb6;
   }
   bb6 {
     %2 = ConstantLoad <nil>

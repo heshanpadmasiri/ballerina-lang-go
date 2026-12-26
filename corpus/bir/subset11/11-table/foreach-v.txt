@@ -14,13 +14,13 @@ main() -> nil{
     %11 = newHashTable table<{| id: int, name: string, never... |}> key(id) [%5, %10]
     t = %11;
     $desugar$0 = t;
-    %14 = toArray($desugar$0) -> bb1;
+    %14 = invoke-direct ballerina/lang.table:toArray($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %14;
     %16 = ConstantLoad 0
     $desugar$2 = %16;
-    %18 = length($desugar$1) -> bb2;
+    %18 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb2;
   }
   bb2 {
     $desugar$3 = %18;
@@ -42,11 +42,11 @@ main() -> nil{
     %5 = ConstantLoad  
     %7 = ConstantLoad name
     %6 = r[%7];
-    %8 = println(%4,%5,%6) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%4,%5,%6) -> bb6;
   }
   bb5 {
     $desugar$4 = t;
-    %24 = toArray($desugar$4) -> bb7;
+    %24 = invoke-direct ballerina/lang.table:toArray($desugar$4) -> bb7;
   }
   bb6 {
     %10 = (1, $desugar$2);
@@ -61,7 +61,7 @@ main() -> nil{
     $desugar$5 = %24;
     %26 = ConstantLoad 0
     $desugar$6 = %26;
-    %28 = length($desugar$5) -> bb8;
+    %28 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb8;
   }
   bb8 {
     $desugar$7 = %28;
@@ -92,7 +92,7 @@ main() -> nil{
     GOTO bb9;
   }
   bb11 {
-    %33 = println(t) -> bb12;
+    %33 = invoke-direct ballerina/io:println(t) -> bb12;
   }
   bb12 {
     %34 = ConstantLoad x
@@ -106,13 +106,13 @@ main() -> nil{
     %42 = ConstantLoad 0
     sum = %42;
     $desugar$8 = keyless;
-    %45 = toArray($desugar$8) -> bb13;
+    %45 = invoke-direct ballerina/lang.table:toArray($desugar$8) -> bb13;
   }
   bb13 {
     $desugar$9 = %45;
     %47 = ConstantLoad 0
     $desugar$10 = %47;
-    %49 = length($desugar$9) -> bb14;
+    %49 = invoke-direct ballerina/lang.array:length($desugar$9) -> bb14;
   }
   bb14 {
     $desugar$11 = %49;
@@ -130,11 +130,11 @@ main() -> nil{
     m = %0;
     %3 = (1, sum);
     %4 = ConstantLoad x
-    %5 = get(m,%4) -> bb18;
+    %5 = invoke-direct ballerina/lang.map:get(m,%4) -> bb18;
   }
   bb17 {
     %54 = sum;
-    %55 = println(%54) -> bb19;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb19;
   }
   bb18 {
     %6 = %5;
@@ -152,13 +152,13 @@ main() -> nil{
     %56 = newHashTable table<{| id: int, name: string, never... |}> key(id) []
     empty = %56;
     $desugar$12 = empty;
-    %59 = toArray($desugar$12) -> bb20;
+    %59 = invoke-direct ballerina/lang.table:toArray($desugar$12) -> bb20;
   }
   bb20 {
     $desugar$13 = %59;
     %61 = ConstantLoad 0
     $desugar$14 = %61;
-    %63 = length($desugar$13) -> bb21;
+    %63 = invoke-direct ballerina/lang.array:length($desugar$13) -> bb21;
   }
   bb21 {
     $desugar$15 = %63;
@@ -174,11 +174,11 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$13)[(1, $desugar$14)];
     r = %0;
-    %2 = println(r) -> bb25;
+    %2 = invoke-direct ballerina/io:println(r) -> bb25;
   }
   bb24 {
     %68 = ConstantLoad done
-    %69 = println(%68) -> bb26;
+    %69 = invoke-direct ballerina/io:println(%68) -> bb26;
   }
   bb25 {
     %4 = (1, $desugar$14);
@@ -198,13 +198,13 @@ main() -> nil{
     %75 = newHashTable readonly&table<readonly&{| id: int, name: string, never... |}> key(id) [%74]
     ro = %75;
     $desugar$16 = ro;
-    %78 = toArray($desugar$16) -> bb27;
+    %78 = invoke-direct ballerina/lang.table:toArray($desugar$16) -> bb27;
   }
   bb27 {
     $desugar$17 = %78;
     %80 = ConstantLoad 0
     $desugar$18 = %80;
-    %82 = length($desugar$17) -> bb28;
+    %82 = invoke-direct ballerina/lang.array:length($desugar$17) -> bb28;
   }
   bb28 {
     $desugar$19 = %82;
@@ -222,7 +222,7 @@ main() -> nil{
     r = %0;
     %3 = ConstantLoad name
     %2 = r[%3];
-    %4 = println(%2) -> bb32;
+    %4 = invoke-direct ballerina/io:println(%2) -> bb32;
   }
   bb31 {
     return;

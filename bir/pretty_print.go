@@ -34,6 +34,7 @@ type PrettyPrinter struct {
 	indentLevel int
 	sb          strings.Builder
 	cx          semtypes.Context
+	functions   []BIRFunction
 }
 
 // writeLine writes a line with current indentation and newline
@@ -71,6 +72,7 @@ func (p *PrettyPrinter) Print(tyCtx semtypes.Context, node BIRPackage) string {
 	// Reset the builder
 	p.sb.Reset()
 	p.cx = tyCtx
+	p.functions = node.Functions
 
 	p.write("module ")
 	p.write(p.PrintPackageID(node.PackageID))
@@ -232,8 +234,6 @@ func (p *PrettyPrinter) PrintInstruction(instruction BIRInstruction) string {
 		return p.PrintLockStart(instruction)
 	case *LockEnd:
 		return p.PrintLockEnd(instruction)
-	case *ResourceFunctionCall:
-		return p.PrintResourceFunctionCall(instruction)
 	case *StartAction:
 		return p.PrintStartAction(instruction)
 	case *SingleWaitAction:
@@ -487,12 +487,8 @@ func (p *PrettyPrinter) PrintGoto(g *Goto) string {
 	return fmt.Sprintf("GOTO %s;", g.ThenBB.ID.Value())
 }
 
-func (p *PrettyPrinter) PrintResourceFunctionCall(call *ResourceFunctionCall) string {
-	return fmt.Sprintf("%s = %s -> %s;", p.PrintOperand(*call.LhsOp), p.printCallSite(call.CallSite), call.ThenBB.ID.Value())
-}
-
 func (p *PrettyPrinter) PrintStartAction(action *StartAction) string {
-	return fmt.Sprintf("%s = start %s isolated=%t -> %s;", p.PrintOperand(*action.LhsOp), p.printCallSite(action.Call), action.IsIsolated, action.ThenBB.ID.Value())
+	return fmt.Sprintf("%s = start %s isolated=%t -> %s;", p.PrintOperand(*action.LhsOp), p.printInvocation(action.Invocation), action.IsIsolated, action.ThenBB.ID.Value())
 }
 
 func (p *PrettyPrinter) PrintSingleWaitAction(action *SingleWaitAction) string {
@@ -524,25 +520,63 @@ func (p *PrettyPrinter) PrintMultipleWaitAction(action *MultipleWaitAction) stri
 }
 
 func (p *PrettyPrinter) PrintCall(call *Call) string {
-	return fmt.Sprintf("%s = %s -> %s;", p.PrintOperand(*call.LhsOp), p.printCallSite(call.CallSite), call.ThenBB.ID.Value())
+	return fmt.Sprintf("%s = %s -> %s;", p.PrintOperand(*call.LhsOp), p.printInvocation(call.Invocation), call.ThenBB.ID.Value())
 }
 
-func (p *PrettyPrinter) printCallSite(call CallSite) string {
-	switch call.Kind {
-	case CallKindFunction:
-		return fmt.Sprintf("%s(%s)", call.Name.Value(), p.printOperands(call.Args))
-	case CallKindFunctionPointer:
-		name := call.Name.Value()
-		if call.FpOperand != nil {
-			name = p.PrintOperand(*call.FpOperand)
+func (p *PrettyPrinter) printInvocation(invocation Invocation) string {
+	switch invocation := invocation.(type) {
+	case *InvokeDirect:
+		return fmt.Sprintf("invoke-direct %s(%s)", invocation.Function, p.printOperands(invocation.Args))
+	case *InvokeIndirect:
+		args := p.printOperands(invocation.Args)
+		if invocation.Rest != nil {
+			if args != "" {
+				args += ","
+			}
+			args += "..." + p.PrintOperand(*invocation.Rest)
 		}
-		return fmt.Sprintf("%s(%s)", name, p.printOperands(call.Args))
-	case CallKindMethod:
-		return fmt.Sprintf("%s.%s(%s)", p.PrintOperand(*call.Receiver), call.Name.Value(), p.printOperands(call.Args[1:]))
-	case CallKindResource:
-		return fmt.Sprintf("%s->[%s].%s(%s)", p.PrintOperand(*call.Receiver), p.printOperands(call.PathSegments), call.MemberName, p.printOperands(call.Args))
+		return fmt.Sprintf("invoke-indirect %s(%s) as %s", p.printCallee(invocation.Callee), args, p.printFunctionType(invocation.Type))
 	default:
-		panic(fmt.Sprintf("unexpected call kind: %d", call.Kind))
+		panic(fmt.Sprintf("unexpected invocation: %T", invocation))
+	}
+}
+
+func (p *PrettyPrinter) printCallee(callee Callee) string {
+	switch callee := callee.(type) {
+	case *FunctionValue:
+		return p.PrintOperand(callee.Fn)
+	case *Method:
+		return p.PrintOperand(callee.Receiver) + "." + callee.Name
+	case *ResourceMethod:
+		return fmt.Sprintf("%s->[%s].%s", p.PrintOperand(callee.Receiver), p.printOperands(callee.Path), callee.Member)
+	default:
+		panic(fmt.Sprintf("unexpected callee: %T", callee))
+	}
+}
+
+func (p *PrettyPrinter) printFunctionType(ty FunctionType) string {
+	params := make([]string, len(ty.Params))
+	for i, param := range ty.Params {
+		params[i] = param.Name
+		if param.Default != nil {
+			params[i] += " = " + p.printDefaultRef(param.Default)
+		}
+	}
+	printed := "(" + strings.Join(params, ", ") + ")"
+	if ty.Scope > 0 {
+		printed += fmt.Sprintf(" scope %d", ty.Scope)
+	}
+	return printed
+}
+
+func (p *PrettyPrinter) printDefaultRef(ref DefaultRef) string {
+	switch ref := ref.(type) {
+	case InternalRef:
+		return p.functions[ref.Index].Name.Value()
+	case ExternalRef:
+		return ref.Name.String()
+	default:
+		panic(fmt.Sprintf("unexpected default reference: %T", ref))
 	}
 }
 
@@ -657,14 +691,10 @@ func (p *PrettyPrinter) PrintInstructionKind(kind InstructionKind) string {
 		return "asyncCall"
 	case InstructionKindWait:
 		return "wait"
-	case InstructionKindFPCall:
-		return "fpCall"
 	case InstructionKindLock:
 		return "lock"
 	case InstructionKindUnlock:
 		return "unlock"
-	case InstructionKindResourceCall:
-		return "resourceCall"
 	case InstructionKindAlternateWait:
 		return "alternateWait"
 	case InstructionKindMove:

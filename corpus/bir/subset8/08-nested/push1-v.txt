@@ -24,7 +24,7 @@ main() -> nil{
     %3 = ConstantLoad y
     %4 = ConstantLoad 2
     %5 = newMap {| x: float, y: float, never... |}{%1=%2, %3=%4}
-    %6 = push((1, v),%5) -> bb4;
+    %6 = invoke-direct ballerina/lang.array:push((1, v),%5) -> bb4;
   }
   bb3 {
     %11 = ConstantLoad 0
@@ -130,7 +130,7 @@ main() -> nil{
     %31 = total2;
     %29 = == %30 %31;
     %32 = %29;
-    %33 = println(%32) -> bb11;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb11;
   }
   bb11 {
     return;

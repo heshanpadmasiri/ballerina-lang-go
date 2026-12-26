@@ -5,7 +5,7 @@ class ByInt {
   init(int) -> nil{
     bb0 {
       %3 = n;
-      %4 = toString(%3) -> bb1;
+      %4 = invoke-direct ballerina/lang.value:toString(%3) -> bb1;
     }
     bb1 {
       %5 = ConstantLoad tag
@@ -51,7 +51,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:ByInt
     %2 = ConstantLoad 5
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:ByInt.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -67,15 +67,15 @@ main() -> nil{
   }
   bb4 {
     a = %4;
-    %7 = a.name() -> bb5;
+    %7 = invoke-indirect a.name() as () -> bb5;
   }
   bb5 {
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
     %9 = newObject $anon/.:ByString
     %10 = ConstantLoad s
-    %11 = %9.init(%10) -> bb7;
+    %11 = invoke-direct $anon/.:ByString.init(%9,%10) -> bb7;
   }
   bb7 {
     %13 = %11 is nil
@@ -91,15 +91,15 @@ main() -> nil{
   }
   bb10 {
     b = %12;
-    %15 = b.name() -> bb11;
+    %15 = invoke-indirect b.name() as () -> bb11;
   }
   bb11 {
-    %16 = println(%15) -> bb12;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb12;
   }
   bb12 {
     %17 = newObject $anon/.:ByString
     %18 = ConstantLoad t
-    %19 = %17.init(%18) -> bb13;
+    %19 = invoke-direct $anon/.:ByString.init(%17,%18) -> bb13;
   }
   bb13 {
     %21 = %19 is nil
@@ -115,10 +115,10 @@ main() -> nil{
   }
   bb16 {
     c = %20;
-    %23 = c.name() -> bb17;
+    %23 = invoke-indirect c.name() as () -> bb17;
   }
   bb17 {
-    %24 = println(%23) -> bb18;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb18;
   }
   bb18 {
     return;

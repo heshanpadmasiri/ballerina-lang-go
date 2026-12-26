@@ -5,14 +5,14 @@ main() -> nil{
     %2 = ConstantLoad 1
     %3 = newMap {| a: int, never... |}{%1=%2}
     selected = %3;
-    %5 = println(selected) -> bb1;
+    %5 = invoke-direct ballerina/io:println(selected) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad b
     %7 = ConstantLoad 2
     %8 = newMap {| b: int, never... |}{%6=%7}
     other = %8;
-    %10 = println(other) -> bb2;
+    %10 = invoke-direct ballerina/io:println(other) -> bb2;
   }
   bb2 {
     return;

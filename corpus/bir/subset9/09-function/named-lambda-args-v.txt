@@ -1,140 +1,112 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %2 = fp $anon/.:$default$1
-    $desugar$0 = %2;
-    %3 = fp $anon/.:$anonFunc$_0
-    base = %3;
-    %5 = $desugar$0() -> bb1;
+    %1 = fp $anon/.:$anonFunc$_0
+    base = %1;
+    %3 = invoke-indirect base() as (a = $default$1) -> bb1;
   }
   bb1 {
-    $desugar$1 = %5;
-    %7 = $desugar$1;
-    %8 = base(%7) -> bb2;
+    %4 = %3;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
-    %9 = %8;
-    %10 = println(%9) -> bb3;
+    %6 = ConstantLoad 6
+    %7 = %6;
+    %8 = invoke-indirect base(%7) as (a = $default$1) -> bb3;
   }
   bb3 {
-    %11 = ConstantLoad 6
-    %12 = %11;
-    %13 = base(%12) -> bb4;
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb4;
   }
   bb4 {
+    %11 = fp $anon/.:$anonFunc$_1
+    localFn = %11;
+    %13 = ConstantLoad 4
     %14 = %13;
-    %15 = println(%14) -> bb5;
+    %15 = invoke-indirect localFn(%14) as (first, second = $default$3) -> bb5;
   }
   bb5 {
-    %17 = fp $anon/.:$default$3
-    $desugar$2 = %17;
-    %18 = fp $anon/.:$anonFunc$_1
-    localFn = %18;
-    %20 = ConstantLoad 4
-    $desugar$3 = %20;
-    %22 = $desugar$3;
-    %23 = $desugar$2(%22) -> bb6;
+    %16 = %15;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb6;
   }
   bb6 {
-    $desugar$4 = %23;
-    %25 = $desugar$3;
-    %26 = $desugar$4;
-    %27 = localFn(%25,%26) -> bb7;
+    %18 = ConstantLoad 4
+    %19 = %18;
+    %20 = ConstantLoad 5
+    %21 = %20;
+    %22 = invoke-indirect localFn(%19,%21) as (first, second = $default$3) -> bb7;
   }
   bb7 {
-    %28 = %27;
-    %29 = println(%28) -> bb8;
+    %23 = %22;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb8;
   }
   bb8 {
-    %30 = ConstantLoad 4
-    %31 = %30;
-    %32 = ConstantLoad 5
-    %33 = %32;
-    %34 = localFn(%31,%33) -> bb9;
+    copied = base;
+    %26 = invoke-indirect copied() as (z = $default$5) -> bb9;
   }
   bb9 {
-    %35 = %34;
-    %36 = println(%35) -> bb10;
+    %27 = %26;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb10;
   }
   bb10 {
-    %38 = fp $anon/.:$default$5
-    $desugar$5 = %38;
-    copied = base;
-    %40 = $desugar$5() -> bb11;
+    %29 = invoke-direct $anon/.:takesFn(base) -> bb11;
   }
   bb11 {
-    $desugar$6 = %40;
-    %42 = $desugar$6;
-    %43 = copied(%42) -> bb12;
+    %30 = %29;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb12;
   }
   bb12 {
-    %44 = %43;
-    %45 = println(%44) -> bb13;
+    %32 = fp $anon/.:$anonFunc$_2
+    recordFn = %32;
+    %34 = ConstantLoad left
+    %35 = ConstantLoad 8
+    %36 = ConstantLoad right
+    %37 = ConstantLoad 9
+    %38 = newMap {| left: int, right: int, never... |}{%34=%35, %36=%37}
+    %39 = invoke-indirect recordFn(%38) as (p) -> bb13;
   }
   bb13 {
-    %46 = takesFn(base) -> bb14;
+    %40 = %39;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb14;
   }
   bb14 {
-    %47 = %46;
-    %48 = println(%47) -> bb15;
+    %42 = ConstantLoad 10
+    %43 = %42;
+    %44 = fp $anon/.:$anonFunc$_3
+    %45 = fp $anon/.:$anonFunc$_4
+    %46 = invoke-direct $anon/.:applyFns(%43,%44,%45) -> bb15;
   }
   bb15 {
-    %49 = fp $anon/.:$anonFunc$_2
-    recordFn = %49;
-    %51 = ConstantLoad left
-    %52 = ConstantLoad 8
-    %53 = ConstantLoad right
-    %54 = ConstantLoad 9
-    %55 = newMap {| left: int, right: int, never... |}{%51=%52, %53=%54}
-    %56 = recordFn(%55) -> bb16;
+    %47 = %46;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb16;
   }
   bb16 {
-    %57 = %56;
-    %58 = println(%57) -> bb17;
+    %49 = ConstantLoad 10
+    %50 = %49;
+    %51 = fp $anon/.:$anonFunc$_5
+    %52 = fp $anon/.:$anonFunc$_6
+    %53 = invoke-direct $anon/.:applyInlineFns(%50,%51,%52) -> bb17;
   }
   bb17 {
-    %59 = ConstantLoad 10
-    %60 = %59;
-    %61 = fp $anon/.:$anonFunc$_3
-    %62 = fp $anon/.:$anonFunc$_4
-    %63 = applyFns(%60,%61,%62) -> bb18;
+    %54 = %53;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb18;
   }
   bb18 {
-    %64 = %63;
-    %65 = println(%64) -> bb19;
-  }
-  bb19 {
-    %66 = ConstantLoad 10
-    %67 = %66;
-    %68 = fp $anon/.:$anonFunc$_5
-    %69 = fp $anon/.:$anonFunc$_6
-    %70 = applyInlineFns(%67,%68,%69) -> bb20;
-  }
-  bb20 {
-    %71 = %70;
-    %72 = println(%71) -> bb21;
-  }
-  bb21 {
     return;
   }
 }
 takesFn(function(int) returns int) -> int{
   bb0 {
-    %2 = $default$10() -> bb1;
+    %2 = invoke-indirect f() as (g = $default$10) -> bb1;
   }
   bb1 {
-    $desugar$0 = %2;
-    %4 = $desugar$0;
-    %5 = f(%4) -> bb2;
-  }
-  bb2 {
-    %0 = %5;
+    %0 = %2;
     return;
   }
 }
 applyFns(int,[function(int) returns int...]...) -> int{
   bb0 {
-    %4 = length(fns) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length(fns) -> bb1;
   }
   bb1 {
     %5 = %4;
@@ -155,7 +127,7 @@ applyFns(int,[function(int) returns int...]...) -> int{
     $desugar$0 = (1, fns);
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb4;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb4;
   }
   bb4 {
     $desugar$2 = %4;
@@ -172,7 +144,7 @@ applyFns(int,[function(int) returns int...]...) -> int{
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     fn = %0;
     %2 = (1, res);
-    %3 = fn(%2) -> bb8;
+    %3 = invoke-indirect fn(%2) as (a = $default$0) -> bb8;
   }
   bb7 {
     (1, %0) = res;
@@ -192,7 +164,7 @@ applyFns(int,[function(int) returns int...]...) -> int{
 }
 applyInlineFns(int,[function(int) returns int...]...) -> int{
   bb0 {
-    %4 = length(fns) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length(fns) -> bb1;
   }
   bb1 {
     %5 = %4;
@@ -213,7 +185,7 @@ applyInlineFns(int,[function(int) returns int...]...) -> int{
     $desugar$0 = (1, fns);
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb4;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb4;
   }
   bb4 {
     $desugar$2 = %4;
@@ -226,13 +198,11 @@ applyInlineFns(int,[function(int) returns int...]...) -> int{
     %6 ? bb6 : bb7;
   }
   bb6 {
-    PushScopeFrame 10
-    %1 = fp $anon/.:$default$12
-    $desugar$3 = %1;
-    %2 = (1, $desugar$0)[(1, $desugar$1)];
-    fn = %2;
-    %4 = (1, res);
-    %5 = fn(%4) -> bb8;
+    PushScopeFrame 8
+    %0 = (1, $desugar$0)[(1, $desugar$1)];
+    fn = %0;
+    %2 = (1, res);
+    %3 = invoke-indirect fn(%2) as (a = $default$12) -> bb8;
   }
   bb7 {
     (1, %0) = res;
@@ -240,12 +210,12 @@ applyInlineFns(int,[function(int) returns int...]...) -> int{
     return;
   }
   bb8 {
-    (1, res) = %5;
-    %7 = (1, $desugar$1);
-    %8 = ConstantLoad 1
-    %9 = %8;
-    %6 = + %7 %9;
-    (1, $desugar$1) = %6;
+    (1, res) = %3;
+    %5 = (1, $desugar$1);
+    %6 = ConstantLoad 1
+    %7 = %6;
+    %4 = + %5 %7;
+    (1, $desugar$1) = %4;
     PopScopeFrame
     GOTO bb5;
   }

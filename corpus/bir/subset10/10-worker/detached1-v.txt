@@ -3,17 +3,17 @@ launch() -> future<int>{
   bb0 {
     %1 = ConstantLoad 5
     captured = %1;
-    %3 = createLatch() -> bb1;
+    %3 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %3;
     %6 = closure_fp $anon/.:$worker:launch:w
     $desugar$2 = %6;
-    %8 = start $desugar$2() isolated=false -> bb2;
+    %8 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %8;
-    %9 = openLatch($desugar$0) -> bb3;
+    %9 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %0 = $desugar$1;
@@ -22,7 +22,7 @@ launch() -> future<int>{
 }
 main() -> nil{
   bb0 {
-    %1 = launch() -> bb1;
+    %1 = invoke-direct $anon/.:launch() -> bb1;
   }
   bb1 {
     escaped = %1;
@@ -30,7 +30,7 @@ main() -> nil{
   }
   bb2 {
     result = %3;
-    %5 = println(result) -> bb3;
+    %5 = invoke-direct ballerina/io:println(result) -> bb3;
   }
   bb3 {
     return;
@@ -38,7 +38,7 @@ main() -> nil{
 }
 $worker:launch:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %3 = (1, captured);

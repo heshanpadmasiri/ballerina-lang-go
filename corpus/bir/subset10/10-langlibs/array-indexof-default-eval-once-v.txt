@@ -7,7 +7,7 @@ next() -> int{
     %1 = + counter %3;
     counter = %1;
     %4 = ConstantLoad eval
-    %5 = println(%4) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad 2
@@ -25,41 +25,41 @@ main() -> nil{
     %6 = newArray [int...][%5]{%1, %2, %3, %4}
     arr = %6;
     $desugar$0 = arr;
-    %9 = next() -> bb1;
+    %9 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     $desugar$1 = %9;
     %11 = $desugar$1;
-    %12 = $default$0($desugar$0,%11) -> bb2;
+    %12 = invoke-direct ballerina/lang.array:$default$0($desugar$0,%11) -> bb2;
   }
   bb2 {
     $desugar$2 = %12;
     %14 = $desugar$1;
     %15 = $desugar$2;
-    %16 = indexOf($desugar$0,%14,%15) -> bb3;
+    %16 = invoke-direct ballerina/lang.array:indexOf($desugar$0,%14,%15) -> bb3;
   }
   bb3 {
     %17 = %16;
-    %18 = println(%17) -> bb4;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb4;
   }
   bb4 {
-    %19 = println(counter) -> bb5;
+    %19 = invoke-direct ballerina/io:println(counter) -> bb5;
   }
   bb5 {
-    %20 = next() -> bb6;
+    %20 = invoke-direct $anon/.:next() -> bb6;
   }
   bb6 {
     %21 = %20;
     %22 = ConstantLoad 2
     %23 = %22;
-    %24 = indexOf(arr,%21,%23) -> bb7;
+    %24 = invoke-direct ballerina/lang.array:indexOf(arr,%21,%23) -> bb7;
   }
   bb7 {
     %25 = %24;
-    %26 = println(%25) -> bb8;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb8;
   }
   bb8 {
-    %27 = println(counter) -> bb9;
+    %27 = invoke-direct ballerina/io:println(counter) -> bb9;
   }
   bb9 {
     return;

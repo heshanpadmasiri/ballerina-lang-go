@@ -9,7 +9,7 @@ main() -> nil{
     %6 = newMap {| x: int, {| x: int, ...... |}... |}{%4=%5}
     %7 = newMap {| x: int, {| x: int, ...... |}... |}{%1=%2, %3=%6}
     r = %7;
-    %9 = println(r) -> bb1;
+    %9 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
     return;

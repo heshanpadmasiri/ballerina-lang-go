@@ -90,7 +90,7 @@ main() -> nil{
     %25 ? bb16 : bb17;
   }
   bb16 {
-    %27 = nullable() -> bb18;
+    %27 = invoke-direct $anon/.:nullable() -> bb18;
   }
   bb17 {
     %24 = present;
@@ -130,18 +130,18 @@ main() -> nil{
   bb25 {
     lazyRhs = %24;
     %35 = liftedLhs;
-    %36 = println(%35) -> bb26;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb26;
   }
   bb26 {
     %37 = liftedRhs;
-    %38 = println(%37) -> bb27;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb27;
   }
   bb27 {
     %39 = lazyRhs;
-    %40 = println(%39) -> bb28;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb28;
   }
   bb28 {
-    %41 = println(calls) -> bb29;
+    %41 = invoke-direct ballerina/io:println(calls) -> bb29;
   }
   bb29 {
     return;

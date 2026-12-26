@@ -23,7 +23,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:A
     %2 = ConstantLoad 1
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:A.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -44,16 +44,16 @@ main() -> nil{
     %9 = ConstantLoad 2
     %10 = ConstantLoad x
     a[%10] = %9;
-    %11 = f() -> bb5;
+    %11 = invoke-indirect f() as () -> bb5;
   }
   bb5 {
     %12 = %11;
-    %13 = println(%12) -> bb6;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
     %14 = newObject $anon/.:A
     %15 = ConstantLoad 3
-    %16 = %14.init(%15) -> bb7;
+    %16 = invoke-direct $anon/.:A.init(%14,%15) -> bb7;
   }
   bb7 {
     %18 = %16 is nil
@@ -69,18 +69,18 @@ main() -> nil{
   }
   bb10 {
     a = %17;
-    %19 = f() -> bb11;
+    %19 = invoke-indirect f() as () -> bb11;
   }
   bb11 {
     %20 = %19;
-    %21 = println(%20) -> bb12;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb12;
   }
   bb12 {
-    %22 = a.get() -> bb13;
+    %22 = invoke-indirect a.get() as () -> bb13;
   }
   bb13 {
     %23 = %22;
-    %24 = println(%23) -> bb14;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb14;
   }
   bb14 {
     return;

@@ -13,7 +13,7 @@ class L {
       %9 = ConstantLoad n
       %8 = self[%9];
       %6 = + %7 %8;
-      %10 = push(trace,%6) -> bb1;
+      %10 = invoke-direct ballerina/lang.array:push(trace,%6) -> bb1;
     }
     bb1 {
       return;
@@ -45,7 +45,7 @@ class L {
       self[%3] = n;
       %5 = ConstantLoad listener init 
       %4 = + %5 n;
-      %6 = push(trace,%4) -> bb1;
+      %6 = invoke-direct ballerina/lang.array:push(trace,%4) -> bb1;
     }
     bb1 {
       return;
@@ -63,15 +63,15 @@ class $service$0 {
   init() -> nil{
     bb0 {
       %3 = ConstantLoad service init 
-      %4 = nextServiceId() -> bb1;
+      %4 = invoke-direct $anon/.:nextServiceId() -> bb1;
     }
     bb1 {
       %5 = %4;
-      %6 = toString(%5) -> bb2;
+      %6 = invoke-direct ballerina/lang.value:toString(%5) -> bb2;
     }
     bb2 {
       %2 = + %3 %6;
-      %7 = push(trace,%2) -> bb3;
+      %7 = invoke-direct ballerina/lang.array:push(trace,%2) -> bb3;
     }
     bb3 {
       return;
@@ -83,15 +83,15 @@ class $service$1 {
   init() -> nil{
     bb0 {
       %3 = ConstantLoad service init 
-      %4 = nextServiceId() -> bb1;
+      %4 = invoke-direct $anon/.:nextServiceId() -> bb1;
     }
     bb1 {
       %5 = %4;
-      %6 = toString(%5) -> bb2;
+      %6 = invoke-direct ballerina/lang.value:toString(%5) -> bb2;
     }
     bb2 {
       %2 = + %3 %6;
-      %7 = push(trace,%2) -> bb3;
+      %7 = invoke-direct ballerina/lang.array:push(trace,%2) -> bb3;
     }
     bb3 {
       return;
@@ -112,39 +112,39 @@ main() -> nil{
   bb0 {
     %2 = ConstantLoad 0
     %1 = trace[%2];
-    %3 = println(%1) -> bb1;
+    %3 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad 1
     %4 = trace[%5];
-    %6 = println(%4) -> bb2;
+    %6 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     %8 = ConstantLoad 2
     %7 = trace[%8];
-    %9 = println(%7) -> bb3;
+    %9 = invoke-direct ballerina/io:println(%7) -> bb3;
   }
   bb3 {
     %11 = ConstantLoad 3
     %10 = trace[%11];
-    %12 = println(%10) -> bb4;
+    %12 = invoke-direct ballerina/io:println(%10) -> bb4;
   }
   bb4 {
     %14 = ConstantLoad 4
     %13 = trace[%14];
-    %15 = println(%13) -> bb5;
+    %15 = invoke-direct ballerina/io:println(%13) -> bb5;
   }
   bb5 {
     %17 = ConstantLoad 5
     %16 = trace[%17];
-    %18 = println(%16) -> bb6;
+    %18 = invoke-direct ballerina/io:println(%16) -> bb6;
   }
   bb6 {
-    %19 = length(trace) -> bb7;
+    %19 = invoke-direct ballerina/lang.array:length(trace) -> bb7;
   }
   bb7 {
     %20 = %19;
-    %21 = println(%20) -> bb8;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb8;
   }
   bb8 {
     return;
@@ -162,7 +162,7 @@ $gracefulStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -178,7 +178,7 @@ $gracefulStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.gracefulStop() -> bb5;
+    %3 = invoke-indirect $listener.gracefulStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -211,7 +211,7 @@ $immediateStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -227,7 +227,7 @@ $immediateStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.immediateStop() -> bb5;
+    %3 = invoke-indirect $listener.immediateStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -260,7 +260,7 @@ $start() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -276,7 +276,7 @@ $start() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.start() -> bb5;
+    %3 = invoke-indirect $listener.start() as () -> bb5;
   }
   bb4 {
     return;

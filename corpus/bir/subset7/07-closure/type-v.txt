@@ -9,11 +9,11 @@ main() -> nil{
     %6 = %5;
     %7 = ConstantLoad 3
     %8 = %7;
-    %9 = f(%6,%8) -> bb1;
+    %9 = invoke-indirect f(%6,%8) as (, ) -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     %12 = f is function(int) returns int
@@ -23,11 +23,11 @@ main() -> nil{
     PushScopeFrame 5
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = (1, f)(%1) -> bb4;
+    %2 = invoke-indirect (1, f)(%1) as () -> bb4;
   }
   bb4 {
     %3 = %2;
-    %4 = println(%3) -> bb5;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -36,7 +36,7 @@ main() -> nil{
   bb6 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb7;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -49,7 +49,7 @@ main() -> nil{
   bb9 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb10;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb10;
   }
   bb10 {
     PopScopeFrame
@@ -66,7 +66,7 @@ $anonFunc$_0([int...]...) -> int{
     sum = (1, base);
     %3 = ConstantLoad 0
     $desugar$0 = %3;
-    %5 = length(vals) -> bb1;
+    %5 = invoke-direct ballerina/lang.array:length(vals) -> bb1;
   }
   bb1 {
     $desugar$1 = %5;

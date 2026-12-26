@@ -6,11 +6,11 @@ f() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = f() -> bb1;
+    %1 = invoke-direct $anon/.:f() -> bb1;
   }
   bb1 {
     %2 = ConstantLoad ok
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;

@@ -56,20 +56,7 @@ func snapshotSpawnFrames(cs *callStack) []callStackEntry {
 	return out
 }
 
-type bootstrappedCall struct {
-	handle *InvokableHandle
-	args   []values.BalValue
-}
-
-func invokeBootstrappedCall(ctx *extern.Context, call *bootstrappedCall) values.BalValue {
-	result, err := call.handle.invoke(ctx, call.args)
-	if err != nil {
-		panic(err)
-	}
-	return result
-}
-
-func startFuture(parent *extern.Context, call *bootstrappedCall, spawnFrames []callStackEntry, isolated bool, ty semtypes.SemType) *values.Future {
+func startFuture(parent *extern.Context, call preparedCall, spawnFrames []callStackEntry, isolated bool, ty semtypes.SemType) *values.Future {
 	future := values.NewFuture(ty)
 	ctx := contextForStartedStrand(parent, spawnFrames, isolated)
 	run := func() {
@@ -82,7 +69,7 @@ func startFuture(parent *extern.Context, call *bootstrappedCall, spawnFrames []c
 			}
 			future.Complete(result, panicValue)
 		}()
-		result = invokeBootstrappedCall(ctx, call)
+		result = call.run(ctx)
 	}
 	if isolated {
 		go run()

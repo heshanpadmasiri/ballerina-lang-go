@@ -4,7 +4,7 @@ class DecFn {
 
   init(function() returns decimal,int) -> nil{
     bb0 {
-      %5 = callback() -> bb1;
+      %5 = invoke-indirect callback() as () -> bb1;
     }
     bb1 {
       %6 = %5;
@@ -22,7 +22,7 @@ class FloatFn {
 
   init(function() returns float,string) -> nil{
     bb0 {
-      %4 = callback() -> bb1;
+      %4 = invoke-indirect callback() as () -> bb1;
     }
     bb1 {
       %5 = ConstantLoad value
@@ -37,7 +37,7 @@ class IntOnly {
 
   init(function() returns int,int) -> nil{
     bb0 {
-      %5 = callback() -> bb1;
+      %5 = invoke-indirect callback() as () -> bb1;
     }
     bb1 {
       %6 = %5;
@@ -66,7 +66,7 @@ main() -> nil{
     %1 = newObject $anon/.:DecFn
     %2 = fp $anon/.:$anonFunc$_0
     %3 = ConstantLoad 1
-    %4 = %1.init(%2,%3) -> bb1;
+    %4 = invoke-direct $anon/.:DecFn.init(%1,%2,%3) -> bb1;
   }
   bb1 {
     %6 = %4 is nil
@@ -90,7 +90,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, d)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb6;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -107,7 +107,7 @@ main() -> nil{
     PushScopeFrame 9
     %0 = newObject $anon/.:IntOrString
     %1 = closure_fp $anon/.:$anonFunc$_2
-    %2 = %0.init(%1,(1, x)) -> bb9;
+    %2 = invoke-direct $anon/.:IntOrString.init(%0,%1,(1, x)) -> bb9;
   }
   bb9 {
     %4 = %2 is nil
@@ -125,7 +125,7 @@ main() -> nil{
     c = %3;
     %6 = c is object { int|string value }
     %7 = %6;
-    %8 = println(%7) -> bb13;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb13;
   }
   bb13 {
     PopScopeFrame
@@ -142,7 +142,7 @@ main() -> nil{
     PushScopeFrame 9
     %0 = newObject $anon/.:IntOrString
     %1 = closure_fp $anon/.:$anonFunc$_3
-    %2 = %0.init(%1,(1, y)) -> bb16;
+    %2 = invoke-direct $anon/.:IntOrString.init(%0,%1,(1, y)) -> bb16;
   }
   bb16 {
     %4 = %2 is nil
@@ -160,7 +160,7 @@ main() -> nil{
     n = %3;
     %6 = n is object { int|string value }
     %7 = %6;
-    %8 = println(%7) -> bb20;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb20;
   }
   bb20 {
     PopScopeFrame
@@ -181,7 +181,7 @@ $anonFunc$_0() -> decimal{
     %3 = fp $anon/.:$anonFunc$_1
     f = %3;
     %6 = base;
-    %7 = f() -> bb1;
+    %7 = invoke-indirect f() as () -> bb1;
   }
   bb1 {
     %8 = %7;
@@ -219,18 +219,12 @@ $anonFunc$_2() -> int{
 }
 $anonFunc$_3() -> int{
   bb0 {
-    %2 = closure_fp $anon/.:$default$0
-    $desugar$0 = %2;
-    %3 = fp $anon/.:$anonFunc$_4
-    g = %3;
-    %5 = $desugar$0() -> bb1;
+    %1 = fp $anon/.:$anonFunc$_4
+    g = %1;
+    %3 = invoke-indirect g() as (a = $default$0) -> bb1;
   }
   bb1 {
-    $desugar$1 = %5;
-    %7 = g($desugar$1) -> bb2;
-  }
-  bb2 {
-    %0 = %7;
+    %0 = %3;
     return;
   }
 }

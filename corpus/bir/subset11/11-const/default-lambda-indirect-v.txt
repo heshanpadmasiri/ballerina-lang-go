@@ -8,7 +8,7 @@ main() -> nil{
     %5 = s[%6];
     %3 = %5[%4];
     g = %3;
-    %8 = g() -> bb1;
+    %8 = invoke-indirect g() as () -> bb1;
   }
   bb1 {
     t = %8;
@@ -29,7 +29,7 @@ main() -> nil{
   }
   bb4 {
     %16 = %10;
-    %17 = println(%16) -> bb5;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb5;
   }
   bb5 {
     return;

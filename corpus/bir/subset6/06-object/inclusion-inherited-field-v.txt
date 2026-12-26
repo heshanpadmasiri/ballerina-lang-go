@@ -32,7 +32,7 @@ class Bar {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Bar
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Bar.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -48,22 +48,22 @@ main() -> nil{
   }
   bb4 {
     b = %3;
-    %6 = b.getX() -> bb5;
+    %6 = invoke-indirect b.getX() as () -> bb5;
   }
   bb5 {
     %7 = %6;
-    %8 = println(%7) -> bb6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
     %10 = ConstantLoad y
     %9 = b[%10];
-    %11 = println(%9) -> bb7;
+    %11 = invoke-direct ballerina/io:println(%9) -> bb7;
   }
   bb7 {
     %13 = ConstantLoad z
     %12 = b[%13];
     %14 = %12;
-    %15 = println(%14) -> bb8;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb8;
   }
   bb8 {
     return;

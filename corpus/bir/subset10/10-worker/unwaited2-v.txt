@@ -2,17 +2,17 @@ module $anon.. v 0.0.0;
 counter  int;
 spawnThenPanic() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:spawnThenPanic:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %8 = ConstantLoad default worker panicked
@@ -32,7 +32,7 @@ main() -> nil{
     GOTO bb1;
   }
   bb1 {
-    %2 = spawnThenPanic() -> bb2;
+    %2 = invoke-direct $anon/.:spawnThenPanic() -> bb2;
   }
   bb2 {
     %1 = %2;
@@ -42,7 +42,7 @@ main() -> nil{
     e = %1;
     %4 = e is error
     %5 = %4;
-    %6 = println(%5) -> bb4;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb4;
   }
   bb4 {
     GOTO bb5;
@@ -55,10 +55,10 @@ main() -> nil{
   }
   bb6 {
     PushScopeFrame 6
-    %0 = start yieldOnce() isolated=false -> bb8;
+    %0 = start invoke-direct $anon/.:yieldOnce() isolated=false -> bb8;
   }
   bb7 {
-    %10 = println(counter) -> bb10;
+    %10 = invoke-direct ballerina/io:println(counter) -> bb10;
   }
   bb8 {
     f = %0;
@@ -81,7 +81,7 @@ main() -> nil{
 }
 $worker:spawnThenPanic:w() -> nil{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1

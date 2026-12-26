@@ -4,18 +4,18 @@ main() -> nil{
     %1 = ConstantLoad failed
     %2 = newError error(%1)
     e = %2;
-    %4 = message(e) -> bb1;
+    %4 = invoke-direct ballerina/lang.error:message(e) -> bb1;
   }
   bb1 {
-    %5 = println(%4) -> bb2;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     %6 = fp ballerina/lang.error:message
     message = %6;
-    %8 = message(e) -> bb3;
+    %8 = invoke-indirect message(e) as () -> bb3;
   }
   bb3 {
-    %9 = println(%8) -> bb4;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb4;
   }
   bb4 {
     return;

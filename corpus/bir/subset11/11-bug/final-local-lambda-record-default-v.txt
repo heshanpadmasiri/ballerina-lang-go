@@ -6,11 +6,11 @@ main() -> nil{
     %4 = ConstantLoad readValue
     %3 = reader[%4];
     readValue = %3;
-    %6 = readValue() -> bb1;
+    %6 = invoke-indirect readValue() as () -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

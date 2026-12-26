@@ -7,7 +7,7 @@ main() -> nil{
     %4 = ConstantLoad 2
     %5 = ConstantLoad 3
     b[%5] = %4;
-    %6 = println(b) -> bb1;
+    %6 = invoke-direct ballerina/io:println(b) -> bb1;
   }
   bb1 {
     return;

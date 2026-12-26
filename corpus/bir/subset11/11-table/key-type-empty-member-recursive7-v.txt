@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 show(table<{| id: int, v: string, never... |}|{| id: string, n: [never, never...], tree: {| children: [......], never... |}, v: string, never... |}> key(id)) -> nil{
   bb0 {
-    %2 = println(t) -> bb1;
+    %2 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     return;
@@ -23,14 +23,14 @@ main() -> nil{
     g = %11;
     %14 = ConstantLoad t
     %13 = g[%14];
-    %15 = show(%13) -> bb1;
+    %15 = invoke-direct $anon/.:show(%13) -> bb1;
   }
   bb1 {
     %17 = ConstantLoad 1
     %19 = ConstantLoad t
     %18 = g[%19];
     %16 = %18[%17];
-    %20 = println(%16) -> bb2;
+    %20 = invoke-direct ballerina/io:println(%16) -> bb2;
   }
   bb2 {
     return;

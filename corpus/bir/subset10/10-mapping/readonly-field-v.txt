@@ -5,7 +5,7 @@ main() -> nil{
     %2 = ConstantLoad 36
     %3 = newMap {| age: 36, never... |}{%1=%2}
     x = %3;
-    %5 = println(x) -> bb1;
+    %5 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
     return;

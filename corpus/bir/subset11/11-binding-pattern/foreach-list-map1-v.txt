@@ -17,13 +17,13 @@ main() -> nil{
     %14 = newArray [int...][%13]{}
     sums = %14;
     $desugar$0 = m;
-    %17 = keys($desugar$0) -> bb1;
+    %17 = invoke-direct ballerina/lang.map:keys($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %17;
     %19 = ConstantLoad 0
     $desugar$2 = %19;
-    %21 = length($desugar$1) -> bb2;
+    %21 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb2;
   }
   bb2 {
     $desugar$3 = %21;
@@ -50,10 +50,10 @@ main() -> nil{
     %11 = y;
     %9 = + %10 %11;
     %12 = %9;
-    %13 = push((1, sums),%12) -> bb6;
+    %13 = invoke-direct ballerina/lang.array:push((1, sums),%12) -> bb6;
   }
   bb5 {
-    %26 = println(sums) -> bb7;
+    %26 = invoke-direct ballerina/io:println(sums) -> bb7;
   }
   bb6 {
     %15 = (1, $desugar$2);

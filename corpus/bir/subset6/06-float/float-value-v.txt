@@ -4,7 +4,7 @@ testFloatValue() -> nil{
     %2 = ConstantLoad 10.1
     b = %2;
     %3 = b;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     return;
@@ -16,7 +16,7 @@ testNegativeFloatValue() -> nil{
     %3 = - %2;
     y = %3;
     %4 = y;
-    %5 = println(%4) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb1;
   }
   bb1 {
     return;
@@ -32,7 +32,7 @@ testFloatAddition() -> nil{
     %7 = b;
     %5 = + %6 %7;
     %8 = %5;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     return;
@@ -48,7 +48,7 @@ testFloatMultiplication() -> nil{
     %7 = b;
     %5 = * %6 %7;
     %8 = %5;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     return;
@@ -64,7 +64,7 @@ testFloatSubtraction() -> nil{
     %7 = b;
     %5 = - %6 %7;
     %8 = %5;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     return;
@@ -80,7 +80,7 @@ testFloatDivision() -> nil{
     %7 = b;
     %5 = / %6 %7;
     %8 = %5;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     return;
@@ -90,7 +90,7 @@ testFloatParameter(float) -> nil{
   bb0 {
     b = a;
     %3 = b;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     return;
@@ -103,11 +103,11 @@ testFloatValues() -> nil{
     %3 = ConstantLoad 123.4
     b = %3;
     %5 = a;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     %7 = b;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;
@@ -124,19 +124,19 @@ testHexFloatingPointLiterals() -> nil{
     %7 = ConstantLoad 12
     d = %7;
     %9 = a;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %11 = b;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %13 = c;
-    %14 = println(%13) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     %15 = d;
-    %16 = println(%15) -> bb4;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb4;
   }
   bb4 {
     return;
@@ -149,11 +149,11 @@ testIntLiteralAssignment() -> nil{
     %3 = ConstantLoad 15
     y = %3;
     %5 = x;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     %7 = y;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;
@@ -168,15 +168,15 @@ testDiscriminatedFloatLiteral() -> nil{
     %5 = ConstantLoad 2200
     d = %5;
     %7 = a;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %9 = b;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %11 = d;
-    %12 = println(%11) -> bb3;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb3;
   }
   bb3 {
     return;
@@ -193,7 +193,7 @@ testHexaDecimalLiteralsWithFloat() -> nil{
     %8 = f1;
     %5 = == %7 %8;
     %9 = %5;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad 1365
@@ -201,7 +201,7 @@ testHexaDecimalLiteralsWithFloat() -> nil{
     %14 = f2;
     %11 = == %13 %14;
     %15 = %11;
-    %16 = println(%15) -> bb2;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb2;
   }
   bb2 {
     return;
@@ -216,7 +216,7 @@ testOutOfRangeIntWithFloat() -> nil{
     %6 = f1;
     %3 = == %5 %6;
     %7 = %3;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     return;
@@ -224,45 +224,45 @@ testOutOfRangeIntWithFloat() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = testFloatValue() -> bb1;
+    %1 = invoke-direct $anon/.:testFloatValue() -> bb1;
   }
   bb1 {
-    %2 = testNegativeFloatValue() -> bb2;
+    %2 = invoke-direct $anon/.:testNegativeFloatValue() -> bb2;
   }
   bb2 {
-    %3 = testFloatAddition() -> bb3;
+    %3 = invoke-direct $anon/.:testFloatAddition() -> bb3;
   }
   bb3 {
-    %4 = testFloatMultiplication() -> bb4;
+    %4 = invoke-direct $anon/.:testFloatMultiplication() -> bb4;
   }
   bb4 {
-    %5 = testFloatSubtraction() -> bb5;
+    %5 = invoke-direct $anon/.:testFloatSubtraction() -> bb5;
   }
   bb5 {
-    %6 = testFloatDivision() -> bb6;
+    %6 = invoke-direct $anon/.:testFloatDivision() -> bb6;
   }
   bb6 {
     %7 = ConstantLoad 5.3
     %8 = %7;
-    %9 = testFloatParameter(%8) -> bb7;
+    %9 = invoke-direct $anon/.:testFloatParameter(%8) -> bb7;
   }
   bb7 {
-    %10 = testFloatValues() -> bb8;
+    %10 = invoke-direct $anon/.:testFloatValues() -> bb8;
   }
   bb8 {
-    %11 = testHexFloatingPointLiterals() -> bb9;
+    %11 = invoke-direct $anon/.:testHexFloatingPointLiterals() -> bb9;
   }
   bb9 {
-    %12 = testIntLiteralAssignment() -> bb10;
+    %12 = invoke-direct $anon/.:testIntLiteralAssignment() -> bb10;
   }
   bb10 {
-    %13 = testDiscriminatedFloatLiteral() -> bb11;
+    %13 = invoke-direct $anon/.:testDiscriminatedFloatLiteral() -> bb11;
   }
   bb11 {
-    %14 = testHexaDecimalLiteralsWithFloat() -> bb12;
+    %14 = invoke-direct $anon/.:testHexaDecimalLiteralsWithFloat() -> bb12;
   }
   bb12 {
-    %15 = testOutOfRangeIntWithFloat() -> bb13;
+    %15 = invoke-direct $anon/.:testOutOfRangeIntWithFloat() -> bb13;
   }
   bb13 {
     return;

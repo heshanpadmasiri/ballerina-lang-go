@@ -74,6 +74,11 @@ func (v *walkTestVisitor) Visit(node ast.BLangNode) ast.Visitor {
 		}
 		ast.Walk(v, n.Expr)
 		return nil
+	case *desugar.BLangLocalParamDefaults:
+		for _, fn := range n.Functions {
+			ast.Walk(v, fn)
+		}
+		return nil
 	case *ast.BLangVariable:
 		v.checkSymbolLocation(n)
 		v.checkSymbolType(n)

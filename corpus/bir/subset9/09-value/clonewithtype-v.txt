@@ -4,7 +4,7 @@ main() -> nil|error{
     %1 = ConstantLoad 42
     n = %1;
     %4 = ConstantLoad typedesc
-    %5 = cloneWithType(n,%4) -> bb1;
+    %5 = invoke-direct ballerina/lang.value:cloneWithType(n,%4) -> bb1;
   }
   bb1 {
     %6 = %5 is error
@@ -21,13 +21,13 @@ main() -> nil|error{
   bb4 {
     i = %3;
     %8 = i;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     %10 = ConstantLoad hello
     s = %10;
     %13 = ConstantLoad typedesc
-    %14 = cloneWithType(s,%13) -> bb6;
+    %14 = invoke-direct ballerina/lang.value:cloneWithType(s,%13) -> bb6;
   }
   bb6 {
     %15 = %14 is error
@@ -43,13 +43,13 @@ main() -> nil|error{
   }
   bb9 {
     str = %12;
-    %17 = println(str) -> bb10;
+    %17 = invoke-direct ballerina/io:println(str) -> bb10;
   }
   bb10 {
     %18 = ConstantLoad 7
     intVal = %18;
     %21 = ConstantLoad typedesc
-    %22 = cloneWithType(intVal,%21) -> bb11;
+    %22 = invoke-direct ballerina/lang.value:cloneWithType(intVal,%21) -> bb11;
   }
   bb11 {
     %23 = %22 is error
@@ -66,7 +66,7 @@ main() -> nil|error{
   bb14 {
     f = %20;
     %25 = f;
-    %26 = println(%25) -> bb15;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb15;
   }
   bb15 {
     %27 = ConstantLoad name
@@ -76,7 +76,7 @@ main() -> nil|error{
     %31 = newMap {| anydata... |}{%27=%28, %29=%30}
     raw = %31;
     %34 = ConstantLoad typedesc
-    %35 = cloneWithType(raw,%34) -> bb16;
+    %35 = invoke-direct ballerina/lang.value:cloneWithType(raw,%34) -> bb16;
   }
   bb16 {
     %36 = %35 is error
@@ -92,7 +92,7 @@ main() -> nil|error{
   }
   bb19 {
     p = %33;
-    %38 = println(p) -> bb20;
+    %38 = invoke-direct ballerina/io:println(p) -> bb20;
   }
   bb20 {
     %39 = ConstantLoad 1
@@ -102,7 +102,7 @@ main() -> nil|error{
     %43 = newArray [anydata...][%42]{%39, %40, %41}
     nums = %43;
     %46 = ConstantLoad typedesc
-    %47 = cloneWithType(nums,%46) -> bb21;
+    %47 = invoke-direct ballerina/lang.value:cloneWithType(nums,%46) -> bb21;
   }
   bb21 {
     %48 = %47 is error
@@ -118,7 +118,7 @@ main() -> nil|error{
   }
   bb24 {
     ia = %45;
-    %50 = println(ia) -> bb25;
+    %50 = invoke-direct ballerina/io:println(ia) -> bb25;
   }
   bb25 {
     %51 = ConstantLoad 10
@@ -128,7 +128,7 @@ main() -> nil|error{
     %55 = newArray [anydata...][%54]{%51, %52, %53}
     ints = %55;
     %58 = ConstantLoad typedesc
-    %59 = cloneWithType(ints,%58) -> bb26;
+    %59 = invoke-direct ballerina/lang.value:cloneWithType(ints,%58) -> bb26;
   }
   bb26 {
     %60 = %59 is error
@@ -144,7 +144,7 @@ main() -> nil|error{
   }
   bb29 {
     fa = %57;
-    %62 = println(fa) -> bb30;
+    %62 = invoke-direct ballerina/io:println(fa) -> bb30;
   }
   bb30 {
     %63 = ConstantLoad x
@@ -154,7 +154,7 @@ main() -> nil|error{
     %67 = newMap {| anydata... |}{%63=%64, %65=%66}
     coords = %67;
     %70 = ConstantLoad typedesc
-    %71 = cloneWithType(coords,%70) -> bb31;
+    %71 = invoke-direct ballerina/lang.value:cloneWithType(coords,%70) -> bb31;
   }
   bb31 {
     %72 = %71 is error
@@ -170,7 +170,7 @@ main() -> nil|error{
   }
   bb34 {
     pt = %69;
-    %74 = println(pt) -> bb35;
+    %74 = invoke-direct ballerina/io:println(pt) -> bb35;
   }
   bb35 {
     %75 = ConstantLoad label
@@ -184,7 +184,7 @@ main() -> nil|error{
     %83 = newMap {| anydata... |}{%75=%76, %77=%82}
     shapeRaw = %83;
     %86 = ConstantLoad typedesc
-    %87 = cloneWithType(shapeRaw,%86) -> bb36;
+    %87 = invoke-direct ballerina/lang.value:cloneWithType(shapeRaw,%86) -> bb36;
   }
   bb36 {
     %88 = %87 is error
@@ -200,7 +200,7 @@ main() -> nil|error{
   }
   bb39 {
     sh = %85;
-    %90 = println(sh) -> bb40;
+    %90 = invoke-direct ballerina/io:println(sh) -> bb40;
   }
   bb40 {
     %91 = ConstantLoad name
@@ -210,7 +210,7 @@ main() -> nil|error{
     %95 = newMap {| anydata... |}{%91=%92, %93=%94}
     personMap = %95;
     %98 = ConstantLoad typedesc
-    %99 = cloneWithType(personMap,%98) -> bb41;
+    %99 = invoke-direct ballerina/lang.value:cloneWithType(personMap,%98) -> bb41;
   }
   bb41 {
     %100 = %99 is error
@@ -226,7 +226,7 @@ main() -> nil|error{
   }
   bb44 {
     poi = %97;
-    %102 = println(poi) -> bb45;
+    %102 = invoke-direct ballerina/io:println(poi) -> bb45;
   }
   bb45 {
     %103 = ConstantLoad name
@@ -236,7 +236,7 @@ main() -> nil|error{
     %107 = newMap {| anydata... |}{%103=%104, %105=%106}
     withNull = %107;
     %110 = ConstantLoad typedesc
-    %111 = cloneWithType(withNull,%110) -> bb46;
+    %111 = invoke-direct ballerina/lang.value:cloneWithType(withNull,%110) -> bb46;
   }
   bb46 {
     %112 = %111 is error
@@ -252,7 +252,7 @@ main() -> nil|error{
   }
   bb49 {
     nilAge = %109;
-    %114 = println(nilAge) -> bb50;
+    %114 = invoke-direct ballerina/io:println(nilAge) -> bb50;
   }
   bb50 {
     %115 = ConstantLoad name
@@ -260,7 +260,7 @@ main() -> nil|error{
     %117 = newMap {| anydata... |}{%115=%116}
     partial = %117;
     %120 = ConstantLoad typedesc
-    %121 = cloneWithType(partial,%120) -> bb51;
+    %121 = invoke-direct ballerina/lang.value:cloneWithType(partial,%120) -> bb51;
   }
   bb51 {
     %122 = %121 is error
@@ -276,7 +276,7 @@ main() -> nil|error{
   }
   bb54 {
     optAge = %119;
-    %124 = println(optAge) -> bb55;
+    %124 = invoke-direct ballerina/io:println(optAge) -> bb55;
   }
   bb55 {
     %125 = ConstantLoad <nil>

@@ -26,7 +26,7 @@ class NumberIterator {
       %5 = %3;
       %7 = ConstantLoad items
       %6 = self[%7];
-      %8 = length(%6) -> bb1;
+      %8 = invoke-direct ballerina/lang.array:length(%6) -> bb1;
     }
     bb1 {
       %9 = %8;
@@ -74,7 +74,7 @@ class NumberGenerator {
   iterator() -> object { int index; [int...] items; public function next() returns nil|{| value: int, never... |} }{
     bb0 {
       %2 = newObject $anon/.:NumberIterator
-      %3 = %2.init() -> bb1;
+      %3 = invoke-direct $anon/.:NumberIterator.init(%2) -> bb1;
     }
     bb1 {
       %5 = %3 is nil
@@ -101,7 +101,7 @@ capturedSum([function() returns int...]) -> int{
     $desugar$0 = functions;
     %5 = ConstantLoad 0
     $desugar$1 = %5;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %7;
@@ -118,7 +118,7 @@ capturedSum([function() returns int...]) -> int{
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     fn = %0;
     %3 = (1, sum);
-    %4 = fn() -> bb5;
+    %4 = invoke-indirect fn() as () -> bb5;
   }
   bb4 {
     %0 = sum;
@@ -164,7 +164,7 @@ main() -> nil{
     %1 ? bb4 : bb5;
   }
   bb3 {
-    %11 = capturedSum(functions) -> bb7;
+    %11 = invoke-direct $anon/.:capturedSum(functions) -> bb7;
   }
   bb4 {
     PushScopeFrame 4
@@ -180,7 +180,7 @@ main() -> nil{
   bb5 {
     PushScopeFrame 2
     %0 = closure_fp $anon/.:$anonFunc$_0
-    %1 = push((2, functions),%0) -> bb6;
+    %1 = invoke-direct ballerina/lang.array:push((2, functions),%0) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -194,7 +194,7 @@ main() -> nil{
   }
   bb7 {
     %12 = %11;
-    %13 = println(%12) -> bb8;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb8;
   }
   bb8 {
     %14 = ConstantLoad 0
@@ -208,7 +208,7 @@ main() -> nil{
     $desugar$2 = %20;
     %22 = ConstantLoad 0
     $desugar$3 = %22;
-    %24 = length($desugar$2) -> bb9;
+    %24 = invoke-direct ballerina/lang.array:length($desugar$2) -> bb9;
   }
   bb9 {
     $desugar$4 = %24;
@@ -225,10 +225,10 @@ main() -> nil{
     %0 = (1, $desugar$2)[(1, $desugar$3)];
     value = %0;
     %2 = closure_fp $anon/.:$anonFunc$_1
-    %3 = push((1, functions),%2) -> bb13;
+    %3 = invoke-direct ballerina/lang.array:push((1, functions),%2) -> bb13;
   }
   bb12 {
-    %29 = capturedSum(functions) -> bb14;
+    %29 = invoke-direct $anon/.:capturedSum(functions) -> bb14;
   }
   bb13 {
     %5 = (1, $desugar$3);
@@ -241,7 +241,7 @@ main() -> nil{
   }
   bb14 {
     %30 = %29;
-    %31 = println(%30) -> bb15;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb15;
   }
   bb15 {
     %32 = ConstantLoad 0
@@ -256,13 +256,13 @@ main() -> nil{
     %40 = newMap {| int... |}{%34=%35, %36=%37, %38=%39}
     values = %40;
     $desugar$5 = values;
-    %43 = keys($desugar$5) -> bb16;
+    %43 = invoke-direct ballerina/lang.map:keys($desugar$5) -> bb16;
   }
   bb16 {
     $desugar$6 = %43;
     %45 = ConstantLoad 0
     $desugar$7 = %45;
-    %47 = length($desugar$6) -> bb17;
+    %47 = invoke-direct ballerina/lang.array:length($desugar$6) -> bb17;
   }
   bb17 {
     $desugar$8 = %47;
@@ -280,10 +280,10 @@ main() -> nil{
     %0 = (1, $desugar$5)[%1];
     value = %0;
     %3 = closure_fp $anon/.:$anonFunc$_2
-    %4 = push((1, functions),%3) -> bb21;
+    %4 = invoke-direct ballerina/lang.array:push((1, functions),%3) -> bb21;
   }
   bb20 {
-    %52 = capturedSum(functions) -> bb22;
+    %52 = invoke-direct $anon/.:capturedSum(functions) -> bb22;
   }
   bb21 {
     %6 = (1, $desugar$7);
@@ -296,14 +296,14 @@ main() -> nil{
   }
   bb22 {
     %53 = %52;
-    %54 = println(%53) -> bb23;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb23;
   }
   bb23 {
     %55 = ConstantLoad 0
     %56 = newArray [function() returns int...][%55]{}
     functions = %56;
     %57 = newObject $anon/.:NumberGenerator
-    %58 = %57.init() -> bb24;
+    %58 = invoke-direct $anon/.:NumberGenerator.init(%57) -> bb24;
   }
   bb24 {
     %60 = %58 is nil
@@ -320,7 +320,7 @@ main() -> nil{
   bb27 {
     generator = %59;
     $desugar$9 = generator;
-    %63 = $desugar$9.iterator() -> bb28;
+    %63 = invoke-indirect $desugar$9.iterator() as () -> bb28;
   }
   bb28 {
     $desugar$11 = %63;
@@ -332,10 +332,10 @@ main() -> nil{
   }
   bb30 {
     PushScopeFrame 8
-    %0 = (1, $desugar$11).next() -> bb32;
+    %0 = invoke-indirect (1, $desugar$11).next() as () -> bb32;
   }
   bb31 {
-    %66 = capturedSum(functions) -> bb36;
+    %66 = invoke-direct $anon/.:capturedSum(functions) -> bb36;
   }
   bb32 {
     $desugar$13 = %0;
@@ -353,7 +353,7 @@ main() -> nil{
     %3 = $desugar$13[%4];
     value = %3;
     %6 = closure_fp $anon/.:$anonFunc$_3
-    %7 = push((1, functions),%6) -> bb35;
+    %7 = invoke-direct ballerina/lang.array:push((1, functions),%6) -> bb35;
   }
   bb35 {
     PopScopeFrame
@@ -361,7 +361,7 @@ main() -> nil{
   }
   bb36 {
     %67 = %66;
-    %68 = println(%67) -> bb37;
+    %68 = invoke-direct ballerina/io:println(%67) -> bb37;
   }
   bb37 {
     %69 = ConstantLoad 0
@@ -375,7 +375,7 @@ main() -> nil{
     %77 = newXMLSequence{%72, %74, %76}
     sequence = %77;
     $desugar$14 = sequence;
-    %80 = iterator($desugar$14) -> bb38;
+    %80 = invoke-direct ballerina/lang.xml:iterator($desugar$14) -> bb38;
   }
   bb38 {
     $desugar$15 = %80;
@@ -387,13 +387,13 @@ main() -> nil{
   }
   bb40 {
     PushScopeFrame 8
-    %0 = (1, $desugar$15).next() -> bb42;
+    %0 = invoke-indirect (1, $desugar$15).next() as () -> bb42;
   }
   bb41 {
     $desugar$18 = xmlFunctions;
     %84 = ConstantLoad 0
     $desugar$19 = %84;
-    %86 = length($desugar$18) -> bb46;
+    %86 = invoke-direct ballerina/lang.array:length($desugar$18) -> bb46;
   }
   bb42 {
     $desugar$17 = %0;
@@ -411,7 +411,7 @@ main() -> nil{
     %3 = $desugar$17[%4];
     item = %3;
     %6 = closure_fp $anon/.:$anonFunc$_4
-    %7 = push((1, xmlFunctions),%6) -> bb45;
+    %7 = invoke-direct ballerina/lang.array:push((1, xmlFunctions),%6) -> bb45;
   }
   bb45 {
     PopScopeFrame
@@ -431,13 +431,13 @@ main() -> nil{
     PushScopeFrame 8
     %0 = (1, $desugar$18)[(1, $desugar$19)];
     fn = %0;
-    %2 = fn() -> bb50;
+    %2 = invoke-indirect fn() as () -> bb50;
   }
   bb49 {
     return;
   }
   bb50 {
-    %3 = println(%2) -> bb51;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb51;
   }
   bb51 {
     %5 = (1, $desugar$19);

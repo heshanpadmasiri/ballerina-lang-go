@@ -21,7 +21,7 @@ class C {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:C
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:C.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -40,7 +40,7 @@ main() -> nil{
     %6 = ConstantLoad boom
     %7 = ConstantLoad 1
     %8 = %7;
-    %9 = c->[%6,%8].$resource$get$boom$[int]() -> bb5;
+    %9 = invoke-indirect c->[%6,%8].$resource$get$boom$[int]() as () -> bb5;
   }
   bb5 {
     v = %9;

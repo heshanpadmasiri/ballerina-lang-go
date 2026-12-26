@@ -433,10 +433,6 @@ func (br *birReader) readFunction() *bir.BIRFunction {
 				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
 					t.ThenBB = target
 				}
-			case *bir.ResourceFunctionCall:
-				if target, ok := bbMap[t.ThenBB.ID.Value()]; ok {
-					t.ThenBB = target
-				}
 			}
 		}
 	}
@@ -886,16 +882,16 @@ func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) b
 				ID: falseBBId,
 			},
 		}
-	case bir.InstructionKindCall, bir.InstructionKindFPCall:
-		call := br.readCallSite(varMap)
+	case bir.InstructionKindCall:
+		invocation := br.readInvocation(varMap)
 		lhsOp, thenBB := br.readCallContinuation(varMap)
-		return bir.NewCall(call, thenBB, lhsOp, pos)
+		return bir.NewCall(invocation, thenBB, lhsOp, pos)
 	case bir.InstructionKindAsyncCall:
-		call := br.readCallSite(varMap)
+		invocation := br.readInvocation(varMap)
 		var isolated bool
 		br.read(&isolated)
 		lhsOp, thenBB := br.readCallContinuation(varMap)
-		return bir.NewStartAction(call, isolated, thenBB, lhsOp, pos)
+		return bir.NewStartAction(invocation, isolated, thenBB, lhsOp, pos)
 	case bir.InstructionKindWait:
 		future := br.readOperand(varMap)
 		lhsOp := br.readOperand(varMap)
@@ -936,10 +932,6 @@ func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) b
 			ThenBB:  &bir.BIRBasicBlock{ID: thenBBId},
 			LockKey: string(key),
 		}
-	case bir.InstructionKindResourceCall:
-		call := br.readCallSite(varMap)
-		lhsOp, thenBB := br.readCallContinuation(varMap)
-		return bir.NewResourceFunctionCall(call, thenBB, lhsOp, pos)
 	case bir.InstructionKindUnlock:
 		key := br.readStringCPEntry()
 		thenBBId := br.readStringCPEntry()
@@ -950,60 +942,6 @@ func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) b
 		}
 	default:
 		panic(fmt.Sprintf("unsupported terminator kind: %d", termInstructionKind))
-	}
-}
-
-func (br *birReader) readCallSite(varMap map[int32]*bir.BIRLocalVariableDcl) bir.CallSite {
-	var rawKind uint8
-	br.read(&rawKind)
-	kind := bir.CallKind(rawKind)
-	argCount := br.readLength()
-	args := make([]bir.BIROperand, argCount)
-	for i := range args {
-		args[i] = *br.readOperand(varMap)
-	}
-	switch kind {
-	case bir.CallKindFunction, bir.CallKindFunctionPointer, bir.CallKindMethod:
-		pkg := br.readPackageCPEntry()
-		name := br.readStringCPEntry()
-		lookupKey := br.readStringCPEntry()
-		var fpOperand, receiver *bir.BIROperand
-		switch kind {
-		case bir.CallKindFunctionPointer:
-			fpOperand = br.readOperand(varMap)
-		case bir.CallKindMethod:
-			receiver = br.readOperand(varMap)
-		case bir.CallKindFunction,
-			bir.CallKindResource:
-		}
-		return bir.CallSite{
-			Kind:              kind,
-			Args:              args,
-			CalleePkg:         pkg,
-			Name:              name,
-			FunctionLookupKey: lookupKey.Value(),
-			FpOperand:         fpOperand,
-			Receiver:          receiver,
-		}
-	case bir.CallKindResource:
-		receiver := br.readOperand(varMap)
-		methodName := br.readStringCPEntry()
-		memberName := br.readStringCPEntry()
-		segCount := br.readLength()
-		segments := make([]bir.BIROperand, segCount)
-		for i := range segments {
-			segments[i] = *br.readOperand(varMap)
-		}
-		return bir.CallSite{
-			Kind:         bir.CallKindResource,
-			Args:         args,
-			Receiver:     receiver,
-			MethodName:   methodName.Value(),
-			MemberName:   memberName.Value(),
-			PathSegments: segments,
-		}
-	default:
-		panic(fmt.Sprintf("unsupported call site kind: %d", kind))
 	}
 }
 

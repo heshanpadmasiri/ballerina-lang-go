@@ -13,11 +13,11 @@ main() -> nil{
     %10 = newMap {| id: int, name: string, never... |}{%6=%7, %8=%9}
     %11 = newHashTable table<{| id: int, name: string, never... |}> key(id) [%5, %10]
     t = %11;
-    %13 = toArray(t) -> bb1;
+    %13 = invoke-direct ballerina/lang.table:toArray(t) -> bb1;
   }
   bb1 {
     rows = %13;
-    %15 = println(rows) -> bb2;
+    %15 = invoke-direct ballerina/io:println(rows) -> bb2;
   }
   bb2 {
     %16 = ConstantLoad B
@@ -25,18 +25,18 @@ main() -> nil{
     %17 = rows[%18] (fill);
     %19 = ConstantLoad name
     %17[%19] = %16;
-    %20 = println(t) -> bb3;
+    %20 = invoke-direct ballerina/io:println(t) -> bb3;
   }
   bb3 {
-    %21 = toArray(t) -> bb4;
+    %21 = invoke-direct ballerina/lang.table:toArray(t) -> bb4;
   }
   bb4 {
     viaModule = %21;
-    %23 = length(viaModule) -> bb5;
+    %23 = invoke-direct ballerina/lang.array:length(viaModule) -> bb5;
   }
   bb5 {
     %24 = %23;
-    %25 = println(%24) -> bb6;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb6;
   }
   bb6 {
     %26 = ConstantLoad A
@@ -44,7 +44,7 @@ main() -> nil{
     %27 = viaModule[%28] (fill);
     %29 = ConstantLoad name
     %27[%29] = %26;
-    %30 = println(t) -> bb7;
+    %30 = invoke-direct ballerina/io:println(t) -> bb7;
   }
   bb7 {
     %31 = ConstantLoad id
@@ -52,34 +52,34 @@ main() -> nil{
     %33 = ConstantLoad name
     %34 = ConstantLoad c
     %35 = newMap {| id: int, name: string, never... |}{%31=%32, %33=%34}
-    %36 = push(rows,%35) -> bb8;
+    %36 = invoke-direct ballerina/lang.array:push(rows,%35) -> bb8;
   }
   bb8 {
-    %37 = toArray(t) -> bb9;
+    %37 = invoke-direct ballerina/lang.table:toArray(t) -> bb9;
   }
   bb9 {
-    %38 = length(%37) -> bb10;
+    %38 = invoke-direct ballerina/lang.array:length(%37) -> bb10;
   }
   bb10 {
     %39 = %38;
-    %40 = println(%39) -> bb11;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb11;
   }
   bb11 {
-    %41 = toArray(t) -> bb12;
+    %41 = invoke-direct ballerina/lang.table:toArray(t) -> bb12;
   }
   bb12 {
     members = %41;
     %43 = members is [{| id: int, name: string, never... |}...]
     %44 = %43;
-    %45 = println(%44) -> bb13;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb13;
   }
   bb13 {
     %46 = newHashTable table<{| id: int, name: string, never... |}> key(id) []
     empty = %46;
-    %48 = toArray(empty) -> bb14;
+    %48 = invoke-direct ballerina/lang.table:toArray(empty) -> bb14;
   }
   bb14 {
-    %49 = println(%48) -> bb15;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb15;
   }
   bb15 {
     %50 = ConstantLoad x
@@ -93,11 +93,11 @@ main() -> nil{
     %58 = newMap {| int... |}{%56=%57}
     %59 = newGenericTable table<{| int... |}> key() [%52, %55, %58]
     keyless = %59;
-    %61 = toArray(keyless) -> bb16;
+    %61 = invoke-direct ballerina/lang.table:toArray(keyless) -> bb16;
   }
   bb16 {
     keylessRows = %61;
-    %63 = println(keylessRows) -> bb17;
+    %63 = invoke-direct ballerina/io:println(keylessRows) -> bb17;
   }
   bb17 {
     %64 = ConstantLoad 3
@@ -105,7 +105,7 @@ main() -> nil{
     %65 = keylessRows[%66] (fill);
     %67 = ConstantLoad x
     %65[%67] = %64;
-    %68 = println(keyless) -> bb18;
+    %68 = invoke-direct ballerina/io:println(keyless) -> bb18;
   }
   bb18 {
     %69 = ConstantLoad id
@@ -115,11 +115,11 @@ main() -> nil{
     %73 = newMap {| id: int, name: string, never... |}{%69=%70, %71=%72}
     %74 = newHashTable readonly&table<readonly&{| id: int, name: string, never... |}> key(id) [%73]
     ro = %74;
-    %76 = toArray(ro) -> bb19;
+    %76 = invoke-direct ballerina/lang.table:toArray(ro) -> bb19;
   }
   bb19 {
     roRows = %76;
-    %78 = println(roRows) -> bb20;
+    %78 = invoke-direct ballerina/io:println(roRows) -> bb20;
   }
   bb20 {
     return;

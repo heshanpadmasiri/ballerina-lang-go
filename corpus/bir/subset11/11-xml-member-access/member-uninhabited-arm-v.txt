@@ -10,10 +10,10 @@ first(xml|[never, never...]) -> xml{
 main() -> nil{
   bb0 {
     %1 = newXMLElement("a", ())
-    %2 = first(%1) -> bb1;
+    %2 = invoke-direct $anon/.:first(%1) -> bb1;
   }
   bb1 {
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;

@@ -14,12 +14,12 @@ identity(future) -> future{
 }
 main() -> nil{
   bb0 {
-    %1 = start number() isolated=false -> bb1;
+    %1 = start invoke-direct $anon/.:number() isolated=false -> bb1;
   }
   bb1 {
     started = %1;
     widened = started;
-    %4 = identity(widened) -> bb2;
+    %4 = invoke-direct $anon/.:identity(widened) -> bb2;
   }
   bb2 {
     same = %4;
@@ -27,7 +27,7 @@ main() -> nil{
   }
   bb3 {
     result = %6;
-    %8 = println(result) -> bb4;
+    %8 = invoke-direct ballerina/io:println(result) -> bb4;
   }
   bb4 {
     return;

@@ -7,7 +7,7 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad 1
     %6 = %5;
-    %7 = slice(%1,%4,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.xml:slice(%1,%4,%6) -> bb1;
   }
   bb1 {
     %8 = %7;

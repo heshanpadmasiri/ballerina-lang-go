@@ -12,7 +12,7 @@ main() -> nil{
     b = %8;
     %10 = ConstantLoad next
     a[%10] = b;
-    %11 = cloneReadOnly(a) -> bb1;
+    %11 = invoke-direct ballerina/lang.value:cloneReadOnly(a) -> bb1;
   }
   bb1 {
     aRo = %11;
@@ -27,19 +27,19 @@ main() -> nil{
     %1 = ConstantLoad id
     %0 = (1, next)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb3;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb3;
   }
   bb3 {
     %6 = ConstantLoad next
     %5 = (1, next)[%6];
     %4 = === %5 (1, aRo);
     %7 = %4;
-    %8 = println(%7) -> bb4;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb4;
   }
   bb4 {
     %9 = (1, next) is readonly&{| id: int, next: nil|..., anydata... |}
     %10 = %9;
-    %11 = println(%10) -> bb5;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -49,7 +49,7 @@ main() -> nil{
     PushScopeFrame 24
     %0 = === (1, aRo) (1, a);
     %1 = %0;
-    %2 = println(%1) -> bb7;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb7;
   }
   bb7 {
     %3 = ConstantLoad 1
@@ -59,7 +59,7 @@ main() -> nil{
     %7 = ConstantLoad 2
     %8 = newArray [[int...]...][%7]{shared, shared}
     pair = %8;
-    %10 = cloneReadOnly(pair) -> bb8;
+    %10 = invoke-direct ballerina/lang.value:cloneReadOnly(pair) -> bb8;
   }
   bb8 {
     pairRo = %10;
@@ -69,14 +69,14 @@ main() -> nil{
     %15 = pairRo[%16];
     %12 = === %13 %15;
     %17 = %12;
-    %18 = println(%17) -> bb9;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb9;
   }
   bb9 {
     %21 = ConstantLoad 0
     %20 = pairRo[%21];
     %19 = === %20 shared;
     %22 = %19;
-    %23 = println(%22) -> bb10;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb10;
   }
   bb10 {
     PopScopeFrame

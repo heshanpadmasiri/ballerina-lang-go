@@ -4,7 +4,7 @@ age  int;
 name  string;
 main() -> nil{
   bb0 {
-    %1 = println(name,age) -> bb1;
+    %1 = invoke-direct ballerina/io:println(name,age) -> bb1;
   }
   bb1 {
     return;

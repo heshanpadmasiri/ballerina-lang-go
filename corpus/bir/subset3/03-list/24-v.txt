@@ -43,7 +43,7 @@ main() -> nil{
   }
   bb4 {
     %20 = i;
-    %21 = length(v) -> bb5;
+    %21 = invoke-direct ballerina/lang.array:length(v) -> bb5;
   }
   bb5 {
     %22 = %21;
@@ -68,7 +68,7 @@ main() -> nil{
   }
   bb7 {
     %23 = sum;
-    %24 = println(%23) -> bb8;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb8;
   }
   bb8 {
     return;

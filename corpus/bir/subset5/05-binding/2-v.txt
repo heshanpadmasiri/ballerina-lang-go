@@ -3,7 +3,7 @@ stringFoo(string) -> nil{
   bb0 {
     %3 = ConstantLoad This is 
     %2 = + %3 s;
-    %4 = println(%2) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%2) -> bb1;
   }
   bb1 {
     return;
@@ -13,7 +13,7 @@ intFoo(int) -> nil{
   bb0 {
     _ = i;
     %3 = ConstantLoad This is integer
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     return;
@@ -26,7 +26,7 @@ foo(int|string) -> nil{
   }
   bb1 {
     PushScopeFrame 1
-    %0 = intFoo((1, x)) -> bb2;
+    %0 = invoke-direct $anon/.:intFoo((1, x)) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -35,7 +35,7 @@ foo(int|string) -> nil{
   bb3 {
     PushScopeFrame 2
     _ = (1, x);
-    %1 = stringFoo((1, x)) -> bb4;
+    %1 = invoke-direct $anon/.:stringFoo((1, x)) -> bb4;
   }
   bb4 {
     PopScopeFrame
@@ -49,11 +49,11 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 2
     %2 = %1;
-    %3 = foo(%2) -> bb1;
+    %3 = invoke-direct $anon/.:foo(%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad test str
-    %5 = foo(%4) -> bb2;
+    %5 = invoke-direct $anon/.:foo(%4) -> bb2;
   }
   bb2 {
     return;

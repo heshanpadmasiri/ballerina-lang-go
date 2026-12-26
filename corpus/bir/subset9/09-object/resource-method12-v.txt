@@ -15,7 +15,7 @@ class Base {
     bb0 {
       %4 = ConstantLoad Base get 
       %3 = + %4 id;
-      %5 = println(%3) -> bb1;
+      %5 = invoke-direct ballerina/io:println(%3) -> bb1;
     }
     bb1 {
       return;
@@ -37,7 +37,7 @@ class Derived {
     bb0 {
       %4 = ConstantLoad Derived get 
       %3 = + %4 id;
-      %5 = println(%3) -> bb1;
+      %5 = invoke-direct ballerina/io:println(%3) -> bb1;
     }
     bb1 {
       return;
@@ -47,7 +47,7 @@ class Derived {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Derived
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Derived.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -66,7 +66,7 @@ main() -> nil{
     %7 = ConstantLoad tag
     %6 = d[%7];
     %8 = %6;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     return;

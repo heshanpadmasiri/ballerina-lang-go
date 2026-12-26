@@ -15,14 +15,14 @@ main() -> nil{
     %13 = ConstantLoad a
     %12 = x[%13];
     y = %12;
-    %15 = println(y) -> bb1;
+    %15 = invoke-direct ballerina/io:println(y) -> bb1;
   }
   bb1 {
-    %16 = isReadonly(y) -> bb2;
+    %16 = invoke-direct $anon/.:isReadonly(y) -> bb2;
   }
   bb2 {
     %17 = %16;
-    %18 = println(%17) -> bb3;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb3;
   }
   bb3 {
     %20 = ConstantLoad v
@@ -30,16 +30,16 @@ main() -> nil{
     %21 = x[%22];
     %19 = %21[%20];
     %23 = %19;
-    %24 = println(%23) -> bb4;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb4;
   }
   bb4 {
     %26 = ConstantLoad inner
     %25 = x[%26];
-    %27 = isReadonly(%25) -> bb5;
+    %27 = invoke-direct $anon/.:isReadonly(%25) -> bb5;
   }
   bb5 {
     %28 = %27;
-    %29 = println(%28) -> bb6;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb6;
   }
   bb6 {
     return;

@@ -105,7 +105,7 @@ mark() -> int{
     %3 = %2;
     %1 = + evaluationCount %3;
     evaluationCount = %1;
-    %4 = println(evaluationCount) -> bb1;
+    %4 = invoke-direct ballerina/io:println(evaluationCount) -> bb1;
   }
   bb1 {
     %0 = evaluationCount;
@@ -118,7 +118,7 @@ defaultAndRest(int,int,[int...]...) -> int{
     %7 = second;
     %5 = + %6 %7;
     %8 = %5;
-    %9 = length(rest) -> bb1;
+    %9 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
   }
   bb1 {
     %10 = %9;
@@ -143,7 +143,7 @@ named(int,int) -> int{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad started println
-    %2 = start println(%1) isolated=true -> bb1;
+    %2 = start invoke-direct ballerina/io:println(%1) isolated=true -> bb1;
   }
   bb1 {
     printlnResult = %2;
@@ -153,13 +153,13 @@ main() -> nil{
     printlnError = %4;
     %6 = printlnError is nil
     %7 = %6;
-    %8 = println(%7) -> bb3;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb3;
   }
   bb3 {
     %9 = ConstantLoad 5
     scalar = %9;
     %11 = scalar;
-    %12 = start identity(%11) isolated=false -> bb4;
+    %12 = start invoke-direct $anon/.:identity(%11) isolated=false -> bb4;
   }
   bb4 {
     scalarResult = %12;
@@ -169,12 +169,12 @@ main() -> nil{
   }
   bb5 {
     scalarValue = %15;
-    %17 = println(scalarValue) -> bb6;
+    %17 = invoke-direct ballerina/io:println(scalarValue) -> bb6;
   }
   bb6 {
     %18 = fp $anon/.:one
     selected = %18;
-    %20 = start selected() isolated=false -> bb7;
+    %20 = start invoke-indirect selected() as () isolated=false -> bb7;
   }
   bb7 {
     functionResult = %20;
@@ -184,14 +184,14 @@ main() -> nil{
   }
   bb8 {
     functionValue = %23;
-    %25 = println(functionValue) -> bb9;
+    %25 = invoke-direct ballerina/io:println(functionValue) -> bb9;
   }
   bb9 {
     %26 = ConstantLoad 7
     captured = %26;
     %28 = closure_fp $anon/.:$anonFunc$_0
     closure = %28;
-    %30 = start closure() isolated=false -> bb10;
+    %30 = start invoke-indirect closure() as () isolated=false -> bb10;
   }
   bb10 {
     closureResult = %30;
@@ -201,12 +201,12 @@ main() -> nil{
   }
   bb11 {
     closureValue = %33;
-    %35 = println(closureValue) -> bb12;
+    %35 = invoke-direct ballerina/io:println(closureValue) -> bb12;
   }
   bb12 {
     %36 = newObject $anon/.:Worker
     %37 = ConstantLoad 11
-    %38 = %36.init(%37) -> bb13;
+    %38 = invoke-direct $anon/.:Worker.init(%36,%37) -> bb13;
   }
   bb13 {
     %40 = %38 is nil
@@ -222,13 +222,13 @@ main() -> nil{
   }
   bb16 {
     target = %39;
-    %42 = start target.run() isolated=false -> bb17;
+    %42 = start invoke-indirect target.run() as () isolated=false -> bb17;
   }
   bb17 {
     methodResult = %42;
     %44 = newObject $anon/.:Worker
     %45 = ConstantLoad 12
-    %46 = %44.init(%45) -> bb18;
+    %46 = invoke-direct $anon/.:Worker.init(%44,%45) -> bb18;
   }
   bb18 {
     %48 = %46 is nil
@@ -248,12 +248,12 @@ main() -> nil{
   }
   bb22 {
     methodValue = %49;
-    %51 = println(methodValue) -> bb23;
+    %51 = invoke-direct ballerina/io:println(methodValue) -> bb23;
   }
   bb23 {
     %52 = newObject $anon/.:Client
     %53 = ConstantLoad 13
-    %54 = %52.init(%53) -> bb24;
+    %54 = invoke-direct $anon/.:Client.init(%52,%53) -> bb24;
   }
   bb24 {
     %56 = %54 is nil
@@ -269,13 +269,13 @@ main() -> nil{
   }
   bb27 {
     endpoint = %55;
-    %58 = start endpoint.$remote$run() isolated=false -> bb28;
+    %58 = start invoke-indirect endpoint.$remote$run() as () isolated=false -> bb28;
   }
   bb28 {
     remoteResult = %58;
     %60 = newObject $anon/.:Client
     %61 = ConstantLoad 14
-    %62 = %60.init(%61) -> bb29;
+    %62 = invoke-direct $anon/.:Client.init(%60,%61) -> bb29;
   }
   bb29 {
     %64 = %62 is nil
@@ -295,14 +295,14 @@ main() -> nil{
   }
   bb33 {
     remoteValue = %65;
-    %67 = println(remoteValue) -> bb34;
+    %67 = invoke-direct ballerina/io:println(remoteValue) -> bb34;
   }
   bb34 {
     %68 = ConstantLoad 15
     %69 = ConstantLoad 1
     %70 = newArray [int...][%69]{%68}
     values = %70;
-    %72 = start readFirst(values) isolated=false -> bb35;
+    %72 = start invoke-direct $anon/.:readFirst(values) isolated=false -> bb35;
   }
   bb35 {
     referenceResult = %72;
@@ -313,21 +313,21 @@ main() -> nil{
   }
   bb36 {
     referenceValue = %76;
-    %78 = println(referenceValue) -> bb37;
+    %78 = invoke-direct ballerina/io:println(referenceValue) -> bb37;
   }
   bb37 {
-    %79 = mark() -> bb38;
+    %79 = invoke-direct $anon/.:mark() -> bb38;
   }
   bb38 {
     $desugar$0 = %79;
     %81 = $desugar$0;
-    %82 = $default$0(%81) -> bb39;
+    %82 = invoke-direct $anon/.:$default$0(%81) -> bb39;
   }
   bb39 {
     $desugar$1 = %82;
     %84 = $desugar$0;
     %85 = $desugar$1;
-    %86 = start defaultAndRest(%84,%85) isolated=false -> bb40;
+    %86 = start invoke-direct $anon/.:defaultAndRest(%84,%85) isolated=false -> bb40;
   }
   bb40 {
     defaultResult = %86;
@@ -335,26 +335,26 @@ main() -> nil{
   }
   bb41 {
     defaultValue = %88;
-    %90 = println(defaultValue) -> bb42;
+    %90 = invoke-direct ballerina/io:println(defaultValue) -> bb42;
   }
   bb42 {
-    %91 = mark() -> bb43;
+    %91 = invoke-direct $anon/.:mark() -> bb43;
   }
   bb43 {
     %92 = %91;
-    %93 = mark() -> bb44;
+    %93 = invoke-direct $anon/.:mark() -> bb44;
   }
   bb44 {
     %94 = %93;
-    %95 = mark() -> bb45;
+    %95 = invoke-direct $anon/.:mark() -> bb45;
   }
   bb45 {
     %96 = %95;
-    %97 = mark() -> bb46;
+    %97 = invoke-direct $anon/.:mark() -> bb46;
   }
   bb46 {
     %98 = %97;
-    %99 = start defaultAndRest(%92,%94,%96,%98) isolated=false -> bb47;
+    %99 = start invoke-direct $anon/.:defaultAndRest(%92,%94,%96,%98) isolated=false -> bb47;
   }
   bb47 {
     restResult = %99;
@@ -362,18 +362,18 @@ main() -> nil{
   }
   bb48 {
     restValue = %101;
-    %103 = println(restValue) -> bb49;
+    %103 = invoke-direct ballerina/io:println(restValue) -> bb49;
   }
   bb49 {
-    %104 = mark() -> bb50;
+    %104 = invoke-direct $anon/.:mark() -> bb50;
   }
   bb50 {
     %105 = %104;
-    %106 = mark() -> bb51;
+    %106 = invoke-direct $anon/.:mark() -> bb51;
   }
   bb51 {
     %107 = %106;
-    %108 = start named(%105,%107) isolated=false -> bb52;
+    %108 = start invoke-direct $anon/.:named(%105,%107) isolated=false -> bb52;
   }
   bb52 {
     namedResult = %108;
@@ -381,17 +381,17 @@ main() -> nil{
   }
   bb53 {
     namedValue = %110;
-    %112 = println(namedValue) -> bb54;
+    %112 = invoke-direct ballerina/io:println(namedValue) -> bb54;
   }
   bb54 {
     GOTO bb55;
   }
   bb55 {
-    %114 = failArgument() -> bb56;
+    %114 = invoke-direct $anon/.:failArgument() -> bb56;
   }
   bb56 {
     %115 = %114;
-    %116 = start identity(%115) isolated=false -> bb57;
+    %116 = start invoke-direct $anon/.:identity(%115) isolated=false -> bb57;
   }
   bb57 {
     %113 = %116;
@@ -401,10 +401,10 @@ main() -> nil{
     argumentPanic = %113;
     %118 = argumentPanic is error
     %119 = %118;
-    %120 = println(%119) -> bb59;
+    %120 = invoke-direct ballerina/io:println(%119) -> bb59;
   }
   bb59 {
-    %121 = start failBody() isolated=false -> bb60;
+    %121 = start invoke-direct $anon/.:failBody() isolated=false -> bb60;
   }
   bb60 {
     bodyPanic = %121;
@@ -421,27 +421,27 @@ main() -> nil{
     bodyPanicResult = %123;
     %126 = bodyPanicResult is error
     %127 = %126;
-    %128 = println(%127) -> bb64;
+    %128 = invoke-direct ballerina/io:println(%127) -> bb64;
   }
   bb64 {
-    %129 = start delayed() isolated=false -> bb65;
+    %129 = start invoke-direct $anon/.:delayed() isolated=false -> bb65;
   }
   bb65 {
     delayedResult = %129;
-    %131 = println(bodyRan) -> bb66;
+    %131 = invoke-direct ballerina/io:println(bodyRan) -> bb66;
   }
   bb66 {
     %132 = wait delayedResult -> bb67;
   }
   bb67 {
     delayedValue = %132;
-    %134 = println(delayedValue) -> bb68;
+    %134 = invoke-direct ballerina/io:println(delayedValue) -> bb68;
   }
   bb68 {
-    %135 = println(bodyRan) -> bb69;
+    %135 = invoke-direct ballerina/io:println(bodyRan) -> bb69;
   }
   bb69 {
-    %136 = start parallel() isolated=true -> bb70;
+    %136 = start invoke-direct $anon/.:parallel() isolated=true -> bb70;
   }
   bb70 {
     parallelResult = %136;
@@ -449,7 +449,7 @@ main() -> nil{
   }
   bb71 {
     parallelValue = %138;
-    %140 = println(parallelValue) -> bb72;
+    %140 = invoke-direct ballerina/io:println(parallelValue) -> bb72;
   }
   bb72 {
     return;
@@ -468,7 +468,7 @@ $anonFunc$_0() -> int{
 }
 $default$0(int) -> int{
   bb0 {
-    %2 = mark() -> bb1;
+    %2 = invoke-direct $anon/.:mark() -> bb1;
   }
   bb1 {
     %0 = %2;

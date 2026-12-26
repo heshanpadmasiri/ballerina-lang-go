@@ -9,26 +9,26 @@ pushTwice() -> nil{
     second = %5;
     %7 = ConstantLoad 1
     %8 = %7;
-    %9 = push(first,%8) -> bb1;
+    %9 = invoke-direct ballerina/lang.array:push(first,%8) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad 2
     %11 = %10;
-    %12 = push(second,%11) -> bb2;
+    %12 = invoke-direct ballerina/lang.array:push(second,%11) -> bb2;
   }
   bb2 {
-    %13 = push(first) -> bb3;
+    %13 = invoke-direct ballerina/lang.array:push(first) -> bb3;
   }
   bb3 {
     %14 = ConstantLoad 3
     %15 = %14;
-    %16 = push(first,%15) -> bb4;
+    %16 = invoke-direct ballerina/lang.array:push(first,%15) -> bb4;
   }
   bb4 {
-    %17 = println(first) -> bb5;
+    %17 = invoke-direct ballerina/io:println(first) -> bb5;
   }
   bb5 {
-    %18 = println(second) -> bb6;
+    %18 = invoke-direct ballerina/io:println(second) -> bb6;
   }
   bb6 {
     return;
@@ -41,10 +41,10 @@ pushAgain() -> nil{
     third = %2;
     %4 = ConstantLoad 4
     %5 = %4;
-    %6 = push(third,%5) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:push(third,%5) -> bb1;
   }
   bb1 {
-    %7 = println(third) -> bb2;
+    %7 = invoke-direct ballerina/io:println(third) -> bb2;
   }
   bb2 {
     return;
@@ -52,10 +52,10 @@ pushAgain() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = pushTwice() -> bb1;
+    %1 = invoke-direct $anon/.:pushTwice() -> bb1;
   }
   bb1 {
-    %2 = pushAgain() -> bb2;
+    %2 = invoke-direct $anon/.:pushAgain() -> bb2;
   }
   bb2 {
     return;

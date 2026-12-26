@@ -110,6 +110,9 @@ func walkExpressionInner(cx *functionContext, node ast.BLangActionOrExpression) 
 		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
 	case *ast.BLangNewExpression:
 		return walkNewExpression(cx, expr)
+	case *ast.BLangDefaultArg:
+		// Only indirect calls leave these in place; see walkInvocationArgs.
+		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
 	case *BLangServiceInit, *BLangExpressionThunk:
 		// Desugar-introduced nodes; nothing to rewrite further.
 		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
@@ -176,7 +179,6 @@ func walkExpressionInner(cx *functionContext, node ast.BLangActionOrExpression) 
 	case *ast.BLangAlternateWorkerReceive,
 		*ast.BLangBadExprOrAction,
 		*ast.BLangCommitExpr,
-		*ast.BLangDefaultArg,
 		*ast.BLangInferredTypedescDefault,
 		*ast.BLangRequiredDefaultValueExpr,
 		*ast.BLangConfigurableDefaultExpr,
@@ -687,6 +689,11 @@ func walkInvocation(cx *functionContext, expr invocable) desugaredNode[ast.BLang
 }
 
 func walkInvocationArgs(cx *functionContext, expr invocable) []ast.StatementNode {
+	if expr.Receiver() != nil || cx.getSymbol(expr.ResolvedSymbol()).Kind() != model.SymbolKindFunction {
+		// The runtime matches the arguments of an indirect call, so the omitted ones stay as they are.
+		expr.SetCallArgs(walkArgs(cx, expr.CallArgs()))
+		return nil
+	}
 	initStmts, args := walkCallArgs(cx, expr.CallArgs(), expr.GetPosition(), func() (model.UntypedFunctionSignature, bool) {
 		return cx.functionSignature(expr.ResolvedSymbol())
 	})
@@ -704,13 +711,15 @@ func walkCallArgs(cx *functionContext, args []ast.BLangExpression, pos diagnosti
 		return hoistAndAddDefaultInvocations(cx, args, sig, pos)
 	}
 
-	initStmts := make([]ast.StatementNode, 0, len(args))
+	return nil, walkArgs(cx, args)
+}
+
+func walkArgs(cx *functionContext, args []ast.BLangExpression) []ast.BLangExpression {
 	walkedArgs := make([]ast.BLangExpression, len(args))
 	for i, arg := range args {
-		result := walkExpression(cx, arg)
-		walkedArgs[i] = result.(ast.BLangExpression)
+		walkedArgs[i] = walkExpression(cx, arg).(ast.BLangExpression)
 	}
-	return initStmts, walkedArgs
+	return walkedArgs
 }
 
 // If you have default invocations you should hoist the other args to local declarations such that we don't
@@ -732,18 +741,14 @@ func hoistAndAddDefaultInvocations(cx *functionContext, args []ast.BLangExpressi
 		arg := args[i]
 		if defaultArg, ok := arg.(*ast.BLangDefaultArg); ok {
 			defaultClosureSym := defaultArg.DefaultClosure
-			defaultCallSym := defaultClosureSym
-			if localSym, ok := cx.defaultClosureVars[defaultClosureSym]; ok {
-				defaultCallSym = localSym
-			}
 			defaultCall := &ast.BLangInvocation{}
-			defaultCall.Name = newIdentifier(cx.pkgCtx.compilerCtx.SymbolName(defaultCallSym))
+			defaultCall.Name = newIdentifier(cx.pkgCtx.compilerCtx.SymbolName(defaultClosureSym))
 			closureParams := fnSig.DefaultClosureParams(i)
 			defaultCall.ArgExprs = make([]ast.BLangExpression, len(closureParams))
 			for j, paramIndex := range closureParams {
 				defaultCall.ArgExprs[j] = hoistedArgs[paramIndex]
 			}
-			defaultCall.SetSymbol(defaultCallSym)
+			defaultCall.SetSymbol(defaultClosureSym)
 			defaultCall.Ty = cx.getSymbol(defaultClosureSym).(model.FunctionSymbol).TypedSignature().ReturnType
 			setPositionIfMissing(defaultCall, pos)
 			result := walkExpression(cx, defaultCall)

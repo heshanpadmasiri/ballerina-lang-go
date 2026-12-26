@@ -43,7 +43,7 @@ main() -> nil|error{
   bb0 {
     %2 = newObject $anon/.:Counter
     %3 = ConstantLoad 5
-    %4 = %2.init(%3) -> bb1;
+    %4 = invoke-direct $anon/.:Counter.init(%2,%3) -> bb1;
   }
   bb1 {
     %6 = %4 is nil
@@ -71,11 +71,11 @@ main() -> nil|error{
   }
   bb7 {
     c = %1;
-    %9 = c.get() -> bb8;
+    %9 = invoke-indirect c.get() as () -> bb8;
   }
   bb8 {
     %10 = %9;
-    %11 = println(%10) -> bb9;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb9;
   }
   bb9 {
     %12 = ConstantLoad <nil>

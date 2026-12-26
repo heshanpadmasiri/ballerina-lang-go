@@ -9,22 +9,22 @@ main() -> nil{
     %6 = %5;
     %7 = ConstantLoad 2
     %8 = %7;
-    %9 = f(%6,%8) -> bb1;
+    %9 = invoke-indirect f(%6,%8) as (, ) -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad 4
     %13 = %12;
     %14 = ConstantLoad 2
     %15 = %14;
-    %16 = g(%13,%15) -> bb3;
+    %16 = invoke-indirect g(%13,%15) as (, ) -> bb3;
   }
   bb3 {
     %17 = %16;
-    %18 = println(%17) -> bb4;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb4;
   }
   bb4 {
     return;
@@ -45,7 +45,7 @@ $anonFunc$_1(int,int) -> int{
     mul = %3;
     %5 = a;
     %6 = b;
-    %7 = mul(%5,%6) -> bb1;
+    %7 = invoke-indirect mul(%5,%6) as (, ) -> bb1;
   }
   bb1 {
     %0 = %7;

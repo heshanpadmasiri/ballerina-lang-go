@@ -39,6 +39,12 @@ func (v *posUpdateVisitor) Visit(node ast.BLangNode) ast.Visitor {
 		ast.Walk(v, thunk.Expr)
 		return nil
 	}
+	if defaults, ok := node.(*BLangLocalParamDefaults); ok {
+		for _, fn := range defaults.Functions {
+			ast.Walk(v, fn)
+		}
+		return nil
+	}
 	return v
 }
 

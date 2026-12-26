@@ -106,7 +106,7 @@ class Counters {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counters
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counters.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -122,11 +122,11 @@ main() -> nil{
   }
   bb4 {
     counters = %3;
-    %6 = start counters.incrementA() isolated=true -> bb5;
+    %6 = start invoke-indirect counters.incrementA() as () isolated=true -> bb5;
   }
   bb5 {
     a = %6;
-    %8 = start counters.incrementB() isolated=true -> bb6;
+    %8 = start invoke-indirect counters.incrementB() as () isolated=true -> bb6;
   }
   bb6 {
     b = %8;
@@ -138,10 +138,10 @@ main() -> nil{
   }
   bb8 {
     bResult = %12;
-    %14 = println(aResult) -> bb9;
+    %14 = invoke-direct ballerina/io:println(aResult) -> bb9;
   }
   bb9 {
-    %15 = println(bResult) -> bb10;
+    %15 = invoke-direct ballerina/io:println(bResult) -> bb10;
   }
   bb10 {
     return;

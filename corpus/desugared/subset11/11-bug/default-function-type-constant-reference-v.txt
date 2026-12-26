@@ -24,12 +24,7 @@
           (simple-var-ref (position 28:11 28:15) echo (position 28:11 28:15)))))
       (expression-stmt (position 29:5 29:21)
         (invocation (position 29:5 29:20) io (position 29:5 29:7) println (position 29:8 29:15) (
-          (expression-thunk (position 29:16 29:19)
-          (var-def (position 29:16 29:19)
-            (variable (position 29:16 29:19) $desugar$0 (position <built-in>) (expr
-              (invocation (position 29:16 29:19) $default$0 (position <built-in>) ()))))
-          (invocation (position 29:16 29:19) f (position 29:16 29:17) (
-            (simple-var-ref (position 29:16 29:19) $desugar$0 (position <built-in>))))))))))
+          (invocation (position 29:16 29:19) f (position 29:16 29:17) ( <default> (position 29:16 29:19))))))))
   (function (position 19:29 19:30) $default$0 (position 19:29 19:30) () ()
     (block-function-body (position 19:29 19:30)
       (return (position 19:29 19:30)

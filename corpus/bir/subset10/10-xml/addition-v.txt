@@ -7,16 +7,16 @@ main() -> nil{
     %4 = ConstantLoad def
     suffix = %4;
     %6 = + text suffix;
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     %8 = + suffix text;
-    %9 = println(%8) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad <item/>
     %10 = + text %11;
-    %12 = println(%10) -> bb3;
+    %12 = invoke-direct ballerina/io:println(%10) -> bb3;
   }
   bb3 {
     %13 = ConstantLoad &amp;
@@ -24,19 +24,19 @@ main() -> nil{
     %15 = ConstantLoad &lt;
     lessThan = %15;
     %17 = + text ampersand;
-    %18 = println(%17) -> bb4;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb4;
   }
   bb4 {
     %19 = + ampersand text;
-    %20 = println(%19) -> bb5;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb5;
   }
   bb5 {
     %21 = + text lessThan;
-    %22 = println(%21) -> bb6;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb6;
   }
   bb6 {
     %23 = + lessThan text;
-    %24 = println(%23) -> bb7;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb7;
   }
   bb7 {
     %25 = ConstantLoad text
@@ -54,16 +54,16 @@ main() -> nil{
     textSequence = %36;
     %38 = + wordSubtype textSubtype;
     prependedSequence = %38;
-    %40 = println(appendedText) -> bb8;
+    %40 = invoke-direct ballerina/io:println(appendedText) -> bb8;
   }
   bb8 {
-    %41 = println(prependedText) -> bb9;
+    %41 = invoke-direct ballerina/io:println(prependedText) -> bb9;
   }
   bb9 {
-    %42 = println(textSequence) -> bb10;
+    %42 = invoke-direct ballerina/io:println(textSequence) -> bb10;
   }
   bb10 {
-    %43 = println(prependedSequence) -> bb11;
+    %43 = invoke-direct ballerina/io:println(prependedSequence) -> bb11;
   }
   bb11 {
     %44 = newXMLElement("item", ())
@@ -72,10 +72,10 @@ main() -> nil{
     elementWithText = %46;
     %48 = + suffix element;
     textWithElement = %48;
-    %50 = println(elementWithText) -> bb12;
+    %50 = invoke-direct ballerina/io:println(elementWithText) -> bb12;
   }
   bb12 {
-    %51 = println(textWithElement) -> bb13;
+    %51 = invoke-direct ballerina/io:println(textWithElement) -> bb13;
   }
   bb13 {
     return;

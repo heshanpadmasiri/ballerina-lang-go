@@ -8,22 +8,22 @@ getThenRemove() -> nil{
     %5 = newMap {| int... |}{%1=%2, %3=%4}
     m = %5;
     %7 = ConstantLoad a
-    %8 = get(m,%7) -> bb1;
+    %8 = invoke-direct ballerina/lang.map:get(m,%7) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad b
-    %12 = remove(m,%11) -> bb3;
+    %12 = invoke-direct ballerina/lang.map:remove(m,%11) -> bb3;
   }
   bb3 {
     %13 = %12;
-    %14 = println(%13) -> bb4;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb4;
   }
   bb4 {
-    %15 = println(m) -> bb5;
+    %15 = invoke-direct ballerina/io:println(m) -> bb5;
   }
   bb5 {
     return;
@@ -38,22 +38,22 @@ removeThenGet() -> nil{
     %5 = newMap {| int... |}{%1=%2, %3=%4}
     m = %5;
     %7 = ConstantLoad b
-    %8 = remove(m,%7) -> bb1;
+    %8 = invoke-direct ballerina/lang.map:remove(m,%7) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad a
-    %12 = get(m,%11) -> bb3;
+    %12 = invoke-direct ballerina/lang.map:get(m,%11) -> bb3;
   }
   bb3 {
     %13 = %12;
-    %14 = println(%13) -> bb4;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb4;
   }
   bb4 {
-    %15 = println(m) -> bb5;
+    %15 = invoke-direct ballerina/io:println(m) -> bb5;
   }
   bb5 {
     return;
@@ -61,10 +61,10 @@ removeThenGet() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = getThenRemove() -> bb1;
+    %1 = invoke-direct $anon/.:getThenRemove() -> bb1;
   }
   bb1 {
-    %2 = removeThenGet() -> bb2;
+    %2 = invoke-direct $anon/.:removeThenGet() -> bb2;
   }
   bb2 {
     return;

@@ -17,6 +17,8 @@
 package modules
 
 import (
+	"strings"
+
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -136,6 +138,12 @@ func (r *Registry) GetModule(pkgId *model.PackageID) *BIRModule {
 
 func (r *Registry) GetModuleByName(orgName, moduleName string) *BIRModule {
 	return r.modules[orgName+"/"+moduleName]
+}
+
+// PackageOfFunction returns the package that contains the function with the lookup key functionKey.
+func (r *Registry) PackageOfFunction(functionKey string) *bir.BIRPackage {
+	module, _, _ := strings.Cut(functionKey, ":")
+	return r.modules[module].Pkg
 }
 
 func (r *Registry) RegisterExternFunction(orgName string, moduleName string, funcName string, impl extern.NativeFunc) {

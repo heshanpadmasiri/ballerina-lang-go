@@ -18,7 +18,7 @@ main() -> nil{
     $desugar$0 = pairs;
     %16 = ConstantLoad 0
     $desugar$1 = %16;
-    %18 = length($desugar$0) -> bb1;
+    %18 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %18;
@@ -41,14 +41,14 @@ main() -> nil{
     %5 = $bp$0[%6];
     v = %5;
     %9 = v;
-    %10 = toString(%9) -> bb5;
+    %10 = invoke-direct ballerina/lang.value:toString(%9) -> bb5;
   }
   bb4 {
-    %23 = println(seen) -> bb7;
+    %23 = invoke-direct ballerina/io:println(seen) -> bb7;
   }
   bb5 {
     %8 = + k %10;
-    %11 = push((1, seen),%8) -> bb6;
+    %11 = invoke-direct ballerina/lang.array:push((1, seen),%8) -> bb6;
   }
   bb6 {
     %13 = (1, $desugar$1);

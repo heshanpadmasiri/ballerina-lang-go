@@ -2,31 +2,31 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad pos
-    %2 = incFn(%1) -> bb1;
+    %2 = invoke-direct $anon/.:incFn(%1) -> bb1;
   }
   bb1 {
     inc = %2;
     %4 = ConstantLoad 1
     %5 = %4;
-    %6 = inc(%5) -> bb2;
+    %6 = invoke-indirect inc(%5) as () -> bb2;
   }
   bb2 {
     %7 = %6;
-    %8 = println(%7) -> bb3;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb3;
   }
   bb3 {
     %9 = ConstantLoad neg
-    %10 = incFn(%9) -> bb4;
+    %10 = invoke-direct $anon/.:incFn(%9) -> bb4;
   }
   bb4 {
     inc = %10;
     %11 = ConstantLoad 1
     %12 = %11;
-    %13 = inc(%12) -> bb5;
+    %13 = invoke-indirect inc(%12) as () -> bb5;
   }
   bb5 {
     %14 = %13;
-    %15 = println(%14) -> bb6;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb6;
   }
   bb6 {
     return;

@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
@@ -9,15 +9,15 @@ main() -> nil{
     $desugar$3 = %5;
     %7 = closure_fp $anon/.:$worker:main:b
     $desugar$4 = %7;
-    %9 = start $desugar$3() isolated=false -> bb2;
+    %9 = start invoke-indirect $desugar$3() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %9;
-    %10 = start $desugar$4() isolated=false -> bb3;
+    %10 = start invoke-indirect $desugar$4() as () isolated=false -> bb3;
   }
   bb3 {
     $desugar$2 = %10;
-    %11 = openLatch($desugar$0) -> bb4;
+    %11 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb4;
   }
   bb4 {
     GOTO bb5;
@@ -31,7 +31,7 @@ main() -> nil{
   }
   bb7 {
     r = %12;
-    %15 = println(r) -> bb8;
+    %15 = invoke-direct ballerina/io:println(r) -> bb8;
   }
   bb8 {
     return;
@@ -43,7 +43,7 @@ main() -> nil{
 }
 $worker:main:a() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad inner
@@ -53,7 +53,7 @@ $worker:main:a() -> int{
 }
 $worker:main:b() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = wait (1, $desugar$1) -> bb2;
@@ -61,7 +61,7 @@ $worker:main:b() -> int{
   bb2 {
     v = %2;
     %4 = ConstantLoad not reached
-    %5 = println(%4) -> bb3;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb3;
   }
   bb3 {
     %0 = v;

@@ -48,7 +48,7 @@ genFs(int) -> [function(int) returns int...]{
     PushScopeFrame 3
     %0 = closure_fp $anon/.:$anonFunc$_0
     f = %0;
-    %2 = push((2, array),f) -> bb5;
+    %2 = invoke-direct ballerina/lang.array:push((2, array),f) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -57,7 +57,7 @@ genFs(int) -> [function(int) returns int...]{
   bb6 {
     PushScopeFrame 2
     %0 = fp $anon/.:foo
-    %1 = push((2, array),%0) -> bb7;
+    %1 = invoke-direct ballerina/lang.array:push((2, array),%0) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -79,7 +79,7 @@ fSum([function(int) returns int...]) -> int{
     sum = %2;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(funcs) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(funcs) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;
@@ -98,7 +98,7 @@ fSum([function(int) returns int...]) -> int{
     f = %1;
     %4 = (1, sum);
     %5 = i;
-    %6 = f(%5) -> bb5;
+    %6 = invoke-indirect f(%5) as () -> bb5;
   }
   bb4 {
     %0 = sum;
@@ -121,15 +121,15 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 10
     %2 = %1;
-    %3 = genFs(%2) -> bb1;
+    %3 = invoke-direct $anon/.:genFs(%2) -> bb1;
   }
   bb1 {
     funcs = %3;
-    %5 = fSum(funcs) -> bb2;
+    %5 = invoke-direct $anon/.:fSum(funcs) -> bb2;
   }
   bb2 {
     %6 = %5;
-    %7 = println(%6) -> bb3;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb3;
   }
   bb3 {
     return;

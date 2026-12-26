@@ -10,7 +10,7 @@ main() -> nil{
     %8 = ConstantLoad tag
     %7 = m[%8];
     t = %7;
-    %10 = println(t) -> bb1;
+    %10 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     %11 = ConstantLoad tag
@@ -20,7 +20,7 @@ main() -> nil{
     %16 = ConstantLoad tag
     %15 = f[%16];
     u = %15;
-    %18 = println(u) -> bb2;
+    %18 = invoke-direct ballerina/io:println(u) -> bb2;
   }
   bb2 {
     return;

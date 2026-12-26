@@ -26,7 +26,7 @@ visit(int|string) -> nil{
   bb4 {
     PushScopeFrame 2
     s = (1, x);
-    %1 = println(s) -> bb5;
+    %1 = invoke-direct ballerina/io:println(s) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -37,11 +37,11 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 1
     %2 = %1;
-    %3 = visit(%2) -> bb1;
+    %3 = invoke-direct $anon/.:visit(%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad reached
-    %5 = visit(%4) -> bb2;
+    %5 = invoke-direct $anon/.:visit(%4) -> bb2;
   }
   bb2 {
     return;

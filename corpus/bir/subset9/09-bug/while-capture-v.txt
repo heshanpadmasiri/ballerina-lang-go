@@ -20,7 +20,7 @@ main() -> nil{
   bb2 {
     PushScopeFrame 9
     %0 = closure_fp $anon/.:$anonFunc$_0
-    %1 = push((1, fs),%0) -> bb4;
+    %1 = invoke-direct ballerina/lang.array:push((1, fs),%0) -> bb4;
   }
   bb3 {
     %12 = ConstantLoad 0
@@ -28,7 +28,7 @@ main() -> nil{
     $desugar$0 = fs;
     %15 = ConstantLoad 0
     $desugar$1 = %15;
-    %17 = length($desugar$0) -> bb5;
+    %17 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb5;
   }
   bb4 {
     %3 = (1, r);
@@ -58,11 +58,11 @@ main() -> nil{
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     func = %0;
     %3 = (1, result);
-    %4 = func() -> bb9;
+    %4 = invoke-indirect func() as () -> bb9;
   }
   bb8 {
     %22 = result;
-    %23 = println(%22) -> bb10;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb10;
   }
   bb9 {
     %5 = %4;

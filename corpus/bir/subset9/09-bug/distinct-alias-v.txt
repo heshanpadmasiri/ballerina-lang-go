@@ -46,7 +46,7 @@ main() -> nil{
     childError = %2;
     %4 = childError is error<error>
     %5 = %4;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad parent
@@ -54,11 +54,11 @@ main() -> nil{
     parentError = %8;
     %10 = parentError is error<error&error>
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %13 = newObject $anon/.:ChildObjectImpl
-    %14 = %13.init() -> bb3;
+    %14 = invoke-direct $anon/.:ChildObjectImpl.init(%13) -> bb3;
   }
   bb3 {
     %16 = %14 is nil
@@ -76,11 +76,11 @@ main() -> nil{
     childObject = %15;
     %18 = childObject is object&object { function id() returns int }
     %19 = %18;
-    %20 = println(%19) -> bb7;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb7;
   }
   bb7 {
     %21 = newObject $anon/.:ParentObjectImpl
-    %22 = %21.init() -> bb8;
+    %22 = invoke-direct $anon/.:ParentObjectImpl.init(%21) -> bb8;
   }
   bb8 {
     %24 = %22 is nil
@@ -98,11 +98,11 @@ main() -> nil{
     parentObject = %23;
     %26 = parentObject is object&object&object { function id() returns int }
     %27 = %26;
-    %28 = println(%27) -> bb12;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb12;
   }
   bb12 {
     %29 = newObject $anon/.:ParentClass
-    %30 = %29.init() -> bb13;
+    %30 = invoke-direct $anon/.:ParentClass.init(%29) -> bb13;
   }
   bb13 {
     %32 = %30 is nil
@@ -120,11 +120,11 @@ main() -> nil{
     childClass = %31;
     %34 = childClass is object
     %35 = %34;
-    %36 = println(%35) -> bb17;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb17;
   }
   bb17 {
     %37 = newObject $anon/.:ParentClass
-    %38 = %37.init() -> bb18;
+    %38 = invoke-direct $anon/.:ParentClass.init(%37) -> bb18;
   }
   bb18 {
     %40 = %38 is nil
@@ -142,7 +142,7 @@ main() -> nil{
     parentClass = %39;
     %42 = parentClass is object&object
     %43 = %42;
-    %44 = println(%43) -> bb22;
+    %44 = invoke-direct ballerina/io:println(%43) -> bb22;
   }
   bb22 {
     return;

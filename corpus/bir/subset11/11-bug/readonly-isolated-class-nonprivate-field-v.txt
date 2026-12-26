@@ -25,7 +25,7 @@ class Point {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Point
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Point.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -43,18 +43,18 @@ main() -> nil{
     p = %3;
     %7 = ConstantLoad coords
     %6 = p[%7];
-    %8 = println(%6) -> bb5;
+    %8 = invoke-direct ballerina/io:println(%6) -> bb5;
   }
   bb5 {
     %10 = ConstantLoad name
     %9 = p[%10];
-    %11 = println(%9) -> bb6;
+    %11 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
     %13 = ConstantLoad dim
     %12 = p[%13];
     %14 = %12;
-    %15 = println(%14) -> bb7;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb7;
   }
   bb7 {
     return;

@@ -6,20 +6,20 @@ main() -> nil{
     %3 = ConstantLoad 1
     a = %3;
     %5 = a;
-    %6 = f(%5) -> bb1;
+    %6 = invoke-indirect f(%5) as () -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %9 = ConstantLoad 1
     %10 = %9;
-    %11 = f(%10) -> bb3;
+    %11 = invoke-indirect f(%10) as () -> bb3;
   }
   bb3 {
     %12 = %11;
-    %13 = println(%12) -> bb4;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb4;
   }
   bb4 {
     return;

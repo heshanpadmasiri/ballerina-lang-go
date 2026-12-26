@@ -4,7 +4,7 @@ main() -> nil{
     %1 = ConstantLoad 0
     %2 = newArray [nil|[nil|......]...][%1]{}
     a = %2;
-    %4 = println(a) -> bb1;
+    %4 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     return;

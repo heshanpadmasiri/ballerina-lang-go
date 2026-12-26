@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad start
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     GOTO bb2;
@@ -18,7 +18,7 @@ main() -> nil{
   }
   bb4 {
     %4 = ConstantLoad end
-    %5 = println(%4) -> bb5;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb5;
   }
   bb5 {
     return;

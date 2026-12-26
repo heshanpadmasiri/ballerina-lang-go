@@ -8,13 +8,13 @@ main() -> nil{
     %5 = newMap {| int... |}{%1=%2, %3=%4}
     m = %5;
     $desugar$0 = m;
-    %8 = keys($desugar$0) -> bb1;
+    %8 = invoke-direct ballerina/lang.map:keys($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %8;
     %10 = ConstantLoad 0
     $desugar$2 = %10;
-    %12 = length($desugar$1) -> bb2;
+    %12 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb2;
   }
   bb2 {
     $desugar$3 = %12;
@@ -31,7 +31,7 @@ main() -> nil{
     %1 = (1, $desugar$1)[(1, $desugar$2)];
     %0 = (1, $desugar$0)[%1];
     val = %0;
-    %3 = println(val) -> bb6;
+    %3 = invoke-direct ballerina/io:println(val) -> bb6;
   }
   bb5 {
     return;

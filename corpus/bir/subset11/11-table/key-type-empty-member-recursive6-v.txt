@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 show(table<{| id: int, v: string, never... |}|{| id: string, v: [never, never...], never... |}> key(id)) -> nil{
   bb0 {
-    %2 = println(t) -> bb1;
+    %2 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     return;
@@ -16,7 +16,7 @@ main() -> nil{
     %5 = newMap {| id: int, v: string, never... |}{%1=%2, %3=%4}
     %6 = newHashTable table<{| id: int, v: string, never... |}|{| id: string, v: [never, never...], never... |}> key(id) [%5]
     t = %6;
-    %8 = show(t) -> bb1;
+    %8 = invoke-direct $anon/.:show(t) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad children
@@ -27,7 +27,7 @@ main() -> nil{
     n = %13;
     %16 = ConstantLoad t
     %15 = n[%16];
-    %17 = show(%15) -> bb2;
+    %17 = invoke-direct $anon/.:show(%15) -> bb2;
   }
   bb2 {
     return;

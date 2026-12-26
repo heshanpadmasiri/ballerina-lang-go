@@ -10,12 +10,12 @@ main() -> nil{
   bb0 {
     %2 = ConstantLoad x
     %1 = result[%2];
-    %3 = println(%1) -> bb1;
+    %3 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %4 = result is {| x: int, y: int, never... |}
     %5 = %4;
-    %6 = println(%5) -> bb2;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb2;
   }
   bb2 {
     %7 = result is {| x: int, y: int, never... |}
@@ -26,7 +26,7 @@ main() -> nil{
     %1 = ConstantLoad y
     %0 = result[%1];
     %2 = %0;
-    %3 = println(%2) -> bb4;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb4;
   }
   bb4 {
     PopScopeFrame

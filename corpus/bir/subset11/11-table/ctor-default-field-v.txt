@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 modTable  table<{| id: int, s: string, never... |}> key(id);
 withDefault(table<{| id: int, n: int, never... |}>) -> nil{
   bb0 {
-    %2 = println(p) -> bb1;
+    %2 = invoke-direct ballerina/io:println(p) -> bb1;
   }
   bb1 {
     return;
@@ -22,7 +22,7 @@ main() -> nil{
     %10 = newMap {| id: int, next: int, never... |}{%6=%7, %8=%9} defaults{next=$anon/.:$default$4}
     %11 = newHashTable table<{| id: int, next: int, never... |}> key(id) [%5, %10]
     t = %11;
-    %13 = println(t) -> bb1;
+    %13 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     %14 = ConstantLoad t
@@ -32,17 +32,17 @@ main() -> nil{
     %18 = newHashTable table<{| id: int, next: int, never... |}> key(id) [%17]
     %19 = newMap {| t: table<{| id: int, next: int, never... |}> key(id), never... |}{%14=%18}
     o = %19;
-    %21 = println(o) -> bb2;
+    %21 = invoke-direct ballerina/io:println(o) -> bb2;
   }
   bb2 {
-    %22 = println(modTable) -> bb3;
+    %22 = invoke-direct ballerina/io:println(modTable) -> bb3;
   }
   bb3 {
-    %23 = $default$3() -> bb4;
+    %23 = invoke-direct $anon/.:$default$3() -> bb4;
   }
   bb4 {
     $desugar$1 = %23;
-    %25 = withDefault($desugar$1) -> bb5;
+    %25 = invoke-direct $anon/.:withDefault($desugar$1) -> bb5;
   }
   bb5 {
     return;

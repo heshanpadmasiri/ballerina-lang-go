@@ -31,7 +31,7 @@ call(object { function get() returns int }|object { function() returns int get }
   bb0 {
     %2 = method_value ab.get
     f = %2;
-    %4 = f() -> bb1;
+    %4 = invoke-indirect f() as () -> bb1;
   }
   bb1 {
     %0 = %4;
@@ -41,7 +41,7 @@ call(object { function get() returns int }|object { function() returns int get }
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:A
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:A.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -56,15 +56,15 @@ main() -> nil{
     GOTO bb4;
   }
   bb4 {
-    %5 = call(%3) -> bb5;
+    %5 = invoke-direct $anon/.:call(%3) -> bb5;
   }
   bb5 {
     %6 = %5;
-    %7 = println(%6) -> bb6;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb6;
   }
   bb6 {
     %8 = newObject $anon/.:B
-    %9 = %8.init() -> bb7;
+    %9 = invoke-direct $anon/.:B.init(%8) -> bb7;
   }
   bb7 {
     %11 = %9 is nil
@@ -79,11 +79,11 @@ main() -> nil{
     GOTO bb10;
   }
   bb10 {
-    %12 = call(%10) -> bb11;
+    %12 = invoke-direct $anon/.:call(%10) -> bb11;
   }
   bb11 {
     %13 = %12;
-    %14 = println(%13) -> bb12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb12;
   }
   bb12 {
     return;

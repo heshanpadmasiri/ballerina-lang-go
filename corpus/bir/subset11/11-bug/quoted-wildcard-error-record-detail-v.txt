@@ -7,7 +7,7 @@ main() -> nil{
     %4 = newMap mapping{%2=%3}
     %5 = newError error<readonly&{| _: int, never... |}>(%1, %4)
     e = %5;
-    %7 = println(e) -> bb1;
+    %7 = invoke-direct ballerina/io:println(e) -> bb1;
   }
   bb1 {
     return;

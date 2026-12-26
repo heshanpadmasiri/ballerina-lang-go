@@ -59,7 +59,7 @@ work(object { isolated function area() returns int }) -> int{
   bb2 {
     PushScopeFrame 15
     %1 = (1, total);
-    %3 = (1, shape).area() -> bb4;
+    %3 = invoke-indirect (1, shape).area() as () -> bb4;
   }
   bb3 {
     %0 = total;
@@ -67,12 +67,12 @@ work(object { isolated function area() returns int }) -> int{
   }
   bb4 {
     %4 = %3;
-    %5 = inc(%4) -> bb5;
+    %5 = invoke-direct $anon/.:inc(%4) -> bb5;
   }
   bb5 {
     %6 = %5;
     %7 = ConstantLoad x
-    %8 = length(%7) -> bb6;
+    %8 = invoke-direct ballerina/lang.string:length(%7) -> bb6;
   }
   bb6 {
     %9 = %8;
@@ -108,7 +108,7 @@ main() -> nil|error{
   bb2 {
     PushScopeFrame 17
     %0 = newObject $anon/.:Square
-    %1 = %0.init() -> bb4;
+    %1 = invoke-direct $anon/.:Square.init(%0) -> bb4;
   }
   bb3 {
     %10 = ConstantLoad 0
@@ -116,7 +116,7 @@ main() -> nil|error{
     $desugar$0 = futures;
     %13 = ConstantLoad 0
     $desugar$1 = %13;
-    %15 = length($desugar$0) -> bb15;
+    %15 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb15;
   }
   bb4 {
     %3 = %1 is nil
@@ -131,12 +131,12 @@ main() -> nil|error{
     GOTO bb7;
   }
   bb7 {
-    %4 = start work(%2) isolated=true -> bb8;
+    %4 = start invoke-direct $anon/.:work(%2) isolated=true -> bb8;
   }
   bb8 {
     square = %4;
     %6 = newObject $anon/.:Circle
-    %7 = %6.init() -> bb9;
+    %7 = invoke-direct $anon/.:Circle.init(%6) -> bb9;
   }
   bb9 {
     %9 = %7 is nil
@@ -151,11 +151,11 @@ main() -> nil|error{
     GOTO bb12;
   }
   bb12 {
-    %10 = start work(%8) isolated=true -> bb13;
+    %10 = start invoke-direct $anon/.:work(%8) isolated=true -> bb13;
   }
   bb13 {
     circle = %10;
-    %12 = push((1, futures),square,circle) -> bb14;
+    %12 = invoke-direct ballerina/lang.array:push((1, futures),square,circle) -> bb14;
   }
   bb14 {
     %14 = (1, i);
@@ -185,7 +185,7 @@ main() -> nil|error{
   }
   bb18 {
     %20 = total;
-    %21 = println(%20) -> bb23;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb23;
   }
   bb19 {
     %6 = %5 is error

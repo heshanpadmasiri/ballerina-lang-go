@@ -20,7 +20,7 @@ main() -> nil{
     %5 = newArray [int...][%4]{%1, %2, %3}
     xs = %5;
     $desugar$0 = xs;
-    %8 = length($desugar$0) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %8;
@@ -56,11 +56,11 @@ main() -> nil{
   }
   bb4 {
     $desugar$7 = $desugar$2;
-    %21 = keys($desugar$7) -> bb10;
+    %21 = invoke-direct ballerina/lang.map:keys($desugar$7) -> bb10;
   }
   bb5 {
     PushScopeFrame 3
-    %0 = onConflictNil() -> bb6;
+    %0 = invoke-direct $anon/.:onConflictNil() -> bb6;
   }
   bb6 {
     $desugar$6 = %0;
@@ -99,7 +99,7 @@ main() -> nil{
   }
   bb10 {
     $desugar$8 = %21;
-    %23 = length($desugar$8) -> bb11;
+    %23 = invoke-direct ballerina/lang.array:length($desugar$8) -> bb11;
   }
   bb11 {
     $desugar$9 = %23;
@@ -122,12 +122,12 @@ main() -> nil{
     %0 = (1, $desugar$7)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$10),%2) -> bb15;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$10),%2) -> bb15;
   }
   bb14 {
     out1 = $desugar$10;
     $desugar$12 = xs;
-    %36 = length($desugar$12) -> bb16;
+    %36 = invoke-direct ballerina/lang.array:length($desugar$12) -> bb16;
   }
   bb15 {
     %5 = (1, $desugar$11);
@@ -158,11 +158,11 @@ main() -> nil{
     %0 = (1, $desugar$12)[(1, $desugar$15)];
     (1, y) = %0;
     %1 = (1, y);
-    %2 = push((1, $desugar$14),%1) -> bb20;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$14),%1) -> bb20;
   }
   bb19 {
     $desugar$16 = $desugar$14;
-    %48 = length($desugar$16) -> bb21;
+    %48 = invoke-direct ballerina/lang.array:length($desugar$16) -> bb21;
   }
   bb20 {
     %4 = (1, $desugar$15);
@@ -207,7 +207,7 @@ main() -> nil{
   }
   bb24 {
     out2 = $desugar$18;
-    %61 = println(out1) -> bb29;
+    %61 = invoke-direct ballerina/io:println(out1) -> bb29;
   }
   bb25 {
     PushScopeFrame 4
@@ -248,12 +248,12 @@ main() -> nil{
     GOTO bb22;
   }
   bb29 {
-    %62 = println(conflictHitCount) -> bb30;
+    %62 = invoke-direct ballerina/io:println(conflictHitCount) -> bb30;
   }
   bb30 {
     %63 = out2 is error
     %64 = %63;
-    %65 = println(%64) -> bb31;
+    %65 = invoke-direct ballerina/io:println(%64) -> bb31;
   }
   bb31 {
     return;

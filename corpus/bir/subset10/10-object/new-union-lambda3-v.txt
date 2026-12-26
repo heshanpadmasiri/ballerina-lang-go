@@ -76,7 +76,7 @@ main() -> nil{
     %1 = newObject $anon/.:IntFn
     %2 = fp $anon/.:$anonFunc$_0
     %3 = ConstantLoad 1
-    %4 = %1.init(%2,%3) -> bb1;
+    %4 = invoke-direct $anon/.:IntFn.init(%1,%2,%3) -> bb1;
   }
   bb1 {
     %6 = %4 is nil
@@ -96,7 +96,7 @@ main() -> nil{
     %9 = newObject $anon/.:IntFn
     %10 = fp $anon/.:$anonFunc$_1
     %11 = ConstantLoad 1
-    %12 = %9.init(%10,%11) -> bb5;
+    %12 = invoke-direct $anon/.:IntFn.init(%9,%10,%11) -> bb5;
   }
   bb5 {
     %14 = %12 is nil
@@ -112,7 +112,7 @@ main() -> nil{
   }
   bb8 {
     %15 = ConstantLoad 1
-    %16 = %8.init(%13,%15) -> bb9;
+    %16 = invoke-direct $anon/.:Outer.init(%8,%13,%15) -> bb9;
   }
   bb9 {
     %18 = %16 is nil
@@ -128,16 +128,16 @@ main() -> nil{
   }
   bb12 {
     o = %17;
-    %20 = f.kind() -> bb13;
+    %20 = invoke-indirect f.kind() as () -> bb13;
   }
   bb13 {
-    %21 = println(%20) -> bb14;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb14;
   }
   bb14 {
-    %22 = o.kind() -> bb15;
+    %22 = invoke-indirect o.kind() as () -> bb15;
   }
   bb15 {
-    %23 = println(%22) -> bb16;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb16;
   }
   bb16 {
     return;

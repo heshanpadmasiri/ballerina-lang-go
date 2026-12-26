@@ -10,7 +10,7 @@ main() -> nil{
     $desugar$0 = arr;
     %8 = ConstantLoad 0
     $desugar$1 = %8;
-    %10 = length($desugar$0) -> bb1;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %10;
@@ -26,7 +26,7 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     val = %0;
-    %2 = println(val) -> bb5;
+    %2 = invoke-direct ballerina/io:println(val) -> bb5;
   }
   bb4 {
     return;

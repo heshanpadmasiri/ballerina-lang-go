@@ -38,7 +38,7 @@ seg() -> int{
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Client
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Client.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -54,7 +54,7 @@ main() -> nil{
   }
   bb4 {
     c = %3;
-    %6 = seg() -> bb5;
+    %6 = invoke-direct $anon/.:seg() -> bb5;
   }
   bb5 {
     %7 = %6;
@@ -62,7 +62,7 @@ main() -> nil{
     %9 = %8;
     %10 = ConstantLoad 3
     %11 = %10;
-    %12 = start c->[%7,%9].$resource$get$[int]$[int](%11) isolated=true -> bb6;
+    %12 = start invoke-indirect c->[%7,%9].$resource$get$[int]$[int](%11) as (c) isolated=true -> bb6;
   }
   bb6 {
     r = %12;
@@ -70,7 +70,7 @@ main() -> nil{
   }
   bb7 {
     v = %14;
-    %16 = println(v) -> bb8;
+    %16 = invoke-direct ballerina/io:println(v) -> bb8;
   }
   bb8 {
     return;

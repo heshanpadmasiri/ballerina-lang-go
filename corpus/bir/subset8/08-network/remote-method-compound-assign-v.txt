@@ -18,7 +18,7 @@ class Counter {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -37,25 +37,25 @@ main() -> nil{
     %6 = ConstantLoad 10
     x = %6;
     %9 = x;
-    %10 = c.$remote$next() -> bb5;
+    %10 = invoke-indirect c.$remote$next() as () -> bb5;
   }
   bb5 {
     %11 = %10;
     %8 = + %9 %11;
     x = %8;
     %12 = x;
-    %13 = println(%12) -> bb6;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
     %15 = x;
-    %16 = c.$remote$next() -> bb7;
+    %16 = invoke-indirect c.$remote$next() as () -> bb7;
   }
   bb7 {
     %17 = %16;
     %14 = - %15 %17;
     x = %14;
     %18 = x;
-    %19 = println(%18) -> bb8;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb8;
   }
   bb8 {
     return;

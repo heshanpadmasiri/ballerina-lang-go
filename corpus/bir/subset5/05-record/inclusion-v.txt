@@ -9,7 +9,7 @@ main() -> nil{
     %6 = ConstantLoad baz
     %7 = newMap {| bar: float, baz: string, foo: int, never... |}{%1=%2, %3=%4, %5=%6}
     r3 = %7;
-    %9 = println(r3) -> bb1;
+    %9 = invoke-direct ballerina/io:println(r3) -> bb1;
   }
   bb1 {
     return;

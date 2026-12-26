@@ -3,11 +3,11 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 10
     %2 = %1;
-    %3 = foo(%2) -> bb1;
+    %3 = invoke-direct $anon/.:foo(%2) -> bb1;
   }
   bb1 {
     %4 = %3;
-    %5 = println(%4) -> bb2;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     return;
@@ -51,7 +51,7 @@ foo(int) -> int{
   bb4 {
     PushScopeFrame 2
     %0 = (2, i);
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -75,7 +75,7 @@ foo(int) -> int{
   bb8 {
     PushScopeFrame 2
     %0 = (1, i);
-    %1 = foo(%0) -> bb9;
+    %1 = invoke-direct $anon/.:foo(%0) -> bb9;
   }
   bb9 {
     (1, %0) = %1;

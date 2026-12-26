@@ -10,11 +10,11 @@ main() -> nil{
     fn = %6;
     %8 = ConstantLoad 1
     %9 = %8;
-    %10 = fn(val,%9) -> bb1;
+    %10 = invoke-indirect fn(val,%9) as (, ) -> bb1;
   }
   bb1 {
     result = %10;
-    %12 = println(result) -> bb2;
+    %12 = invoke-direct ballerina/io:println(result) -> bb2;
   }
   bb2 {
     return;

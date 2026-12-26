@@ -17,7 +17,7 @@ main() -> nil{
     %15 = ConstantLoad value
     %14 = copied[%15];
     %16 = %14;
-    %17 = println(%16) -> bb1;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb1;
   }
   bb1 {
     %19 = ConstantLoad next
@@ -31,7 +31,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, next)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb3;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb3;
   }
   bb3 {
     PopScopeFrame
@@ -41,7 +41,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = (1, copied) is {| next: nil|{| next: nil|..., value: int, never... |}, value: int, never... |}
     %1 = %0;
-    %2 = println(%1) -> bb5;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb5;
   }
   bb5 {
     PopScopeFrame

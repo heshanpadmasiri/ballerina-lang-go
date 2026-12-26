@@ -48,7 +48,7 @@ class Counter {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -65,7 +65,7 @@ main() -> nil{
   bb4 {
     %5 = newStream stream<int, nil|error> %3
     s = %5;
-    %7 = println(s) -> bb5;
+    %7 = invoke-direct ballerina/io:println(s) -> bb5;
   }
   bb5 {
     return;

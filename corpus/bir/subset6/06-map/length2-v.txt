@@ -15,7 +15,7 @@ main() -> nil{
     dayNumber = %11;
     %13 = ConstantLoad 0
     $desugar$0 = %13;
-    %15 = length(days) -> bb1;
+    %15 = invoke-direct ballerina/lang.array:length(days) -> bb1;
   }
   bb1 {
     $desugar$1 = %15;
@@ -48,7 +48,7 @@ main() -> nil{
   bb4 {
     %21 = ConstantLoad Sunday
     %20 = dayNumber[%21];
-    %22 = println(%20) -> bb5;
+    %22 = invoke-direct ballerina/io:println(%20) -> bb5;
   }
   bb5 {
     return;

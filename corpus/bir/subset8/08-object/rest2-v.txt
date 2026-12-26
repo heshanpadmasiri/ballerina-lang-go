@@ -7,7 +7,7 @@ class Joiner {
       result = head;
       %5 = ConstantLoad 0
       $desugar$0 = %5;
-      %7 = length(rest) -> bb1;
+      %7 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
     }
     bb1 {
       $desugar$1 = %7;
@@ -54,7 +54,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Joiner
     %2 = ConstantLoad -
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Joiner.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -71,28 +71,28 @@ main() -> nil{
   bb4 {
     j = %4;
     %7 = ConstantLoad a
-    %8 = j.glue(%7) -> bb5;
+    %8 = invoke-indirect j.glue(%7) as (head) -> bb5;
   }
   bb5 {
-    %9 = println(%8) -> bb6;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb6;
   }
   bb6 {
     %10 = ConstantLoad a
     %11 = ConstantLoad b
-    %12 = j.glue(%10,%11) -> bb7;
+    %12 = invoke-indirect j.glue(%10,%11) as (head) -> bb7;
   }
   bb7 {
-    %13 = println(%12) -> bb8;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb8;
   }
   bb8 {
     %14 = ConstantLoad a
     %15 = ConstantLoad b
     %16 = ConstantLoad c
     %17 = ConstantLoad d
-    %18 = j.glue(%14,%15,%16,%17) -> bb9;
+    %18 = invoke-indirect j.glue(%14,%15,%16,%17) as (head) -> bb9;
   }
   bb9 {
-    %19 = println(%18) -> bb10;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb10;
   }
   bb10 {
     return;

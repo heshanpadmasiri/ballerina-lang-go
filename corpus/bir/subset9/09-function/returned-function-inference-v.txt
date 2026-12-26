@@ -44,338 +44,298 @@ getFunction(int) -> function(int) returns int{
 }
 main() -> nil{
   bb0 {
-    %1 = $default$2() -> bb1;
+    %1 = invoke-direct $anon/.:$default$2() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %3 = $desugar$0;
-    %4 = getFunction(%3) -> bb2;
+    %4 = invoke-direct $anon/.:getFunction(%3) -> bb2;
   }
   bb2 {
     inferred = %4;
-    %6 = $default$0() -> bb3;
+    %6 = invoke-indirect inferred() as (returnedArg = $default$0) -> bb3;
   }
   bb3 {
-    $desugar$1 = %6;
-    %8 = $desugar$1;
-    %9 = inferred(%8) -> bb4;
+    %7 = %6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb4;
   }
   bb4 {
+    %9 = ConstantLoad 11
     %10 = %9;
-    %11 = println(%10) -> bb5;
+    %11 = invoke-indirect inferred(%10) as (returnedArg = $default$0) -> bb5;
   }
   bb5 {
-    %12 = ConstantLoad 11
-    %13 = %12;
-    %14 = inferred(%13) -> bb6;
+    %12 = %11;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
-    %15 = %14;
-    %16 = println(%15) -> bb7;
+    %14 = invoke-direct $anon/.:$default$2() -> bb7;
   }
   bb7 {
-    %17 = $default$2() -> bb8;
+    $desugar$1 = %14;
+    %16 = $desugar$1;
+    %17 = invoke-direct $anon/.:getFunction(%16) -> bb8;
   }
   bb8 {
-    $desugar$2 = %17;
-    %19 = $desugar$2;
-    %20 = getFunction(%19) -> bb9;
+    grouped = %17;
+    %19 = ConstantLoad 12
+    %20 = %19;
+    %21 = invoke-indirect grouped(%20) as (returnedArg = $default$0) -> bb9;
   }
   bb9 {
-    grouped = %20;
-    %22 = ConstantLoad 12
-    %23 = %22;
-    %24 = grouped(%23) -> bb10;
+    %22 = %21;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb10;
   }
   bb10 {
+    %24 = ConstantLoad 3
     %25 = %24;
-    %26 = println(%25) -> bb11;
+    %26 = invoke-direct $anon/.:getFunction(%25) -> bb11;
   }
   bb11 {
-    %27 = ConstantLoad 3
-    %28 = %27;
-    %29 = getFunction(%28) -> bb12;
+    inferredAgain = %26;
+    %28 = ConstantLoad 13
+    %29 = %28;
+    %30 = invoke-indirect inferredAgain(%29) as (returnedArg = $default$0) -> bb12;
   }
   bb12 {
-    inferredAgain = %29;
-    %31 = ConstantLoad 13
-    %32 = %31;
-    %33 = inferredAgain(%32) -> bb13;
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb13;
   }
   bb13 {
-    %34 = %33;
-    %35 = println(%34) -> bb14;
+    %33 = invoke-direct $anon/.:$default$2() -> bb14;
   }
   bb14 {
-    %36 = $default$2() -> bb15;
+    $desugar$2 = %33;
+    %35 = $desugar$2;
+    %36 = invoke-direct $anon/.:getFunction(%35) -> bb15;
   }
   bb15 {
-    $desugar$3 = %36;
-    %38 = $desugar$3;
-    %39 = getFunction(%38) -> bb16;
+    inferredDefaultOuter = %36;
+    %38 = ConstantLoad 14
+    %39 = %38;
+    %40 = invoke-indirect inferredDefaultOuter(%39) as (returnedArg = $default$0) -> bb16;
   }
   bb16 {
-    inferredDefaultOuter = %39;
-    %41 = ConstantLoad 14
-    %42 = %41;
-    %43 = inferredDefaultOuter(%42) -> bb17;
+    %41 = %40;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb17;
   }
   bb17 {
-    %44 = %43;
-    %45 = println(%44) -> bb18;
+    %43 = newObject $anon/.:Factory
+    %44 = invoke-direct $anon/.:Factory.init(%43) -> bb18;
   }
   bb18 {
-    %46 = newObject $anon/.:Factory
-    %47 = %46.init() -> bb19;
+    %46 = %44 is nil
+    %46 ? bb19 : bb20;
   }
   bb19 {
-    %49 = %47 is nil
-    %49 ? bb20 : bb21;
+    %45 = %43;
+    GOTO bb21;
   }
   bb20 {
-    %48 = %46;
-    GOTO bb22;
+    %45 = %44;
+    GOTO bb21;
   }
   bb21 {
-    %48 = %47;
-    GOTO bb22;
+    factory = %45;
+    %48 = invoke-indirect factory.create() as (methodArg = $default$4) -> bb22;
   }
   bb22 {
-    factory = %48;
-    %51 = $default$4() -> bb23;
+    fromMethod = %48;
+    %50 = invoke-indirect fromMethod() as (methodReturnedArg = $default$3) -> bb23;
   }
   bb23 {
-    $desugar$4 = %51;
-    %53 = $desugar$4;
-    %54 = factory.create(%53) -> bb24;
+    %51 = %50;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb24;
   }
   bb24 {
-    fromMethod = %54;
-    %56 = $default$3() -> bb25;
+    %53 = ConstantLoad 31
+    %54 = %53;
+    %55 = invoke-indirect fromMethod(%54) as (methodReturnedArg = $default$3) -> bb25;
   }
   bb25 {
-    $desugar$5 = %56;
-    %58 = $desugar$5;
-    %59 = fromMethod(%58) -> bb26;
+    %56 = %55;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb26;
   }
   bb26 {
-    %60 = %59;
-    %61 = println(%60) -> bb27;
+    %58 = ConstantLoad 4
+    %59 = %58;
+    %60 = invoke-indirect factory.create(%59) as (methodArg = $default$4) -> bb27;
   }
   bb27 {
-    %62 = ConstantLoad 31
+    fromMethodAgain = %60;
+    %62 = ConstantLoad 32
     %63 = %62;
-    %64 = fromMethod(%63) -> bb28;
+    %64 = invoke-indirect fromMethodAgain(%63) as (methodReturnedArg = $default$3) -> bb28;
   }
   bb28 {
     %65 = %64;
-    %66 = println(%65) -> bb29;
+    %66 = invoke-direct ballerina/io:println(%65) -> bb29;
   }
   bb29 {
-    %67 = ConstantLoad 4
-    %68 = %67;
-    %69 = factory.create(%68) -> bb30;
+    %67 = newObject $anon/.:RemoteFactory
+    %68 = invoke-direct $anon/.:RemoteFactory.init(%67) -> bb30;
   }
   bb30 {
-    fromMethodAgain = %69;
-    %71 = ConstantLoad 32
-    %72 = %71;
-    %73 = fromMethodAgain(%72) -> bb31;
+    %70 = %68 is nil
+    %70 ? bb31 : bb32;
   }
   bb31 {
-    %74 = %73;
-    %75 = println(%74) -> bb32;
+    %69 = %67;
+    GOTO bb33;
   }
   bb32 {
-    %76 = newObject $anon/.:RemoteFactory
-    %77 = %76.init() -> bb33;
+    %69 = %68;
+    GOTO bb33;
   }
   bb33 {
-    %79 = %77 is nil
-    %79 ? bb34 : bb35;
+    remoteFactory = %69;
+    %72 = invoke-indirect remoteFactory.$remote$create() as (remoteOuterArg = $default$6) -> bb34;
   }
   bb34 {
-    %78 = %76;
-    GOTO bb36;
+    fromRemoteMethod = %72;
+    %74 = invoke-indirect fromRemoteMethod() as (remoteReturnedArg = $default$5) -> bb35;
   }
   bb35 {
-    %78 = %77;
-    GOTO bb36;
+    %75 = %74;
+    %76 = invoke-direct ballerina/io:println(%75) -> bb36;
   }
   bb36 {
-    remoteFactory = %78;
-    %81 = $default$6() -> bb37;
+    %77 = ConstantLoad 51
+    %78 = %77;
+    %79 = invoke-indirect fromRemoteMethod(%78) as (remoteReturnedArg = $default$5) -> bb37;
   }
   bb37 {
-    $desugar$6 = %81;
-    %83 = $desugar$6;
-    %84 = remoteFactory.$remote$create(%83) -> bb38;
+    %80 = %79;
+    %81 = invoke-direct ballerina/io:println(%80) -> bb38;
   }
   bb38 {
-    fromRemoteMethod = %84;
-    %86 = $default$5() -> bb39;
+    %82 = ConstantLoad 6
+    %83 = %82;
+    %84 = invoke-indirect remoteFactory.$remote$create(%83) as (remoteOuterArg = $default$6) -> bb39;
   }
   bb39 {
-    $desugar$7 = %86;
-    %88 = $desugar$7;
-    %89 = fromRemoteMethod(%88) -> bb40;
+    fromRemoteMethodAgain = %84;
+    %86 = ConstantLoad 52
+    %87 = %86;
+    %88 = invoke-indirect fromRemoteMethodAgain(%87) as (remoteReturnedArg = $default$5) -> bb40;
   }
   bb40 {
-    %90 = %89;
-    %91 = println(%90) -> bb41;
+    %89 = %88;
+    %90 = invoke-direct ballerina/io:println(%89) -> bb41;
   }
   bb41 {
-    %92 = ConstantLoad 51
-    %93 = %92;
-    %94 = fromRemoteMethod(%93) -> bb42;
+    %91 = invoke-indirect moduleFunction() as (returnedArg = $default$0) -> bb42;
   }
   bb42 {
-    %95 = %94;
-    %96 = println(%95) -> bb43;
+    %92 = %91;
+    %93 = invoke-direct ballerina/io:println(%92) -> bb43;
   }
   bb43 {
-    %97 = ConstantLoad 6
-    %98 = %97;
-    %99 = remoteFactory.$remote$create(%98) -> bb44;
+    %94 = ConstantLoad 15
+    %95 = %94;
+    %96 = invoke-indirect moduleFunction(%95) as (returnedArg = $default$0) -> bb44;
   }
   bb44 {
-    fromRemoteMethodAgain = %99;
-    %101 = ConstantLoad 52
-    %102 = %101;
-    %103 = fromRemoteMethodAgain(%102) -> bb45;
+    %97 = %96;
+    %98 = invoke-direct ballerina/io:println(%97) -> bb45;
   }
   bb45 {
-    %104 = %103;
-    %105 = println(%104) -> bb46;
+    %99 = invoke-direct $anon/.:$default$2() -> bb46;
   }
   bb46 {
-    %106 = $default$0() -> bb47;
+    $desugar$3 = %99;
+    %101 = $desugar$3;
+    %102 = invoke-direct $anon/.:getFunction(%101) -> bb47;
   }
   bb47 {
-    $desugar$8 = %106;
-    %108 = $desugar$8;
-    %109 = moduleFunction(%108) -> bb48;
+    explicitlyTyped = %102;
+    %104 = invoke-indirect explicitlyTyped() as (declaredArg = $default$1) -> bb48;
   }
   bb48 {
-    %110 = %109;
-    %111 = println(%110) -> bb49;
+    %105 = %104;
+    %106 = invoke-direct ballerina/io:println(%105) -> bb49;
   }
   bb49 {
-    %112 = ConstantLoad 15
-    %113 = %112;
-    %114 = moduleFunction(%113) -> bb50;
+    %107 = ConstantLoad 21
+    %108 = %107;
+    %109 = invoke-indirect explicitlyTyped(%108) as (declaredArg = $default$1) -> bb50;
   }
   bb50 {
-    %115 = %114;
-    %116 = println(%115) -> bb51;
+    %110 = %109;
+    %111 = invoke-direct ballerina/io:println(%110) -> bb51;
   }
   bb51 {
-    %117 = $default$2() -> bb52;
+    %112 = invoke-direct $anon/.:$default$2() -> bb52;
   }
   bb52 {
-    $desugar$9 = %117;
-    %119 = $desugar$9;
-    %120 = getFunction(%119) -> bb53;
+    $desugar$4 = %112;
+    %114 = $desugar$4;
+    %115 = invoke-direct $anon/.:getFunction(%114) -> bb53;
   }
   bb53 {
-    explicitlyTyped = %120;
-    %122 = $default$1() -> bb54;
+    positiveNarrowed = %115;
+    %117 = positiveNarrowed is function(int) returns int
+    %117 ? bb54 : bb57;
   }
   bb54 {
-    $desugar$10 = %122;
-    %124 = $desugar$10;
-    %125 = explicitlyTyped(%124) -> bb55;
-  }
-  bb55 {
-    %126 = %125;
-    %127 = println(%126) -> bb56;
-  }
-  bb56 {
-    %128 = ConstantLoad 21
-    %129 = %128;
-    %130 = explicitlyTyped(%129) -> bb57;
-  }
-  bb57 {
-    %131 = %130;
-    %132 = println(%131) -> bb58;
-  }
-  bb58 {
-    %133 = $default$2() -> bb59;
-  }
-  bb59 {
-    $desugar$11 = %133;
-    %135 = $desugar$11;
-    %136 = getFunction(%135) -> bb60;
-  }
-  bb60 {
-    positiveNarrowed = %136;
-    %138 = positiveNarrowed is function(int) returns int
-    %138 ? bb61 : bb64;
-  }
-  bb61 {
     PushScopeFrame 5
     %0 = ConstantLoad 16
     %1 = %0;
-    %2 = (1, positiveNarrowed)(%1) -> bb62;
+    %2 = invoke-indirect (1, positiveNarrowed)(%1) as (returnedArg = $default$0) -> bb55;
   }
-  bb62 {
+  bb55 {
     %3 = %2;
-    %4 = println(%3) -> bb63;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb56;
   }
-  bb63 {
+  bb56 {
     PopScopeFrame
-    GOTO bb64;
+    GOTO bb57;
   }
-  bb64 {
+  bb57 {
     PushScopeFrame 6
-    %0 = $default$2() -> bb65;
+    %0 = invoke-direct $anon/.:$default$2() -> bb58;
   }
-  bb65 {
-    $desugar$12 = %0;
-    %2 = $desugar$12;
-    %3 = getFunction(%2) -> bb66;
+  bb58 {
+    $desugar$5 = %0;
+    %2 = $desugar$5;
+    %3 = invoke-direct $anon/.:getFunction(%2) -> bb59;
   }
-  bb66 {
+  bb59 {
     negatedNarrowed = %3;
     %5 = negatedNarrowed !is function(int) returns int
-    %5 ? bb67 : bb69;
+    %5 ? bb60 : bb62;
   }
-  bb67 {
+  bb60 {
     PushScopeFrame 2
     %0 = ConstantLoad unexpected
-    %1 = println(%0) -> bb68;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb61;
   }
-  bb68 {
+  bb61 {
     PopScopeFrame
-    GOTO bb75;
+    GOTO bb67;
   }
-  bb69 {
-    PushScopeFrame 11
-    %0 = $default$0() -> bb70;
+  bb62 {
+    PushScopeFrame 8
+    %0 = invoke-indirect (1, negatedNarrowed)() as (returnedArg = $default$0) -> bb63;
   }
-  bb70 {
-    $desugar$13 = %0;
-    %2 = $desugar$13;
-    %3 = (1, negatedNarrowed)(%2) -> bb71;
+  bb63 {
+    %1 = %0;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb64;
   }
-  bb71 {
+  bb64 {
+    %3 = ConstantLoad 17
     %4 = %3;
-    %5 = println(%4) -> bb72;
+    %5 = invoke-indirect (1, negatedNarrowed)(%4) as (returnedArg = $default$0) -> bb65;
   }
-  bb72 {
-    %6 = ConstantLoad 17
-    %7 = %6;
-    %8 = (1, negatedNarrowed)(%7) -> bb73;
+  bb65 {
+    %6 = %5;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb66;
   }
-  bb73 {
-    %9 = %8;
-    %10 = println(%9) -> bb74;
-  }
-  bb74 {
+  bb66 {
     PopScopeFrame
-    GOTO bb75;
+    GOTO bb67;
   }
-  bb75 {
+  bb67 {
     PopScopeFrame
     return;
   }

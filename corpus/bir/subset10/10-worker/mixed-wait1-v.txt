@@ -8,20 +8,20 @@ one() -> int{
 }
 multiple() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:multiple:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
-    %8 = start one() isolated=false -> bb4;
+    %8 = start invoke-direct $anon/.:one() isolated=false -> bb4;
   }
   bb4 {
     f = %8;
@@ -32,12 +32,12 @@ multiple() -> nil{
     %13 = ConstantLoad w
     %12 = both[%13];
     %14 = %12;
-    %15 = println(%14) -> bb6;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb6;
   }
   bb6 {
     %17 = ConstantLoad f
     %16 = both[%17];
-    %18 = println(%16) -> bb7;
+    %18 = invoke-direct ballerina/io:println(%16) -> bb7;
   }
   bb7 {
     return;
@@ -45,20 +45,20 @@ multiple() -> nil{
 }
 alternate() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:alternate:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
-    %8 = start one() isolated=false -> bb4;
+    %8 = start invoke-direct $anon/.:one() isolated=false -> bb4;
   }
   bb4 {
     f = %8;
@@ -66,7 +66,7 @@ alternate() -> nil{
   }
   bb5 {
     first = %10;
-    %12 = println(first) -> bb6;
+    %12 = invoke-direct ballerina/io:println(first) -> bb6;
   }
   bb6 {
     return;
@@ -74,20 +74,20 @@ alternate() -> nil{
 }
 claimed() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:claimed:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
-    %8 = start one() isolated=false -> bb4;
+    %8 = start invoke-direct $anon/.:one() isolated=false -> bb4;
   }
   bb4 {
     f = %8;
@@ -95,7 +95,7 @@ claimed() -> nil{
   }
   bb5 {
     claim = %10;
-    %12 = println(claim) -> bb6;
+    %12 = invoke-direct ballerina/io:println(claim) -> bb6;
   }
   bb6 {
     %13 = wait {w: $desugar$1, f: f} -> bb7;
@@ -105,12 +105,12 @@ claimed() -> nil{
     %16 = ConstantLoad w
     %15 = both[%16];
     %17 = %15;
-    %18 = println(%17) -> bb8;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb8;
   }
   bb8 {
     %20 = ConstantLoad f
     %19 = both[%20];
-    %21 = println(%19) -> bb9;
+    %21 = invoke-direct ballerina/io:println(%19) -> bb9;
   }
   bb9 {
     return;
@@ -118,13 +118,13 @@ claimed() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = multiple() -> bb1;
+    %1 = invoke-direct $anon/.:multiple() -> bb1;
   }
   bb1 {
-    %2 = alternate() -> bb2;
+    %2 = invoke-direct $anon/.:alternate() -> bb2;
   }
   bb2 {
-    %3 = claimed() -> bb3;
+    %3 = invoke-direct $anon/.:claimed() -> bb3;
   }
   bb3 {
     return;
@@ -132,7 +132,7 @@ main() -> nil{
 }
 $worker:alternate:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1
@@ -142,7 +142,7 @@ $worker:alternate:w() -> int{
 }
 $worker:claimed:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 2
@@ -152,7 +152,7 @@ $worker:claimed:w() -> int{
 }
 $worker:multiple:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 2

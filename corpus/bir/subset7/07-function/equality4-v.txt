@@ -25,14 +25,14 @@ main() -> nil{
     f2 = %3;
     %5 = === f1 f2;
     %6 = %5;
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     %8 = fp $anon/.:bar
     f3 = %8;
     %10 = === f1 f3;
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     return;

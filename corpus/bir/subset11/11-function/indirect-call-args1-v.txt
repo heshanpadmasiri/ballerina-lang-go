@@ -1,0 +1,401 @@
+module $anon.. v 0.0.0;
+class Counter {
+
+  add(int,int,int) -> int{
+    bb0 {
+      %8 = a;
+      %9 = ConstantLoad 100
+      %10 = %9;
+      %7 = * %8 %10;
+      %11 = %7;
+      %13 = b;
+      %14 = ConstantLoad 10
+      %15 = %14;
+      %12 = * %13 %15;
+      %16 = %12;
+      %6 = + %11 %16;
+      %17 = %6;
+      %18 = c;
+      %5 = + %17 %18;
+      %0 = %5;
+      return;
+    }
+  }
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+}
+class Api {
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+
+  resource get items/[int] Api.$resource$get$items$[int](int,int,int) -> int{
+    bb0 {
+      %8 = id;
+      %9 = ConstantLoad 100
+      %10 = %9;
+      %7 = * %8 %10;
+      %11 = %7;
+      %13 = size;
+      %14 = ConstantLoad 10
+      %15 = %14;
+      %12 = * %13 %15;
+      %16 = %12;
+      %6 = + %11 %16;
+      %17 = %6;
+      %18 = page;
+      %5 = + %17 %18;
+      %0 = %5;
+      return;
+    }
+  }
+}
+trace(string,int) -> int{
+  bb0 {
+    %3 = invoke-direct ballerina/io:println(label) -> bb1;
+  }
+  bb1 {
+    %0 = value;
+    return;
+  }
+}
+total(int,int,int) -> int{
+  bb0 {
+    %7 = a;
+    %8 = ConstantLoad 100
+    %9 = %8;
+    %6 = * %7 %9;
+    %10 = %6;
+    %12 = b;
+    %13 = ConstantLoad 10
+    %14 = %13;
+    %11 = * %12 %14;
+    %15 = %11;
+    %5 = + %10 %15;
+    %16 = %5;
+    %17 = c;
+    %4 = + %16 %17;
+    %0 = %4;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newObject $anon/.:Counter
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
+  }
+  bb1 {
+    %4 = %2 is nil
+    %4 ? bb2 : bb3;
+  }
+  bb2 {
+    %3 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %3 = %2;
+    GOTO bb4;
+  }
+  bb4 {
+    counter = %3;
+    %6 = ConstantLoad 1
+    %7 = %6;
+    %8 = invoke-indirect counter.add(%7) as (a, b = $default$0, c = $default$1) -> bb5;
+  }
+  bb5 {
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
+  }
+  bb6 {
+    %11 = ConstantLoad 1
+    %12 = %11;
+    %13 = ConstantLoad c
+    %14 = ConstantLoad given
+    %15 = ConstantLoad 9
+    %16 = %15;
+    %17 = invoke-direct $anon/.:trace(%14,%16) -> bb7;
+  }
+  bb7 {
+    %18 = %17;
+    %19 = newMap mapping{%13=%18}
+    %20 = invoke-indirect counter.add(%12,...%19) as (a, b = $default$0, c = $default$1) -> bb8;
+  }
+  bb8 {
+    %21 = %20;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb9;
+  }
+  bb9 {
+    %23 = ConstantLoad 1
+    %24 = %23;
+    %25 = ConstantLoad 5
+    %26 = %25;
+    %27 = invoke-indirect counter.add(%24,%26) as (a, b = $default$0, c = $default$1) -> bb10;
+  }
+  bb10 {
+    %28 = %27;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb11;
+  }
+  bb11 {
+    %30 = newObject $anon/.:Api
+    %31 = invoke-direct $anon/.:Api.init(%30) -> bb12;
+  }
+  bb12 {
+    %33 = %31 is nil
+    %33 ? bb13 : bb14;
+  }
+  bb13 {
+    %32 = %30;
+    GOTO bb15;
+  }
+  bb14 {
+    %32 = %31;
+    GOTO bb15;
+  }
+  bb15 {
+    api = %32;
+    %35 = ConstantLoad items
+    %36 = ConstantLoad 4
+    %37 = %36;
+    %38 = ConstantLoad page
+    %39 = ConstantLoad 7
+    %40 = %39;
+    %41 = newMap mapping{%38=%40}
+    %42 = invoke-indirect api->[%35,%37].$resource$get$items$[int](...%41) as (size = $default$2, page = $default$3) -> bb16;
+  }
+  bb16 {
+    found = %42;
+    %44 = found;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb17;
+  }
+  bb17 {
+    %46 = ConstantLoad 1
+    offset = %46;
+    %48 = fp $anon/.:total
+    f = %48;
+    %50 = ConstantLoad 1
+    %51 = %50;
+    %52 = invoke-indirect f(%51) as (, b = $default$4, c = $default$5) -> bb18;
+  }
+  bb18 {
+    %53 = %52;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb19;
+  }
+  bb19 {
+    %55 = ConstantLoad 2
+    offset = %55;
+    %56 = ConstantLoad 1
+    %57 = %56;
+    %58 = invoke-indirect f(%57) as (, b = $default$4, c = $default$5) -> bb20;
+  }
+  bb20 {
+    %59 = %58;
+    %60 = invoke-direct ballerina/io:println(%59) -> bb21;
+  }
+  bb21 {
+    %61 = ConstantLoad 1
+    %62 = %61;
+    %63 = ConstantLoad c
+    %64 = ConstantLoad 8
+    %65 = %64;
+    %66 = newMap mapping{%63=%65}
+    %67 = invoke-indirect f(%62,...%66) as (, b = $default$4, c = $default$5) -> bb22;
+  }
+  bb22 {
+    %68 = %67;
+    %69 = invoke-direct ballerina/io:println(%68) -> bb23;
+  }
+  bb23 {
+    %70 = ConstantLoad 1
+    $desugar$0 = %70;
+    %72 = ConstantLoad 2
+    $desugar$1 = %72;
+    GOTO bb24;
+  }
+  bb24 {
+    %75 = $desugar$0;
+    %76 = $desugar$1;
+    %74 = <= %75 %76;
+    %74 ? bb25 : bb26;
+  }
+  bb25 {
+    PushScopeFrame 11
+    i = (1, $desugar$0);
+    %1 = fp $anon/.:total
+    g = %1;
+    %4 = (1, offset);
+    %5 = ConstantLoad 0
+    %6 = %5;
+    %3 = > %4 %6;
+    %3 ? bb27 : bb30;
+  }
+  bb26 {
+    return;
+  }
+  bb27 {
+    PushScopeFrame 5
+    %0 = closure_fp $anon/.:$anonFunc$_0
+    nested = %0;
+    %2 = invoke-indirect nested() as () -> bb28;
+  }
+  bb28 {
+    %3 = %2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb29;
+  }
+  bb29 {
+    PopScopeFrame
+    GOTO bb30;
+  }
+  bb30 {
+    PushScopeFrame 12
+    %0 = ConstantLoad b
+    %1 = ConstantLoad 0
+    %2 = %1;
+    %3 = newMap mapping{%0=%2}
+    %4 = start invoke-indirect (1, g)(...%3) as (a = $default$6, b = $default$7, c = $default$8) scope 1 isolated=false -> bb31;
+  }
+  bb31 {
+    started = %4;
+    %7 = wait started -> bb32;
+  }
+  bb32 {
+    %8 = %7 is error
+    %8 ? bb33 : bb34;
+  }
+  bb33 {
+    (2, %77) = %7;
+    PopScopeFrame
+    PopScopeFrame
+    panic %77;
+  }
+  bb34 {
+    %6 = %7;
+    GOTO bb35;
+  }
+  bb35 {
+    result = %6;
+    %10 = result;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb36;
+  }
+  bb36 {
+    PopScopeFrame
+    %8 = (1, $desugar$0);
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %7 = + %8 %10;
+    (1, $desugar$0) = %7;
+    PopScopeFrame
+    GOTO bb24;
+  }
+}
+$anonFunc$_0() -> int{
+  bb0 {
+    %1 = ConstantLoad c
+    %2 = ConstantLoad 0
+    %3 = %2;
+    %4 = newMap mapping{%1=%3}
+    %5 = invoke-indirect (2, g)(...%4) as (a = $default$6, b = $default$7, c = $default$8) scope 2 -> bb1;
+  }
+  bb1 {
+    %0 = %5;
+    return;
+  }
+}
+$default$0(int) -> int{
+  bb0 {
+    %2 = ConstantLoad b
+    %4 = a;
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %3 = + %4 %6;
+    %7 = %3;
+    %8 = invoke-direct $anon/.:trace(%2,%7) -> bb1;
+  }
+  bb1 {
+    %0 = %8;
+    return;
+  }
+}
+$default$1(int,int) -> int{
+  bb0 {
+    %3 = ConstantLoad c
+    %5 = a;
+    %6 = b;
+    %4 = + %5 %6;
+    %7 = %4;
+    %8 = invoke-direct $anon/.:trace(%3,%7) -> bb1;
+  }
+  bb1 {
+    %0 = %8;
+    return;
+  }
+}
+$default$2() -> int{
+  bb0 {
+    %1 = ConstantLoad size
+    %2 = ConstantLoad 3
+    %3 = %2;
+    %4 = invoke-direct $anon/.:trace(%1,%3) -> bb1;
+  }
+  bb1 {
+    %0 = %4;
+    return;
+  }
+}
+$default$3(int) -> int{
+  bb0 {
+    %2 = ConstantLoad page
+    %4 = size;
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %3 = + %4 %6;
+    %7 = %3;
+    %8 = invoke-direct $anon/.:trace(%2,%7) -> bb1;
+  }
+  bb1 {
+    %0 = %8;
+    return;
+  }
+}
+$default$4() -> int{
+  bb0 {
+    %0 = (1, offset);
+    return;
+  }
+}
+$default$5(int) -> int{
+  bb0 {
+    %3 = b;
+    %4 = (1, offset);
+    %2 = + %3 %4;
+    %0 = %2;
+    return;
+  }
+}
+$default$6() -> int{
+  bb0 {
+    %0 = (1, i);
+    return;
+  }
+}
+$default$7(int) -> int{
+  bb0 {
+    %3 = a;
+    %4 = (2, offset);
+    %2 = + %3 %4;
+    %0 = %2;
+    return;
+  }
+}
+$default$8(int,int) -> int{
+  bb0 {
+    %0 = b;
+    return;
+  }
+}

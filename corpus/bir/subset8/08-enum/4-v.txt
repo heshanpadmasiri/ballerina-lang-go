@@ -5,10 +5,10 @@ main() -> nil{
     c = %1;
     x = c;
     y = c;
-    %5 = println(x) -> bb1;
+    %5 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
-    %6 = println(y) -> bb2;
+    %6 = invoke-direct ballerina/io:println(y) -> bb2;
   }
   bb2 {
     return;

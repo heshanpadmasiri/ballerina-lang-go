@@ -12,7 +12,7 @@ main() -> nil{
     %9 = newGenericTable table<{| children: table<...>, id: int, never... |}> key() [%8]
     %10 = newMap {| children: table<{| children: ..., id: int, never... |}>, id: int, never... |}{%1=%2, %3=%9}
     n = %10;
-    %12 = println(n) -> bb1;
+    %12 = invoke-direct ballerina/io:println(n) -> bb1;
   }
   bb1 {
     %13 = ConstantLoad id
@@ -21,7 +21,7 @@ main() -> nil{
     %16 = newGenericTable table<{| id: int, kids: table<...> key<int>, never... |}> key() []
     %17 = newMap {| id: int, kids: table<{| id: int, kids: ..., never... |}> key<int>, never... |}{%13=%14, %15=%16}
     t = %17;
-    %19 = println(t) -> bb2;
+    %19 = invoke-direct ballerina/io:println(t) -> bb2;
   }
   bb2 {
     return;

@@ -21,27 +21,27 @@ observe(future<int>) -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:main:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
-    %8 = observe($desugar$1) -> bb4;
+    %8 = invoke-direct $anon/.:observe($desugar$1) -> bb4;
   }
   bb4 {
     %9 = ConstantLoad 5
     %10 = ConstantLoad 2
     %11 = newArray [int, int, never...][%10]{%8, %9}
     $desugar$3 = %11;
-    %13 = length($desugar$3) -> bb5;
+    %13 = invoke-direct ballerina/lang.array:length($desugar$3) -> bb5;
   }
   bb5 {
     $desugar$4 = %13;
@@ -63,11 +63,11 @@ main() -> nil{
     %0 = (1, $desugar$3)[(1, $desugar$6)];
     (1, i) = %0;
     %1 = (1, i);
-    %2 = push((1, $desugar$5),%1) -> bb9;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$5),%1) -> bb9;
   }
   bb8 {
     r = $desugar$5;
-    %25 = println(r) -> bb10;
+    %25 = invoke-direct ballerina/io:println(r) -> bb10;
   }
   bb9 {
     %4 = (1, $desugar$6);
@@ -84,7 +84,7 @@ main() -> nil{
 }
 $worker:main:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1

@@ -88,7 +88,7 @@ class MutablePoint {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:ReadonlyPoint
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:ReadonlyPoint.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -107,11 +107,11 @@ main() -> nil{
     %7 = ConstantLoad x
     %6 = point[%7];
     %8 = %6;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     %10 = newObject $anon/.:ReadonlyPoint
-    %11 = %10.init() -> bb6;
+    %11 = invoke-direct $anon/.:ReadonlyPoint.init(%10) -> bb6;
   }
   bb6 {
     %13 = %11 is nil
@@ -129,16 +129,16 @@ main() -> nil{
     value = %12;
     %15 = value is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %16 = %15;
-    %17 = println(%16) -> bb10;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb10;
   }
   bb10 {
     %18 = value is readonly&object { public int x }
     %19 = %18;
-    %20 = println(%19) -> bb11;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb11;
   }
   bb11 {
     %21 = newObject $anon/.:ReadonlyPoint
-    %22 = %21.init() -> bb12;
+    %22 = invoke-direct $anon/.:ReadonlyPoint.init(%21) -> bb12;
   }
   bb12 {
     %24 = %22 is nil
@@ -157,14 +157,14 @@ main() -> nil{
     readonlyValue = readonlyPoint;
     %27 = readonlyValue is object { public int x }
     %28 = %27;
-    %29 = println(%28) -> bb16;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb16;
   }
   bb16 {
     %30 = newObject $anon/.:ReadonlyList
     %31 = ConstantLoad 3
     %32 = ConstantLoad 1
     %33 = newArray [int...][%32]{%31}
-    %34 = %30.init(%33) -> bb17;
+    %34 = invoke-direct $anon/.:ReadonlyList.init(%30,%33) -> bb17;
   }
   bb17 {
     %36 = %34 is nil
@@ -183,7 +183,7 @@ main() -> nil{
     %39 = ConstantLoad values
     %38 = list[%39];
     values = %38;
-    %41 = println(values) -> bb21;
+    %41 = invoke-direct ballerina/io:println(values) -> bb21;
   }
   bb21 {
     %43 = ConstantLoad values
@@ -191,7 +191,7 @@ main() -> nil{
     listValue = %42;
     %45 = listValue is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %46 = %45;
-    %47 = println(%46) -> bb22;
+    %47 = invoke-direct ballerina/io:println(%46) -> bb22;
   }
   bb22 {
     %49 = ConstantLoad items
@@ -199,11 +199,11 @@ main() -> nil{
     items = %48;
     %51 = items is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %52 = %51;
-    %53 = println(%52) -> bb23;
+    %53 = invoke-direct ballerina/io:println(%52) -> bb23;
   }
   bb23 {
     %54 = newObject $anon/.:ReadonlyClient
-    %55 = %54.init() -> bb24;
+    %55 = invoke-direct $anon/.:ReadonlyClient.init(%54) -> bb24;
   }
   bb24 {
     %57 = %55 is nil
@@ -222,19 +222,19 @@ main() -> nil{
     clientValue = readonlyClient;
     %60 = clientValue is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %61 = %60;
-    %62 = println(%61) -> bb28;
+    %62 = invoke-direct ballerina/io:println(%61) -> bb28;
   }
   bb28 {
-    %63 = readonlyClient.$remote$ping() -> bb29;
+    %63 = invoke-indirect readonlyClient.$remote$ping() as () -> bb29;
   }
   bb29 {
     pinged = %63;
     %65 = pinged;
-    %66 = println(%65) -> bb30;
+    %66 = invoke-direct ballerina/io:println(%65) -> bb30;
   }
   bb30 {
     %67 = newObject $anon/.:IsolatedReadonlyPoint
-    %68 = %67.init() -> bb31;
+    %68 = invoke-direct $anon/.:IsolatedReadonlyPoint.init(%67) -> bb31;
   }
   bb31 {
     %70 = %68 is nil
@@ -250,15 +250,15 @@ main() -> nil{
   }
   bb34 {
     getter = %69;
-    %72 = getter.getX() -> bb35;
+    %72 = invoke-indirect getter.getX() as () -> bb35;
   }
   bb35 {
     %73 = %72;
-    %74 = println(%73) -> bb36;
+    %74 = invoke-direct ballerina/io:println(%73) -> bb36;
   }
   bb36 {
     %75 = newObject $anon/.:MutablePoint
-    %76 = %75.init() -> bb37;
+    %76 = invoke-direct $anon/.:MutablePoint.init(%75) -> bb37;
   }
   bb37 {
     %78 = %76 is nil
@@ -276,7 +276,7 @@ main() -> nil{
     mutableValue = %77;
     %80 = mutableValue is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %81 = %80;
-    %82 = println(%81) -> bb41;
+    %82 = invoke-direct ballerina/io:println(%81) -> bb41;
   }
   bb41 {
     return;

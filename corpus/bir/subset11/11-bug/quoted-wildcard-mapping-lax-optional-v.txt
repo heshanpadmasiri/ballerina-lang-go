@@ -44,7 +44,7 @@ main() -> nil{
   }
   bb7 {
     %1 = ConstantLoad _
-    %2 = get((1, $desugar$0),%1) -> bb8;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$0),%1) -> bb8;
   }
   bb8 {
     %0 = %2;
@@ -92,7 +92,7 @@ main() -> nil{
     GOTO bb18;
   }
   bb18 {
-    %11 = println($desugar$1) -> bb19;
+    %11 = invoke-direct ballerina/io:println($desugar$1) -> bb19;
   }
   bb19 {
     return;

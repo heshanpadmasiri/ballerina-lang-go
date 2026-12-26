@@ -8,26 +8,26 @@ main() -> nil{
     %5 = newMap {| string... |}{%3=%4}
     %6 = newXMLElement("e", %2, %5)
     e1 = %6;
-    %8 = println(e1) -> bb1;
+    %8 = invoke-direct ballerina/io:println(e1) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad pure text & entity
     %10 = newXMLText(%9)
     t = %10;
-    %12 = println(t) -> bb2;
+    %12 = invoke-direct ballerina/io:println(t) -> bb2;
   }
   bb2 {
     %13 = ConstantLoad  safe comment 
     %14 = newXMLComment(%13)
     comment = %14;
-    %16 = println(comment) -> bb3;
+    %16 = invoke-direct ballerina/io:println(comment) -> bb3;
   }
   bb3 {
     %17 = ConstantLoad target
     %18 = ConstantLoad some data
     %19 = newXMLPI(%17, %18)
     pi = %19;
-    %21 = println(pi) -> bb4;
+    %21 = invoke-direct ballerina/io:println(pi) -> bb4;
   }
   bb4 {
     return;

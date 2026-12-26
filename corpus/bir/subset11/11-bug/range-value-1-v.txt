@@ -7,13 +7,13 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad false
     %6 = %5;
-    %7 = createIntRange(%2,%4,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.__internal:createIntRange(%2,%4,%6) -> bb1;
   }
   bb1 {
     r = %7;
     %9 = r is object&object { public function iterator() returns object { public function next() returns nil|error|{| value: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object, never... |} } }
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad 1
@@ -22,12 +22,12 @@ main() -> nil{
     %15 = %14;
     %16 = ConstantLoad true
     %17 = %16;
-    %18 = createIntRange(%13,%15,%17) -> bb3;
+    %18 = invoke-direct ballerina/lang.__internal:createIntRange(%13,%15,%17) -> bb3;
   }
   bb3 {
     %19 = %18 is object&object { public function iterator() returns object { public function next() returns nil|error|{| value: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object, never... |} } }
     %20 = %19;
-    %21 = println(%20) -> bb4;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb4;
   }
   bb4 {
     %22 = ConstantLoad 1
@@ -36,13 +36,13 @@ main() -> nil{
     %25 = %24;
     %26 = ConstantLoad false
     %27 = %26;
-    %28 = createIntRange(%23,%25,%27) -> bb5;
+    %28 = invoke-direct ballerina/lang.__internal:createIntRange(%23,%25,%27) -> bb5;
   }
   bb5 {
     a = %28;
     %30 = a is object&object { public function iterator() returns object { public function next() returns nil|error|{| value: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object, never... |} } }
     %31 = %30;
-    %32 = println(%31) -> bb6;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb6;
   }
   bb6 {
     return;

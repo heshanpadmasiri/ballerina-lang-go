@@ -6,12 +6,12 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = %3;
     %5 = fp $anon/.:$anonFunc$_0
-    %6 = exec(%2,%4,%5) -> bb1;
+    %6 = invoke-direct $anon/.:exec(%2,%4,%5) -> bb1;
   }
   bb1 {
     result = %6;
     %8 = result;
-    %9 = println(%8) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     return;
@@ -21,7 +21,7 @@ exec(int,int,function(int, int) returns int) -> int{
   bb0 {
     %4 = a;
     %5 = b;
-    %6 = f(%4,%5) -> bb1;
+    %6 = invoke-indirect f(%4,%5) as (, ) -> bb1;
   }
   bb1 {
     %0 = %6;

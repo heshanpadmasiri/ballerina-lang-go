@@ -15,11 +15,11 @@ main() -> nil{
     %12 = %11;
     %13 = ConstantLoad 20
     %14 = %13;
-    %15 = fn(cp,%12,%14) -> bb1;
+    %15 = invoke-indirect fn(cp,%12,%14) as () -> bb1;
   }
   bb1 {
     cp2 = %15;
-    %17 = println(cp2) -> bb2;
+    %17 = invoke-direct ballerina/io:println(cp2) -> bb2;
   }
   bb2 {
     %18 = ConstantLoad x
@@ -32,11 +32,11 @@ main() -> nil{
     %25 = %24;
     %26 = ConstantLoad 20
     %27 = %26;
-    %28 = fn(p,%25,%27) -> bb3;
+    %28 = invoke-indirect fn(p,%25,%27) as () -> bb3;
   }
   bb3 {
     p2 = %28;
-    %30 = println(p2) -> bb4;
+    %30 = invoke-direct ballerina/io:println(p2) -> bb4;
   }
   bb4 {
     return;
@@ -51,7 +51,7 @@ moveFn({| x: int, y: int, anydata... |},int,int) -> {| colour: string, x: int, y
     PushScopeFrame 3
     %0 = (1, dx);
     %1 = (1, dy);
-    %2 = moveColoredPoint((1, p),%0,%1) -> bb2;
+    %2 = invoke-direct $anon/.:moveColoredPoint((1, p),%0,%1) -> bb2;
   }
   bb2 {
     (1, %0) = %2;
@@ -62,7 +62,7 @@ moveFn({| x: int, y: int, anydata... |},int,int) -> {| colour: string, x: int, y
     PushScopeFrame 13
     %0 = (1, dx);
     %1 = (1, dy);
-    %2 = movePoint((1, p),%0,%1) -> bb4;
+    %2 = invoke-direct $anon/.:movePoint((1, p),%0,%1) -> bb4;
   }
   bb4 {
     movedPoint = %2;

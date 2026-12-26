@@ -5,12 +5,12 @@ show(any) -> nil{
   bb0 {
     %2 = v is {| m: int, v: xml, never... |}
     %3 = %2;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %5 = v is {| m: string, v: xml, never... |}
     %6 = %5;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     return;
@@ -18,10 +18,10 @@ show(any) -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = show(m) -> bb1;
+    %1 = invoke-direct $anon/.:show(m) -> bb1;
   }
   bb1 {
-    %2 = println(m) -> bb2;
+    %2 = invoke-direct ballerina/io:println(m) -> bb2;
   }
   bb2 {
     return;
@@ -29,7 +29,7 @@ main() -> nil{
 }
 $xmlStep$$module$0(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])

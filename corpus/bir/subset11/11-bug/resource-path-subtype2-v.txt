@@ -38,7 +38,7 @@ mixedToGetOnly(client object { public resource function get a() returns int; pub
 main() -> nil{
   bb0 {
     %1 = ConstantLoad ok
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     return;

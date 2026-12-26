@@ -9,17 +9,17 @@ main() -> nil{
     mutable = %5;
     %7 = newMap {| x: int, y: int, never... |}{...mutable}
     frozen = %7;
-    %9 = println(frozen) -> bb1;
+    %9 = invoke-direct ballerina/io:println(frozen) -> bb1;
   }
   bb1 {
     %10 = frozen is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %13 = mutable is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %14 = %13;
-    %15 = println(%14) -> bb3;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb3;
   }
   bb3 {
     %16 = ConstantLoad 5
@@ -28,13 +28,13 @@ main() -> nil{
     %19 = ConstantLoad x
     %18 = mutable[%19];
     %20 = %18;
-    %21 = println(%20) -> bb4;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb4;
   }
   bb4 {
     %23 = ConstantLoad x
     %22 = frozen[%23];
     %24 = %22;
-    %25 = println(%24) -> bb5;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb5;
   }
   bb5 {
     %26 = ConstantLoad x
@@ -47,10 +47,10 @@ main() -> nil{
     copied = %32;
     %34 = copied is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %35 = %34;
-    %36 = println(%35) -> bb6;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb6;
   }
   bb6 {
-    %37 = println(copied) -> bb7;
+    %37 = invoke-direct ballerina/io:println(copied) -> bb7;
   }
   bb7 {
     %38 = ConstantLoad v
@@ -62,12 +62,12 @@ main() -> nil{
     roWrapper = %43;
     %45 = newMap {| inner: readonly&{| v: int, never... |}, never... |}{...roWrapper}
     rebuilt = %45;
-    %47 = println(rebuilt) -> bb8;
+    %47 = invoke-direct ballerina/io:println(rebuilt) -> bb8;
   }
   bb8 {
     %48 = rebuilt is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %49 = %48;
-    %50 = println(%49) -> bb9;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb9;
   }
   bb9 {
     return;

@@ -14,13 +14,13 @@ main() -> nil{
     %11 = newGenericTable table<{| k: [int, never...], never... |}> key() [%5, %10]
     v = %11;
     $desugar$0 = v;
-    %14 = toArray($desugar$0) -> bb1;
+    %14 = invoke-direct ballerina/lang.table:toArray($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %14;
     %16 = ConstantLoad 0
     $desugar$2 = %16;
-    %18 = length($desugar$1) -> bb2;
+    %18 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb2;
   }
   bb2 {
     $desugar$3 = %18;
@@ -50,7 +50,7 @@ main() -> nil{
     GOTO bb3;
   }
   bb5 {
-    %23 = println(v) -> bb6;
+    %23 = invoke-direct ballerina/io:println(v) -> bb6;
   }
   bb6 {
     %24 = ConstantLoad k
@@ -69,7 +69,7 @@ main() -> nil{
     %38 = ConstantLoad 2
     %39 = newMap {| a: int, never... |}{%37=%38}
     %36 = w[%39];
-    %40 = println(%36) -> bb7;
+    %40 = invoke-direct ballerina/io:println(%36) -> bb7;
   }
   bb7 {
     return;

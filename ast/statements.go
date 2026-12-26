@@ -29,6 +29,10 @@ const (
 	FailureBreakModeBreakToOuterBlock
 )
 
+// AbstractStatement lets other packages (such as desugar) define their own statements, like
+// AbstractExpression does for expressions.
+type AbstractStatement = bLangStatementBase
+
 func (*bLangStatementBase) isStatement() {}
 
 func (*BLangXMLNS) isStatement()        {}

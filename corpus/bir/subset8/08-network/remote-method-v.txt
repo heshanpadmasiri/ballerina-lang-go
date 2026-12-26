@@ -28,7 +28,7 @@ class Client {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Client
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Client.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -45,24 +45,20 @@ main() -> nil{
   bb4 {
     c = %3;
     %6 = ConstantLoad foo
-    %7 = c.$remote$get(%6) -> bb5;
+    %7 = invoke-indirect c.$remote$get(%6) as (path) -> bb5;
   }
   bb5 {
     res = %7;
-    %9 = println(res) -> bb6;
+    %9 = invoke-direct ballerina/io:println(res) -> bb6;
   }
   bb6 {
-    %10 = $default$0() -> bb7;
+    %10 = invoke-indirect c.$remote$getT() as (path = $default$0) -> bb7;
   }
   bb7 {
-    $desugar$0 = %10;
-    %12 = c.$remote$getT($desugar$0) -> bb8;
+    res = %10;
+    %11 = invoke-direct ballerina/io:println(res) -> bb8;
   }
   bb8 {
-    res = %12;
-    %13 = println(res) -> bb9;
-  }
-  bb9 {
     return;
   }
 }

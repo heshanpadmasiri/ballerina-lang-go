@@ -1,10 +1,10 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = and() -> bb1;
+    %1 = invoke-direct $anon/.:and() -> bb1;
   }
   bb1 {
-    %2 = or() -> bb2;
+    %2 = invoke-direct $anon/.:or() -> bb2;
   }
   bb2 {
     return;
@@ -21,7 +21,7 @@ and() -> nil{
     %5 = & %6 %7;
     n = %5;
     %9 = n;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     return;
@@ -38,7 +38,7 @@ or() -> nil{
     %5 = | %6 %7;
     b = %5;
     %9 = b;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     return;

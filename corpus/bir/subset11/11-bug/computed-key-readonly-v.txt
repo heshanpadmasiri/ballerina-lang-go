@@ -17,11 +17,11 @@ main() -> nil{
     %7 = newMap {| readonly&[int...]... |}{[k]=%6}
     ra = %7;
     %9 = ra[k];
-    %10 = isReadonly(%9) -> bb1;
+    %10 = invoke-direct $anon/.:isReadonly(%9) -> bb1;
   }
   bb1 {
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %13 = ConstantLoad a
@@ -32,11 +32,11 @@ main() -> nil{
     %19 = ConstantLoad a
     %18 = r[%19];
     %20 = %18;
-    %21 = isReadonly(r) -> bb3;
+    %21 = invoke-direct $anon/.:isReadonly(r) -> bb3;
   }
   bb3 {
     %22 = %21;
-    %23 = println(%20,%22) -> bb4;
+    %23 = invoke-direct ballerina/io:println(%20,%22) -> bb4;
   }
   bb4 {
     return;

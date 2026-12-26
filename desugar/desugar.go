@@ -259,7 +259,6 @@ type functionContext struct {
 	scopeStack           []model.Scope
 	desugarSymbolCounter int
 	loopVarStack         []ast.LExpr // Stack to track loop variables (nil for while, varRef for desugared foreach)
-	defaultClosureVars   map[model.SymbolRef]model.SymbolRef
 	generatedFunctions   []*ast.BLangFunction
 	workerFutureSlots    map[model.SymbolRef]*ast.BLangVarRef
 	// uniqueNamePrefix is unique within the module. Append to it to build
@@ -1123,7 +1122,7 @@ func buildServiceInitStmts(pkgCtx *packageContext, pkg *ast.BLangPackage, svc *a
 		}
 		stmts = append(stmts, listenerStmts...)
 		refCopy := *svcRef
-		attachInv := buildListenerAttachInvocation(pkgCtx, svc, listenerRef, &refCopy)
+		attachInv := buildListenerAttachInvocation(pkgCtx, pkg.InitFunction.Scope(), svc, listenerRef, &refCopy)
 		if attachInv == nil {
 			continue
 		}
@@ -1217,7 +1216,7 @@ func createArrayPushInvocation(pkgCtx *packageContext, listExpr, valueExpr ast.B
 // buildListenerAttachInvocation produces an invocation expression
 // `<listenerExpr>.attach(<svcRef>, <attachPoint>)` corresponding to a single
 // (listener, service) pair.
-func buildListenerAttachInvocation(pkgCtx *packageContext, svc *ast.BLangService, listenerExpr ast.BLangExpression, svcRef ast.BLangExpression) *ast.BLangInvocation {
+func buildListenerAttachInvocation(pkgCtx *packageContext, scope model.Scope, svc *ast.BLangService, listenerExpr ast.BLangExpression, svcRef ast.BLangExpression) *ast.BLangInvocation {
 	listenerTy := listenerExpr.Type()
 	if semtypes.IsZero(listenerTy) {
 		pkgCtx.internalError("listener expression has no type at desugar", listenerExpr.GetPosition())
@@ -1237,6 +1236,10 @@ func buildListenerAttachInvocation(pkgCtx *packageContext, svc *ast.BLangService
 	}
 	inv := &ast.BLangInvocation{}
 	inv.Name = newIdentifier("attach")
+	symName := pkgCtx.nextDesugarSymbolName()
+	scope.AddSymbol(symName, &desugaredSymbol{name: symName, ty: attachFnTy, kind: model.SymbolKindFunction, location: svc.GetPosition()})
+	symRef, _ := scope.GetSymbol(symName)
+	inv.SetSymbol(symRef)
 	inv.Expr = listenerExpr
 	inv.ArgExprs = []ast.BLangExpression{svcRef, attachPointExpr}
 	argListDefn := semtypes.NewListDefinition()
@@ -1346,49 +1349,27 @@ type desugaredTypeDescResult struct {
 	functions    []*ast.BLangFunction
 }
 
-type localDefaultClosure struct {
-	declaration ast.StatementNode
-	assignment  ast.StatementNode
-}
-
-func desugarLocalDefaultClosure(cx *functionContext, fn *ast.BLangFunction) localDefaultClosure {
-	fnType := cx.symbolType(fn.Symbol())
-	lambda := &ast.BLangLambdaFunction{Function: fn}
-	lambda.Ty = fnType
-	setPositionIfMissing(lambda, fn.GetPosition())
-
-	result := walkExpression(cx, lambda)
-	varDef, varRef := assignToLocal(cx, result.(ast.BLangExpression), fn.GetPosition())
-	declaration := varDef.(*ast.BLangVariableDef)
-	lambdaExpr := declaration.Var.Expr
-	declaration.Var.SetInitialExpression(nil)
-
-	assignment := &ast.BLangAssignment{VarRef: varRef, Expr: lambdaExpr}
-	setPositionIfMissing(assignment, fn.GetPosition())
-	if cx.defaultClosureVars == nil {
-		cx.defaultClosureVars = make(map[model.SymbolRef]model.SymbolRef)
-	}
-	cx.defaultClosureVars[fn.Symbol()] = varRef.Symbol()
-	return localDefaultClosure{declaration: declaration, assignment: assignment}
-}
-
 // desugarLocalTypeDesc desugars the defaults of a type descriptor written inside a function.
 func desugarLocalTypeDesc(cx *functionContext, typeDesc ast.BType) []ast.StatementNode {
 	return desugarLocalTypeDescDefaults(cx, desugarTypeDesc(cx, typeDesc, cx.currentScope()))
 }
 
 func desugarLocalTypeDescDefaults(cx *functionContext, defaults desugaredTypeDescResult) []ast.StatementNode {
-	declarations := make([]ast.StatementNode, 0, len(defaults.functions))
-	assignments := make([]ast.StatementNode, 0, len(defaults.functions)+len(defaults.recordFields))
-	for _, fn := range defaults.functions {
-		closure := desugarLocalDefaultClosure(cx, fn)
-		declarations = append(declarations, closure.declaration)
-		assignments = append(assignments, closure.assignment)
+	var stmts []ast.StatementNode
+	if len(defaults.functions) > 0 {
+		functions := make([]*ast.BLangFunction, len(defaults.functions))
+		for i, fn := range defaults.functions {
+			functions[i] = desugarNestedFunction(cx, fn)
+			setPositionIfMissing(functions[i], fn.GetPosition())
+		}
+		paramDefaults := &BLangLocalParamDefaults{Functions: functions}
+		paramDefaults.SetPosition(functions[0].GetPosition())
+		stmts = append(stmts, paramDefaults)
 	}
 	for _, field := range defaults.recordFields {
-		assignments = append(assignments, desugarRecordFieldDefault(cx, field))
+		stmts = append(stmts, desugarRecordFieldDefault(cx, field))
 	}
-	return append(declarations, assignments...)
+	return stmts
 }
 
 // recordFieldDefaultFnType builds the type of a record field default function, `function () returns fieldTy`.
@@ -2060,10 +2041,8 @@ func desugarNestedFunction(cx *functionContext, fn *ast.BLangFunction) *ast.BLan
 		owner:             fn.Symbol(),
 		uniqueNamePrefix:  uniqueName(cx.pkgCtx, cx.uniqueNamePrefix, fn.Symbol()),
 		workerFutureSlots: cx.workerFutureSlots,
-		// A call in the nested function reaches a local default closure of the enclosing function by capturing it.
-		defaultClosureVars: maps.Clone(cx.defaultClosureVars),
-		isIsolated:         fn.IsIsolated(),
-		span:               span,
+		isIsolated:        fn.IsIsolated(),
+		span:              span,
 	}
 	fn = desugarFunctionWithContext(nested, fn)
 	cx.generatedFunctions = append(cx.generatedFunctions, nested.generatedFunctions...)
@@ -2103,6 +2082,16 @@ type BLangExpressionThunk struct {
 }
 
 var _ ast.BLangExpression = &BLangExpressionThunk{}
+
+// BLangLocalParamDefaults is a desugar-only statement that declares the functions
+// producing the parameter defaults of a type descriptor or an anonymous function
+// inside a function. They see the variables in scope at the statement.
+type BLangLocalParamDefaults struct {
+	ast.AbstractStatement
+	Functions []*ast.BLangFunction
+}
+
+var _ ast.StatementNode = &BLangLocalParamDefaults{}
 
 // BLangServiceInit is a desugar-only expression that constructs an
 // instance of the (anonymous) class body of the referenced service.

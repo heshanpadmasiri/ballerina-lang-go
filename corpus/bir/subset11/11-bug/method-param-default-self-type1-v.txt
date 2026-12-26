@@ -18,7 +18,7 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad c
     %2 = newObject $anon/.:C
-    %3 = %2.init() -> bb1;
+    %3 = invoke-direct $anon/.:C.init(%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -35,31 +35,26 @@ main() -> nil{
   bb4 {
     %6 = newMap {| c: object { function f(boolean) returns boolean }, never... |}{%1=%4}
     w = %6;
-    %8 = $default$0() -> bb5;
+    %9 = ConstantLoad c
+    %8 = w[%9];
+    %10 = invoke-indirect %8.f() as (b = $default$0) -> bb5;
   }
   bb5 {
-    $desugar$0 = %8;
-    %11 = ConstantLoad c
-    %10 = w[%11];
-    %12 = $desugar$0;
-    %13 = %10.f(%12) -> bb6;
+    %11 = %10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
   }
   bb6 {
-    %14 = %13;
-    %15 = println(%14) -> bb7;
+    %14 = ConstantLoad c
+    %13 = w[%14];
+    %15 = ConstantLoad true
+    %16 = %15;
+    %17 = invoke-indirect %13.f(%16) as (b = $default$0) -> bb7;
   }
   bb7 {
-    %17 = ConstantLoad c
-    %16 = w[%17];
-    %18 = ConstantLoad true
-    %19 = %18;
-    %20 = %16.f(%19) -> bb8;
+    %18 = %17;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb8;
   }
   bb8 {
-    %21 = %20;
-    %22 = println(%21) -> bb9;
-  }
-  bb9 {
     return;
   }
 }

@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 count(table<{| id: int, name: string, never... |}>) -> string{
   bb0 {
-    %2 = toString(t) -> bb1;
+    %2 = invoke-direct ballerina/lang.value:toString(t) -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -23,21 +23,21 @@ main() -> nil{
     %5 = newMap {| id: int, name: string, never... |}{%1=%2, %3=%4}
     %6 = newHashTable table<{| id: int, name: string, never... |}> key(id) [%5]
     a = %6;
-    %8 = pass(a) -> bb1;
+    %8 = invoke-direct $anon/.:pass(a) -> bb1;
   }
   bb1 {
     b = %8;
-    %10 = println(b) -> bb2;
+    %10 = invoke-direct ballerina/io:println(b) -> bb2;
   }
   bb2 {
-    %11 = count(a) -> bb3;
+    %11 = invoke-direct $anon/.:count(a) -> bb3;
   }
   bb3 {
-    %12 = println(%11) -> bb4;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     c = a;
-    %14 = println(c) -> bb5;
+    %14 = invoke-direct ballerina/io:println(c) -> bb5;
   }
   bb5 {
     return;

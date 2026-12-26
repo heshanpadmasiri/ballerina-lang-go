@@ -53,7 +53,7 @@ main() -> nil{
     %50 = newArray list[%49]{}
     $desugar$1 = %50;
     $desugar$2 = people;
-    %54 = length($desugar$2) -> bb1;
+    %54 = invoke-direct ballerina/lang.array:length($desugar$2) -> bb1;
   }
   bb1 {
     $desugar$3 = %54;
@@ -73,13 +73,13 @@ main() -> nil{
     (1, person) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, person)}
-    %3 = push((1, $desugar$1),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$1),%2) -> bb5;
   }
   bb4 {
     %62 = ConstantLoad 0
     %63 = newArray list[%62]{}
     $desugar$5 = %63;
-    %65 = length($desugar$1) -> bb6;
+    %65 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb6;
   }
   bb5 {
     %5 = (1, $desugar$4);
@@ -113,17 +113,17 @@ main() -> nil{
     %4 = (1, person)[%5];
     $desugar$9 = %4;
     $desugar$10 = (1, departments);
-    %8 = keys($desugar$10) -> bb10;
+    %8 = invoke-direct ballerina/lang.map:keys($desugar$10) -> bb10;
   }
   bb9 {
     %73 = ConstantLoad 0
     %74 = newArray list[%73]{}
     $desugar$14 = %74;
-    %76 = length($desugar$5) -> bb18;
+    %76 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb18;
   }
   bb10 {
     $desugar$11 = %8;
-    %10 = length($desugar$11) -> bb11;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$11) -> bb11;
   }
   bb11 {
     $desugar$12 = %10;
@@ -162,7 +162,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 2
     %1 = newArray list[%0]{(3, person), (3, dept)}
-    %2 = push((3, $desugar$5),%1) -> bb16;
+    %2 = invoke-direct ballerina/lang.array:push((3, $desugar$5),%1) -> bb16;
   }
   bb16 {
     PopScopeFrame
@@ -203,10 +203,10 @@ main() -> nil{
     %6 = (1, dept)[%7];
     $desugar$18 = %6;
     $desugar$19 = (1, locations);
-    %10 = length($desugar$19) -> bb22;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$19) -> bb22;
   }
   bb21 {
-    %83 = length($desugar$14) -> bb29;
+    %83 = invoke-direct ballerina/lang.array:length($desugar$14) -> bb29;
   }
   bb22 {
     $desugar$20 = %10;
@@ -244,7 +244,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 3
     %1 = newArray list[%0]{(3, person), (3, dept), (3, loc)}
-    %2 = push((3, $desugar$14),%1) -> bb27;
+    %2 = invoke-direct ballerina/lang.array:push((3, $desugar$14),%1) -> bb27;
   }
   bb27 {
     PopScopeFrame
@@ -291,11 +291,11 @@ main() -> nil{
     %14 = ConstantLoad name
     %13 = (1, loc)[%14];
     %8 = + %9 %13;
-    %15 = push((1, $desugar$0),%8) -> bb33;
+    %15 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%8) -> bb33;
   }
   bb32 {
     joined = $desugar$0;
-    %91 = println(joined) -> bb34;
+    %91 = invoke-direct ballerina/io:println(joined) -> bb34;
   }
   bb33 {
     %17 = (1, $desugar$23);

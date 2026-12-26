@@ -41,7 +41,7 @@ main() -> nil{
     %3 = ConstantLoad width
     %4 = ConstantLoad 3
     %5 = newMap {| height: int, width: int, never... |}{%3=%4} defaults{width=$anon/.:$default$0, height=$anon/.:$default$1}
-    %6 = %1.init(%2,%5) -> bb1;
+    %6 = invoke-direct $anon/.:IntShape.init(%1,%2,%5) -> bb1;
   }
   bb1 {
     %8 = %6 is nil
@@ -65,7 +65,7 @@ main() -> nil{
     %1 = ConstantLoad area
     %0 = (1, a)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb6;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -78,7 +78,7 @@ main() -> nil{
     %2 = ConstantLoad label
     %3 = ConstantLoad box
     %4 = newMap {| label: string, never... |}{%2=%3} defaults{label=$anon/.:$default$2}
-    %5 = %0.init(%1,%4) -> bb8;
+    %5 = invoke-direct $anon/.:StringShape.init(%0,%1,%4) -> bb8;
   }
   bb8 {
     %7 = %5 is nil
@@ -101,7 +101,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad label
     %0 = (1, b)[%1];
-    %2 = println(%0) -> bb13;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb13;
   }
   bb13 {
     PopScopeFrame

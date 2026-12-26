@@ -16,14 +16,14 @@ main() -> nil{
     %14 = ConstantLoad 1
     %13 = a[%14];
     r1 = %13;
-    %16 = println(r1) -> bb1;
+    %16 = invoke-direct ballerina/io:println(r1) -> bb1;
   }
   bb1 {
     %18 = ConstantLoad 3
     %17 = a[%18];
     %19 = %17 is nil
     %20 = %19;
-    %21 = println(%20) -> bb2;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb2;
   }
   bb2 {
     %22 = ConstantLoad 1
@@ -33,13 +33,13 @@ main() -> nil{
     %28 = %27;
     %25 = + %26 %28;
     %24 = a[%25];
-    %29 = println(%24) -> bb3;
+    %29 = invoke-direct ballerina/io:println(%24) -> bb3;
   }
   bb3 {
     b = a;
     %32 = ConstantLoad 2
     %31 = b[%32];
-    %33 = println(%31) -> bb4;
+    %33 = invoke-direct ballerina/io:println(%31) -> bb4;
   }
   bb4 {
     %34 = ConstantLoad id
@@ -63,7 +63,7 @@ main() -> nil{
     %53 = ConstantLoad 2
     %54 = newArray [int, string, never...][%53]{%51, %52}
     %50 = c[%54];
-    %55 = println(%50) -> bb5;
+    %55 = invoke-direct ballerina/io:println(%50) -> bb5;
   }
   bb5 {
     %57 = ConstantLoad 1
@@ -73,7 +73,7 @@ main() -> nil{
     %56 = c[%60];
     %61 = %56 is nil
     %62 = %61;
-    %63 = println(%62) -> bb6;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb6;
   }
   bb6 {
     %64 = ConstantLoad 1
@@ -82,7 +82,7 @@ main() -> nil{
     %67 = newArray [int, string, never...][%66]{%64, %65}
     pair = %67;
     %69 = c[pair];
-    %70 = println(%69) -> bb7;
+    %70 = invoke-direct ballerina/io:println(%69) -> bb7;
   }
   bb7 {
     %72 = ConstantLoad 2
@@ -101,7 +101,7 @@ main() -> nil{
   }
   bb9 {
     PushScopeFrame 1
-    %0 = println((1, a)) -> bb10;
+    %0 = invoke-direct ballerina/io:println((1, a)) -> bb10;
   }
   bb10 {
     PopScopeFrame

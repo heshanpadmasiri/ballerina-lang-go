@@ -3,12 +3,12 @@ show(any) -> nil{
   bb0 {
     %2 = v is [function(xml) returns [xml...], int, never...]
     %3 = %2;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %5 = v is [function(string) returns [string...], int, never...]
     %6 = %5;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     return;
@@ -44,7 +44,7 @@ main() -> nil{
     %2 = ConstantLoad 2
     %3 = newArray [function(xml) returns [xml...], int, never...][%2]{%1, i}
     l = %3;
-    %5 = show(l) -> bb4;
+    %5 = invoke-direct $anon/.:show(l) -> bb4;
   }
   bb3 {
     return;
@@ -58,10 +58,10 @@ main() -> nil{
     %1 = ConstantLoad 0
     %0 = (1, l)[%1];
     f = %0;
-    %3 = f((2, x)) -> bb6;
+    %3 = invoke-indirect f((2, x)) as () -> bb6;
   }
   bb6 {
-    %4 = println(%3) -> bb7;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -83,20 +83,20 @@ $anonFunc$_0(xml) -> [xml...]{
   bb0 {
     %2 = ConstantLoad <nil>
     %3 = %2;
-    %4 = elements(s,%3) -> bb1;
+    %4 = invoke-direct ballerina/lang.xml:elements(s,%3) -> bb1;
   }
   bb1 {
     %5 = fp $anon/.:$xmlStep$$anonFunc$_0$0
-    %6 = map(%4,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:map(%4,%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad <nil>
     %8 = %7;
-    %9 = elements(s,%8) -> bb3;
+    %9 = invoke-direct ballerina/lang.xml:elements(s,%8) -> bb3;
   }
   bb3 {
     %10 = fp $anon/.:$xmlStep$$anonFunc$_0$1
-    %11 = map(%9,%10) -> bb4;
+    %11 = invoke-direct ballerina/lang.xml:map(%9,%10) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad 2
@@ -107,7 +107,7 @@ $anonFunc$_0(xml) -> [xml...]{
 }
 $xmlStep$$anonFunc$_0$0(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -117,7 +117,7 @@ $xmlStep$$anonFunc$_0$0(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$$anonFunc$_0$1(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "b"}])

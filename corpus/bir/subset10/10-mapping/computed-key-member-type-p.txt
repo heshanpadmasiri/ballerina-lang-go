@@ -8,7 +8,7 @@ main() -> nil{
     %5 = ConstantLoad s
     %6 = newMap {| count: int, id: int, string... |}{%3=%4, [k]=%5}
     s = %6;
-    %8 = println(s) -> bb1;
+    %8 = invoke-direct ballerina/io:println(s) -> bb1;
   }
   bb1 {
     return;

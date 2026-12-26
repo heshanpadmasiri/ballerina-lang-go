@@ -3,10 +3,10 @@ names  {| string... |};
 numbers  [int...];
 main() -> nil{
   bb0 {
-    %1 = println(numbers) -> bb1;
+    %1 = invoke-direct ballerina/io:println(numbers) -> bb1;
   }
   bb1 {
-    %2 = println(names) -> bb2;
+    %2 = invoke-direct ballerina/io:println(names) -> bb2;
   }
   bb2 {
     return;

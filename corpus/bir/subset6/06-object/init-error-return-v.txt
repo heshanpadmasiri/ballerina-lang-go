@@ -43,7 +43,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Bar
     %2 = ConstantLoad 5
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Bar.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -64,11 +64,11 @@ main() -> nil{
   }
   bb5 {
     PushScopeFrame 3
-    %0 = (1, r1).getVal() -> bb6;
+    %0 = invoke-indirect (1, r1).getVal() as () -> bb6;
   }
   bb6 {
     %1 = %0;
-    %2 = println(%1) -> bb7;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -79,7 +79,7 @@ main() -> nil{
     %0 = newObject $anon/.:Bar
     %1 = ConstantLoad 1
     %2 = - %1;
-    %3 = %0.init(%2) -> bb9;
+    %3 = invoke-direct $anon/.:Bar.init(%0,%2) -> bb9;
   }
   bb9 {
     %5 = %3 is nil
@@ -100,7 +100,7 @@ main() -> nil{
   }
   bb13 {
     PushScopeFrame 1
-    %0 = println((1, r2)) -> bb14;
+    %0 = invoke-direct ballerina/io:println((1, r2)) -> bb14;
   }
   bb14 {
     PopScopeFrame

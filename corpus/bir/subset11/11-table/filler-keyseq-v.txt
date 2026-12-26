@@ -8,10 +8,10 @@ main() -> nil{
     a = %4;
     %7 = ConstantLoad 0
     %6 = a[%7];
-    %8 = toBalString(%6) -> bb1;
+    %8 = invoke-direct ballerina/lang.value:toBalString(%6) -> bb1;
   }
   bb1 {
-    %9 = println(%8) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     %10 = ConstantLoad 0
@@ -22,10 +22,10 @@ main() -> nil{
     b[%14] = %13;
     %16 = ConstantLoad 0
     %15 = b[%16];
-    %17 = toBalString(%15) -> bb3;
+    %17 = invoke-direct ballerina/lang.value:toBalString(%15) -> bb3;
   }
   bb3 {
-    %18 = println(%17) -> bb4;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb4;
   }
   bb4 {
     %19 = newGenericTable table<{| id: int, name: string, never... |}> key() []
@@ -35,10 +35,10 @@ main() -> nil{
     c = %22;
     %25 = ConstantLoad 0
     %24 = c[%25];
-    %26 = toBalString(%24) -> bb5;
+    %26 = invoke-direct ballerina/lang.value:toBalString(%24) -> bb5;
   }
   bb5 {
-    %27 = println(%26) -> bb6;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb6;
   }
   bb6 {
     %28 = newHashTable readonly&table<readonly&{| id: int, name: string, never... |}> key(id) []
@@ -50,12 +50,12 @@ main() -> nil{
     %34 = d[%35];
     %37 = ConstantLoad 0
     %36 = d[%37];
-    %38 = clone(%36) -> bb7;
+    %38 = invoke-direct ballerina/lang.value:clone(%36) -> bb7;
   }
   bb7 {
     %33 = === %34 %38;
     %39 = %33;
-    %40 = println(%39) -> bb8;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb8;
   }
   bb8 {
     %41 = ConstantLoad 0
@@ -68,36 +68,36 @@ main() -> nil{
     %47 = e[%48];
     %50 = ConstantLoad 0
     %49 = e[%50];
-    %51 = clone(%49) -> bb9;
+    %51 = invoke-direct ballerina/lang.value:clone(%49) -> bb9;
   }
   bb9 {
     %46 = === %47 %51;
     %52 = %46;
-    %53 = println(%52) -> bb10;
+    %53 = invoke-direct ballerina/io:println(%52) -> bb10;
   }
   bb10 {
     %56 = ConstantLoad 0
     %55 = a[%56];
     %58 = ConstantLoad 0
     %57 = a[%58];
-    %59 = clone(%57) -> bb11;
+    %59 = invoke-direct ballerina/lang.value:clone(%57) -> bb11;
   }
   bb11 {
     %54 = === %55 %59;
     %60 = %54;
-    %61 = println(%60) -> bb12;
+    %61 = invoke-direct ballerina/io:println(%60) -> bb12;
   }
   bb12 {
     %64 = ConstantLoad 0
     %63 = b[%64];
     %66 = ConstantLoad 0
     %65 = b[%66];
-    %67 = clone(%65) -> bb13;
+    %67 = invoke-direct ballerina/lang.value:clone(%65) -> bb13;
   }
   bb13 {
     %62 = === %63 %67;
     %68 = %62;
-    %69 = println(%68) -> bb14;
+    %69 = invoke-direct ballerina/io:println(%68) -> bb14;
   }
   bb14 {
     return;

@@ -10,7 +10,7 @@ main() -> nil{
     $desugar$0 = arr;
     %8 = ConstantLoad 0
     $desugar$1 = %8;
-    %10 = length($desugar$0) -> bb1;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %10;
@@ -47,7 +47,7 @@ main() -> nil{
   bb6 {
     PushScopeFrame 2
     %0 = (1, val);
-    %1 = println(%0) -> bb7;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb7;
   }
   bb7 {
     PopScopeFrame

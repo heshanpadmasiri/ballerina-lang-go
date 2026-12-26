@@ -89,7 +89,7 @@ failing() -> int|error{
 }
 main() -> nil|error{
   bb0 {
-    %1 = start one() isolated=false -> bb1;
+    %1 = start invoke-direct $anon/.:one() isolated=false -> bb1;
   }
   bb1 {
     f = %1;
@@ -101,12 +101,12 @@ main() -> nil|error{
     %5 ? bb4 : bb5;
   }
   bb3 {
-    %7 = start one() isolated=false -> bb10;
+    %7 = start invoke-direct $anon/.:one() isolated=false -> bb10;
   }
   bb4 {
     PushScopeFrame 2
     %0 = ConstantLoad wait one
-    %1 = println(%0) -> bb6;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb6;
   }
   bb5 {
     %6 = %3 is any
@@ -119,7 +119,7 @@ main() -> nil|error{
   bb7 {
     PushScopeFrame 2
     %0 = ConstantLoad wait other
-    %1 = println(%0) -> bb9;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb9;
   }
   bb8 {
     GOTO bb3;
@@ -133,12 +133,12 @@ main() -> nil|error{
   }
   bb11 {
     %8 = newObject $anon/.:Client
-    %9 = %8.init() -> bb14;
+    %9 = invoke-direct $anon/.:Client.init(%8) -> bb14;
   }
   bb12 {
     PushScopeFrame 2
     %0 = ConstantLoad start
-    %1 = println(%0) -> bb13;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb13;
   }
   bb13 {
     PopScopeFrame
@@ -158,7 +158,7 @@ main() -> nil|error{
   }
   bb17 {
     c = %10;
-    %13 = c.$remote$value() -> bb18;
+    %13 = invoke-indirect c.$remote$value() as () -> bb18;
   }
   bb18 {
     %14 = ConstantLoad 7
@@ -166,12 +166,12 @@ main() -> nil|error{
     %15 ? bb20 : bb21;
   }
   bb19 {
-    %17 = c.$remote$checked() -> bb25;
+    %17 = invoke-indirect c.$remote$checked() as () -> bb25;
   }
   bb20 {
     PushScopeFrame 2
     %0 = ConstantLoad remote seven
-    %1 = println(%0) -> bb22;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb22;
   }
   bb21 {
     GOTO bb23;
@@ -183,7 +183,7 @@ main() -> nil|error{
   bb23 {
     PushScopeFrame 2
     %0 = ConstantLoad remote other
-    %1 = println(%0) -> bb24;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb24;
   }
   bb24 {
     PopScopeFrame
@@ -212,7 +212,7 @@ main() -> nil|error{
   bb30 {
     PushScopeFrame 2
     %0 = ConstantLoad check eight
-    %1 = println(%0) -> bb32;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb32;
   }
   bb31 {
     GOTO bb29;
@@ -222,7 +222,7 @@ main() -> nil|error{
     GOTO bb29;
   }
   bb33 {
-    %22 = c.$remote$value() -> bb34;
+    %22 = invoke-indirect c.$remote$value() as () -> bb34;
   }
   bb34 {
     %21 = %22;
@@ -235,12 +235,12 @@ main() -> nil|error{
   }
   bb36 {
     %25 = ConstantLoad num
-    %26 = c->[%25].$resource$get$num() -> bb40;
+    %26 = invoke-indirect c->[%25].$resource$get$num() as () -> bb40;
   }
   bb37 {
     PushScopeFrame 2
     %0 = ConstantLoad trap seven
-    %1 = println(%0) -> bb39;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb39;
   }
   bb38 {
     GOTO bb36;
@@ -255,12 +255,12 @@ main() -> nil|error{
     %28 ? bb42 : bb43;
   }
   bb41 {
-    %29 = start failing() isolated=false -> bb45;
+    %29 = start invoke-direct $anon/.:failing() isolated=false -> bb45;
   }
   bb42 {
     PushScopeFrame 2
     %0 = ConstantLoad resource nine
-    %1 = println(%0) -> bb44;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb44;
   }
   bb43 {
     GOTO bb41;
@@ -278,12 +278,12 @@ main() -> nil|error{
     %32 ? bb48 : bb49;
   }
   bb47 {
-    %33 = c.$remote$failing() -> bb51;
+    %33 = invoke-indirect c.$remote$failing() as () -> bb51;
   }
   bb48 {
     PushScopeFrame 2
     %0 = ConstantLoad wait wildcard
-    %1 = println(%0) -> bb50;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb50;
   }
   bb49 {
     GOTO bb47;
@@ -297,12 +297,12 @@ main() -> nil|error{
     %34 ? bb53 : bb54;
   }
   bb52 {
-    %35 = c.$remote$values() -> bb56;
+    %35 = invoke-indirect c.$remote$values() as () -> bb56;
   }
   bb53 {
     PushScopeFrame 2
     %0 = ConstantLoad remote wildcard
-    %1 = println(%0) -> bb55;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb55;
   }
   bb54 {
     GOTO bb52;
@@ -315,7 +315,7 @@ main() -> nil|error{
     $desugar$0 = %35;
     %37 = ConstantLoad 0
     $desugar$1 = %37;
-    %39 = length($desugar$0) -> bb57;
+    %39 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb57;
   }
   bb57 {
     $desugar$2 = %39;
@@ -332,11 +332,11 @@ main() -> nil|error{
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     x = %0;
     %2 = x;
-    %3 = println(%2) -> bb61;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb61;
   }
   bb60 {
     %44 = ConstantLoad items
-    %45 = c->[%44].$resource$get$items() -> bb62;
+    %45 = invoke-indirect c->[%44].$resource$get$items() as () -> bb62;
   }
   bb61 {
     %5 = (1, $desugar$1);
@@ -351,7 +351,7 @@ main() -> nil|error{
     $desugar$3 = %45;
     %47 = ConstantLoad 0
     $desugar$4 = %47;
-    %49 = length($desugar$3) -> bb63;
+    %49 = invoke-direct ballerina/lang.array:length($desugar$3) -> bb63;
   }
   bb63 {
     $desugar$5 = %49;
@@ -368,10 +368,10 @@ main() -> nil|error{
     %0 = (1, $desugar$3)[(1, $desugar$4)];
     x = %0;
     %2 = x;
-    %3 = println(%2) -> bb67;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb67;
   }
   bb66 {
-    %54 = start list() isolated=false -> bb68;
+    %54 = start invoke-direct $anon/.:list() isolated=false -> bb68;
   }
   bb67 {
     %5 = (1, $desugar$4);
@@ -401,7 +401,7 @@ main() -> nil|error{
     $desugar$6 = %56;
     %60 = ConstantLoad 0
     $desugar$7 = %60;
-    %62 = length($desugar$6) -> bb73;
+    %62 = invoke-direct ballerina/lang.array:length($desugar$6) -> bb73;
   }
   bb73 {
     $desugar$8 = %62;
@@ -418,11 +418,11 @@ main() -> nil|error{
     %0 = (1, $desugar$6)[(1, $desugar$7)];
     x = %0;
     %2 = x;
-    %3 = println(%2) -> bb77;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb77;
   }
   bb76 {
     %67 = ConstantLoad done
-    %68 = println(%67) -> bb78;
+    %68 = invoke-direct ballerina/io:println(%67) -> bb78;
   }
   bb77 {
     %5 = (1, $desugar$7);

@@ -15,7 +15,7 @@ main() -> nil{
     %12 = newArray [json...][%11]{%5, %10}
     j = %12;
     %15 = ConstantLoad typedesc
-    %16 = fromJsonWithType(j,%15) -> bb1;
+    %16 = invoke-direct ballerina/lang.value:fromJsonWithType(j,%15) -> bb1;
   }
   bb1 {
     %17 = %16 is error

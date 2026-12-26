@@ -78,41 +78,41 @@ loopUntilA(int|string) -> string{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad a
-    %2 = describe(%1) -> bb1;
+    %2 = invoke-direct $anon/.:describe(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad  
     %4 = ConstantLoad 1
     %5 = %4;
-    %6 = describe(%5) -> bb2;
+    %6 = invoke-direct $anon/.:describe(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad  
     %8 = ConstantLoad true
     %9 = %8;
-    %10 = describe(%9) -> bb3;
+    %10 = invoke-direct $anon/.:describe(%9) -> bb3;
   }
   bb3 {
-    %11 = println(%2,%3,%6,%7,%10) -> bb4;
+    %11 = invoke-direct ballerina/io:println(%2,%3,%6,%7,%10) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad b
-    %13 = loopUntilA(%12) -> bb5;
+    %13 = invoke-direct $anon/.:loopUntilA(%12) -> bb5;
   }
   bb5 {
     %14 = ConstantLoad  
     %15 = ConstantLoad a
-    %16 = loopUntilA(%15) -> bb6;
+    %16 = invoke-direct $anon/.:loopUntilA(%15) -> bb6;
   }
   bb6 {
     %17 = ConstantLoad  
     %18 = ConstantLoad 1
     %19 = %18;
-    %20 = loopUntilA(%19) -> bb7;
+    %20 = invoke-direct $anon/.:loopUntilA(%19) -> bb7;
   }
   bb7 {
     %21 = ConstantLoad |
-    %22 = println(%13,%14,%16,%17,%20,%21) -> bb8;
+    %22 = invoke-direct ballerina/io:println(%13,%14,%16,%17,%20,%21) -> bb8;
   }
   bb8 {
     return;

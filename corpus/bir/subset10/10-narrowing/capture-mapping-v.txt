@@ -16,7 +16,7 @@ main() -> nil{
     %6 = ConstantLoad v
     %5 = pair[%6];
     %7 = %5;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     PopScopeFrame

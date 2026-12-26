@@ -19,11 +19,11 @@ main() -> nil{
     %4 = ConstantLoad f
     %3 = a[%4];
     g = %3;
-    %6 = g() -> bb1;
+    %6 = invoke-indirect g() as () -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %9 = newMap {| f: isolated function() returns int, x: int, y: int, never... |}{} defaults{y=$anon/.:$default$0, x=$anon/.:$default$1, f=$anon/.:$default$2}
@@ -31,7 +31,7 @@ main() -> nil{
     %12 = ConstantLoad x
     %11 = b[%12];
     %13 = %11;
-    %14 = println(%13) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     return;
@@ -40,7 +40,7 @@ main() -> nil{
 $anonFunc$_0() -> int{
   bb0 {
     %1 = newMap {| f: isolated function() returns int, x: int, y: int, never... |}{} defaults{y=$anon/.:$default$0, x=$anon/.:$default$1, f=$anon/.:$default$2}
-    %2 = sum(%1) -> bb1;
+    %2 = invoke-direct $anon/.:sum(%1) -> bb1;
   }
   bb1 {
     %0 = %2;

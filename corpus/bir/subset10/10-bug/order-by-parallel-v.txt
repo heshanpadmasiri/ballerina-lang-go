@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 sorted0([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -34,17 +34,17 @@ sorted0([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -56,7 +56,7 @@ sorted0([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -76,7 +76,7 @@ sorted0([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -107,7 +107,7 @@ list0() -> [int...]{
 sorted1([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -139,17 +139,17 @@ sorted1([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -161,7 +161,7 @@ sorted1([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -181,7 +181,7 @@ sorted1([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -212,7 +212,7 @@ list1() -> [int...]{
 sorted2([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -244,17 +244,17 @@ sorted2([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -266,7 +266,7 @@ sorted2([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -286,7 +286,7 @@ sorted2([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -317,7 +317,7 @@ list2() -> [int...]{
 sorted3([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -349,17 +349,17 @@ sorted3([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -371,7 +371,7 @@ sorted3([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -391,7 +391,7 @@ sorted3([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -422,7 +422,7 @@ list3() -> [int...]{
 sorted4([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -454,17 +454,17 @@ sorted4([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -476,7 +476,7 @@ sorted4([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -496,7 +496,7 @@ sorted4([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -527,7 +527,7 @@ list4() -> [int...]{
 sorted5([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -559,17 +559,17 @@ sorted5([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -581,7 +581,7 @@ sorted5([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -601,7 +601,7 @@ sorted5([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -632,7 +632,7 @@ list5() -> [int...]{
 sorted6([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -664,17 +664,17 @@ sorted6([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -686,7 +686,7 @@ sorted6([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -706,7 +706,7 @@ sorted6([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -737,7 +737,7 @@ list6() -> [int...]{
 sorted7([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -769,17 +769,17 @@ sorted7([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -791,7 +791,7 @@ sorted7([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -811,7 +811,7 @@ sorted7([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -842,7 +842,7 @@ list7() -> [int...]{
 sorted8([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -874,17 +874,17 @@ sorted8([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -896,7 +896,7 @@ sorted8([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -916,7 +916,7 @@ sorted8([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -947,7 +947,7 @@ list8() -> [int...]{
 sorted9([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -979,17 +979,17 @@ sorted9([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -1001,7 +1001,7 @@ sorted9([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -1021,7 +1021,7 @@ sorted9([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -1052,7 +1052,7 @@ list9() -> [int...]{
 sorted10([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -1084,17 +1084,17 @@ sorted10([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -1106,7 +1106,7 @@ sorted10([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -1126,7 +1126,7 @@ sorted10([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -1157,7 +1157,7 @@ list10() -> [int...]{
 sorted11([int...]) -> [int...]{
   bb0 {
     $desugar$0 = xs;
-    %3 = length($desugar$0) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %3;
@@ -1189,17 +1189,17 @@ sorted11([int...]) -> [int...]{
     (1, x) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, x)}
-    %3 = push((1, $desugar$3),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%2) -> bb5;
   }
   bb4 {
     %23 = ConstantLoad false
     %24 = ConstantLoad 1
     %25 = newArray list[%24]{%23}
-    %26 = querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
+    %26 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%25,$desugar$4,$desugar$5) -> bb7;
   }
   bb5 {
     %4 = (1, $desugar$6);
-    %5 = push((1, $desugar$4),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$6);
@@ -1211,7 +1211,7 @@ sorted11([int...]) -> [int...]{
     GOTO bb2;
   }
   bb7 {
-    %27 = length($desugar$4) -> bb8;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb8;
   }
   bb8 {
     $desugar$7 = %27;
@@ -1231,7 +1231,7 @@ sorted11([int...]) -> [int...]{
     %0 = (1, $desugar$0)[%1];
     (1, x) = %0;
     %2 = (1, x);
-    %3 = push((1, $desugar$2),%2) -> bb12;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb12;
   }
   bb11 {
     %0 = $desugar$2;
@@ -1261,112 +1261,112 @@ list11() -> [int...]{
 }
 main() -> nil{
   bb0 {
-    %1 = list0() -> bb1;
+    %1 = invoke-direct $anon/.:list0() -> bb1;
   }
   bb1 {
-    %2 = sorted0(%1) -> bb2;
+    %2 = invoke-direct $anon/.:sorted0(%1) -> bb2;
   }
   bb2 {
-    %3 = println(%2) -> bb3;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb3;
   }
   bb3 {
-    %4 = list1() -> bb4;
+    %4 = invoke-direct $anon/.:list1() -> bb4;
   }
   bb4 {
-    %5 = sorted1(%4) -> bb5;
+    %5 = invoke-direct $anon/.:sorted1(%4) -> bb5;
   }
   bb5 {
-    %6 = println(%5) -> bb6;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb6;
   }
   bb6 {
-    %7 = list2() -> bb7;
+    %7 = invoke-direct $anon/.:list2() -> bb7;
   }
   bb7 {
-    %8 = sorted2(%7) -> bb8;
+    %8 = invoke-direct $anon/.:sorted2(%7) -> bb8;
   }
   bb8 {
-    %9 = println(%8) -> bb9;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb9;
   }
   bb9 {
-    %10 = list3() -> bb10;
+    %10 = invoke-direct $anon/.:list3() -> bb10;
   }
   bb10 {
-    %11 = sorted3(%10) -> bb11;
+    %11 = invoke-direct $anon/.:sorted3(%10) -> bb11;
   }
   bb11 {
-    %12 = println(%11) -> bb12;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb12;
   }
   bb12 {
-    %13 = list4() -> bb13;
+    %13 = invoke-direct $anon/.:list4() -> bb13;
   }
   bb13 {
-    %14 = sorted4(%13) -> bb14;
+    %14 = invoke-direct $anon/.:sorted4(%13) -> bb14;
   }
   bb14 {
-    %15 = println(%14) -> bb15;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb15;
   }
   bb15 {
-    %16 = list5() -> bb16;
+    %16 = invoke-direct $anon/.:list5() -> bb16;
   }
   bb16 {
-    %17 = sorted5(%16) -> bb17;
+    %17 = invoke-direct $anon/.:sorted5(%16) -> bb17;
   }
   bb17 {
-    %18 = println(%17) -> bb18;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb18;
   }
   bb18 {
-    %19 = list6() -> bb19;
+    %19 = invoke-direct $anon/.:list6() -> bb19;
   }
   bb19 {
-    %20 = sorted6(%19) -> bb20;
+    %20 = invoke-direct $anon/.:sorted6(%19) -> bb20;
   }
   bb20 {
-    %21 = println(%20) -> bb21;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb21;
   }
   bb21 {
-    %22 = list7() -> bb22;
+    %22 = invoke-direct $anon/.:list7() -> bb22;
   }
   bb22 {
-    %23 = sorted7(%22) -> bb23;
+    %23 = invoke-direct $anon/.:sorted7(%22) -> bb23;
   }
   bb23 {
-    %24 = println(%23) -> bb24;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb24;
   }
   bb24 {
-    %25 = list8() -> bb25;
+    %25 = invoke-direct $anon/.:list8() -> bb25;
   }
   bb25 {
-    %26 = sorted8(%25) -> bb26;
+    %26 = invoke-direct $anon/.:sorted8(%25) -> bb26;
   }
   bb26 {
-    %27 = println(%26) -> bb27;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb27;
   }
   bb27 {
-    %28 = list9() -> bb28;
+    %28 = invoke-direct $anon/.:list9() -> bb28;
   }
   bb28 {
-    %29 = sorted9(%28) -> bb29;
+    %29 = invoke-direct $anon/.:sorted9(%28) -> bb29;
   }
   bb29 {
-    %30 = println(%29) -> bb30;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb30;
   }
   bb30 {
-    %31 = list10() -> bb31;
+    %31 = invoke-direct $anon/.:list10() -> bb31;
   }
   bb31 {
-    %32 = sorted10(%31) -> bb32;
+    %32 = invoke-direct $anon/.:sorted10(%31) -> bb32;
   }
   bb32 {
-    %33 = println(%32) -> bb33;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb33;
   }
   bb33 {
-    %34 = list11() -> bb34;
+    %34 = invoke-direct $anon/.:list11() -> bb34;
   }
   bb34 {
-    %35 = sorted11(%34) -> bb35;
+    %35 = invoke-direct $anon/.:sorted11(%34) -> bb35;
   }
   bb35 {
-    %36 = println(%35) -> bb36;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb36;
   }
   bb36 {
     return;

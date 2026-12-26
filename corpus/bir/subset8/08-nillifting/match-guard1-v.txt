@@ -15,7 +15,7 @@ main() -> nil{
   bb2 {
     PushScopeFrame 2
     %0 = ConstantLoad first
-    %1 = println(%0) -> bb4;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb4;
   }
   bb3 {
     %7 = ConstantLoad true
@@ -28,13 +28,13 @@ main() -> nil{
   bb5 {
     PushScopeFrame 2
     %0 = ConstantLoad guarded
-    %1 = println(%0) -> bb12;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb12;
   }
   bb6 {
     GOTO bb1;
   }
   bb7 {
-    %9 = guardValue() -> bb8;
+    %9 = invoke-direct $anon/.:guardValue() -> bb8;
   }
   bb8 {
     %10 = %9;
@@ -64,7 +64,7 @@ main() -> nil{
 guardValue() -> int{
   bb0 {
     %1 = ConstantLoad guard
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad 1

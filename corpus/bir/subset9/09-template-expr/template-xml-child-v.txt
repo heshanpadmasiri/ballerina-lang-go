@@ -5,7 +5,7 @@ main() -> nil{
     child = %1;
     %3 = evalTemplate[xml]("<p>", child, "</p>")
     parent = %3;
-    %5 = println(parent) -> bb1;
+    %5 = invoke-direct ballerina/io:println(parent) -> bb1;
   }
   bb1 {
     return;

@@ -6,14 +6,14 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = newArray [int:Unsigned8, int:Unsigned8, never...][%3]{%1, %2}
     onePad = %4;
-    %6 = println(onePad) -> bb1;
+    %6 = invoke-direct ballerina/io:println(onePad) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad 72
     %8 = ConstantLoad 1
     %9 = newArray [int:Unsigned8, never...][%8]{%7}
     twoPad = %9;
-    %11 = println(twoPad) -> bb2;
+    %11 = invoke-direct ballerina/io:println(twoPad) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad 72
@@ -22,7 +22,7 @@ main() -> nil{
     %15 = ConstantLoad 3
     %16 = newArray [int:Unsigned8, int:Unsigned8, int:Unsigned8, never...][%15]{%12, %13, %14}
     noPad = %16;
-    %18 = println(noPad) -> bb3;
+    %18 = invoke-direct ballerina/io:println(noPad) -> bb3;
   }
   bb3 {
     %19 = ConstantLoad 251
@@ -30,24 +30,24 @@ main() -> nil{
     %21 = ConstantLoad 2
     %22 = newArray [int:Unsigned8, int:Unsigned8, never...][%21]{%19, %20}
     symbols = %22;
-    %24 = println(symbols) -> bb4;
+    %24 = invoke-direct ballerina/io:println(symbols) -> bb4;
   }
   bb4 {
     %25 = ConstantLoad 72
     %26 = ConstantLoad 1
     %27 = newArray [int:Unsigned8, never...][%26]{%25}
     spaced = %27;
-    %29 = println(spaced) -> bb5;
+    %29 = invoke-direct ballerina/io:println(spaced) -> bb5;
   }
   bb5 {
     %30 = ConstantLoad 0
     %31 = newArray [never...][%30]{}
     empty = %31;
-    %33 = length(empty) -> bb6;
+    %33 = invoke-direct ballerina/lang.array:length(empty) -> bb6;
   }
   bb6 {
     %34 = %33;
-    %35 = println(%34) -> bb7;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb7;
   }
   bb7 {
     return;

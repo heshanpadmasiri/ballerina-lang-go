@@ -7,25 +7,25 @@ main() -> nil{
     %4 = newXMLText(%3)
     %5 = newXMLElement("e", %4)
     c = %5;
-    %7 = println(c) -> bb1;
+    %7 = invoke-direct ballerina/io:println(c) -> bb1;
   }
   bb1 {
-    %8 = escapeXMLContent(amp) -> bb2;
+    %8 = invoke-direct ballerina/lang.__internal:escapeXMLContent(amp) -> bb2;
   }
   bb2 {
     %9 = evalTemplate[xml]("<e>&#65;", %8, "</e>")
     d = %9;
-    %11 = println(d) -> bb3;
+    %11 = invoke-direct ballerina/io:println(d) -> bb3;
   }
   bb3 {
     %12 = ConstantLoad B>"'
     %13 = newXMLText(%12)
     %14 = newXMLElement("e", %13)
     h = %14;
-    %16 = data(h) -> bb4;
+    %16 = invoke-direct ballerina/lang.xml:data(h) -> bb4;
   }
   bb4 {
-    %17 = println(%16) -> bb5;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb5;
   }
   bb5 {
     return;

@@ -6,7 +6,7 @@ main() -> nil{
     %4 = ConstantLoad 1
     %5 = newArray [string, never...][%4]{%3}
     $desugar$0 = %5;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %7;
@@ -27,14 +27,14 @@ main() -> nil{
     PushScopeFrame 6
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, x) = %0;
-    %1 = push((1, $desugar$2),(1, x)) -> bb5;
+    %1 = invoke-direct ballerina/lang.array:push((1, $desugar$2),(1, x)) -> bb5;
   }
   bb4 {
     %1 = $desugar$2[%2];
     %18 = ConstantLoad 1
     %19 = newMap {| int... |}{[%1]=%18}
     q = %19;
-    %21 = println(q) -> bb6;
+    %21 = invoke-direct ballerina/io:println(q) -> bb6;
   }
   bb5 {
     %3 = (1, $desugar$3);

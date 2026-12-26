@@ -10,7 +10,7 @@ class Store {
       PushScopeFrame 3
       %1 = ConstantLoad xs
       %0 = (1, self)[%1];
-      %2 = clone(%0) -> bb2;
+      %2 = invoke-direct ballerina/lang.value:clone(%0) -> bb2;
     }
     bb2 {
       (1, %0) = %2;
@@ -41,7 +41,7 @@ class Store {
     }
     bb1 {
       PushScopeFrame 2
-      %0 = clone((1, v)) -> bb2;
+      %0 = invoke-direct ballerina/lang.value:clone((1, v)) -> bb2;
     }
     bb2 {
       %1 = ConstantLoad xs
@@ -57,7 +57,7 @@ class Store {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Store
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Store.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -78,33 +78,33 @@ main() -> nil{
     %8 = ConstantLoad 2
     %9 = newArray [int...][%8]{%6, %7}
     v = %9;
-    %11 = s.set(v) -> bb5;
+    %11 = invoke-indirect s.set(v) as (v) -> bb5;
   }
   bb5 {
     %12 = ConstantLoad 3
     %13 = %12;
-    %14 = push(v,%13) -> bb6;
+    %14 = invoke-direct ballerina/lang.array:push(v,%13) -> bb6;
   }
   bb6 {
-    %15 = s.get() -> bb7;
+    %15 = invoke-indirect s.get() as () -> bb7;
   }
   bb7 {
     got = %15;
     %17 = ConstantLoad 4
     %18 = %17;
-    %19 = push(got,%18) -> bb8;
+    %19 = invoke-direct ballerina/lang.array:push(got,%18) -> bb8;
   }
   bb8 {
-    %20 = println(v) -> bb9;
+    %20 = invoke-direct ballerina/io:println(v) -> bb9;
   }
   bb9 {
-    %21 = println(got) -> bb10;
+    %21 = invoke-direct ballerina/io:println(got) -> bb10;
   }
   bb10 {
-    %22 = s.get() -> bb11;
+    %22 = invoke-indirect s.get() as () -> bb11;
   }
   bb11 {
-    %23 = println(%22) -> bb12;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb12;
   }
   bb12 {
     return;

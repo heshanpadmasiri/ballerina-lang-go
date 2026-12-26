@@ -18,7 +18,7 @@ class Impl {
 name(client object { public resource function get name() returns string }) -> string{
   bb0 {
     %2 = ConstantLoad name
-    %3 = c->[%2].$resource$get$name() -> bb1;
+    %3 = invoke-indirect c->[%2].$resource$get$name() as () -> bb1;
   }
   bb1 {
     %0 = %3;
@@ -28,7 +28,7 @@ name(client object { public resource function get name() returns string }) -> st
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Impl
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Impl.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -43,10 +43,10 @@ main() -> nil{
     GOTO bb4;
   }
   bb4 {
-    %5 = name(%3) -> bb5;
+    %5 = invoke-direct $anon/.:name(%3) -> bb5;
   }
   bb5 {
-    %6 = println(%5) -> bb6;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb6;
   }
   bb6 {
     return;

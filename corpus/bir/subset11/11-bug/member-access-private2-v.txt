@@ -7,7 +7,7 @@ class A {
     bb0 {
       %2 = fp $anon/.:$anonFunc$_2
       f = %2;
-      %4 = f(self) -> bb1;
+      %4 = invoke-indirect f(self) as () -> bb1;
     }
     bb1 {
       %0 = %4;
@@ -66,7 +66,7 @@ class A {
     }
     bb1 {
       PushScopeFrame 1
-      %0 = (1, v).double() -> bb2;
+      %0 = invoke-indirect (1, v).double() as () -> bb2;
     }
     bb2 {
       (1, %0) = %0;
@@ -85,7 +85,7 @@ class A {
     bb0 {
       %2 = closure_fp $anon/.:$anonFunc$_0
       f = %2;
-      %4 = f() -> bb1;
+      %4 = invoke-indirect f() as () -> bb1;
     }
     bb1 {
       %0 = %4;
@@ -96,7 +96,7 @@ class A {
   query([object { function arrow() returns int; function bump(...) returns nil; private function double() returns int; function narrowed(int|...) returns int; function nested() returns int; function query(...) returns [int...]; function sumWhile([......]) returns int; private int x; private int y }...]) -> [int...]{
     bb0 {
       $desugar$0 = xs;
-      %4 = length($desugar$0) -> bb1;
+      %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
     }
     bb1 {
       $desugar$1 = %4;
@@ -120,7 +120,7 @@ class A {
       %2 = ConstantLoad y
       %1 = (1, o)[%2];
       %3 = %1;
-      %4 = push((1, $desugar$2),%3) -> bb5;
+      %4 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%3) -> bb5;
     }
     bb4 {
       %0 = $desugar$2;
@@ -147,7 +147,7 @@ class A {
     }
     bb1 {
       %8 = i;
-      %9 = length(xs) -> bb2;
+      %9 = invoke-direct ballerina/lang.array:length(xs) -> bb2;
     }
     bb2 {
       %10 = %9;
@@ -202,7 +202,7 @@ class R {
       %4 = ConstantLoad v
       %3 = self[%4];
       %5 = %3;
-      %6 = self.priv() -> bb1;
+      %6 = invoke-indirect self.priv() as () -> bb1;
     }
     bb1 {
       %7 = %6;
@@ -217,7 +217,7 @@ class R {
       %4 = ConstantLoad v
       %3 = self[%4];
       %5 = %3;
-      %6 = self.priv() -> bb1;
+      %6 = invoke-indirect self.priv() as () -> bb1;
     }
     bb1 {
       %7 = %6;
@@ -258,7 +258,7 @@ main() -> nil|error{
   bb0 {
     %1 = newObject $anon/.:A
     %2 = ConstantLoad 1
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:A.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -276,7 +276,7 @@ main() -> nil|error{
     a = %4;
     %7 = newObject $anon/.:A
     %8 = ConstantLoad 5
-    %9 = %7.init(%8) -> bb5;
+    %9 = invoke-direct $anon/.:A.init(%7,%8) -> bb5;
   }
   bb5 {
     %11 = %9 is nil
@@ -292,49 +292,49 @@ main() -> nil|error{
   }
   bb8 {
     b = %10;
-    %13 = a.nested() -> bb9;
+    %13 = invoke-indirect a.nested() as () -> bb9;
   }
   bb9 {
     %14 = %13;
-    %15 = println(%14) -> bb10;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb10;
   }
   bb10 {
-    %16 = a.bump(b) -> bb11;
+    %16 = invoke-indirect a.bump(b) as (other) -> bb11;
   }
   bb11 {
     %17 = ConstantLoad 2
     %18 = newArray [object { function arrow() returns int; function bump(...) returns nil; private function double() returns int; function narrowed(int|...) returns int; function nested() returns int; function query([......]) returns [int...]; function sumWhile(...) returns int; private int x; private int y }...][%17]{a, b}
-    %19 = a.sumWhile(%18) -> bb12;
+    %19 = invoke-indirect a.sumWhile(%18) as (xs) -> bb12;
   }
   bb12 {
     %20 = %19;
-    %21 = println(%20) -> bb13;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb13;
   }
   bb13 {
-    %22 = b.arrow() -> bb14;
+    %22 = invoke-indirect b.arrow() as () -> bb14;
   }
   bb14 {
     %23 = %22;
-    %24 = println(%23) -> bb15;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb15;
   }
   bb15 {
     %25 = ConstantLoad 2
     %26 = newArray [object { function arrow() returns int; function bump(...) returns nil; private function double() returns int; function narrowed(int|...) returns int; function nested() returns int; function query(...) returns [int...]; function sumWhile([......]) returns int; private int x; private int y }...][%25]{a, b}
-    %27 = a.query(%26) -> bb16;
+    %27 = invoke-indirect a.query(%26) as (xs) -> bb16;
   }
   bb16 {
-    %28 = println(%27) -> bb17;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb17;
   }
   bb17 {
-    %29 = a.narrowed(b) -> bb18;
+    %29 = invoke-indirect a.narrowed(b) as (v) -> bb18;
   }
   bb18 {
     %30 = %29;
-    %31 = println(%30) -> bb19;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb19;
   }
   bb19 {
     %32 = newObject $anon/.:R
-    %33 = %32.init() -> bb20;
+    %33 = invoke-direct $anon/.:R.init(%32) -> bb20;
   }
   bb20 {
     %35 = %33 is nil
@@ -351,24 +351,24 @@ main() -> nil|error{
   bb23 {
     r = %34;
     %37 = ConstantLoad val
-    %38 = r->[%37].$resource$get$val() -> bb24;
+    %38 = invoke-indirect r->[%37].$resource$get$val() as () -> bb24;
   }
   bb24 {
     v = %38;
     %40 = v;
-    %41 = println(%40) -> bb25;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb25;
   }
   bb25 {
-    %42 = r.$remote$rem() -> bb26;
+    %42 = invoke-indirect r.$remote$rem() as () -> bb26;
   }
   bb26 {
     w = %42;
     %44 = w;
-    %45 = println(%44) -> bb27;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb27;
   }
   bb27 {
     %46 = newObject $anon/.:M
-    %47 = %46.init() -> bb28;
+    %47 = invoke-direct $anon/.:M.init(%46) -> bb28;
   }
   bb28 {
     %49 = %47 is nil
@@ -383,11 +383,11 @@ main() -> nil|error{
     GOTO bb31;
   }
   bb31 {
-    %50 = readModuleMember(%48) -> bb32;
+    %50 = invoke-direct $anon/.:readModuleMember(%48) -> bb32;
   }
   bb32 {
     %51 = %50;
-    %52 = println(%51) -> bb33;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb33;
   }
   bb33 {
     return;
@@ -397,7 +397,7 @@ $anonFunc$_0() -> int{
   bb0 {
     %1 = closure_fp $anon/.:$anonFunc$_1
     g = %1;
-    %3 = g() -> bb1;
+    %3 = invoke-indirect g() as () -> bb1;
   }
   bb1 {
     %0 = %3;
@@ -406,7 +406,7 @@ $anonFunc$_0() -> int{
 }
 $anonFunc$_1() -> int{
   bb0 {
-    %2 = (2, self).double() -> bb1;
+    %2 = invoke-indirect (2, self).double() as () -> bb1;
   }
   bb1 {
     %3 = %2;

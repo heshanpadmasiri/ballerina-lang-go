@@ -14,7 +14,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Qux
     %2 = ConstantLoad 7
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Qux.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -33,7 +33,7 @@ main() -> nil{
     %8 = ConstantLoad x
     %7 = q[%8];
     %9 = %7;
-    %10 = println(%9) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb5 {
     return;

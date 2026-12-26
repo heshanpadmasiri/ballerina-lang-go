@@ -60,15 +60,11 @@
                 (value-type (position 31:22 31:28) string))))) (expr
           (list-constructor-expr (position 31:40 31:95)
             (expression-thunk (position 31:41 31:91)
-            (var-def (position 31:72 31:73)
-              (variable (position 31:72 31:73) $desugar$0 (position <built-in>)))
-            (assignment (position 31:72 31:73)
-              (simple-var-ref (position 31:72 31:73) $desugar$0 (position <built-in>))
-              (lambda (position 31:72 31:73)
-                (function (position 31:72 31:73) $default$2 (position 31:72 31:73) () ()
-                  (block-function-body (position 31:72 31:73)
-                    (return (position 31:72 31:73)
-                      (literal (position 31:72 31:73) 3))))))
+            (local-param-defaults (position 31:72 31:73)
+            (function (position 31:72 31:73) $default$2 (position 31:72 31:73) () ()
+              (block-function-body (position 31:72 31:73)
+                (return (position 31:72 31:73)
+                  (literal (position 31:72 31:73) 3)))))
             (type-conversion-expr (position 31:41 31:91)
               (simple-var-ref (position 31:90 31:91) v (position 31:90 31:91))
               (object-type (position 31:42 31:89)
@@ -93,17 +89,13 @@
                 (value-type (position 32:30 32:36) string))))) (expr
           (list-constructor-expr (position 32:50 32:102)
             (expression-thunk (position 32:51 32:96)
-            (var-def (position 32:82 32:83)
-              (variable (position 32:82 32:83) $desugar$1 (position <built-in>)))
-            (assignment (position 32:82 32:83)
-              (simple-var-ref (position 32:82 32:83) $desugar$1 (position <built-in>))
-              (lambda (position 32:82 32:83)
-                (function (position 32:82 32:83) $default$3 (position 32:82 32:83) (
-                  (variable (position 32:82 32:83) a (position <built-in>) (type
-                    (value-type (position 32:82 32:83) )))) ()
-                  (block-function-body (position 32:82 32:83)
-                    (return (position 32:82 32:83)
-                      (literal (position 32:82 32:83) 2))))))
+            (local-param-defaults (position 32:82 32:83)
+            (function (position 32:82 32:83) $default$3 (position 32:82 32:83) (
+              (variable (position 32:82 32:83) a (position <built-in>) (type
+                (value-type (position 32:82 32:83) )))) ()
+              (block-function-body (position 32:82 32:83)
+                (return (position 32:82 32:83)
+                  (literal (position 32:82 32:83) 2)))))
             (type-test-expr is (position 32:51 32:96)
               (simple-var-ref (position 32:51 32:53) fn (position 32:51 32:53))
               (function-type (position 32:57 32:96) (

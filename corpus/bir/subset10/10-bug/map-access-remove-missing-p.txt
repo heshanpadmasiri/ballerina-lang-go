@@ -12,7 +12,7 @@ main() -> nil{
     %9 = newMap {| any... |}{%1=%2, %3=%4, %5=%6, %7=%8}
     namesMap = %9;
     %11 = ConstantLoad fname2
-    %12 = remove(namesMap,%11) -> bb1;
+    %12 = invoke-direct ballerina/lang.map:remove(namesMap,%11) -> bb1;
   }
   bb1 {
     %13 = %12;

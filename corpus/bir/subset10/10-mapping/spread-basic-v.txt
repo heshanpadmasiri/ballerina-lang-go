@@ -22,7 +22,7 @@ main() -> nil{
     %8 = ConstantLoad 3
     %9 = newMap {| int... |}{...first, %7=%8}
     result = %9;
-    %11 = println(result) -> bb1;
+    %11 = invoke-direct ballerina/io:println(result) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad a
@@ -33,7 +33,7 @@ main() -> nil{
     plain = %16;
     %18 = newMap {| int... |}{...plain}
     copied = %18;
-    %20 = println(copied) -> bb2;
+    %20 = invoke-direct ballerina/io:println(copied) -> bb2;
   }
   bb2 {
     %21 = ConstantLoad name
@@ -42,17 +42,17 @@ main() -> nil{
     named = %23;
     %25 = newMap {| name: string, x: int, y: int, never... |}{...first, ...named}
     both = %25;
-    %27 = println(both) -> bb3;
+    %27 = invoke-direct ballerina/io:println(both) -> bb3;
   }
   bb3 {
-    %28 = makePoint() -> bb4;
+    %28 = invoke-direct $anon/.:makePoint() -> bb4;
   }
   bb4 {
     %29 = ConstantLoad z
     %30 = ConstantLoad 3
     %31 = newMap {| x: int, y: int, z: int, never... |}{...%28, %29=%30}
     fromCall = %31;
-    %33 = println(fromCall) -> bb5;
+    %33 = invoke-direct ballerina/io:println(fromCall) -> bb5;
   }
   bb5 {
     %34 = newMap {| x: int, y: int, never... |}{...first}
@@ -60,7 +60,7 @@ main() -> nil{
     %36 = ConstantLoad 4
     %37 = newMap {| x: int, y: int, z: int, never... |}{...%34, %35=%36}
     nested = %37;
-    %39 = println(nested) -> bb6;
+    %39 = invoke-direct ballerina/io:println(nested) -> bb6;
   }
   bb6 {
     %40 = ConstantLoad e
@@ -70,11 +70,11 @@ main() -> nil{
     withError = %43;
     %45 = newMap {| nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object... |}{...withError}
     spreadError = %45;
-    %47 = length(spreadError) -> bb7;
+    %47 = invoke-direct ballerina/lang.map:length(spreadError) -> bb7;
   }
   bb7 {
     %48 = %47;
-    %49 = println(%48) -> bb8;
+    %49 = invoke-direct ballerina/io:println(%48) -> bb8;
   }
   bb8 {
     return;

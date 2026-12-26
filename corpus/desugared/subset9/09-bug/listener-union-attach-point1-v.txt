@@ -101,13 +101,13 @@
             (list-constructor-expr (position 37:1 38:2)
               (literal (position 37:12 37:15) foo))))))
       (var-def (position 40:1 41:2)
-        (variable (position 40:1 41:2) $desugar$1 (position 40:1 41:2) (expr
+        (variable (position 40:1 41:2) $desugar$2 (position 40:1 41:2) (expr
           (service-init (position 40:1 41:2)))))
       (expression-stmt (position 40:1 41:2)
         (checked-expr (position 40:1 41:2)
           (invocation (position 40:1 41:2) attach (position <built-in>) expr:
             (simple-var-ref (position 40:23 40:24) l (position 40:23 40:24)) (
-            (simple-var-ref (position 40:1 41:2) $desugar$1 (position 40:1 41:2))
+            (simple-var-ref (position 40:1 41:2) $desugar$2 (position 40:1 41:2))
             (list-constructor-expr (position 40:1 41:2)
               (literal (position 40:12 40:15) foo)
               (literal (position 40:16 40:19) bar))))))))

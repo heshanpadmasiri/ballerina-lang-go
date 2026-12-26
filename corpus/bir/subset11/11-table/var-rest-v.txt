@@ -13,7 +13,7 @@ main() -> nil{
     %10 = newGenericTable table<{| a: string, b: int|string, int... |}> key() [%6, %9]
     t = %10;
     u = t;
-    %13 = println(u) -> bb1;
+    %13 = invoke-direct ballerina/io:println(u) -> bb1;
   }
   bb1 {
     return;

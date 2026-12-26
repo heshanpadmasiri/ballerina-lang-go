@@ -8,7 +8,7 @@ main() -> nil{
     %6 = ConstantLoad z
     %5 = folded[%6];
     %7 = %5;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad 9
@@ -20,7 +20,7 @@ main() -> nil{
     %16 = ConstantLoad z
     %15 = capturing[%16];
     %17 = %15;
-    %18 = println(%17) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
     %19 = fp $anon/.:$default$2
@@ -31,7 +31,7 @@ main() -> nil{
     %24 = ConstantLoad 1
     %25 = newMap {| s: string, z: int, never... |}{%23=%24} defaults{z=$anon/.:$default$2, s=$anon/.:$default$3}
     partial = %25;
-    %27 = println(partial) -> bb3;
+    %27 = invoke-direct ballerina/io:println(partial) -> bb3;
   }
   bb3 {
     return;

@@ -35,7 +35,7 @@ inlineParam(client object { public resource function get items/[int]() returns i
     %2 = ConstantLoad items
     %3 = ConstantLoad 9
     %4 = %3;
-    %5 = p->[%2,%4].$resource$get$items$[int]() -> bb1;
+    %5 = invoke-indirect p->[%2,%4].$resource$get$items$[int]() as () -> bb1;
   }
   bb1 {
     %0 = %5;
@@ -45,7 +45,7 @@ inlineParam(client object { public resource function get items/[int]() returns i
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Items
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Items.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -60,15 +60,15 @@ main() -> nil{
     GOTO bb4;
   }
   bb4 {
-    %5 = inlineParam(%3) -> bb5;
+    %5 = invoke-direct $anon/.:inlineParam(%3) -> bb5;
   }
   bb5 {
     %6 = %5;
-    %7 = println(%6) -> bb6;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb6;
   }
   bb6 {
     %8 = newObject $anon/.:Items
-    %9 = %8.init() -> bb7;
+    %9 = invoke-direct $anon/.:Items.init(%8) -> bb7;
   }
   bb7 {
     %11 = %9 is nil
@@ -87,16 +87,16 @@ main() -> nil{
     %13 = ConstantLoad items
     %14 = ConstantLoad 4
     %15 = %14;
-    %16 = local->[%13,%15].$resource$get$items$[int]() -> bb11;
+    %16 = invoke-indirect local->[%13,%15].$resource$get$items$[int]() as () -> bb11;
   }
   bb11 {
     fromLocal = %16;
     %18 = fromLocal;
-    %19 = println(%18) -> bb12;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb12;
   }
   bb12 {
     %20 = newObject $anon/.:NarrowedImpl
-    %21 = %20.init() -> bb13;
+    %21 = invoke-direct $anon/.:NarrowedImpl.init(%20) -> bb13;
   }
   bb13 {
     %23 = %21 is nil
@@ -113,11 +113,11 @@ main() -> nil{
   bb16 {
     e = %22;
     %25 = ConstantLoad name
-    %26 = e->[%25].$resource$get$name() -> bb17;
+    %26 = invoke-indirect e->[%25].$resource$get$name() as () -> bb17;
   }
   bb17 {
     n = %26;
-    %28 = println(n) -> bb18;
+    %28 = invoke-direct ballerina/io:println(n) -> bb18;
   }
   bb18 {
     return;

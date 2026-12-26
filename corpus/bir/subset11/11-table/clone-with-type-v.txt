@@ -14,7 +14,7 @@ main() -> nil|error{
     %11 = newHashTable table<{| id: int, name: string, never... |}> key(id) [%5, %10]
     t = %11;
     %14 = ConstantLoad typedesc
-    %15 = cloneWithType(t,%14) -> bb1;
+    %15 = invoke-direct ballerina/lang.value:cloneWithType(t,%14) -> bb1;
   }
   bb1 {
     %16 = %15 is error
@@ -35,17 +35,17 @@ main() -> nil|error{
     %20 = ConstantLoad  
     %21 = === same t;
     %22 = %21;
-    %23 = println(%19,%20,%22) -> bb5;
+    %23 = invoke-direct ballerina/io:println(%19,%20,%22) -> bb5;
   }
   bb5 {
-    %24 = toBalString(same) -> bb6;
+    %24 = invoke-direct ballerina/lang.value:toBalString(same) -> bb6;
   }
   bb6 {
-    %25 = println(%24) -> bb7;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb7;
   }
   bb7 {
     %27 = ConstantLoad typedesc
-    %28 = cloneWithType(t,%27) -> bb8;
+    %28 = invoke-direct ballerina/lang.value:cloneWithType(t,%27) -> bb8;
   }
   bb8 {
     %29 = %28 is error
@@ -61,15 +61,15 @@ main() -> nil|error{
   }
   bb11 {
     floats = %26;
-    %31 = toBalString(floats) -> bb12;
+    %31 = invoke-direct ballerina/lang.value:toBalString(floats) -> bb12;
   }
   bb12 {
-    %32 = println(%31) -> bb13;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb13;
   }
   bb13 {
     %34 = ConstantLoad 2
     %33 = floats[%34];
-    %35 = println(%33) -> bb14;
+    %35 = invoke-direct ballerina/io:println(%33) -> bb14;
   }
   bb14 {
     %36 = ConstantLoad id
@@ -85,7 +85,7 @@ main() -> nil|error{
     %46 = newGenericTable table<{| int... |}> key() [%40, %45]
     scores = %46;
     %49 = ConstantLoad typedesc
-    %50 = cloneWithType(scores,%49) -> bb15;
+    %50 = invoke-direct ballerina/lang.value:cloneWithType(scores,%49) -> bb15;
   }
   bb15 {
     %51 = %50 is error
@@ -101,20 +101,20 @@ main() -> nil|error{
   }
   bb18 {
     keyed = %48;
-    %53 = toBalString(keyed) -> bb19;
+    %53 = invoke-direct ballerina/lang.value:toBalString(keyed) -> bb19;
   }
   bb19 {
-    %54 = println(%53) -> bb20;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb20;
   }
   bb20 {
     a = keyed;
     %56 = a is table<{| id: int, score: float, never... |}> key(id)
     %57 = %56;
-    %58 = println(%57) -> bb21;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb21;
   }
   bb21 {
     %60 = ConstantLoad typedesc
-    %61 = cloneWithType(t,%60) -> bb22;
+    %61 = invoke-direct ballerina/lang.value:cloneWithType(t,%60) -> bb22;
   }
   bb22 {
     %62 = %61 is error
@@ -130,14 +130,14 @@ main() -> nil|error{
   }
   bb25 {
     unkeyed = %59;
-    %64 = toBalString(unkeyed) -> bb26;
+    %64 = invoke-direct ballerina/lang.value:toBalString(unkeyed) -> bb26;
   }
   bb26 {
-    %65 = println(%64) -> bb27;
+    %65 = invoke-direct ballerina/io:println(%64) -> bb27;
   }
   bb27 {
     %67 = ConstantLoad typedesc
-    %68 = cloneWithType(t,%67) -> bb28;
+    %68 = invoke-direct ballerina/lang.value:cloneWithType(t,%67) -> bb28;
   }
   bb28 {
     %69 = %68 is error
@@ -153,14 +153,14 @@ main() -> nil|error{
   }
   bb31 {
     loose = %66;
-    %71 = toBalString(loose) -> bb32;
+    %71 = invoke-direct ballerina/lang.value:toBalString(loose) -> bb32;
   }
   bb32 {
-    %72 = println(%71) -> bb33;
+    %72 = invoke-direct ballerina/io:println(%71) -> bb33;
   }
   bb33 {
     %74 = ConstantLoad typedesc
-    %75 = cloneWithType(t,%74) -> bb34;
+    %75 = invoke-direct ballerina/lang.value:cloneWithType(t,%74) -> bb34;
   }
   bb34 {
     %76 = %75 is error
@@ -178,11 +178,11 @@ main() -> nil|error{
     u = %73;
     %78 = u is table<{| id: float, name: string, never... |}> key(id)
     %79 = %78;
-    %80 = println(%79) -> bb38;
+    %80 = invoke-direct ballerina/io:println(%79) -> bb38;
   }
   bb38 {
     %82 = ConstantLoad typedesc
-    %83 = cloneWithType(t,%82) -> bb39;
+    %83 = invoke-direct ballerina/lang.value:cloneWithType(t,%82) -> bb39;
   }
   bb39 {
     %84 = %83 is error
@@ -204,14 +204,14 @@ main() -> nil|error{
     %89 = ConstantLoad  
     %90 = == ro t;
     %91 = %90;
-    %92 = println(%88,%89,%91) -> bb43;
+    %92 = invoke-direct ballerina/io:println(%88,%89,%91) -> bb43;
   }
   bb43 {
     %93 = ConstantLoad t
     %94 = newMap {| anydata... |}{%93=scores}
     m = %94;
     %97 = ConstantLoad typedesc
-    %98 = cloneWithType(m,%97) -> bb44;
+    %98 = invoke-direct ballerina/lang.value:cloneWithType(m,%97) -> bb44;
   }
   bb44 {
     %99 = %98 is error
@@ -229,10 +229,10 @@ main() -> nil|error{
     h = %96;
     %102 = ConstantLoad t
     %101 = h[%102];
-    %103 = toBalString(%101) -> bb48;
+    %103 = invoke-direct ballerina/lang.value:toBalString(%101) -> bb48;
   }
   bb48 {
-    %104 = println(%103) -> bb49;
+    %104 = invoke-direct ballerina/io:println(%103) -> bb49;
   }
   bb49 {
     return;

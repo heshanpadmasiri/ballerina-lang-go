@@ -4,17 +4,17 @@ class Counter {
 
   doubled() -> int{
     bb0 {
-      %2 = createLatch() -> bb1;
+      %2 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
     }
     bb1 {
       $desugar$0 = %2;
       %5 = closure_fp $anon/.:$worker:Counter.doubled:w
       $desugar$2 = %5;
-      %7 = start $desugar$2() isolated=false -> bb2;
+      %7 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
     }
     bb2 {
       $desugar$1 = %7;
-      %8 = openLatch($desugar$0) -> bb3;
+      %8 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
     }
     bb3 {
       %9 = wait $desugar$1 -> bb4;
@@ -27,17 +27,17 @@ class Counter {
 
   init(int) -> nil{
     bb0 {
-      %3 = createLatch() -> bb1;
+      %3 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
     }
     bb1 {
       $desugar$0 = %3;
       %6 = closure_fp $anon/.:$worker:Counter.init:w
       $desugar$2 = %6;
-      %8 = start $desugar$2() isolated=false -> bb2;
+      %8 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
     }
     bb2 {
       $desugar$1 = %8;
-      %9 = openLatch($desugar$0) -> bb3;
+      %9 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
     }
     bb3 {
       %10 = wait $desugar$1 -> bb4;
@@ -59,17 +59,17 @@ class Greeter {
 
   resource get greeting Greeter.$resource$get$greeting() -> string{
     bb0 {
-      %2 = createLatch() -> bb1;
+      %2 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
     }
     bb1 {
       $desugar$0 = %2;
       %5 = closure_fp $anon/.:$worker:Greeter.Greeter.$resource$get$0:w
       $desugar$2 = %5;
-      %7 = start $desugar$2() isolated=false -> bb2;
+      %7 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
     }
     bb2 {
       $desugar$1 = %7;
-      %8 = openLatch($desugar$0) -> bb3;
+      %8 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
     }
     bb3 {
       %9 = wait $desugar$1 -> bb4;
@@ -84,7 +84,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
     %2 = ConstantLoad 41
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Counter.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -103,18 +103,18 @@ main() -> nil{
     %8 = ConstantLoad value
     %7 = counter[%8];
     %9 = %7;
-    %10 = println(%9) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb5 {
-    %11 = counter.doubled() -> bb6;
+    %11 = invoke-indirect counter.doubled() as () -> bb6;
   }
   bb6 {
     %12 = %11;
-    %13 = println(%12) -> bb7;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb7;
   }
   bb7 {
     %14 = newObject $anon/.:Greeter
-    %15 = %14.init() -> bb8;
+    %15 = invoke-direct $anon/.:Greeter.init(%14) -> bb8;
   }
   bb8 {
     %17 = %15 is nil
@@ -131,20 +131,20 @@ main() -> nil{
   bb11 {
     greeter = %16;
     %19 = ConstantLoad greeting
-    %20 = greeter->[%19].$resource$get$greeting() -> bb12;
+    %20 = invoke-indirect greeter->[%19].$resource$get$greeting() as () -> bb12;
   }
   bb12 {
     greeting = %20;
-    %22 = println(greeting) -> bb13;
+    %22 = invoke-direct ballerina/io:println(greeting) -> bb13;
   }
   bb13 {
     %23 = closure_fp $anon/.:$anonFunc$_0
     anon = %23;
-    %25 = anon() -> bb14;
+    %25 = invoke-indirect anon() as () -> bb14;
   }
   bb14 {
     %26 = %25;
-    %27 = println(%26) -> bb15;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb15;
   }
   bb15 {
     return;
@@ -152,17 +152,17 @@ main() -> nil{
 }
 $anonFunc$_0() -> int{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:main.$anonFunc$_0:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %8 = wait $desugar$1 -> bb4;
@@ -174,7 +174,7 @@ $anonFunc$_0() -> int{
 }
 $worker:Counter.doubled:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad value
@@ -189,7 +189,7 @@ $worker:Counter.doubled:w() -> int{
 }
 $worker:Counter.init:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %3 = (1, seed);
@@ -202,7 +202,7 @@ $worker:Counter.init:w() -> int{
 }
 $worker:Greeter.Greeter.$resource$get$0:w() -> string{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad hello
@@ -212,7 +212,7 @@ $worker:Greeter.Greeter.$resource$get$0:w() -> string{
 }
 $worker:main.$anonFunc$_0:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 5

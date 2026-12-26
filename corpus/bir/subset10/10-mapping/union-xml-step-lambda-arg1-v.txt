@@ -52,10 +52,10 @@ main() -> nil{
     %16 = ConstantLoad 1
     %17 = newMap {| f: function(int) returns xml, m: int, never... |}{%13=%14, %15=%16}
     indexed = %17;
-    %19 = kind(indexed) -> bb1;
+    %19 = invoke-direct $anon/.:kind(indexed) -> bb1;
   }
   bb1 {
-    %20 = println(%19) -> bb2;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb2;
   }
   bb2 {
     %22 = ConstantLoad f
@@ -68,10 +68,10 @@ main() -> nil{
     PushScopeFrame 4
     %0 = ConstantLoad 2
     %1 = %0;
-    %2 = (1, f)(%1) -> bb4;
+    %2 = invoke-indirect (1, f)(%1) as () -> bb4;
   }
   bb4 {
-    %3 = println(%2) -> bb5;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -85,10 +85,10 @@ main() -> nil{
     %3 = ConstantLoad 1
     %4 = newMap {| f: function(int) returns xml, m: int, never... |}{%0=%1, %2=%3}
     called = %4;
-    %6 = kind(called) -> bb7;
+    %6 = invoke-direct $anon/.:kind(called) -> bb7;
   }
   bb7 {
-    %7 = println(%6) -> bb8;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb8;
   }
   bb8 {
     %9 = ConstantLoad f
@@ -101,10 +101,10 @@ main() -> nil{
     PushScopeFrame 4
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = (1, g)(%1) -> bb10;
+    %2 = invoke-indirect (1, g)(%1) as () -> bb10;
   }
   bb10 {
-    %3 = println(%2) -> bb11;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb11;
   }
   bb11 {
     PopScopeFrame
@@ -121,11 +121,11 @@ $anonFunc$_0(int) -> xml<xml:Element>{
   bb0 {
     %2 = ConstantLoad <nil>
     %3 = %2;
-    %4 = elements((1, x),%3) -> bb1;
+    %4 = invoke-direct ballerina/lang.xml:elements((1, x),%3) -> bb1;
   }
   bb1 {
     %5 = closure_fp $anon/.:$xmlStep$$anonFunc$_0$0
-    %6 = map(%4,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:map(%4,%5) -> bb2;
   }
   bb2 {
     %0 = %6;
@@ -136,11 +136,11 @@ $anonFunc$_1(int) -> xml<xml:Element>{
   bb0 {
     %2 = ConstantLoad <nil>
     %3 = %2;
-    %4 = elements((2, x),%3) -> bb1;
+    %4 = invoke-direct ballerina/lang.xml:elements((2, x),%3) -> bb1;
   }
   bb1 {
     %5 = closure_fp $anon/.:$xmlStep$$anonFunc$_1$0
-    %6 = map(%4,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:map(%4,%5) -> bb2;
   }
   bb2 {
     %0 = %6;
@@ -149,12 +149,12 @@ $anonFunc$_1(int) -> xml<xml:Element>{
 }
 $xmlStep$$anonFunc$_0$0(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
     %4 = (1, i);
-    %5 = $stepIndex(%3,%4) -> bb2;
+    %5 = invoke-direct ballerina/lang.xml:$stepIndex(%3,%4) -> bb2;
   }
   bb2 {
     %0 = %5;
@@ -163,12 +163,12 @@ $xmlStep$$anonFunc$_0$0(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$$anonFunc$_1$0(xml:Element) -> xml:Element{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
     %4 = (1, i);
-    %5 = get(%3,%4) -> bb2;
+    %5 = invoke-direct ballerina/lang.xml:get(%3,%4) -> bb2;
   }
   bb2 {
     %0 = %5;

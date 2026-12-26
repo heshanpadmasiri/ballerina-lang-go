@@ -3,7 +3,7 @@ host  string;
 port  int;
 main() -> nil{
   bb0 {
-    %1 = println(port,host) -> bb1;
+    %1 = invoke-direct ballerina/io:println(port,host) -> bb1;
   }
   bb1 {
     return;

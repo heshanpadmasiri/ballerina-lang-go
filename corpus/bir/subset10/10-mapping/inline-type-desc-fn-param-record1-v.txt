@@ -17,47 +17,39 @@ main() -> nil{
     %1 = fp $anon/.:sum
     h = %1;
     %3 = ConstantLoad f
-    %5 = fp $anon/.:$default$6
-    $desugar$0 = %5;
-    %6 = fp $anon/.:$default$7
-    $desugar$1 = %6;
-    %8 = <function({| a: int, b: int, never... |}) returns int>(h)
-    %9 = ConstantLoad m
-    %10 = ConstantLoad 1
-    %11 = newMap {| f: function({| a: int, b: int, never... |}) returns int, m: int, never... |}{%3=%8, %9=%10}
-    x = %11;
-    %13 = x is {| f: function({| a: int, b: int, never... |}) returns int, m: int, never... |}
-    %14 = %13;
-    %15 = println(%14) -> bb1;
+    %4 = fp $anon/.:$default$7
+    $desugar$0 = %4;
+    %6 = <function({| a: int, b: int, never... |}) returns int>(h)
+    %7 = ConstantLoad m
+    %8 = ConstantLoad 1
+    %9 = newMap {| f: function({| a: int, b: int, never... |}) returns int, m: int, never... |}{%3=%6, %7=%8}
+    x = %9;
+    %11 = x is {| f: function({| a: int, b: int, never... |}) returns int, m: int, never... |}
+    %12 = %11;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb1;
   }
   bb1 {
-    %16 = x is {| f: function({| a: int, b: int, never... |}) returns int, m: int, never... |}
-    %16 ? bb2 : bb6;
+    %14 = x is {| f: function({| a: int, b: int, never... |}) returns int, m: int, never... |}
+    %14 ? bb2 : bb5;
   }
   bb2 {
-    PushScopeFrame 12
-    %1 = fp $anon/.:$default$8
-    $desugar$2 = %1;
-    %2 = fp $anon/.:$default$9
-    $desugar$3 = %2;
-    %5 = ConstantLoad f
-    %4 = (1, x)[%5];
-    g = %4;
-    %7 = $desugar$2() -> bb3;
+    PushScopeFrame 8
+    %0 = fp $anon/.:$default$9
+    $desugar$1 = %0;
+    %3 = ConstantLoad f
+    %2 = (1, x)[%3];
+    g = %2;
+    %5 = invoke-indirect g() as (r = $default$8) -> bb3;
   }
   bb3 {
-    $desugar$4 = %7;
-    %9 = g($desugar$4) -> bb4;
+    %6 = %5;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb4;
   }
   bb4 {
-    %10 = %9;
-    %11 = println(%10) -> bb5;
+    PopScopeFrame
+    GOTO bb5;
   }
   bb5 {
-    PopScopeFrame
-    GOTO bb6;
-  }
-  bb6 {
     PushScopeFrame 0
     PopScopeFrame
     return;

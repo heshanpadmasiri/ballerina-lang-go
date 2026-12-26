@@ -4,7 +4,7 @@ main() -> nil{
     %1 = newMap {| any... |}{}
     m = %1;
     x = m;
-    %4 = println(x) -> bb1;
+    %4 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
     return;

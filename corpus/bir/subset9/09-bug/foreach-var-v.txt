@@ -70,7 +70,7 @@ class NumberGenerator {
   iterator() -> object { int idx; [int...] items; public function next() returns nil|{| value: int, never... |} }{
     bb0 {
       %2 = newObject $anon/.:NumberIterator
-      %3 = %2.init() -> bb1;
+      %3 = invoke-direct $anon/.:NumberIterator.init(%2) -> bb1;
     }
     bb1 {
       %5 = %3 is nil
@@ -101,7 +101,7 @@ main() -> nil|error{
     $desugar$0 = names;
     %8 = ConstantLoad 0
     $desugar$1 = %8;
-    %10 = length($desugar$0) -> bb1;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %10;
@@ -118,7 +118,7 @@ main() -> nil|error{
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     name = %0;
     %2 = ConstantLoad Hello, 
-    %3 = println(%2,name) -> bb5;
+    %3 = invoke-direct ballerina/io:println(%2,name) -> bb5;
   }
   bb4 {
     %15 = ConstantLoad alice
@@ -128,7 +128,7 @@ main() -> nil|error{
     %19 = newMap {| int... |}{%15=%16, %17=%18}
     scores = %19;
     $desugar$3 = scores;
-    %22 = keys($desugar$3) -> bb6;
+    %22 = invoke-direct ballerina/lang.map:keys($desugar$3) -> bb6;
   }
   bb5 {
     %5 = (1, $desugar$1);
@@ -143,7 +143,7 @@ main() -> nil|error{
     $desugar$4 = %22;
     %24 = ConstantLoad 0
     $desugar$5 = %24;
-    %26 = length($desugar$4) -> bb7;
+    %26 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb7;
   }
   bb7 {
     $desugar$6 = %26;
@@ -161,11 +161,11 @@ main() -> nil|error{
     %0 = (1, $desugar$3)[%1];
     score = %0;
     %3 = score;
-    %4 = println(%3) -> bb11;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb11;
   }
   bb10 {
     %31 = newObject $anon/.:NumberGenerator
-    %32 = %31.init() -> bb12;
+    %32 = invoke-direct $anon/.:NumberGenerator.init(%31) -> bb12;
   }
   bb11 {
     %6 = (1, $desugar$5);
@@ -191,7 +191,7 @@ main() -> nil|error{
   bb15 {
     gen = %33;
     $desugar$7 = gen;
-    %37 = $desugar$7.iterator() -> bb16;
+    %37 = invoke-indirect $desugar$7.iterator() as () -> bb16;
   }
   bb16 {
     $desugar$9 = %37;
@@ -203,7 +203,7 @@ main() -> nil|error{
   }
   bb18 {
     PushScopeFrame 8
-    %0 = (1, $desugar$9).next() -> bb20;
+    %0 = invoke-indirect (1, $desugar$9).next() as () -> bb20;
   }
   bb19 {
     %40 = ConstantLoad 0
@@ -228,7 +228,7 @@ main() -> nil|error{
     %3 = $desugar$11[%4];
     value = %3;
     %6 = value;
-    %7 = println(%6) -> bb23;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb23;
   }
   bb23 {
     PopScopeFrame
@@ -244,7 +244,7 @@ main() -> nil|error{
     PushScopeFrame 7
     i = (1, $desugar$12);
     %1 = i;
-    %2 = println(%1) -> bb27;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb27;
   }
   bb26 {
     return;

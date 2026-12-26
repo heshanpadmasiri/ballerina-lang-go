@@ -13,18 +13,18 @@ main() -> nil{
     o = %9;
     %11 = r is {| x: boolean, never... |}
     %12 = %11;
-    %13 = println(%12) -> bb1;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb1;
   }
   bb1 {
-    %14 = println(r) -> bb2;
+    %14 = invoke-direct ballerina/io:println(r) -> bb2;
   }
   bb2 {
     %15 = o is {| x: boolean, never... |}
     %16 = %15;
-    %17 = println(%16) -> bb3;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb3;
   }
   bb3 {
-    %18 = println(o) -> bb4;
+    %18 = invoke-direct ballerina/io:println(o) -> bb4;
   }
   bb4 {
     return;

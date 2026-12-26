@@ -26,7 +26,7 @@ class Child {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Child
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Child.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -43,7 +43,7 @@ main() -> nil{
   bb4 {
     _ = %3;
     %6 = ConstantLoad ok
-    %7 = println(%6) -> bb5;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb5;
   }
   bb5 {
     return;

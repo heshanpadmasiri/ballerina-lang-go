@@ -22,7 +22,7 @@ main() -> nil{
     n = %1;
     %3 = ConstantLoad 
     s = %3;
-    %5 = next() -> bb1;
+    %5 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     $desugar$0 = %5;
@@ -36,7 +36,7 @@ main() -> nil{
     %12 = $desugar$1[%13];
     s = %12;
     %14 = n;
-    %15 = println(%14,s,calls) -> bb2;
+    %15 = invoke-direct ballerina/io:println(%14,s,calls) -> bb2;
   }
   bb2 {
     return;

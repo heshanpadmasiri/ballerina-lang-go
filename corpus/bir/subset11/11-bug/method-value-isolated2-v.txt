@@ -50,7 +50,7 @@ class C {
 }
 run(isolated function() returns int) -> int{
   bb0 {
-    %2 = f() -> bb1;
+    %2 = invoke-indirect f() as () -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -65,7 +65,7 @@ getUntagged(object { isolated function get() returns int; int tag }|isolated obj
   bb1 {
     PushScopeFrame 2
     %0 = method_value (1, x).get
-    %1 = run(%0) -> bb2;
+    %1 = invoke-direct $anon/.:run(%0) -> bb2;
   }
   bb2 {
     (1, %0) = %1;
@@ -83,7 +83,7 @@ getUntagged(object { isolated function get() returns int; int tag }|isolated obj
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:B
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:B.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -98,15 +98,15 @@ main() -> nil{
     GOTO bb4;
   }
   bb4 {
-    %5 = getUntagged(%3) -> bb5;
+    %5 = invoke-direct $anon/.:getUntagged(%3) -> bb5;
   }
   bb5 {
     %6 = %5;
-    %7 = println(%6) -> bb6;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb6;
   }
   bb6 {
     %8 = newObject $anon/.:C
-    %9 = %8.init() -> bb7;
+    %9 = invoke-direct $anon/.:C.init(%8) -> bb7;
   }
   bb7 {
     %11 = %9 is nil
@@ -121,15 +121,15 @@ main() -> nil{
     GOTO bb10;
   }
   bb10 {
-    %12 = getUntagged(%10) -> bb11;
+    %12 = invoke-direct $anon/.:getUntagged(%10) -> bb11;
   }
   bb11 {
     %13 = %12;
-    %14 = println(%13) -> bb12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb12;
   }
   bb12 {
     %15 = newObject $anon/.:Tagged
-    %16 = %15.init() -> bb13;
+    %16 = invoke-direct $anon/.:Tagged.init(%15) -> bb13;
   }
   bb13 {
     %18 = %16 is nil
@@ -144,11 +144,11 @@ main() -> nil{
     GOTO bb16;
   }
   bb16 {
-    %19 = getUntagged(%17) -> bb17;
+    %19 = invoke-direct $anon/.:getUntagged(%17) -> bb17;
   }
   bb17 {
     %20 = %19;
-    %21 = println(%20) -> bb18;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb18;
   }
   bb18 {
     return;

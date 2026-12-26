@@ -16,14 +16,14 @@ main() -> nil{
     %14 = %13;
     %9 = + %12 %14;
     %15 = %9;
-    %16 = println(%15) -> bb1;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb1;
   }
   bb1 {
     %18 = ConstantLoad booleanField
     %17 = r[%18];
     %19 = ! %17;
     %20 = %19;
-    %21 = println(%20) -> bb2;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb2;
   }
   bb2 {
     %24 = ConstantLoad intField
@@ -33,7 +33,7 @@ main() -> nil{
     %27 = %26;
     %22 = + %25 %27;
     %28 = %22;
-    %29 = println(%28) -> bb3;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb3;
   }
   bb3 {
     return;

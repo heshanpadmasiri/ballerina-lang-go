@@ -14,7 +14,7 @@ main() -> nil{
   }
   bb2 {
     res = %1;
-    %8 = println(res) -> bb3;
+    %8 = invoke-direct ballerina/io:println(res) -> bb3;
   }
   bb3 {
     return;

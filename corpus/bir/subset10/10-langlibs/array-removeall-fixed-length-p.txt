@@ -6,7 +6,7 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = newArray [int, int, never...][%3]{%1, %2}
     arr = %4;
-    %6 = removeAll(arr) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:removeAll(arr) -> bb1;
   }
   bb1 {
     return;

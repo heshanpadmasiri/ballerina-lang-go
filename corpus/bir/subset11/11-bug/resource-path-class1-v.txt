@@ -112,7 +112,7 @@ class Svc {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Implementing
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Implementing.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -129,33 +129,33 @@ main() -> nil{
   bb4 {
     i = %3;
     %6 = ConstantLoad foo
-    %7 = i->[%6].$resource$get$foo() -> bb5;
+    %7 = invoke-indirect i->[%6].$resource$get$foo() as () -> bb5;
   }
   bb5 {
     foo = %7;
     %9 = foo;
-    %10 = println(%9) -> bb6;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
     %11 = ConstantLoad 7
     %12 = %11;
-    %13 = i->[%12].$resource$get$[int:Unsigned8]() -> bb7;
+    %13 = invoke-indirect i->[%12].$resource$get$[int:Unsigned8]() as () -> bb7;
   }
   bb7 {
     id = %13;
     %15 = id;
-    %16 = println(%15) -> bb8;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb8;
   }
   bb8 {
     t = i;
     a = t;
     %19 = a is client object { public resource function get [int:Unsigned8]() returns int; public resource function get foo() returns int }
     %20 = %19;
-    %21 = println(%20) -> bb9;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb9;
   }
   bb9 {
     %22 = newObject $anon/.:Structural
-    %23 = %22.init() -> bb10;
+    %23 = invoke-direct $anon/.:Structural.init(%22) -> bb10;
   }
   bb10 {
     %25 = %23 is nil
@@ -175,11 +175,11 @@ main() -> nil{
     st = fromStructural;
     %29 = st is client object { public resource function get [int:Unsigned8]() returns int; public resource function get foo() returns int }
     %30 = %29;
-    %31 = println(%30) -> bb14;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb14;
   }
   bb14 {
     %32 = newObject $anon/.:OtherPath
-    %33 = %32.init() -> bb15;
+    %33 = invoke-direct $anon/.:OtherPath.init(%32) -> bb15;
   }
   bb15 {
     %35 = %33 is nil
@@ -197,11 +197,11 @@ main() -> nil{
     o = %34;
     %37 = o is client object { public resource function get [int:Unsigned8]() returns int; public resource function get foo() returns int }
     %38 = %37;
-    %39 = println(%38) -> bb19;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb19;
   }
   bb19 {
     %40 = newObject $anon/.:WiderParam
-    %41 = %40.init() -> bb20;
+    %41 = invoke-direct $anon/.:WiderParam.init(%40) -> bb20;
   }
   bb20 {
     %43 = %41 is nil
@@ -219,11 +219,11 @@ main() -> nil{
     w = %42;
     %45 = w is client object { public resource function get [int:Unsigned8]() returns int; public resource function get foo() returns int }
     %46 = %45;
-    %47 = println(%46) -> bb24;
+    %47 = invoke-direct ballerina/io:println(%46) -> bb24;
   }
   bb24 {
     %48 = newObject $anon/.:Svc
-    %49 = %48.init() -> bb25;
+    %49 = invoke-direct $anon/.:Svc.init(%48) -> bb25;
   }
   bb25 {
     %51 = %49 is nil
@@ -241,7 +241,7 @@ main() -> nil{
     svc = %50;
     %53 = svc is service object { public resource function get .() returns string }
     %54 = %53;
-    %55 = println(%54) -> bb29;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb29;
   }
   bb29 {
     return;

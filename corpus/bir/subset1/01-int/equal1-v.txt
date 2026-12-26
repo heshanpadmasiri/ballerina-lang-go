@@ -8,7 +8,7 @@ main() -> nil{
     %6 = %5;
     %3 = == %4 %6;
     %7 = %3;
-    %8 = printBoolean(%7) -> bb1;
+    %8 = invoke-direct $anon/.:printBoolean(%7) -> bb1;
   }
   bb1 {
     %10 = big;
@@ -16,7 +16,7 @@ main() -> nil{
     %12 = %11;
     %9 = == %10 %12;
     %13 = %9;
-    %14 = printBoolean(%13) -> bb2;
+    %14 = invoke-direct $anon/.:printBoolean(%13) -> bb2;
   }
   bb2 {
     %16 = big;
@@ -24,7 +24,7 @@ main() -> nil{
     %18 = %17;
     %15 = == %16 %18;
     %19 = %15;
-    %20 = printBoolean(%19) -> bb3;
+    %20 = invoke-direct $anon/.:printBoolean(%19) -> bb3;
   }
   bb3 {
     %22 = big;
@@ -33,7 +33,7 @@ main() -> nil{
     %25 = %24;
     %21 = == %22 %25;
     %26 = %21;
-    %27 = printBoolean(%26) -> bb4;
+    %27 = invoke-direct $anon/.:printBoolean(%26) -> bb4;
   }
   bb4 {
     %29 = big;
@@ -42,7 +42,7 @@ main() -> nil{
     %32 = %31;
     %28 = == %29 %32;
     %33 = %28;
-    %34 = printBoolean(%33) -> bb5;
+    %34 = invoke-direct $anon/.:printBoolean(%33) -> bb5;
   }
   bb5 {
     %35 = ConstantLoad 1
@@ -52,7 +52,7 @@ main() -> nil{
     %40 = %39;
     %37 = == %38 %40;
     %41 = %37;
-    %42 = printBoolean(%41) -> bb6;
+    %42 = invoke-direct $anon/.:printBoolean(%41) -> bb6;
   }
   bb6 {
     %44 = one;
@@ -60,7 +60,7 @@ main() -> nil{
     %46 = %45;
     %43 = == %44 %46;
     %47 = %43;
-    %48 = printBoolean(%47) -> bb7;
+    %48 = invoke-direct $anon/.:printBoolean(%47) -> bb7;
   }
   bb7 {
     %50 = one;
@@ -68,7 +68,7 @@ main() -> nil{
     %52 = %51;
     %49 = == %50 %52;
     %53 = %49;
-    %54 = printBoolean(%53) -> bb8;
+    %54 = invoke-direct $anon/.:printBoolean(%53) -> bb8;
   }
   bb8 {
     %56 = one;
@@ -77,7 +77,7 @@ main() -> nil{
     %59 = %58;
     %55 = == %56 %59;
     %60 = %55;
-    %61 = printBoolean(%60) -> bb9;
+    %61 = invoke-direct $anon/.:printBoolean(%60) -> bb9;
   }
   bb9 {
     %63 = one;
@@ -86,7 +86,7 @@ main() -> nil{
     %66 = %65;
     %62 = == %63 %66;
     %67 = %62;
-    %68 = printBoolean(%67) -> bb10;
+    %68 = invoke-direct $anon/.:printBoolean(%67) -> bb10;
   }
   bb10 {
     %69 = ConstantLoad 0
@@ -96,7 +96,7 @@ main() -> nil{
     %74 = %73;
     %71 = == %72 %74;
     %75 = %71;
-    %76 = printBoolean(%75) -> bb11;
+    %76 = invoke-direct $anon/.:printBoolean(%75) -> bb11;
   }
   bb11 {
     %78 = zero;
@@ -104,7 +104,7 @@ main() -> nil{
     %80 = %79;
     %77 = == %78 %80;
     %81 = %77;
-    %82 = printBoolean(%81) -> bb12;
+    %82 = invoke-direct $anon/.:printBoolean(%81) -> bb12;
   }
   bb12 {
     %84 = zero;
@@ -112,7 +112,7 @@ main() -> nil{
     %86 = %85;
     %83 = == %84 %86;
     %87 = %83;
-    %88 = printBoolean(%87) -> bb13;
+    %88 = invoke-direct $anon/.:printBoolean(%87) -> bb13;
   }
   bb13 {
     %90 = zero;
@@ -121,7 +121,7 @@ main() -> nil{
     %93 = %92;
     %89 = == %90 %93;
     %94 = %89;
-    %95 = printBoolean(%94) -> bb14;
+    %95 = invoke-direct $anon/.:printBoolean(%94) -> bb14;
   }
   bb14 {
     %97 = zero;
@@ -130,7 +130,7 @@ main() -> nil{
     %100 = %99;
     %96 = == %97 %100;
     %101 = %96;
-    %102 = printBoolean(%101) -> bb15;
+    %102 = invoke-direct $anon/.:printBoolean(%101) -> bb15;
   }
   bb15 {
     %104 = - one;
@@ -139,7 +139,7 @@ main() -> nil{
     %107 = %106;
     %103 = == %105 %107;
     %108 = %103;
-    %109 = printBoolean(%108) -> bb16;
+    %109 = invoke-direct $anon/.:printBoolean(%108) -> bb16;
   }
   bb16 {
     %111 = - one;
@@ -148,7 +148,7 @@ main() -> nil{
     %114 = %113;
     %110 = == %112 %114;
     %115 = %110;
-    %116 = printBoolean(%115) -> bb17;
+    %116 = invoke-direct $anon/.:printBoolean(%115) -> bb17;
   }
   bb17 {
     %118 = - one;
@@ -157,7 +157,7 @@ main() -> nil{
     %121 = %120;
     %117 = == %119 %121;
     %122 = %117;
-    %123 = printBoolean(%122) -> bb18;
+    %123 = invoke-direct $anon/.:printBoolean(%122) -> bb18;
   }
   bb18 {
     %125 = - one;
@@ -167,7 +167,7 @@ main() -> nil{
     %129 = %128;
     %124 = == %126 %129;
     %130 = %124;
-    %131 = printBoolean(%130) -> bb19;
+    %131 = invoke-direct $anon/.:printBoolean(%130) -> bb19;
   }
   bb19 {
     %133 = - one;
@@ -177,7 +177,7 @@ main() -> nil{
     %137 = %136;
     %132 = == %134 %137;
     %138 = %132;
-    %139 = printBoolean(%138) -> bb20;
+    %139 = invoke-direct $anon/.:printBoolean(%138) -> bb20;
   }
   bb20 {
     %141 = - big;
@@ -186,7 +186,7 @@ main() -> nil{
     %144 = %143;
     %140 = == %142 %144;
     %145 = %140;
-    %146 = printBoolean(%145) -> bb21;
+    %146 = invoke-direct $anon/.:printBoolean(%145) -> bb21;
   }
   bb21 {
     %148 = - big;
@@ -195,7 +195,7 @@ main() -> nil{
     %151 = %150;
     %147 = == %149 %151;
     %152 = %147;
-    %153 = printBoolean(%152) -> bb22;
+    %153 = invoke-direct $anon/.:printBoolean(%152) -> bb22;
   }
   bb22 {
     %155 = - big;
@@ -204,7 +204,7 @@ main() -> nil{
     %158 = %157;
     %154 = == %156 %158;
     %159 = %154;
-    %160 = printBoolean(%159) -> bb23;
+    %160 = invoke-direct $anon/.:printBoolean(%159) -> bb23;
   }
   bb23 {
     %162 = - big;
@@ -214,7 +214,7 @@ main() -> nil{
     %166 = %165;
     %161 = == %163 %166;
     %167 = %161;
-    %168 = printBoolean(%167) -> bb24;
+    %168 = invoke-direct $anon/.:printBoolean(%167) -> bb24;
   }
   bb24 {
     %170 = - big;
@@ -224,7 +224,7 @@ main() -> nil{
     %174 = %173;
     %169 = == %171 %174;
     %175 = %169;
-    %176 = printBoolean(%175) -> bb25;
+    %176 = invoke-direct $anon/.:printBoolean(%175) -> bb25;
   }
   bb25 {
     return;
@@ -238,7 +238,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -248,7 +248,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 0
     %1 = %0;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb4 {
     PopScopeFrame

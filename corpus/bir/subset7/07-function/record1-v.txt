@@ -9,11 +9,11 @@ main() -> nil{
     %6 = ConstantLoad 2
     %7 = newMap {| left: int, op: function(int, int) returns int, right: int, never... |}{%1=%2, %3=%4, %5=%6}
     a = %7;
-    %9 = exec(a) -> bb1;
+    %9 = invoke-direct $anon/.:exec(a) -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad op
@@ -24,11 +24,11 @@ main() -> nil{
     %17 = ConstantLoad 2
     %18 = newMap {| left: int, op: function(int, int) returns int, right: int, never... |}{%12=%13, %14=%15, %16=%17}
     b = %18;
-    %20 = exec(b) -> bb3;
+    %20 = invoke-direct $anon/.:exec(b) -> bb3;
   }
   bb3 {
     %21 = %20;
-    %22 = println(%21) -> bb4;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb4;
   }
   bb4 {
     %23 = ConstantLoad op
@@ -39,31 +39,31 @@ main() -> nil{
     %28 = ConstantLoad 2
     %29 = newMap {| left: int, op: function(int, int) returns int, right: int, never... |}{%23=%24, %25=%26, %27=%28}
     c = %29;
-    %31 = exec(c) -> bb5;
+    %31 = invoke-direct $anon/.:exec(c) -> bb5;
   }
   bb5 {
     %32 = %31;
-    %33 = println(%32) -> bb6;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb6;
   }
   bb6 {
     %34 = fp $anon/.:add
     %35 = ConstantLoad op
     c[%35] = %34;
-    %36 = exec(c) -> bb7;
+    %36 = invoke-direct $anon/.:exec(c) -> bb7;
   }
   bb7 {
     %37 = %36;
-    %38 = println(%37) -> bb8;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb8;
   }
   bb8 {
     %39 = fp $anon/.:addAny
     %40 = ConstantLoad op
     a[%40] = %39;
-    %41 = exec(a) -> bb9;
+    %41 = invoke-direct $anon/.:exec(a) -> bb9;
   }
   bb9 {
     %42 = %41;
-    %43 = println(%42) -> bb10;
+    %43 = invoke-direct ballerina/io:println(%42) -> bb10;
   }
   bb10 {
     return;
@@ -80,7 +80,7 @@ exec({| left: int, op: function(int, int) returns int, right: int, never... |}) 
     %9 = ConstantLoad right
     %8 = op[%9];
     %10 = %8;
-    %11 = f(%7,%10) -> bb1;
+    %11 = invoke-indirect f(%7,%10) as (, ) -> bb1;
   }
   bb1 {
     %0 = %11;
@@ -110,7 +110,7 @@ addAny(int,[int...]...) -> int{
     sum = init;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(rest) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;

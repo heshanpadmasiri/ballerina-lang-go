@@ -11,21 +11,21 @@ main() -> nil{
     j2 = %7;
     %9 = == j1 j2;
     %10 = %9;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad loop
     j1[%12] = j1;
     %13 = == j1 j2;
     %14 = %13;
-    %15 = println(%14) -> bb2;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb2;
   }
   bb2 {
     %16 = ConstantLoad loop
     j2[%16] = j2;
     %17 = == j1 j2;
     %18 = %17;
-    %19 = println(%18) -> bb3;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb3;
   }
   bb3 {
     %20 = ConstantLoad loop
@@ -44,7 +44,7 @@ main() -> nil{
     j3[%31] = %30;
     %32 = == j1 j3;
     %33 = %32;
-    %34 = println(%33) -> bb4;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb4;
   }
   bb4 {
     return;

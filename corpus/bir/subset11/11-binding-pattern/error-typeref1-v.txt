@@ -10,11 +10,11 @@ main() -> nil{
     %7 = newError error<error&readonly&{| canRetry: boolean, code: int, never... |}>(%1, %6)
     failure = %7;
     $bp$0 = failure;
-    %10 = message($bp$0) -> bb1;
+    %10 = invoke-direct ballerina/lang.error:message($bp$0) -> bb1;
   }
   bb1 {
     msg = %10;
-    %12 = errorDetail($bp$0) -> bb2;
+    %12 = invoke-direct ballerina/lang.__internal:errorDetail($bp$0) -> bb2;
   }
   bb2 {
     $desugar$0 = %12;
@@ -23,7 +23,7 @@ main() -> nil{
     again = %14;
     %17 = ConstantLoad  
     %18 = again;
-    %19 = println(msg,%17,%18) -> bb3;
+    %19 = invoke-direct ballerina/io:println(msg,%17,%18) -> bb3;
   }
   bb3 {
     return;

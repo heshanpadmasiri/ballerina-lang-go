@@ -8,22 +8,22 @@ main() -> nil{
     %5 = newError error(%4, inner)
     wrapped = %5;
     $bp$0 = wrapped;
-    %8 = message($bp$0) -> bb1;
+    %8 = invoke-direct ballerina/lang.error:message($bp$0) -> bb1;
   }
   bb1 {
     m = %8;
-    %10 = cause($bp$0) -> bb2;
+    %10 = invoke-direct ballerina/lang.error:cause($bp$0) -> bb2;
   }
   bb2 {
     c = %10;
-    %12 = println(m) -> bb3;
+    %12 = invoke-direct ballerina/io:println(m) -> bb3;
   }
   bb3 {
     %14 = c is error
     %14 ? bb4 : bb5;
   }
   bb4 {
-    %15 = message(c) -> bb7;
+    %15 = invoke-direct ballerina/lang.error:message(c) -> bb7;
   }
   bb5 {
     %16 = ConstantLoad none
@@ -31,7 +31,7 @@ main() -> nil{
     GOTO bb6;
   }
   bb6 {
-    %17 = println(%13) -> bb8;
+    %17 = invoke-direct ballerina/io:println(%13) -> bb8;
   }
   bb7 {
     %13 = %15;

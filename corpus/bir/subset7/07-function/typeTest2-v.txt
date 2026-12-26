@@ -10,11 +10,11 @@ main() -> nil{
     PushScopeFrame 5
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = (1, a)(%1) -> bb2;
+    %2 = invoke-indirect (1, a)(%1) as () -> bb2;
   }
   bb2 {
     %3 = %2;
-    %4 = println(%3) -> bb3;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb3;
   }
   bb3 {
     PopScopeFrame

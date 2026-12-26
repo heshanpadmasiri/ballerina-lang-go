@@ -13,13 +13,13 @@ main() -> nil{
     %10 = newMap {| id: int, x: float, never... |}{%6=%7, %8=%9}
     %11 = newHashTable table<{| id: int, name: string, x: float, never... |}> key(id) [%5, %10]
     t = %11;
-    %13 = println(t) -> bb1;
+    %13 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     u = t;
     %16 = ConstantLoad 2
     %15 = u[%16];
-    %17 = println(%15) -> bb2;
+    %17 = invoke-direct ballerina/io:println(%15) -> bb2;
   }
   bb2 {
     %18 = ConstantLoad a
@@ -33,7 +33,7 @@ main() -> nil{
     %26 = newGenericTable table<{| a: int, b: string, never... |}> key() [%20, %25]
     k = %26;
     v = k;
-    %29 = println(v) -> bb3;
+    %29 = invoke-direct ballerina/io:println(v) -> bb3;
   }
   bb3 {
     %30 = ConstantLoad id
@@ -44,7 +44,7 @@ main() -> nil{
     %35 = newGenericTable table<{| code: string, id: int, never... |}> key(id, code) [%34]
     m = %35;
     w = m;
-    %38 = println(w) -> bb4;
+    %38 = invoke-direct ballerina/io:println(w) -> bb4;
   }
   bb4 {
     return;

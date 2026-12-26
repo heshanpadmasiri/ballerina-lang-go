@@ -12,11 +12,11 @@ main() -> nil{
     $desugar$0 = %8;
     %10 = ConstantLoad 1
     %11 = %10;
-    %12 = push($desugar$0,%11) -> bb1;
+    %12 = invoke-direct ballerina/lang.array:push($desugar$0,%11) -> bb1;
   }
   bb1 {
     $desugar$1 = items;
-    %14 = length($desugar$1) -> bb2;
+    %14 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb2;
   }
   bb2 {
     $desugar$2 = %14;
@@ -34,10 +34,10 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$1)[(1, $desugar$3)];
     %1 = %0;
-    %2 = push((1, $desugar$0),%1) -> bb6;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%1) -> bb6;
   }
   bb5 {
-    %21 = cloneReadOnly($desugar$0) -> bb7;
+    %21 = invoke-direct ballerina/lang.value:cloneReadOnly($desugar$0) -> bb7;
   }
   bb6 {
     %4 = (1, $desugar$3);
@@ -53,7 +53,7 @@ main() -> nil{
     r = %22;
     %25 = ConstantLoad values
     %24 = r[%25];
-    %26 = println(%24) -> bb8;
+    %26 = invoke-direct ballerina/io:println(%24) -> bb8;
   }
   bb8 {
     %27 = ConstantLoad 0
@@ -61,16 +61,16 @@ main() -> nil{
     $desugar$4 = %28;
     %30 = ConstantLoad 7
     %31 = %30;
-    %32 = push($desugar$4,%31) -> bb9;
+    %32 = invoke-direct ballerina/lang.array:push($desugar$4,%31) -> bb9;
   }
   bb9 {
     %33 = ConstantLoad 8
     %34 = %33;
-    %35 = push($desugar$4,%34) -> bb10;
+    %35 = invoke-direct ballerina/lang.array:push($desugar$4,%34) -> bb10;
   }
   bb10 {
     $desugar$5 = items;
-    %37 = length($desugar$5) -> bb11;
+    %37 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb11;
   }
   bb11 {
     $desugar$6 = %37;
@@ -88,10 +88,10 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$5)[(1, $desugar$7)];
     %1 = %0;
-    %2 = push((1, $desugar$4),%1) -> bb15;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%1) -> bb15;
   }
   bb14 {
-    %44 = cloneReadOnly($desugar$4) -> bb16;
+    %44 = invoke-direct ballerina/lang.value:cloneReadOnly($desugar$4) -> bb16;
   }
   bb15 {
     %4 = (1, $desugar$7);
@@ -104,7 +104,7 @@ main() -> nil{
   }
   bb16 {
     tuple = %44;
-    %46 = println(tuple) -> bb17;
+    %46 = invoke-direct ballerina/io:println(tuple) -> bb17;
   }
   bb17 {
     return;

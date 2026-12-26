@@ -4,7 +4,7 @@ main() -> nil{
     %1 = ConstantLoad original
     %2 = newMap {| string... |}{}
     %3 = newXMLSequence{}
-    %4 = createElement(%1,%2,%3) -> bb1;
+    %4 = invoke-direct ballerina/lang.xml:createElement(%1,%2,%3) -> bb1;
   }
   bb1 {
     element = %4;
@@ -12,7 +12,7 @@ main() -> nil{
   }
   bb2 {
     %7 = ConstantLoad {http://www.w3.org/2000/xmlns/}bad
-    %8 = setName(element,%7) -> bb3;
+    %8 = invoke-direct ballerina/lang.xml:setName(element,%7) -> bb3;
   }
   bb3 {
     %6 = %8;
@@ -25,10 +25,10 @@ main() -> nil{
   }
   bb5 {
     PushScopeFrame 2
-    %0 = message((1, xmlnsNameFailure)) -> bb6;
+    %0 = invoke-direct ballerina/lang.error:message((1, xmlnsNameFailure)) -> bb6;
   }
   bb6 {
-    %1 = println(%0) -> bb7;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -40,7 +40,7 @@ main() -> nil{
   }
   bb9 {
     %1 = ConstantLoad ￾
-    %2 = setChildren((1, element),%1) -> bb10;
+    %2 = invoke-direct ballerina/lang.xml:setChildren((1, element),%1) -> bb10;
   }
   bb10 {
     %0 = %2;
@@ -50,17 +50,17 @@ main() -> nil{
     childrenFailure = %0;
     %4 = childrenFailure is error
     %5 = %4;
-    %6 = println(%5) -> bb12;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb12;
   }
   bb12 {
-    %7 = println((1, element)) -> bb13;
+    %7 = invoke-direct ballerina/io:println((1, element)) -> bb13;
   }
   bb13 {
     %9 = newXMLElement("a", ())
     %10 = newXMLSequence{}
     %8 = + %9 %10;
     concatenated = %8;
-    %12 = println(concatenated) -> bb14;
+    %12 = invoke-direct ballerina/io:println(concatenated) -> bb14;
   }
   bb14 {
     GOTO bb15;
@@ -69,7 +69,7 @@ main() -> nil{
     %14 = ConstantLoad 1bad
     %15 = newMap {| string... |}{}
     %16 = newXMLSequence{}
-    %17 = createElement(%14,%15,%16) -> bb16;
+    %17 = invoke-direct ballerina/lang.xml:createElement(%14,%15,%16) -> bb16;
   }
   bb16 {
     %13 = %17;
@@ -82,10 +82,10 @@ main() -> nil{
   }
   bb18 {
     PushScopeFrame 2
-    %0 = message((1, badName)) -> bb19;
+    %0 = invoke-direct ballerina/lang.error:message((1, badName)) -> bb19;
   }
   bb19 {
-    %1 = println(%0) -> bb20;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb20;
   }
   bb20 {
     PopScopeFrame
@@ -94,7 +94,7 @@ main() -> nil{
   bb21 {
     PushScopeFrame 4
     %0 = ConstantLoad <a xmlns:p="urn:one" xmlns:p="urn:two"/>
-    %1 = fromString(%0) -> bb22;
+    %1 = invoke-direct ballerina/lang.xml:fromString(%0) -> bb22;
   }
   bb22 {
     duplicatePrefix = %1;
@@ -103,10 +103,10 @@ main() -> nil{
   }
   bb23 {
     PushScopeFrame 2
-    %0 = message((1, duplicatePrefix)) -> bb24;
+    %0 = invoke-direct ballerina/lang.error:message((1, duplicatePrefix)) -> bb24;
   }
   bb24 {
-    %1 = println(%0) -> bb25;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb25;
   }
   bb25 {
     PopScopeFrame
@@ -115,7 +115,7 @@ main() -> nil{
   bb26 {
     PushScopeFrame 4
     %0 = ConstantLoad <a x="1" x="2"/>
-    %1 = fromString(%0) -> bb27;
+    %1 = invoke-direct ballerina/lang.xml:fromString(%0) -> bb27;
   }
   bb27 {
     duplicateAttribute = %1;
@@ -124,10 +124,10 @@ main() -> nil{
   }
   bb28 {
     PushScopeFrame 2
-    %0 = message((1, duplicateAttribute)) -> bb29;
+    %0 = invoke-direct ballerina/lang.error:message((1, duplicateAttribute)) -> bb29;
   }
   bb29 {
-    %1 = println(%0) -> bb30;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb30;
   }
   bb30 {
     PopScopeFrame

@@ -8,18 +8,18 @@ main() -> nil{
     %6 = ConstantLoad id
     %5 = f[%6];
     %7 = %5;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad value
     %9 = f[%10];
     %11 = %9;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad name
     %13 = f[%14];
-    %15 = println(%13) -> bb3;
+    %15 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     %16 = ConstantLoad id
@@ -31,18 +31,18 @@ main() -> nil{
     %23 = ConstantLoad id
     %22 = f2[%23];
     %24 = %22;
-    %25 = println(%24) -> bb4;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb4;
   }
   bb4 {
     %27 = ConstantLoad value
     %26 = f2[%27];
     %28 = %26;
-    %29 = println(%28) -> bb5;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb5;
   }
   bb5 {
     %31 = ConstantLoad name
     %30 = f2[%31];
-    %32 = println(%30) -> bb6;
+    %32 = invoke-direct ballerina/io:println(%30) -> bb6;
   }
   bb6 {
     %33 = ConstantLoad id
@@ -54,18 +54,18 @@ main() -> nil{
     %40 = ConstantLoad id
     %39 = f3[%40];
     %41 = %39;
-    %42 = println(%41) -> bb7;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb7;
   }
   bb7 {
     %44 = ConstantLoad value
     %43 = f3[%44];
     %45 = %43;
-    %46 = println(%45) -> bb8;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb8;
   }
   bb8 {
     %48 = ConstantLoad name
     %47 = f3[%48];
-    %49 = println(%47) -> bb9;
+    %49 = invoke-direct ballerina/io:println(%47) -> bb9;
   }
   bb9 {
     %50 = ConstantLoad id
@@ -79,18 +79,18 @@ main() -> nil{
     %59 = ConstantLoad id
     %58 = f4[%59];
     %60 = %58;
-    %61 = println(%60) -> bb10;
+    %61 = invoke-direct ballerina/io:println(%60) -> bb10;
   }
   bb10 {
     %63 = ConstantLoad value
     %62 = f4[%63];
     %64 = %62;
-    %65 = println(%64) -> bb11;
+    %65 = invoke-direct ballerina/io:println(%64) -> bb11;
   }
   bb11 {
     %67 = ConstantLoad name
     %66 = f4[%67];
-    %68 = println(%66) -> bb12;
+    %68 = invoke-direct ballerina/io:println(%66) -> bb12;
   }
   bb12 {
     return;

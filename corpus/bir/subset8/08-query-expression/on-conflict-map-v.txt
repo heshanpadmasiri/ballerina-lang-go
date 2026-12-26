@@ -28,7 +28,7 @@ main() -> nil{
     %5 = newArray [int...][%4]{%1, %2, %3}
     xs = %5;
     $desugar$0 = xs;
-    %8 = length($desugar$0) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %8;
@@ -65,11 +65,11 @@ main() -> nil{
   bb4 {
     out1 = $desugar$2;
     $desugar$7 = xs;
-    %22 = length($desugar$7) -> bb10;
+    %22 = invoke-direct ballerina/lang.array:length($desugar$7) -> bb10;
   }
   bb5 {
     PushScopeFrame 3
-    %0 = onConflictNil() -> bb6;
+    %0 = invoke-direct $anon/.:onConflictNil() -> bb6;
   }
   bb6 {
     $desugar$6 = %0;
@@ -144,11 +144,11 @@ main() -> nil{
     %36 = ConstantLoad 1
     %37 = newArray [int, never...][%36]{%35}
     $desugar$14 = %37;
-    %39 = length($desugar$14) -> bb19;
+    %39 = invoke-direct ballerina/lang.array:length($desugar$14) -> bb19;
   }
   bb14 {
     PushScopeFrame 3
-    %0 = onConflictError() -> bb15;
+    %0 = invoke-direct $anon/.:onConflictError() -> bb15;
   }
   bb15 {
     $desugar$13 = %0;
@@ -223,22 +223,22 @@ main() -> nil{
   }
   bb22 {
     contextualMap = $desugar$16;
-    %50 = println(out1) -> bb23;
+    %50 = invoke-direct ballerina/io:println(out1) -> bb23;
   }
   bb23 {
-    %51 = println(conflictHitCount) -> bb24;
+    %51 = invoke-direct ballerina/io:println(conflictHitCount) -> bb24;
   }
   bb24 {
     %52 = out2 is error
     %53 = %52;
-    %54 = println(%53) -> bb25;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb25;
   }
   bb25 {
     %56 = ConstantLoad k
     %55 = contextualMap[%56];
     %57 = %55 is decimal
     %58 = %57;
-    %59 = println(%58) -> bb26;
+    %59 = invoke-direct ballerina/io:println(%58) -> bb26;
   }
   bb26 {
     return;

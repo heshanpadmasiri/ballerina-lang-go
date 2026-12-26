@@ -8,34 +8,34 @@ main() -> nil{
     %5 = newMap {| id: int, name: string, never... |}{%1=%2, %3=%4}
     %6 = newHashTable table<{| id: int, name: string, never... |}> key(id) [%5]
     t = %6;
-    %8 = clone(t) -> bb1;
+    %8 = invoke-direct ballerina/lang.value:clone(t) -> bb1;
   }
   bb1 {
     c = %8;
     %10 = == c t;
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %13 = === c t;
     %14 = %13;
-    %15 = println(%14) -> bb3;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb3;
   }
   bb3 {
     v = c;
     %17 = v is table<{| id: int, name: string, never... |}> key(id)
     %18 = %17;
-    %19 = println(%18) -> bb4;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb4;
   }
   bb4 {
     $desugar$0 = c;
-    %21 = toArray($desugar$0) -> bb5;
+    %21 = invoke-direct ballerina/lang.table:toArray($desugar$0) -> bb5;
   }
   bb5 {
     $desugar$1 = %21;
     %23 = ConstantLoad 0
     $desugar$2 = %23;
-    %25 = length($desugar$1) -> bb6;
+    %25 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb6;
   }
   bb6 {
     $desugar$3 = %25;
@@ -63,10 +63,10 @@ main() -> nil{
     GOTO bb7;
   }
   bb9 {
-    %30 = println(t) -> bb10;
+    %30 = invoke-direct ballerina/io:println(t) -> bb10;
   }
   bb10 {
-    %31 = println(c) -> bb11;
+    %31 = invoke-direct ballerina/io:println(c) -> bb11;
   }
   bb11 {
     %32 = ConstantLoad id
@@ -76,20 +76,20 @@ main() -> nil{
     %36 = newMap {| id: int, name: string, never... |}{%32=%33, %34=%35}
     %37 = newHashTable readonly&table<readonly&{| id: int, name: string, never... |}> key(id) [%36]
     ro = %37;
-    %39 = clone(ro) -> bb12;
+    %39 = invoke-direct ballerina/lang.value:clone(ro) -> bb12;
   }
   bb12 {
     roc = %39;
     %41 = === roc ro;
     %42 = %41;
-    %43 = println(%42) -> bb13;
+    %43 = invoke-direct ballerina/io:println(%42) -> bb13;
   }
   bb13 {
     %44 = ConstantLoad x
     %45 = ConstantLoad y
     %46 = newMap {| table<{| id: int, name: string, never... |}> key(id)... |}{%44=t, %45=t}
     holder = %46;
-    %48 = clone(holder) -> bb14;
+    %48 = invoke-direct ballerina/lang.value:clone(holder) -> bb14;
   }
   bb14 {
     holderClone = %48;
@@ -99,14 +99,14 @@ main() -> nil{
     %53 = holderClone[%54];
     %50 = === %51 %53;
     %55 = %50;
-    %56 = println(%55) -> bb15;
+    %56 = invoke-direct ballerina/io:println(%55) -> bb15;
   }
   bb15 {
     %59 = ConstantLoad x
     %58 = holderClone[%59];
     %57 = === %58 t;
     %60 = %57;
-    %61 = println(%60) -> bb16;
+    %61 = invoke-direct ballerina/io:println(%60) -> bb16;
   }
   bb16 {
     return;

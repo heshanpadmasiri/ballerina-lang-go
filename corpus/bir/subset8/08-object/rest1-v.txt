@@ -17,7 +17,7 @@ class Adder {
       total = %3;
       %6 = ConstantLoad 0
       $desugar$0 = %6;
-      %8 = length(vals) -> bb1;
+      %8 = invoke-direct ballerina/lang.array:length(vals) -> bb1;
     }
     bb1 {
       $desugar$1 = %8;
@@ -55,7 +55,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Adder
     %2 = ConstantLoad 10
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Adder.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -71,20 +71,20 @@ main() -> nil{
   }
   bb4 {
     a = %4;
-    %7 = a.sum() -> bb5;
+    %7 = invoke-indirect a.sum() as () -> bb5;
   }
   bb5 {
     %8 = %7;
-    %9 = println(%8) -> bb6;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb6;
   }
   bb6 {
     %10 = ConstantLoad 1
     %11 = %10;
-    %12 = a.sum(%11) -> bb7;
+    %12 = invoke-indirect a.sum(%11) as () -> bb7;
   }
   bb7 {
     %13 = %12;
-    %14 = println(%13) -> bb8;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb8;
   }
   bb8 {
     %15 = ConstantLoad 1
@@ -93,11 +93,11 @@ main() -> nil{
     %18 = %17;
     %19 = ConstantLoad 3
     %20 = %19;
-    %21 = a.sum(%16,%18,%20) -> bb9;
+    %21 = invoke-indirect a.sum(%16,%18,%20) as () -> bb9;
   }
   bb9 {
     %22 = %21;
-    %23 = println(%22) -> bb10;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb10;
   }
   bb10 {
     %24 = ConstantLoad 1
@@ -108,11 +108,11 @@ main() -> nil{
     %29 = %28;
     %30 = ConstantLoad 4
     %31 = %30;
-    %32 = a.sum(%25,%27,%29,%31) -> bb11;
+    %32 = invoke-indirect a.sum(%25,%27,%29,%31) as () -> bb11;
   }
   bb11 {
     %33 = %32;
-    %34 = println(%33) -> bb12;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb12;
   }
   bb12 {
     return;

@@ -203,32 +203,14 @@
           (new (position 44:11 44:14) ()))))
       (expression-stmt (position 45:5 45:24)
         (invocation (position 45:5 45:23) io (position 45:5 45:7) println (position 45:8 45:15) (
-          (expression-thunk (position 45:16 45:22)
-          (var-def (position 45:20 45:21)
-            (variable (position 45:20 45:21) $desugar$14 (position <built-in>) (expr
-              (literal (position 45:20 45:21) 7))))
-          (var-def (position 45:16 45:22)
-            (variable (position 45:16 45:22) $desugar$15 (position <built-in>) (expr
-              (invocation (position 45:16 45:22) $default$4 (position <built-in>) (
-                (simple-var-ref (position 45:20 45:21) $desugar$14 (position <built-in>)))))))
           (invocation (position 45:16 45:22) m (position 45:18 45:19) expr:
             (simple-var-ref (position 45:16 45:17) c (position 45:16 45:17)) (
-            (simple-var-ref (position 45:20 45:21) $desugar$14 (position <built-in>))
-            (simple-var-ref (position 45:16 45:22) $desugar$15 (position <built-in>))))))))
+            (literal (position 45:20 45:21) 7) <default> (position 45:16 45:22))))))
       (expression-stmt (position 46:5 46:26)
         (invocation (position 46:5 46:25) io (position 46:5 46:7) println (position 46:8 46:15) (
-          (expression-thunk (position 46:16 46:24)
-          (var-def (position 46:20 46:23)
-            (variable (position 46:20 46:23) $desugar$16 (position <built-in>) (expr
-              (literal (position 46:20 46:23) y))))
-          (var-def (position 46:16 46:24)
-            (variable (position 46:16 46:24) $desugar$17 (position <built-in>) (expr
-              (invocation (position 46:16 46:24) $default$4 (position <built-in>) (
-                (simple-var-ref (position 46:20 46:23) $desugar$16 (position <built-in>)))))))
           (invocation (position 46:16 46:24) m (position 46:18 46:19) expr:
             (simple-var-ref (position 46:16 46:17) c (position 46:16 46:17)) (
-            (simple-var-ref (position 46:20 46:23) $desugar$16 (position <built-in>))
-            (simple-var-ref (position 46:16 46:24) $desugar$17 (position <built-in>))))))))))
+            (literal (position 46:20 46:23) y) <default> (position 46:16 46:24))))))))
   (function (position 18:34 18:50) $default$0 (position 18:34 18:50) (
     (variable (position unknown) a (position <built-in>) (type
       (value-type (position unknown) )))) ()

@@ -16,11 +16,11 @@ main() -> nil{
   bb2 {
     PushScopeFrame 6
     %0 = (1, p);
-    %1 = (1, f)(%0) -> bb4;
+    %1 = invoke-indirect (1, f)(%0) as () -> bb4;
   }
   bb3 {
     %8 = p;
-    %9 = f(%8) -> bb5;
+    %9 = invoke-indirect f(%8) as () -> bb5;
   }
   bb4 {
     (1, f) = %1;
@@ -33,11 +33,11 @@ main() -> nil{
     GOTO bb1;
   }
   bb5 {
-    %10 = println(%9) -> bb6;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb6;
   }
   bb6 {
     %11 = val;
-    %12 = println(%11) -> bb7;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb7;
   }
   bb7 {
     return;

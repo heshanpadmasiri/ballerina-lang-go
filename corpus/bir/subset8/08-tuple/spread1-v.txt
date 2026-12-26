@@ -11,11 +11,11 @@ main() -> nil{
     $desugar$0 = %7;
     %9 = ConstantLoad 5
     %10 = %9;
-    %11 = push($desugar$0,%10) -> bb1;
+    %11 = invoke-direct ballerina/lang.array:push($desugar$0,%10) -> bb1;
   }
   bb1 {
     $desugar$1 = nums;
-    %13 = length($desugar$1) -> bb2;
+    %13 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb2;
   }
   bb2 {
     $desugar$2 = %13;
@@ -33,11 +33,11 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$1)[(1, $desugar$3)];
     %1 = %0;
-    %2 = push((1, $desugar$0),%1) -> bb6;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%1) -> bb6;
   }
   bb5 {
     %20 = ConstantLoad foo
-    %21 = push($desugar$0,%20) -> bb7;
+    %21 = invoke-direct ballerina/lang.array:push($desugar$0,%20) -> bb7;
   }
   bb6 {
     %4 = (1, $desugar$3);
@@ -50,7 +50,7 @@ main() -> nil{
   }
   bb7 {
     values = $desugar$0;
-    %23 = println(values) -> bb8;
+    %23 = invoke-direct ballerina/io:println(values) -> bb8;
   }
   bb8 {
     return;

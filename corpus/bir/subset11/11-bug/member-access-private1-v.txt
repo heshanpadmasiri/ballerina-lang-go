@@ -41,7 +41,7 @@ class A {
       %10 = %8;
       %4 = + %7 %10;
       %11 = %4;
-      %12 = other.double() -> bb1;
+      %12 = invoke-indirect other.double() as () -> bb1;
     }
     bb1 {
       %13 = %12;
@@ -58,7 +58,7 @@ class A {
       $desugar$0 = others;
       %6 = ConstantLoad 0
       $desugar$1 = %6;
-      %8 = length($desugar$0) -> bb1;
+      %8 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
     }
     bb1 {
       $desugar$2 = %8;
@@ -98,7 +98,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:A
     %2 = ConstantLoad 1
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:A.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -116,7 +116,7 @@ main() -> nil{
     a = %4;
     %7 = newObject $anon/.:A
     %8 = ConstantLoad 2
-    %9 = %7.init(%8) -> bb5;
+    %9 = invoke-direct $anon/.:A.init(%7,%8) -> bb5;
   }
   bb5 {
     %11 = %9 is nil
@@ -132,31 +132,31 @@ main() -> nil{
   }
   bb8 {
     b = %10;
-    %13 = a.sum(b) -> bb9;
+    %13 = invoke-indirect a.sum(b) as (other) -> bb9;
   }
   bb9 {
     %14 = %13;
-    %15 = println(%14) -> bb10;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb10;
   }
   bb10 {
     %16 = ConstantLoad 2
     %17 = newArray [object { function adder() returns function(...) returns int; private function double() returns int; function sum(...) returns int; function sumAll(...) returns int; private int x }...][%16]{a, b}
-    %18 = a.sumAll(%17) -> bb11;
+    %18 = invoke-indirect a.sumAll(%17) as (others) -> bb11;
   }
   bb11 {
     %19 = %18;
-    %20 = println(%19) -> bb12;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb12;
   }
   bb12 {
-    %21 = a.adder() -> bb13;
+    %21 = invoke-indirect a.adder() as () -> bb13;
   }
   bb13 {
     adder = %21;
-    %23 = adder(b) -> bb14;
+    %23 = invoke-indirect adder(b) as () -> bb14;
   }
   bb14 {
     %24 = %23;
-    %25 = println(%24) -> bb15;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb15;
   }
   bb15 {
     return;
@@ -167,7 +167,7 @@ $anonFunc$_0(object { function adder() returns function(...) returns int; privat
     %4 = ConstantLoad x
     %3 = (1, self)[%4];
     %5 = %3;
-    %6 = other.double() -> bb1;
+    %6 = invoke-indirect other.double() as () -> bb1;
   }
   bb1 {
     %7 = %6;

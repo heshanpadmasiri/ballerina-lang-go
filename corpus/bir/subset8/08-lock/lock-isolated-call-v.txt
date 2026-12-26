@@ -3,7 +3,7 @@ lockGuard  int;
 foo() -> nil{
   bb0 {
     %1 = ConstantLoad foo called
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     return;
@@ -19,7 +19,7 @@ callFoo() -> int{
     %2 = %1;
     %0 = + lockGuard %2;
     lockGuard = %0;
-    %3 = foo() -> bb2;
+    %3 = invoke-direct $anon/.:foo() -> bb2;
   }
   bb2 {
     %4 = ConstantLoad 1
@@ -36,11 +36,11 @@ callFoo() -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = callFoo() -> bb1;
+    %1 = invoke-direct $anon/.:callFoo() -> bb1;
   }
   bb1 {
     %2 = %1;
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;

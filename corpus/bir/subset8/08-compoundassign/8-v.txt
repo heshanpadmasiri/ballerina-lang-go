@@ -6,14 +6,14 @@ main() -> nil{
     %4 = ConstantLoad  world
     %3 = + s %4;
     s = %3;
-    %5 = println(s) -> bb1;
+    %5 = invoke-direct ballerina/io:println(s) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad  nballerina
     n = %6;
     %8 = + s n;
     s = %8;
-    %9 = println(s) -> bb2;
+    %9 = invoke-direct ballerina/io:println(s) -> bb2;
   }
   bb2 {
     %10 = ConstantLoad x
@@ -24,7 +24,7 @@ main() -> nil{
     %15 = + y %16;
     %14 = + x %15;
     x = %14;
-    %17 = println(x) -> bb3;
+    %17 = invoke-direct ballerina/io:println(x) -> bb3;
   }
   bb3 {
     return;

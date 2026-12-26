@@ -7,11 +7,11 @@ main() -> nil{
     f = %3;
     %5 = ConstantLoad 5
     %6 = %5;
-    %7 = f(%6) -> bb1;
+    %7 = invoke-indirect f(%6) as () -> bb1;
   }
   bb1 {
     %8 = %7;
-    %9 = println(%8) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     return;
@@ -27,7 +27,7 @@ $anonFunc$_0(int) -> int{
     %7 = closure_fp $anon/.:$anonFunc$_1
     g = %7;
     %9 = x;
-    %10 = g(%9) -> bb1;
+    %10 = invoke-indirect g(%9) as () -> bb1;
   }
   bb1 {
     %0 = %10;

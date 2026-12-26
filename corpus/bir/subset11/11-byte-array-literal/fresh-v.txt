@@ -11,20 +11,20 @@ bytes() -> [int:Unsigned8...]{
 }
 main() -> nil{
   bb0 {
-    %1 = bytes() -> bb1;
+    %1 = invoke-direct $anon/.:bytes() -> bb1;
   }
   bb1 {
     first = %1;
     %3 = ConstantLoad 7
     %4 = ConstantLoad 0
     first[%4] = %3;
-    %5 = println(first) -> bb2;
+    %5 = invoke-direct ballerina/io:println(first) -> bb2;
   }
   bb2 {
-    %6 = bytes() -> bb3;
+    %6 = invoke-direct $anon/.:bytes() -> bb3;
   }
   bb3 {
-    %7 = println(%6) -> bb4;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb4;
   }
   bb4 {
     return;

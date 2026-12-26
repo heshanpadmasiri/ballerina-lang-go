@@ -33,7 +33,7 @@ receiver(client object { public resource function get [int]/[int](int) returns i
   bb0 {
     %2 = ConstantLoad 0
     %3 = %2;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %0 = value;
@@ -46,7 +46,7 @@ next() -> int{
     %3 = %2;
     %1 = + count %3;
     count = %1;
-    %4 = println(count) -> bb1;
+    %4 = invoke-direct ballerina/io:println(count) -> bb1;
   }
   bb1 {
     %0 = count;
@@ -56,7 +56,7 @@ next() -> int{
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Client
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Client.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -72,22 +72,22 @@ main() -> nil{
   }
   bb4 {
     endpoint = %3;
-    %6 = receiver(endpoint) -> bb5;
+    %6 = invoke-direct $anon/.:receiver(endpoint) -> bb5;
   }
   bb5 {
-    %7 = next() -> bb6;
+    %7 = invoke-direct $anon/.:next() -> bb6;
   }
   bb6 {
     %8 = %7;
-    %9 = next() -> bb7;
+    %9 = invoke-direct $anon/.:next() -> bb7;
   }
   bb7 {
     %10 = %9;
-    %11 = next() -> bb8;
+    %11 = invoke-direct $anon/.:next() -> bb8;
   }
   bb8 {
     %12 = %11;
-    %13 = start %6->[%8,%10].$resource$get$[int]$[int](%12) isolated=false -> bb9;
+    %13 = start invoke-indirect %6->[%8,%10].$resource$get$[int]$[int](%12) as (third) isolated=false -> bb9;
   }
   bb9 {
     result = %13;
@@ -95,7 +95,7 @@ main() -> nil{
   }
   bb10 {
     value = %15;
-    %17 = println(value) -> bb11;
+    %17 = invoke-direct ballerina/io:println(value) -> bb11;
   }
   bb11 {
     return;

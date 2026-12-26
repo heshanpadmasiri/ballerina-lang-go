@@ -23,7 +23,7 @@ main() -> nil{
   bb2 {
     %5 = ConstantLoad false
     %6 = %5;
-    %7 = mark(%6) -> bb4;
+    %7 = invoke-direct $anon/.:mark(%6) -> bb4;
   }
   bb3 {
     %1 = %2;
@@ -36,7 +36,7 @@ main() -> nil{
   bb5 {
     %8 = ConstantLoad true
     %9 = %8;
-    %10 = mark(%9) -> bb7;
+    %10 = invoke-direct $anon/.:mark(%9) -> bb7;
   }
   bb6 {
     a = %1;
@@ -73,12 +73,12 @@ main() -> nil{
   bb13 {
     %19 = ConstantLoad true
     %20 = %19;
-    %21 = mark(%20) -> bb16;
+    %21 = invoke-direct $anon/.:mark(%20) -> bb16;
   }
   bb14 {
     %22 = ConstantLoad false
     %23 = %22;
-    %24 = mark(%23) -> bb17;
+    %24 = invoke-direct $anon/.:mark(%23) -> bb17;
   }
   bb15 {
     %12 = %17;
@@ -119,12 +119,12 @@ main() -> nil{
   bb23 {
     %33 = ConstantLoad false
     %34 = %33;
-    %35 = mark(%34) -> bb26;
+    %35 = invoke-direct $anon/.:mark(%34) -> bb26;
   }
   bb24 {
     %36 = ConstantLoad true
     %37 = %36;
-    %38 = mark(%37) -> bb27;
+    %38 = invoke-direct $anon/.:mark(%37) -> bb27;
   }
   bb25 {
     %26 = %31;
@@ -145,17 +145,17 @@ main() -> nil{
   bb29 {
     d = %40;
     %51 = a;
-    %52 = println(%51) -> bb35;
+    %52 = invoke-direct ballerina/io:println(%51) -> bb35;
   }
   bb30 {
     %44 = ConstantLoad false
     %45 = %44;
-    %46 = mark(%45) -> bb33;
+    %46 = invoke-direct $anon/.:mark(%45) -> bb33;
   }
   bb31 {
     %47 = ConstantLoad false
     %48 = %47;
-    %49 = mark(%48) -> bb34;
+    %49 = invoke-direct $anon/.:mark(%48) -> bb34;
   }
   bb32 {
     %40 = %42;
@@ -171,18 +171,18 @@ main() -> nil{
   }
   bb35 {
     %53 = b;
-    %54 = println(%53) -> bb36;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb36;
   }
   bb36 {
     %55 = c;
-    %56 = println(%55) -> bb37;
+    %56 = invoke-direct ballerina/io:println(%55) -> bb37;
   }
   bb37 {
     %57 = d;
-    %58 = println(%57) -> bb38;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb38;
   }
   bb38 {
-    %59 = println(calls) -> bb39;
+    %59 = invoke-direct ballerina/io:println(calls) -> bb39;
   }
   bb39 {
     return;

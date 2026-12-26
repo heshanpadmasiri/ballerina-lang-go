@@ -31,12 +31,12 @@ show(any) -> nil{
   bb0 {
     %2 = v is object { int marker; xml value }
     %3 = %2;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %5 = v is object { string marker; xml value }
     %6 = %5;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     return;
@@ -52,15 +52,15 @@ main() -> nil{
     %6 = newObject $anon/.:XmlArg
     %7 = ConstantLoad <nil>
     %8 = %7;
-    %9 = elements(x,%8) -> bb1;
+    %9 = invoke-direct ballerina/lang.xml:elements(x,%8) -> bb1;
   }
   bb1 {
     %10 = fp $anon/.:$xmlStep$main$0
-    %11 = map(%9,%10) -> bb2;
+    %11 = invoke-direct ballerina/lang.xml:map(%9,%10) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad 1
-    %13 = %6.init(%11,%12) -> bb3;
+    %13 = invoke-direct $anon/.:XmlArg.init(%6,%11,%12) -> bb3;
   }
   bb3 {
     %15 = %13 is nil
@@ -76,7 +76,7 @@ main() -> nil{
   }
   bb6 {
     s = %14;
-    %17 = show(s) -> bb7;
+    %17 = invoke-direct $anon/.:show(s) -> bb7;
   }
   bb7 {
     %18 = s is object { int marker; xml value }
@@ -86,13 +86,13 @@ main() -> nil{
     PushScopeFrame 7
     %1 = ConstantLoad value
     %0 = (1, s)[%1];
-    %2 = println(%0) -> bb9;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb9;
   }
   bb9 {
     %4 = ConstantLoad marker
     %3 = (1, s)[%4];
     %5 = %3;
-    %6 = println(%5) -> bb10;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb10;
   }
   bb10 {
     PopScopeFrame
@@ -106,7 +106,7 @@ main() -> nil{
 }
 $xmlStep$main$0(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])

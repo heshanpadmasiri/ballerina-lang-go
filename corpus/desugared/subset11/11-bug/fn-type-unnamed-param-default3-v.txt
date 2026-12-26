@@ -125,138 +125,61 @@
           (simple-var-ref (position 40:36 40:39) add (position 40:36 40:39)))))
       (expression-stmt (position 41:5 41:22)
         (invocation (position 41:5 41:21) io (position 41:5 41:7) println (position 41:8 41:15) (
-          (expression-thunk (position 41:16 41:20)
-          (var-def (position 41:16 41:20)
-            (variable (position 41:16 41:20) $desugar$0 (position <built-in>) (expr
-              (invocation (position 41:16 41:20) $default$0 (position <built-in>) ()))))
-          (var-def (position 41:16 41:20)
-            (variable (position 41:16 41:20) $desugar$1 (position <built-in>) (expr
-              (invocation (position 41:16 41:20) $default$1 (position <built-in>) ()))))
-          (invocation (position 41:16 41:20) f1 (position 41:16 41:18) (
-            (simple-var-ref (position 41:16 41:20) $desugar$0 (position <built-in>))
-            (simple-var-ref (position 41:16 41:20) $desugar$1 (position <built-in>))))))))
+          (invocation (position 41:16 41:20) f1 (position 41:16 41:18) ( <default> (position 41:16 41:20) <default> (position 41:16 41:20))))))
       (expression-stmt (position 42:5 42:23)
         (invocation (position 42:5 42:22) io (position 42:5 42:7) println (position 42:8 42:15) (
-          (expression-thunk (position 42:16 42:21)
-          (var-def (position 42:19 42:20)
-            (variable (position 42:19 42:20) $desugar$2 (position <built-in>) (expr
-              (literal (position 42:19 42:20) 1))))
-          (var-def (position 42:16 42:21)
-            (variable (position 42:16 42:21) $desugar$3 (position <built-in>) (expr
-              (invocation (position 42:16 42:21) $default$1 (position <built-in>) ()))))
           (invocation (position 42:16 42:21) f1 (position 42:16 42:18) (
-            (simple-var-ref (position 42:19 42:20) $desugar$2 (position <built-in>))
-            (simple-var-ref (position 42:16 42:21) $desugar$3 (position <built-in>))))))))
+            (literal (position 42:19 42:20) 1) <default> (position 42:16 42:21))))))
       (var-def (position 44:5 44:42)
         (variable (position 44:5 44:42) f2 (position 44:33 44:35) (type
           (user-defined-type (position 44:5 44:32) UnnamedBeforeUnnamedDefault (position 44:5 44:32))) (expr
           (simple-var-ref (position 44:38 44:41) add (position 44:38 44:41)))))
       (expression-stmt (position 45:5 45:23)
         (invocation (position 45:5 45:22) io (position 45:5 45:7) println (position 45:8 45:15) (
-          (expression-thunk (position 45:16 45:21)
-          (var-def (position 45:19 45:20)
-            (variable (position 45:19 45:20) $desugar$4 (position <built-in>) (expr
-              (literal (position 45:19 45:20) 1))))
-          (var-def (position 45:16 45:21)
-            (variable (position 45:16 45:21) $desugar$5 (position <built-in>) (expr
-              (invocation (position 45:16 45:21) $default$2 (position <built-in>) ()))))
           (invocation (position 45:16 45:21) f2 (position 45:16 45:18) (
-            (simple-var-ref (position 45:19 45:20) $desugar$4 (position <built-in>))
-            (simple-var-ref (position 45:16 45:21) $desugar$5 (position <built-in>))))))))
+            (literal (position 45:19 45:20) 1) <default> (position 45:16 45:21))))))
       (var-def (position 47:5 47:33)
         (variable (position 47:5 47:33) f3 (position 47:24 47:26) (type
           (user-defined-type (position 47:5 47:23) AllUnnamedDefaults (position 47:5 47:23))) (expr
           (simple-var-ref (position 47:29 47:32) add (position 47:29 47:32)))))
       (expression-stmt (position 48:5 48:22)
         (invocation (position 48:5 48:21) io (position 48:5 48:7) println (position 48:8 48:15) (
-          (expression-thunk (position 48:16 48:20)
-          (var-def (position 48:16 48:20)
-            (variable (position 48:16 48:20) $desugar$6 (position <built-in>) (expr
-              (invocation (position 48:16 48:20) $default$3 (position <built-in>) ()))))
-          (var-def (position 48:16 48:20)
-            (variable (position 48:16 48:20) $desugar$7 (position <built-in>) (expr
-              (invocation (position 48:16 48:20) $default$4 (position <built-in>) ()))))
-          (invocation (position 48:16 48:20) f3 (position 48:16 48:18) (
-            (simple-var-ref (position 48:16 48:20) $desugar$6 (position <built-in>))
-            (simple-var-ref (position 48:16 48:20) $desugar$7 (position <built-in>))))))))
+          (invocation (position 48:16 48:20) f3 (position 48:16 48:18) ( <default> (position 48:16 48:20) <default> (position 48:16 48:20))))))
       (var-def (position 50:5 50:34)
         (variable (position 50:5 50:34) f4 (position 50:21 50:23) (type
           (user-defined-type (position 50:5 50:20) UnnamedWithRest (position 50:5 50:20))) (expr
           (simple-var-ref (position 50:26 50:33) addRest (position 50:26 50:33)))))
       (expression-stmt (position 51:5 51:23)
         (invocation (position 51:5 51:22) io (position 51:5 51:7) println (position 51:8 51:15) (
-          (expression-thunk (position 51:16 51:21)
-          (var-def (position 51:19 51:20)
-            (variable (position 51:19 51:20) $desugar$8 (position <built-in>) (expr
-              (literal (position 51:19 51:20) 1))))
-          (var-def (position 51:16 51:21)
-            (variable (position 51:16 51:21) $desugar$9 (position <built-in>) (expr
-              (invocation (position 51:16 51:21) $default$5 (position <built-in>) ()))))
           (invocation (position 51:16 51:21) f4 (position 51:16 51:18) (
-            (simple-var-ref (position 51:19 51:20) $desugar$8 (position <built-in>))
-            (simple-var-ref (position 51:16 51:21) $desugar$9 (position <built-in>))))))))
+            (literal (position 51:19 51:20) 1) <default> (position 51:16 51:21))))))
       (var-def (position 53:5 53:33)
         (variable (position 53:5 53:33) f5 (position 53:21 53:23) (type
           (user-defined-type (position 53:5 53:20) UnnamedInMiddle (position 53:5 53:20))) (expr
           (simple-var-ref (position 53:26 53:32) digits (position 53:26 53:32)))))
       (expression-stmt (position 54:5 54:26)
         (invocation (position 54:5 54:25) io (position 54:5 54:7) println (position 54:8 54:15) (
-          (expression-thunk (position 54:16 54:24)
-          (var-def (position 54:19 54:20)
-            (variable (position 54:19 54:20) $desugar$10 (position <built-in>) (expr
-              (literal (position 54:19 54:20) 1))))
-          (var-def (position 54:22 54:23)
-            (variable (position 54:22 54:23) $desugar$11 (position <built-in>) (expr
-              (literal (position 54:22 54:23) 2))))
-          (var-def (position 54:16 54:24)
-            (variable (position 54:16 54:24) $desugar$12 (position <built-in>) (expr
-              (invocation (position 54:16 54:24) $default$6 (position <built-in>) (
-                (simple-var-ref (position 54:19 54:20) $desugar$10 (position <built-in>)))))))
           (invocation (position 54:16 54:24) f5 (position 54:16 54:18) (
-            (simple-var-ref (position 54:19 54:20) $desugar$10 (position <built-in>))
-            (simple-var-ref (position 54:22 54:23) $desugar$11 (position <built-in>))
-            (simple-var-ref (position 54:16 54:24) $desugar$12 (position <built-in>))))))))
+            (literal (position 54:19 54:20) 1)
+            (literal (position 54:22 54:23) 2) <default> (position 54:16 54:24))))))
       (var-def (position 56:5 56:46)
         (variable (position 56:5 56:46) f6 (position 56:34 56:36) (type
           (user-defined-type (position 56:5 56:33) DefaultUsesNamedAfterUnnamed (position 56:5 56:33))) (expr
           (simple-var-ref (position 56:39 56:45) digits (position 56:39 56:45)))))
       (expression-stmt (position 57:5 57:26)
         (invocation (position 57:5 57:25) io (position 57:5 57:7) println (position 57:8 57:15) (
-          (expression-thunk (position 57:16 57:24)
-          (var-def (position 57:19 57:20)
-            (variable (position 57:19 57:20) $desugar$13 (position <built-in>) (expr
-              (literal (position 57:19 57:20) 1))))
-          (var-def (position 57:22 57:23)
-            (variable (position 57:22 57:23) $desugar$14 (position <built-in>) (expr
-              (literal (position 57:22 57:23) 2))))
-          (var-def (position 57:16 57:24)
-            (variable (position 57:16 57:24) $desugar$15 (position <built-in>) (expr
-              (invocation (position 57:16 57:24) $default$7 (position <built-in>) (
-                (simple-var-ref (position 57:22 57:23) $desugar$14 (position <built-in>)))))))
           (invocation (position 57:16 57:24) f6 (position 57:16 57:18) (
-            (simple-var-ref (position 57:19 57:20) $desugar$13 (position <built-in>))
-            (simple-var-ref (position 57:22 57:23) $desugar$14 (position <built-in>))
-            (simple-var-ref (position 57:16 57:24) $desugar$15 (position <built-in>))))))))
+            (literal (position 57:19 57:20) 1)
+            (literal (position 57:22 57:23) 2) <default> (position 57:16 57:24))))))
       (var-def (position 59:5 59:41)
         (variable (position 59:5 59:41) f7 (position 59:29 59:31) (type
           (user-defined-type (position 59:5 59:28) TwoUnnamedBeforeDefault (position 59:5 59:28))) (expr
           (simple-var-ref (position 59:34 59:40) digits (position 59:34 59:40)))))
       (expression-stmt (position 60:5 60:26)
         (invocation (position 60:5 60:25) io (position 60:5 60:7) println (position 60:8 60:15) (
-          (expression-thunk (position 60:16 60:24)
-          (var-def (position 60:19 60:20)
-            (variable (position 60:19 60:20) $desugar$16 (position <built-in>) (expr
-              (literal (position 60:19 60:20) 1))))
-          (var-def (position 60:22 60:23)
-            (variable (position 60:22 60:23) $desugar$17 (position <built-in>) (expr
-              (literal (position 60:22 60:23) 2))))
-          (var-def (position 60:16 60:24)
-            (variable (position 60:16 60:24) $desugar$18 (position <built-in>) (expr
-              (invocation (position 60:16 60:24) $default$8 (position <built-in>) ()))))
           (invocation (position 60:16 60:24) f7 (position 60:16 60:18) (
-            (simple-var-ref (position 60:19 60:20) $desugar$16 (position <built-in>))
-            (simple-var-ref (position 60:22 60:23) $desugar$17 (position <built-in>))
-            (simple-var-ref (position 60:16 60:24) $desugar$18 (position <built-in>))))))))))
+            (literal (position 60:19 60:20) 1)
+            (literal (position 60:22 60:23) 2) <default> (position 60:16 60:24))))))))
   (function (position 19:48 19:49) $default$0 (position 19:48 19:49) () ()
     (block-function-body (position 19:48 19:49)
       (return (position 19:48 19:49)

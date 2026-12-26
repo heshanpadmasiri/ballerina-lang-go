@@ -7,7 +7,7 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad 2
     %6 = %5;
-    %7 = f(%4,%6) -> bb1;
+    %7 = invoke-indirect f(%4,%6) as (, ) -> bb1;
   }
   bb1 {
     return;
@@ -19,7 +19,7 @@ foo([int...]...) -> nil{
     sum = %2;
     %4 = ConstantLoad 0
     $desugar$0 = %4;
-    %6 = length(vals) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:length(vals) -> bb1;
   }
   bb1 {
     $desugar$1 = %6;
@@ -49,7 +49,7 @@ foo([int...]...) -> nil{
   }
   bb4 {
     %11 = sum;
-    %12 = println(%11) -> bb5;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb5;
   }
   bb5 {
     return;

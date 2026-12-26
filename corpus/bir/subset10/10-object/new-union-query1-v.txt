@@ -45,7 +45,7 @@ main() -> nil{
     values = %5;
     %7 = newObject $anon/.:IntList
     $desugar$0 = values;
-    %9 = length($desugar$0) -> bb1;
+    %9 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %9;
@@ -71,11 +71,11 @@ main() -> nil{
     %4 = %3;
     %1 = * %2 %4;
     %5 = %1;
-    %6 = push((1, $desugar$2),%5) -> bb5;
+    %6 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%5) -> bb5;
   }
   bb4 {
     %20 = ConstantLoad 1
-    %21 = %7.init($desugar$2,%20) -> bb6;
+    %21 = invoke-direct $anon/.:IntList.init(%7,$desugar$2,%20) -> bb6;
   }
   bb5 {
     %8 = (1, $desugar$3);
@@ -100,10 +100,10 @@ main() -> nil{
   }
   bb9 {
     l = %22;
-    %25 = l.kind() -> bb10;
+    %25 = invoke-indirect l.kind() as () -> bb10;
   }
   bb10 {
-    %26 = println(%25) -> bb11;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb11;
   }
   bb11 {
     return;

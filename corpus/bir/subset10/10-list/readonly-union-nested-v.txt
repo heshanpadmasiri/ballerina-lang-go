@@ -7,7 +7,7 @@ main() -> nil{
     %4 = ConstantLoad 1
     %5 = newArray [readonly&[int...]...][%4]{%3}
     lists = %5;
-    %7 = println(lists) -> bb1;
+    %7 = invoke-direct ballerina/io:println(lists) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad a
@@ -16,7 +16,7 @@ main() -> nil{
     %11 = ConstantLoad 1
     %12 = newArray [readonly&{| int... |}...][%11]{%10}
     maps = %12;
-    %14 = println(maps) -> bb2;
+    %14 = invoke-direct ballerina/io:println(maps) -> bb2;
   }
   bb2 {
     return;

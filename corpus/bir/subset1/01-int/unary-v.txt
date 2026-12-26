@@ -8,7 +8,7 @@ main() -> nil{
     %6 = %5;
     %1 = + %4 %6;
     %7 = %1;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad 5
@@ -18,7 +18,7 @@ main() -> nil{
     %14 = %13;
     %9 = + %11 %14;
     %15 = %9;
-    %16 = println(%15) -> bb2;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb2;
   }
   bb2 {
     %18 = ConstantLoad 5
@@ -32,7 +32,7 @@ main() -> nil{
     %26 = %20;
     %17 = + %19 %26;
     %27 = %17;
-    %28 = println(%27) -> bb3;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb3;
   }
   bb3 {
     %30 = ConstantLoad 5
@@ -42,7 +42,7 @@ main() -> nil{
     %34 = %33;
     %29 = < %32 %34;
     %35 = %29;
-    %36 = printBoolean(%35) -> bb4;
+    %36 = invoke-direct $anon/.:printBoolean(%35) -> bb4;
   }
   bb4 {
     %38 = ConstantLoad 2
@@ -52,7 +52,7 @@ main() -> nil{
     %42 = %41;
     %37 = >= %39 %42;
     %43 = %37;
-    %44 = printBoolean(%43) -> bb5;
+    %44 = invoke-direct $anon/.:printBoolean(%43) -> bb5;
   }
   bb5 {
     %46 = ConstantLoad false
@@ -62,7 +62,7 @@ main() -> nil{
     %50 = %49;
     %45 = >= %48 %50;
     %51 = %45;
-    %52 = printBoolean(%51) -> bb6;
+    %52 = invoke-direct $anon/.:printBoolean(%51) -> bb6;
   }
   bb6 {
     %54 = ConstantLoad false
@@ -72,7 +72,7 @@ main() -> nil{
     %58 = %57;
     %53 = <= %55 %58;
     %59 = %53;
-    %60 = printBoolean(%59) -> bb7;
+    %60 = invoke-direct $anon/.:printBoolean(%59) -> bb7;
   }
   bb7 {
     return;
@@ -86,7 +86,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -96,7 +96,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 0
     %1 = %0;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb4 {
     PopScopeFrame

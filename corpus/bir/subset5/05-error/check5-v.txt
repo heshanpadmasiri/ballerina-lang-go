@@ -8,7 +8,7 @@ main() -> nil{
     %7 = ConstantLoad x
     %6 = m[%7];
     %8 = %6;
-    %9 = nonNil(%8) -> bb1;
+    %9 = invoke-direct $anon/.:nonNil(%8) -> bb1;
   }
   bb1 {
     %10 = %9 is error
@@ -24,7 +24,7 @@ main() -> nil{
   bb4 {
     %11 = - %5;
     %12 = %11;
-    %13 = println(%12) -> bb5;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb5;
   }
   bb5 {
     return;

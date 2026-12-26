@@ -10,17 +10,17 @@ f(string) -> {| int... |}{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad x
-    %2 = f(%1) -> bb1;
+    %2 = invoke-direct $anon/.:f(%1) -> bb1;
   }
   bb1 {
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     %4 = ConstantLoad a
     %5 = ConstantLoad 2
     %6 = newMap {| int... |}{[%4]=%5}
     m = %6;
-    %8 = println(m) -> bb3;
+    %8 = invoke-direct ballerina/io:println(m) -> bb3;
   }
   bb3 {
     return;

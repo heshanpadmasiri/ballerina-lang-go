@@ -11,15 +11,15 @@ main() -> nil{
     mr = %7;
     m = mr;
     %10 = ConstantLoad extra
-    %11 = remove(m,%10) -> bb1;
+    %11 = invoke-direct ballerina/lang.map:remove(m,%10) -> bb1;
   }
   bb1 {
     %12 = %11;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad otherValue
-    %15 = remove(m,%14) -> bb3;
+    %15 = invoke-direct ballerina/lang.map:remove(m,%14) -> bb3;
   }
   bb3 {
     %16 = %15;

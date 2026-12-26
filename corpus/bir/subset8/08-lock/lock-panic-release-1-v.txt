@@ -28,7 +28,7 @@ main() -> nil{
     GOTO bb1;
   }
   bb1 {
-    %2 = bump() -> bb2;
+    %2 = invoke-direct $anon/.:bump() -> bb2;
   }
   bb2 {
     %1 = %2;
@@ -38,7 +38,7 @@ main() -> nil{
     e = %1;
     %4 = e is error
     %5 = %4;
-    %6 = println(%5) -> bb4;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb4;
   }
   bb4 {
     lock-start "$anon/.:counter" GOTO bb5;
@@ -49,7 +49,7 @@ main() -> nil{
     %2 = %1;
     %0 = + counter %2;
     counter = %0;
-    %3 = println(counter) -> bb6;
+    %3 = invoke-direct ballerina/io:println(counter) -> bb6;
   }
   bb6 {
     PopScopeFrame

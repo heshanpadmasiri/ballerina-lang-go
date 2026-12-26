@@ -21,17 +21,17 @@ observe(future<int>) -> int{
 }
 limitAfterFrom() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:limitAfterFrom:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %8 = ConstantLoad 10
@@ -40,7 +40,7 @@ limitAfterFrom() -> nil{
     %11 = ConstantLoad 3
     %12 = newArray [int, int, int, never...][%11]{%8, %9, %10}
     $desugar$3 = %12;
-    %14 = length($desugar$3) -> bb4;
+    %14 = invoke-direct ballerina/lang.array:length($desugar$3) -> bb4;
   }
   bb4 {
     $desugar$4 = %14;
@@ -49,7 +49,7 @@ limitAfterFrom() -> nil{
     $desugar$5 = %17;
     %20 = ConstantLoad 0
     $desugar$6 = %20;
-    %22 = observe($desugar$1) -> bb5;
+    %22 = invoke-direct $anon/.:observe($desugar$1) -> bb5;
   }
   bb5 {
     $desugar$7 = %22;
@@ -89,7 +89,7 @@ limitAfterFrom() -> nil{
   }
   bb10 {
     r = $desugar$5;
-    %35 = println(r) -> bb14;
+    %35 = invoke-direct ballerina/io:println(r) -> bb14;
   }
   bb11 {
     PushScopeFrame 4
@@ -109,7 +109,7 @@ limitAfterFrom() -> nil{
     %4 = + %5 %7;
     (1, $desugar$8) = %4;
     %8 = (1, i);
-    %9 = push((1, $desugar$5),%8) -> bb13;
+    %9 = invoke-direct ballerina/lang.array:push((1, $desugar$5),%8) -> bb13;
   }
   bb13 {
     %11 = (1, $desugar$6);
@@ -126,17 +126,17 @@ limitAfterFrom() -> nil{
 }
 limitAfterJoin() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:limitAfterJoin:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %8 = ConstantLoad 0
@@ -151,7 +151,7 @@ limitAfterJoin() -> nil{
     %18 = ConstantLoad 3
     %19 = newArray [int, int, int, never...][%18]{%15, %16, %17}
     $desugar$5 = %19;
-    %21 = length($desugar$5) -> bb4;
+    %21 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb4;
   }
   bb4 {
     $desugar$6 = %21;
@@ -171,13 +171,13 @@ limitAfterJoin() -> nil{
     (1, i) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, i)}
-    %3 = push((1, $desugar$4),%2) -> bb8;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%2) -> bb8;
   }
   bb7 {
     %29 = ConstantLoad 0
     %30 = newArray list[%29]{}
     $desugar$8 = %30;
-    %32 = length($desugar$4) -> bb9;
+    %32 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb9;
   }
   bb8 {
     %5 = (1, $desugar$7);
@@ -214,13 +214,13 @@ limitAfterJoin() -> nil{
     %8 = ConstantLoad 3
     %9 = newArray [int, int, int, never...][%8]{%5, %6, %7}
     $desugar$13 = %9;
-    %11 = length($desugar$13) -> bb13;
+    %11 = invoke-direct ballerina/lang.array:length($desugar$13) -> bb13;
   }
   bb12 {
     %39 = ConstantLoad 0
     %40 = newArray list[%39]{}
     $desugar$16 = %40;
-    %42 = length($desugar$8) -> bb20;
+    %42 = invoke-direct ballerina/lang.array:length($desugar$8) -> bb20;
   }
   bb13 {
     $desugar$14 = %11;
@@ -256,7 +256,7 @@ limitAfterJoin() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 2
     %1 = newArray list[%0]{(3, i), (3, j)}
-    %2 = push((3, $desugar$8),%1) -> bb18;
+    %2 = invoke-direct ballerina/lang.array:push((3, $desugar$8),%1) -> bb18;
   }
   bb18 {
     PopScopeFrame
@@ -300,11 +300,11 @@ limitAfterJoin() -> nil{
     %6 ? bb24 : bb26;
   }
   bb23 {
-    %49 = observe($desugar$1) -> bb27;
+    %49 = invoke-direct $anon/.:observe($desugar$1) -> bb27;
   }
   bb24 {
     PushScopeFrame 1
-    %0 = push((2, $desugar$16),(1, $desugar$19)) -> bb25;
+    %0 = invoke-direct ballerina/lang.array:push((2, $desugar$16),(1, $desugar$19)) -> bb25;
   }
   bb25 {
     PopScopeFrame
@@ -339,7 +339,7 @@ limitAfterJoin() -> nil{
     %56 = ConstantLoad 0
     %57 = newArray list[%56]{}
     $desugar$21 = %57;
-    %59 = length($desugar$16) -> bb30;
+    %59 = invoke-direct ballerina/lang.array:length($desugar$16) -> bb30;
   }
   bb30 {
     $desugar$22 = %59;
@@ -371,11 +371,11 @@ limitAfterJoin() -> nil{
     %6 ? bb34 : bb36;
   }
   bb33 {
-    %68 = length($desugar$21) -> bb37;
+    %68 = invoke-direct ballerina/lang.array:length($desugar$21) -> bb37;
   }
   bb34 {
     PushScopeFrame 5
-    %0 = push((2, $desugar$21),(1, $desugar$25)) -> bb35;
+    %0 = invoke-direct ballerina/lang.array:push((2, $desugar$21),(1, $desugar$25)) -> bb35;
   }
   bb35 {
     %2 = (2, $desugar$24);
@@ -418,11 +418,11 @@ limitAfterJoin() -> nil{
     %4 = $desugar$28[%5];
     (1, j) = %4;
     %6 = (1, i);
-    %7 = push((1, $desugar$3),%6) -> bb41;
+    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%6) -> bb41;
   }
   bb40 {
     r = $desugar$3;
-    %76 = println(r) -> bb42;
+    %76 = invoke-direct ballerina/io:println(r) -> bb42;
   }
   bb41 {
     %9 = (1, $desugar$27);
@@ -439,17 +439,17 @@ limitAfterJoin() -> nil{
 }
 inCollect() -> nil{
   bb0 {
-    %1 = createLatch() -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:createLatch() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
     %4 = closure_fp $anon/.:$worker:inCollect:w
     $desugar$2 = %4;
-    %6 = start $desugar$2() isolated=false -> bb2;
+    %6 = start invoke-indirect $desugar$2() as () isolated=false -> bb2;
   }
   bb2 {
     $desugar$1 = %6;
-    %7 = openLatch($desugar$0) -> bb3;
+    %7 = invoke-direct ballerina/lang.__internal:openLatch($desugar$0) -> bb3;
   }
   bb3 {
     %9 = ConstantLoad 0
@@ -461,7 +461,7 @@ inCollect() -> nil{
     %16 = ConstantLoad 3
     %17 = newArray [int, int, int, never...][%16]{%13, %14, %15}
     $desugar$5 = %17;
-    %19 = length($desugar$5) -> bb4;
+    %19 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb4;
   }
   bb4 {
     $desugar$6 = %19;
@@ -481,7 +481,7 @@ inCollect() -> nil{
     (1, i) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, i)}
-    %3 = push((1, $desugar$4),%2) -> bb8;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%2) -> bb8;
   }
   bb7 {
     %26 = ConstantLoad 1
@@ -489,7 +489,7 @@ inCollect() -> nil{
     %28 = ConstantLoad false
     %29 = ConstantLoad 1
     %30 = newArray list[%29]{%28}
-    %31 = queryCollect($desugar$4,%27,%30) -> bb9;
+    %31 = invoke-direct ballerina/lang.__internal:queryCollect($desugar$4,%27,%30) -> bb9;
   }
   bb8 {
     %5 = (1, $desugar$7);
@@ -509,7 +509,7 @@ inCollect() -> nil{
     %37 = newArray [int...][%36]{}
     $desugar$9 = %37;
     $desugar$10 = i;
-    %40 = length($desugar$10) -> bb10;
+    %40 = invoke-direct ballerina/lang.array:length($desugar$10) -> bb10;
   }
   bb10 {
     $desugar$11 = %40;
@@ -527,10 +527,10 @@ inCollect() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$10)[(1, $desugar$12)];
     %1 = %0;
-    %2 = push((1, $desugar$9),%1) -> bb14;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$9),%1) -> bb14;
   }
   bb13 {
-    %47 = length($desugar$9) -> bb15;
+    %47 = invoke-direct ballerina/lang.array:length($desugar$9) -> bb15;
   }
   bb14 {
     %4 = (1, $desugar$12);
@@ -543,7 +543,7 @@ inCollect() -> nil{
   }
   bb15 {
     %48 = %47;
-    %49 = observe($desugar$1) -> bb16;
+    %49 = invoke-direct $anon/.:observe($desugar$1) -> bb16;
   }
   bb16 {
     %50 = %49;
@@ -551,7 +551,7 @@ inCollect() -> nil{
     $desugar$3 = %35;
     total = $desugar$3;
     %52 = total;
-    %53 = println(%52) -> bb17;
+    %53 = invoke-direct ballerina/io:println(%52) -> bb17;
   }
   bb17 {
     return;
@@ -559,13 +559,13 @@ inCollect() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = limitAfterFrom() -> bb1;
+    %1 = invoke-direct $anon/.:limitAfterFrom() -> bb1;
   }
   bb1 {
-    %2 = limitAfterJoin() -> bb2;
+    %2 = invoke-direct $anon/.:limitAfterJoin() -> bb2;
   }
   bb2 {
-    %3 = inCollect() -> bb3;
+    %3 = invoke-direct $anon/.:inCollect() -> bb3;
   }
   bb3 {
     return;
@@ -573,7 +573,7 @@ main() -> nil{
 }
 $worker:inCollect:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1
@@ -583,7 +583,7 @@ $worker:inCollect:w() -> int{
 }
 $worker:limitAfterFrom:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1
@@ -593,7 +593,7 @@ $worker:limitAfterFrom:w() -> int{
 }
 $worker:limitAfterJoin:w() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad 1

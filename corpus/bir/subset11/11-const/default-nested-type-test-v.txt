@@ -4,7 +4,7 @@ main() -> nil{
   bb0 {
     %1 = newMap {| inner: {| ok: boolean, never... |}, never... |}{} defaults{inner=$anon/.:$default$0}
     o = %1;
-    %3 = println(o) -> bb1;
+    %3 = invoke-direct ballerina/io:println(o) -> bb1;
   }
   bb1 {
     return;

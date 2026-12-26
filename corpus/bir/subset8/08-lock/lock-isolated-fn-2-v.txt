@@ -24,11 +24,11 @@ bump() -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = bump() -> bb1;
+    %1 = invoke-direct $anon/.:bump() -> bb1;
   }
   bb1 {
     %2 = %1;
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;

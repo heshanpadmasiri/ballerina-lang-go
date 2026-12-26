@@ -23,7 +23,7 @@ failure() -> int|error{
 }
 checkedOperands() -> int|error{
   bb0 {
-    %3 = boolValue() -> bb1;
+    %3 = invoke-direct $anon/.:boolValue() -> bb1;
   }
   bb1 {
     %4 = %3 is error
@@ -56,7 +56,7 @@ checkedOperands() -> int|error{
     %9 ? bb8 : bb9;
   }
   bb8 {
-    %11 = number() -> bb11;
+    %11 = invoke-direct $anon/.:number() -> bb11;
   }
   bb9 {
     %13 = ConstantLoad 2
@@ -85,10 +85,10 @@ checkedOperands() -> int|error{
     GOTO bb10;
   }
   bb15 {
-    %18 = failure() -> bb18;
+    %18 = invoke-direct $anon/.:failure() -> bb18;
   }
   bb16 {
-    %21 = number() -> bb22;
+    %21 = invoke-direct $anon/.:number() -> bb22;
   }
   bb17 {
     c = %15;
@@ -140,7 +140,7 @@ selectedFailure() -> int|error{
     %2 ? bb1 : bb2;
   }
   bb1 {
-    %4 = failure() -> bb4;
+    %4 = invoke-direct $anon/.:failure() -> bb4;
   }
   bb2 {
     %6 = ConstantLoad 2
@@ -185,7 +185,7 @@ main() -> nil|error{
   }
   bb3 {
     fn = %1;
-    %7 = checkedOperands() -> bb4;
+    %7 = invoke-direct $anon/.:checkedOperands() -> bb4;
   }
   bb4 {
     %8 = %7 is error
@@ -201,18 +201,18 @@ main() -> nil|error{
   }
   bb7 {
     %9 = %6;
-    %10 = println(%9) -> bb8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb8;
   }
   bb8 {
-    %11 = selectedFailure() -> bb9;
+    %11 = invoke-direct $anon/.:selectedFailure() -> bb9;
   }
   bb9 {
     %12 = %11 is error
     %13 = %12;
-    %14 = println(%13) -> bb10;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb10;
   }
   bb10 {
-    %16 = fn() -> bb11;
+    %16 = invoke-indirect fn() as () -> bb11;
   }
   bb11 {
     %17 = %16 is error
@@ -228,7 +228,7 @@ main() -> nil|error{
   }
   bb14 {
     %18 = %15;
-    %19 = println(%18) -> bb15;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb15;
   }
   bb15 {
     return;
@@ -236,7 +236,7 @@ main() -> nil|error{
 }
 $anonFunc$_0() -> int|error{
   bb0 {
-    %2 = number() -> bb1;
+    %2 = invoke-direct $anon/.:number() -> bb1;
   }
   bb1 {
     %3 = %2 is error

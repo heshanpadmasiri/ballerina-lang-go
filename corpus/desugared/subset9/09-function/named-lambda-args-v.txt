@@ -17,15 +17,11 @@
     (return-type-desc (position <built-in>)
       (value-type (position <built-in>) null)))
     (block-function-body (position 26:24 60:2)
-      (var-def (position 27:22 27:23)
-        (variable (position 27:22 27:23) $desugar$0 (position <built-in>)))
-      (assignment (position 27:22 27:23)
-        (simple-var-ref (position 27:22 27:23) $desugar$0 (position <built-in>))
-        (lambda (position 27:22 27:23)
-          (function (position 27:22 27:23) $default$1 (position 27:22 27:23) () ()
-            (block-function-body (position 27:22 27:23)
-              (return (position 27:22 27:23)
-                (literal (position 27:22 27:23) 5))))))
+      (local-param-defaults (position 27:22 27:23)
+      (function (position 27:22 27:23) $default$1 (position 27:22 27:23) () ()
+        (block-function-body (position 27:22 27:23)
+          (return (position 27:22 27:23)
+            (literal (position 27:22 27:23) 5)))))
       (var-def (position 27:5 29:7)
         (variable (position 27:5 29:7) base (position 27:37 27:41) (type
           (function-type (position 27:5 27:36) (
@@ -45,29 +41,20 @@
                   (simple-var-ref (position 28:16 28:17) x (position 28:16 28:17)))))))))
       (expression-stmt (position 30:5 30:24)
         (invocation (position 30:5 30:23) io (position 30:5 30:7) println (position 30:8 30:15) (
-          (expression-thunk (position 30:16 30:22)
-          (var-def (position 30:16 30:22)
-            (variable (position 30:16 30:22) $desugar$1 (position <built-in>) (expr
-              (invocation (position 30:16 30:22) $desugar$0 (position <built-in>) ()))))
-          (invocation (position 30:16 30:22) base (position 30:16 30:20) (
-            (simple-var-ref (position 30:16 30:22) $desugar$1 (position <built-in>))))))))
+          (invocation (position 30:16 30:22) base (position 30:16 30:20) ( <default> (position 30:16 30:22))))))
       (expression-stmt (position 31:5 31:29)
         (invocation (position 31:5 31:28) io (position 31:5 31:7) println (position 31:8 31:15) (
           (invocation (position 31:16 31:27) base (position 31:16 31:20) (
             (literal (position 31:25 31:26) 6))))))
-      (var-def (position 33:38 33:47)
-        (variable (position 33:38 33:47) $desugar$2 (position <built-in>)))
-      (assignment (position 33:38 33:47)
-        (simple-var-ref (position 33:38 33:47) $desugar$2 (position <built-in>))
-        (lambda (position 33:38 33:47)
-          (function (position 33:38 33:47) $default$3 (position 33:38 33:47) (
-            (variable (position 33:38 33:47) first (position <built-in>) (type
-              (value-type (position 33:38 33:47) )))) ()
-            (block-function-body (position 33:38 33:47)
-              (return (position 33:38 33:47)
-                (binary-expr (position 33:38 33:47) +
-                  (simple-var-ref (position 33:38 33:43) first (position 33:38 33:43))
-                  (literal (position 33:46 33:47) 3)))))))
+      (local-param-defaults (position 33:38 33:47)
+      (function (position 33:38 33:47) $default$3 (position 33:38 33:47) (
+        (variable (position 33:38 33:47) first (position <built-in>) (type
+          (value-type (position 33:38 33:47) )))) ()
+        (block-function-body (position 33:38 33:47)
+          (return (position 33:38 33:47)
+            (binary-expr (position 33:38 33:47) +
+              (simple-var-ref (position 33:38 33:43) first (position 33:38 33:43))
+              (literal (position 33:46 33:47) 3))))))
       (var-def (position 33:5 35:7)
         (variable (position 33:5 35:7) localFn (position 33:61 33:68) (type
           (function-type (position 33:5 33:60) (
@@ -95,31 +82,18 @@
                     (simple-var-ref (position 34:20 34:21) y (position 34:20 34:21))))))))))
       (expression-stmt (position 36:5 36:28)
         (invocation (position 36:5 36:27) io (position 36:5 36:7) println (position 36:8 36:15) (
-          (expression-thunk (position 36:16 36:26)
-          (var-def (position 36:24 36:25)
-            (variable (position 36:24 36:25) $desugar$3 (position <built-in>) (expr
-              (literal (position 36:24 36:25) 4))))
-          (var-def (position 36:16 36:26)
-            (variable (position 36:16 36:26) $desugar$4 (position <built-in>) (expr
-              (invocation (position 36:16 36:26) $desugar$2 (position <built-in>) (
-                (simple-var-ref (position 36:24 36:25) $desugar$3 (position <built-in>)))))))
           (invocation (position 36:16 36:26) localFn (position 36:16 36:23) (
-            (simple-var-ref (position 36:24 36:25) $desugar$3 (position <built-in>))
-            (simple-var-ref (position 36:16 36:26) $desugar$4 (position <built-in>))))))))
+            (literal (position 36:24 36:25) 4) <default> (position 36:16 36:26))))))
       (expression-stmt (position 37:5 37:48)
         (invocation (position 37:5 37:47) io (position 37:5 37:7) println (position 37:8 37:15) (
           (invocation (position 37:16 37:46) localFn (position 37:16 37:23) (
             (literal (position 37:32 37:33) 4)
             (literal (position 37:44 37:45) 5))))))
-      (var-def (position 39:22 39:23)
-        (variable (position 39:22 39:23) $desugar$5 (position <built-in>)))
-      (assignment (position 39:22 39:23)
-        (simple-var-ref (position 39:22 39:23) $desugar$5 (position <built-in>))
-        (lambda (position 39:22 39:23)
-          (function (position 39:22 39:23) $default$5 (position 39:22 39:23) () ()
-            (block-function-body (position 39:22 39:23)
-              (return (position 39:22 39:23)
-                (literal (position 39:22 39:23) 7))))))
+      (local-param-defaults (position 39:22 39:23)
+      (function (position 39:22 39:23) $default$5 (position 39:22 39:23) () ()
+        (block-function-body (position 39:22 39:23)
+          (return (position 39:22 39:23)
+            (literal (position 39:22 39:23) 7)))))
       (var-def (position 39:5 39:51)
         (variable (position 39:5 39:51) copied (position 39:37 39:43) (type
           (function-type (position 39:5 39:36) (
@@ -130,12 +104,7 @@
           (simple-var-ref (position 39:46 39:50) base (position 39:46 39:50)))))
       (expression-stmt (position 40:5 40:26)
         (invocation (position 40:5 40:25) io (position 40:5 40:7) println (position 40:8 40:15) (
-          (expression-thunk (position 40:16 40:24)
-          (var-def (position 40:16 40:24)
-            (variable (position 40:16 40:24) $desugar$6 (position <built-in>) (expr
-              (invocation (position 40:16 40:24) $desugar$5 (position <built-in>) ()))))
-          (invocation (position 40:16 40:24) copied (position 40:16 40:22) (
-            (simple-var-ref (position 40:16 40:24) $desugar$6 (position <built-in>))))))))
+          (invocation (position 40:16 40:24) copied (position 40:16 40:22) ( <default> (position 40:16 40:24))))))
       (expression-stmt (position 42:5 42:31)
         (invocation (position 42:5 42:30) io (position 42:5 42:7) println (position 42:8 42:15) (
           (invocation (position 42:16 42:29) takesFn (position 42:16 42:23) (
@@ -235,12 +204,8 @@
     (return-type-desc (position 62:62 62:65)
       (value-type (position 62:62 62:65) int)))
     (block-function-body (position 62:66 64:2)
-      (var-def (position 63:12 63:15)
-        (variable (position 63:12 63:15) $desugar$0 (position <built-in>) (expr
-          (invocation (position 63:12 63:15) $default$10 (position <built-in>) ()))))
       (return (position 63:5 63:16)
-        (invocation (position 63:12 63:15) f (position 63:12 63:13) (
-          (simple-var-ref (position 63:12 63:15) $desugar$0 (position <built-in>)))))))
+        (invocation (position 63:12 63:15) f (position 63:12 63:13) ( <default> (position 63:12 63:15))))))
   (function (position 66:1 75:2) applyFns (position 66:10 66:18) (
     (variable (position 66:19 66:24) a (position 66:23 66:24) (type
       (value-type (position 66:19 66:22) int)))
@@ -335,15 +300,11 @@
             (simple-var-ref (position 82:51 82:54) $desugar$1 (position <built-in>))
             (simple-var-ref (position 82:51 82:54) $desugar$2 (position <built-in>)))
           (block-stmt (position 82:55 84:6)
-            (var-def (position 82:30 82:31)
-              (variable (position 82:30 82:31) $desugar$3 (position <built-in>)))
-            (assignment (position 82:30 82:31)
-              (simple-var-ref (position 82:30 82:31) $desugar$3 (position <built-in>))
-              (lambda (position 82:30 82:31)
-                (function (position 82:30 82:31) $default$12 (position 82:30 82:31) () ()
-                  (block-function-body (position 82:30 82:31)
-                    (return (position 82:30 82:31)
-                      (literal (position 82:30 82:31) 5))))))
+            (local-param-defaults (position 82:30 82:31)
+            (function (position 82:30 82:31) $default$12 (position 82:30 82:31) () ()
+              (block-function-body (position 82:30 82:31)
+                (return (position 82:30 82:31)
+                  (literal (position 82:30 82:31) 5)))))
             (var-def (position 82:13 82:47)
               (variable (position 82:13 82:47) fn (position 82:45 82:47) (type
                 (function-type (position 82:13 82:44) (

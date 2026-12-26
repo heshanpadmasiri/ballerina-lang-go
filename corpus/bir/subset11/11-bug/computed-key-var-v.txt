@@ -7,10 +7,10 @@ main() -> nil{
     c = %3;
     %5 = closure_fp $anon/.:$anonFunc$_0
     f = %5;
-    %7 = f() -> bb1;
+    %7 = invoke-indirect f() as () -> bb1;
   }
   bb1 {
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

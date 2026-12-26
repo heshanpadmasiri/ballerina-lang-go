@@ -9,7 +9,7 @@ class MyListener {
       _ = svc;
       _ = attachPoint;
       %6 = ConstantLoad attached
-      %7 = svc.onAttach(%6) -> bb1;
+      %7 = invoke-indirect svc.onAttach(%6) as (message) -> bb1;
     }
     bb1 {
       %8 = ConstantLoad s
@@ -22,7 +22,7 @@ class MyListener {
     bb0 {
       _ = svc;
       %4 = ConstantLoad detached
-      %5 = svc.onDetach(%4) -> bb1;
+      %5 = invoke-indirect svc.onDetach(%4) as (message) -> bb1;
     }
     bb1 {
       %6 = ConstantLoad <nil>
@@ -35,7 +35,7 @@ class MyListener {
   gracefulStop() -> nil|error{
     bb0 {
       %2 = ConstantLoad graceful stop
-      %3 = println(%2) -> bb1;
+      %3 = invoke-direct ballerina/io:println(%2) -> bb1;
     }
     bb1 {
       return;
@@ -45,7 +45,7 @@ class MyListener {
   immediateStop() -> nil|error{
     bb0 {
       %2 = ConstantLoad immediate Stop
-      %3 = println(%2) -> bb1;
+      %3 = invoke-direct ballerina/io:println(%2) -> bb1;
     }
     bb1 {
       return;
@@ -64,7 +64,7 @@ class MyListener {
   start() -> nil|error{
     bb0 {
       %2 = ConstantLoad listener start
-      %3 = println(%2) -> bb1;
+      %3 = invoke-direct ballerina/io:println(%2) -> bb1;
     }
     bb1 {
       return;
@@ -91,7 +91,7 @@ class MyListener {
     }
     bb2 {
       PushScopeFrame 1
-      %0 = (1, svc).trigger((1, message)) -> bb3;
+      %0 = invoke-indirect (1, svc).trigger((1, message)) as (message) -> bb3;
     }
     bb3 {
       PopScopeFrame
@@ -110,7 +110,7 @@ class $service$0 {
   onAttach(string) -> nil{
     bb0 {
       %3 = ConstantLoad listener-> 
-      %4 = println(%3,message) -> bb1;
+      %4 = invoke-direct ballerina/io:println(%3,message) -> bb1;
     }
     bb1 {
       return;
@@ -120,7 +120,7 @@ class $service$0 {
   onDetach(string) -> nil{
     bb0 {
       %3 = ConstantLoad listener-> 
-      %4 = println(%3,message) -> bb1;
+      %4 = invoke-direct ballerina/io:println(%3,message) -> bb1;
     }
     bb1 {
       return;
@@ -130,7 +130,7 @@ class $service$0 {
   trigger(string) -> nil{
     bb0 {
       %3 = ConstantLoad trigger-> 
-      %4 = println(%3,message) -> bb1;
+      %4 = invoke-direct ballerina/io:println(%3,message) -> bb1;
     }
     bb1 {
       return;
@@ -140,7 +140,7 @@ class $service$0 {
 main() -> nil{
   bb0 {
     %1 = ConstantLoad foo
-    %2 = l.trigger(%1) -> bb1;
+    %2 = invoke-indirect l.trigger(%1) as (message) -> bb1;
   }
   bb1 {
     return;
@@ -158,7 +158,7 @@ $gracefulStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -174,7 +174,7 @@ $gracefulStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.gracefulStop() -> bb5;
+    %3 = invoke-indirect $listener.gracefulStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -207,7 +207,7 @@ $immediateStop() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -223,7 +223,7 @@ $immediateStop() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.immediateStop() -> bb5;
+    %3 = invoke-indirect $listener.immediateStop() as () -> bb5;
   }
   bb4 {
     return;
@@ -256,7 +256,7 @@ $start() -> nil|error{
     $desugar$0 = $moduleListeners;
     %2 = ConstantLoad 0
     $desugar$1 = %2;
-    %4 = length($desugar$0) -> bb1;
+    %4 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %4;
@@ -272,7 +272,7 @@ $start() -> nil|error{
     PushScopeFrame 9
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $listener = %0;
-    %3 = $listener.start() -> bb5;
+    %3 = invoke-indirect $listener.start() as () -> bb5;
   }
   bb4 {
     return;

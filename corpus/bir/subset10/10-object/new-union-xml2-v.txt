@@ -86,60 +86,60 @@ main() -> nil{
     %18 = newObject $anon/.:IntArg
     %19 = ConstantLoad <nil>
     %20 = %19;
-    %21 = elements(x,%20) -> bb1;
+    %21 = invoke-direct ballerina/lang.xml:elements(x,%20) -> bb1;
   }
   bb1 {
     %22 = fp $anon/.:$xmlStep$main$0
-    %23 = map(%21,%22) -> bb2;
+    %23 = invoke-direct ballerina/lang.xml:map(%21,%22) -> bb2;
   }
   bb2 {
     %24 = ConstantLoad <nil>
     %25 = %24;
-    %26 = elements(x,%25) -> bb3;
+    %26 = invoke-direct ballerina/lang.xml:elements(x,%25) -> bb3;
   }
   bb3 {
     %27 = fp $anon/.:$xmlStep$main$1
-    %28 = map(%26,%27) -> bb4;
+    %28 = invoke-direct ballerina/lang.xml:map(%26,%27) -> bb4;
   }
   bb4 {
     %29 = ConstantLoad <nil>
     %30 = %29;
-    %31 = elements(x,%30) -> bb5;
+    %31 = invoke-direct ballerina/lang.xml:elements(x,%30) -> bb5;
   }
   bb5 {
     %32 = fp $anon/.:$xmlStep$main$2
-    %33 = map(%31,%32) -> bb6;
+    %33 = invoke-direct ballerina/lang.xml:map(%31,%32) -> bb6;
   }
   bb6 {
     %34 = ConstantLoad <nil>
     %35 = %34;
-    %36 = elements(x,%35) -> bb7;
+    %36 = invoke-direct ballerina/lang.xml:elements(x,%35) -> bb7;
   }
   bb7 {
     %37 = fp $anon/.:$xmlStep$main$3
-    %38 = map(%36,%37) -> bb8;
+    %38 = invoke-direct ballerina/lang.xml:map(%36,%37) -> bb8;
   }
   bb8 {
     %39 = ConstantLoad <nil>
     %40 = %39;
-    %41 = elements(x,%40) -> bb9;
+    %41 = invoke-direct ballerina/lang.xml:elements(x,%40) -> bb9;
   }
   bb9 {
     %42 = fp $anon/.:$xmlStep$main$4
-    %43 = map(%41,%42) -> bb10;
+    %43 = invoke-direct ballerina/lang.xml:map(%41,%42) -> bb10;
   }
   bb10 {
     %44 = ConstantLoad <nil>
     %45 = %44;
-    %46 = elements(x,%45) -> bb11;
+    %46 = invoke-direct ballerina/lang.xml:elements(x,%45) -> bb11;
   }
   bb11 {
     %47 = fp $anon/.:$xmlStep$main$5
-    %48 = map(%46,%47) -> bb12;
+    %48 = invoke-direct ballerina/lang.xml:map(%46,%47) -> bb12;
   }
   bb12 {
     %49 = ConstantLoad 1
-    %50 = %18.init(%23,%28,%33,%38,%43,%48,%49) -> bb13;
+    %50 = invoke-direct $anon/.:IntArg.init(%18,%23,%28,%33,%38,%43,%48,%49) -> bb13;
   }
   bb13 {
     %52 = %50 is nil
@@ -155,10 +155,10 @@ main() -> nil{
   }
   bb16 {
     o = %51;
-    %54 = kind(o) -> bb17;
+    %54 = invoke-direct $anon/.:kind(o) -> bb17;
   }
   bb17 {
-    %55 = println(%54) -> bb18;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb18;
   }
   bb18 {
     %56 = o is object { int marker; [xml...] values }
@@ -168,7 +168,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad values
     %0 = (1, o)[%1];
-    %2 = println(%0) -> bb20;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb20;
   }
   bb20 {
     PopScopeFrame
@@ -179,60 +179,60 @@ main() -> nil{
     %0 = newObject $anon/.:StringArg
     %1 = ConstantLoad <nil>
     %2 = %1;
-    %3 = elements((1, x),%2) -> bb22;
+    %3 = invoke-direct ballerina/lang.xml:elements((1, x),%2) -> bb22;
   }
   bb22 {
     %4 = fp $anon/.:$xmlStep$main$6
-    %5 = map(%3,%4) -> bb23;
+    %5 = invoke-direct ballerina/lang.xml:map(%3,%4) -> bb23;
   }
   bb23 {
     %6 = ConstantLoad <nil>
     %7 = %6;
-    %8 = elements((1, x),%7) -> bb24;
+    %8 = invoke-direct ballerina/lang.xml:elements((1, x),%7) -> bb24;
   }
   bb24 {
     %9 = fp $anon/.:$xmlStep$main$7
-    %10 = map(%8,%9) -> bb25;
+    %10 = invoke-direct ballerina/lang.xml:map(%8,%9) -> bb25;
   }
   bb25 {
     %11 = ConstantLoad <nil>
     %12 = %11;
-    %13 = elements((1, x),%12) -> bb26;
+    %13 = invoke-direct ballerina/lang.xml:elements((1, x),%12) -> bb26;
   }
   bb26 {
     %14 = fp $anon/.:$xmlStep$main$8
-    %15 = map(%13,%14) -> bb27;
+    %15 = invoke-direct ballerina/lang.xml:map(%13,%14) -> bb27;
   }
   bb27 {
     %16 = ConstantLoad <nil>
     %17 = %16;
-    %18 = elements((1, x),%17) -> bb28;
+    %18 = invoke-direct ballerina/lang.xml:elements((1, x),%17) -> bb28;
   }
   bb28 {
     %19 = fp $anon/.:$xmlStep$main$9
-    %20 = map(%18,%19) -> bb29;
+    %20 = invoke-direct ballerina/lang.xml:map(%18,%19) -> bb29;
   }
   bb29 {
     %21 = ConstantLoad <nil>
     %22 = %21;
-    %23 = elements((1, x),%22) -> bb30;
+    %23 = invoke-direct ballerina/lang.xml:elements((1, x),%22) -> bb30;
   }
   bb30 {
     %24 = fp $anon/.:$xmlStep$main$10
-    %25 = map(%23,%24) -> bb31;
+    %25 = invoke-direct ballerina/lang.xml:map(%23,%24) -> bb31;
   }
   bb31 {
     %26 = ConstantLoad <nil>
     %27 = %26;
-    %28 = elements((1, x),%27) -> bb32;
+    %28 = invoke-direct ballerina/lang.xml:elements((1, x),%27) -> bb32;
   }
   bb32 {
     %29 = fp $anon/.:$xmlStep$main$11
-    %30 = map(%28,%29) -> bb33;
+    %30 = invoke-direct ballerina/lang.xml:map(%28,%29) -> bb33;
   }
   bb33 {
     %31 = ConstantLoad s
-    %32 = %0.init(%5,%10,%15,%20,%25,%30,%31) -> bb34;
+    %32 = invoke-direct $anon/.:StringArg.init(%0,%5,%10,%15,%20,%25,%30,%31) -> bb34;
   }
   bb34 {
     %34 = %32 is nil
@@ -248,10 +248,10 @@ main() -> nil{
   }
   bb37 {
     p = %33;
-    %36 = kind(p) -> bb38;
+    %36 = invoke-direct $anon/.:kind(p) -> bb38;
   }
   bb38 {
-    %37 = println(%36) -> bb39;
+    %37 = invoke-direct ballerina/io:println(%36) -> bb39;
   }
   bb39 {
     %38 = p is object { string marker; [xml...] values }
@@ -261,7 +261,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad values
     %0 = (1, p)[%1];
-    %2 = println(%0) -> bb41;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb41;
   }
   bb41 {
     PopScopeFrame
@@ -276,7 +276,7 @@ main() -> nil{
 }
 $xmlStep$main$0(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -286,7 +286,7 @@ $xmlStep$main$0(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$1(xml:Element) -> xml{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -295,7 +295,7 @@ $xmlStep$main$1(xml:Element) -> xml{
 }
 $xmlStep$main$2(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getDescendants($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getDescendants($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -305,13 +305,13 @@ $xmlStep$main$2(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$3(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
     %4 = ConstantLoad 1
     %5 = %4;
-    %6 = $stepIndex(%3,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:$stepIndex(%3,%5) -> bb2;
   }
   bb2 {
     %0 = %6;
@@ -320,7 +320,7 @@ $xmlStep$main$3(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$4(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -330,13 +330,13 @@ $xmlStep$main$4(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$5(xml:Element) -> xml:Element{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
     %4 = ConstantLoad 0
     %5 = %4;
-    %6 = get(%3,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:get(%3,%5) -> bb2;
   }
   bb2 {
     %0 = %6;
@@ -345,7 +345,7 @@ $xmlStep$main$5(xml:Element) -> xml:Element{
 }
 $xmlStep$main$6(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -355,7 +355,7 @@ $xmlStep$main$6(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$7(xml:Element) -> xml{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -364,7 +364,7 @@ $xmlStep$main$7(xml:Element) -> xml{
 }
 $xmlStep$main$8(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getDescendants($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getDescendants($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -374,13 +374,13 @@ $xmlStep$main$8(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$9(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
     %4 = ConstantLoad 1
     %5 = %4;
-    %6 = $stepIndex(%3,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:$stepIndex(%3,%5) -> bb2;
   }
   bb2 {
     %0 = %6;
@@ -389,7 +389,7 @@ $xmlStep$main$9(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$10(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
@@ -399,13 +399,13 @@ $xmlStep$main$10(xml:Element) -> xml<xml:Element>{
 }
 $xmlStep$main$11(xml:Element) -> xml:Element{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "a"}])
     %4 = ConstantLoad 0
     %5 = %4;
-    %6 = get(%3,%5) -> bb2;
+    %6 = invoke-direct ballerina/lang.xml:get(%3,%5) -> bb2;
   }
   bb2 {
     %0 = %6;
