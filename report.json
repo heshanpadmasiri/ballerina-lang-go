@@ -1,0 +1,1544 @@
+{
+ "run": "32699753eef10e68",
+ "unit": "ballerina-nutcracker/ballerina#1912",
+ "status": "ready",
+ "reason": "",
+ "base": "1fb49d497c3e0aeef98439b274c3a206a430abba",
+ "branches": [
+  {
+   "pr": 1912,
+   "head": "fix/1215",
+   "managed": "shepherd/fix/1215",
+   "original": "ecc4396cca41aadf07c29adc398ba5c84c75dd29",
+   "sha": "d3b660a4355a4527380a668f64700f5bc2e4244f",
+   "tree": "1e82eb0b282f0df13cb1a6774d8ef028b3433d56",
+   "squashed_tree": "1e82eb0b282f0df13cb1a6774d8ef028b3433d56"
+  },
+  {
+   "pr": 1913,
+   "head": "fix/1905",
+   "managed": "shepherd/fix/1905",
+   "original": "8391e0066acd3f4bd5c235be50ff13ab2d2df309",
+   "sha": "2d876a4b2be1a1bd7817029e9bf1c138dc66235a",
+   "tree": "83d26ea65a31ff9752fd8a7c2ee7525a48ce84ba",
+   "squashed_tree": "83d26ea65a31ff9752fd8a7c2ee7525a48ce84ba"
+  },
+  {
+   "pr": 1922,
+   "head": "fix/1226",
+   "managed": "shepherd/fix/1226",
+   "original": "e3214721de2639390aa0bf5ddd376257053b8ace",
+   "sha": "51dcb8f62cab651df56a932dc24bc3a8caff6511",
+   "tree": "87c907e2b52d4600e6ef9238b5ab763baebdd64d",
+   "squashed_tree": "87c907e2b52d4600e6ef9238b5ab763baebdd64d"
+  },
+  {
+   "pr": 1942,
+   "head": "feat/1673",
+   "managed": "shepherd/feat/1673",
+   "original": "2192c6c3eb2c866672343c6e4d317213d6ac02ea",
+   "sha": "4076c5ecc1b575e850d13c5a9dbe33d6b93f98bf",
+   "tree": "7b2c2a035742299ce4f1b36b1caf9172bd1997de",
+   "squashed_tree": "7b2c2a035742299ce4f1b36b1caf9172bd1997de"
+  },
+  {
+   "pr": 1944,
+   "head": "fix/1301",
+   "managed": "shepherd/fix/1301",
+   "original": "b309c3a230d86a1fd7f67a96cfac501b2d99712b",
+   "sha": "15840b6f222b9d9b7c374b4b96509bb79d316f63",
+   "tree": "ec85e7edd65e74ef86e2cb9a183efea0fae202e2",
+   "squashed_tree": "ec85e7edd65e74ef86e2cb9a183efea0fae202e2"
+  },
+  {
+   "pr": 1947,
+   "head": "fix/1223",
+   "managed": "shepherd/fix/1223",
+   "original": "52ed6f6d3731a5f1739b104d02a1aaf3a1cf63c0",
+   "sha": "617c08331d7aa3cb109b0771ad0f4051c528a8de",
+   "tree": "ada6ddb37801c499d92f6469a3fd7cbd88cecbbf",
+   "squashed_tree": "ada6ddb37801c499d92f6469a3fd7cbd88cecbbf"
+  },
+  {
+   "pr": 1949,
+   "head": "fix/1091",
+   "managed": "shepherd/fix/1091",
+   "original": "f8cccd2f44fba2058b02d79a233994d62b0665f2",
+   "sha": "228ba8d44bcf207f43261aeda5f74151dfb4784e",
+   "tree": "2cab4254a92de8a8ddb0c670fb5529f4308d2681",
+   "squashed_tree": "2cab4254a92de8a8ddb0c670fb5529f4308d2681"
+  },
+  {
+   "pr": 1950,
+   "head": "fix/1126",
+   "managed": "shepherd/fix/1126",
+   "original": "ae426dc2271d585fd8a8ed7071ed6caf0c1c85be",
+   "sha": "6161675d5d16188d2d2936cd52bad7809e8ac091",
+   "tree": "4d3071a8691098797086229946e1029af0c9e2b2",
+   "squashed_tree": "4d3071a8691098797086229946e1029af0c9e2b2"
+  },
+  {
+   "pr": 1966,
+   "head": "codex/xml-member-access",
+   "managed": "shepherd/codex/xml-member-access",
+   "original": "881ffd8337830ac176903878961d68723c20fea6",
+   "sha": "58ef5077193408dfd64fed44008e912a210b163d",
+   "tree": "c856825d420957dd27bea0a24a952fdac0034290",
+   "squashed_tree": "c856825d420957dd27bea0a24a952fdac0034290"
+  },
+  {
+   "pr": 1968,
+   "head": "codex/fix-1251-enum-annotations",
+   "managed": "shepherd/codex/fix-1251-enum-annotations",
+   "original": "2eee1645588516733e3e31064751c68575543dfa",
+   "sha": "b5cbe4e5cbee11cefa193a33fdf707d0a0687469",
+   "tree": "70a3cad030c35de3b1765456a2f0f74be46a1894",
+   "squashed_tree": "70a3cad030c35de3b1765456a2f0f74be46a1894"
+  },
+  {
+   "pr": 1970,
+   "head": "claude/table-support-5efdde",
+   "managed": "shepherd/claude/table-support-5efdde",
+   "original": "4df4180cceb6fc157cee340d497968775479913e",
+   "sha": "d5bd6f7c69630afa4d7b96a8e4b752d91a2d8fe4",
+   "tree": "2102f3f2e9c4662f786dbe2f57a2701e90ef3fbd",
+   "squashed_tree": "2102f3f2e9c4662f786dbe2f57a2701e90ef3fbd"
+  },
+  {
+   "pr": 1981,
+   "head": "feat/table-optim",
+   "managed": "shepherd/feat/table-optim",
+   "original": "f151698908538a4166718c6c9ed3ac4c40894dc6",
+   "sha": "f1feb96a56a864013ac8516ea300190a56362859",
+   "tree": "c59d51e6002b754261096714b4913157bf2aaf3c",
+   "squashed_tree": "c59d51e6002b754261096714b4913157bf2aaf3c"
+  },
+  {
+   "pr": 1984,
+   "head": "feat/1742",
+   "managed": "shepherd/feat/1742",
+   "original": "63879ba86a3a66a5cc8701801188b0f031999927",
+   "sha": "ac65b1431cda2f331b60c2ed78744bd193aea5de",
+   "tree": "23b51a0302faa04b2f829efb81d7333a64b3827d",
+   "squashed_tree": "23b51a0302faa04b2f829efb81d7333a64b3827d"
+  },
+  {
+   "pr": 1996,
+   "head": "fix/1337",
+   "managed": "shepherd/fix/1337",
+   "original": "07434d2294e306c264b0ee71bf95bc5542e97d17",
+   "sha": "ba938ef1fc23236177834fb3545a173310f10cb8",
+   "tree": "b6f376bb2600305ce31873310d95e24da70c3fee",
+   "squashed_tree": "b6f376bb2600305ce31873310d95e24da70c3fee"
+  },
+  {
+   "pr": 1999,
+   "head": "fix/1149",
+   "managed": "shepherd/fix/1149",
+   "original": "84ad8730af4ec924f5a1c92152c76f53d983915e",
+   "sha": "71c4ec0fcb2160727ee36185c6a964b749a19278",
+   "tree": "a9a8bbd3c8c36bd0e62f317d4bac71ec5588c1e9",
+   "squashed_tree": "a9a8bbd3c8c36bd0e62f317d4bac71ec5588c1e9"
+  },
+  {
+   "pr": 2032,
+   "head": "fix/1250",
+   "managed": "shepherd/fix/1250",
+   "original": "e480297acf3a3d452399c76cf3a61d6937a8fe07",
+   "sha": "47f676c5d7190916546468bbd9696b84ab4dc30b",
+   "tree": "c4a97fb75bb0029543dbc17e85d6f890031a1eb3",
+   "squashed_tree": "c4a97fb75bb0029543dbc17e85d6f890031a1eb3"
+  },
+  {
+   "pr": 2034,
+   "head": "fix/1982",
+   "managed": "shepherd/fix/1982",
+   "original": "4d434e3bf11383b3dc5b0fd74e7668a9531e6470",
+   "sha": "4cd44a2e4936092800e79d9d7dc6de33aa9b0b5a",
+   "tree": "3e77f4f7511c73574eeae35a8965300b04321169",
+   "squashed_tree": "3e77f4f7511c73574eeae35a8965300b04321169"
+  },
+  {
+   "pr": 2035,
+   "head": "fix/1697",
+   "managed": "shepherd/fix/1697",
+   "original": "c6e4f41dd0c9fbb870e2be83ab7946ca63052103",
+   "sha": "b3d17313333d3923cda039b3fdc36a46e0cad193",
+   "tree": "4f889afc917c103eea91d0ad08b0c7ffd352e91e",
+   "squashed_tree": "4f889afc917c103eea91d0ad08b0c7ffd352e91e"
+  },
+  {
+   "pr": 2037,
+   "head": "chore/agent-cleanup",
+   "managed": "shepherd/chore/agent-cleanup",
+   "original": "165cb4a543350d130726c86dc4ed058252fa27ba",
+   "sha": "a0f188442b4b401a2e77e6e1fcd82a108773fd04",
+   "tree": "db5c1ced5cb57b98d8007fa37d01cd64f4daba3d",
+   "squashed_tree": "db5c1ced5cb57b98d8007fa37d01cd64f4daba3d"
+  },
+  {
+   "pr": 2038,
+   "head": "feat/752",
+   "managed": "shepherd/feat/752",
+   "original": "0e6cf3ede89bb7f23f121429b7347daa94e50615",
+   "sha": "a862bae59f9e421babdaff2dc32241e6cec0cb3d",
+   "tree": "df31e7ac87489712db2cc2444cfab8610c76b6af",
+   "squashed_tree": "df31e7ac87489712db2cc2444cfab8610c76b6af"
+  },
+  {
+   "pr": 2039,
+   "head": "feat/753",
+   "managed": "shepherd/feat/753",
+   "original": "79f73d1cb8c21d05093edea77e4e59770ac01abd",
+   "sha": "0d330abcaec6eeff75f5ba469cc8f092c1abd296",
+   "tree": "b8be52b1c0d8ae2d3973199493928f2dcd799e3c",
+   "squashed_tree": "b8be52b1c0d8ae2d3973199493928f2dcd799e3c"
+  },
+  {
+   "pr": 2040,
+   "head": "feat/754",
+   "managed": "shepherd/feat/754",
+   "original": "f7946b9c350f003f003202f7b9c845673cba96e3",
+   "sha": "84587d013901656ad39d65e0543091ed50d26d70",
+   "tree": "55a399a4abd5df1e55cad9d6c12221767abe60a1",
+   "squashed_tree": "55a399a4abd5df1e55cad9d6c12221767abe60a1"
+  },
+  {
+   "pr": 2041,
+   "head": "fix/1241",
+   "managed": "shepherd/fix/1241",
+   "original": "f3c542f19c56abf5b175f53b0e56bfc294228788",
+   "sha": "d729ada8ed41c38187962ed2150a6669ac1f0915",
+   "tree": "e598b6227186ebbbe21f6827b0d17149130aff9a",
+   "squashed_tree": "e598b6227186ebbbe21f6827b0d17149130aff9a"
+  },
+  {
+   "pr": 2065,
+   "head": "fix/1619",
+   "managed": "shepherd/fix/1619",
+   "original": "ec714b5c363cf40633314f6470d9b5e8b6bc67cf",
+   "sha": "7be6df79bad008e1d1091accb6bef5fbfbb43abd",
+   "tree": "9ce051314dacd34be2abb50242b129c1f47117b0",
+   "squashed_tree": "9ce051314dacd34be2abb50242b129c1f47117b0"
+  },
+  {
+   "pr": 2069,
+   "head": "chore/review-guidelines",
+   "managed": "shepherd/chore/review-guidelines",
+   "original": "80248fbaf24c25373aea176d8b7ae3f0a49ca698",
+   "sha": "e2ffdcb5c607dd0151f1a5d46f8402b2afcd4b8c",
+   "tree": "da2a58dde5dfeb83d49062ea4edb7d4950f0c6a6",
+   "squashed_tree": "da2a58dde5dfeb83d49062ea4edb7d4950f0c6a6"
+  },
+  {
+   "pr": 2074,
+   "head": "fix/1205",
+   "managed": "shepherd/fix/1205",
+   "original": "6a12ddafe037398099255b48cbe88e311153dc33",
+   "sha": "b7e01e4dff65185fda7a41075854c3ef7f7a30a0",
+   "tree": "142c622cbb20dfb1e51b5decfac9b2b14e28f69b",
+   "squashed_tree": "142c622cbb20dfb1e51b5decfac9b2b14e28f69b"
+  },
+  {
+   "pr": 2075,
+   "head": "feat/869",
+   "managed": "shepherd/feat/869",
+   "original": "a0d7ea9beab9c4c604afa3d84e25e781e87569b0",
+   "sha": "7c9409f594bf04f777faebcc9483d93366239487",
+   "tree": "3b3902c5d191b11ad2eb2cf53c9b329393219533",
+   "squashed_tree": "3b3902c5d191b11ad2eb2cf53c9b329393219533"
+  },
+  {
+   "pr": 2085,
+   "head": "fix/1636",
+   "managed": "shepherd/fix/1636",
+   "original": "c52b3ab2ca5f34bff2de69fe94c72fd3ff761345",
+   "sha": "c038e4b9a32b334d1c66c16fd0b5693b7d25d98a",
+   "tree": "1002db52c67aa2b81f63c3aeb15e48eef7ed7266",
+   "squashed_tree": "1002db52c67aa2b81f63c3aeb15e48eef7ed7266"
+  }
+ ],
+ "rebase": {
+  "conflicts": [
+   {
+    "pr": 2037,
+    "commit": "07fa19332886ac3001954c480d4817a24f172c4a",
+    "file": "doc/guides/DEVELOPING.md",
+    "base_commit": "1fb49d497c3e0aeef98439b274c3a206a430abba",
+    "cause": "Main removed the mention of TestJBalUnitBIRTests from the WASM paragraph; #2037 had rewritten the same paragraph.",
+    "resolution": "Kept #2037's paragraph. It no longer lists what CI skips and points to the test-wasm* Makefile targets, so main's intent (no stale TestJBalUnitBIRTests reference) already holds. No reference to that test is left in the repository.",
+    "confidence": "high"
+   }
+  ],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "d3b660a4355a4527380a668f64700f5bc2e4244f",
+    "target": "5365f863b1ed9dd611e642bc598a6496cb28900d",
+    "branch": "shepherd/fix/1215",
+    "why": "Fixtures no longer rely on `!is` removing a mutable class (review comment)."
+   },
+   {
+    "sha": "15840b6f222b9d9b7c374b4b96509bb79d316f63",
+    "target": "53e2b9adbd8783aa810ce999ed1077d11b42a79a",
+    "branch": "shepherd/fix/1301",
+    "why": "Adds Fixes #1994 to the commit message (review comment)."
+   },
+   {
+    "sha": "b5cbe4e5cbee11cefa193a33fdf707d0a0687469",
+    "target": "a93b2ce9dee3b546f1a58560ea5f183fb958424a",
+    "branch": "shepherd/codex/fix-1251-enum-annotations",
+    "why": "Carried over: @deprecated and @display on enums."
+   },
+   {
+    "sha": "d5bd6f7c69630afa4d7b96a8e4b752d91a2d8fe4",
+    "target": "bb236c63618782b1106aed8ba5c7acf8e62d6343",
+    "branch": "shepherd/claude/table-support-5efdde",
+    "why": "Moves the table key type entry to the subset restrictions (review comment)."
+   },
+   {
+    "sha": "ac65b1431cda2f331b60c2ed78744bd193aea5de",
+    "target": "7d6396581201b2c0ba1214bac02ee6ca0e42911a",
+    "branch": "shepherd/feat/1742",
+    "why": "Carried over: NewPlatform takes a config-building function."
+   },
+   {
+    "sha": "ba938ef1fc23236177834fb3545a173310f10cb8",
+    "target": "db62cc73faa79ed46189ca9128cb4cab0a5beb6b",
+    "branch": "shepherd/fix/1337",
+    "why": "Carried over: test comment."
+   },
+   {
+    "sha": "a0f188442b4b401a2e77e6e1fcd82a108773fd04",
+    "target": "8f8503a1dd21f4be9384f4838538c828b087e224",
+    "branch": "shepherd/chore/agent-cleanup",
+    "why": "check_doc_links.py ends a paragraph at each interrupting line (review comment)."
+   },
+   {
+    "sha": "2edc64c9ea057a2ee8de7bce979d210efc78a481",
+    "target": "e9fc5a59a52eb28497933c4e680e965877b11608",
+    "branch": "shepherd/feat/752",
+    "why": "Carried over: drops neverResult and takeNever and corrects the message."
+   },
+   {
+    "sha": "ec2c21986a80acf71d77d9b06ca2775835795603",
+    "target": "b76e2d3198df378e168eb59be379c80e6e22e90a",
+    "branch": "shepherd/feat/752",
+    "why": "Carried over: enum annotation AST goldens from #1968 need the var-def wrapper this commit prints."
+   },
+   {
+    "sha": "a862bae59f9e421babdaff2dc32241e6cec0cb3d",
+    "target": "e9fc5a59a52eb28497933c4e680e965877b11608",
+    "branch": "shepherd/feat/752",
+    "why": "Removes the unused function abort() from nil-conditional-v, as the owner asked."
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1912,
+   "goals": [
+    "A method taken as a function value through field access (obj.method, self.method) works and binds its receiver (spec 6.10)",
+    "Assigning to a method is rejected"
+   ],
+   "non_goals": [
+    "Computing the type of a non-isolated method value once per class",
+    "Making a.get === a.get false",
+    "var f = a.add with a defaultable parameter",
+    "Visibility of private methods outside the class"
+   ],
+   "source": "PR title and body"
+  },
+  {
+   "pr": 1913,
+   "goals": [
+    "Report a builtin type keyword used as an expression as a compile error in every expression position (spec 6.9, 4)",
+    "Rewrite tests and examples that used a keyword as a typedesc"
+   ],
+   "non_goals": [
+    "Changing the parser",
+    "Rejecting named types used as typedescs"
+   ],
+   "source": "PR title and body"
+  },
+  {
+   "pr": 1922,
+   "goals": [
+    "XML templates reject `xmlns=\"\"`, which undeclares the default namespace, so XML that nutcracker itself prints cannot be pasted back into a template. Accept it, with the same result as `xml:fromString` on the same text.",
+    "Keep rejecting a prefixed empty declaration (`xmlns:p=\"\"`), which Namespaces in XML 1.0 §3 forbids."
+   ],
+   "non_goals": [
+    "The `xmlns \"\";` declaration statement keeps its error (`semantics/internal/types/type_resolver.go`). Spec §7.13 does not say whether an empty URI is allowed there.",
+    "No parser, AST, BIR or runtime change. Once the check passed, those stages already handled an empty default namespace."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1942,
+   "goals": [
+    "Make a resource method's object member identity its accessor and path, as spec §5.6.3.5 says (\"uniquely identified within its object by its path and method name\"). Until now, a resource member's name was its accessor plus its position among its type's resource methods (`$resource$get$0`).",
+    "Fix the symptoms listed in #1673:",
+    "Restrict path parameter types to `int|string|float|boolean|decimal`, as jBallerina does, so every path type has a canonical name."
+   ],
+   "non_goals": [
+    "No covariant or contravariant matching of resource paths. A resource provides another only when its accessor, literal segments and path parameter types are equal up to type equality. jBallerina accepts `get [int x]` for `get [byte x]`; we do not (recorded in `subset11.md`).",
+    "HTTP service and client natives still match requests by path at runtime. Only the extern keys change.",
+    "Names that desugar generates (for example, worker closures) are not changed."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1944,
+   "goals": [
+    "Regular-expression templates left the lexer stuck in template mode, so everything after the first `re` template was lexed wrongly. The resulting cascade of syntax-error recoveries made inputs take tens of seconds to minutes.",
+    "Lex and parse source after a `re` template as ordinary code: one \"Regexp parser not implemented\" diagnostic per template, and no syntax errors for well-formed templates.",
+    "Parse the 13 jBallerina inputs that `TestJBalInputsParse` skipped because they hung."
+   ],
+   "non_goals": [
+    "Implementing the regular-expression grammar (#870). Templates still report the unimplemented diagnostic.",
+    "Speeding up the error-recovery search in `parser/error_handler.go`. Each recovery still costs tens of milliseconds; this change only removes the spurious errors that triggered them.",
+    "A template nested in an interpolation's braced content ending the enclosing template (#1943). That lexer defect affects string templates as well and is left as it is."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1947,
+   "goals": [
+    "An object `init` (or the module `init`) may return an error before every field (or module variable) is assigned. The spec only forbids returning nil while a field is potentially uninitialized. Today such programs are rejected with `field 'v' is not initialized` / `variable 'x' is not initialized`.",
+    "Accept a terminal block that ends in `return E` where `E` is statically an error (a literal, a narrowed variable, a distinct error type).",
+    "Accept a terminal block that ends in an always-failing `check E;` statement where `E` is statically `error`.",
+    "Apply both to class fields and to module-level variables, which share the same analysis."
+   ],
+   "non_goals": [
+    "Exits that can return nil stay rejected: `return;`, `return e` with `e: error?`, `return check f()` with `f()` returning `error?`, and falling off the end.",
+    "`fail` and `on fail` are still unimplemented in the frontend, so they are out of scope."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1949,
+   "goals": [
+    "An xml template without an interpolation kept entity and character references as raw text, so `xml `a&amp;b`` held `a&amp;b`, printed `a&amp;amp;b`, and was not `==` to `xml `a${\"&\"}b``. Per spec §6.6.2 the template is XML 1.0 `content`, whose references expand (XML 1.0 §4.1, §4.6) whether or not an interpolation is present.",
+    "Expand `&amp; &lt; &gt; &quot; &apos;`, `&#N;` and `&#xN;` in character data and attribute values of literal xml templates.",
+    "Report an undefined entity, or a character reference outside XML `Char` (including empty `&#;` / `&#x;`), as a compile-time error on both template paths. Before, the literal path accepted it silently and the interpolated path failed at runtime."
+   ],
+   "non_goals": [
+    "Comments, processing instructions and CDATA: references are not expanded there, per XML 1.0.",
+    "The interpolated path still relies on the runtime XML parser to expand references; it only gains the compile-time error.",
+    "Literal and interpolated templates still differ in namespace-attribute synthesis for prefixes declared on an ancestor (#1948)."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1950,
+   "goals": [
+    "Field access on an object type now reports a name that the object type does not declare, as spec §6.10 requires: \"If T is a subtype of the object basic type, then T must have a member with name field-name\".",
+    "`k.zz` on `class K { int n = 1; }` now reports `undefined field 'zz' in object type`. On the base branch it is already rejected, but with the misleading `object member 'zz' is not visible here`. When #1126 was filed, it compiled and printed an empty line.",
+    "The check covers reads, stores (`k.zz = 4`) and compound stores, all of which go through the same branch.",
+    "For a union such as `A|B`, every alternative must declare the member."
+   ],
+   "non_goals": [
+    "False-branch narrowing still uses set difference, not the spec's `−ro` difference. As a result, `else` of `v is P` on `P|Q` narrows to `Q`.",
+    "How a method value (`k.m`) is typed for one object alternative is unchanged. Only which alternatives count changes: empty paths no longer contribute."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1966,
+   "goals": [
+    "Support ordinary XML member reads so programs can select an XML constituent with one integer key. Reads preserve item identity, return empty XML at or above the length, and panic on negative indexes."
+   ],
+   "non_goals": [
+    "XML indexed assignment, multiple keys, or receivers with inhabited non-XML alternatives.",
+    "General XML sequence subtyping, XML langlib callback typing, and the shared evaluation-order correction tracked in #1634."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1968,
+   "goals": [
+    "Preserve annotations on enum declarations so the enum's typedesc supports runtime lookup, evaluates computed annotation values at module initialization, and enforces the `type` attachment point."
+   ],
+   "non_goals": [
+    "Enum-member annotation validation and annotation tag resolution."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1970,
+   "goals": [
+    "Tables stopped at two node-builder stubs, so no table program could compile; this stack adds table values through the whole pipeline and the interpreter.",
+    "Table type descriptors `table<R>`, `table<R> key(ks)`, `table<R> key<K>`, including readonly tables and recursive keyless rows.",
+    "Table constructors, with a contextually expected type and without one (the row type is inferred from the rows).",
+    "Constant, distinct key values in constructors (spec 6.7.3, compared with DeepEquals).",
+    "Member access by key `t[k]` / `t[k1, k2]`, typed `R?`.",
+    "`foreach` over a table, and `lang.table:toArray`, typed `R[]`.",
+    "Equality, `clone`, `toString`/`toBalString`, type tests and casts, `group by` on table keys.",
+    "Table filler values (spec 5.9.1).",
+    "`value:cloneWithType` / `value:fromJsonWithType` to and from table types."
+   ],
+   "non_goals": [
+    "Query expressions that build or iterate tables.",
+    "Other `lang.table` functions (`put`, `add`, `get`, `length`, ...): #577. Only `toArray` is added.",
+    "Table constructors in constant expressions (reported as unimplemented).",
+    "A key specifier on a row type that refers to itself through that table (reported as unimplemented).",
+    "Shape-based type tests on readonly values: #1044, same as maps and lists today.",
+    "Giving a type cast's operand the cast type as its expected type: #1557 (`<table<R>> table [...]` fails like `<R> {...}` does)."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1981,
+   "goals": [
+    "Table member access scanned every member; this makes it constant time for the common case of one key field with a simple type.",
+    "`t[k]` is a hash lookup when the table has one key field whose type is a subtype of `()|boolean|int|float|string`.",
+    "Compiled tables, tables built at runtime from a type, and clones all follow the same rule.",
+    "Lookup results do not change."
+   ],
+   "non_goals": [
+    "Tables with several key fields, or a key type outside that set (such as `decimal`). They keep the linear scan.",
+    "The pairwise duplicate-key check in `cloneWithType` / `fromJsonWithType`.",
+    "Table mutation (`put`, `add`, ...): #577."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1984,
+   "goals": [
+    "Configurable module variables compile since #1741 but every initialization panics at run time; this makes the runtime read their values from the standard Ballerina configuration sources.",
+    "`BAL_CONFIG_VAR_<key>` environment variables, then `-Ckey=value` program arguments (after `--` in `bal run`), then TOML: files in `BAL_CONFIG_FILES`, else `BAL_CONFIG_DATA`, else `./Config.toml`.",
+    "TOML values for scalars, records, maps, lists, tuples, unions, `xml` (from strings) and tables (from arrays of tables), converted to the variable's type as readonly values.",
+    "`bal test` reads the tested module's `tests/Config.toml` (`modules/<name>/tests/Config.toml` for a non-default module).",
+    "Variables addressable as `name`, `module.name` or `org.module.name` depending on whether they are in the root module, the root package or a dependency."
+   ],
+   "non_goals": [
+    "Configuration keys that name no configurable variable are not reported.",
+    "Record fields with defaults still have to be given in TOML (see Foot guns)."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1996,
+   "goals": [
+    "`value:cloneReadOnly` failed to compile (`method not found: cloneReadOnly`); this adds it, implementing ImmutableClone (spec §5.9.2.2).",
+    "Support `value:cloneReadOnly(v)`, the named argument `v = ...`, and `v.cloneReadOnly()`, typed `isolated function (T) returns T & readonly`.",
+    "Reject non-Cloneable arguments with the same diagnostic as `clone`.",
+    "Make a deep copy in which every newly constructed list, map/record, table and XML value is read-only: the readonly flag is on and the inherent type is `T & readonly`. Immutable values are returned as-is, and cycles and shared references are preserved.",
+    "A `cloneReadOnly` call is an isolated expression (§6.15)."
+   ],
+   "non_goals": [
+    "Other unsupported `lang.value` functions (`isReadOnly`, `toJson`, …).",
+    "Using `cloneReadOnly` as a function value. Like every opaque langlib function, it can only be called.",
+    "Changing the mutable `map<string>` attribute-map type of existing read-only XML elements. Only copies made by `cloneReadOnly` get a read-only attribute map.",
+    "Changing `clone`'s observable behaviour."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 1999,
+   "goals": [
+    "A query with a `readonly` expected type, such as `int[] & readonly xs = from int x in [1, 2] select x;`, was rejected at compile time, although spec §6.35 says it constructs a read-only value.",
+    "List and `map` queries construct a read-only value, with a read-only static type, when the list or mapping part of the expected type is a subtype of `readonly`. This covers every supported clause, nested queries, `on conflict`, and targets such as `(int[] & readonly)|string` and `readonly`.",
+    "List constructors with spread members work when the list is read-only. `int[] & readonly r = [...a, 2];` panicked with `cannot mutate readonly value`, and so did `collect [x]`, which is lowered as a spread."
+   ],
+   "non_goals": [
+    "The element type of mutable list query results (#1899). Mutable queries are lowered as before.",
+    "The declared type of a query `let` variable is still not used for its initializer (#1995).",
+    "Mixed unions such as `int[]|(string[] & readonly)`. The query result stays mutable.",
+    "Read-only casts (`<int[] & readonly>[1]`) and checking a `=>` function body against its return type."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2032,
+   "goals": [
+    "The value of a non-`const` annotation that is evaluated at runtime, such as `@info {code: base}`, was mutable and shared its members with module variables. Spec §9.1 applies ImmutableClone to it.",
+    "Annotation values evaluated at runtime are deep read-only copies, made when the module is initialized. This includes values from record defaults and constants that are not folded at compile time, such as xml templates.",
+    "The array of a repeated annotation (`annotation Info[] infos`) is read-only too, for runtime and constant values."
+   ],
+   "non_goals": [
+    "Initialization order through a function call. `@info {list: g()}`, where `g` returns a module variable, is still evaluated before that variable is initialized."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2034,
+   "goals": [
+    "The compiler panicked instead of reporting a diagnostic in two situations:",
+    "a dependently-typed function was used as a function value;",
+    "a dependently-typed or opaque langlib function appeared in the operands of a constructor or `new` expression with several candidate types. This included valid calls such as `new (value:clone(1))`.",
+    "Report `'x' cannot be used as a function value` for any reference to a dependently-typed function used as a value. This is the diagnostic langlib functions already get. It covers user-declared and langlib functions, module-level positions, and references to other modules.",
+    "Compile valid calls to these functions inside candidate trials: object `new` arguments, and mapping and list constructors with several candidate types.",
+    "Document the restriction in `doc/lang/subset11.md`."
+   ],
+   "non_goals": [
+    "Supporting dependently-typed functions as function values (#2031).",
+    "Changing method values: `any f = c.m` for a dependently-typed method already compiles, because the object type includes a synthesized member type for `m`."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2035,
+   "goals": [
+    "**Why:** a type definition that refers to itself through an `xml`, `typedesc` or `error` type parameter crashed the compiler with a Go stack overflow. It now gets a diagnostic.",
+    "With no list, mapping, function, object, stream or future type in between, such a cycle reports the existing `invalid cycle detected for type definition X`. Examples: `type Y xml:Element|xml<Y>;`, `type T typedesc<T>;`, `type E error<E>;`.",
+    "Recursion through a list, mapping, function, object, stream or future type keeps working, for example `error<map<E>>`, `typedesc<T[]>` and `record {| typedesc<R>? t; |}`."
+   ],
+   "non_goals": [
+    "Accepting recursive `xml` or `typedesc` types. The specification allows them (§5.3.2, §8.5), but this PR rejects them and records the rejection as a deviation.",
+    "Reporting these cycles as `UNIMPLEMENTED_ERROR`, as proposed on the issue."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2037,
+   "goals": [
+    "An audit of the contributor and agent docs found stale claims, duplicated rules and conventions that only prose enforced; this corrects the docs and turns the checkable rules into tooling.",
+    "Correct the stale claims in `ARCHITECTURE.md`, `DEVELOPING.md`, `CONTRIBUTING.md`, `PARSER_DESIGN.md`, the migration prompt and the `cst` `Entry` comment.",
+    "Cut `AGENTS.md` down to rules the code cannot show, and move the corpus test rules from an agent skill to `corpus/README.md`.",
+    "Enforce rules that were only written down: no `model.Symbol` map keys, license headers, no JavaScript files, and repository paths in inline code.",
+    "Let `git commit --fixup` pass the commit hook, as `AGENTS.md` asks agents to use it.",
+    "Redraw the architecture diagram as an editable SVG that shows `cst/`, compiler plugins, PAL Net and Config, and `semtypes/` as shared by the compiler and the runtime.",
+    "Make the PR template ask for goals, non goals, design, blast radius, foot guns and tests."
+   ],
+   "non_goals": [
+    "Runtime, language library, standard library, project API and language server findings from the same audit.",
+    "Changing compiler or runtime behaviour. The only Go changes outside `compiler-tools/` are license headers on two `semtypes` tests."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2038,
+   "goals": [
+    "List binding patterns (spec 5.10.1) panicked in the node builder; this makes them work in every host the grammar allows.",
+    "Local and module variable declarations, `foreach`, query `from` / `join` / `let`, and destructuring assignments (`[a, b] = [b, a];`).",
+    "Rest patterns (`[a, ...r]`), nested patterns and wildcards.",
+    "Irrefutability is checked against the matched type; each variable is typed by projection."
+   ],
+   "non_goals": [
+    "Mapping and error binding patterns: #753 and #754, stacked on this PR.",
+    "A rest pattern on a non-atomic list type (union, intersection, `readonly &`, a type narrowed by a type test) reports \"unimplemented\"; `doc/lang/subset11.md` lists the cases.",
+    "Match patterns."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2039,
+   "goals": [
+    "Mapping binding patterns panicked in the node builder; this supports them, with rest patterns, wherever list binding patterns are supported.",
+    "`{a, b: x}` and the varname form `{x}`, nested in any combination with list patterns.",
+    "`{a, ...rest}` binds a new mapping of the fields the pattern does not name."
+   ],
+   "non_goals": [
+    "Error binding patterns: #754, stacked on this PR.",
+    "A rest pattern on a non-atomic mapping type (union of records, `readonly` mapping, mapping constant, type narrowed by a type test) reports \"unimplemented\"."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2040,
+   "goals": [
+    "Error binding patterns panicked in the node builder; this supports them, with rest patterns, in every host list and mapping patterns support.",
+    "`error(m, c, code = k)`, `error E(m, ...)`, and `error(m, ...detail)` binding the unnamed detail fields."
+   ],
+   "non_goals": [
+    "A rest pattern whose detail type is not a single mapping type (for example a union of error types with different details) reports \"unimplemented\"."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2041,
+   "goals": [
+    "Inside a lock, assigning an isolated value to a variable declared outside the lock was rejected with `access of mutable variable` on the variable itself when its type is not isolated, although spec 7.23 allows it."
+   ],
+   "non_goals": [
+    "The left-hand-side shape rule (only a plain variable name) and the isolated right-hand side rule are unchanged."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2065,
+   "goals": [
+    "The lexers accepted characters that are not Ballerina digits, so `0x1Ł` crashed the compiler with `INTERNAL_ERROR` and the invalid escape `\\u{Ł}` compiled.",
+    "Commit 1: check digits on the whole rune. The callers cut it to its low byte, so `Ł` (U+0141) was read as `A` (0x41).",
+    "Commit 2: accept only `0 .. 9` as digits in numeric literals. `1٣` gave the same `INTERNAL_ERROR` because the number scanners accepted every Unicode decimal digit."
+   ],
+   "non_goals": [
+    "Identifiers still accept Unicode digits after their first character.",
+    "Whether a malformed name reference in documentation should be an error at all is unchanged."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2069,
+   "goals": [
+    "No issue tracks this change: it is a review-guideline documentation update, and a search for `review guidelines`, `REVIEW.md` and `reviewer guidelines` found no matching issue.",
+    "Reviewers, human or agent, had almost no written rules in the repository, so each one reviewed and reported differently.",
+    "Add a root `REVIEW.md` that states how to review, how to present findings and what to check.",
+    "Make it the only place for review guidelines. `AGENTS.md` links to it."
+   ],
+   "non_goals": [
+    "No changes to the CodeRabbit or Claude configuration. Both read a root `REVIEW.md` by default.",
+    "Coding rules stay in `AGENTS.md` and `CODING_STYLE.md`. `REVIEW.md` links to them and does not repeat them."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2074,
+   "goals": [
+    "A list constructor expected to be a union was rejected when the only applicable member was a fixed-length list that needs filler values (spec 6.7.1).",
+    "`int[3]|string[] b = [1]` now selects `int[3]` and gives `[1,0,0]`.",
+    "The type resolver has one definition of whether a list or mapping constructor fits its inherent type, used with and without a union.",
+    "Candidate trials keep their own state and never write to the AST."
+   ],
+   "non_goals": [
+    "Listener attach-point selection still uses `semtypes.ListAlternativeAllowsMembers`, which requires the exact member count."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2075,
+   "goals": [
+    "`base16` and `base64` literals parsed but stopped in the node builder, so no program could use them.",
+    "Decode the literals and give them the static and inherent types of spec §6.5.",
+    "Construct the list at run time, and fold it in constants, annotation values and table keys."
+   ],
+   "non_goals": [
+    "Typing a literal in a `const-expr` as a readonly singleton when the expected type is not a subtype of `readonly` (#2046).",
+    "Changing how the parser validates the content. Malformed literals keep their syntax errors.",
+    "A specialised byte-array value or a new BIR instruction."
+   ],
+   "source": "PR body"
+  },
+  {
+   "pr": 2085,
+   "goals": [
+    "Code could read a module variable or class field before `init` assigned it, and saw the zero value of its type instead of a compile error.",
+    "Reject a module variable's initializer, or an annotation value evaluated at run time, that reads a variable only `init` assigns (#1636).",
+    "Reject code in the module `init` that can run this module's functions or methods while a module variable is unassigned (#1637).",
+    "In a class `init`, reject reads of unassigned fields, and other uses of `self` before every field is assigned (§6.8.1.5)."
+   ],
+   "non_goals": [
+    "Following calls to see which variables a function reads. The check is conservative and reports the use in `init`.",
+    "Record field defaults run by a mapping constructor (#2042).",
+    "Reporting fields from an `object-type-inclusion` that the class never initializes (#1729)."
+   ],
+   "source": "PR body"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1912-1",
+   "pr": 1912,
+   "thread_id": "PRRT_kwDOPML5vs7I4t0T",
+   "comment_id": 5054592289,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1912#discussion_r5054592289",
+   "reviewer": "warunalakshitha",
+   "summary": "method-value-isolated2-v relies on `x !is Tagged` removing a mutable class",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Verified against spec 7.12: for a mutable uniform type the read-only difference is T unless T is a subset of S, so a mutable Tagged stays in Tagged|B|C after `x !is Tagged`. Only the removed class matters: with Tagged readonly its values belong to an immutable uniform type, where plain set difference applies. B, C and A need no change. Coverage kept: with the methodValueTypeOfPaths fallback in semtypes/member.go disabled, both fixtures fail (v: expected isolated function, got never).",
+   "fixup": "d3b660a4355a4527380a668f64700f5bc2e4244f",
+   "reply": "[AI RESPONSE] Fixed in {fix:d3b660a4355a4527380a668f64700f5bc2e4244f}: the spec's rule is intended. `Tagged` is now a `readonly class` in both fixtures, so 7.12's read-only difference removes it. `A`, `B` and `C` stay mutable, because nothing needs to remove them. Both fixtures still fail without the fix they cover."
+  },
+  {
+   "id": "1912-g6#1",
+   "pr": 1912,
+   "thread_id": null,
+   "comment_id": null,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1912#issuecomment-8064419361",
+   "reviewer": "warunalakshitha",
+   "summary": "PR body still says the PR is stacked on #1897",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "The body has the line, and the owner's request says #1897 has merged; the PR base is main.",
+   "fixup": null,
+   "reply": "[AI RESPONSE] Fixed: the PR description no longer says it is stacked on #1897."
+  },
+  {
+   "id": "1944-g7#2",
+   "pr": 1944,
+   "thread_id": null,
+   "comment_id": null,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1944#issuecomment-8064251905",
+   "reviewer": "warunalakshitha",
+   "summary": "The PR fixes #1994 but does not close it",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "The fixture regexp-template-after-invalid-token-e holds #1994's shape (an extra `=` before an empty re template, then int y and int z). At this PR it reports one `invalid token` per extra `=` and keeps y and z as ordinary declarations; run on the PR below (#1942) it fails with further syntax errors. The issue text itself was not in the context; the reviewer measured its exact reproducer.",
+   "fixup": "15840b6f222b9d9b7c374b4b96509bb79d316f63",
+   "reply": "[AI RESPONSE] Fixed in {fix:15840b6f222b9d9b7c374b4b96509bb79d316f63}: the commit message and the PR description now say `Fixes #1994`."
+  },
+  {
+   "id": "1970-1",
+   "pr": 1970,
+   "thread_id": "PRRT_kwDOPML5vs7I48sC",
+   "comment_id": 5054694230,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1970#discussion_r5054694230",
+   "reviewer": "warunalakshitha",
+   "summary": "The empty-member key type entry sits under Matching jBallerina",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "The entry describes an implementation limit that rejects valid assignments under 5.4.3, not intended behaviour; the section's own preamble separates retained deviations from temporary restrictions. The jBallerina result is the reviewer's and was not rerun.",
+   "fixup": "d5bd6f7c69630afa4d7b96a8e4b752d91a2d8fe4",
+   "reply": "[AI RESPONSE] Fixed in {fix:d5bd6f7c69630afa4d7b96a8e4b752d91a2d8fe4}: the entry moved to Subset restrictions > Tables."
+  },
+  {
+   "id": "2037-1",
+   "pr": 2037,
+   "thread_id": "PRRT_kwDOPML5vs7I4xH5",
+   "comment_id": 5054614986,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2037#discussion_r5054614986",
+   "reviewer": "warunalakshitha",
+   "summary": "Paragraph-ending lines do not end a block, so code spans pair across them",
+   "status": "to-fix",
+   "priority": "P2",
+   "evidence": "Reproduced: 13 of the new cases fail with the previous script and pass now, including all six of the reviewer's shapes. Over the repository's Markdown files the extracted code spans are identical before and after, and the offline check still passes.",
+   "fixup": "a0f188442b4b401a2e77e6e1fcd82a108773fd04",
+   "reply": "[AI RESPONSE] Fixed in {fix:a0f188442b4b401a2e77e6e1fcd82a108773fd04}: a setext underline, thematic break, heading, block quote, HTML block, list item or table now ends the paragraph, and each table row is its own block, with or without outer pipes. Quote markers are stripped, so an empty line or a list item inside a quote ends the paragraph too. There is a test per shape."
+  },
+  {
+   "thread_id": "PRRT_kwDOPML5vs7I304A",
+   "comment_id": 5054204469,
+   "fixup": "b5cbe4e5cbee11cefa193a33fdf707d0a0687469",
+   "reply": "[AI RESPONSE] Fixed in {fix:b5cbe4e5cbee11cefa193a33fdf707d0a0687469}: `@deprecated` and `@display` on an enum compile again and are ignored, as before this PR, until #1291 defines the predeclared tags. A tag of the same name that the module declares itself still applies, and any other unknown annotation on an enum is still reported.",
+   "id": "1968-1",
+   "pr": 1968,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1968#discussion_r5054204469",
+   "reviewer": "coderabbitai",
+   "summary": "A predeclared tag such as @deprecated on an enum is now rejected with \"Unknown annotation\"",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Reproduced: `@deprecated enum Color {...}` runs at 881ffd833 (#1966) and fails at 2eee16455 and at the pinned stack top. @deprecated and @display compiled on an enum only because every enum annotation was discarded. On a type, const, variable, function, parameter, class, annotation and record field both are already \"Unknown annotation\" before this PR. On an enum member they are accepted, before and after it."
+  },
+  {
+   "thread_id": "PRRT_kwDOPML5vs7Hvt7g",
+   "comment_id": 5022521139,
+   "fixup": "ac65b1431cda2f331b60c2ed78744bd193aea5de",
+   "reply": "[AI RESPONSE] Fixed in {fix:ac65b1431cda2f331b60c2ed78744bd193aea5de}: `palnative.NewPlatform` now takes a function that builds the `pal.Config` from the platform's FS and OS, and all four callers pass one. The test harness and the corpus integration tests build theirs through one helper, `testharness.ConfiguredPlatform`. `TestPal.Platform()` itself still leaves `Config` unset for tests that call it directly.",
+   "id": "1984-1",
+   "pr": 1984,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1984#discussion_r5022521139",
+   "reviewer": "warunalakshitha",
+   "summary": "Config.Get is left nil by the platform constructors and set by each caller",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Verified: palnative.NewPlatform returned Config.Get nil; run.go, test.go and embed.go assigned it afterwards, and testrunner/run_test.go never did. Fixed as the owner decided. The test harness sites now share testharness.ConfiguredPlatform."
+  },
+  {
+   "thread_id": "PRRT_kwDOPML5vs7I3wVn",
+   "comment_id": 5054174098,
+   "fixup": "ba938ef1fc23236177834fb3545a173310f10cb8",
+   "reply": "[AI RESPONSE] Fixed in {fix:ba938ef1fc23236177834fb3545a173310f10cb8}: the test comment now says each clone owns a copy of the source's index.",
+   "id": "1996-1",
+   "pr": 1996,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1996#discussion_r5054174098",
+   "reviewer": "warunalakshitha",
+   "summary": "Test doc still says each clone's index is rebuilt from its rows",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Verified: hashTable.withRows copies the index with maps.Clone(t.index) (values/table.go); nothing rebuilds it from the rows."
+  },
+  {
+   "thread_id": "PRRT_kwDOPML5vs7Ieaw2",
+   "comment_id": 5043089581,
+   "fixup": "2edc64c9ea057a2ee8de7bce979d210efc78a481",
+   "reply": "[AI RESPONSE] Fixed in {fix:2edc64c9ea057a2ee8de7bce979d210efc78a481}: `nil-conditional-v` drops `neverResult` and `takeNever`, because a passing test must not contain code the spec forbids. Other fixtures in this stack that still declare a `never` parameter (`never-var-decl1-e`, `list-rest-never1-e`, `call-arg-never-p`, and the #2039 and #2040 `-never1-e` cases) stay until #2120 is fixed.",
+   "id": "2038-1",
+   "pr": 2038,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2038#discussion_r5043089581",
+   "reviewer": "warunalakshitha",
+   "summary": "nil-conditional-v relies on a never parameter, which the spec forbids",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Verified: the fixture declared `takeNever(never value)` and passed it `abort() ?: 1`. A required parameter must not be of type never, and spec 6.2 makes an expression of static type never an error unless its context permits it. Fixed as the owner decided; the @output lines are unchanged. The now unused abort() is removed in a862bae59f9e421babdaff2dc32241e6cec0cb3d, as the owner asked."
+  },
+  {
+   "thread_id": "PRRT_kwDOPML5vs7GFx2F",
+   "comment_id": 4976878275,
+   "fixup": null,
+   "reply": "",
+   "id": "2085-1",
+   "pr": 2085,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2085#discussion_r4976878275",
+   "reviewer": "warunalakshitha",
+   "summary": "noFunctionType races with type resolution of other modules",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. The race was not re-measured in this run."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2074-g4#1",
+   "pr": 2074,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2074#issuecomment-7967547353",
+   "reviewer": "warunalakshitha",
+   "summary": "Squash the #1205 test commit into the fix it tests",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. AGENTS.md asks each commit to include its tests."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2075-g3#1",
+   "pr": 2075,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2075#issuecomment-8028869692",
+   "reviewer": "warunalakshitha",
+   "summary": "Move the readonly byte-array tests into their fix commit",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Same request as issuecomment-7921581192, repeated in the newer summary."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2069-g2",
+   "pr": 2069,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2069#issuecomment-7757084722",
+   "reviewer": "warunalakshitha",
+   "summary": "Send the review guidelines as a separate PR outside the stack",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1949-held-1",
+   "pr": 1949,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1949#issuecomment-7476040256",
+   "reviewer": "warunalakshitha",
+   "summary": "XML Char check duplicates values.ValidateXMLCharacters",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1950-g6#1",
+   "pr": 1950,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1950#issuecomment-8072638659",
+   "reviewer": "warunalakshitha",
+   "summary": "Cost of pruning on every member lookup",
+   "status": "needs-decision",
+   "priority": "P2",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Same request as issuecomment-7948324932, repeated in the newer summary."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2039-g3#1",
+   "pr": 2039,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2039#issuecomment-7839245356",
+   "reviewer": "warunalakshitha",
+   "summary": "Body closes #753 while match var patterns still fail",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Also listed under \"For a human\" in issuecomment-8023496704."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1942-g7#1",
+   "pr": 1942,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#issuecomment-7906949853",
+   "reviewer": "warunalakshitha",
+   "summary": "PR body Design still cites the [byte] + [int] class",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1922-held-template",
+   "pr": 1922,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1922",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1942-g7#2",
+   "pr": 1942,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1942#issuecomment-7906949853",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1944-g7#1",
+   "pr": 1944,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1944#issuecomment-8064251905",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1947-held-template",
+   "pr": 1947,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1947",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1949-held-template",
+   "pr": 1949,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1949",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1966-g3#1",
+   "pr": 1966,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1966#issuecomment-7918002504",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1968-held-template",
+   "pr": 1968,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1968",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1970-held-template",
+   "pr": 1970,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1970",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1981-held-template",
+   "pr": 1981,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1981",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1996-g4#1",
+   "pr": 1996,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1996#issuecomment-8062678773",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "1999-g3#1",
+   "pr": 1999,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1999#issuecomment-7758459312",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. "
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2032-held-template",
+   "pr": 2032,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2032",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2034-held-template",
+   "pr": 2034,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2034",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  },
+  {
+   "thread_id": null,
+   "comment_id": null,
+   "fixup": null,
+   "reply": "",
+   "id": "2035-held-template",
+   "pr": 2035,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/2035",
+   "reviewer": "warunalakshitha",
+   "summary": "PR description does not use the PR template",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Held by the owner (shepherd-note-held); not acted on. Not in the request context, so the URL is the PR."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./... at each of the 83 autosquashed commits (separate clone)",
+   "ref": "tmp/fix/1636",
+   "exit": 0,
+   "seconds": 1386
+  },
+  {
+   "cmd": "go test -count=1 -timeout 50m -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' -p 2 ./ast/... ./bir/... ./common/... ./context/... ./decimal/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semtypes/... ./cst/... ./values/... ./test_util/... ./testrunner/...",
+   "ref": "shepherd/fix/1636",
+   "exit": 0,
+   "seconds": 92
+  },
+  {
+   "cmd": "go test -count=1 -timeout 50m -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' -p 1 ./birgen/... ./desugar/... ./semantics/...",
+   "ref": "shepherd/fix/1636",
+   "exit": 0,
+   "seconds": 793
+  },
+  {
+   "cmd": "go test -count=1 -timeout 50m -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' -p 1 ./corpus/...",
+   "ref": "shepherd/fix/1636",
+   "exit": 0,
+   "seconds": 660
+  },
+  {
+   "cmd": "go test -count=1 -timeout 50m -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' -p 1 ./cli/... ./ls/...",
+   "ref": "shepherd/fix/1636",
+   "exit": 0,
+   "seconds": 305
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1215",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1905",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1226",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1673",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1301",
+   "exit": 0,
+   "seconds": 8
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1223",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1091",
+   "exit": 0,
+   "seconds": 5
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1126",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/xml-member-access",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/codex/fix-1251-enum-annotations",
+   "exit": 0,
+   "seconds": 10
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/claude/table-support-5efdde",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/table-optim",
+   "exit": 0,
+   "seconds": 15
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/1742",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1337",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1149",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1250",
+   "exit": 0,
+   "seconds": 6
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1982",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1697",
+   "exit": 0,
+   "seconds": 4
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/agent-cleanup",
+   "exit": 0,
+   "seconds": 9
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/752",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/753",
+   "exit": 0,
+   "seconds": 14
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/754",
+   "exit": 0,
+   "seconds": 13
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1241",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1619",
+   "exit": 0,
+   "seconds": 7
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/chore/review-guidelines",
+   "exit": 0,
+   "seconds": 3
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1205",
+   "exit": 0,
+   "seconds": 16
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/feat/869",
+   "exit": 0,
+   "seconds": 12
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/fix/1636",
+   "exit": 0,
+   "seconds": 9
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Compared with the PR heads on GitHub, no program changes from accepted to rejected, or from a compile error to a run-time error. Enums with @deprecated or @display change from rejected to accepted.",
+   "why": "This run changes fixtures, goldens, docs, one commit message and a CI script; the carried-over compiler change was checked by the previous run with a matrix of 8 annotation forms on 10 declaration positions, and that matrix was not rerun. The new base changes only CI, benchmark tooling, docs and the language server.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "The five fixes of run 8d99ecd3c71b9756 were rebased with the stack and are unchanged (git range-diff).",
+   "why": "The owner asked to reuse them.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "In method-value-isolated2-v and -e only Tagged became readonly, not all classes as the reviewer's suggestion has it.",
+   "why": "Spec 7.12 only needs the removed class to be immutable, and a mutable A, B and C keep the fixtures closer to #1912's cases.",
+   "alternative": "Make all three classes readonly in both fixtures.",
+   "confidence": "medium"
+  },
+  {
+   "what": "abort() is removed from nil-conditional-v in a separate fixup, not in the carried-over amend! commit.",
+   "why": "Existing commits are not edited after the rebase. Both squash into the same commit.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "check_doc_links.py goes a little beyond the reviewer's prototype: it strips block quote markers, so empty lines, list items and wrapped spans inside quotes pair correctly, and it splits a table header from the paragraph above it.",
+   "why": "They are the same class of defect: a line that ends a paragraph did not end the block. The reviewer asked to cover each line CommonMark lets interrupt a paragraph.",
+   "alternative": "Take the prototype as posted.",
+   "confidence": "medium"
+  },
+  {
+   "what": "check_doc_links.py still checks code spans inside an HTML block, treats any ordered list number as interrupting a paragraph, and does not require a table's header and delimiter rows to have the same number of cells.",
+   "why": "CommonMark renders the first literally, but the reviewer's probe expects such a path to be reported; the second was already so and the third does not occur in the repository.",
+   "alternative": "Implement the exact rules.",
+   "confidence": "medium"
+  },
+  {
+   "what": "The reviewer's note on #2039 about mapping-never1-v (issuecomment-8023496704) is not in comments.",
+   "why": "The same summary says the never fixtures are now -e, and mapping-never1-e is in the pinned head; the rejection was published on 2026-12-24.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "checks.full was run as three commands that together cover all its packages, plus ./testrunner, ./cli and ./ls.",
+   "why": "To run the parts side by side; the extra packages are touched by #1984 or by the new base.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "golangci-lint, lint-func-usage and lint-symbol-keys were not run, and .github/scripts/test_nightly_perf.py could not run because scipy is not installed here. The other script tests, the repository policy, corpus name and offline doc link checks passed.",
+   "why": "This run changes no Go file. The previous run found the two repository linters fail in this environment.",
+   "alternative": "Let CI run them.",
+   "confidence": "high"
+  },
+  {
+   "what": "Undeclared tags on an enum other than deprecated and display (for example untainted, strand or typeParam) stay \"Unknown annotation\". They were silently accepted before #1968.",
+   "why": "Spec 9.1 names no predeclared tags: the compilation environment decides them, and this repository defines none. #1968 itself names deprecated and display. The other names cannot be told apart from an unknown tag without choosing that list, which is #1291.",
+   "alternative": "Add more names to the switch in isUndefinedPredeclaredTag.",
+   "confidence": "medium"
+  },
+  {
+   "what": "#1968 drops @deprecated and @display from an enum during symbol resolution instead of defining the tags. Their values are not checked, as before the PR.",
+   "why": "Defining the tags needs a predeclared annotation module, types and attach points, and would change every other declaration (#1291). Dropping them in the node builder would also have discarded a module-declared annotation of the same name. Leaving them unresolved crashed semantic analysis.",
+   "alternative": "Do #1291 first and stack #1968 on it.",
+   "confidence": "high"
+  },
+  {
+   "what": "The fix adds a small public method, ast.BLangTypeDefinition.SetAnnotationAttachments.",
+   "why": "The attachment list is private to the ast package, and every attachment must keep a value, so an attachment can only be ignored by removing it. The later request allows the smallest change beyond the PR scope.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "subset11.md is unchanged for the ignored tags.",
+   "why": "The enum behaviour is the same as before #1968, and the document does not list the missing predeclared tags for other declarations either.",
+   "alternative": "Add a bullet under Annotation declarations and attachments.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Harness: TestPal.Platform() keeps its signature. The three sites that set Config.Get by hand now use a new helper, testharness.ConfiguredPlatform.",
+   "why": "Changing the TestPal interface would touch corpus/extern and other test files the PR does not touch. The wrapper TestPals also replace FS after the base platform is built, so a config built inside Platform() would read the wrong FS and working directory.",
+   "alternative": "Give TestPal.Platform() the same newConfig parameter. Tests that call Platform() directly would then have to pass one; today they still get a nil Config.Get.",
+   "confidence": "medium"
+  },
+  {
+   "what": "testrunner/run_test.go, which left Config.Get nil, now passes configurable.NewTestGet for its fixture project.",
+   "why": "It is one of the four callers, and it runs `bal test` projects.",
+   "alternative": "Pass an empty pal.Config, which keeps the nil function.",
+   "confidence": "high"
+  },
+  {
+   "what": "The #1984 fixup targets 0aede24b (-C program arguments), not 78d9c4d9, which introduced Config.",
+   "why": "The changed lines pass programArgs/args, which 0aede24b added, so the later commit in dependency order owns them.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "REVIEW.md (#2069), which cites palnative.NewPlatform as an example of a placeholder field, is unchanged.",
+   "why": "The example describes a past defect and is still accurate as history.",
+   "alternative": "",
+   "confidence": "medium"
+  },
+  {
+   "what": "Findings that appear only in bot review bodies or summary markers are not in comments: 1912-g10 (runner compatibility, unverified isolation finding), 1944-g10 (unverified buffered regexp tail, per-input time bound), and the open markers in 1944-g7 (regexp-mode-after-recovery) and 2037-g5 (doc-links-code-span-shapes).",
+   "why": "The context has no unresolved thread for them. The request says fixes for #1944 and #2037 were published on 2026-12-25, after the heads those two summaries reviewed; those fixes were not re-verified here. One probe of the 1912-g10 isolation claim (narrowing a union with !is) compiled and printed the expected 7, and the 1944-g10 input reported only the unimplemented regexp diagnostic at the stack tip.",
+   "alternative": "",
+   "confidence": "medium"
+  }
+ ],
+ "questions": [],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1912,
+   "field": "body",
+   "old": "- This PR is stacked on #1897 (`exp/parser-rewrite`).\n",
+   "new": "",
+   "why": "#1897 has merged and this PR targets main",
+   "comment": "1912-g6#1"
+  },
+  {
+   "pr": 1944,
+   "field": "body",
+   "old": "- Closes #1301",
+   "new": "- Closes #1301\n- Fixes #1994",
+   "why": "The PR fixes #1994's reproducer",
+   "comment": "1944-g7#2"
+  },
+  {
+   "pr": 1968,
+   "field": "body",
+   "old": "- The node builder adds the enum's declaration metadata to the existing AST node. The Go API signatures are unchanged.",
+   "new": "- The node builder adds the enum's declaration metadata to the existing AST node. `ast.BLangTypeDefinition` gains `SetAnnotationAttachments`; no existing Go API signature changes.",
+   "why": "The fix adds a setter",
+   "comment": "1968-1"
+  },
+  {
+   "pr": 1968,
+   "field": "body",
+   "old": "- `@deprecated` or `@display` on an enum now fails with `Unknown annotation` until the predeclared annotation tags are defined (#1291); before this change the annotation was discarded.",
+   "new": "- `@deprecated` and `@display` on an enum are still discarded until the predeclared annotation tags are defined (#1291), unless the module declares a tag of that name. Any other undeclared tag on an enum now fails with `Unknown annotation`; before this change it was discarded.",
+   "why": "The fix keeps these programs compiling",
+   "comment": "1968-1"
+  },
+  {
+   "pr": 1968,
+   "field": "body",
+   "old": "- Added corpus cases for literal and marker lookup, a computed annotation evaluated before `main`, and an invalid function-only annotation. All three failed as expected before the fix and passed with it.",
+   "new": "- Added corpus cases for literal and marker lookup, a computed annotation evaluated before `main`, and an invalid function-only annotation. All three failed as expected before the fix and passed with it.\n- Added corpus cases for `@deprecated` and `@display` on an enum, a module's own `deprecated` annotation on an enum, and unknown annotations on an enum.",
+   "why": "New tests",
+   "comment": "1968-1"
+  },
+  {
+   "pr": 1984,
+   "field": "body",
+   "old": "- Any host that builds a `pal.Platform` without setting `Config.Get` gets a nil-func panic the first time a configurable variable is initialized. All current hosts (`bal run`, `bal test`, built executables, test harness, corpus integration tests) set it.",
+   "new": "- `palnative.NewPlatform` requires a function that builds the `pal.Config`, so the native hosts (`bal run`, `bal test`, built executables) cannot forget `Config.Get`. A `pal.Platform` built any other way without it, such as the one `TestPal.Platform()` returns, still gets a nil-func panic the first time a configurable variable is initialized. The test harness and corpus integration tests use `testharness.ConfiguredPlatform`, which sets it.",
+   "why": "The foot gun changed with the constructor",
+   "comment": "1984-1"
+  },
+  {
+   "pr": 1984,
+   "field": "body",
+   "old": "  - `cli/internal/executable.Run` takes program arguments.",
+   "new": "  - `platform/palnative`: `NewPlatform` takes a `newConfig func(pal.FS, pal.OS) pal.Config` parameter.\n  - `cli/internal/executable.Run` takes program arguments.",
+   "why": "New public API change",
+   "comment": "1984-1"
+  },
+  {
+   "pr": 2038,
+   "field": "body",
+   "old": "The exceptions are `call-arg-never-p` and `nil-conditional-v`, which relied on `never _ = ...` and now pass the value to a `never` parameter.",
+   "new": "The exceptions are `call-arg-never-p` and `nil-conditional-v`, which relied on `never _ = ...`: the first now passes the value to a `never` parameter, and the second drops the case.",
+   "why": "nil-conditional-v no longer has a never parameter",
+   "comment": "2038-1"
+  }
+ ]
+}
