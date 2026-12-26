@@ -20,6 +20,7 @@ package desugar
 import (
 	"fmt"
 	"maps"
+	"slices"
 	"sync"
 
 	"github.com/ballerina-nutcracker/ballerina/ast"
@@ -1730,7 +1731,8 @@ func desugarClassMethodDefaults(pkgCtx *packageContext, pkg *ast.BLangPackage) {
 		if initFn != nil {
 			pkg.Functions = append(pkg.Functions, desugarFunctionParamDefaults(pkgCtx, initFn, initFn.Symbol(), initFn.Scope())...)
 		}
-		for _, method := range methods {
+		for _, name := range slices.Sorted(maps.Keys(methods)) {
+			method := methods[name]
 			pkg.Functions = append(pkg.Functions, desugarFunctionParamDefaults(pkgCtx, method, method.Symbol(), method.Scope())...)
 		}
 		for _, method := range resourceMethods {
