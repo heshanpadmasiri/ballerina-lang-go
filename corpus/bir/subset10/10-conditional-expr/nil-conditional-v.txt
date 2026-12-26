@@ -22,13 +22,6 @@ rhs() -> int{
     return;
   }
 }
-abort() -> never{
-  bb0 {
-    %1 = ConstantLoad failed
-    %2 = newError error(%1)
-    panic %2;
-  }
-}
 mixedResult(nil|int|string) -> int|string{
   bb0 {
     %3 = value is nil

@@ -29,10 +29,6 @@ function rhs() returns int {
     return 42;
 }
 
-function abort() returns never {
-    panic error("failed");
-}
-
 function mixedResult(int|string? value) returns int|string {
     return value ?: 1;
 }
