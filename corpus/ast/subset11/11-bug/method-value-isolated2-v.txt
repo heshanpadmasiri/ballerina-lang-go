@@ -1,7 +1,7 @@
 (compilation-unit (position 1:1 1:1)
 (package-id $anon . 0.0.0)
   (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
-  (class-definition (position 19:1 25:2) Tagged (position 19:7 19:13)
+  (class-definition (position 19:1 25:2) Tagged (position 19:16 19:22)
     (variable (position 20:5 20:17) tag (position 20:9 20:12) (type
       (value-type (position 20:5 20:8) int)) (expr
       (literal (position 20:15 20:16) 1)))

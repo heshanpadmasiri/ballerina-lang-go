@@ -14,7 +14,7 @@
 // specific language governing permissions and limitations
 // under the License.
 
-class Tagged {
+readonly class Tagged {
     int tag = 1;
 
     isolated function get() returns int {
