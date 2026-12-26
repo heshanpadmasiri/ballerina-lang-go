@@ -1154,14 +1154,17 @@ func localParamDefaults(ctx context, curBB *bir.BIRBasicBlock, stmt *desugar.BLa
 	if capturing {
 		for _, fn := range stmt.Functions {
 			owner.addParamDefault(fn.Symbol())
-			ctx.function().pkgCtx.capturingDefaults[fn.Symbol()] = struct{}{}
 		}
 	} else {
 		owner = ctx
 	}
 	for _, fn := range stmt.Functions {
-		if _, ok := nestedFunction(owner, fn); !ok {
+		generated, ok := nestedFunction(owner, fn)
+		if !ok {
 			return statementEffect{}, false
+		}
+		if generated.isClosure {
+			ctx.function().pkgCtx.capturingDefaults[fn.Symbol()] = struct{}{}
 		}
 	}
 	return statementEffect{block: curBB}, true

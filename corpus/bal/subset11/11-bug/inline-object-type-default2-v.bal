@@ -101,6 +101,13 @@ public function main() {
     }
     io:println(narrowed.run()); // @output 9
 
+    // Only the default of an argument that is given uses a variable of the nested query.
+    var adders = from int i in [1]
+        where i > 0
+        select from int j in [1, 2]
+            select <object {function add(int a = j, int b = 3) returns int;}>new Adder();
+    io:println(adders[0][0].add(4)); // @output 7
+
     // The default uses a variable of a nested query.
     int[][] grouped = from int i in [1]
         where i > 0
@@ -126,6 +133,12 @@ isolated class IsolatedRunner {
 class RunnerGenerator {
     public isolated function next() returns record {|IsolatedRunner value;|}? {
         return {value: new IsolatedRunner()};
+    }
+}
+
+class Adder {
+    function add(int a = 0, int b = 0) returns int {
+        return a + b;
     }
 }
 
