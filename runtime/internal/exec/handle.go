@@ -96,7 +96,10 @@ func newLookupKeyHandle(env *extern.Env, lookupKey string, parentFrame *Frame) (
 	}
 	return newInvokableHandle(
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			return target.invoke(ctx, args, parentFrame)
+			if target.birFn != nil {
+				return executeFunction(ctx, target.birFn, args, parentFrame), nil
+			}
+			return target.native(ctx, args)
 		},
 		reg.GetFunctionDescriptor(lookupKey),
 		0,

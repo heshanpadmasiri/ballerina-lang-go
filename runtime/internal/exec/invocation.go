@@ -50,15 +50,11 @@ type preparedCall struct {
 	args        []values.BalValue
 }
 
-func (t *callTarget) invoke(ctx *extern.Context, args []values.BalValue, parentFrame *Frame) (values.BalValue, error) {
+func (t *callTarget) call(ctx *extern.Context, args []values.BalValue, parentFrame *Frame) values.BalValue {
 	if t.birFn != nil {
-		return executeFunction(ctx, t.birFn, args, parentFrame), nil
+		return executeFunction(ctx, t.birFn, args, parentFrame)
 	}
-	return t.native(ctx, args)
-}
-
-func (c *preparedCall) run(ctx *extern.Context) values.BalValue {
-	result, err := c.target.invoke(ctx, c.args, c.parentFrame)
+	result, err := t.native(ctx, args)
 	if err != nil {
 		panicWithExternError(err)
 	}
@@ -79,22 +75,33 @@ func lookupTarget(reg *modules.Registry, lookupKey string) (callTarget, error) {
 }
 
 func execCall(ctx *extern.Context, call *bir.Call, frame *Frame) *bir.BIRBasicBlock {
-	prepared := prepareInvocation(ctx, call.Invocation, &call.RuntimeData, frame)
-	result := prepared.run(ctx)
+	var result values.BalValue
+	if direct, ok := call.Invocation.(*bir.InvokeDirect); ok {
+		// Most calls are direct. Not preparing them makes programs with many calls about 5% faster.
+		args := extractArgs(ctx, direct.Args, frame)
+		result = directTarget(ctx, direct, &call.RuntimeData).call(ctx, args, nil)
+	} else {
+		prepared := prepareInvocation(ctx, call.Invocation, &call.RuntimeData, frame)
+		result = prepared.target.call(ctx, prepared.args, prepared.parentFrame)
+	}
 	if call.LhsOp != nil {
 		setOperandValue(ctx, call.LhsOp, frame, result)
 	}
 	return call.ThenBB
 }
 
+func directTarget(ctx *extern.Context, direct *bir.InvokeDirect, runtimeData *atomic.Value) *callTarget {
+	if data, ok := runtimeData.Load().(*callData); ok {
+		return &data.target
+	}
+	return resolveTarget(ctx, direct.Function.String(), runtimeData)
+}
+
 func prepareInvocation(ctx *extern.Context, invocation bir.Invocation, runtimeData *atomic.Value, frame *Frame) preparedCall {
 	switch invocation := invocation.(type) {
 	case *bir.InvokeDirect:
 		args := extractArgs(ctx, invocation.Args, frame)
-		if data, ok := runtimeData.Load().(*callData); ok {
-			return preparedCall{target: &data.target, args: args}
-		}
-		return preparedCall{target: resolveTarget(ctx, invocation.Function.String(), runtimeData), args: args}
+		return preparedCall{target: directTarget(ctx, invocation, runtimeData), args: args}
 	case *bir.InvokeIndirect:
 		return prepareIndirect(ctx, invocation, runtimeData, frame)
 	default:
@@ -190,8 +197,7 @@ func fillOmittedArgs(ctx *extern.Context, invocation *bir.InvokeIndirect, args [
 				continue
 			}
 		}
-		call := preparedCall{target: &defaults[i], parentFrame: scope, args: defaultArgs(params[:i], args)}
-		args[i] = call.run(ctx)
+		args[i] = defaults[i].call(ctx, defaultArgs(params[:i], args), scope)
 	}
 }
 

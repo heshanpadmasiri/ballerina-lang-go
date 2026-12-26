@@ -69,7 +69,7 @@ func startFuture(parent *extern.Context, call preparedCall, spawnFrames []callSt
 			}
 			future.Complete(result, panicValue)
 		}()
-		result = call.run(ctx)
+		result = call.target.call(ctx, call.args, call.parentFrame)
 	}
 	if isolated {
 		go run()
