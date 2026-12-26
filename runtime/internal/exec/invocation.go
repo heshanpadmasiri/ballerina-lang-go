@@ -145,7 +145,12 @@ func resolveTarget(ctx *extern.Context, lookupKey string, runtimeData *atomic.Va
 		}
 		updated.defaults = data.defaults
 	}
-	target, err := lookupTarget(ctx.Env.Registry.(*modules.Registry), lookupKey)
+	reg := ctx.Env.Registry.(*modules.Registry)
+	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
+		// Builtins are bound to a runtime, and the instruction can run in another one later.
+		return &callTarget{lookupKey: lookupKey, native: builtin}
+	}
+	target, err := lookupTarget(reg, lookupKey)
 	if err != nil {
 		panicWithExternError(err)
 	}

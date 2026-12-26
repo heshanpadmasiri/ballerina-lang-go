@@ -35,15 +35,10 @@ type InvokableHandle struct {
 	firstParam int
 }
 
-//shallow:allow runtime constructor creates a top-level function handle without a parent frame
 func NewBIRHandle(fn *bir.BIRFunction) *InvokableHandle {
-	return newBIRHandle(fn, nil)
-}
-
-func newBIRHandle(fn *bir.BIRFunction, parentFrame *Frame) *InvokableHandle {
 	return newInvokableHandle(
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			return executeFunction(ctx, fn, args, parentFrame), nil
+			return executeFunction(ctx, fn, args, nil), nil
 		},
 		fn,
 		0,
