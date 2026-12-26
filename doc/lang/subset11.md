@@ -159,8 +159,6 @@ These are intentional departures from the [language specification](https://balle
     - Anonymous functions containing client resource access actions with non-atomic receivers or ambiguous dispatch
 - In a mapping constructor that is a constant expression, a computed key that names a field already supplied by a specific field, a spread field or an earlier computed key is a compile error (duplicate key); the spec describes it as a modification of that field.
 
-- The key type of a [table type descriptor](https://ballerina.io/spec/lang/master/#table-type-descriptor) `table<R> key(ks)` includes the key field types of the empty members of a union `R`, although §5.4.3 gives them no part in it. As a result, valid assignments can be rejected: with `R` having an `int` field `id`, a `table<R|record {| readonly string id; never v; |}> key(id)` is not assignable to `table<R> key<int>`. A [member access](https://ballerina.io/spec/lang/master/#member-access-expr) takes its key type from the members that are not empty, unless the table's type is a union with different key sequences.
-
 - A [range expression](https://ballerina.io/spec/lang/master/#section_6.26) is not a [constant expression](https://ballerina.io/spec/lang/master/#section_6.4), although the `const-expr` grammar lists `range-expr`. A range expression evaluates to an object, and object values are not created at compile time.
 
 - [Member access](https://ballerina.io/spec/lang/master/#member-access-expr) is a compile-time error on a table whose static type has no key specifier or key constraint, such as `table<R>`. The specification does not settle the key constraint of such a table; Nutcracker follows the stricter reading.
@@ -383,6 +381,7 @@ These are intentional departures from the [language specification](https://balle
 - Query expressions that construct or iterate tables are not supported
 - Constants of table type, and table constructors in constant expressions, are not supported
 - A key specifier `key(...)` on a table whose row type is defined recursively through that table type is not supported
+- The key type of a [table type descriptor](https://ballerina.io/spec/lang/master/#table-type-descriptor) `table<R> key(ks)` includes the key field types of the empty members of a union `R`, although §5.4.3 gives them no part in it. As a result, valid assignments can be rejected: with `R` having an `int` field `id`, a `table<R|record {| readonly string id; never v; |}> key(id)` is not assignable to `table<R> key<int>`. A [member access](https://ballerina.io/spec/lang/master/#member-access-expr) takes its key type from the members that are not empty, unless the table's type is a union with different key sequences.
 
 ## Object/class definitions
 
