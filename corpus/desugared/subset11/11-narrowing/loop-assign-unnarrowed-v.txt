@@ -1,0 +1,44 @@
+(package
+  (import-package ballerina io (as io))
+  (function main () (
+    (value-type null))
+    (block-function-body
+      (var-def
+        (variable x (type
+          (union-type
+            (value-type int)
+            (value-type string))) (expr
+          (literal 1))))
+      (var-def
+        (variable count (type
+          (value-type int)) (expr
+          (literal 0))))
+      (if
+        (type-test-expr is
+          (simple-var-ref x)
+          (value-type int))
+        (block-stmt
+          (if
+            (binary-expr ==
+              (simple-var-ref count)
+              (literal 0))
+            (block-stmt
+              (assignment
+                (simple-var-ref x)
+                (literal s))) ())
+          (block-stmt
+            (while
+              (binary-expr <
+                (simple-var-ref count)
+                (literal 2))
+              (block-stmt
+                (compound-assignment +
+                  (simple-var-ref count)
+                  (literal 1))
+                (assignment
+                  (simple-var-ref x)
+                  (simple-var-ref count)))))) ())
+      (block-stmt
+        (expression-stmt
+          (invocation io println (
+            (simple-var-ref x))))))))

@@ -1,0 +1,93 @@
+(first
+  (bb0 () ()
+    (literal 1)
+  )
+)
+(flag
+  (bb0 () ()
+    (literal false)
+  )
+)
+(main
+  (bb0 () (bb1 bb11)
+    (var-def
+      (variable x (type
+        (union-type
+          (value-type int)
+          (value-type string))) (expr
+        (invocation first ()))))
+    (var-def
+      (variable y (type
+        (union-type
+          (union-type
+            (value-type int)
+            (value-type string))
+          (value-type boolean))) (expr
+        (literal 2))))
+    (var-def
+      (variable c (type
+        (value-type boolean)) (expr
+        (invocation flag ()))))
+    (simple-var-ref c)
+  )
+  (bb1 (bb0) (bb2 bb6)
+    (simple-var-ref c)
+  )
+  (bb2 (bb1) (bb3 bb4)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type string))
+  )
+  (bb3 (bb2) ()
+    (return
+      (literal <nil>))
+  )
+  (bb4 (bb2) (bb5)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type int))
+  )
+  (bb5 (bb4) ()
+    (return
+      (literal <nil>))
+  )
+  (bb6 (bb1) (bb7 bb8)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type string))
+  )
+  (bb7 (bb6) ()
+    (return
+      (literal <nil>))
+  )
+  (bb8 (bb6) (bb9)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type int))
+  )
+  (bb9 (bb8) ()
+    (return
+      (literal <nil>))
+  )
+  (bb10 (bb13) ()
+    (var-def
+      (variable z (type
+        (union-type
+          (value-type int)
+          (value-type string))) (expr
+        (simple-var-ref y))))
+    (expression-stmt
+      (invocation io println (
+        (simple-var-ref z))))
+  )
+  (bb11 (bb0) (bb12 bb13)
+    (type-test-expr is
+      (simple-var-ref y)
+      (value-type boolean))
+  )
+  (bb12 (bb11) ()
+    (return
+      (literal <nil>))
+  )
+  (bb13 (bb11) (bb10))
+)

@@ -1,0 +1,87 @@
+(compilation-unit
+(package-id $anon . 0.0.0)
+  (import-package ballerina io (as io))
+  (function main () (
+    (value-type null))
+    (block-function-body
+      (var-def
+        (variable x (type
+          (union-type
+            (value-type int)
+            (value-type string))) (expr
+          (invocation first ()))))
+      (var-def
+        (variable y (type
+          (union-type
+            (union-type
+              (value-type int)
+              (value-type string))
+            (value-type boolean))) (expr
+          (literal 2))))
+      (var-def
+        (variable c (type
+          (value-type boolean)) (expr
+          (invocation flag ()))))
+      (if
+        (simple-var-ref c)
+        (block-stmt
+          (if
+            (simple-var-ref c)
+            (block-stmt
+              (if
+                (type-test-expr is
+                  (simple-var-ref x)
+                  (value-type string))
+                (block-stmt
+                  (return
+                    (literal <nil>))) (
+                (if
+                  (type-test-expr is
+                    (simple-var-ref x)
+                    (value-type int))
+                  (block-stmt
+                    (return
+                      (literal <nil>))) ())))) (
+            (block-stmt
+              (if
+                (type-test-expr is
+                  (simple-var-ref x)
+                  (value-type string))
+                (block-stmt
+                  (return
+                    (literal <nil>))) (
+                (if
+                  (type-test-expr is
+                    (simple-var-ref x)
+                    (value-type int))
+                  (block-stmt
+                    (return
+                      (literal <nil>))) ()))))))) (
+        (block-stmt
+          (if
+            (type-test-expr is
+              (simple-var-ref y)
+              (value-type boolean))
+            (block-stmt
+              (return
+                (literal <nil>))) ())
+          (block-stmt))))
+      (var-def
+        (variable z (type
+          (union-type
+            (value-type int)
+            (value-type string))) (expr
+          (simple-var-ref y))))
+      (expression-stmt
+        (invocation io println (
+          (simple-var-ref z))))))
+  (function first () (
+    (union-type
+      (value-type int)
+      (value-type string)))
+    (expr-function-body
+      (literal 1)))
+  (function flag () (
+    (value-type boolean))
+    (expr-function-body
+      (literal false))))

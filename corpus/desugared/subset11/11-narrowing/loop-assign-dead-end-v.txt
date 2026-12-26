@@ -1,0 +1,80 @@
+(package
+  (import-package ballerina io (as io))
+  (function main () (
+    (value-type null))
+    (block-function-body
+      (var-def
+        (variable x (type
+          (union-type
+            (value-type int)
+            (value-type string))) (expr
+          (literal 1))))
+      (if
+        (type-test-expr is
+          (simple-var-ref x)
+          (value-type int))
+        (block-stmt
+          (var-def
+            (variable $desugar$0 (expr
+              (literal 0))))
+          (var-def
+            (variable $desugar$1 (expr
+              (literal 2))))
+          (while
+            (binary-expr <
+              (simple-var-ref $desugar$0)
+              (simple-var-ref $desugar$1))
+            (block-stmt
+              (var-def
+                (variable i (type
+                  (value-type int)) (expr
+                  (simple-var-ref $desugar$0))))
+              (var-def
+                (variable y (type
+                  (value-type int)) (expr
+                  (binary-expr +
+                    (simple-var-ref x)
+                    (simple-var-ref i)))))
+              (assignment
+                (simple-var-ref x)
+                (invocation next (
+                  (simple-var-ref y))))
+              (if
+                (type-test-expr is
+                  (simple-var-ref x)
+                  (value-type string))
+                (block-stmt
+                  (return
+                    (literal <nil>))) ())
+              (block-stmt
+                (if
+                  (literal true)
+                  (block-stmt
+                    (expression-stmt
+                      (invocation io println (
+                        (binary-expr +
+                          (simple-var-ref x)
+                          (simple-var-ref y)))))
+                    (return
+                      (literal <nil>))) ())
+                (block-stmt))
+              (assignment
+                (simple-var-ref $desugar$0)
+                (binary-expr +
+                  (simple-var-ref $desugar$0)
+                  (numeric-literal 1)))))) ())
+      (block-stmt)))
+  (function next (
+    (variable c (type
+      (value-type int)))) (
+    (union-type
+      (value-type int)
+      (value-type string)))
+    (block-function-body
+      (return
+        (ternary-expr
+          (binary-expr >
+            (simple-var-ref c)
+            (literal 5))
+          (literal s)
+          (simple-var-ref c))))))

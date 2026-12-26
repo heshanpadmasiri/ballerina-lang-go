@@ -1,0 +1,100 @@
+(main
+  (bb0 () (bb1 bb13)
+    (var-def
+      (variable x (type
+        (union-type
+          (value-type int)
+          (value-type string))) (expr
+        (literal 1))))
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type int))
+  )
+  (bb1 (bb0) (bb2))
+  (bb2 (bb1) (bb3 bb4)
+    (binary-expr ..<
+      (literal 0)
+      (literal 2))
+    (var-def
+      (variable i (type
+        (value-type int))))
+  )
+  (bb3 (bb2) (bb5 bb9)
+    (var-def
+      (variable y (type
+        (value-type int)) (expr
+        (binary-expr +
+          (simple-var-ref x)
+          (simple-var-ref i)))))
+    (assignment
+      (simple-var-ref x)
+      (invocation next (
+        (simple-var-ref y))))
+    (binary-expr ==
+      (simple-var-ref i)
+      (literal 0))
+  )
+  (bb4 (bb2) (bb13))
+  (bb5 (bb3) (bb6 bb7)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type string))
+  )
+  (bb6 (bb5) ()
+    (expression-stmt
+      (invocation io println (
+        (literal s))))
+    (return
+      (literal <nil>))
+  )
+  (bb7 (bb5) (bb8)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type int))
+  )
+  (bb8 (bb7) ()
+    (expression-stmt
+      (invocation io println (
+        (simple-var-ref x))))
+    (return
+      (literal <nil>))
+  )
+  (bb9 (bb3) (bb10 bb11)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type string))
+  )
+  (bb10 (bb9) ()
+    (expression-stmt
+      (invocation io println (
+        (literal t))))
+    (return
+      (literal <nil>))
+  )
+  (bb11 (bb9) (bb12)
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type int))
+  )
+  (bb12 (bb11) ()
+    (expression-stmt
+      (invocation io println (
+        (binary-expr +
+          (simple-var-ref x)
+          (literal 1)))))
+    (return
+      (literal <nil>))
+  )
+  (bb13 (bb4 bb0) ())
+)
+(next
+  (bb0 () ()
+    (return
+      (ternary-expr
+        (binary-expr >
+          (simple-var-ref c)
+          (literal 5))
+        (literal s)
+        (simple-var-ref c)))
+  )
+)

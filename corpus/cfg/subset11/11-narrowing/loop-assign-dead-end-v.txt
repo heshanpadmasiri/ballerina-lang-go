@@ -1,0 +1,66 @@
+(main
+  (bb0 () (bb1 bb8)
+    (var-def
+      (variable x (type
+        (union-type
+          (value-type int)
+          (value-type string))) (expr
+        (literal 1))))
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type int))
+  )
+  (bb1 (bb0) (bb2))
+  (bb2 (bb1) (bb3 bb4)
+    (binary-expr ..<
+      (literal 0)
+      (literal 2))
+    (var-def
+      (variable i (type
+        (value-type int))))
+  )
+  (bb3 (bb2) (bb5 bb6)
+    (var-def
+      (variable y (type
+        (value-type int)) (expr
+        (binary-expr +
+          (simple-var-ref x)
+          (simple-var-ref i)))))
+    (assignment
+      (simple-var-ref x)
+      (invocation next (
+        (simple-var-ref y))))
+    (type-test-expr is
+      (simple-var-ref x)
+      (value-type string))
+  )
+  (bb4 (bb2) (bb8))
+  (bb5 (bb3) ()
+    (return
+      (literal <nil>))
+  )
+  (bb6 (bb3) (bb7)
+    (literal true)
+  )
+  (bb7 (bb6) ()
+    (expression-stmt
+      (invocation io println (
+        (binary-expr +
+          (simple-var-ref x)
+          (simple-var-ref y)))))
+    (return
+      (literal <nil>))
+  )
+  (bb8 (bb4 bb0) ())
+)
+(next
+  (bb0 () ()
+    (return
+      (ternary-expr
+        (binary-expr >
+          (simple-var-ref c)
+          (literal 5))
+        (literal s)
+        (simple-var-ref c)))
+  )
+)

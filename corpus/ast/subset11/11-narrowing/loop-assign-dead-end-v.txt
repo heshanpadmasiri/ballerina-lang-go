@@ -1,0 +1,69 @@
+(compilation-unit
+(package-id $anon . 0.0.0)
+  (import-package ballerina io (as io))
+  (function main () (
+    (value-type null))
+    (block-function-body
+      (var-def
+        (variable x (type
+          (union-type
+            (value-type int)
+            (value-type string))) (expr
+          (literal 1))))
+      (if
+        (type-test-expr is
+          (simple-var-ref x)
+          (value-type int))
+        (block-stmt
+          (foreach
+            (var-def
+              (variable i (type
+                (value-type int))))
+            (binary-expr ..<
+              (literal 0)
+              (literal 2))
+            (block-stmt
+              (var-def
+                (variable y (type
+                  (value-type int)) (expr
+                  (binary-expr +
+                    (simple-var-ref x)
+                    (simple-var-ref i)))))
+              (assignment
+                (simple-var-ref x)
+                (invocation next (
+                  (simple-var-ref y))))
+              (if
+                (type-test-expr is
+                  (simple-var-ref x)
+                  (value-type string))
+                (block-stmt
+                  (return
+                    (literal <nil>))) ())
+              (block-stmt
+                (if
+                  (literal true)
+                  (block-stmt
+                    (expression-stmt
+                      (invocation io println (
+                        (binary-expr +
+                          (simple-var-ref x)
+                          (simple-var-ref y)))))
+                    (return
+                      (literal <nil>))) ())
+                (block-stmt))))) ())
+      (block-stmt)))
+  (function next (
+    (variable c (type
+      (value-type int)))) (
+    (union-type
+      (value-type int)
+      (value-type string)))
+    (block-function-body
+      (return
+        (ternary-expr
+          (binary-expr >
+            (simple-var-ref c)
+            (literal 5))
+          (literal s)
+          (simple-var-ref c))))))
