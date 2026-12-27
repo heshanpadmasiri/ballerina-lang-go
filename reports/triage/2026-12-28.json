@@ -1,0 +1,99 @@
+{
+ "generated_at": "2026-12-27T23:39:20Z",
+ "upstream_main": "1fb49d497c3e0aeef98439b274c3a206a430abba",
+ "issues": [
+  {
+   "number": 2131,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2131",
+   "title": "[Bug]: an annotation declared in another file of the same module is \"Unknown annotation\"",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "// ann.bal\ntype Note record {| string text; |};\nannotation Note note on type;\n\n// main.bal\nimport ballerina/io;\n\n@note {text: \"x\"}\ntype Color record { int a = 1; };\n\npublic function main() {\n    Note? n = Color.@note;\n    io:println(n);\n}\n",
+   "output": "error[SEMANTIC_ERROR]: Unknown annotation: note\n --> main.bal:3:1\n  |\n3 | @note {text: \"x\"}\n  | ^^^^^^^^^^^^^^^^^\n\nerror[SEMANTIC_ERROR]: Unknown annotation: note\n --> main.bal:7:15\n  |\n7 |     Note? n = Color.@note;\n  |               ^^^^^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": false,
+   "edge_case_reason": "ordinary multi-file module with a module-level annotation",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces with a two-file package. The same code in one file compiles and prints {\"text\":\"x\"}, so symbol resolution treats the annotation differently per file. Clean-context spec check: \"unclear\". §9.1 says an unqualified annot-tag-reference \"does not refer to an annotation defined within the same module\", which read literally forbids `@note` here, but would also make a module's own annotations unusable and non-public annotations pointless; the reviewer considers it a likely spec defect. If the tag resolves, everything else is valid and the output is {\"text\":\"x\"}. My call: valid, because annotation tags have module scope and file boundaries only affect import prefixes, so accepting one file and rejecting two is wrong under either reading. Please check this judgement, as the spec text does not directly support the issue's claim. No duplicate found.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2128,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2128",
+   "title": "[Bug]: `start` of an isolated function is not isolated when a mutable-typed defaultable argument is omitted",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\nisolated function count(int[] xs = [1, 2]) returns int => xs.length();\n\nisolated function g() returns int|error {\n    future<int> f = start count();\n    return wait f;\n}\n\npublic function main() {\n    io:println(g()); // @output 2\n}\n",
+   "output": "error[SEMANTIC_ERROR]: start action is not isolated\n --> 2128.bal:6:21\n  |\n6 |     future<int> f = start count();\n  |                     ^^^^^^^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs `start` inside an isolated function on a call that omits a defaultable argument of a mutable type",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces: a valid program is rejected. `start count([1, 2])` and a plain `count()` call both compile and print 2. Clean-context spec check: valid, prints 2 (§7.3.5, §7.6: the call is isolated if the function type is isolated and every argument expression is isolated; §5.6.2: a default of an isolated function must itself meet the isolated requirements; a list constructor of isolated members is isolated, §6.2.6). Related to #1627 (same message, no omitted default), not a duplicate.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2127,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2127",
+   "title": "[Bug]: `x is int ? [x, 1] : [0, 0]` is a syntax error",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\npublic function main() {\n    int|string x = 5;\n    int[] a = x is int ? [x, 1] : [0, 0];\n    io:println(a); // @output [5,1]\n}\n",
+   "output": "error[SYNTAX_ERROR]: missing close bracket token\n --> 2127.bal:5:28\n  |\n5 |     int[] a = x is int ? [x, 1] : [0, 0];\n  |                            \n\nerror[SYNTAX_ERROR]: missing semicolon token\n --> 2127.bal:5:28\n  |\n5 |     int[] a = x is int ? [x, 1] : [0, 0];\n  |                            \n\nerror[SYNTAX_ERROR]: invalid expression statement\n --> 2127.bal:5:28\n  |\n5 |     int[] a = x is int ? [x, 1] : [0, 0];\n  |                            ^^^^^^^\n\nerror[SYNTAX_ERROR]: invalid expression statement\n --> 2127.bal:5:35\n  |\n5 |     int[] a = x is int ? [x, 1] : [0, 0];\n  |                                   ^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": false,
+   "edge_case_reason": "ordinary type test in a conditional expression with a list constructor operand",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces: the parser rejects a valid program. With `(x is int) ? ...` it prints [5,1]. Clean-context spec check: valid, prints [5,1] (§6.28, §6.32, §7.12); reading `int?` as an optional type leaves no complete parse, so the conditional is the only one. Related to #1818 and #1957 (other conditional-expression parse errors), not duplicates.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  }
+ ],
+ "undetermined": [
+  {
+   "number": 2087,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2087",
+   "reasoning": "Re-checked because the issue was updated on 2026-12-27; the conclusion is still that it does not reproduce as reported on main 1fb49d497. The rejection came from selfUseChecker in PR #2085, which was closed unmerged on 2026-12-27 and never reached main. On main the program compiles, prints 3, then fails with `error: function not found: g` at A.init, which is the known runtime bug #1394. The replacement PR #2132 (open, head dc51b92bd) says it closes #2087; I built it and ran the reproducer: the compile-time rejection is absent, and it ends in the same #1394 failure. The expected behaviour is valid (earlier clean-context check: §6.8.1.5, §6.16; expected output 3/3). Recommend no category: either leave it open for #2132 to close, or close it now as not reproducible with the remaining failure tracked in #1394."
+  }
+ ],
+ "skipped": [
+  2100,
+  2095,
+  1563,
+  1554,
+  1542,
+  1532,
+  1485,
+  1304
+ ],
+ "notes": "3 issues triaged (all frontend), 1 undetermined, 8 skipped as already reported and unchanged. #2131's validity rests on a judgement call: see its reasoning."
+}
