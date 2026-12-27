@@ -108,6 +108,16 @@ go test ./parser ./nodebuilder ./semantics/internal/cfg ./desugar ./birgen ./cor
 
 These are the packages whose tests compare against golden output and register the `-update` flag to refresh it: `parser` (`corpus/parser` and `parser/testdata/parser`), `nodebuilder` (`corpus/ast`), `semantics/internal/cfg` (`corpus/cfg`), `desugar` (`corpus/desugared`), `birgen` (`corpus/bir`), `corpus` (end-to-end `.txtar` goldens such as `corpus/integration` and `corpus/recovery`), `corpus/extern` (`.txtar` goldens under `corpus/extern/testdata/expected`) and `ls/corpus` (JSON language-server transcripts). Some of these tests (for example `parser`, `nodebuilder` and `birgen`) report a failure for every golden they write, so the command can exit nonzero even when the refresh succeeded; rerun the same packages without `-update` to confirm nothing still fails. Afterward, review `git diff` and revert any drift in goldens you did not mean to change, and check `git status --short` for newly created goldens, which `git diff` does not show. The parser JSON goldens are gitignored, so neither command shows their changes; run `go test ./parser` without `-update` first to list the ones that differ. `corpus/package-resolution` is deliberately left out of the command above: its tests check fixed fixtures rather than golden output, so it doesn't register `-update` — folding it in via a recursive `./corpus/...` would fail with `flag provided but not defined: -update`. Running `-update` against `./...` fails the same way for every other package that doesn't register it (a few unrelated packages, like `projects/centralclient`, do register their own `-update` flag for different fixtures, but that doesn't change which packages participate in golden-output refresh).
 
+#### Duplicate corpus tests
+
+CI fails a pull request when two corpus tests run exactly the same code, including older tests that a refactor made redundant. To check locally:
+
+```bash
+python3 .github/scripts/find_duplicate_corpus_tests.py
+```
+
+The script runs every case on its own against a coverage-instrumented build and compares the basic blocks each one executes in the compiler, runtime and libraries. For each group it prints, keep one test and delete the others with their goldens. Comparison is by basic block, so tests that differ only in which operand of a condition such as `a || b` decided it count as duplicates; combine such cases in one test. Skipped tests are not compared.
+
 ### Benchmarks
 
 ```bash

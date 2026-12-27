@@ -52,6 +52,10 @@ For recovery fixtures, use `go test ./corpus -run 'TestRecovery/<fixture>' -upda
 
 Review the diff against the intended behaviour, then rerun the same selection without `-update` to verify it passes. If regeneration introduces unrelated drift, undo only the changes introduced by that run. Preserve pre-existing staged, unstaged, and untracked work; do not restore whole files that already contained user edits.
 
+## Avoiding duplicate tests
+
+CI rejects corpus tests that execute exactly the same code as another one. Put variations that only change values or names in one fixture rather than several. After a refactor, older tests can become duplicates too. Run `python3 .github/scripts/find_duplicate_corpus_tests.py` to list the groups, keep one test from each, and remove the rest with their goldens in every stage directory.
+
 ## Validating behaviour
 
 Derive expected language behaviour from the Ballerina specification. Use `run-jballerina` as a cross-check, and report disagreements between the specification and jBallerina rather than copying the Java implementation's behaviour into expectations. A regenerated golden records actual output; it does not establish that the output is correct.
