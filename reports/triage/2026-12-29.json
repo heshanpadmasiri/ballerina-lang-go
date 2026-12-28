@@ -1,0 +1,122 @@
+{
+ "generated_at": "2026-12-28T23:37:47Z",
+ "upstream_main": "f93644328113c3c0a95fe219aed50bde43629b13",
+ "issues": [
+  {
+   "number": 2139,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2139",
+   "title": "[Bug]: two imports with the same prefix in one file are accepted and the last one wins",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\nimport ballerina/lang.'float as x;\nimport ballerina/lang.'int as x; // @error\n\npublic function main() {\n    io:println(x:fromString(\"5\"));\n}\n",
+   "output": "--- 2139a.bal\n5\nexit=0\n--- 2139b.bal\nerror[SEMANTIC_ERROR]: Unknown symbol: println\n --> 2139b.bal:5:5\n  |\n5 |     io:println(\"a\");\n  |     ^^^^^^^^^^^^^^^\n\nballerina: compilation contains errors\nexit=1",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "the program must import two different modules under the same prefix in one file",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces: 2139a (first reproducer) compiles and prints 5; 2139b (second reproducer) reports Unknown symbol: println at the call instead of an error at the second import. The front end misses a diagnostic, so frontend. Clean-context spec check: valid by strong inference. §5.10.3 puts import prefixes in one prefix symbol space per source part, §8.1 allows overriding only predeclared prefixes, and an unused import prefix is an error, so one import is in error under any reading. No sentence states the duplicate-prefix rule literally. No duplicate found. Suggested parent: #2007 (epic: symbol scoping rules, open), which the issue also mentions; #1695 (prefix resolves without import) is already a sub-issue there.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": 2007
+  },
+  {
+   "number": 2138,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2138",
+   "title": "[Bug]: false \"ambiguous inherent type\" when assigning a constructor to a member of a tuple whose member types are the same",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\npublic function main() {\n    [int[], int[]] f = [[1], [2]];\n    int i = 1;\n    f[i] = [3];\n    io:println(f); // @output [[1],[3]]\n}\n",
+   "output": "--- 2138a.bal\nerror[SEMANTIC_ERROR]: ambiguous inherent type for list constructor\n --> 2138a.bal:6:12\n  |\n6 |     f[i] = [3];\n  |            ^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2138b.bal\nerror[SEMANTIC_ERROR]: ambiguous inherent type for mapping constructor\n --> 2138b.bal:6:12\n  |\n6 |     f[i] = {a: 3};\n  |            ^^^^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2138const.bal\n[[1],[3]]\nexit=0",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs a non-constant index into a tuple whose members have identical types, as an assignment target for a constructor",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces for both list (2138a) and mapping (2138b) constructors; the constant-index control (2138const) prints [[1],[3]]. The type checker rejects a valid program, so frontend. Clean-context spec check: valid. The contextually expected type is the member type for key type int (§7.15.1, §7.15.2), which is a set of shapes (§5.4) and here is exactly int[] / map<int>, so there is no union to choose from (§6.7.1, §6.7.2). Related: #963 (closed, same message, numeric cause), not a duplicate.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2137,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2137",
+   "title": "[Bug]: conditional expression as the operand of `wait` or a wait field is a syntax error",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\nfunction s(int i) returns int {\n    return i;\n}\n\npublic function main() {\n    future<int> f1 = start s(1);\n    future<int> f2 = start s(2);\n    boolean t = false;\n    var r = wait {x: t ? f1 : f2};\n    io:println(r); // @output {\"x\":2}\n}\n",
+   "output": "--- 2137a.bal\nerror[SYNTAX_ERROR]: missing close brace token\n  --> 2137a.bal:11:24\n   |\n11 |     var r = wait {x: t ? f1 : f2};\n   |                        \n\nerror[SYNTAX_ERROR]: missing semicolon token\n  --> 2137a.bal:11:24\n   |\n11 |     var r = wait {x: t ? f1 : f2};\n   |                        \n\nerror[SYNTAX_ERROR]: missing identifier\n  --> 2137a.bal:11:24\n   |\n11 |     var r = wait {x: t ? f1 : f2};\n   |                        \n\nerror[SYNTAX_ERROR]: field binding pattern inside list binding pattern\n  --> 2137a.bal:11:33\n   |\n11 |     var r = wait {x: t ? f1 : f2};\n   |                                 \n\nerror[SYNTAX_ERROR]: missing semicolon token\n  --> 2137a.bal:11:33\n   |\n11 |     var r = wait {x: t ? f1 : f2};\n   |                                 \n\nerror[SYNTAX_ERROR]: missing error keyword\n  --> 2137a.bal:12:15\n   |\n12 |     io:println(r); // @output {\"x\":2}\n   |               \n\nerror[SYNTAX_ERROR]: invalid token\n  --> 2137a.bal:14:1\n   |\n14 | \n   | \n\nballerina: compilation contains errors\nexit=1\n--- 2137elvis.bal\nerror[SYNTAX_ERROR]: missing close brace token\n  --> 2137elvis.bal:11:24\n   |\n11 |     var r = wait {x: g ?: f2};\n   |                        \n\nerror[SYNTAX_ERROR]: missing semicolon token\n  --> 2137elvis.bal:11:24\n   |\n11 |     var r = wait {x: g ?: f2};\n   |                        \n\nerror[SYNTAX_ERROR]: missing if keyword\n  --> 2137elvis.bal:11:24\n   |\n11 |     var r = wait {x: g ?: f2};\n   |                        \n\nerror[SYNTAX_ERROR]: missing identifier\n  --> 2137elvis.bal:11:24\n   |\n11 |     var r = wait {x: g ?: f2};\n   |                        \n\nerror[SYNTAX_ERROR]: missing open brace token\n  --> 2137elvis.bal:11:29\n   |\n11 |     var r = wait {x: g ?: f2};\n   |                             \n\nerror[SYNTAX_ERROR]: invalid token\n  --> 2137elvis.bal:12:5\n   |\n12 |     io:println(r); // @output {\"x\":2}\n   |     ^^\n\nballerina: compilation contains errors\nexit=1\n--- 2137b.bal\nerror[SYNTAX_ERROR]: missing semicolon token\n  --> 2137b.bal:11:20\n   |\n11 |     int r = wait t ? f1 : f2;\n   |                    \n\nerror[SYNTAX_ERROR]: missing identifier\n  --> 2137b.bal:11:20\n   |\n11 |     int r = wait t ? f1 : f2;\n   |                    \n\nerror[SYNTAX_ERROR]: field binding pattern inside list binding pattern\n  --> 2137b.bal:11:29\n   |\n11 |     int r = wait t ? f1 : f2;\n   |                             \n\nballerina: compilation contains errors\nexit=1\n--- 2137paren.bal\n{\"x\":2}\nexit=0",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs an unparenthesised conditional or elvis expression as a wait operand or wait-field value",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces for the wait field with ?: (2137a), the elvis wait field (2137elvis) and single wait (2137b); the parenthesised control (2137paren) prints {\"x\":2}. The parser rejects valid syntax, so frontend. Clean-context spec check: the wait-field forms are valid. §7.7: wait-future-expr is any expression except a mapping constructor, which includes conditional-expr (§6.32). The single-wait form must also parse, because an action cannot be nested in an expression (§7.1), so (wait t) ? f1 : f2 is not a possible reading. Caveat for the fix and its test: under §7.7 the issue's `int r = wait t ? f1 : f2;` has static type int|error (the futures are not named workers), so by the spec it would be a type error after parsing; use int|error or check there. Related, not duplicates: #2127, #1818, #1957 (other conditional-expression parse errors).",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2136,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2136",
+   "title": "[Bug]: stream `close()` calls an implementor `close` method hidden by its static type, so a `()` variable can hold an error",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\ntype NextOnly object {\n    public isolated function next() returns record {| int value; |}?;\n};\n\nclass Impl {\n    public isolated function next() returns record {| int value; |}? {\n        return ();\n    }\n    public isolated function close() returns error {\n        return error(\"boom\");\n    }\n}\n\npublic function main() {\n    NextOnly n = new Impl();\n    stream<int> s = new (n);\n    () c = s.close();\n    any a = c;\n    io:println(a is ()); // @output true\n}\n",
+   "output": "--- 2136a.bal\nfalse\nexit=0\n--- 2136b.bal\nerror: not enough arguments\n        at main(2136b.bal:19)\nexit=1\n--- 2136direct.bal\nerror[SEMANTIC_ERROR]: stream implementor close method is incompatible\n  --> 2136direct.bal:18:26\n   |\n18 |     stream<int> s = new (n);\n   |                          ^\n\nballerina: compilation contains errors\nexit=1",
+   "bir_ok": true,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs an implementor whose static type hides a non-conforming close method",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces: 2136a prints false (a variable of type () holds an error) and 2136b fails with \"not enough arguments\". 2136direct, with the static type Impl, is rejected at compile time as expected. The BIR is correct for the source (newStream, then streamClose); the wrong behaviour is in the interpreter, where resolveStreamMethods (runtime/internal/exec/stream_ops.go:33-55) looks up close by name on the runtime object without checking its signature. So runtime. Not runtime-crash: the second program ends with a proper error and stack trace, not a Go panic. Clean-context spec check: valid. new (n) is legal (§5.6.3.7, §5.8.3), close has result type C? = () (§5.6.7), and a value must belong to its static type (§6.2), so printing false is wrong under any reading. Treating a non-conforming close as missing (returning ()) is an inference from §5.8.3, not an explicit rule. Related: #1404 (same stream methods, but which strand they run on), not a duplicate.",
+   "labels_to_add": [
+    "runtime"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  }
+ ],
+ "undetermined": [],
+ "skipped": [
+  2131,
+  2128,
+  2127,
+  2100,
+  2095,
+  2087,
+  1563,
+  1554,
+  1542,
+  1532,
+  1485,
+  1304
+ ],
+ "notes": "4 issues triaged (3 frontend, 1 runtime), 0 undetermined, 12 skipped as already reported and unchanged. File names in `output` are local: the suffixes a and b are the first and second program of the issue, except 2137b (its single-wait variant); paren, elvis, const and direct are variants described in the issue. `reproducer` holds the first program."
+}
