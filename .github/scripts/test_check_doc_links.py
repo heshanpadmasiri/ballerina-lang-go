@@ -312,6 +312,13 @@ class CheckDocLinksTest(unittest.TestCase):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
         self.assertEqual(check_doc_links.markdown_text_anchors("_www.e.com/a`b_ <b id=\"x\">k</b> the ` key\n"), {"x"})
 
+    def test_only_real_references_make_a_footnote_used(self):
+        note = "\n\n[^1]: Note. <b id=\"x\">k</b>\n[^1]: Repeated. <b id=\"y\">k</b>\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(f"The rule[^1]: read on.{note}"), {"x"})
+        for text in ("Write `[^1]` here.", "Write \\[^1] here.", "```\n[^1]\n```"):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text + note), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
