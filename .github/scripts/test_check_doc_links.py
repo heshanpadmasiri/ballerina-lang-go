@@ -147,6 +147,10 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("-\n\n    <h2 id=\"x\">\n")
         self.assertEqual(anchors, set())
 
+    def test_setext_underline_ends_the_paragraph(self):
+        anchors = check_doc_links.markdown_text_anchors("Example\n=======\n    <h2 id=\"x\">Title</h2>\n")
+        self.assertEqual(anchors, {"example"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

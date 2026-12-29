@@ -282,6 +282,7 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
             containers.pop()  # an item can start with at most one blank line
             depth = len(containers)
         is_empty_item = False
+        is_underline = in_paragraph and depth == len(containers) and SETEXT_UNDERLINE_RE.match(rest)
         if depth < len(containers):
             fence = html_end = None
             is_lazy = in_paragraph and not (
@@ -317,7 +318,7 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
                 if not in_paragraph:
                     blocks.append((False, []))
                 blocks[-1][1].append(rest)
-                in_paragraph = not starts_leaf_block(rest)
+                in_paragraph = not (is_underline or starts_leaf_block(rest))
                 continue
             blocks.append((True, []))
         blocks[-1][1].append(rest)
