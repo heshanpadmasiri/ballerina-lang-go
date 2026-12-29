@@ -353,7 +353,7 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
     is_empty_item = False
     for line in text.splitlines():
         rest, depth = strip_containers(line.expandtabs(4), containers)
-        if is_empty_item and not rest:
+        if is_empty_item and not rest.strip():
             containers.pop()  # an item can start with at most one blank line
             depth = len(containers)
         is_empty_item = False

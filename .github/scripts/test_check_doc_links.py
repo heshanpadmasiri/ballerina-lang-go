@@ -277,6 +277,9 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("[^1]:\n\n    Unused. <b id=\"x\">k</b>\n\n<b id=\"y\">z</b>\n")
         self.assertEqual(anchors, {"y"})
 
+    def test_empty_list_item_ends_at_a_line_of_spaces(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("-\n    \n    <b id=\"x\"></b>Text\n"), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
