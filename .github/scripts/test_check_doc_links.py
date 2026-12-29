@@ -302,6 +302,16 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_bare_url_that_is_no_link_is_scanned(self):
+        for text in (
+            "See [https://e.com](https://e.com)/`<b id=\"x\">T</b>` here.\n",
+            "[https://e.com](/u \"<b id='x'>\")\n",
+            "See \"www.e.com/`<b id=\"x\">`\" here.\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+        self.assertEqual(check_doc_links.markdown_text_anchors("_www.e.com/a`b_ <b id=\"x\">k</b> the ` key\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

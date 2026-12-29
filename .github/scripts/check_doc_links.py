@@ -74,7 +74,8 @@ LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL)
 # CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
 INLINE_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
-    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>|(?<![\w/])(?:(?:https?|ftp)://|www\.)\w[^\s<]*"
+    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
+    r"|(?<![^\s*_~(])(?P<bare_url>(?:(?:https?|ftp)://|www\.)\w[^\s<]*)"
     r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z])[^>]*>"
     rf"|(?P<html><!--.*?-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL,
@@ -321,6 +322,8 @@ def inline_html(text: str, labels: set[str]) -> list[str]:
         position = match.end()
         if match["html"]:
             html_parts.append(match["html"])
+        elif match["bare_url"] and openers:
+            position = match.start() + 1  # GitHub makes no link of a bare URL inside brackets
         elif match["bracket"] == "]" and openers:
             is_image, start, parts_before = openers.pop()
             end = link_end(text, start, match.start(), labels)
