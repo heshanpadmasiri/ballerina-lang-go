@@ -396,6 +396,11 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
         self.assertEqual(check_doc_links.markdown_text_anchors("[a](C:\\my\\ dir \"<b id=x>\")\n"), {"x"})
 
+    def test_line_with_a_no_break_space_is_not_blank(self):
+        for text in ("<div>\n\u00a0\n    <h2 id=\"x\">T</h2>\n</div>\n", "Text\n\u00a0\n    <b id=\"x\">k</b>\n"):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

@@ -72,23 +72,23 @@ LINK_TARGET = (
     rf"(?:<(?:[^<>\n\\]|{ESCAPE_OR_BACKSLASH})*>|(?=[^<\s)]){BALANCED_TEXT})"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
-REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE)
-REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: *\[(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
-LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
-LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL)
+REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE | re.ASCII)
+REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: *\[(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL | re.ASCII)
+LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
+LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
 # An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
 # CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
 INLINE_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
-    r"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)\w[^\s<]*)"
+    r"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?:\w|[^\x00-\x7f])[^\s<]*)"
     r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z]+)\s[^>]*>"
     rf"|(?P<html><!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
-    re.IGNORECASE | re.DOTALL,
+    re.IGNORECASE | re.DOTALL | re.ASCII,
 )
 # GitHub escapes the "<" of these tags: https://github.github.com/gfm/#disallowed-raw-html-extension-
 TEXT_TAG_START_RE = re.compile(
-    r"<(?=/?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?:\s|/?>))", re.IGNORECASE
+    r"<(?=/?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?:\s|/?>))", re.IGNORECASE | re.ASCII
 )
 HTML_BLOCK_TAGS = (
     "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|"
@@ -98,7 +98,7 @@ HTML_BLOCK_TAGS = (
 )
 # The start and end conditions of HTML blocks: https://github.github.com/gfm/#html-blocks
 HTML_BLOCKS = [
-    (re.compile(start, re.IGNORECASE), re.compile(end, re.IGNORECASE))
+    (re.compile(start, re.IGNORECASE | re.ASCII), re.compile(end, re.IGNORECASE | re.ASCII))
     for start, end in (
         (r" {0,3}<(?:pre|script|style|textarea)(?:\s|>|$)", r"</(?:pre|script|style|textarea)>"),
         (r" {0,3}<!--", r"-->"),
@@ -109,18 +109,18 @@ HTML_BLOCKS = [
     )
 ]
 # Any other tag alone on its line also starts an HTML block, but can't interrupt a paragraph.
-LONE_HTML_TAG_RE = re.compile(rf" {{0,3}}{HTML_TAG}\s*$", re.IGNORECASE)
-BLANK_RE = re.compile(r"^\s*$")
+LONE_HTML_TAG_RE = re.compile(rf" {{0,3}}{HTML_TAG}\s*$", re.IGNORECASE | re.ASCII)
+BLANK_RE = re.compile(r"^\s*$", re.ASCII)
 QUOTE_RE = re.compile(r" {0,3}> ?")
-LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
+LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)", re.ASCII)
 # A list item that can't interrupt a paragraph: an empty one, or an ordered one that doesn't start with 1.
-LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)")
-TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
+LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)", re.ASCII)
+TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$", re.ASCII)
 TABLE_CELL_BREAK_RE = re.compile(r"(?<!\\)\|")
-FOOTNOTE_RE = re.compile(r" {0,3}\[\^([^\]\s]+)\]:\s*")
-FOOTNOTE_LABEL_RE = re.compile(r"\^[^\]\s]+")
+FOOTNOTE_RE = re.compile(r" {0,3}\[\^([^\]\s]+)\]:\s*", re.ASCII)
+FOOTNOTE_LABEL_RE = re.compile(r"\^[^\]\s]+", re.ASCII)
 FOOTNOTE_OFFSET = 4
-THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
+THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$", re.ASCII)
 # An <a> tag with a quoted name or id anywhere on a line, even where the Markdown structure is unclear.
 LINE_ANCHOR_RE = re.compile(
     r"<a\s(?:(?:[^>\"']|\"[^\"]*\"|'[^']*')*\s)?(?:name|id)=(?:\"([^\"]+)\"|'([^']+)')", re.IGNORECASE
@@ -340,7 +340,7 @@ def markdown_html_anchors(text: str) -> set[str]:
         (block, parts)
         for index, (block, parts) in enumerate(zip(blocks, block_parts))
         # GitHub renders nothing for blank lines and reference definitions.
-        if block.kind != "text" or block.text[definitions[index].end() if index in definitions else 0 :].strip()
+        if block.kind != "text" or block.text[definitions[index].end() if index in definitions else 0 :].strip(" \t\n")
     ]
     # GitHub shows the used footnotes after all other blocks.
     page = [(block, parts) for block, parts in shown if block.footnote is None]
@@ -419,7 +419,10 @@ def normalized_label(label: str) -> str:
 
 
 def markdown_blocks(text: str) -> list[MarkdownBlock]:
-    """Split Markdown text into blocks. Code blocks have no lines."""
+    """Split Markdown text into blocks. Code blocks have no lines.
+
+    Only spaces and tabs are whitespace in Markdown: a line with a no-break space isn't blank.
+    """
     blocks: list[MarkdownBlock] = []
     containers: list[Container] = []
     fence = None
@@ -427,9 +430,9 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
     in_paragraph = False
     columns = 0  # of the open table, 0 outside tables
     is_empty_item = False
-    for line in text.splitlines():
+    for line in re.split(r"\r\n?|\n", text):
         rest, depth = strip_containers(line.expandtabs(4), containers)
-        if is_empty_item and not rest.strip():
+        if is_empty_item and not rest.strip(" \t"):
             containers.pop()  # an item can start with at most one blank line
             depth = len(containers)
         is_empty_item = False
@@ -463,7 +466,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 rest = rest[marker.end() :]
                 in_paragraph = False
                 columns = 0
-                is_empty_item = marker.re is LIST_ITEM_RE and not rest.strip()
+                is_empty_item = marker.re is LIST_ITEM_RE and not rest.strip(" \t")
             if not in_paragraph and rest.startswith("    "):
                 blocks.append(new_block("code", containers))
                 columns = 0
@@ -520,7 +523,7 @@ def strip_containers(line: str, containers: list[Container]) -> tuple[str, int]:
             if not marker:
                 return line, depth
             line = line[marker.end() :]
-        elif (line if container.label else line.strip()) and not line.startswith(" " * container.offset):
+        elif (line if container.label else line.strip(" \t")) and not line.startswith(" " * container.offset):
             return line, depth
         else:
             line = line[container.offset :]
@@ -537,7 +540,7 @@ def starts_container(line: str) -> bool:
 def starts_leaf_block(line: str) -> bool:
     """Report whether a line is blank or, apart from a container, starts a block that ends the paragraph before it."""
     return (
-        not line.strip()
+        not line.strip(" \t")
         or any(pattern.match(line) for pattern in (THEMATIC_BREAK_RE, HEADING_RE, EMPTY_HEADING_RE))
         or opening_fence(line) is not None
         or html_block_end(line) is not None
