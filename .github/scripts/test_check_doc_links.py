@@ -157,6 +157,12 @@ class CheckDocLinksTest(unittest.TestCase):
                 with self.subTest(text=text):
                     self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_table_cells_are_scanned_separately(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "| Char | Name |\n|---|---|\n| ` | tick |\n| <a name=\"x\"></a>$ | dollar |\n| ` | <a name=\"y\"></a>` |\n"
+        )
+        self.assertEqual(anchors, {"x", "y"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

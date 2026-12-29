@@ -90,6 +90,8 @@ QUOTE_RE = re.compile(r" {0,3}> ?")
 LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
 # A list item that can't interrupt a paragraph: an empty one, or an ordered one that doesn't start with 1.
 LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)")
+TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
+TABLE_CELL_BREAK_RE = re.compile(r"(?<!\\)\|")
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
@@ -269,12 +271,16 @@ def markdown_html_anchors(text: str) -> set[str]:
 
 
 def markdown_blocks(text: str) -> list[tuple[bool, str]]:
-    """Split Markdown text into its HTML blocks (True) and its other blocks (False), leaving out code blocks."""
+    """Split Markdown text into its HTML blocks (True) and its other blocks (False), leaving out code blocks.
+
+    Each table cell is a block, because inline markup can't cross cells.
+    """
     blocks: list[tuple[bool, list[str]]] = []
     containers: list[int | None] = []  # content offset of each open list item, None for a block quote
     fence = None
     html_end = None
     in_paragraph = False
+    in_table = False
     is_empty_item = False
     for line in text.splitlines():
         rest, depth = strip_containers(line.expandtabs(4), containers)
@@ -284,6 +290,7 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
         is_empty_item = False
         is_underline = in_paragraph and depth == len(containers) and SETEXT_UNDERLINE_RE.match(rest)
         if depth < len(containers):
+            in_table = False
             fence = html_end = None
             is_lazy = in_paragraph and not (
                 starts_container(rest) or starts_leaf_block(rest) or LONE_HTML_TAG_RE.match(rest)
@@ -302,19 +309,31 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
                 is_quote = marker.re is QUOTE_RE
                 containers.append(None if is_quote else max(marker.end(), len(marker[0].rstrip()) + 1))
                 rest = rest[marker.end() :]
-                in_paragraph = False
+                in_paragraph = in_table = False
                 is_empty_item = not is_quote and not rest.strip()
             if not in_paragraph and rest.startswith("    "):
+                in_table = False
                 continue
             if starts_leaf_block(rest):
                 in_paragraph = False
             fence = opening_fence(rest)
             if fence is not None:
+                in_table = False
                 continue
+            was_in_table, in_table = in_table, False
             html_end = html_block_end(rest)
             if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
                 html_end = BLANK_RE
             if html_end is None:
+                if in_paragraph and not is_underline and is_table_start(blocks[-1][1][-1], rest):
+                    blocks.extend((False, [cell]) for cell in table_cells(blocks[-1][1].pop()))
+                    in_paragraph = False
+                    in_table = True
+                    continue
+                if was_in_table and not starts_leaf_block(rest):
+                    blocks.extend((False, [cell]) for cell in table_cells(rest))
+                    in_table = True
+                    continue
                 if not in_paragraph:
                     blocks.append((False, []))
                 blocks[-1][1].append(rest)
@@ -355,6 +374,15 @@ def starts_leaf_block(line: str) -> bool:
         or opening_fence(line) is not None
         or html_block_end(line) is not None
     )
+
+
+def is_table_start(header: str, delimiter: str) -> bool:
+    return bool(TABLE_DELIMITER_RE.match(delimiter)) and len(table_cells(header)) == len(table_cells(delimiter))
+
+
+def table_cells(row: str) -> list[str]:
+    cells = TABLE_CELL_BREAK_RE.split(row.strip().removeprefix("|"))
+    return cells[:-1] if len(cells) > 1 and not cells[-1] else cells
 
 
 def html_block_end(line: str) -> re.Pattern[str] | None:
