@@ -213,6 +213,12 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("Text[^1].\n\n[^1]:\n\n    <a name=\"x\"></a>Note.\n")
         self.assertEqual(anchors, {"x"})
 
+    def test_image_descriptions_have_no_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "![<b id=\"x\">k</b>](u.png) ![k <b id=\"y\">][r] <b id=\"z\">\n\n[r]: u.png\n"
+        )
+        self.assertEqual(anchors, {"z"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
