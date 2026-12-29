@@ -325,6 +325,11 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_text_that_is_no_inline_comment_hides_no_anchor(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("A <!-- <b id=\"x\">k</b> ---> end.\n"), {"x"})
 
+    def test_unclosed_construct_continues_only_into_an_adjacent_html_block(self):
+        anchors = check_doc_links.markdown_text_anchors("<div><?xml version=\"1.0\"\n\n<h2 id=\"x\">T</h2>\n")
+        self.assertEqual(anchors, set())
+        self.assertEqual(check_doc_links.markdown_text_anchors("- <div id=\"x\"\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

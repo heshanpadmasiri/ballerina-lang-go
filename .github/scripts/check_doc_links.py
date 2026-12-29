@@ -331,12 +331,18 @@ def markdown_html_anchors(text: str) -> set[str]:
         block_parts.append(parts)
         used_footnotes |= footnotes
     html_parts = []
+    previous = None
     for block, parts in zip(blocks, block_parts):
         label = block.footnote and block.footnote.label
         if label and (label not in used_footnotes or first_footnotes[label] is not block.footnote):
             continue
-        html_parts.append("<p>")  # like the tags GitHub puts between blocks, this ends an unclosed construct
+        # GitHub puts tags between blocks, except between two HTML blocks. They end an unclosed construct.
+        if previous and not (previous.kind == block.kind == "html" and previous.container is block.container):
+            html_parts.append("<p>")
         html_parts += parts
+        previous = block
+    if previous and previous.container:
+        html_parts.append("<p>")
     collector = MarkdownAnchorCollector()
     # Parse all blocks as one page: a comment opened in one HTML block can end in a later one.
     collector.feed(TEXT_TAG_START_RE.sub("&lt;", "\n".join(html_parts)))
