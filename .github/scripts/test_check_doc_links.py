@@ -416,6 +416,10 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn("x", check_doc_links.markdown_text_anchors(text))
 
+    def test_backslash_before_a_bare_url_is_literal(self):
+        text = "\\https://e.com/a`b <b id=\"x\">k</b> the ` key\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

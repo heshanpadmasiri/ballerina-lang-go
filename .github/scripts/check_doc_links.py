@@ -77,10 +77,10 @@ REFERENCE_DEFINITIONS_RE = re.compile(
 )
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
 LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
-# An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
+# An escape or backslash, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
 # CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
 INLINE_RE = re.compile(
-    r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
+    rf"{ESCAPE_OR_BACKSLASH}|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
     r"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?:\w|[^\x00-\x7f])[^\s<]*)"
     r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z]+)\s[^>]*>"
