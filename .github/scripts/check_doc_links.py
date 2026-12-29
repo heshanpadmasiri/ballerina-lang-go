@@ -387,6 +387,8 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
             if end is None:
                 if FOOTNOTE_LABEL_RE.fullmatch(text, start, match.start()):
                     footnotes.append(normalized_label(text[start + 1 : match.start()]))
+                elif text.startswith("^", start):
+                    del html_parts[parts_before:]  # GitHub shows an undefined footnote reference as text
                 continue
             position = end
             if is_image:
