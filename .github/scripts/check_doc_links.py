@@ -77,7 +77,7 @@ IMAGE_REFERENCE_RE = re.compile(rf"\[({LINK_TEXT})\]\[([^\[\]]*)\]", re.DOTALL)
 INLINE_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>|(?<![\w/])(?:(?:https?|ftp)://|www\.)\w[^\s<]*"
-    r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<![a-z][^>]*>"
+    r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z])[^>]*>"
     rf"|(?P<html><!--.*?-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL,
 )
@@ -88,17 +88,17 @@ TEXT_TAG_START_RE = re.compile(
 HTML_BLOCK_TAGS = (
     "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|"
     "fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|"
-    "menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|"
+    "menuitem|nav|noframes|ol|optgroup|option|p|param|section|source|summary|table|tbody|td|tfoot|th|thead|title|tr|"
     "track|ul"
 )
-# The start and end conditions of HTML blocks: https://spec.commonmark.org/0.31.2/#html-blocks
+# The start and end conditions of HTML blocks: https://github.github.com/gfm/#html-blocks
 HTML_BLOCKS = [
     (re.compile(start, re.IGNORECASE), re.compile(end, re.IGNORECASE))
     for start, end in (
         (r" {0,3}<(?:pre|script|style|textarea)(?:\s|>|$)", r"</(?:pre|script|style|textarea)>"),
         (r" {0,3}<!--", r"-->"),
         (r" {0,3}<\?", r"\?>"),
-        (r" {0,3}<![a-z]", r">"),
+        (r" {0,3}<!(?-i:[A-Z])", r">"),
         (r" {0,3}<!\[CDATA\[", r"\]\]>"),
         (rf" {{0,3}}</?(?:{HTML_BLOCK_TAGS})(?:\s|/?>|$)", r"^\s*$"),
     )

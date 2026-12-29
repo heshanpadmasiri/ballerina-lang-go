@@ -263,6 +263,16 @@ class CheckDocLinksTest(unittest.TestCase):
                 anchors = check_doc_links.markdown_text_anchors(f"See {url} <b id=\"x\"></b> and the ` key.\n")
                 self.assertEqual(anchors, {"x"})
 
+    def test_html_blocks_and_declarations_follow_the_gfm_spec(self):
+        for text in (
+            "<!todo fix this\n\nUse <b id=\"x\"></b>\n",
+            "Write <!important <b id=\"x\"></b>here.\n",
+            "Text\n<source src=\"a\">\n`<b id=\"x\">`\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+        self.assertEqual(check_doc_links.markdown_text_anchors("Text\n<search>\n`<b id=\"x\">`\n"), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
