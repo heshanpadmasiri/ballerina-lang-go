@@ -496,14 +496,17 @@ def new_block(kind: str, containers: list[Container], *lines: str) -> MarkdownBl
 
 
 def strip_containers(line: str, containers: list[Container]) -> tuple[str, int]:
-    """Strip the prefixes of the open containers that a line continues; return the rest and how many it continues."""
+    """Strip the prefixes of the open containers that a line continues; return the rest and how many it continues.
+
+    A blank line continues a list item, but a footnote only if it is empty or indented like the footnote's content.
+    """
     for depth, container in enumerate(containers):
         if container.offset is None:
             marker = QUOTE_RE.match(line)
             if not marker:
                 return line, depth
             line = line[marker.end() :]
-        elif line.strip() and not line.startswith(" " * container.offset):
+        elif (line if container.label else line.strip()) and not line.startswith(" " * container.offset):
             return line, depth
         else:
             line = line[container.offset :]

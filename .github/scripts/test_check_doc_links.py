@@ -348,6 +348,10 @@ class CheckDocLinksTest(unittest.TestCase):
                 text = f"<div><?xml version=\"1.0\"\n{between}<h2 id=\"x\">T</h2>\n"
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), expected)
 
+    def test_footnote_ends_at_a_line_of_few_spaces(self):
+        anchors = check_doc_links.markdown_text_anchors("Text[^1]\n\n[^1]: Note.\n \n    <b id=\"x\">k</b>\n")
+        self.assertEqual(anchors, set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
