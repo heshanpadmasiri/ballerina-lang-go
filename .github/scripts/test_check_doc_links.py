@@ -449,6 +449,9 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "<div><?xml version=\"1.0\"\n\n    \n<h2 id=\"x\">T</h2>\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_blank_label_defines_no_reference(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("- [ ]: <h2 id=\"x\">\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

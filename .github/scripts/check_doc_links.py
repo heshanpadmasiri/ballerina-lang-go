@@ -71,9 +71,9 @@ LINK_TARGET = (
     rf"(?:<(?:[^<>\n\\]|{ESCAPE_OR_BACKSLASH})*>|(?=[^<\s)]){BALANCED_TEXT})"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
-REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE | re.ASCII)
+REFERENCE_LABEL_RE = re.compile(r"^ *\[(?!\s*\])((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE | re.ASCII)
 REFERENCE_DEFINITIONS_RE = re.compile(
-    rf"(?: *\[(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL | re.ASCII
+    rf"(?: *\[(?!\s*\])(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL | re.ASCII
 )
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
 LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
