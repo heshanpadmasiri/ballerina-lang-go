@@ -76,7 +76,7 @@ REFERENCE_DEFINITIONS_RE = re.compile(
     rf"(?: *\[(?!\s*\])(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL | re.ASCII
 )
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
-LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
+LINK_LABEL_RE = re.compile(r"\[(?!\s+\])((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
 # A valid domain has no underscore in its last two segments: https://github.github.com/gfm/#valid-domain
 DOMAIN_CHAR = r"(?:[\w-]|[^\x00-\x7f])"
 INVALID_DOMAIN = rf"(?:{DOMAIN_CHAR}|\.)*_{DOMAIN_CHAR}*(?:\.{DOMAIN_CHAR}*)?(?!{DOMAIN_CHAR}|\.)"

@@ -505,6 +505,12 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_empty_task_list_item_ends_at_a_blank_line(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("- [ ] \n\n    <b id=\"x\">k</b>\n"), set())
 
+    def test_brackets_with_only_spaces_are_no_link_label(self):
+        text = "[see [r][ ] now](/v \"<b id='x'>\")\n\n[r]: /u\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+        text = "![k <b id=\"x\">][ ]\n\n[k <b id=\"x\">]: u.png\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
