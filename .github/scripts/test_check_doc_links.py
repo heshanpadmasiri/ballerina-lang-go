@@ -430,6 +430,12 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("https://a_b.example.com/`<b id=\"x\">T</b> the ` key\n")
         self.assertEqual(anchors, {"x"})
 
+    def test_backtick_in_a_processing_instruction_starts_no_code_span(self):
+        text = "Run <?php $a->b('`') ?> then write `<b id=\"x\">k</b>` here.\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+        text = "Run <?php $a->b('`') ?> <b id=\"x\">k</b> and the ` key.\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

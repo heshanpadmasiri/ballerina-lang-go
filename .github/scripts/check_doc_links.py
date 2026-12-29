@@ -80,14 +80,14 @@ LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
 # A valid domain has no underscore in its last two segments: https://github.github.com/gfm/#valid-domain
 DOMAIN_CHAR = r"(?:[\w-]|[^\x00-\x7f])"
 INVALID_DOMAIN = rf"(?:{DOMAIN_CHAR}|\.)*_{DOMAIN_CHAR}*(?:\.{DOMAIN_CHAR}*)?(?!{DOMAIN_CHAR}|\.)"
-# An escape or backslash, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
-# CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
+# An escape or backslash, a code span, an unmatched backtick run, an autolink or bare URL, a declaration, other raw HTML
+# (a processing instruction, a CDATA section, a comment or a tag), or the start or end of a link or image.
 INLINE_RE = re.compile(
     rf"{ESCAPE_OR_BACKSLASH}|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
     rf"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?!{INVALID_DOMAIN}){DOMAIN_CHAR}[^\s<]*)"
-    r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z]+)\s[^>]*>"
-    rf"|(?P<html><!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
+    r"|<!(?-i:[A-Z]+)\s[^>]*>|(?P<bracket>!?\[|\])"
+    rf"|(?P<html><\?.*?\?>|<!\[CDATA\[.*?\]\]>|<!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})",
     re.IGNORECASE | re.DOTALL | re.ASCII,
 )
 # GitHub escapes the "<" of these tags: https://github.github.com/gfm/#disallowed-raw-html-extension-
@@ -336,8 +336,7 @@ def markdown_html_anchors(text: str) -> set[str]:
         if block.footnote:
             first_footnotes.setdefault(block.footnote.label, block.footnote)
         if block.kind == "html":
-            # In HTML, a CDATA section ends at the first ">", like a processing instruction.
-            block_parts.append([block.text.replace("<![CDATA[", "<?")])
+            block_parts.append([block.text])
             continue
         start = definitions[index].end() if index in definitions else 0
         parts, footnotes = inline_html(block.text[start:], labels)
@@ -366,12 +365,14 @@ def markdown_html_anchors(text: str) -> set[str]:
         html_parts.append("<p>")
     collector = MarkdownAnchorCollector()
     # Parse all blocks as one page: a comment opened in one HTML block can end in a later one.
-    collector.feed(TEXT_TAG_START_RE.sub("&lt;", "\n".join(html_parts)))
+    # In HTML, a CDATA section ends at the first ">", like a processing instruction.
+    page_html = "\n".join(html_parts).replace("<![CDATA[", "<?")
+    collector.feed(TEXT_TAG_START_RE.sub("&lt;", page_html))
     return {anchor.lower() for anchor in collector.anchors}
 
 
 def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
-    """Return the HTML tags and comments in inline Markdown text, and the labels of the footnotes it refers to.
+    """Return the raw HTML in inline Markdown text, and the labels of the footnotes it refers to.
 
     labels are the document's reference labels.
     """
