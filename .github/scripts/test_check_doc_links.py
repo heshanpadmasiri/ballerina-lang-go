@@ -357,6 +357,11 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_link_destination_can_have_nested_parentheses_and_escapes(self):
+        for text in ("[a](/u(b(c)) \"<b id=x>\")\n", "[a](</a\\>b> \"<b id=x>\")\n"):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

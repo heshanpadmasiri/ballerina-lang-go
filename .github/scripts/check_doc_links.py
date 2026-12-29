@@ -62,8 +62,12 @@ HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
     r"|</[a-z][a-z0-9-]*\s*>)"
 )
+# Text without spaces whose parentheses balance, nested up to 32 deep like in GitHub's parser.
+BALANCED_TEXT = r"(?:[^()\s\\]|\\.)*"
+for _ in range(32):
+    BALANCED_TEXT = rf"(?:[^()\s\\]|\\.|\({BALANCED_TEXT}\))*"
 LINK_TARGET = (
-    r"(?:<[^<>\n]*>|(?!<)(?:[^()\s\\]|\\.|\([^()\s]*\))+)"
+    rf"(?:<(?:[^<>\n\\]|\\.)*>|(?![<\s)]){BALANCED_TEXT})"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
 REFERENCE_LABEL_RE = re.compile(r"^ *\[([^\[\]]+)\]:", re.MULTILINE)
