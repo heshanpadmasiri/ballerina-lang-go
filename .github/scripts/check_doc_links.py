@@ -62,19 +62,23 @@ HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
     r"|</[a-z][a-z0-9-]*\s*>)"
 )
+LINK_TEXT = r"(?:[^\[\]\\]|\\.|\[[^\[\]]*\])*"
 LINK_TARGET = (
     r"(?:<[^<>\n]*>|(?!<)(?:[^()\s\\]|\\.|\([^()\s]*\))+)"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
+REFERENCE_LABEL_RE = re.compile(r"^ {0,3}\[([^\[\]]+)\]:", re.MULTILINE)
 REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
-# An escape, a code span, an unmatched backtick run, an autolink, an image, a link's destination and title, a processing
-# instruction, a CDATA section, a declaration, a comment or a tag; only a tag can hold anchors.
-INLINE_HTML_RE = re.compile(
+LINK_RE = re.compile(rf"\[({LINK_TEXT})\]\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
+NESTED_LINK_RE = re.compile(rf"(?<!!){LINK_RE.pattern}", re.DOTALL)
+IMAGE_REFERENCE_RE = re.compile(rf"\[({LINK_TEXT})\]\[([^\[\]]*)\]", re.DOTALL)
+# An escape, a code span, an unmatched backtick run, an autolink, a processing instruction, a CDATA section, a
+# declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
+INLINE_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
-    rf"|!\[(?:[^\[\]\\]|\\.|\[[^\[\]]*\])*\](?:\(\s*(?:{LINK_TARGET})?\s*\)|\[[^\[\]]*\])"
-    rf"|\]\(\s*{LINK_TARGET}\s*\)|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<![a-z][^>]*>"
-    rf"|(?P<html><!--.*?-->|{HTML_TAG})",
+    r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<![a-z][^>]*>"
+    rf"|(?P<html><!--.*?-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL,
 )
 HTML_BLOCK_TAGS = (
@@ -281,19 +285,51 @@ def markdown_text_anchors(text: str) -> set[str]:
 def markdown_html_anchors(text: str) -> set[str]:
     """Return the lower-cased ids of the HTML elements in Markdown text, and the names of its <a> elements."""
     html_parts = []
-    for kind, block in markdown_blocks(text):
+    blocks = markdown_blocks(text)
+    definitions = {
+        index: match for index, (kind, block) in enumerate(blocks)
+        if kind == "text" and (match := REFERENCE_DEFINITIONS_RE.match(block))
+    }
+    labels = {
+        label.lower() for match in definitions.values() for label in REFERENCE_LABEL_RE.findall(match[0])
+    }
+    for index, (kind, block) in enumerate(blocks):
         html_parts.append("<p>")  # like the tags GitHub puts between blocks, this ends an unclosed construct
         if kind == "html":
             # In HTML, a CDATA section ends at the first ">", like a processing instruction.
             html_parts.append(block.replace("<![CDATA[", "<?"))
             continue
-        definitions = REFERENCE_DEFINITIONS_RE.match(block) if kind == "text" else None
-        start = definitions.end() if definitions else 0
-        html_parts += [match["html"] or "" for match in INLINE_HTML_RE.finditer(block, start)]
+        start = definitions[index].end() if index in definitions else 0
+        html_parts += inline_html(block[start:], labels)
     collector = MarkdownAnchorCollector()
     # Parse all blocks as one page: a comment opened in one HTML block can end in a later one.
     collector.feed("\n".join(html_parts))
     return {anchor.lower() for anchor in collector.anchors}
+
+
+def inline_html(text: str, labels: set[str]) -> list[str]:
+    """Return the HTML tags and comments in inline Markdown text; labels are the document's reference labels."""
+    html_parts = []
+    link_ends: dict[int, int] = {}  # where each link ends, by the position of the bracket that closes its text
+    position = 0
+    while match := INLINE_RE.search(text, position):
+        position = match.end()
+        if match["html"]:
+            html_parts.append(match["html"])
+        elif match["bracket"] == "]":
+            position = link_ends.get(match.start(), position)
+        elif match["bracket"]:
+            opening = match.end() - 1
+            link = LINK_RE.match(text, opening)
+            if match["bracket"] == "![":
+                reference = IMAGE_REFERENCE_RE.match(text, opening)
+                if link:
+                    position = link.end()
+                elif reference and (reference[2] or reference[1]).lower() in labels:
+                    position = reference.end()
+            elif link and not NESTED_LINK_RE.search(link[1]):
+                link_ends[link.end(1)] = link.end()
+    return html_parts
 
 
 def markdown_blocks(text: str) -> list[tuple[str, str]]:
