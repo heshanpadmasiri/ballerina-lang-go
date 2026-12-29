@@ -133,6 +133,12 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"a", "b"})
 
+    def test_html_element_ids_in_html_blocks_are_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "<pre>\nfirst\n\n    <b id=\"pre\">second</b>\n</pre>\n\n<span>\n`<b id=\"span\">k</b>`\n</span>\n"
+        )
+        self.assertEqual(anchors, {"pre", "span"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

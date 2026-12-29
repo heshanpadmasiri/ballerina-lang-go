@@ -75,10 +75,17 @@ HTML_BLOCK_TAGS = (
 HTML_BLOCKS = [
     (re.compile(start, re.IGNORECASE), re.compile(end, re.IGNORECASE))
     for start, end in (
+        (r" {0,3}<(?:pre|script|style|textarea)(?:\s|>|$)", r"</(?:pre|script|style|textarea)>"),
         (r" {0,3}<!--", r"-->"),
+        (r" {0,3}<\?", r"\?>"),
+        (r" {0,3}<![a-z]", r">"),
+        (r" {0,3}<!\[CDATA\[", r"\]\]>"),
         (rf" {{0,3}}</?(?:{HTML_BLOCK_TAGS})(?:\s|/?>|$)", r"^\s*$"),
     )
 ]
+# Any other tag alone on its line also starts an HTML block, but can't interrupt a paragraph.
+LONE_HTML_TAG_RE = re.compile(rf" {{0,3}}{HTML_TAG}\s*$", re.IGNORECASE)
+BLANK_RE = re.compile(r"^\s*$")
 QUOTE_RE = re.compile(r" {0,3}> ?")
 LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
@@ -270,7 +277,10 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
         rest, depth = strip_containers(line.expandtabs(4), containers)
         if depth < len(containers):
             fence = html_end = None
-            if not in_paragraph or starts_container(rest) or starts_leaf_block(rest):
+            is_lazy = in_paragraph and not (
+                starts_container(rest) or starts_leaf_block(rest) or LONE_HTML_TAG_RE.match(rest)
+            )
+            if not is_lazy:
                 del containers[depth:]
                 in_paragraph = False
         if fence is not None:
@@ -293,6 +303,8 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
             if fence is not None:
                 continue
             html_end = html_block_end(rest)
+            if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
+                html_end = BLANK_RE
             if html_end is None:
                 if not in_paragraph:
                     blocks.append((False, []))
