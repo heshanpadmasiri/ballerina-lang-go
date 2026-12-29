@@ -139,6 +139,14 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"pre", "span"})
 
+    def test_paragraph_line_that_starts_with_a_number_is_not_a_list_item(self):
+        anchors = check_doc_links.markdown_text_anchors("The steps are in part\n2. of the guide.\n\n    <h2 id=\"x\">\n")
+        self.assertEqual(anchors, set())
+
+    def test_empty_list_item_ends_at_a_blank_line(self):
+        anchors = check_doc_links.markdown_text_anchors("-\n\n    <h2 id=\"x\">\n")
+        self.assertEqual(anchors, set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

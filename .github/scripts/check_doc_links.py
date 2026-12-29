@@ -88,6 +88,8 @@ LONE_HTML_TAG_RE = re.compile(rf" {{0,3}}{HTML_TAG}\s*$", re.IGNORECASE)
 BLANK_RE = re.compile(r"^\s*$")
 QUOTE_RE = re.compile(r" {0,3}> ?")
 LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
+# A list item that can't interrupt a paragraph: an empty one, or an ordered one that doesn't start with 1.
+LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)")
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
@@ -273,8 +275,13 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
     fence = None
     html_end = None
     in_paragraph = False
+    is_empty_item = False
     for line in text.splitlines():
         rest, depth = strip_containers(line.expandtabs(4), containers)
+        if is_empty_item and not rest:
+            containers.pop()  # an item can start with at most one blank line
+            depth = len(containers)
+        is_empty_item = False
         if depth < len(containers):
             fence = html_end = None
             is_lazy = in_paragraph and not (
@@ -289,12 +296,13 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
                 fence = None
             continue
         if html_end is None:
-            while starts_container(rest):
+            while starts_container(rest) and not (in_paragraph and LIST_CONTINUES_PARAGRAPH_RE.match(rest)):
                 marker = QUOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)
                 is_quote = marker.re is QUOTE_RE
                 containers.append(None if is_quote else max(marker.end(), len(marker[0].rstrip()) + 1))
                 rest = rest[marker.end() :]
                 in_paragraph = False
+                is_empty_item = not is_quote and not rest.strip()
             if not in_paragraph and rest.startswith("    "):
                 continue
             if starts_leaf_block(rest):
