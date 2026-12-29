@@ -57,7 +57,7 @@ BACKSLASH_ESCAPE_RE = re.compile(r"\\(.)")
 REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
-HTML_ATTRIBUTE_RE = re.compile(r"\s*([^\s=>\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|[^\s>\"'][^\s>]*))?")
+HTML_ATTRIBUTE_RE = re.compile(r"\s*([^\s=>\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"'][^\s>]*)))?")
 HTML_ELEMENT_RE = re.compile(rf"(?<!\\)<[a-z][a-z0-9-]*(?=\s)((?:{HTML_ATTRIBUTE_RE.pattern})+)", re.IGNORECASE)
 HTML_COMMENT_RE = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 INDENTED_CODE_RE = re.compile(r"(?:\A|(?<=\n\n))(?:(?: {4}|\t).*(?:\n+|\Z))+")
@@ -241,11 +241,11 @@ def html_element_ids(text: str) -> set[str]:
 
 
 def html_attribute_values(attributes: str, names: tuple[str, ...]) -> set[str]:
-    """Return the lower-cased quoted values that an HTML start tag gives the named attributes."""
+    """Return the lower-cased values that an HTML start tag gives the named attributes."""
     return {
-        (double or single).lower()
-        for name, double, single in HTML_ATTRIBUTE_RE.findall(attributes)
-        if name.lower() in names and (double or single)
+        (double or single or unquoted).lower()
+        for name, double, single, unquoted in HTML_ATTRIBUTE_RE.findall(attributes)
+        if name.lower() in names and (double or single or unquoted)
     }
 
 
