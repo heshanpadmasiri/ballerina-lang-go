@@ -167,6 +167,16 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("Text[^1]\n\n[^1]: Note.\n\n    <a name=\"x\"></a>More.\n")
         self.assertEqual(anchors, {"x"})
 
+    def test_link_destinations_and_titles_are_not_scanned_for_markup(self):
+        for text in (
+            "<https://e.com/a`b> <a id=\"x\"></a> the ` key\n",
+            "[l](<a`b>) <a id=\"x\"></a> the ` key\n",
+            "[l](/u '<b id=\"title\">') <a id=\"x\"></a>\n",
+            "<a id=\"x\"></a>\n\n[l]: /u '<b id=\"title\">'\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

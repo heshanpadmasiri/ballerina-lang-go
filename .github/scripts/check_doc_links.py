@@ -61,9 +61,18 @@ HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
     r"|</[a-z][a-z0-9-]*\s*>)"
 )
-# An escape, a code span, an unmatched backtick run, a comment or a tag; only the last two are HTML.
+LINK_TARGET = (
+    r"(?:<[^<>\n]*>|(?!<)(?:[^()\s\\]|\\.|\([^()\s]*\))+)"
+    r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
+)
+# An escape, a code span, an unmatched backtick run, an autolink, a link's or reference definition's destination and
+# title, a comment or a tag; only the last two are HTML.
 INLINE_HTML_RE = re.compile(
-    rf"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+|(?P<html><!--.*?-->|{HTML_TAG})", re.IGNORECASE | re.DOTALL
+    r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
+    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
+    rf"|\]\(\s*{LINK_TARGET}\s*\)|^ {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*$"
+    rf"|(?P<html><!--.*?-->|{HTML_TAG})",
+    re.IGNORECASE | re.DOTALL | re.MULTILINE,
 )
 HTML_BLOCK_TAGS = (
     "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|"
