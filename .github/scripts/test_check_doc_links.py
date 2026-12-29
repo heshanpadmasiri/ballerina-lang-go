@@ -180,6 +180,12 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_indented_code_after_an_empty_heading_has_no_anchors(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("#\n    <h2 id=\"x\">Title</h2>\n"), set())
 
+    def test_html_comment_that_spans_html_blocks_hides_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "<div>\n<!--\n<p>one</p>\n\n<p id=\"hidden\">two</p>\n-->\n</div>\n\n<p id=\"shown\">three</p>\n"
+        )
+        self.assertEqual(anchors, {"shown"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

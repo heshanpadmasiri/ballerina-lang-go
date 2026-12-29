@@ -273,13 +273,13 @@ def markdown_text_anchors(text: str) -> set[str]:
 
 def markdown_html_anchors(text: str) -> set[str]:
     """Return the lower-cased ids of the HTML elements in Markdown text, and the names of its <a> elements."""
-    anchors = set()
+    html_parts = []
     for is_html, block in markdown_blocks(text):
-        html_parts = [block] if is_html else [match["html"] or "" for match in INLINE_HTML_RE.finditer(block)]
-        collector = MarkdownAnchorCollector()
-        collector.feed("".join(html_parts))
-        anchors.update(anchor.lower() for anchor in collector.anchors)
-    return anchors
+        html_parts += [block] if is_html else [match["html"] or "" for match in INLINE_HTML_RE.finditer(block)]
+    collector = MarkdownAnchorCollector()
+    # Parse all blocks as one page: a comment opened in one HTML block can end in a later one.
+    collector.feed("\n".join(html_parts))
+    return {anchor.lower() for anchor in collector.anchors}
 
 
 def markdown_blocks(text: str) -> list[tuple[bool, str]]:
