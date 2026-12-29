@@ -322,6 +322,9 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_inline_declaration_needs_whitespace_after_its_name(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("Write <!DOCTYPE<b id=\"x\">html</b>.\n"), {"x"})
 
+    def test_text_that_is_no_inline_comment_hides_no_anchor(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("A <!-- <b id=\"x\">k</b> ---> end.\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

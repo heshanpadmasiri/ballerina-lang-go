@@ -77,7 +77,7 @@ INLINE_RE = re.compile(
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
     r"|(?<![^\s*_~(])(?P<bare_url>(?:(?:https?|ftp)://|www\.)\w[^\s<]*)"
     r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z]+)\s[^>]*>"
-    rf"|(?P<html><!--.*?-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
+    rf"|(?P<html><!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL,
 )
 # GitHub escapes the "<" of these tags: https://github.github.com/gfm/#disallowed-raw-html-extension-
