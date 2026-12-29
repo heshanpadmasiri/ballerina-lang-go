@@ -238,6 +238,10 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("- <?php\n\nSee <b id=\"x\">here</b>\n")
         self.assertEqual(anchors, {"x"})
 
+    def test_cdata_block_ends_at_the_first_closing_bracket_in_html(self):
+        anchors = check_doc_links.markdown_text_anchors("<![CDATA[\n<p>raw</p>\n<b id=\"x\"></b>\n]]>\n")
+        self.assertEqual(anchors, {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

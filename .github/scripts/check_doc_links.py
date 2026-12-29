@@ -284,7 +284,8 @@ def markdown_html_anchors(text: str) -> set[str]:
     for kind, block in markdown_blocks(text):
         html_parts.append("<p>")  # like the tags GitHub puts between blocks, this ends an unclosed construct
         if kind == "html":
-            html_parts.append(block)
+            # In HTML, a CDATA section ends at the first ">", like a processing instruction.
+            html_parts.append(block.replace("<![CDATA[", "<?"))
             continue
         definitions = REFERENCE_DEFINITIONS_RE.match(block) if kind == "text" else None
         start = definitions.end() if definitions else 0
