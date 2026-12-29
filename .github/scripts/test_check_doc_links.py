@@ -337,6 +337,11 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("[r]: /u\n|---|\n| ` | ` <b id=\"x\">k</b>\n")
         self.assertEqual(anchors, set())
 
+    def test_brackets_around_a_link_still_pair_up(self):
+        text = "![see [the [docs](/d)] <b id=\"x\">k</b>](logo.png)\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+        self.assertEqual(check_doc_links.markdown_text_anchors("![a [b [c](u) <b id=\"x\">k</b>](v)\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

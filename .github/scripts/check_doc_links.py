@@ -357,8 +357,8 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], set[str]]:
     html_parts: list[str] = []
     footnotes = set()
     # The open brackets, like the delimiter stack of https://github.github.com/gfm/#phase-2-inline-structure:
-    # whether each opens an image, where its text starts, and how many HTML parts precede it.
-    openers: list[tuple[bool, int, int]] = []
+    # whether each opens an image, where its text starts, and how many HTML parts precede it. None can open no link.
+    openers: list[tuple[bool, int, int] | None] = []
     position = 0
     while match := INLINE_RE.search(text, position):
         position = match.end()
@@ -367,7 +367,10 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], set[str]]:
         elif match["bare_url"] and openers:
             position = match.start() + 1  # GitHub makes no link of a bare URL inside brackets
         elif match["bracket"] == "]" and openers:
-            is_image, start, parts_before = openers.pop()
+            opener = openers.pop()
+            if opener is None:
+                continue
+            is_image, start, parts_before = opener
             end = link_end(text, start, match.start(), labels)
             if end is None:
                 if FOOTNOTE_LABEL_RE.fullmatch(text, start, match.start()):
@@ -377,7 +380,8 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], set[str]]:
             if is_image:
                 del html_parts[parts_before:]  # the description becomes plain text
             else:
-                openers = [opener for opener in openers if opener[0]]  # a link can't contain a link
+                # A link can't contain a link.
+                openers = [opener if opener and opener[0] else None for opener in openers]
         elif match["bracket"] in ("[", "!["):
             openers.append((match["bracket"] == "![", match.end(), len(html_parts)))
     return html_parts, footnotes
