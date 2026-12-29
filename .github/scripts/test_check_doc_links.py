@@ -481,6 +481,12 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "Options:\n|---|---|\n| A | B |\n|---|---|\n| `a | <b id=\"x\">k</b>` |\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_task_list_marker_is_no_text(self):
+        text = "- [ ] | a | b |\n  |---|---|\n  | x | y | <b id=\"x\"></b> |\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+        text = "- [x] [r]: /u\n\n![<b id=\"x\">][r]\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

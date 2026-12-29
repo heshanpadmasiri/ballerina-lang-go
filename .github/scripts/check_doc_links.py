@@ -121,6 +121,8 @@ ATX_HEADING_START_RE = re.compile(r" {0,3}#{1,6}(?:[ \t]|$)")
 UNDERLINE_RE = re.compile(r" {0,3}(?:=+|-+)[ \t]*$")
 QUOTE_RE = re.compile(r" {0,3}> ?")
 LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)", re.ASCII)
+# GitHub replaces the marker of a task list item with a checkbox and takes the rest of the line as text.
+TASK_ITEM_RE = re.compile(rf"\s*{LIST_ITEM_RE.pattern}\[[ xX]\](?=[ \t])", re.ASCII)
 # A list item that can't interrupt a paragraph: an empty one, or an ordered one that doesn't start with 1.
 LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)", re.ASCII)
 TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$", re.ASCII)
@@ -450,7 +452,8 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
     can_be_table = True  # GitHub tries only the first delimiter row in a paragraph
     is_empty_item = False
     for line in re.split(r"\r\n?|\n", text):
-        rest, depth = strip_containers(line.expandtabs(4), containers)
+        line = line.expandtabs(4)
+        rest, depth = strip_containers(line, containers)
         if is_empty_item and not rest.strip(" \t"):
             containers.pop()  # an item can start with at most one blank line
             depth = len(containers)
@@ -474,7 +477,9 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 fence = None
             continue
         if html_end is None:
+            is_task = False
             while starts_container(rest) and not (in_paragraph and LIST_CONTINUES_PARAGRAPH_RE.match(rest)):
+                task_marker = TASK_ITEM_RE.match(line) if line.lstrip(" ") == rest.lstrip(" ") else None
                 marker = QUOTE_RE.match(rest) or FOOTNOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)
                 parent = containers[-1] if containers else None
                 if marker.re is QUOTE_RE:
@@ -488,6 +493,14 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 in_paragraph = False
                 columns = 0
                 is_empty_item = marker.re is LIST_ITEM_RE and not rest.strip(" \t")
+                if task_marker:
+                    is_task = True
+                    blocks.append(new_block("text", containers, line[task_marker.end() :]))
+                    in_paragraph = bool(line[task_marker.end() :].strip(" "))
+                    can_be_table = True
+                    break
+            if is_task:
+                continue
             if not in_paragraph and rest.startswith("    ") and not BLANK_RE.match(rest):
                 blocks.append(new_block("code", containers))
                 columns = 0
