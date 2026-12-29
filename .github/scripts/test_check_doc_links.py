@@ -389,6 +389,13 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "![logo <b id=\"x\">k</b>][note]\n\n[Note]:\n\nText.\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_backslash_before_a_space_does_not_escape_it(self):
+        text = "[a](C:\\docs\\ \"<b id='x'>\")\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+        text = "![k <b id=\"x\">k</b>][a]\n\n[a]: img\\\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+        self.assertEqual(check_doc_links.markdown_text_anchors("[a](C:\\my\\ dir \"<b id=x>\")\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

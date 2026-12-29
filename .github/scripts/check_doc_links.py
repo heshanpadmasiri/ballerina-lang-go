@@ -62,12 +62,14 @@ HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
     r"|</[a-z][a-z0-9-]*\s*>)"
 )
+# A backslash before ASCII punctuation escapes it; any other is literal.
+ESCAPE_OR_BACKSLASH = r"\\(?:[!-/:-@\[-`{-~]|(?![!-/:-@\[-`{-~]))"
 # Text without spaces whose parentheses balance, nested up to 32 deep like in GitHub's parser.
-BALANCED_TEXT = r"(?:[^()\s\\]|\\.)*"
+BALANCED_TEXT = rf"(?:[^()\s\\]|{ESCAPE_OR_BACKSLASH})*"
 for _ in range(32):
-    BALANCED_TEXT = rf"(?:[^()\s\\]|\\.|\({BALANCED_TEXT}\))*"
+    BALANCED_TEXT = rf"(?:[^()\s\\]|{ESCAPE_OR_BACKSLASH}|\({BALANCED_TEXT}\))*"
 LINK_TARGET = (
-    rf"(?:<(?:[^<>\n\\]|\\.)*>|(?=[^<\s)]){BALANCED_TEXT})"
+    rf"(?:<(?:[^<>\n\\]|{ESCAPE_OR_BACKSLASH})*>|(?=[^<\s)]){BALANCED_TEXT})"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
 REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE)
