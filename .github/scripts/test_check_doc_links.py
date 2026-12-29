@@ -502,6 +502,9 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_empty_task_list_item_ends_at_a_blank_line(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("- [ ] \n\n    <b id=\"x\">k</b>\n"), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

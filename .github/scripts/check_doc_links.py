@@ -501,6 +501,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                     is_task = True
                     blocks.append(new_block("text", containers, line[task_marker.end() :]))
                     in_paragraph = bool(line[task_marker.end() :].strip(" "))
+                    is_empty_item = not in_paragraph
                     can_be_table = True
                     break
             if is_task:
