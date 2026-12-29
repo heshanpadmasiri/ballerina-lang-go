@@ -282,6 +282,7 @@ def markdown_html_anchors(text: str) -> set[str]:
     """Return the lower-cased ids of the HTML elements in Markdown text, and the names of its <a> elements."""
     html_parts = []
     for kind, block in markdown_blocks(text):
+        html_parts.append("<p>")  # like the tags GitHub puts between blocks, this ends an unclosed construct
         if kind == "html":
             html_parts.append(block)
             continue
