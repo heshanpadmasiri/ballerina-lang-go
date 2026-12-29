@@ -349,8 +349,9 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
                 html_end = BLANK_RE
             if html_end is None:
                 can_start_table = in_paragraph and continues_paragraph and not is_underline
-                if can_start_table and is_table_start(blocks[-1][1][-1], rest):
-                    cells = table_cells(blocks[-1][1].pop())
+                cells = table_cells(blocks[-1][1][-1]) if can_start_table and TABLE_DELIMITER_RE.match(rest) else []
+                if cells and len(cells) == len(table_cells(rest)):
+                    blocks[-1][1].pop()
                     blocks.extend(("cell", [cell]) for cell in cells)
                     in_paragraph = False
                     columns = len(cells)
@@ -401,10 +402,6 @@ def starts_leaf_block(line: str) -> bool:
         or opening_fence(line) is not None
         or html_block_end(line) is not None
     )
-
-
-def is_table_start(header: str, delimiter: str) -> bool:
-    return bool(TABLE_DELIMITER_RE.match(delimiter)) and len(table_cells(header)) == len(table_cells(delimiter))
 
 
 def table_cells(row: str) -> list[str]:
