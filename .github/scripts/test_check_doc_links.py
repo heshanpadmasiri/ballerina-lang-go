@@ -200,6 +200,10 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("> Values\n-|\n    <a name=\"x\"></a>\n")
         self.assertEqual(anchors, {"x"})
 
+    def test_table_cells_beyond_the_header_are_ignored(self):
+        anchors = check_doc_links.markdown_text_anchors("| A | B |\n|---|---|\n| `a|b` | <b id=\"x\">c</b> |\n")
+        self.assertEqual(anchors, set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

@@ -295,7 +295,7 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
     fence = None
     html_end = None
     in_paragraph = False
-    in_table = False
+    columns = 0  # of the open table, 0 outside tables
     is_empty_item = False
     for line in text.splitlines():
         rest, depth = strip_containers(line.expandtabs(4), containers)
@@ -306,7 +306,7 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
         continues_paragraph = in_paragraph and depth == len(containers)
         is_underline = continues_paragraph and SETEXT_UNDERLINE_RE.match(rest)
         if depth < len(containers):
-            in_table = False
+            columns = 0
             fence = html_end = None
             is_lazy = in_paragraph and not (
                 starts_container(rest) or starts_leaf_block(rest) or LONE_HTML_TAG_RE.match(rest)
@@ -330,31 +330,33 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
                 else:
                     containers.append(max(marker.end(), len(marker[0].rstrip()) + 1))
                 rest = rest[marker.end() :]
-                in_paragraph = in_table = False
+                in_paragraph = False
+                columns = 0
                 is_empty_item = not is_quote and not rest.strip()
             if not in_paragraph and rest.startswith("    "):
-                in_table = False
+                columns = 0
                 continue
             if starts_leaf_block(rest):
                 in_paragraph = False
             fence = opening_fence(rest)
             if fence is not None:
-                in_table = False
+                columns = 0
                 continue
-            was_in_table, in_table = in_table, False
+            table_columns, columns = columns, 0
             html_end = html_block_end(rest)
             if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
                 html_end = BLANK_RE
             if html_end is None:
                 can_start_table = in_paragraph and continues_paragraph and not is_underline
                 if can_start_table and is_table_start(blocks[-1][1][-1], rest):
-                    blocks.extend(("cell", [cell]) for cell in table_cells(blocks[-1][1].pop()))
+                    cells = table_cells(blocks[-1][1].pop())
+                    blocks.extend(("cell", [cell]) for cell in cells)
                     in_paragraph = False
-                    in_table = True
+                    columns = len(cells)
                     continue
-                if was_in_table and not starts_leaf_block(rest):
-                    blocks.extend(("cell", [cell]) for cell in table_cells(rest))
-                    in_table = True
+                if table_columns and not starts_leaf_block(rest):
+                    blocks.extend(("cell", [cell]) for cell in table_cells(rest)[:table_columns])
+                    columns = table_columns
                     continue
                 if not in_paragraph:
                     blocks.append(("text", []))
