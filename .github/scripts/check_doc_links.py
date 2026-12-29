@@ -81,12 +81,13 @@ LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
 DOMAIN_CHAR = r"(?:[\w-]|[^\x00-\x7f])"
 INVALID_DOMAIN = rf"(?:{DOMAIN_CHAR}|\.)*_{DOMAIN_CHAR}*(?:\.{DOMAIN_CHAR}*)?(?!{DOMAIN_CHAR}|\.)"
 # An escape or backslash, a code span, an unmatched backtick run, an autolink or bare URL, a declaration, other raw HTML
-# (a processing instruction, a CDATA section, a comment or a tag), or the start or end of a link or image.
+# (a processing instruction, a CDATA section, a comment or a tag), or the start or end of a link or image. With
+# footnotes, "![^" starts no image but a "!" and a footnote reference or link.
 INLINE_RE = re.compile(
     rf"{ESCAPE_OR_BACKSLASH}|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
     rf"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?!{INVALID_DOMAIN}){DOMAIN_CHAR}[^\s<]*)"
-    r"|<!(?-i:[A-Z]+)\s[^>]*>|(?P<bracket>!?\[|\])"
+    r"|<!(?-i:[A-Z]+)\s[^>]*>|(?P<bracket>!\[(?!\^)|\[|\])"
     rf"|(?P<html><\?.*?\?>|<!\[CDATA\[.*?\]\]>|<!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})",
     re.IGNORECASE | re.DOTALL | re.ASCII,
 )

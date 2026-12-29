@@ -442,6 +442,9 @@ class CheckDocLinksTest(unittest.TestCase):
                 text = f"<div><?xml version=\"1.0\"\n\n{marker}\n\n<h2 id=\"x\">T</h2>\n"
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_caret_after_an_image_opener_makes_it_a_link(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("![^<b id=\"x\">k</b>](u.png)\n"), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
