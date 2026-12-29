@@ -152,7 +152,10 @@ class Container:
     label: str | None = None  # of a footnote
 
     def is_inside(self, other: Container) -> bool:
-        return self.parent is not None and (self.parent is other or self.parent.is_inside(other))
+        parent = self.parent
+        while parent is not None and parent is not other:
+            parent = parent.parent
+        return parent is not None
 
 
 @dataclass
