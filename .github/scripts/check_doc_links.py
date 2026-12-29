@@ -332,7 +332,7 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
                 rest = rest[marker.end() :]
                 in_paragraph = False
                 columns = 0
-                is_empty_item = not is_quote and not rest.strip()
+                is_empty_item = marker.re is LIST_ITEM_RE and not rest.strip()
             if not in_paragraph and rest.startswith("    "):
                 columns = 0
                 continue
