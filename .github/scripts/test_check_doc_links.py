@@ -76,6 +76,10 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"api"})
 
+    def test_html_anchors_include_both_name_and_id(self):
+        anchors = check_doc_links.markdown_text_anchors("<a name=\"api\" href=/x?a=b id='usage'></a>\n")
+        self.assertEqual(anchors, {"api", "usage"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
