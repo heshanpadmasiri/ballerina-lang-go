@@ -358,7 +358,11 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
             depth = len(containers)
         is_empty_item = False
         continues_paragraph = in_paragraph and depth == len(containers)
-        is_underline = continues_paragraph and SETEXT_UNDERLINE_RE.match(rest)
+        is_underline = (
+            continues_paragraph
+            and SETEXT_UNDERLINE_RE.match(rest)
+            and not REFERENCE_DEFINITIONS_RE.fullmatch("\n".join(blocks[-1][1]))
+        )
         if depth < len(containers):
             columns = 0
             fence = html_end = None
