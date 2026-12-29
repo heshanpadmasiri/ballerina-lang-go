@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r9-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An element id inside undefined footnote brackets, [^see <b id=\"x\">k</b>], is accepted as an anchor although GitHub shows it as text",
+  "location": ".github/scripts/check_doc_links.py:388",
+  "change": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+  "evidence": "Document: 'See [^see <b id=\"x\">k</b>] here.\\n\\n[go](#x)\\n'. Reference renderer: cmark-gfm 0.29.0.gfm.13 (Python package cmarkgfm, unsafe + footnotes). It renders <p>See [^see &lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;] here.</p>: when brackets start with ^ and form no link and no defined footnote, everything in them becomes literal text, so there is no element x. `check_doc_links.py --offline doc.md`: pushed 337c76e9 prints '#x: no heading or anchor' and exits 1; result ca6464b5 prints '0 broken'. The same happens with [^<b id=\"x\">k</b>], [^1 <b id=\"x\"></b>] (even with [^1] defined) and ![^<b id=\"x\">k</b>]. In inline_html, when link_end returns None the parts collected since the opener stay in html_parts; for text starting with ^ they should be dropped. [^<b id=\"x\">k</b>](u) and \\[^<b id=\"x\">k</b>] do keep the anchor in GitHub and are handled correctly."
+ },
+ {
+  "id": "r9-1-2",
+  "pr": 1918,
+  "title": "[bug][P1] A line of three dashes after a reference definition is still a thematic break, so an indented id after it is reported missing",
+  "location": ".github/scripts/check_doc_links.py:435",
+  "change": "bc1de2b52607d4c5eafa8e44d4fae3d51b74d136",
+  "evidence": "The cause says dashes after reference definitions are text; the test covers only '--'. Document: '[docs]: https://e.com\\n---\\n    <b id=\"x\">k</b>\\n\\n[go](#x)\\n'. Reference renderer: cmark-gfm 0.29.0.gfm.13 (Python package cmarkgfm, unsafe + footnotes). It renders <p>---\\n<b id=\"x\">k</b></p>, so x exists. `check_doc_links.py --offline doc.md` on ca6464b5 prints '#x: no heading or anchor' and exits 1 (pushed 337c76e9 does too, so this is an incomplete fix, not a regression). With '--' instead of '---' it passes. For '---', is_underline is false, and starts_leaf_block(rest) matches THEMATIC_BREAK_RE, which ends the paragraph, so the indented line becomes code. '- - -' really is a thematic break there (renders <hr />) and must stay one."
+ },
+ {
+  "id": "r9-1-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] The second id of an element with a duplicate id attribute is accepted as an anchor",
+  "location": ".github/scripts/check_doc_links.py:685",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Document: '<h2 id=\"a\" id=\"b\">T</h2>\\n\\n[go](#b)\\n'. HTML drops a repeated attribute (WHATWG HTML 13.2.5.33, duplicate-attribute parse error: the new attribute is removed from the token), so the element's only id is a; html5lib on the rendered HTML confirms {a}. `check_doc_links.py --offline doc.md`: pushed 337c76e9 prints '#b: no heading or anchor' and exits 1; result ca6464b5 prints '0 broken'. html.parser passes both attributes and the collector adds every one. Likewise '<h2 id=\"\" id=\"b\">'. Only the first attribute of each name should count."
+ }
+]

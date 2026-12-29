@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r11-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A bare URL whose domain GFM rejects (underscore in the last two segments) swallows a following backtick, so an id in a code span counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:85",
+  "change": "f514345ec655560e1712b1a09c9963d8e4b7ca27 (condition refined by bcb8792700c857071ac264a12a7aad6e15e4f0fd)",
+  "evidence": "a.md:\nSet http://my_host/`<b id=\"x\">T</b>` here.\n\n[l](#x)\n\n`check_doc_links.py --offline a.md`: pinned 337c76e9 reports \"a.md:3: #x: no heading or anchor 'x'\", 1 broken; result 115af1e7 reports 0 broken, so a broken link passes. Same with https://my_host.example/ and www.my_site.com/. Expected result from GitHub's parser cmark-gfm (cmarkgfm 2025.10.22, UNSAFE|FOOTNOTES): <p>Set http://my_host/<code>&lt;b id=&quot;x&quot;&gt;T&lt;/b&gt;</code> here.</p>, so no anchor. GFM spec, Autolinks (extension), valid domain: \"no underscores may be present in the last two segments of the domain\". bare_url checks only the first character of the domain, contrary to bcb87927's claim that a bare URL is recognised only where GFM makes an autolink."
+ },
+ {
+  "id": "r11-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] The rest of an inline processing instruction or CDATA section after its first '>' is scanned as Markdown, so a backtick in it pairs with one outside",
+  "location": ".github/scripts/check_doc_links.py:86",
+  "change": "eb178da5549ec8c0bccebd348823d96ed58faaa7",
+  "evidence": "b.md:\nRun <?php $a->b('`') ?> then write `<b id=\"x\">k</b>` here.\n\n[l](#x)\n\n--offline: pinned reports #x broken; result reports 0 broken. eb178da5^ also reports it broken, so eb178da5 introduced it. Expected result from GitHub's parser cmark-gfm (cmarkgfm 2025.10.22, UNSAFE|FOOTNOTES): <p>Run <?php $a->b('`') ?> then write <code>&lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;</code> here.</p>. The converse also fails: \"Run <?php $a->b('`') ?> <b id=\\\"x\\\">k</b> and the ` key.\" has the anchor x on GitHub, but markdown_text_anchors returns set(). Cause: the match stops at the first '>' (that of '->'), and INLINE_RE then scans the remainder for code spans, escapes and brackets, although in Markdown the whole construct up to '?>' (or ']]>') is one raw HTML inline. Only its HTML reading ends at the first '>'."
+ },
+ {
+  "id": "r11-3-3",
+  "pr": 1918,
+  "title": "[bug][P1] An empty list item or block quote between two HTML blocks isn't seen, so an unclosed construct still hides the later block's id",
+  "location": ".github/scripts/check_doc_links.py:358",
+  "change": "7eba05732c7b3c4a0adb1bb41a9ece5a776a4926",
+  "evidence": "c.md:\n<div><?xml version=\"1.0\"\n\n-\n\n<h2 id=\"x\">T</h2>\n\n[l](#x)\n\n--offline: the result reports the valid link as \"no heading or anchor 'x'\". The pinned version does too (it knows no <h2> ids), but 7eba0573^ accepts it and 7eba0573 rejects it. Same with '>' instead of '-'. Expected result from GitHub's parser cmark-gfm (cmarkgfm 2025.10.22, UNSAFE|FOOTNOTES): <div><?xml version=\"1.0\"\\n<ul>\\n<li></li>\\n</ul>\\n<h2 id=\"x\">T</h2>: the '>' of <ul> ends the construct, so x is an anchor. markdown_blocks adds no block for an empty container, so previous.kind == block.kind == \"html\" with the same container holds and no \"<p>\" is inserted. The fix claims that the blocks between HTML blocks decide where the construct ends."
+ },
+ {
+  "id": "r11-3-4",
+  "pr": 1918,
+  "title": "[bug][P1] '![^...](url)' is treated as an image, but GitHub makes it '!' and a link, so an id in it is an anchor",
+  "location": ".github/scripts/check_doc_links.py:405",
+  "change": "eaf597d3c9e988aade71da7937ea571ed1a45f1b (image rule refined by 06017c08cce4bff61f630cbc500b3485ad87d84d)",
+  "evidence": "d.md:\n![^<b id=\"x\">k</b>](u.png)\n\n[l](#x)\n\n--offline: the result reports #x as broken. The pinned version does too (it knows no <b> ids); eaf597d3^ accepts it and eaf597d3 rejects it. Expected result from GitHub's parser cmark-gfm (cmarkgfm 2025.10.22, UNSAFE|FOOTNOTES): <p>!<a href=\"u.png\">^<b id=\"x\">k</b></a></p>, so x is an anchor. Same for the reference form '![^1 <b id=\"x\">k</b>][r]'. With footnotes enabled, '![' followed by '^' doesn't open an image. 06017c08 claims that image descriptions are skipped only where the brackets really form an image. The core GFM spec, which has no footnotes, would make it an image; the evidence is GitHub's parser, whose footnote behaviour the script otherwise follows."
+ }
+]

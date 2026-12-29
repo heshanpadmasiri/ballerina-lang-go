@@ -1,0 +1,58 @@
+[
+ {
+  "id": "r6-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An unclosed tag or '<?' in an HTML block hides the anchor of the following paragraph",
+  "location": ".github/scripts/check_doc_links.py:288",
+  "change": "3687b79fd992ab9a5a73db9a1b35850e69ab6a27",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. Inputs: '<div align=\"center\"\\n\\nSee <a name=\"x1\"></a>here\\n'; '- <details\\n\\nSee <a name=\"x1\"></a>here\\n'; '> <?php\\n\\nSee <a name=\"x1\"></a>.\\n'. Pushed: {'x1'} for all three. Result: set() for all three, so a link to #x1 becomes 'no heading or anchor'. cmark-gfm output for the first: '<div align=\"center\"\\n<p>See <a name=\"x1\"></a>here</p>': the '>' of the generated <p> ends the broken tag, so the <a> is a real element (for containers, </li> or </blockquote> does it). The result joins the parts with only '\\n', so HTMLParser reads '<div align=\"center\"\\n<a name=\"x1\">' as one tag. The generated block tags are lost in the join; comments must still span blocks. Malformed input, so rare in practice."
+ },
+ {
+  "id": "r6-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A backtick or backslash in a bare URL is treated as inline markup, hiding a following anchor",
+  "location": ".github/scripts/check_doc_links.py:72",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. Input: 'The tick in https://e.com/a`b matters. <a name=\"x1\"></a>Press the ` key.\\n'. Pushed: {'x1'}. Result: set(). cmark-gfm: {'x1'}, because the GFM autolink extension takes the bare URL including its backtick, as it does '<https://e.com/a`b>'. Same with 'http://m\\\\<a id=\"x1\"></a>' (backslash taken as an escape of '<'). The cause (autolinks aren't scanned for code spans or tags) is settled only for <...> autolinks; INLINE_HTML_RE has no alternative for bare http(s):// URLs."
+ },
+ {
+  "id": "r6-3-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An image description with an undefined reference label hides its anchors",
+  "location": ".github/scripts/check_doc_links.py:75",
+  "change": "eaf597d3c9e988aade71da7937ea571ed1a45f1b",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. Input: '![shot <a name=\"x1\"></a>][todo]\\n' with no [todo] definition, and '![<a name=\"x1\"></a>][]\\n'. Pushed: {'x1'}. Result: set(). cmark-gfm: {'x1'}: without a matching definition the text isn't an image, so the tag is rendered. INLINE_HTML_RE accepts any '![...][...]' as an image without checking that the label is defined. With '[r]: u.png' defined, the result is correct."
+ },
+ {
+  "id": "r6-3-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] HTML block and declaration rules follow CommonMark 0.31.2, but GitHub's parser follows GFM 0.29",
+  "location": ".github/scripts/check_doc_links.py:93",
+  "change": "e9619b004a4aca6c46f67011f3decc67c0edfd45 (blocks), cf79440a65f0bbfe94b4eb297a0a79dfb71234d1 (inline declarations)",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. GFM 0.29 (https://github.github.com/gfm/#html-blocks, #declaration) needs an uppercase letter after '<!', and its block tag list has 'source' and no 'search'. (a) '<!todo fix this\\n\\nUse <a name=\"x1\"></a>\\n': pushed {'x1'}, result set(), cmark-gfm {'x1'} ('<!todo' is text). (b) 'Write <!important <a name=\"x1\"></a>here.\\n': pushed {'x1'}, result set(), cmark-gfm '<p>Write &lt;!important <a name=\"x1\"></a>here.</p>'. (c) 'Text\\n<source src=\"a\">\\n`<a id=\"x1\">`\\n': pushed {'x1'}, result set(), cmark-gfm {'x1'} (source interrupts the paragraph and starts an HTML block). (d) 'Text\\n<search>\\n`<a id=\"x1\">`\\n': result {'x1'}, cmark-gfm set(). The patterns r' {0,3}<![a-z]' and r'<![a-z][^>]*>' are compiled with IGNORECASE."
+ },
+ {
+  "id": "r6-3-5",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Whether a whitespace-only line ends an empty list item depends on its exact width",
+  "location": ".github/scripts/check_doc_links.py:303",
+  "change": "ff4efd4be7062a82452643aa8c892d5e6ea30866",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. '-\\n  \\n    <a id=\"x1\"></a>Text\\n' (second line two spaces): pushed {'x1'}, result set(), cmark-gfm {'x1'} ('<ul><li><a id=\"x1\"></a>Text</li></ul>'). '1.\\n   \\n    <a id=\"x1\"></a>Text\\n' (three spaces): the same. With one more space on the blank line ('-\\n    \\n    <a id=\"x1\"></a>Text\\n') the result is {'x1'}. The check is 'is_empty_item and not rest': a line indented exactly to the content offset has an empty rest, just like an empty line, and ends the item, while a wider one doesn't. cmark-gfm keeps the item open whenever the blank line has at least the content indentation. If the CommonMark text is taken literally instead (at most one blank line, whitespace included), the wider case is the wrong one; the two can't both be right."
+ },
+ {
+  "id": "r6-3-6",
+  "pr": 1918,
+  "title": "[bug][P1][regression] '===' after a reference definition is treated as a setext underline, so the next indented line becomes code",
+  "location": ".github/scripts/check_doc_links.py:308",
+  "change": "60b30f87a593044ef52cca16b1a9221b43d87964",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. Input: '[l]:u\\n===\\n    <a id=\"x1\"></a>\\n'. Pushed: {'x1'}. Result: set(). cmark-gfm: {'x1'}: a definition isn't paragraph text, so '===' is an ordinary paragraph line and the indented line continues it. is_underline only checks in_paragraph, which is also true when the open block holds nothing but definitions. Very rare input."
+ },
+ {
+  "id": "r6-3-7",
+  "pr": 1918,
+  "title": "[bug][P1] '](...)' with no opening bracket is treated as a link destination, so an id inside a code span counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:76",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "Each input was passed to markdown_text_anchors() of the pushed script (337c76e9) and of the result (17ba0184), and rendered with cmark-gfm (Python cmarkgfm 2025.10.22, unsafe HTML, table/autolink/tagfilter/footnotes on), GitHub's Markdown parser. Input: '\\\\[key](`) <b id=\"x1\"></b> the ` key\\n' and 'Not a link](`) <b id=\"x1\"></b> the ` key\\n'. cmark-gfm: set(), since there is no link and the backticks form a code span around the tag. Result: {'x1'}, so a broken link to #x1 passes. Pushed: set() for <b> (with <a> it also returned {'x1'}). The inverse also happens: '](`)`<a id=\"x1\">`' gives pushed {'x1'}, cmark-gfm {'x1'}, result set(). The '\\\\]\\\\(' alternative never checks for a matching '['."
+ }
+]

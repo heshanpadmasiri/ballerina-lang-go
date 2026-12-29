@@ -1,0 +1,104 @@
+[
+ {
+  "id": "1918-1",
+  "status": "needs-decision",
+  "priority": "P3",
+  "claim": "test_own_repo_encoded_user_content_prefix_is_dropped does not guard the re-encoding in local_target, because it still passes when the fragment is decoded twice.",
+  "reason": "True. I replaced quote(decoded.removeprefix(...), safe='') in local_target with decoded.removeprefix(...): all 32 tests still pass, because unquote('a%b') is 'a%b'. With anchor a%41 and link #user-content-a%2541 that mutant reports \"no heading or anchor 'a%41'\" and the head passes. The production code is correct, so this is only a test-coverage gap in a test the PR adds. No basis covers it: the PR description does not promise this guard, and CONTRIBUTING.md:31 ('Add or update tests as needed') does not require it. The suggested one-line data change would settle it if the owner wants it."
+ },
+ {
+  "id": "1918-2#1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An HTML anchor with whitespace around the equals sign, such as <a id = \"api\"></a>, is not recognised, so a valid link to #api is reported as broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "# run from a directory holding the base or head check_doc_links.py\nimport tempfile\nfrom pathlib import Path\nfrom unittest import mock\nimport check_doc_links as c\nwith tempfile.TemporaryDirectory() as t:\n    Path(t, \"guide.md\").write_text('<a id = \"api\"></a>\\n')\n    doc = Path(t, \"doc.md\")\n    doc.write_text('[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api)\\n')\n    def urlopen(req, timeout=None):\n        raw = \"raw.githubusercontent\" in req.full_url\n        r = mock.MagicMock()\n        r.__enter__.return_value = r\n        r.headers = {\"Content-Type\": \"text/plain\" if raw else \"text/html\"}\n        r.read.return_value = ('<a id = \"api\"></a>' if raw else '<a id=\"user-content-api\"></a>').encode()\n        return r\n    with mock.patch.object(c, \"REPO_ROOT\", Path(t)), mock.patch(\"urllib.request.urlopen\", urlopen):\n        links = c.extract_links(doc)\n        print((c.check_local_links(links) + c.check_external_links(links)) or \"OK (no errors)\")\n",
+   "base": {
+    "cmd": "python3 -c <program> with .github/scripts/check_doc_links.py at 9459e3660 (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "pass",
+    "output": "OK (no errors)"
+   },
+   "head": {
+    "cmd": "same program with check_doc_links.py at 337c76e9f (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "fail",
+    "output": "[\"doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api: no heading or anchor 'api' in guide.md\"]"
+   }
+  },
+  "reason": "The program is the reviewer's case, reached through an own-repo main link: it passed on base and is reported broken at head. Links to a relative path fail the same way on base; the regression is for own-repo main links and other repositories' .md blob links, which base checked with AnchorCollector on GitHub's rendered HTML and this PR moved to the HTML_ANCHOR_RE regex in markdown_text_anchors. The PR's 'Foot guns' section does not list this case. No tracked Markdown file in the repository hits it. GitHub's rendering was mocked, not fetched live (github.com returned 403 here). Smallest change: allow \\s*=\\s* in HTML_ANCHOR_RE, or parse the <a> tags with the existing AnchorCollector, which also settles 1918-2#2 and 1918-2#3."
+ },
+ {
+  "id": "1918-2#2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "HTML_ANCHOR_RE matches name/id text inside another attribute's quoted value, so <a title=\" id='fake'\"></a> makes a broken link to #fake pass.",
+  "basis": {
+   "kind": "regression",
+   "program": "# run from a directory holding the base or head check_doc_links.py\nimport tempfile\nfrom pathlib import Path\nfrom unittest import mock\nimport check_doc_links as c\nwith tempfile.TemporaryDirectory() as t:\n    Path(t, \"guide.md\").write_text('<a title=\" id=\\'fake\\'\"></a>\\n')\n    doc = Path(t, \"doc.md\")\n    doc.write_text('[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#fake)\\n')\n    def urlopen(req, timeout=None):\n        raw = \"raw.githubusercontent\" in req.full_url\n        r = mock.MagicMock()\n        r.__enter__.return_value = r\n        r.headers = {\"Content-Type\": \"text/plain\" if raw else \"text/html\"}\n        r.read.return_value = ('<a title=\" id=\\'fake\\'\"></a>' if raw else '<a title=\" id=\\'fake\\'\"></a>').encode()\n        return r\n    with mock.patch.object(c, \"REPO_ROOT\", Path(t)), mock.patch(\"urllib.request.urlopen\", urlopen):\n        links = c.extract_links(doc)\n        print((c.check_local_links(links) + c.check_external_links(links)) or \"OK (no errors)\")\n",
+   "base": {
+    "cmd": "python3 -c <program> with .github/scripts/check_doc_links.py at 9459e3660 (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "pass",
+    "output": "[\"doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#fake: no element with id or name 'fake' on the page\"]"
+   },
+   "head": {
+    "cmd": "same program with check_doc_links.py at 337c76e9f (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "fail",
+    "output": "OK (no errors)"
+   }
+  },
+  "reason": "The program is the reviewer's exact anchor: base reports the broken link, head accepts it. The same happens with a relative link guide.md#fake (base reports \"no heading or anchor 'fake'\", head reports nothing), because the PR added single-quote support to HTML_ANCHOR_RE. The double-quoted variant (title=' id=\"fake\"') already passed wrongly for relative links on base, but was reported for own-repo and other GitHub blob links, so that is a regression there too. Smallest change: parse each <a ...> tag's attributes with quote awareness, for example with the existing AnchorCollector."
+ },
+ {
+  "id": "1918-2#3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "For <a name=\"api\" id=\"usage\"></a> only the last attribute (usage) is collected, so a valid link to #api is reported as broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "# run from a directory holding the base or head check_doc_links.py\nimport tempfile\nfrom pathlib import Path\nfrom unittest import mock\nimport check_doc_links as c\nwith tempfile.TemporaryDirectory() as t:\n    Path(t, \"guide.md\").write_text('<a name=\"api\" id=\"usage\"></a>\\n')\n    doc = Path(t, \"doc.md\")\n    doc.write_text('[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api)\\n')\n    def urlopen(req, timeout=None):\n        raw = \"raw.githubusercontent\" in req.full_url\n        r = mock.MagicMock()\n        r.__enter__.return_value = r\n        r.headers = {\"Content-Type\": \"text/plain\" if raw else \"text/html\"}\n        r.read.return_value = ('<a name=\"api\" id=\"usage\"></a>' if raw else '<a name=\"user-content-api\" id=\"user-content-usage\"></a>').encode()\n        return r\n    with mock.patch.object(c, \"REPO_ROOT\", Path(t)), mock.patch(\"urllib.request.urlopen\", urlopen):\n        links = c.extract_links(doc)\n        print((c.check_local_links(links) + c.check_external_links(links)) or \"OK (no errors)\")\n",
+   "base": {
+    "cmd": "python3 -c <program> with .github/scripts/check_doc_links.py at 9459e3660 (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "pass",
+    "output": "OK (no errors)"
+   },
+   "head": {
+    "cmd": "same program with check_doc_links.py at 337c76e9f (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "fail",
+    "output": "[\"doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api: no heading or anchor 'api' in guide.md\"]"
+   }
+  },
+  "reason": "The program is the reviewer's element: the link to #api passed on base and is reported broken at head, while #usage passes on both. Links to a relative path fail the same way on base; the regression is for own-repo main links and other repositories' .md blob links, which base checked with AnchorCollector on GitHub's rendered HTML and this PR moved to the HTML_ANCHOR_RE regex in markdown_text_anchors. The PR's 'Foot guns' section does not list this case. No tracked Markdown file in the repository hits it. GitHub's rendering was mocked, not fetched live (github.com returned 403 here). Smallest change: collect both name and id from each <a> tag, for example with the existing AnchorCollector."
+ },
+ {
+  "id": "1918-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A main-branch link to an id on a non-<a> element, such as <h2 id=\"x\">Title</h2>, is now checked locally and reported as missing, because local extraction only recognises <a> tags.",
+  "basis": {
+   "kind": "regression",
+   "program": "# run from a directory holding the base or head check_doc_links.py\nimport tempfile\nfrom pathlib import Path\nfrom unittest import mock\nimport check_doc_links as c\nwith tempfile.TemporaryDirectory() as t:\n    Path(t, \"guide.md\").write_text('<h2 id=\"x\">Title</h2>\\n')\n    doc = Path(t, \"doc.md\")\n    doc.write_text('[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x)\\n')\n    def urlopen(req, timeout=None):\n        raw = \"raw.githubusercontent\" in req.full_url\n        r = mock.MagicMock()\n        r.__enter__.return_value = r\n        r.headers = {\"Content-Type\": \"text/plain\" if raw else \"text/html\"}\n        r.read.return_value = ('<h2 id=\"x\">Title</h2>' if raw else '<h2 id=\"user-content-x\">Title</h2>').encode()\n        return r\n    with mock.patch.object(c, \"REPO_ROOT\", Path(t)), mock.patch(\"urllib.request.urlopen\", urlopen):\n        links = c.extract_links(doc)\n        print((c.check_local_links(links) + c.check_external_links(links)) or \"OK (no errors)\")\n",
+   "base": {
+    "cmd": "python3 -c <program> with .github/scripts/check_doc_links.py at 9459e3660 (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "pass",
+    "output": "OK (no errors)"
+   },
+   "head": {
+    "cmd": "same program with check_doc_links.py at 337c76e9f (REPO_ROOT = temp dir, urlopen mocked: github.com returns the rendered page, whose id/name values carry GitHub's user-content- prefix; raw.githubusercontent.com returns the Markdown)",
+    "result": "fail",
+    "output": "[\"doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md\"]"
+   }
+  },
+  "reason": "The program is the reviewer's case: a main-branch link to #x passed on base and is reported broken at head. Links to a relative path fail the same way on base; the regression is for own-repo main links and other repositories' .md blob links, which base checked with AnchorCollector on GitHub's rendered HTML and this PR moved to the HTML_ANCHOR_RE regex in markdown_text_anchors. The PR's 'Foot guns' section does not list this case. No tracked Markdown file in the repository hits it. GitHub's rendering was mocked, not fetched live (github.com returned 403 here). Smallest change: collect id from any HTML element in markdown_text_anchors (keeping name for <a>), for example with the existing AnchorCollector."
+ },
+ {
+  "id": "1918-g9#1",
+  "status": "to-fix",
+  "priority": "P3",
+  "claim": "The PR description says the local anchor checks are unchanged, but relative links now accept single-quoted <a name='x'> anchors and GitHub's skip-used-ids heading suffixes.",
+  "basis": {
+   "kind": "pr-desc",
+   "quote": "resolve_local_path / markdown_anchors (unchanged checks)"
+  },
+  "reason": "The quoted sentence is wrong. With relative links, guide.md#x against <a name='x'></a> and guide.md#foo-1-1 against '# Foo', '# Foo', '# Foo-1' are both reported broken at 9459e3660 and both pass at 337c76e9f. The diff changes HTML_ANCHOR_RE, the suffix loop in markdown_text_anchors and the underscore-emphasis handling in github_slug, all of which markdown_anchors uses for local files. Smallest change: edit the PR description only: drop '(unchanged checks)' for markdown_anchors and state the new rules (single-quoted anchors, name/id matched only as whole attribute names, skipped used heading ids, underscore emphasis removed from slugs, and .markdown fragments checked)."
+ }
+]

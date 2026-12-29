@@ -1,0 +1,86 @@
+[
+ {
+  "id": "r10-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The block parser still treats a no-break space as Markdown whitespace after '#', after a setext underline and after a closing fence, so ids shown as code are accepted and real ids are missed.",
+  "basis": {
+   "kind": "regression",
+   "program": "Text\n#\u00a0T `a\n<b id=\"x\">k</b>` b\n\n[go](#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline hide.md   # script at pinned 337c76e9",
+    "result": "pass",
+    "output": "hide.md:5: #x: no heading or anchor 'x' in hide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline hide.md   # script at 3c5805a9",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The program contains a literal U+00A0. pass = the dead link is reported (correct); fail = it is accepted. cmark-gfm renders one paragraph with the tag inside a code span, as GFM 4.2 requires (the #s are followed by a space or end of line), so #x doesn't exist: pushed was right and the result is wrong. The fence variant regresses too (#q1: 1 broken pushed, 0 broken result). The '#<NBSP>', '===<NBSP>' and '-<NBSP>' variants with an indented <b id> stay falsely broken, which is the unsettled part of r9-3-1. Smallest change: in markdown_blocks/starts_leaf_block (check_doc_links.py:440, 454, 544) use ASCII-only heading and setext matching and strip only spaces/tabs after a closing fence (:236). HEADING_RE (:58), SETEXT_UNDERLINE_RE (:60) and closes_fence (:234) are shared with the pre-existing slug and link-extraction code, whose behaviour isn't part of this claim. Same root cause as r10-2-1 and r10-3-1; one fix can settle all three."
+ },
+ {
+  "id": "r10-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A no-break space still counts as Markdown whitespace in headings, setext underlines, table rows and reference labels, so ids are missed or wrongly accepted.",
+  "basis": {
+   "kind": "regression",
+   "program": "A | B |\u00a0\n---|---\n` | <h2 id=\"x\">k</h2>`\n\n[l](#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline tbl.md   # script at pinned 337c76e9",
+    "result": "pass",
+    "output": "tbl.md:5: #x: no heading or anchor 'x' in tbl.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline tbl.md   # script at 3c5805a9",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The program contains a literal U+00A0. pass = the dead link is reported (correct); fail = it is accepted. In (b), cmark-gfm sees three header cells against two delimiter cells, so there is no table and the tag is in a code span; table_cells' row.strip() (check_doc_links.py:551) drops the NBSP cell and makes a table. (a) and (c) also reproduce: cmark-gfm renders the element but both pushed and result report #x broken; they are the unsettled part of r9-3-1. Smallest change: ASCII-only whitespace in table_cells (:551), normalized_label's split() (:418) and the heading/setext matching the block parser uses (:440, :544). The heading/setext part is the same as r10-1-1; the table and label parts are only here."
+ },
+ {
+  "id": "r10-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A no-break space still counts as whitespace in ATX headings, setext underlines and closing fences, so ids are missed and ids in fenced code or code spans are accepted.",
+  "basis": {
+   "kind": "regression",
+   "program": "[l](#zq)\n\n```\n```\u00a0\n<b id=\"zq\">k</b>\n```\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline fence.md   # script at pinned 337c76e9",
+    "result": "pass",
+    "output": "fence.md:1: #zq: no heading or anchor 'zq' in fence.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline fence.md   # script at 3c5805a9",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The program contains a literal U+00A0. pass = the dead link is reported (correct); fail = it is accepted. This is case 3: GFM 4.5 lets only spaces follow a closing fence, and cmark-gfm renders everything after the opening fence as one code block, so #zq doesn't exist. Case 4 regresses the same way (1 broken pushed, 0 broken result). Cases 1 and 2 (a real id reported broken) reproduce on both, and are the unsettled part of r9-3-1. Smallest change: ASCII-only heading/setext matching in markdown_blocks/starts_leaf_block (check_doc_links.py:440, 544) and strip only spaces/tabs for the closing fence (:236, used at :454), without needing to change the pre-existing heading slugs. Duplicate root cause of r10-1-1."
+ },
+ {
+  "id": "r10-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backslash before a bare URL is consumed together with the URL's first letter, so the URL isn't recognised, a backtick in it starts a code span and a later real id is missed.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n[g](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x)\n\ng.md (in this repository, on main):\n\\https://e.com/a`b <b id=\"x\">k</b> the ` key\n",
+   "base": {
+    "cmd": "check_local_links + check_external_links on doc.md, script at base_sha 9459e366, with urlopen stubbed to return cmark-gfm's rendering of g.md with GitHub's user-content- id prefix",
+    "result": "pass",
+    "output": "[] (no broken links)"
+   },
+   "head": {
+    "cmd": "the same, script at 3c5805a9",
+    "result": "fail",
+    "output": "https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md"
+   }
+  },
+  "reason": "The base checked this own-repo link against GitHub's HTML, where <b id=\"x\"> is an element; the PR checks it locally and rejects it. That is the regression of comment 1918-3 (ids on non-<a> elements), which f514345e (r6-2-2: a backtick in a bare URL starts no code span) was meant to complete and doesn't for this input. The base's page was stubbed, not fetched from github.com. cmark-gfm renders '\\<a href=...>' followed by a real <b id>; GFM 6.1 says a backslash before a non-punctuation character is literal. Not a regression from the pushed version: 337c76e9 reports the link broken too. The control without the backslash passes at 3c5805a9. Smallest change: replace the first alternative '\\\\.' of INLINE_RE (check_doc_links.py:83) with the existing ESCAPE_OR_BACKSLASH; tried in a scratch copy, it finds the id for both '\\https://' and 'D:\\https://' and still honours escaped '<' and '`'."
+ }
+]

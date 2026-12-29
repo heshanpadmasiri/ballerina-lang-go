@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r7-1-1",
+  "pr": 1918,
+  "title": "[bug][P1] A footnote reference followed by a colon is not counted, so the footnote's anchors are dropped",
+  "location": ".github/scripts/check_doc_links.py:116",
+  "change": "175e8b11962a22825051c34e4027a9f9816eff32",
+  "evidence": "Oracle: cmark-gfm (cmarkgfm, unsafe+footnotes) output parsed with html5lib. Document: 'See it[^1]: good. Go to [x](#x).\\n\\n[^1]: <b id=\"x\"></b>Note\\n'. cmark-gfm renders `See it<sup class=\"footnote-ref\">...</sup>: good.` and the footnote with <b id=\"x\">, so #x exists. HEAD markdown_text_anchors gives no 'x'; --offline reports \"no heading or anchor 'x'\". At 175e8b11^ (90b6ded1) #x resolves, so this fixup broke it (both builds also misread the footnote line as a reference definition to file 'b', a pre-existing, separate error; pinned 337c76e9 reports #x too, since it knew no non-<a> ids; a quoted <a> is still found). Cause: `(?!:)` meant to exclude the definition also excludes any mid-line reference before ':'. Same root cause (references are searched in raw text, not parsed inline text): 'Write `[^1]`.\\n\\n[^1]: <b id=\"x\"></b>Note' and '<!-- [^1] -->\\n\\n[^1]: <b id=\"x\"></b>Note' accept #x although nothing refers to the footnote and cmark-gfm omits it, so the fixup does not settle its claim there."
+ },
+ {
+  "id": "r7-1-2",
+  "pr": 1918,
+  "title": "[bug][P1] Links and images whose text has a bracket in code, or brackets nested two deep, are no longer recognised, so tags in titles count as anchors",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "Oracle: cmark-gfm (cmarkgfm, unsafe+footnotes) output parsed with html5lib. '[the `]` key](/u \"<b id=y>\")' renders <a href=\"/u\" title=\"&lt;b id=y&gt;\">: no element y. HEAD returns {'y'}, so a broken link to #y passes; 337c76e9 and 06017c08^ return nothing and report it. Same for '[a [b] [c [d] e] f](/u \"<b id=y>\")'. LINK_TEXT matches brackets without treating code spans and tags as opaque and allows one nesting level. Consequence for images: '![the `]` key <b id=\"y\"></b>](/u)' yields false anchor y (alt text only), and in the other direction '![a <b id=\"y\"></b> `](/u)` b', where the code span wins and no image exists, loses the real anchor y (HEAD returns nothing, cmark-gfm emits <b id=\"y\">). The fixup's claim is that destinations and descriptions are skipped exactly where brackets really form a link or image."
+ },
+ {
+  "id": "r7-1-3",
+  "pr": 1918,
+  "title": "[bug][P1] Reference labels are compared without collapsing whitespace, so tags in such image descriptions count as anchors",
+  "location": ".github/scripts/check_doc_links.py:333",
+  "change": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "Oracle: cmark-gfm (cmarkgfm, unsafe+footnotes) output parsed with html5lib. '![a <b id=q>][my\\nref]\\n\\n[my ref]: /u\\n' (a reference wrapped over a line) renders <img alt=\"a &lt;b id=q&gt;\">: no element q. HEAD returns {'q'}; 337c76e9 and 06017c08^ (eaf597d3 onwards) return nothing. Same with '[R  S]' / '[r s]:' and '[ r ]' / '[r]:'. CommonMark, link reference matching: \"strip off the opening and closing brackets, perform the Unicode case fold, strip leading and trailing whitespace and collapse consecutive internal whitespace to a single space\"; the code only lower-cases."
+ },
+ {
+  "id": "r7-1-4",
+  "pr": 1918,
+  "title": "[bug][P3] An unclosed construct is also ended between two HTML blocks, where GitHub inserts no tag",
+  "location": ".github/scripts/check_doc_links.py:302",
+  "change": "aa089eee7cd74fccd11367238c6236b92b44ef0d",
+  "evidence": "Oracle: cmark-gfm (cmarkgfm, unsafe+footnotes) output parsed with html5lib. '<div><?xml version=\"1.0\"\\n\\n<h2 id=\"x\">T</h2>\\n': two adjacent HTML blocks, output verbatim with only a newline between, so the bogus comment runs to the first '>' and swallows the <h2 id=\"x\"> tag; the page has no id x. HEAD returns {'x'}; aa089eee^ and 337c76e9 return nothing. The added comment \"like the tags GitHub puts between blocks\" is therefore false for html/html pairs. The opposite gap: '- <div id=\"x\"\\n' at the end of a document becomes '<div id=\"x\"\\n</li>', whose '>' closes the tag, so x exists, but HEAD returns nothing because no tag follows the last block. Only malformed HTML is affected."
+ },
+ {
+  "id": "r7-1-5",
+  "pr": 1918,
+  "title": "[bug][P3] A '--' or '-' underline after reference definitions is still not treated as text",
+  "location": ".github/scripts/check_doc_links.py:413",
+  "change": "0557a5e70775671781f2794006ab89abd71cca24",
+  "evidence": "Oracle: cmark-gfm (cmarkgfm, unsafe+footnotes) output parsed with html5lib. '[r]: /u\\n--\\n    <b id=\"x\"></b>\\n' renders <p>--\\n<b id=\"x\"></b></p>. HEAD does not find x; the '===' form of the same document, which the fixup tests, does. Now that is_underline is false here, '--' matches TABLE_DELIMITER_RE and the definition line is taken as a one-column table header, so the paragraph ends and the indented line is dropped as code. '-' alone fails the same way. The change also regresses a case: '[r]: /u\\n--\\n`a\\nb <b id=\"x\">`\\n' (a wrapped code span) gives a false anchor x at HEAD and none at 0557a5e7^ or 337c76e9, because the lines become separate table cells."
+ }
+]

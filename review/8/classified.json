@@ -1,0 +1,170 @@
+[
+ {
+  "id": "r8-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A table whose header row looks like a reference definition is no longer recognised, so ids in code or ignored cells after it count as anchors and real ids can be missed.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = '[r]: /u\\n|---|\\n    <b id=\"x\"></b>\\n'\ndoc.md = '[l](guide.md#x)\\n'\nThe link must be reported as broken: GitHub renders no element with id x. cmark-gfm output of guide.md: '<table>\\n<thead>\\n<tr>\\n<th>[r]: /u</th>\\n</tr>\\n</thead>\\n</table>\\n<pre><code>&lt;b id=&quot;x&quot;&gt;&lt;/b&gt;\\n</code></pre>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 337c76e9 (pinned_sha), run as `v/bin/python e2e.py pinned 1-1a` in /tmp/shepherd/scratch-k8",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 1-1a` in /tmp/shepherd/scratch-k8",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it; bc1de2b5 introduced this (its parent is right on every input in the finding). can_end_paragraph (.github/scripts/check_doc_links.py:417-421) applies the reference-definition check to table delimiter rows too, and can_start_table (:465) needs it. Input 2 (id in an ignored cell) is the same regression from the pushed version. Input 3 (a real id missed) is wrong on the pushed version too, but its parent commit was right and base_sha accepts the own-repo link. Smallest change: use the definition check only for is_underline, and let a table start when continues_paragraph, TABLE_DELIMITER_RE matches and SETEXT_UNDERLINE_RE does not. I tried this in a scratch copy: all the finding's inputs and the existing `--` case come out right. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "When a link closes, the enclosing '[' openers are removed instead of made inactive, so a following ']' closes the wrong image opener.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = '![see [the [docs](/d)] <b id=\"x\">k</b>](logo.png)\\n'\ndoc.md = '[l](guide.md#x)\\n'\nThe link must be reported as broken: GitHub renders no element with id x. cmark-gfm output of guide.md: '<p><img src=\"logo.png\" alt=\"see [the docs] &lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;\" /></p>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 337c76e9 (pinned_sha), run as `v/bin/python e2e.py pinned 2-1a` in /tmp/shepherd/scratch-k8",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 2-1a` in /tmp/shepherd/scratch-k8",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it. .github/scripts/check_doc_links.py:380 drops the '[' openers, so the ']' of the outer bracket pops the '![' opener. The GFM spec, 'Phase 2: inline structure' (look for link or image), says to set all '[' delimiters before the opening delimiter to inactive; a ']' that finds an inactive one removes it and is literal text. The second input (a real id missed) isn't a regression from the pushed version, but 1f2acd40 broke it (its parent finds x) and base_sha accepts the own-repo link; the same change settles it. Smallest change: keep the openers with an inactive flag, and when ']' pops an inactive one, continue. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Whether two HTML blocks are adjacent is decided from neighbouring entries of markdown_blocks(), which omits code blocks and includes blank lines and reference definitions, so an unclosed construct ends or runs on wrongly.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = '<div><?xml version=\"1.0\"\\n\\n\\n<h2 id=\"x\">T</h2>\\n'\ndoc.md = '[l](guide.md#x)\\n'\nThe link must be reported as broken: GitHub renders no element with id x. cmark-gfm output of guide.md: '<div><?xml version=\"1.0\"\\n<h2 id=\"x\">T</h2>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 337c76e9 (pinned_sha), run as `v/bin/python e2e.py pinned 2-2b` in /tmp/shepherd/scratch-k8",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 2-2b` in /tmp/shepherd/scratch-k8",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "With two blank lines (and likewise with a reference definition) between the blocks, the pushed version correctly reports the broken link and the result accepts it. 046b6fc4's cause is that an unclosed construct runs on only into an adjacent HTML block, and .github/scripts/check_doc_links.py:340 decides that wrongly: 'text' entries that render nothing count as separators, and code blocks, which render <pre>, don't. The code-block input is the opposite error: 046b6fc4 broke it (its parent finds x), and base_sha accepts the own-repo link while the result reports it broken. Smallest change: skip blank or definition-only text blocks when setting `previous`, and record code blocks so that they separate. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote is continued across a line of 1-3 spaces, where GitHub ends it, so an id shown in a code block becomes an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = 'Text[^1]\\n\\n[^1]: Note.\\n \\n    <b id=\"x\">k</b>\\n'\ndoc.md = '[l](guide.md#x)\\n'\nThe link must be reported as broken: GitHub renders no element with id x. cmark-gfm output of guide.md: '<p>Text<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup></p>\\n<pre><code>&lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;\\n</code></pre>\\n<section class=\"footnotes\" data-footnotes>\\n<ol>\\n<li id=\"fn-1\">\\n<p>Note. <a href=\"#fnref-1\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"1\" aria-label=\"Back to reference 1\">↩</a></p>\\n</li>\\n</ol>\\n</section>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 337c76e9 (pinned_sha), run as `v/bin/python e2e.py pinned 2-3` in /tmp/shepherd/scratch-k8",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 2-3` in /tmp/shepherd/scratch-k8",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it; 363bac69 introduced this (its parent doesn't find x). strip_containers (.github/scripts/check_doc_links.py:502) lets any whitespace-only line continue a footnote. The GFM spec doesn't define footnotes, so it doesn't require the changed result, and GitHub's cmark-gfm ends the footnote there and renders the tag as <pre><code>. Smallest change: for a footnote container, continue only on an empty line or one indented by at least 4. I tried this in a scratch copy: this input gives no x, and the empty-line case still gives x. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backtick in an http(s)/ftp URL that follows a quote, '=' or '|' still starts a code span and hides later ids, because the preceding-character restriction of 'www.' autolinks is applied to all bare URLs.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = 'See \"https://e.com/a`b\" <b id=\"x\">k</b> the ` key\\n'\ndoc.md = '[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x)\\n'\nThe link must be accepted: GitHub renders an element with id x. cmark-gfm output of guide.md: '<p>See &quot;<a href=\"https://e.com/a%60b\">https://e.com/a`b</a>&quot; <b id=\"x\">k</b> the ` key</p>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 9459e366 (base_sha), run as `v/bin/python e2e.py base 3-1a` in /tmp/shepherd/scratch-k8; urlopen stubbed to serve cmark-gfm's HTML of guide.md with GitHub's user-content- id prefix (a simulation, no live request)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 3-1a` in /tmp/shepherd/scratch-k8; urlopen stubbed to serve cmark-gfm's HTML of guide.md with GitHub's user-content- id prefix (a simulation, no live request)",
+    "result": "fail",
+    "output": "exit 1: doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True on the result for all three inputs (.github/scripts/check_doc_links.py:78); cmark-gfm links each URL and renders the id. The pushed version misses the id too, so this isn't a regression from it. But it is what comment 1918-3 is about (ids on non-<a> elements are lost for own-repo links that now go through the local check), and bcb87927 was meant to settle the bare-URL case and doesn't; its parent finds x here. On base_sha the own-repo link was checked against GitHub's rendered page and passes; on the PR's branch it is reported broken. Smallest change: keep the lookbehind (?<![^\\s*_~(]) for www. only, and use (?<![a-z]) for https?:// and ftp://. I tried this in a scratch copy: all three inputs come out right. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Link destinations with nested parentheses or an escaped '>' in <...> aren't recognised as links, so ids in their titles count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = '[a](/u(b(c)) \"<b id=x>\")\\n'\ndoc.md = '[l](guide.md#x)\\n'\nThe link must be reported as broken: GitHub renders no element with id x. cmark-gfm output of guide.md: '<p><a href=\"/u(b(c))\" title=\"&lt;b id=x&gt;\">a</a></p>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 337c76e9 (pinned_sha), run as `v/bin/python e2e.py pinned 3-2a` in /tmp/shepherd/scratch-k8",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 3-2a` in /tmp/shepherd/scratch-k8",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it, for both inputs. The GFM spec, 'Links', allows balanced parentheses in a destination (implementations may limit nesting, but at least three levels should be supported) and backslash-escaped '<' and '>' in <...>; LINK_TARGET (.github/scripts/check_doc_links.py:66) allows one level and no escape. 032b83b1's cause is that destinations and titles aren't scanned for tags. Smallest change: accept `\\.` inside <...> and deeper balanced parentheses (e.g. a nested pattern built to a fixed depth) in LINK_TARGET. The <...> half was tried in a scratch copy and settles the second input. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A reference definition whose label has an escaped bracket isn't recognised, so ids in its title, or in an image description that uses it, count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = '[int\\\\[\\\\]]: /u \"<b id=\\'x\\'>\"\\n\\n[int\\\\[\\\\]]\\n'\ndoc.md = '[l](guide.md#x)\\n'\nThe link must be reported as broken: GitHub renders no element with id x. cmark-gfm output of guide.md: '<p><a href=\"/u\" title=\"&lt;b id=\\'x\\'&gt;\">int[]</a></p>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 337c76e9 (pinned_sha), run as `v/bin/python e2e.py pinned 3-3a` in /tmp/shepherd/scratch-k8",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 3-3a` in /tmp/shepherd/scratch-k8",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it, for both inputs. The GFM spec, 'Links' (link label), excludes only brackets that aren't backslash-escaped; REFERENCE_LABEL_RE and REFERENCE_DEFINITIONS_RE (.github/scripts/check_doc_links.py:69-70) exclude all, unlike LINK_LABEL_RE. Smallest change: use (?:[^\\[\\]\\\\]|\\\\.)+ for the label in both. I tried this in a scratch copy: both inputs come out right. All values were checked against cmarkgfm 2025.10.22."
+ },
+ {
+  "id": "r8-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A comment left open in a footnote hides the ids of the content written after the footnote, though GitHub renders footnotes at the end of the page.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md = 'A[^1]\\n\\n[^1]: Note\\n\\n    <!-- draft\\n\\n<h2 id=\"x\">T</h2>\\n'\ndoc.md = '[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x)\\n'\nThe link must be accepted: GitHub renders an element with id x. cmark-gfm output of guide.md: '<p>A<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup></p>\\n<h2 id=\"x\">T</h2>\\n<section class=\"footnotes\" data-footnotes>\\n<ol>\\n<li id=\"fn-1\">\\n<p>Note</p>\\n<!-- draft\\n\\n<a href=\"#fnref-1\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"1\" aria-label=\"Back to reference 1\">↩</a>\\n</li>\\n</ol>\\n</section>\\n'",
+   "base": {
+    "cmd": "check_doc_links.py doc.md at 9459e366 (base_sha), run as `v/bin/python e2e.py base 3-4a` in /tmp/shepherd/scratch-k8; urlopen stubbed to serve cmark-gfm's HTML of guide.md with GitHub's user-content- id prefix (a simulation, no live request)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "check_doc_links.py doc.md at bc1de2b5 (result), run as `v/bin/python e2e.py result 3-4a` in /tmp/shepherd/scratch-k8; urlopen stubbed to serve cmark-gfm's HTML of guide.md with GitHub's user-content- id prefix (a simulation, no live request)",
+    "result": "fail",
+    "output": "exit 1: doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True on the result for both inputs: markdown_html_anchors (.github/scripts/check_doc_links.py:335-348) feeds footnote blocks to the HTML parser in source order, while cmark-gfm puts them in a section after all other content. The pushed version misses the id too, so this isn't a regression from it. But it is what comment 1918-3 is about (ids on non-<a> elements, here an <h2 id>, are lost for own-repo links that now go through the local check), and 3687b79f, which made comments span blocks, introduced it on top of the earlier fixes. On base_sha the own-repo link was checked against GitHub's rendered page and passes; on the PR's branch it is reported broken. Smallest change: process the blocks outside footnotes first, then the footnote blocks. All values were checked against cmarkgfm 2025.10.22."
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "id": "r15-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "In an undefined footnote reference that holds a link followed by another '[', tags and footnote references still count although GitHub shows them as text.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\nSee [^a [r](u), [b] and <b id=x>k</b>].\n\ndoc.md:\n[a](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md; Checked 1 links in 1 files: 1 broken (correct: GitHub's parser renders no element with id x)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 38c8776ce8fc6870abc1d602df1640476f0ca2f3 (result); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken (wrong: the broken link passes)"
+   }
+  },
+  "reason": "The pushed version reports the broken link and the result accepts it. Rendered with cmark-gfm (cmarkgfm 2025.10.22, unsafe HTML, footnotes, table/autolink/tagfilter/tasklist). It gives '<p>See [^a [r](u), [b] and &lt;b id=x&gt;k&lt;/b&gt;].</p>'. The footnote-reference variant '[^a [r](u) and [^1]]' also reproduces (exit 1 pushed, exit 0 result, no x rendered). The GFM spec doesn't define footnotes, so it doesn't require the new behaviour. Cause: check_doc_links.py turns the outer '[' into None after the inner link, and 'if opener is None: continue' skips the undefined-footnote branch. Smallest change: keep the outer opener but mark it inactive, and apply the undefined-footnote removal when another '[' was opened after the link. Without a later '[' ('[^a [r](u) <b id=x>k</b> d]') the tag is real and must stay."
+ },
+ {
+  "id": "r15-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A task list item with only whitespace after its marker isn't treated as empty, so indented code after a blank line is taken as item content and its ids count.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\n- [ ] \n\n    <b id=\"x\">k</b>\n\ndoc.md:\n[a](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md; Checked 1 links in 1 files: 1 broken (correct: GitHub's parser renders no element with id x)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 38c8776ce8fc6870abc1d602df1640476f0ca2f3 (result); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken (wrong: the broken link passes)"
+   }
+  },
+  "reason": "The pushed version reports the broken link and the result accepts it. Rendered with cmark-gfm (cmarkgfm 2025.10.22, unsafe HTML, footnotes, table/autolink/tagfilter/tasklist). It gives the list item with a checkbox, then '<pre><code>&lt;b id=&quot;x&quot;...'. '- [x] ' behaves the same; '- [ ]' without trailing whitespace is no task item and is right. GFM 5.3 doesn't say how a task item with no other content continues; GitHub's rendering decides whether the link works. Cause: is_empty_item in markdown_blocks is computed from 'rest', which still holds '[ ]'. Smallest change: for a task item, compute it from the text after the task marker."
+ },
+ {
+  "id": "r15-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Brackets that hold only whitespace are taken as a link label, so a link or image followed by '[ ]' isn't recognised as a reference.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\n![k <b id=\"x\">][ ]\n\n[k <b id=\"x\">]: u.png\n\ndoc.md:\n[a](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md; Checked 1 links in 1 files: 1 broken (correct: GitHub's parser renders no element with id x)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 38c8776ce8fc6870abc1d602df1640476f0ca2f3 (result); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken (wrong: the broken link passes)"
+   }
+  },
+  "reason": "The pushed version reports the broken link and the result accepts it. Rendered with cmark-gfm (cmarkgfm 2025.10.22, unsafe HTML, footnotes, table/autolink/tagfilter/tasklist). It gives an <img> with the tag only in its alt text. GFM 6.6: a link label needs at least one non-whitespace character, and a shortcut reference is a label not followed by [] or a link label. The other case, '[see [r][ ] now](/v \"<b id='x'>\")', is also wrong at the result (x missing), but the pushed version misses x too. One detail of the finding is off: cmark-gfm drops the '[ ]' instead of showing it; the link is formed either way. Cause: LINK_LABEL_RE matches '[ ]' and link_end looks up ' '. Smallest change: in link_end, use the bracket text as the label when label[1] is only whitespace."
+ },
+ {
+  "id": "r15-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The email autolink pattern in INLINE_RE accepts characters that no email address allows, and so hides a backtick that starts a code span.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\nPass <key`@my_host> then <b id=\"x\">k</b> and the ` key\n\ndoc.md:\n[a](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md; Checked 1 links in 1 files: 1 broken (correct: GitHub's parser renders no element with id x)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 38c8776ce8fc6870abc1d602df1640476f0ca2f3 (result); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken (wrong: the broken link passes)"
+   }
+  },
+  "reason": "The pushed version reports the broken link and the result accepts it; 032b83b1's parent was right too, so that fixup introduced it. Rendered with cmark-gfm (cmarkgfm 2025.10.22, unsafe HTML, footnotes, table/autolink/tagfilter/tasklist). It shows the tag inside <code>. GFM 6.8 gives the email pattern: a domain label has only alphanumerics and inner hyphens, and the local part has no comma, parenthesis or bracket. The opposite case, 'Pass <`x`,`@y> or `<b id=\"x\">k</b>`.', loses a real x since the same fixup. Smallest change: replace '[^\\s<>\"@]+@[\\w.-]+' in INLINE_RE with the spec's email regex."
+ },
+ {
+  "id": "r15-2-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A reference definition directly above a table header is used as a definition, but GitHub shows it as paragraph text, so the anchors found are wrong.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\n[r]: /u\n| A |\n|---|\n\n[see [r] now](/v \"<b id=x>\")\n\ndoc.md:\n[a](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md; Checked 1 links in 1 files: 1 broken (correct: GitHub's parser renders no element with id x)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline doc.md  (script from .github/scripts at 38c8776ce8fc6870abc1d602df1640476f0ca2f3 (result); guide.md = the program, doc.md = '[a](guide.md#x)')",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken (wrong: the broken link passes)"
+   }
+  },
+  "reason": "The finding's own two programs lose a real id at both the pushed version and the result; this program shows the same defect as a regression from the pushed version. Rendered with cmark-gfm (cmarkgfm 2025.10.22, unsafe HTML, footnotes, table/autolink/tagfilter/tasklist). It gives '<p>[r]: /u</p><table>...' and '<a href=\"/v\" title=\"&lt;b id=x&gt;\">see [r] now</a>': r is undefined, so x is only in a title. The result takes r as defined, so the outer brackets form no link and the title's tag counts. The finding's case (a) is also a regression from base_sha for own-repo main links, the case of comment 1918-3: with fetch_page stubbed to return the rendered page (id=user-content-x), the base accepts guide.md#x, and the result reports it broken. The GFM spec doesn't say what happens to definitions directly above a table header, so it doesn't require the new behaviour. Smallest change: when markdown_blocks turns the last line of a text block into a table header, mark the lines left in that block as plain text, and skip that block when markdown_html_anchors collects definitions."
+ }
+]

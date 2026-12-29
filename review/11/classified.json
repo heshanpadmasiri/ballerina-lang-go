@@ -1,0 +1,107 @@
+[
+ {
+  "id": "r11-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "In a setext heading whose text is only `[label]:`, the underline is taken as a reference destination, so the heading's ids, or those in an image description with that label, are lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "# doc.md\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x)\n\n# guide.md\n[Setup <b id=\"x\"></b>]:\n===\n\nSee [setup](#x).\n\n# guide.md (variant)\n![logo <b id=\"x\">k</b>][note] and [go](#x)\n\n[note]:\n===\n\nText.\n\n# Harness (no network): put guide.md and doc.md in REPO_ROOT, stub urllib.request.urlopen to return, as text/html, a page with id=\"user-content-<id>\" for each id that html5lib finds in cmark-gfm's rendering of guide.md (as github.com serves the file page), then print check_local_links(L) + check_external_links(L) for L = extract_links(doc.md).\n",
+   "base": {
+    "cmd": "harness above with .github/scripts/check_doc_links.py from base_sha 9459e366",
+    "result": "pass",
+    "output": "[] (0 broken)"
+   },
+   "head": {
+    "cmd": "harness above with .github/scripts/check_doc_links.py from 115af1e7",
+    "result": "fail",
+    "output": "doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md"
+   }
+  },
+  "reason": "Confirmed for both documents: cmark-gfm renders headings and keeps id x, 115af1e7 reports it missing; b2ef2e16 found both. Pinned 337c76e9 also fails, so it isn't a regression from the pushed version, but it is one of the PR: the base fetched an own-repo main link from github.com and found the element's id, while the PR checks it locally. This is the claim of comment 1918-3 (ids on non-<a> elements must be kept), which the fixes leave unsettled for this input. The base run used a stubbed GitHub page, not github.com. Cause: .github/scripts/check_doc_links.py:504 appends the underline to the block that line 324 matches against REFERENCE_DEFINITIONS_RE. Smallest change: don't append the line when continues_with_underline and not is_text; tried on a scratch copy, it fixes both documents and the script's 95 tests pass."
+ },
+ {
+  "id": "r11-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A bare URL whose domain has an underscore in its last two segments is treated as an autolink and swallows a following backtick, so an id shown in a code span counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "Set http://my_host/`<b id=\"x\">T</b>` here.\n\n[l](#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline 31.md (script from pinned_sha 337c76e9)",
+    "result": "pass",
+    "output": "31.md:3: #x: no heading or anchor 'x' in 31.md\nChecked 1 links in 1 files: 1 broken (correct: the id is in a code span)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline 31.md (script from 115af1e7)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (the broken link is accepted)"
+   }
+  },
+  "reason": "Works on the pushed version and breaks on the result (from f514345e), also with https://my_host.example/ and www.my_site.com/. GFM autolinks extension: \"no underscores may be present in the last two segments of the domain\", so there is no autolink and the backticks form a code span; cmark-gfm agrees. The spec therefore requires the pushed result. Smallest change: a lookahead in bare_url (.github/scripts/check_doc_links.py:85) that rejects a domain with an underscore in its last two segments; tried on a scratch copy, it fixes all three and the 95 tests pass."
+ },
+ {
+  "id": "r11-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The part of an inline processing instruction or CDATA section after its first '>' is scanned as Markdown, so a backtick in it pairs with one outside and a code span's id counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "Run <?php $a->b('`') ?> then write `<b id=\"x\">k</b>` here.\n\n[l](#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline 32.md (script from pinned_sha 337c76e9)",
+    "result": "pass",
+    "output": "32.md:3: #x: no heading or anchor 'x' in 32.md\nChecked 1 links in 1 files: 1 broken (correct: the id is in a code span)"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline 32.md (script from 115af1e7)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (the broken link is accepted)"
+   }
+  },
+  "reason": "Works on the pushed version and breaks on the result; eb178da5^ is right and eb178da5 wrong. In GFM (Raw HTML) the whole construct up to `?>` or `]]>` is one raw HTML inline, so its backtick opens no code span; cmark-gfm agrees. The converse (`... ?> <b id=\"x\">k</b> and the ` key.`) also fails: the real id x is lost. Smallest change: let INLINE_RE (.github/scripts/check_doc_links.py:86) consume the construct to its end and add its text to html_parts (with `<![CDATA[` as `<?`), so only the HTML parser ends it at the first '>'; tried on a scratch copy, it fixes both directions and the 95 tests pass."
+ },
+ {
+  "id": "r11-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An empty list item or block quote between two HTML blocks adds no block, so an unclosed construct in the first still hides the id in the second.",
+  "basis": {
+   "kind": "regression",
+   "program": "# doc.md\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x)\n\n# guide.md\n<div><?xml version=\"1.0\"\n\n-\n\n<h2 id=\"x\">T</h2>\n\n[l](#x)\n\n# guide.md (variant)\n<div><?xml version=\"1.0\"\n\n>\n\n<h2 id=\"x\">T</h2>\n\n[l](#x)\n\n# Harness (no network): put guide.md and doc.md in REPO_ROOT, stub urllib.request.urlopen to return, as text/html, a page with id=\"user-content-<id>\" for each id that html5lib finds in cmark-gfm's rendering of guide.md (as github.com serves the file page), then print check_local_links(L) + check_external_links(L) for L = extract_links(doc.md).\n",
+   "base": {
+    "cmd": "harness above with .github/scripts/check_doc_links.py from base_sha 9459e366",
+    "result": "pass",
+    "output": "[] (0 broken)"
+   },
+   "head": {
+    "cmd": "harness above with .github/scripts/check_doc_links.py from 115af1e7",
+    "result": "fail",
+    "output": "doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md"
+   }
+  },
+  "reason": "Confirmed for `-` and `>`: cmark-gfm puts <ul> or <blockquote> between the HTML blocks, whose '>' ends the `<?xml`, so the h2 id x exists; 7eba0573^ found it and 7eba0573 lost it. Pinned 337c76e9 also fails, so it isn't a regression from the pushed version, but it is one of the PR: the base fetched an own-repo main link from github.com and found the element's id, while the PR checks it locally. This is the claim of comment 1918-3 (ids on non-<a> elements must be kept), which the fixes leave unsettled for this input. The base run used a stubbed GitHub page, not github.com. Cause: markdown_blocks adds nothing for an empty container, so the adjacency test at .github/scripts/check_doc_links.py:358 sees two adjacent HTML blocks. Smallest change: add an empty block when a line opens a container and has no content; tried on a scratch copy, it fixes both and the 95 tests pass."
+ },
+ {
+  "id": "r11-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "`![^...](url)` and `![^...][ref]` are treated as images, but GitHub renders '!' and a link, so an id in the brackets is an anchor that is lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "# doc.md\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x)\n\n# guide.md\n![^<b id=\"x\">k</b>](u.png)\n\n[l](#x)\n\n# guide.md (variant)\n![^1 <b id=\"x\">k</b>][r]\n\n[r]: u.png\n\n[l](#x)\n\n# Harness (no network): put guide.md and doc.md in REPO_ROOT, stub urllib.request.urlopen to return, as text/html, a page with id=\"user-content-<id>\" for each id that html5lib finds in cmark-gfm's rendering of guide.md (as github.com serves the file page), then print check_local_links(L) + check_external_links(L) for L = extract_links(doc.md).\n",
+   "base": {
+    "cmd": "harness above with .github/scripts/check_doc_links.py from base_sha 9459e366",
+    "result": "pass",
+    "output": "[] (0 broken)"
+   },
+   "head": {
+    "cmd": "harness above with .github/scripts/check_doc_links.py from 115af1e7",
+    "result": "fail",
+    "output": "doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md"
+   }
+  },
+  "reason": "Confirmed for both forms: cmark-gfm with footnotes renders `!<a href=\"u.png\">^<b id=\"x\">k</b></a>`; eaf597d3^ found x and eaf597d3 lost it. Pinned 337c76e9 also fails, so it isn't a regression from the pushed version, but it is one of the PR: the base fetched an own-repo main link from github.com and found the element's id, while the PR checks it locally. This is the claim of comment 1918-3 (ids on non-<a> elements must be kept), which the fixes leave unsettled for this input. The base run used a stubbed GitHub page, not github.com. The GFM spec text doesn't describe footnotes and would make this an image, but it doesn't require losing an id that the GitHub page has, and the script already follows GitHub's footnote syntax. Smallest change: in INLINE_RE's bracket group (.github/scripts/check_doc_links.py:87) match `!\\[` only when no `^` follows; tried on a scratch copy, it fixes both and the 95 tests pass."
+ }
+]

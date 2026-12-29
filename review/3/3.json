@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r3-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A stray backtick in one table cell hides real anchors in later rows, because a table is scanned as one inline block",
+  "location": ".github/scripts/check_doc_links.py:264",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "check run: extract_links + check_local_links on the document plus a line `[l](#dollar)`; rendered result from cmark-gfm (cmarkgfm), which GitHub Markdown is based on. Document:\n| Character | Name |\n|---|---|\n| ` | backtick |\n| $ | <a id=\"dollar\"></a>dollar |\n| ` | end of a raw template |\n\ncmark-gfm renders <td><a id=\"dollar\"></a>dollar</td>: GFM parses each cell's inlines separately, so a code span can't cross cells.\nPinned 337c76e9: no error. Result 60b30f87: \"#dollar: no heading or anchor 'dollar'\". All table rows are joined as one paragraph, so the text from the first backtick to the one two rows later is taken as a code span and the tag in between is dropped."
+ },
+ {
+  "id": "r3-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An inline <title>, <script> or other raw-text tag hides every later anchor in the same paragraph",
+  "location": ".github/scripts/check_doc_links.py:266",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "check run: extract_links + check_local_links on the document plus a line `[l](#dollar)`; rendered result from cmark-gfm (cmarkgfm), which GitHub Markdown is based on. Documents:\n(a) Set the page <title> first. <a id=\"dollar\"></a>Then publish.\n(b) Set <script> first.\\n<a name=\"dollar\"></a>Then publish.\n\nGFM's \"Disallowed Raw HTML\" extension escapes these tags (title, textarea, style, xmp, iframe, noembed, noframes, script, plaintext); cmark-gfm gives `&lt;title> first. <a id=\"dollar\"></a>`, so the anchor exists.\nPinned 337c76e9: no error for either. Result 60b30f87 (Python 3.13.18): \"#dollar: no heading or anchor 'dollar'\" for both. html.parser.HTMLParser switches to raw-text mode at the unclosed <script>/<title> and treats the following <a> tag as text. The same happens inside an HTML block: `<div><title>a<a id=\"x\"></a></div>`."
+ },
+ {
+  "id": "r3-3-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] INLINE_HTML_RE doesn't treat autolinks and link destinations/titles as units, so a backtick in one hides a real anchor and a tag in a link title counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "check run: extract_links + check_local_links on the document plus a line `[l](#dollar)`; rendered result from cmark-gfm (cmarkgfm), which GitHub Markdown is based on. (a) See <https://example.com/a`b>. <a id=\"dollar\"></a>A backtick is `.\ncmark-gfm keeps <a id=\"dollar\"> (an autolink binds as tightly as a code span and starts first). Pinned 337c76e9: no error. Result 60b30f87: \"#dollar: no heading or anchor 'dollar'\". `[a](<b`c>) <a id=\"x\"></a> `` ` `` behaves the same way.\n(b) [guide](https://example.com '<b id=\"dollar\">')\ncmark-gfm renders title=\"&lt;b id=&quot;dollar&quot;&gt;\", so there is no such element. Pinned: reports the link to #dollar as broken. Result: passes it. This contradicts the cause of 1f3aa4de (anchors come only from real HTML tags). The false anchor first appears at b2ef2e16; (a) first fails at 1f3aa4de."
+ }
+]

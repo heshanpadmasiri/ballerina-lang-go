@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r12-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] A label of only whitespace, `[ ]:`, is taken as a reference definition, so the element ids on that line are lost",
+  "location": ".github/scripts/check_doc_links.py:74",
+  "change": "582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+  "evidence": "GFM spec, link reference definitions/link label: a label \"must contain at least one non-whitespace character\". REFERENCE_LABEL_RE and REFERENCE_DEFINITIONS_RE accept `(?:[^\\[\\]\\\\]|\\\\.)+`, which includes a single space, so these lines are dropped as definitions (the tag is read as a `<...>` destination).\nmarkdown_text_anchors('- [ ]: <h2 id=\"x1\">\\n') -> set(); cmark-gfm (cmarkgfm, unsafe+footnotes, table/autolink/tagfilter) renders `<li>[ ]: <h2 id=\"x1\"></li>`, so the id exists. \nmarkdown_text_anchors('![k <b id=\"x1\">k</b>][ ]\\n\\n[ ]: u.png\\n') -> set(); cmark-gfm makes no image, so x1 exists.\nPushed version: also set() for both (it knew only quoted <a> anchors), so this is an incomplete fix, not a regression. Quoted <a id=\"...\"> is still found through LINE_ANCHOR_RE; an unquoted `[ ]: <a id=x1>` isn't."
+ },
+ {
+  "id": "r12-2-2",
+  "pr": 1918,
+  "title": "[bug][P1] A footnote reference with a space next to its label, `[^1 ]`, doesn't make the footnote used, so its ids are lost",
+  "location": ".github/scripts/check_doc_links.py:129",
+  "change": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+  "evidence": "FOOTNOTE_LABEL_RE (`\\^[^\\]\\s]+`) must match the whole bracket text, but cmark-gfm normalizes the label of a reference (trims whitespace) before it looks the footnote up.\n'See[^1 ].\\n\\n[^1]: <b id=\"x1\">k</b>\\n' and 'See[^ 1].\\n\\n[^1]: <b id=\"x1\">k</b>\\n': markdown_text_anchors -> set(). cmark-gfm (cmarkgfm, unsafe+footnotes) renders the footnote reference and `<li id=\"fn-1\"><p><b id=\"x1\">k</b> ...`, so x1 exists and a link to #x1 is wrongly reported broken.\nPushed version: also set() (only quoted <a> anchors were known), so an incomplete fix, not a regression."
+ },
+ {
+  "id": "r12-2-3",
+  "pr": 1918,
+  "title": "[bug][P1] When a footnote contains a definition with its own label, the outer one is used where GitHub uses the inner one",
+  "location": ".github/scripts/check_doc_links.py:338",
+  "change": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+  "evidence": "first_footnotes.setdefault registers footnotes in opening order; cmark-gfm registers a nested definition before the one around it, so the inner one wins.\n'a[^1]\\n\\n[^1]: Outer.\\n\\n    [^1]: Inner <b id=\"x1\">k</b>\\n': markdown_text_anchors -> set(); cmark-gfm (cmarkgfm, unsafe+footnotes) shows only `Inner <b id=\"x1\">k</b>`. Conversely 'a[^1]\\n\\n[^1]: <b id=\"x1\">k</b>\\n\\n    [^1]: Inner\\n' keeps an id GitHub doesn't show. Rare input. Pushed version: also set(); not a regression."
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r13-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A lone \"|\" after a table's rows is taken as another row, so a link to an id that is only shown in code passes and a real id after it is reported missing",
+  "location": ".github/scripts/check_doc_links.py:511",
+  "change": "7e3308a30e0f640132187d48aa5eefe611a1d18c",
+  "evidence": "The fixup's claim is that a lone pipe has no table cells and is no table row, but it only settles this for the header line. In markdown_blocks, `if table_columns and not starts_leaf_block(rest)` still treats a lone \"|\" in an open table as a row: table_cells returns [], no cell is added, `columns` stays set and the following lines are scanned as table rows. cmark-gfm (cmarkgfm 2025.10.22, with table, autolink, tagfilter, strikethrough, tasklist, footnotes) ends the table at that line: the \"|\" and the lines after it are a paragraph. The GFM spec text doesn't discuss a lone pipe, so the expected results come from that renderer, the same ground as the fixup's header case.\n\n1) guide.md = '| A |\\n|---|\\n| x |\\n|\\n`a\\nb <b id=\"x\">`\\n', doc.md = '[link](guide.md#x)'. cmark-gfm renders after the table '<p>|\\n<code>a b &lt;b id=&quot;x&quot;&gt;</code></p>', so there is no element x and the link is broken. `check_doc_links.py --offline doc.md`: pushed 337c76e9 reports \"no heading or anchor 'x'\" and exits 1; result 7e3308a3 prints \"0 broken\" and exits 0 (regression).\n\n2) guide2.md = '| A |\\n|---|\\n| x |\\n|\\n<b\\nid=\"x\">k</b>\\n'. cmark-gfm renders '<p>|\\n<b\\nid=\"x\">k</b></p>', so x exists. Both versions report \"no heading or anchor 'x'\" and exit 1.\n\nControl: with '||' in place of '|', cmark-gfm does continue the table, and the result agrees with it. test_lone_pipe_starts_no_table covers only a lone pipe as the header."
+ }
+]

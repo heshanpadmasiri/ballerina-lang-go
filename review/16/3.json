@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r16-3-1",
+  "pr": 1918,
+  "title": "[bug][P1] An anchor in link text that starts with \"^\" and holds a link and other brackets is dropped, though GitHub shows it",
+  "location": ".github/scripts/check_doc_links.py:419",
+  "change": "10aa487801e77fe705d547f58e3afceac578a559",
+  "evidence": "Since 10aa4878, inline_html treats every inactive '[^...]' whose last inner bracket isn't a link as an undefined footnote reference and deletes its tags. It doesn't look at what follows the ']': a '(v.md)' or a defined '[label]' there means it is no footnote reference.\n\nd.md (u.md and v.md exist):\nSee [^a [r](u.md) <b id=\"x\">k</b> [b]](v.md).\n\nBack to [x](#x).\n\n`check_doc_links.py --offline d.md`:\n- 10aa4878^: 'Checked 3 links in 1 files: 0 broken' (the anchor x is found)\n- 10aa4878 and HEAD: \"d.md:3: #x: no heading or anchor 'x' in d.md\", 1 broken\n- pinned 337c76e9: also reports #x, because it reads only <a> tags; so this is a wrong result of the fixup, not a regression from the pushed version.\n\ncmark-gfm (cmarkgfm 2025.10.22, footnotes on, unsafe) keeps the element: <p><a href=\"v\">^a <a href=\"u\">r</a> <b id=\"x\">k</b> [b]</a></p>. By the GFM spec the outer brackets are plain text (no links in links), and the tag is still raw HTML. Same wrong empty result for '[^[r](u) <b id=\"x\">k</b> [b]](v)' and '[^a [r](u) <b id=\"x\">k</b> [b]][r]' with [r] defined. The footnotes referred to inside are lost too: '[^[]()[^f]](v)' with '[^f]: <b id=n>k</b>' finds no n, while cmark-gfm renders the footnote. Without the trailing '(v)' or '[r]' the text is an undefined footnote reference and set() is right, so the condition needs to check link_end for an inactive opener too."
+ },
+ {
+  "id": "r16-3-2",
+  "pr": 1918,
+  "title": "[pattern][P2] MarkdownBlock.footnote is a stored derived field without a recorded performance reason",
+  "location": ".github/scripts/check_doc_links.py:173",
+  "change": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+  "evidence": "review_guidelines, Code shape: 'A stored derived field can drift from its source. Accept it only with a clear performance reason recorded in a comment; make the source fields private and update source and derived fields together.' MarkdownBlock stores both `container` and `footnote  # the footnote it belongs to`. new_block (line 565) computes footnote as the innermost open container with a label, and that is always the first labelled container on the block's own container/parent chain. Checked on 20000 generated documents (8896 blocks in footnotes): walking block.container and its .parent links to the first one with a label gave the identical object as block.footnote for every block. Both fields are public and mutable, and no comment gives a reason. It can be a property, or a walk like Container.is_inside."
+ }
+]

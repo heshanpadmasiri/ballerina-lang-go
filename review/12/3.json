@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r12-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A line holding only \"|\" is taken as a one-column table header, so an id shown in code is accepted as an anchor",
+  "location": ".github/scripts/check_doc_links.py:563",
+  "change": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93 (table support in markdown_blocks/table_cells)",
+  "evidence": "Document a.md: '[t](#k1)\\n\\n|\\n|---|\\n`a\\nb <b id=\"k1\">`\\n'.\n`check_doc_links.py --offline a.md`: pushed 337c76e9 reports '#k1: no heading or anchor' (1 broken); result c4e278d6 reports 0 broken.\ncmark-gfm 0.29.0.gfm.14 (extensions table, footnotes, autolink, tagfilter, unsafe) makes no table: '<p>|\\n|---|\\n<code>a b &lt;b id=&quot;k1&quot;&gt;</code></p>', so k1 is only code text and the link is broken on GitHub. A lone pipe has no cells there, but table_cells('|') returns [''] (one cell), which matches the one-column delimiter row.\nThe reverse also happens, but is not a regression: with '|\\n|---|\\n| ` | <b id=\"k1\">x</b> ` <b id=\"k1\">k</b>\\n' cmark-gfm renders a real <b id=\"k1\">, while both the pushed version and the result report #k1 as broken.\n'| |' and '||' as headers do make a table in cmark-gfm, and the result handles them correctly.\nCaveat: the GFM specification does not say how many cells a lone pipe has; the expected result here comes from GitHub's parser. The input is unusual."
+ }
+]

@@ -1,0 +1,96 @@
+[
+ {
+  "id": "r5-1-1",
+  "status": "invalid",
+  "priority": "P1",
+  "claim": "An empty list item followed by a line holding exactly its indentation is closed, so an anchor in the 4-space-indented line after it is reported missing.",
+  "reason": "The output change is real: for '- \\n  \\n    <a name=\"x\"></a>Details.\\n\\n[go](#x)\\n' pinned 337c76e9 and ff4efd4b~1 print '0 broken', ff4efd4b and cf79440a print \"no heading or anchor 'x'\". But the specification requires the new result, so it is not a regression. CommonMark 0.31.2, 'Blank lines', defines a line containing only spaces as a blank line, and section 5.2 says 'A list item can begin with at most one blank line'. The item is empty on its first line and the second line is blank, so the item ends there and the 4-space-indented line is indented code, which has no anchor. The commonmark.py parser agrees (<ul><li></li></ul><pre><code>&lt;a name=...). cmark-gfm does keep the item open for this input (I reproduced '<li><a name=\"x\"></a>Details.</li>'), but another implementation doesn't determine the expected behaviour. The three-space variant, which the result keeps open (0 broken), is where the code departs from the spec; the pushed version accepts that link too, and the finding doesn't ask to change it. Code: .github/scripts/check_doc_links.py:302."
+ },
+ {
+  "id": "r5-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An anchor in the indented body of a footnote whose marker line is empty and is followed by a blank line is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- fn.md\nSee [note](#x) and text[^1].\n\n[^1]:\n\n    <a name=\"x\"></a>Note body.\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > c.py; python3 c.py --offline fn.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n(exit 0)"
+   },
+   "head": {
+    "cmd": "git show cf79440a65f0bbfe94b4eb297a0a79dfb71234d1:.github/scripts/check_doc_links.py > c.py; python3 c.py --offline fn.md",
+    "result": "fail",
+    "output": "fn.md:1: #x: no heading or anchor 'x' in fn.md\nChecked 1 links in 1 files: 1 broken\n(exit 1)"
+   }
+  },
+  "reason": "The link passes on the pushed version and is reported broken on the result. No specification requires the change: the 'at most one blank line' rule (CommonMark 0.31.2, 5.2) is about list items, and neither CommonMark nor the GFM spec defines footnotes. cmark-gfm with footnotes on renders <li id=\"fn-1\"><p><a name=\"x\"></a>Note body., so the anchor exists. Cause: .github/scripts/check_doc_links.py:335 sets is_empty_item for footnote markers too, so line 303 pops the footnote. It already failed from 1f3aa4de on, and 363bac69, which models footnotes, leaves it. Smallest change: set is_empty_item only for list items ('marker.re is LIST_ITEM_RE and not rest.strip()'), plus a test; in a scratch copy this makes the case pass and the existing 58 tests still pass."
+ },
+ {
+  "id": "r5-2-2",
+  "status": "to-fix",
+  "priority": "P3",
+  "claim": "The INLINE_HTML_RE comment wrongly says that HTML comments can hold anchors; only tags can.",
+  "basis": {
+   "kind": "rule",
+   "file": "review_guidelines",
+   "quote": "Check every claim a changed comment makes about what the code does (e.g. which items fail, what is always or never true) against each test fixture the change adds, by tracing or instrumenting the code on that fixture, and flag any claim a fixture contradicts."
+  },
+  "reason": "cf79440a rewrote the comment at .github/scripts/check_doc_links.py:70-71, which ends 'a declaration, a comment or a tag; only the last two can hold anchors'. The last two are a comment and a tag. markdown_text_anchors('a <!-- <a id=\"x\"> --> b') returns set() at cf79440a, and the worker's own fixture test_html_element_ids_in_code_and_comments_are_ignored (test_check_doc_links.py:89) has '<!--\\n<h2 id=\"comment\">\\n-->' and expects no id from it, which contradicts the claim. P3 because it is wording, not a programming pattern. Smallest change: say that only a tag can hold anchors."
+ },
+ {
+  "id": "r5-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The id of a non-<a> tag inside an image description counts as an anchor, so a broken link to it passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- alt.md\n![<b id=\"x\">k</b>](u.png)\n\n[l](#x)\n\n(u.png is an existing file)",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > c.py; python3 c.py --offline alt.md",
+    "result": "pass",
+    "output": "alt.md:3: #x: no heading or anchor 'x' in alt.md\nChecked 2 links in 1 files: 1 broken\n(exit 1)"
+   },
+   "head": {
+    "cmd": "git show cf79440a65f0bbfe94b4eb297a0a79dfb71234d1:.github/scripts/check_doc_links.py > c.py; python3 c.py --offline alt.md",
+    "result": "fail",
+    "output": "Checked 2 links in 1 files: 0 broken\n(exit 0)"
+   }
+  },
+  "reason": "'pass' means the broken link is correctly reported: the pushed version reports it, the result accepts it. It starts at b2ef2e16 (b2ef2e16~1 still reports it), and the reference form '![k <b id=\"x\">j</b>][r]' behaves the same. The specification doesn't require the change; CommonMark 0.31.2, 'Images', recommends rendering only the plain string content of the description, as the alt attribute, so no element has the id, and cmark-gfm gives <img ... alt=\"&lt;b id=...\">. An <a id=\"x\"> in a description is accepted by the base and pushed versions too, so that part alone would not be a regression, but the same change covers it. Smallest change: don't collect tags inside image descriptions in markdown_html_anchors (.github/scripts/check_doc_links.py:284), plus a test."
+ },
+ {
+  "id": "r5-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An anchor after the first '>' in an inline processing instruction or CDATA section is dropped, so a working link to it fails.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- pi.md\nRun <?php echo \"<p><a id='x'></a>\" ?> first.\n\n[l](#x)\n\n--- cd.md\nUse <![CDATA[<p><a id=\"x\"></a>]]> here.\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > c.py; python3 c.py --offline pi.md; python3 c.py --offline cd.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n(exit 0)\nChecked 1 links in 1 files: 0 broken\n(exit 0)"
+   },
+   "head": {
+    "cmd": "git show cf79440a65f0bbfe94b4eb297a0a79dfb71234d1:.github/scripts/check_doc_links.py > c.py; python3 c.py --offline pi.md; python3 c.py --offline cd.md",
+    "result": "fail",
+    "output": "pi.md:3: #x: no heading or anchor 'x' in pi.md\nChecked 1 links in 1 files: 1 broken\n(exit 1)\ncd.md:3: #x: no heading or anchor 'x' in cd.md\nChecked 1 links in 1 files: 1 broken\n(exit 1)"
+   }
+  },
+  "reason": "Both links pass on the pushed version and at cf79440a~1, and are reported broken at cf79440a. The specification doesn't require the change: CommonMark 0.31.2, 'Raw HTML', passes both constructs through unescaped, and in an HTML document the HTML Standard's tokenizer treats '<?' and '<![CDATA[' as a bogus comment that ends at the first '>', so the later <a id> is a real element (html5lib on cmark-gfm's output finds id 'x' in both). Not checked on github.com, and rare. Cause: INLINE_HTML_RE consumes everything up to '?>' or ']]>' (.github/scripts/check_doc_links.py:75). Smallest change: consume only up to the first '>' of a terminated construct, e.g. '<\\?(?=.*?\\?>)[^>]*>' and the same for CDATA, plus a test; in a scratch copy both links pass and the existing 58 tests, including cf79440a's own, still pass."
+ },
+ {
+  "id": "r5-3-3",
+  "status": "to-fix",
+  "priority": "P2",
+  "claim": "is_table_start is a shallow private helper with one caller and should be inlined.",
+  "basis": {
+   "kind": "rule",
+   "file": "doc/guides/CODING_STYLE.md",
+   "quote": "Inline shallow private helpers with one caller unless they perform data preparation or serve as interface accessors, parent proxies, or public inner-package proxies."
+  },
+  "reason": "72aa11b0 added is_table_start (.github/scripts/check_doc_links.py:405): one return expression, called only at line 351, and none of the listed exceptions applies. AGENTS.md applies the guide to all code added here, and the rule isn't limited to Go. Smallest change: inline the expression into the condition at line 351 and delete the function."
+ }
+]

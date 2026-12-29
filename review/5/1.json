@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r5-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An empty list item followed by a line holding exactly its indentation is closed, so a working anchor in the item is reported missing",
+  "location": ".github/scripts/check_doc_links.py:302",
+  "change": "ff4efd4be7062a82452643aa8c892d5e6ea30866",
+  "evidence": "Document (line 1 '- ', line 2 is two spaces, line 3 indented 4): '- \\n  \\n    <a name=\"x\"></a>Details.\\n\\n[go](#x)\\n'. Command: python3 check_doc_links.py --offline a.md. Pinned 337c76e9: 'Checked 1 links in 1 files: 0 broken'. The same at ff4efd4b~1. At ff4efd4b and at cf79440a: 'a.md:5: #x: no heading or anchor 'x'', 1 broken. GitHub's renderer (cmark-gfm, via the cmarkgfm package) gives '<ul><li><a name=\"x\"></a>Details.</li></ul>', so the link works. Cause: `if is_empty_item and not rest: containers.pop()` tests what is left after strip_containers. For a whitespace-only line of exactly the item's offset that is '', the same as for a truly empty line, so the item is popped and line 3 is taken for indented code. With three spaces on line 2, rest is ' ', the item stays open and the result is right (0 broken), so the result depends on one trailing space. cmark-gfm closes an empty item only when the blank line is indented less than the item's content offset. Caveats: trailing whitespace on the second line of an empty item is rare. CommonMark 0.31.2 section 5.2 says 'A list item can begin with at most one blank line', which read literally would close the item for both the two- and the three-space line; the code follows neither rule consistently, and only GitHub's behaviour decides whether the link works. This is the only finding: comparing the result with cmark-gfm plus html5lib on about 139,000 generated documents left only this and malformed or contrived input."
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r7-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A bare URL is recognised where GFM forms no autolink, so ids shown in code or link titles count as anchors",
+  "location": ".github/scripts/check_doc_links.py:79",
+  "change": "f514345ec655560e1712b1a09c9963d8e4b7ca27",
+  "evidence": "markdown_text_anchors() on both versions; expected result from the GFM spec and confirmed with cmark-gfm (cmarkgfm, unsafe HTML + footnotes). The bare-URL alternative of INLINE_RE ('(?<![\\w/])(?:(?:https?|ftp)://|www\\.)\\w[^\\s<]*') also matches inside link text and after characters GFM doesn't allow, and swallows the closing ']', the '(' destination and a backtick that opens a code span.\n1. 'See [https://e.com](https://e.com)/`<h2 id=\"z1\">Title</h2>` here.' : cmark-gfm renders a link followed by <code>, no id. Pushed 337c76e9: set(); result 0557a5e7: {'z1'}.\n2. '[https://e.com](/u \"<b id=\\'z1\\'>\")' : the id is in the link title. Pushed: set(); result: {'z1'}.\n3. 'See \"www.e.com/`<h2 id=\"z1\">`\" here.' : pushed: set(); result: {'z1'}. GFM 6.9: extended autolinks 'can only come at the beginning of a line, after whitespace, or any of the delimiting characters *, _, ~, and ('; here it follows '\"', so the backticks form a code span.\nA link to #z1 is reported broken by the pushed version (correct) and passes on the result."
+ },
+ {
+  "id": "r7-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A footnote reference shown in code or escaped makes an unused footnote's ids count as anchors",
+  "location": ".github/scripts/check_doc_links.py:345",
+  "change": "175e8b11962a22825051c34e4027a9f9816eff32",
+  "evidence": "markdown_text_anchors() on both versions; expected result from the GFM spec and confirmed with cmark-gfm (cmarkgfm, unsafe HTML + footnotes). used_footnotes is FOOTNOTE_REFERENCE_RE.findall over the raw text, so text that is not a reference counts as one. The fixup's cause says a footnote that nothing refers to has no anchors.\n'Write `[^1]` for a note.\\n\\n[^1]: <b id=\"z1\">k</b>\\n' : cmark-gfm renders only '<p>Write <code>[^1]</code> for a note.</p>'. Pushed: set(); result: {'z1'}.\nSame result for '[^1]' in a fenced block and for an escaped '\\[^1]'. A broken link to #z1 is reported by the pushed version and passes on the result."
+ },
+ {
+  "id": "r7-3-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Links and images are matched without regard to code spans, autolinks or deeper brackets in their text",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "markdown_text_anchors() on both versions; expected result from the GFM spec and confirmed with cmark-gfm (cmarkgfm, unsafe HTML + footnotes). LINK_TEXT is a regex that treats a ']' or '[' inside a code span or autolink as a bracket and allows one nesting level only. GFM 6.6: 'Backtick code spans, autolinks, and raw HTML tags bind more tightly than the brackets in link text', and link text may contain balanced brackets at any depth.\nPushed gives set() and the result gives {'z1'} for each of these, where cmark-gfm has no element with that id:\n1. '![the `]` key <b id=\"z1\">k</b>](u.png)' (alt text)\n2. '![k [a [b]] <b id=\"z1\">k</b>](u.png)' (alt text)\n3. '[the `]` key](/u \"<b id=\\'z1\\'>\")' (link title)\n4. '![`](u.png) <b id=\"z1\">k</b> `' (no image; the tag is inside a code span)\nSo the fix doesn't settle its claim that destinations and descriptions are skipped exactly where brackets form a link or image."
+ },
+ {
+  "id": "r7-3-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Shortcut image references and labels that differ in whitespace aren't recognised, so tags in their descriptions count as anchors",
+  "location": ".github/scripts/check_doc_links.py:74",
+  "change": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "markdown_text_anchors() on both versions; expected result from the GFM spec and confirmed with cmark-gfm (cmarkgfm, unsafe HTML + footnotes). IMAGE_REFERENCE_RE needs a second bracket pair, and labels are compared with lower() only. GFM 6.7 allows shortcut references for images, and 6.6 matches labels after collapsing consecutive internal whitespace.\n1. '![k <b id=\"z1\">]\\n\\n[k <b id=\"z1\">]: u\\n' : cmark-gfm renders <img alt=\"k &lt;b id=...\">, no element. Pushed: set(); result: {'z1'}.\n2. '![r <b id=\"z1\">][R  s]\\n\\n[r s]: u\\n' : an image too, no element. Pushed: set(); result: {'z1'}."
+ },
+ {
+  "id": "r7-3-5",
+  "pr": 1918,
+  "title": "[bug][P1] '<!NAME' without whitespace after the name is taken for an inline declaration and hides an id",
+  "location": ".github/scripts/check_doc_links.py:80",
+  "change": "90b6ded1378f2f32247a17027b110b0af8e9180b",
+  "evidence": "markdown_text_anchors() on both versions; expected result from the GFM spec and confirmed with cmark-gfm (cmarkgfm, unsafe HTML + footnotes). GFM 6.10: 'A declaration consists of the string <!, a name consisting of one or more uppercase ASCII letters, whitespace, a string of characters not including the character >, and the character >.' INLINE_RE uses '<!(?-i:[A-Z])[^>]*>', without the name and whitespace (that is the HTML block start rule, not the inline one). The fixup says declarations follow the GFM spec.\n1. 'Write <!TODO<b id=\"z1\">k</b>' : cmark-gfm renders 'Write &lt;!TODO<b id=\"z1\">k</b>'. Result: set(), expected {'z1'}: a valid link to #z1 is reported broken.\n2. 'Write <!TODO`> or `<b id=\"z1\">`.' : result set(), cmark-gfm gives id z1.\nPushed also returns set() (it only read quoted <a> tags), so this is an incomplete fix, not a regression."
+ }
+]

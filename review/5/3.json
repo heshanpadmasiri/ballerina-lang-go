@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r5-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A tag inside an image description counts as an anchor, so a broken link to its id passes",
+  "location": ".github/scripts/check_doc_links.py:284",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5 (and 1f3aa4dee33da7fc3926f0d029a727a659d0e692)",
+  "evidence": "alt.md: '![<b id=\"x\">k</b>](u.png)\\n\\n[l](#x)\\n' (u.png exists). `check_doc_links.py --offline alt.md`: pinned 337c76e9 reports \"no heading or anchor 'x'\"; the result reports \"0 broken\". CommonMark (Images): the image description is rendered as the alt attribute, so no element has the id. cmark-gfm (cmarkgfm, unsafe + tagfilter) gives '<img src=\"u.png\" alt=\"&lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;\" />', and html5lib finds no id in it. Same for a reference image '![k <b id=\"x\">][r]' and an image nested in a link. With <a id=\"x\"> both versions accept the link, so 1f3aa4de's claim that anchors come only from real HTML tags isn't met there either. INLINE_HTML_RE skips link destinations but not image descriptions. Rare in practice."
+ },
+ {
+  "id": "r5-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An anchor after the first '>' in an inline processing instruction or CDATA section is dropped, so a working link fails",
+  "location": ".github/scripts/check_doc_links.py:75",
+  "change": "cf79440a65f0bbfe94b4eb297a0a79dfb71234d1",
+  "evidence": "pi.md: 'Run <?php echo \"<p><a id=\\'x\\'></a>\" ?> first.\\n\\n[l](#x)\\n'; cd.md: 'Use <![CDATA[<p><a id=\"x\"></a>]]> here.\\n\\n[l](#x)\\n'. `check_doc_links.py --offline`: pinned 337c76e9 passes both; the result reports \"no heading or anchor 'x'\" for both. cmark-gfm passes both constructs through as raw HTML, and in an HTML document '<?' and '<![CDATA[' start a bogus comment that ends at the first '>' (HTML Standard, tokenizer: tag open state, markup declaration open state, bogus comment state), so <a id='x'> is a real element: html5lib on cmark-gfm's output finds id 'x' in both. The <?php line as an HTML block (alone on its line) does yield 'x' in the result, so inline and block disagree. cf79440a discards everything up to '?>' or ']]>'; its own cases have only one '>' before the terminator inside a single tag, where both readings give no anchor. Passing the whole match to the HTML parser would handle '<?'. Very rare in practice; not checked on github.com itself."
+ },
+ {
+  "id": "r5-3-3",
+  "pr": 1918,
+  "title": "[style][P2] is_table_start is a shallow helper with one caller",
+  "location": ".github/scripts/check_doc_links.py:405",
+  "change": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+  "evidence": "doc/guides/CODING_STYLE.md, Shared behavior and helpers: \"Inline shallow private helpers with one caller unless they perform data preparation or serve as interface accessors, parent proxies, or public inner-package proxies.\" is_table_start is a single return expression, called only from markdown_blocks (grep finds the definition and one call), and none of the exceptions applies."
+ }
+]

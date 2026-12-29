@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r6-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Anchors inside or after a '>' in a CDATA section that is an HTML block are lost",
+  "location": ".github/scripts/check_doc_links.py:288",
+  "change": "e9619b004a4aca6c46f67011f3decc67c0edfd45 (eb178da5 fixes only the inline form)",
+  "evidence": "markdown_text_anchors('<![CDATA[<p><a id=\"x\"></a>]]>\\n'): pinned 337c76e9 -> {'x'}; 17ba0184 -> set() (same on Python 3.11, 3.12, 3.13). Rendered HTML is the line unchanged; in HTML the bogus comment ends at the first '>', so <a id=\"x\"> is an element. eb178da5 states this rule and handles it when the section is inline ('Use <![CDATA[<p><a id=\"x\"></a>]]> here.' -> {'x'}), but when the section starts the line it is an HTML block passed whole to HTMLParser, which skips to ']]>'. Block-level '<?php echo \"<p><a id='x'></a>\" ?>' does give {'x'}, so only CDATA is affected. Also fails inside <div>...</div>. No test covers the block form. Expected result taken from cmark-gfm (cmarkgfm 2025.10.22, unsafe + table/tagfilter/footnotes) output parsed with html5lib."
+ },
+ {
+  "id": "r6-1-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An unclosed '<?', '<!X' or tag in a list item or quote hides every anchor up to the next '>' in later blocks",
+  "location": ".github/scripts/check_doc_links.py:288",
+  "change": "3687b79fd992ab9a5a73db9a1b35850e69ab6a27",
+  "evidence": "Document: '- <?php starts a block\\n\\n<a id=\"x\"></a>\\n'. Pinned -> {'x'}; 17ba0184 -> set(), so a link to #x is reported broken. Rendered: '<ul>\\n<li>\\n<?php starts a block\\n\\n</li>\\n</ul>\\n<p><a id=\"x\"></a></p>': the bogus comment ends at the '>' of </li>, so the anchor exists. Joining the HTML parts with only '\\n' drops the generated tags (</li>, </blockquote>, <p>) between them, so the parser runs on into the next part's tag. Same result for '> <?xml version=\"1.0\"\\n\\n<a name=\"x\"></a>', '- <!DOCTYPE\\n\\n<a name=\"x\"></a>' and '- <div\\n\\n<a name=\"x\"></a>'. The commit before 3687b79f returns {'x'} for the first document. Low likelihood: needs an unclosed construct. Expected result taken from cmark-gfm (cmarkgfm 2025.10.22, unsafe + table/tagfilter/footnotes) output parsed with html5lib."
+ },
+ {
+  "id": "r6-1-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Anchors in '![...][ref]' are dropped even when the reference isn't defined, so it is not an image",
+  "location": ".github/scripts/check_doc_links.py:75",
+  "change": "eaf597d3c9e988aade71da7937ea571ed1a45f1b",
+  "evidence": "Document: '![k <a name=\"x\"></a>][r]\\n' with no definition of r. Pinned -> {'x'}; 17ba0184 -> set(). Rendered: '<p>![k <a name=\"x\"></a>][r]</p>', i.e. literal text around a real anchor. INLINE_HTML_RE accepts any '[...]' after the description without checking for a definition. The parent of eaf597d3 returns {'x'}. Low likelihood: the document has a dangling image reference. Expected result taken from cmark-gfm (cmarkgfm 2025.10.22, unsafe + table/tagfilter/footnotes) output parsed with html5lib."
+ },
+ {
+  "id": "r6-1-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A tag in '](<tag>)' is treated as a link destination when the ']' closes no link",
+  "location": ".github/scripts/check_doc_links.py:76",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "Documents: 'see a](<a name=\"x\">)\\n' and '[a [b](/u) c](<a name=\"x\">)\\n' (a link can't contain a link, so the outer brackets are text). Pinned -> {'x'}; 17ba0184 -> set(). Rendered: '<p>see a](<a name=\"x\">)</p>' and '<p>[a <a href=\"/u\">b</a> c](<a name=\"x\">)</p>'. The '\\]\\(' alternative never checks for a matching opener. The parent of 032b83b1 returns {'x'}. Low likelihood. Expected result taken from cmark-gfm (cmarkgfm 2025.10.22, unsafe + table/tagfilter/footnotes) output parsed with html5lib."
+ },
+ {
+  "id": "r6-1-5",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tags inside the attributes of a tag GitHub shows as text (<iframe>, <title>, ...) are not anchors",
+  "location": ".github/scripts/check_doc_links.py:557",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692, 85dc19821337f322f140e4ec6e6e7df7d5e5ee8f",
+  "evidence": "Document: '<iframe title=\"<a id=\\'x\\'>\"></iframe>\\n'. Pinned -> {'x'}; 17ba0184 -> set(). GitHub's tag filter escapes only the '<' of <iframe, so what follows is parsed as HTML and <a id='x'> is an element. 85dc1982 treats these tags as text, but handle_starttag drops the whole tag, contents included. '<iframe title=\"a > b\" <a name=\"x\"></a>' gives the same two results. Low likelihood. Expected result taken from cmark-gfm (cmarkgfm 2025.10.22, unsafe + table/tagfilter/footnotes) output parsed with html5lib."
+ }
+]

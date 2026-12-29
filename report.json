@@ -1,0 +1,1591 @@
+{
+ "run": "59a73bb10fca2f0b",
+ "unit": "ballerina-nutcracker/ballerina#1918",
+ "status": "blocked",
+ "reason": "deadline",
+ "base": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "branches": [
+  {
+   "pr": 1918,
+   "head": "trial-1918",
+   "managed": "shepherd/trial-1918",
+   "original": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+   "sha": "1517cd81473909a20cea2ecfc09561de800cf6af",
+   "tree": "13c1dab7127efaabde13b18b740092d6abc546c5",
+   "squashed_tree": "13c1dab7127efaabde13b18b740092d6abc546c5"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "daaa5667b475739b6188b62adf42c1c6b3161997",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "comment:1918-2#1",
+    "why": "whitespace around the attribute equals sign"
+   },
+   {
+    "sha": "968a2f8f8ff88f33ad553dda89a141bbc54ab2a8",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "comment:1918-2#2",
+    "why": "attributes inside quoted values"
+   },
+   {
+    "sha": "908b4cb12fee604bf3016884b6b03cdf3c60b757",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "comment:1918-2#3",
+    "why": "both name and id on an element"
+   },
+   {
+    "sha": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "comment:1918-3",
+    "why": "ids on non-<a> elements"
+   },
+   {
+    "sha": "adaf0d9807fda80c69011c33be8dd4f77b34b5d0",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r1-1-1",
+    "why": "unquoted attribute values, e.g. <h2 id=x>, are recognised"
+   },
+   {
+    "sha": "b4183c133a303b30c95d8ae8c5c227423835005c",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r1-2-1",
+    "why": "element ids in list items and block quotes resolve; ids shown in code inside them, or in a code span that wraps over lines, don't"
+   },
+   {
+    "sha": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r2-3-1",
+    "why": "anchors come only from real HTML tags: not from code, escapes or unclosed tags; a literal \"<!--\" hides nothing; tags may wrap over lines"
+   },
+   {
+    "sha": "e9619b004a4aca6c46f67011f3decc67c0edfd45",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r2-2-3",
+    "why": "all CommonMark HTML block types, e.g. <pre> and a lone inline tag"
+   },
+   {
+    "sha": "ff4efd4be7062a82452643aa8c892d5e6ea30866",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r2-2-4",
+    "why": "which list items can interrupt a paragraph; an empty item ends at a blank line"
+   },
+   {
+    "sha": "60b30f87a593044ef52cca16b1a9221b43d87964",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r2-3-4",
+    "why": "a setext underline ends the paragraph"
+   },
+   {
+    "sha": "de5829c56b2122bd68cac857b0e978c954ca628e",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r3-1-1",
+    "why": "a <script>, <title> etc. tag, which GitHub shows as text, doesn't hide later anchors"
+   },
+   {
+    "sha": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r3-1-2",
+    "why": "inline markup doesn't cross table cells"
+   },
+   {
+    "sha": "363bac6964f00e08a4fc7e718a9dde1df33b39bc",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r3-1-3",
+    "why": "indented continuation of a footnote isn't code"
+   },
+   {
+    "sha": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r3-3-3",
+    "why": "autolinks, link destinations and titles aren't scanned for code spans or tags"
+   },
+   {
+    "sha": "3bca4bc39bda0531497518b07cdc1d9cba8f37da",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r3-2-5",
+    "why": "an empty heading ends the paragraph"
+   },
+   {
+    "sha": "3687b79fd992ab9a5a73db9a1b35850e69ab6a27",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r4-1-1",
+    "why": "a comment that spans several HTML blocks hides the ids in it"
+   },
+   {
+    "sha": "85dc19821337f322f140e4ec6e6e7df7d5e5ee8f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r4-1-2",
+    "why": "ids of <iframe>, <title> etc. tags, which GitHub shows as text, aren't anchors"
+   },
+   {
+    "sha": "e3befc09176c5776b335c5256c7b5ca74fcd80a4",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r4-2-2",
+    "why": "a reference definition is recognised only where one can occur, not mid-paragraph or in a table cell"
+   },
+   {
+    "sha": "290c13588d5eba0ea8f45f85df4dd8c18b579e12",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r4-3-1",
+    "why": "a lazy continuation line can't start a table"
+   },
+   {
+    "sha": "c1b4ea16b06367853e4800fc2f94d9cf0b0156b9",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r4-3-3",
+    "why": "table cells beyond the header's column count are ignored"
+   },
+   {
+    "sha": "cf79440a65f0bbfe94b4eb297a0a79dfb71234d1",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r4-3-4",
+    "why": "inline processing instructions, declarations and CDATA sections hold no anchors"
+   },
+   {
+    "sha": "5357ca15a596abe1fd4bd25bb3a289dd0f0fe66f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r5-2-1",
+    "why": "a footnote may start with a blank line"
+   },
+   {
+    "sha": "eaf597d3c9e988aade71da7937ea571ed1a45f1b",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r5-3-1",
+    "why": "tags in image descriptions hold no anchors"
+   },
+   {
+    "sha": "eb178da5549ec8c0bccebd348823d96ed58faaa7",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r5-3-2",
+    "why": "an inline processing instruction or CDATA section ends at the first '>' in HTML, so later tags count"
+   },
+   {
+    "sha": "90b565a6be43b6d357fd328ff6e34435e90d4355",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r5-3-3",
+    "why": "inline the one-caller helper is_table_start; no behaviour change"
+   },
+   {
+    "sha": "17ba0184d9e4045213d77841aadf0351d01c15b6",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r5-2-2",
+    "why": "comment wording: only a tag can hold anchors"
+   },
+   {
+    "sha": "b68796973d85a9bedb273fc574945c1a7a2cee29",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-3-1",
+    "why": "a quoted <a> anchor that the pushed line-based matching found is still found, whatever the structure around it"
+   },
+   {
+    "sha": "aa089eee7cd74fccd11367238c6236b92b44ef0d",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-1-2",
+    "why": "an unclosed processing instruction or tag ends at the next block"
+   },
+   {
+    "sha": "88ea2dfb1a618d8df969f868f29c7e54f06c8609",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-1-1",
+    "why": "a CDATA HTML block ends at the first '>' in HTML"
+   },
+   {
+    "sha": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-1-4",
+    "why": "link destinations and image descriptions are skipped only where brackets really form a link or image; also settles r6-1-3, undefined image references"
+   },
+   {
+    "sha": "93565ddfaf2b86758c76cfafc56db0426b1f506e",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-1-5",
+    "why": "GitHub escapes only the '<' of <iframe>, <title> etc.; the rest is parsed"
+   },
+   {
+    "sha": "f514345ec655560e1712b1a09c9963d8e4b7ca27",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-2-2",
+    "why": "a backtick in a bare URL starts no code span"
+   },
+   {
+    "sha": "90b6ded1378f2f32247a17027b110b0af8e9180b",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-3-4",
+    "why": "HTML block tags and declarations follow the GFM spec"
+   },
+   {
+    "sha": "175e8b11962a22825051c34e4027a9f9816eff32",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-2-4",
+    "why": "a footnote that nothing refers to has no anchors"
+   },
+   {
+    "sha": "90aef51d8e652bc4c16431c56c68aa1e9fa16132",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-3-5",
+    "why": "an empty list item ends at any whitespace-only line"
+   },
+   {
+    "sha": "0557a5e70775671781f2794006ab89abd71cca24",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r6-3-6",
+    "why": "an underline after reference definitions is text"
+   },
+   {
+    "sha": "1f2acd4095a6ebe2cd7605053d553dd0299de8eb",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-1-2",
+    "why": "brackets are matched like GFM's delimiter stack: code spans bind tighter, any nesting depth"
+   },
+   {
+    "sha": "582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-1-3",
+    "why": "reference labels are normalized; shortcut image references; definitions after the first may be indented"
+   },
+   {
+    "sha": "bcb8792700c857071ac264a12a7aad6e15e4f0fd",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-2-5",
+    "why": "a bare URL is recognised only where GFM makes an autolink"
+   },
+   {
+    "sha": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-2-2",
+    "why": "only real inline references make a footnote used; a repeated footnote definition is ignored; also settles r7-1-1"
+   },
+   {
+    "sha": "641048ec7ab4f7432bd9e8cf1768cc922dbd81e9",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-2-6",
+    "why": "an inline declaration needs a name and whitespace"
+   },
+   {
+    "sha": "058492198ebf6a3a589a2c2ae5c8dd943038a298",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-2-7",
+    "why": "inline comments follow the GFM grammar"
+   },
+   {
+    "sha": "046b6fc4b91f4865c00708b3be72291e84b17dc5",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-1-4",
+    "why": "an unclosed construct runs on only into an adjacent HTML block"
+   },
+   {
+    "sha": "bc1de2b52607d4c5eafa8e44d4fae3d51b74d136",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r7-1-5",
+    "why": "dashes after reference definitions are text"
+   },
+   {
+    "sha": "01adaf10824222d605ec59b4b7ec954ad2848eb6",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-1-1",
+    "why": "a table header may look like a reference definition"
+   },
+   {
+    "sha": "0cd0f61db40fba2ce83bad63c07b047dfcd2431d",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-2-1",
+    "why": "brackets around a link stay on the stack as inactive"
+   },
+   {
+    "sha": "7eba05732c7b3c4a0adb1bb41a9ece5a776a4926",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-2-2",
+    "why": "code blocks separate HTML blocks; blank lines and reference definitions don't"
+   },
+   {
+    "sha": "a6a06ced57dfe86a985fbd802e31c3d93b7bd0a5",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-2-3",
+    "why": "a line of 1-3 spaces ends a footnote"
+   },
+   {
+    "sha": "e75e93f291b80791c8d6ccd86c03c6d983d9cb68",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-3-1",
+    "why": "a bare URL with a scheme may follow punctuation"
+   },
+   {
+    "sha": "04da7dd467d203a390858502684135b6ff791c0f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-3-2",
+    "why": "nested parentheses and escapes in link destinations"
+   },
+   {
+    "sha": "174772340910608c36176fa4a9461602971e0330",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-3-3",
+    "why": "escaped brackets in reference labels"
+   },
+   {
+    "sha": "ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r8-3-4",
+    "why": "footnotes come after all other blocks"
+   },
+   {
+    "sha": "d53bd6cdda6e334adaf18d6fa008ef48261cb33f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r9-1-1",
+    "why": "tags in an undefined footnote reference are text"
+   },
+   {
+    "sha": "50edfd1f06c79b145cd8f90c46cba0bbb453306f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r9-1-2",
+    "why": "three dashes after a reference definition are text"
+   },
+   {
+    "sha": "6d28faa9bcd2596700984056bb9f645ccd5d25ed",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r9-1-3",
+    "why": "HTML ignores a repeated attribute"
+   },
+   {
+    "sha": "494258c269cd49421382c567462771818ca8469a",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r9-2-1",
+    "why": "a reference definition needs a destination"
+   },
+   {
+    "sha": "87bb2324353f35b190eb9a02c6b2b7c3048d4d9f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r9-2-2",
+    "why": "a backslash escapes only ASCII punctuation in a destination; also settles r9-3-2"
+   },
+   {
+    "sha": "3c5805a9fa3b029a2cb70bb6c085a2a66c3411f2",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r9-3-1",
+    "why": "only ASCII spaces and tabs are Markdown whitespace"
+   },
+   {
+    "sha": "e19d7856f9f83fea253f059bcb13596ee400f950",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r10-1-1",
+    "why": "headings, underlines, closing fences, table rows and labels: a no-break space isn't Markdown whitespace"
+   },
+   {
+    "sha": "115af1e7c5c936068016a3b665a5c07196e6122a",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r10-3-2",
+    "why": "a backslash before a character other than ASCII punctuation is literal in inline text"
+   },
+   {
+    "sha": "4195cf9eba23ef27ba6f78d83c66fa7727ad1e5a",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r11-1-1",
+    "why": "a setext underline isn't part of the heading's text"
+   },
+   {
+    "sha": "6aed4d405ba5f67b684c26d8062f7338dcc28baf",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r11-3-1",
+    "why": "a bare URL needs a valid domain"
+   },
+   {
+    "sha": "753b9be03fc71a303b4da02eb1a6185729159e3a",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r11-3-2",
+    "why": "a processing instruction or CDATA section is one inline; only its HTML reading ends at the first '>'"
+   },
+   {
+    "sha": "5ffdd43d3bd71d8bcd421b85f6f2c5f2ba6ef378",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r11-3-3",
+    "why": "an empty container separates HTML blocks"
+   },
+   {
+    "sha": "c4e278d6f3e622e21ad14dc4236ed08594015755",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r11-3-4",
+    "why": "with footnotes, '![^' opens no image"
+   },
+   {
+    "sha": "83ae1eae0243eb0fe70ec744b1d8fd60ee50c161",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r12-1-1",
+    "why": "a blank line of four or more spaces is no code block"
+   },
+   {
+    "sha": "c42af5c9eb5c799cd00529513033531e92f426b3",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r12-1-2",
+    "why": "a blank label defines no reference"
+   },
+   {
+    "sha": "179f0151ea9bd41dcf66380ff3c227a8c36fe02b",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r12-2-2",
+    "why": "a footnote reference may have spaces around its label"
+   },
+   {
+    "sha": "6d01aa32dd44dd8a97eba056a5cdc09f3fa07ef4",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r12-2-3",
+    "why": "a footnote nested in one with the same label wins"
+   },
+   {
+    "sha": "7e3308a30e0f640132187d48aa5eefe611a1d18c",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r12-3-1",
+    "why": "a lone pipe has no table cells"
+   },
+   {
+    "sha": "81fcacaf9a87a8be8ead4528a70ebdefd0a12468",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r13-1-1",
+    "why": "a lone pipe ends a table"
+   },
+   {
+    "sha": "dbb29a5a348ec071d83dafe76cb041e3aac19452",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r13-3-1",
+    "why": "a footnote in a quote or list ends at a line that holds only their prefix"
+   },
+   {
+    "sha": "c1090f457b5add5ca0dfa24b9f6ebbaa8f33f6fb",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r13-3-2",
+    "why": "no recursion over nested containers"
+   },
+   {
+    "sha": "a2a2db471c9de1b7e898ca458c815b4ee55ad209",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r13-2-2",
+    "why": "only the first delimiter row of a paragraph can start a table"
+   },
+   {
+    "sha": "e78f3896b006492757079b1f208dd2fa8f3e7b59",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r14-2-1",
+    "why": "the marker of a task list item is no text; the rest of its line is"
+   },
+   {
+    "sha": "6c9515cadaaf7947cecf024d8f19b3fbd9a290b7",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r14-3-1",
+    "why": "a footnote reference label can't touch a line break"
+   },
+   {
+    "sha": "38c8776ce8fc6870abc1d602df1640476f0ca2f3",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r14-3-2",
+    "why": "a footnote reference inside an undefined one is text"
+   },
+   {
+    "sha": "10aa487801e77fe705d547f58e3afceac578a559",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r15-2-1",
+    "why": "an undefined footnote reference is text even if it holds a link and other brackets"
+   },
+   {
+    "sha": "7bc5937a88aa77d3ea876ba51f316c4bc8e01759",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r15-2-2",
+    "why": "an empty task list item ends at a blank line"
+   },
+   {
+    "sha": "251d2f33716f0339d11b0ddfd69fd97a4c9a324f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r15-2-3",
+    "why": "brackets with only spaces are no link label"
+   },
+   {
+    "sha": "f06c427abca9a73dd05c888c022891dd72d6119b",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r15-2-4",
+    "why": "email autolinks follow the GFM grammar"
+   },
+   {
+    "sha": "1517cd81473909a20cea2ecfc09561de800cf6af",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918",
+    "cause": "review:r15-2-5",
+    "why": "text directly above a table holds no reference definitions"
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1918,
+   "goals": [
+    "Own-repo github.com links on main are checked against the checkout like relative links, without a request",
+    "Other GitHub blob links are fetched from raw.githubusercontent.com and Markdown fragments matched against the headings",
+    "A raw 404 falls back to github.com once",
+    "Server errors and 429 are retried 5 times with jittered backoff that honours Retry-After"
+   ],
+   "non_goals": [
+    "Anchors for headings inside Markdown containers",
+    "Fragments on non-Markdown files",
+    "Own-repo links to other refs or with other casing"
+   ],
+   "source": "PR body (Approach, Foot guns)"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1918-1",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ABr9n",
+   "comment_id": 4809157402,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809157402",
+   "reviewer": "warunalakshitha",
+   "summary": "The test for the user-content- prefix passes even when the fragment is decoded twice.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Both classifiers: True. Replacing urllib.parse.quote(decoded.removeprefix(...), safe='') with decoded.removeprefix(...) in local_target (check_doc_links.py:186) leaves all 32 tests passing, because unquote('a%b') is 'a%b'. With the suggested anchor a%41 and link user-content-a%2541, that mutant fails with \"no heading or anchor 'a%41'\" and head passes 32/32. The production code is correct; this is a weak test in the PR's own code. No basis: the description does not promise this coverage, and a search of AGENTS.md, CONTRIBUTING.md, doc/guides and the skills found no rule requiring a test to catch such a mutant. If accepted, the smallest change is the reviewer's suggested fixture (a%41 / a%2541).",
+   "fixup": "",
+   "test": "",
+   "reply": ""
+  },
+  {
+   "id": "1918-2#1",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "Accept whitespace around the equals sign of an anchor attribute.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Both classifiers: The base fetched the github.com page and read its ids with an HTML parser, so a blob/main link to this anchor passed; this PR routes it to HTML_ANCHOR_RE (check_doc_links.py:60), which needs name=/id= with no whitespace, and reports it broken. The github.com response is mocked with ids prefixed user-content-, the form the checker already expects; the live page was not fetched. The same regression occurs for blob links to other repositories, now fetched as raw Markdown. Relative links to this anchor were already broken on base, so only the github.com blob route regresses. No file in this repository uses this form today. Smallest change: accept optional whitespace around '=', or extract anchors with an HTML parser, which also settles 1918-2#2, 1918-2#3 and 1918-3; add a test.",
+   "fixup": "daaa5667b475739b6188b62adf42c1c6b3161997",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:daaa5667b475739b6188b62adf42c1c6b3161997}: `name` and `id` are found with whitespace around the equals sign."
+  },
+  {
+   "id": "1918-2#2",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "Do not match attribute text inside another attribute's quoted value.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Both classifiers: The correct result is an error, because the page has no 'fake' anchor. The base regex accepted only double-quoted values and reported the link; the single-quote alternative this PR adds at check_doc_links.py:60 matches inside the title value, so head accepts the broken link. This reproduces with a plain relative link and no network. blob/main links regress the same way. The mirrored form <a title=' id=\"fake\"'> was already accepted for relative links on base, but regresses for blob links. Smallest change: parse attributes with quote awareness (for example html.parser, already used by html_anchors) and add a test.",
+   "fixup": "968a2f8f8ff88f33ad553dda89a141bbc54ab2a8",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:968a2f8f8ff88f33ad553dda89a141bbc54ab2a8}: attribute text inside another attribute's quoted value is no longer an anchor."
+  },
+  {
+   "id": "1918-2#3",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "Collect both name and id of one element.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Both classifiers: The base read both attributes from the github.com page through the HTML parser, so a blob/main link to #api passed; this PR routes it to HTML_ANCHOR_RE (check_doc_links.py:60), whose greedy prefix keeps only 'usage'. The github.com response is mocked with ids prefixed user-content-, the form the checker already expects; the live page was not fetched. The same regression occurs for blob links to other repositories, now fetched as raw Markdown. Relative links to this anchor were already broken on base, so only the github.com blob route regresses. No file in this repository uses this form today. Smallest change: collect both attributes of each <a> tag and add a test.",
+   "fixup": "908b4cb12fee604bf3016884b6b03cdf3c60b757",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:908b4cb12fee604bf3016884b6b03cdf3c60b757}: both `name` and `id` of an element count."
+  },
+  {
+   "id": "1918-3",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyN",
+   "comment_id": 4809410839,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410839",
+   "reviewer": "coderabbitai",
+   "summary": "Recognize ids on elements other than <a>.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Both classifiers: The base collected ids from any element of the fetched github.com page, so the link passed; local_target now routes it to markdown_text_anchors, whose HTML_ANCHOR_RE (check_doc_links.py:60) matches only <a>. The description's listed limitations cover headings in Markdown containers and non-Markdown files, not this case. The github.com response is mocked with ids prefixed user-content-, the form the checker already expects; the live page was not fetched. The same regression occurs for blob links to other repositories, now fetched as raw Markdown. Relative links to this anchor were already broken on base, so only the github.com blob route regresses. No file in this repository uses this form today. Smallest change: collect id from any HTML element in the Markdown text, keep <a name>, and add a test.",
+   "fixup": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:b2ef2e163e1f33e25f034aad737c9cb90c3829d5}: ids on any HTML element are anchors, unless GitHub shows the tag as text (code, comments, escapes)."
+  },
+  {
+   "id": "1918-g9#1",
+   "pr": 1918,
+   "thread_id": "",
+   "comment_id": "",
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#issuecomment-7432175960",
+   "reviewer": "warunalakshitha",
+   "summary": "The PR body says local anchor checks are unchanged, but they changed.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "Both classifiers: The quoted line is wrong. Ran the same relative links on both commits: guide.md#x with <a name='x'></a>, and guide.md#foo-1-1 with headings Foo, Foo, Foo-1, are both reported broken on base and both pass on head. The causes are HTML_ANCHOR_RE (check_doc_links.py:60) and the skip-used-ids loop in markdown_text_anchors; github_slug also now strips underscore emphasis. Smallest change: edit the description to drop 'unchanged checks' and state the new anchor, heading-suffix and underscore rules; no code change.",
+   "fixup": "",
+   "test": "",
+   "reply": "[AI RESPONSE] Fixed in the PR description: it no longer says the local checks are unchanged, and lists the new heading-id and anchor rules."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "python3 .github/scripts/test_check_doc_links.py",
+   "ref": "shepherd/trial-1918 (1517cd81), 117 tests",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "python3 .github/scripts/check_doc_links.py --offline",
+   "ref": "shepherd/trial-1918 (1517cd81): 859 links in 101 files, 0 broken",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "python3 .github/scripts/check_doc_links.py",
+   "ref": "shepherd/trial-1918 (1517cd81) and the pinned head: 69 broken, each with HTTP 403. This session's proxy refuses github.com pages outside the fork; no other error",
+   "exit": 1,
+   "seconds": 4
+  },
+  {
+   "cmd": "python3 .agents/skills/stdlib-readme-format/scripts/test_check_readmes.py && python3 .agents/skills/stdlib-readme-format/scripts/check_readmes.py",
+   "ref": "60b30f87 (later commits change only the link checker and its tests)",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "shepherd/trial-1918 (1517cd81)",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash --update-refs --exec 'go build ./...' 9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+   "ref": "tmp/trial-1918 in a throwaway clone: one commit, same tree as the branch",
+   "exit": 0,
+   "seconds": 17
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "b2ef2e16, the first tip with a fixup for every comment (later commits change only the two link-checker files)",
+   "exit": 0,
+   "seconds": 761
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "shepherd/trial-1918 (1517cd81): every package passes except semantics/internal/analysis, which hits the 10-minute limit of go test. It also did at 7e3308a3 and 38c8776c, while other work was running",
+   "exit": 1,
+   "seconds": 848
+  },
+  {
+   "cmd": "go test -count=1 -timeout 13m -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./semantics/internal/analysis/",
+   "ref": "shepherd/trial-1918 (1517cd81), the package that timed out, run mostly on its own",
+   "exit": 0,
+   "seconds": 129
+  }
+ ],
+ "decisions": [
+  {
+   "what": "Ids on non-<a> elements (1918-3) are found by splitting the Markdown into blocks and inline markup like GitHub does, inside check_doc_links.py.",
+   "why": "The first, small fix (a regex for any tag) made links pass whose id is only shown in code, comments, titles or tables. The review rounds classed each such case as a regression to fix, and each fix led to the next case.",
+   "alternative": "See the first question: a Markdown library, or leaving these ids out as a known limitation.",
+   "confidence": "low"
+  },
+  {
+   "what": "The line-based <a> matching of the pushed version is kept next to the new scan, limited to attributes that are not inside quoted values.",
+   "why": "Comment 1918-3 asks to preserve the existing anchor handling. No anchor that the pushed version found correctly was lost in fuzzing against GitHub's parser. A quoted <a> shown in code still counts as an anchor, as before this PR.",
+   "alternative": "Use only the new scan, which would also report links to <a> tags shown in code.",
+   "confidence": "high"
+  },
+  {
+   "what": "Where the GFM spec is silent (footnotes, a lone \"|\", task lists), the expected result is that of cmark-gfm, the parser GitHub publishes. Where the spec is clear, it wins.",
+   "why": "behavior_policy covers Ballerina programs, not Markdown. The anchors have to match what github.com serves.",
+   "alternative": "Leave constructs outside the GFM spec unsupported.",
+   "confidence": "medium"
+  },
+  {
+   "what": "No new dependency was added: the doc-links workflow runs on plain Python.",
+   "why": "A library needs an install step in .github/workflows/doc-links.yml, a file this PR does not touch.",
+   "alternative": "See the first question.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Finding r5-1-1 was not fixed.",
+   "why": "The classifier found the reported change to be required by CommonMark 5.2: a list item can begin with at most one blank line.",
+   "alternative": "Follow cmark-gfm, which keeps the item open for some widths of the blank line.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Reviewer 2 of round 16 reported that one of its scans also read .md files in other scratch folders of this run.",
+   "why": "It says it used none of it. Its only finding is about the last fixups, and reviewers 1 and 3 found the same defect on their own.",
+   "alternative": "",
+   "confidence": "high"
+  },
+  {
+   "what": "Comment 1918-g9 was split: only the PR-body request is open. The note for a human about blank lines between test methods was skipped.",
+   "why": "The summary marks it as answered.",
+   "alternative": "",
+   "confidence": "high"
+  }
+ ],
+ "review": {
+  "rounds": [
+   {
+    "round": 1,
+    "trees": {
+     "trial-1918": "44f9fcd8fb03aef204653e484275cace34794f02"
+    }
+   },
+   {
+    "round": 2,
+    "trees": {
+     "trial-1918": "6fdbb69cf7d93c565d67ff1d44b4ba3c43b73383"
+    }
+   },
+   {
+    "round": 3,
+    "trees": {
+     "trial-1918": "a2ec5b118abe8247efc80dfcdd0255fecddc43a7"
+    }
+   },
+   {
+    "round": 4,
+    "trees": {
+     "trial-1918": "39b9d2c53babfb19b729f66fecfce776d8dea174"
+    }
+   },
+   {
+    "round": 5,
+    "trees": {
+     "trial-1918": "0ff44aad10ec83cfa706839e9716f08e39411a7e"
+    }
+   },
+   {
+    "round": 6,
+    "trees": {
+     "trial-1918": "114c0a8c7154f40b60430f0487a09974c2c93159"
+    }
+   },
+   {
+    "round": 7,
+    "trees": {
+     "trial-1918": "ba239e4bcaf4938bf08a18fa9cd49db653886422"
+    }
+   },
+   {
+    "round": 8,
+    "trees": {
+     "trial-1918": "c865767f90baf24dd9e773b41bdac582475ed5ff"
+    }
+   },
+   {
+    "round": 9,
+    "trees": {
+     "trial-1918": "4745cf9ffc2c9f3e56df8030751eb6cb372f99b5"
+    }
+   },
+   {
+    "round": 10,
+    "trees": {
+     "trial-1918": "e80e8a9995adf99735522f360527ef07ea56b1c4"
+    }
+   },
+   {
+    "round": 11,
+    "trees": {
+     "trial-1918": "983b270b037eab0b58c22afd926ace47e245818c"
+    }
+   },
+   {
+    "round": 12,
+    "trees": {
+     "trial-1918": "6916056215dc9485aee93daeb230fb581af42846"
+    }
+   },
+   {
+    "round": 13,
+    "trees": {
+     "trial-1918": "951c012bab0e3bc6a5efd00f3c4ee5becf39cc8c"
+    }
+   },
+   {
+    "round": 14,
+    "trees": {
+     "trial-1918": "991cda930cc7eba0314f85051254210b8c5e006e"
+    }
+   },
+   {
+    "round": 15,
+    "trees": {
+     "trial-1918": "5f279c93ef4af68f92e30740201217a2264cc17c"
+    }
+   },
+   {
+    "round": 16,
+    "trees": {
+     "trial-1918": "13c1dab7127efaabde13b18b740092d6abc546c5"
+    }
+   }
+  ],
+  "fixes": [
+   {
+    "finding": "r1-1-1",
+    "fixup": "adaf0d9807fda80c69011c33be8dd4f77b34b5d0",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-1-2",
+    "fixup": "b4183c133a303b30c95d8ae8c5c227423835005c",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-2-1",
+    "fixup": "b4183c133a303b30c95d8ae8c5c227423835005c",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-2-2",
+    "fixup": "b4183c133a303b30c95d8ae8c5c227423835005c",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-1",
+    "fixup": "b4183c133a303b30c95d8ae8c5c227423835005c",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-2",
+    "fixup": "b4183c133a303b30c95d8ae8c5c227423835005c",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-3",
+    "fixup": "adaf0d9807fda80c69011c33be8dd4f77b34b5d0",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-1",
+    "fixup": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-2",
+    "fixup": "e9619b004a4aca6c46f67011f3decc67c0edfd45",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-1",
+    "fixup": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-2",
+    "fixup": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-3",
+    "fixup": "e9619b004a4aca6c46f67011f3decc67c0edfd45",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-4",
+    "fixup": "ff4efd4be7062a82452643aa8c892d5e6ea30866",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-1",
+    "fixup": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-2",
+    "fixup": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-3",
+    "fixup": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-4",
+    "fixup": "60b30f87a593044ef52cca16b1a9221b43d87964",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-1-1",
+    "fixup": "de5829c56b2122bd68cac857b0e978c954ca628e",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-1-2",
+    "fixup": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-1-3",
+    "fixup": "363bac6964f00e08a4fc7e718a9dde1df33b39bc",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-1-4",
+    "fixup": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-2-1",
+    "fixup": "de5829c56b2122bd68cac857b0e978c954ca628e",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-2-2",
+    "fixup": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-2-3",
+    "fixup": "363bac6964f00e08a4fc7e718a9dde1df33b39bc",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-2-4",
+    "fixup": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-2-5",
+    "fixup": "3bca4bc39bda0531497518b07cdc1d9cba8f37da",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-3-1",
+    "fixup": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-3-2",
+    "fixup": "de5829c56b2122bd68cac857b0e978c954ca628e",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r3-3-3",
+    "fixup": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-1-1",
+    "fixup": "3687b79fd992ab9a5a73db9a1b35850e69ab6a27",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-1-2",
+    "fixup": "85dc19821337f322f140e4ec6e6e7df7d5e5ee8f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-2-1",
+    "fixup": "3687b79fd992ab9a5a73db9a1b35850e69ab6a27",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-2-2",
+    "fixup": "e3befc09176c5776b335c5256c7b5ca74fcd80a4",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-3-1",
+    "fixup": "290c13588d5eba0ea8f45f85df4dd8c18b579e12",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-3-2",
+    "fixup": "e3befc09176c5776b335c5256c7b5ca74fcd80a4",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-3-3",
+    "fixup": "c1b4ea16b06367853e4800fc2f94d9cf0b0156b9",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r4-3-4",
+    "fixup": "cf79440a65f0bbfe94b4eb297a0a79dfb71234d1",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r5-2-1",
+    "fixup": "5357ca15a596abe1fd4bd25bb3a289dd0f0fe66f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r5-2-2",
+    "fixup": "17ba0184d9e4045213d77841aadf0351d01c15b6",
+    "test": ""
+   },
+   {
+    "finding": "r5-3-1",
+    "fixup": "eaf597d3c9e988aade71da7937ea571ed1a45f1b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r5-3-2",
+    "fixup": "eb178da5549ec8c0bccebd348823d96ed58faaa7",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r5-3-3",
+    "fixup": "90b565a6be43b6d357fd328ff6e34435e90d4355",
+    "test": ""
+   },
+   {
+    "finding": "r6-1-1",
+    "fixup": "88ea2dfb1a618d8df969f868f29c7e54f06c8609",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-1-2",
+    "fixup": "aa089eee7cd74fccd11367238c6236b92b44ef0d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-1-3",
+    "fixup": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-1-4",
+    "fixup": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-1-5",
+    "fixup": "93565ddfaf2b86758c76cfafc56db0426b1f506e",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-2-1",
+    "fixup": "88ea2dfb1a618d8df969f868f29c7e54f06c8609",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-2-2",
+    "fixup": "f514345ec655560e1712b1a09c9963d8e4b7ca27",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-2-3",
+    "fixup": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-2-4",
+    "fixup": "175e8b11962a22825051c34e4027a9f9816eff32",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-1",
+    "fixup": "b68796973d85a9bedb273fc574945c1a7a2cee29",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-2",
+    "fixup": "f514345ec655560e1712b1a09c9963d8e4b7ca27",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-3",
+    "fixup": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-4",
+    "fixup": "90b6ded1378f2f32247a17027b110b0af8e9180b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-5",
+    "fixup": "90aef51d8e652bc4c16431c56c68aa1e9fa16132",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-6",
+    "fixup": "0557a5e70775671781f2794006ab89abd71cca24",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r6-3-7",
+    "fixup": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-1-1",
+    "fixup": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-1-2",
+    "fixup": "1f2acd4095a6ebe2cd7605053d553dd0299de8eb",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-1-3",
+    "fixup": "582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-1-4",
+    "fixup": "046b6fc4b91f4865c00708b3be72291e84b17dc5",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-1-5",
+    "fixup": "bc1de2b52607d4c5eafa8e44d4fae3d51b74d136",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-1",
+    "fixup": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-2",
+    "fixup": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-3",
+    "fixup": "1f2acd4095a6ebe2cd7605053d553dd0299de8eb",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-4",
+    "fixup": "582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-5",
+    "fixup": "bcb8792700c857071ac264a12a7aad6e15e4f0fd",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-6",
+    "fixup": "641048ec7ab4f7432bd9e8cf1768cc922dbd81e9",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-2-7",
+    "fixup": "058492198ebf6a3a589a2c2ae5c8dd943038a298",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-3-1",
+    "fixup": "bcb8792700c857071ac264a12a7aad6e15e4f0fd",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-3-2",
+    "fixup": "ca6ab506c8ac94f6af919ffc0325215a252e8fcd",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-3-3",
+    "fixup": "1f2acd4095a6ebe2cd7605053d553dd0299de8eb",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-3-4",
+    "fixup": "582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r7-3-5",
+    "fixup": "641048ec7ab4f7432bd9e8cf1768cc922dbd81e9",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-1-1",
+    "fixup": "01adaf10824222d605ec59b4b7ec954ad2848eb6",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-2-1",
+    "fixup": "0cd0f61db40fba2ce83bad63c07b047dfcd2431d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-2-2",
+    "fixup": "7eba05732c7b3c4a0adb1bb41a9ece5a776a4926",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-2-3",
+    "fixup": "a6a06ced57dfe86a985fbd802e31c3d93b7bd0a5",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-3-1",
+    "fixup": "e75e93f291b80791c8d6ccd86c03c6d983d9cb68",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-3-2",
+    "fixup": "04da7dd467d203a390858502684135b6ff791c0f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-3-3",
+    "fixup": "174772340910608c36176fa4a9461602971e0330",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r8-3-4",
+    "fixup": "ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-1-1",
+    "fixup": "d53bd6cdda6e334adaf18d6fa008ef48261cb33f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-1-2",
+    "fixup": "50edfd1f06c79b145cd8f90c46cba0bbb453306f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-1-3",
+    "fixup": "6d28faa9bcd2596700984056bb9f645ccd5d25ed",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-2-1",
+    "fixup": "494258c269cd49421382c567462771818ca8469a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-2-2",
+    "fixup": "87bb2324353f35b190eb9a02c6b2b7c3048d4d9f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-3-1",
+    "fixup": "3c5805a9fa3b029a2cb70bb6c085a2a66c3411f2",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r9-3-2",
+    "fixup": "87bb2324353f35b190eb9a02c6b2b7c3048d4d9f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r10-1-1",
+    "fixup": "e19d7856f9f83fea253f059bcb13596ee400f950",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r10-2-1",
+    "fixup": "e19d7856f9f83fea253f059bcb13596ee400f950",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r10-3-1",
+    "fixup": "e19d7856f9f83fea253f059bcb13596ee400f950",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r10-3-2",
+    "fixup": "115af1e7c5c936068016a3b665a5c07196e6122a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r11-1-1",
+    "fixup": "4195cf9eba23ef27ba6f78d83c66fa7727ad1e5a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r11-3-1",
+    "fixup": "6aed4d405ba5f67b684c26d8062f7338dcc28baf",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r11-3-2",
+    "fixup": "753b9be03fc71a303b4da02eb1a6185729159e3a",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r11-3-3",
+    "fixup": "5ffdd43d3bd71d8bcd421b85f6f2c5f2ba6ef378",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r11-3-4",
+    "fixup": "c4e278d6f3e622e21ad14dc4236ed08594015755",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r12-1-1",
+    "fixup": "83ae1eae0243eb0fe70ec744b1d8fd60ee50c161",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r12-1-2",
+    "fixup": "c42af5c9eb5c799cd00529513033531e92f426b3",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r12-2-1",
+    "fixup": "c42af5c9eb5c799cd00529513033531e92f426b3",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r12-2-2",
+    "fixup": "179f0151ea9bd41dcf66380ff3c227a8c36fe02b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r12-2-3",
+    "fixup": "6d01aa32dd44dd8a97eba056a5cdc09f3fa07ef4",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r12-3-1",
+    "fixup": "7e3308a30e0f640132187d48aa5eefe611a1d18c",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r13-1-1",
+    "fixup": "81fcacaf9a87a8be8ead4528a70ebdefd0a12468",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r13-2-1",
+    "fixup": "81fcacaf9a87a8be8ead4528a70ebdefd0a12468",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r13-2-2",
+    "fixup": "a2a2db471c9de1b7e898ca458c815b4ee55ad209",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r13-3-1",
+    "fixup": "dbb29a5a348ec071d83dafe76cb041e3aac19452",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r13-3-2",
+    "fixup": "c1090f457b5add5ca0dfa24b9f6ebbaa8f33f6fb",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r14-2-1",
+    "fixup": "e78f3896b006492757079b1f208dd2fa8f3e7b59",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r14-3-1",
+    "fixup": "6c9515cadaaf7947cecf024d8f19b3fbd9a290b7",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r14-3-2",
+    "fixup": "38c8776ce8fc6870abc1d602df1640476f0ca2f3",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r15-2-1",
+    "fixup": "10aa487801e77fe705d547f58e3afceac578a559",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r15-2-2",
+    "fixup": "7bc5937a88aa77d3ea876ba51f316c4bc8e01759",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r15-2-3",
+    "fixup": "251d2f33716f0339d11b0ddfd69fd97a4c9a324f",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r15-2-4",
+    "fixup": "f06c427abca9a73dd05c888c022891dd72d6119b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r15-2-5",
+    "fixup": "1517cd81473909a20cea2ecfc09561de800cf6af",
+    "test": ".github/scripts/test_check_doc_links.py"
+   }
+  ]
+ },
+ "questions": [
+  {
+   "pr": 1918,
+   "question": "The four bot comments about HTML anchors (1918-2, 1918-3) are fixed, but settling 1918-3 completely took a small GitHub-Markdown scanner: check_doc_links.py grows by about 407 lines, for tags that no file in this repository uses. Do you want to keep it?",
+   "options": [
+    "Keep the scanner as it is on the branch.",
+    "Replace it with a Markdown library such as markdown-it-py or cmarkgfm. That adds a pip install step to doc-links.yml, which this PR does not touch.",
+    "Drop the fix for ids on elements other than <a>, keep the three small regex fixes for 1918-2, and list these ids as a known limitation in the PR body, like headings in containers."
+   ],
+   "recommendation": "Drop the fix for other elements and list the limitation, unless you expect links to such ids. The gain is small for this much code to maintain. The first three fixups on the branch are the small 1918-2 fixes.",
+   "findings": []
+  },
+  {
+   "pr": 1918,
+   "question": "1918-1: the test for the user-content- prefix also passes when the fragment is decoded twice. The code is correct; only the test is weak. Should its data change as the reviewer suggests?",
+   "options": [
+    "Use the suggested data: anchor a%41 and link user-content-a%2541.",
+    "Leave the test as it is."
+   ],
+   "recommendation": "Use the suggested data. Both classifiers confirmed that it catches the double decoding and passes on the current code. It was not changed here because no written rule requires it.",
+   "findings": []
+  },
+  {
+   "pr": 1918,
+   "question": "The run reached its deadline with review round 16 not clean: five findings are marked to-fix and are not fixed. Three are one defect in the last-but-few fixups: an id in brackets like [^a [r](u) <b id=x>k</b> [b]](v) is not found (r16-1-1, r16-2-1, r16-3-1). One accepts an id shown as code after a footnote that ends in an empty list item (r16-1-2). One is a design-rule point: MarkdownBlock.footnote repeats what its container already says (r16-3-2). How should they be handled?",
+   "options": [
+    "Decide the first question first. If the scanner goes, so do all five.",
+    "Start another run to fix them on top of this branch. Rounds 7 to 16 each still found rarer cases, so expect more of them.",
+    "Accept them as known gaps. No file in this repository contains such markup."
+   ],
+   "recommendation": "Decide the first question first.",
+   "findings": [
+    "r16-1-1",
+    "r16-1-2",
+    "r16-2-1",
+    "r16-3-1",
+    "r16-3-2"
+   ]
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "  resolve_local_path / markdown_anchors (unchanged checks)",
+   "new": "  resolve_local_path (unchanged) / markdown_anchors (new rules, see \"Anchors in Markdown files\")",
+   "why": "The local anchor checks changed.",
+   "comment": "1918-g9#1"
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "- **Retries**: 5 attempts",
+   "new": "- **Anchors in Markdown files**: relative links, own-repo `main` links and raw GitHub files share these rules, which are wider than before. Repeated headings skip suffixed ids that an earlier heading already uses (`# Foo`, `# Foo`, `# Foo-1` gives `#foo-1-1`), and underscore emphasis is dropped from heading ids. `name` and `id` of `<a>` tags may be quoted either way, unquoted, or have whitespace around the equals sign; only real attributes count. An `id` on any other HTML element is an anchor too. To find these tags, the checker splits the file into blocks and inline markup like GitHub does, so tags in code, comments or link titles don't count. `.markdown` files are checked like `.md` files.\n- **Retries**: 5 attempts",
+   "why": "The Approach section did not mention the new anchor rules.",
+   "comment": "1918-g9#1"
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "Supporting them needs container-aware parsing, so it is left as a known limitation.",
+   "new": "Only explicit HTML ids are looked for inside containers; headings there are left as a known limitation.",
+   "why": "The fixes for the review comments add container-aware parsing for HTML ids, so the old reason is wrong.",
+   "comment": ""
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "gets 20 new tests.",
+   "new": "gets 105 new tests.",
+   "why": "The number of tests changed.",
+   "comment": ""
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "test_check_doc_links.py`: 32 tests OK.",
+   "new": "test_check_doc_links.py`: 117 tests OK.",
+   "why": "The number of tests changed.",
+   "comment": ""
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "- 404 is not retried.\n",
+   "new": "- 404 is not retried.\n- HTML anchors are found in every attribute form and on every element, inside lists, quotes, tables and footnotes, but not where GitHub shows the tag as text.\n",
+   "why": "The new tests were not listed.",
+   "comment": ""
+  }
+ ]
+}

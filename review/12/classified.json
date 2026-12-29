@@ -1,0 +1,128 @@
+[
+ {
+  "id": "r12-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A whitespace-only line of 4+ spaces outside a paragraph is recorded as a code block, which separates the HTML blocks around it, so an id swallowed by an unclosed construct is accepted.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md (x is not an element on GitHub, so #x must be reported):\nSee [x](#x).\n\n<div><?xml version=\"1.0\"\n\n    \n<h2 id=\"x\">T</h2>\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at pinned_sha 337c76e9",
+    "result": "pass",
+    "output": "doc.md:1: #x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at c4e278d6",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it. GFM 4.4 and 4.9: an indented chunk consists of non-blank lines, and blank lines between blocks are ignored; cmark-gfm renders the two HTML blocks with nothing between them, so the h2 is inside the processing instruction. With an empty or 2-space line the result is right. Cause: the indented-code test in markdown_blocks in .github/scripts/check_doc_links.py doesn't exclude blank lines. Smallest change: add `and rest.strip(\" \\t\")` to that condition, plus a test; tried in a scratch copy: the case is fixed and the 100 existing tests pass."
+ },
+ {
+  "id": "r12-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A label of only whitespace, `[ ]:`, is taken for a reference definition, so ids in that text are lost and the structure after it is misread.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md (x is not an element on GitHub, so #x must be reported):\nSee [x](#x).\n\n[ ]: /u\n---\n    <b id=\"x\">k</b>\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at pinned_sha 337c76e9",
+    "result": "pass",
+    "output": "doc.md:1: #x: no heading or anchor 'x' in doc.md\ndoc.md:3: /u: file not found\nChecked 2 links in 1 files: 2 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at c4e278d6",
+    "result": "fail",
+    "output": "doc.md:3: /u: file not found\nChecked 2 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "The pushed version reports #x and the result accepts it (the /u error is the same on both). GFM link label: at least one non-whitespace character is required, so the first two lines are a setext heading and the third is indented code. The lost-id half is also a regression from base_sha: for a github.com link to a file holding `[ ]: <b id=\"x\">`, base passes and c4e278d6 reports 1 broken. Cause: REFERENCE_LABEL_RE and REFERENCE_DEFINITIONS_RE in .github/scripts/check_doc_links.py. Smallest change: add `(?!\\s*\\])` after the opening `\\[` in both, plus a test; tried in a scratch copy: all examples are fixed and the 100 existing tests pass. Same root cause and fix as r12-2-1."
+ },
+ {
+  "id": "r12-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A label of only whitespace, `[ ]:`, is taken for a reference definition, so the element ids on that line (or in an image description that uses it) are lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "link.md:\n[l](https://github.com/o/r/blob/main/f.md#x)\n\nf.md (the linked file):\n- [ ]: <h2 id=\"x\">\n",
+   "base": {
+    "cmd": "cli.py <check_doc_links.py at base_sha 9459e366> f.md link.md  (runs the script's main() with urlopen stubbed: github.com serves f.md rendered by cmark-gfm (cmarkgfm 2024.11.20, footnotes, raw HTML) with ids prefixed user-content- as on github.com; raw.githubusercontent.com serves the source)",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cli.py <check_doc_links.py at c4e278d6> f.md link.md  (runs the script's main() with urlopen stubbed: github.com serves f.md rendered by cmark-gfm (cmarkgfm 2024.11.20, footnotes, raw HTML) with ids prefixed user-content- as on github.com; raw.githubusercontent.com serves the source)",
+    "result": "fail",
+    "output": "shepherd/scratch-k12/c/link.md:1: https://github.com/o/r/blob/main/f.md#x: no element with id or name 'x' on the page\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Before this PR the link was checked against GitHub's rendered page and passed; now it is checked against the raw Markdown and is reported broken. It is the same regression as comment 1918-3 (ids on non-<a> elements), not fully settled by the fixups. GFM link label: at least one non-whitespace character is required, so this is text with a real <h2 id>. The image example `![k <b id=\"x\">k</b>][ ]` fails the same way. The pushed version already failed too, so the comparison is with base_sha. Smallest change: `(?!\\s*\\])` after the opening `\\[` in REFERENCE_LABEL_RE and REFERENCE_DEFINITIONS_RE in .github/scripts/check_doc_links.py; tried, fixes both examples. Same root cause and fix as r12-1-2."
+ },
+ {
+  "id": "r12-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote reference with whitespace next to its label, `[^1 ]` or `[^ 1]`, doesn't count as a use of the footnote, so the ids in the footnote are lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "link.md:\n[l](https://github.com/o/r/blob/main/f.md#x)\n\nf.md (the linked file):\nSee[^1 ].\n\n[^1]: <b id=\"x\">k</b>\n",
+   "base": {
+    "cmd": "cli.py <check_doc_links.py at base_sha 9459e366> f.md link.md  (runs the script's main() with urlopen stubbed: github.com serves f.md rendered by cmark-gfm (cmarkgfm 2024.11.20, footnotes, raw HTML) with ids prefixed user-content- as on github.com; raw.githubusercontent.com serves the source)",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cli.py <check_doc_links.py at c4e278d6> f.md link.md  (runs the script's main() with urlopen stubbed: github.com serves f.md rendered by cmark-gfm (cmarkgfm 2024.11.20, footnotes, raw HTML) with ids prefixed user-content- as on github.com; raw.githubusercontent.com serves the source)",
+    "result": "fail",
+    "output": "shepherd/scratch-k12/c/link.md:1: https://github.com/o/r/blob/main/f.md#x: no element with id or name 'x' on the page\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Before this PR the link was checked against GitHub's rendered page and passed; now it is reported broken. It is the same regression as comment 1918-3 (ids on non-<a> elements), not fully settled by the fixups; `[^1]` without the space passes. The GFM specification doesn't define footnotes, so the expected result is what base read: the page GitHub's parser renders, which contains <b id=\"x\">. The pushed version already failed too, so the comparison is with base_sha. Smallest change: allow surrounding whitespace in FOOTNOTE_LABEL_RE in .github/scripts/check_doc_links.py (`\\^\\s*[^\\]\\s]+\\s*`; normalized_label already trims), plus a test; tried in a scratch copy: both forms are fixed and the 100 existing tests pass."
+ },
+ {
+  "id": "r12-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "When a footnote contains a definition with its own label, the checker uses the outer one where GitHub uses the inner one, so it loses an id GitHub shows or accepts one it doesn't.",
+  "basis": {
+   "kind": "regression",
+   "program": "link.md:\n[l](https://github.com/o/r/blob/main/f.md#x)\n\nf.md (the linked file):\na[^1]\n\n[^1]: Outer.\n\n    [^1]: Inner <b id=\"x\">k</b>\n",
+   "base": {
+    "cmd": "cli.py <check_doc_links.py at base_sha 9459e366> f.md link.md  (runs the script's main() with urlopen stubbed: github.com serves f.md rendered by cmark-gfm (cmarkgfm 2024.11.20, footnotes, raw HTML) with ids prefixed user-content- as on github.com; raw.githubusercontent.com serves the source)",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cli.py <check_doc_links.py at c4e278d6> f.md link.md  (runs the script's main() with urlopen stubbed: github.com serves f.md rendered by cmark-gfm (cmarkgfm 2024.11.20, footnotes, raw HTML) with ids prefixed user-content- as on github.com; raw.githubusercontent.com serves the source)",
+    "result": "fail",
+    "output": "shepherd/scratch-k12/c/link.md:1: https://github.com/o/r/blob/main/f.md#x: no element with id or name 'x' on the page\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Before this PR the link was checked against GitHub's rendered page, which shows only the inner footnote, and passed; now it is reported broken. It is the same regression as comment 1918-3 (ids on non-<a> elements), not fully settled by the fixups. The converse is, contrary to the finding, a regression from the pushed version: with `See [x](#x).\\n\\na[^1]\\n\\n[^1]: <b id=\"x\">k</b>\\n\\n    [^1]: Inner\\n`, 337c76e9 reports #x and c4e278d6 accepts it, though GitHub doesn't show it. The GFM specification doesn't define footnotes, so the expected result is what base read, the page GitHub's parser renders. The input is rare. Cause: first_footnotes.setdefault in markdown_html_anchors in .github/scripts/check_doc_links.py registers footnotes in opening order. Smallest change: register them in closing order, so a nested definition comes before the one around it, plus a test (not tried)."
+ },
+ {
+  "id": "r12-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A line holding only `|` is taken for a one-column table header, so a code span that wraps over the next lines is split into cells and an id shown in it is accepted.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md (x is not an element on GitHub, so #x must be reported):\n[t](#x)\n\n|\n|---|\n`a\nb <b id=\"x\">`\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at pinned_sha 337c76e9",
+    "result": "pass",
+    "output": "doc.md:1: #x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at c4e278d6",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it. The GFM tables section doesn't say how many cells a lone pipe has, so it doesn't require the change; GitHub's parser (cmark-gfm) makes no table and shows the tag as code. The reverse example (a real id after a code span) is also a regression from base_sha: as a github.com link it passes on base and fails on c4e278d6. Cause: table_cells(\"|\") in .github/scripts/check_doc_links.py returns [\"\"]. Smallest change: drop `len(cells) > 1 and` in table_cells, so a lone pipe has no cells, plus a test; tried in a scratch copy: both examples are fixed and the 100 existing tests pass."
+ }
+]

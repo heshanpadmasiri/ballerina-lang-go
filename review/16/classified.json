@@ -1,0 +1,98 @@
+[
+ {
+  "id": "r16-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The id of a tag inside '[^x ... [a](u) [b] c](u)' is dropped because the brackets are taken for an undefined footnote reference, so a link to an anchor GitHub renders is reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "d.md:\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#k)\n\ng.md:\nSee [^x <b id=\"k\">y</b> [a](a.md) [b] c](a.md).\n\na.md:\n# A\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py d.md, run through main() with REPO_ROOT set to the folder holding d.md and g.md, and urlopen stubbed to return the page GitHub would show (g.md rendered by cmark-gfm with footnotes, ids prefixed 'user-content-'), at commit 9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py d.md, run through main() with REPO_ROOT set to the folder holding d.md and g.md, and urlopen stubbed to return the page GitHub would show (g.md rendered by cmark-gfm with footnotes, ids prefixed 'user-content-'), at commit 1517cd81473909a20cea2ecfc09561de800cf6af",
+    "result": "fail",
+    "output": "d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#k: no heading or anchor 'k' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Reproduced; cmark-gfm renders <b id=\"k\"> as an element. Same basis as comment 1918-3, which the anchor fixups are meant to settle: on the base a main-branch link found an id on any element in the rendered page; the PR routes it through the local Markdown check, which misses this id. The pinned head 337c76e9 also misses it, the parent of 10aa4878 finds it, and 10aa4878 loses it again, so the comment's claim is not settled for this input. Cause: check_doc_links.py:415-422 sets end to None for an inactive opener without looking at what follows the ']'. Smallest change: for an inactive opener, delete the parts only if link_end(...) is None as well. Tried in scratch: the anchor is found, the undefined reference without '(a.md)' still yields none, and all 117 tests pass. Same defect and fix as r16-3-1."
+ },
+ {
+  "id": "r16-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote that ends in an empty list item stays open after a line of 1-3 spaces, so an id shown in a code block counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "d.md:\n[l](g.md#k)\n\ng.md (line 4 is one space):\nSee[^1].\n\n[^1]: -\n \n    <b id=\"k\">code</b>\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md at pinned_sha 337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "result": "pass",
+    "output": "d.md:1: g.md#k: no heading or anchor 'k' in g.md\nChecked 1 links in 1 files: 1 broken (exit 1, correct: the broken link is reported)"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md at 1517cd81473909a20cea2ecfc09561de800cf6af",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0, wrong: the broken link is accepted)"
+   }
+  },
+  "reason": "The pushed version reports this broken link and the result accepts it. cmark-gfm ends the footnote at the one-space line and renders <pre><code>&lt;b id=...&gt;</code></pre>, so no such anchor exists. Cause: check_doc_links.py:470 sets depth = len(containers) after popping the item, which marks the footnote as continued although strip_containers found that it isn't. Smallest change: depth = min(depth, len(containers)). Tried in scratch: this case and the reverse one (text after the code, wrongly put in the unused footnote) come out right, and all 117 tests pass."
+ },
+ {
+  "id": "r16-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An image after a link in an undefined footnote reference makes the checker drop an anchor that GitHub renders.",
+  "basis": {
+   "kind": "regression",
+   "program": "d.md:\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#k)\n\ng.md:\nSee [^a [r](a.md) ![i](a.md) and <b id=\"k\">k</b>].\n\na.md:\n# A\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py d.md, run through main() with REPO_ROOT set to the folder holding d.md and g.md, and urlopen stubbed to return the page GitHub would show (g.md rendered by cmark-gfm with footnotes, ids prefixed 'user-content-'), at commit 9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py d.md, run through main() with REPO_ROOT set to the folder holding d.md and g.md, and urlopen stubbed to return the page GitHub would show (g.md rendered by cmark-gfm with footnotes, ids prefixed 'user-content-'), at commit 1517cd81473909a20cea2ecfc09561de800cf6af",
+    "result": "fail",
+    "output": "d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#k: no heading or anchor 'k' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Reproduced; cmark-gfm renders <b id=\"k\"> as an element, and without the image the result finds it. Same basis as comment 1918-3, which the anchor fixups are meant to settle: on the base a main-branch link found an id on any element in the rendered page; the PR routes it through the local Markdown check, which misses this id. The pinned head 337c76e9 also misses it, the parent of 10aa4878 finds it, and 10aa4878 loses it again, so the comment's claim is not settled for this input. Cause: check_doc_links.py:433 clears is_link_last for '![' as well as '['. Smallest change: clear it only for '['. Tried in scratch: the anchor is found and all 117 tests pass. The related input '[^a [r](u), [b] and <b id=x>k</b>](v)' is the defect of r16-1-1 and is settled by that fix."
+ },
+ {
+  "id": "r16-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An anchor in bracketed text that starts with '^', holds a link and other brackets, and is followed by '(v)' or a defined '[label]' is dropped, though GitHub shows it.",
+  "basis": {
+   "kind": "regression",
+   "program": "d.md:\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#k)\n\ng.md:\nSee [^a [r](a.md) <b id=\"k\">k</b> [b]](a.md).\n\na.md:\n# A\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py d.md, run through main() with REPO_ROOT set to the folder holding d.md and g.md, and urlopen stubbed to return the page GitHub would show (g.md rendered by cmark-gfm with footnotes, ids prefixed 'user-content-'), at commit 9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py d.md, run through main() with REPO_ROOT set to the folder holding d.md and g.md, and urlopen stubbed to return the page GitHub would show (g.md rendered by cmark-gfm with footnotes, ids prefixed 'user-content-'), at commit 1517cd81473909a20cea2ecfc09561de800cf6af",
+    "result": "fail",
+    "output": "d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#k: no heading or anchor 'k' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Reproduced, also with a defined '[r]' in place of '(a.md)' and for a footnote referred to inside such brackets; cmark-gfm renders the element in each. Same basis as comment 1918-3, which the anchor fixups are meant to settle: on the base a main-branch link found an id on any element in the rendered page; the PR routes it through the local Markdown check, which misses this id. The pinned head 337c76e9 also misses it, the parent of 10aa4878 finds it, and 10aa4878 loses it again, so the comment's claim is not settled for this input. Cause: check_doc_links.py:415-422 doesn't check link_end for an inactive opener. Smallest change: skip the deletion when link_end(...) is not None. Tried in scratch: all three variants are found and all 117 tests pass. Same defect and fix as r16-1-1."
+ },
+ {
+  "id": "r16-3-2",
+  "status": "to-fix",
+  "priority": "P2",
+  "claim": "MarkdownBlock.footnote is a stored derived field without a recorded performance reason.",
+  "basis": {
+   "kind": "rule",
+   "file": "review_guidelines",
+   "quote": "A stored derived field can drift from its source. Accept it only with a clear performance reason recorded in a comment; make the source fields private and update source and derived fields together."
+  },
+  "reason": "Violated at .github/scripts/check_doc_links.py:173, a line added by fixup ca6ab506 and filled in at line 565. footnote is always the first labelled container on the block's container/parent chain: over 20000 generated documents, 25330 blocks in footnotes, no difference. Both fields are public and the comment gives no performance reason. Smallest change: replace the field with a property that walks container and its parents."
+ }
+]

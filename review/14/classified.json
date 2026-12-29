@@ -1,0 +1,65 @@
+[
+ {
+  "id": "r14-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The \"[ ]\"/\"[x]\" marker of a task list item is kept as paragraph text, so a table or reference definition directly after it isn't recognised and a broken link to an id GitHub drops passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "- [ ] | a | b |\n  |---|---|\n  | x | y | <b id=\"extra\"></b> |\n\n[link](#extra)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline zz/bad.md  (at pinned 337c76e9fa052194998ca2a7ced6d4cf94a1da2c)",
+    "result": "pass",
+    "output": "zz/bad.md:5: #extra: no heading or anchor 'extra' in zz/bad.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline zz/bad.md  (at a2a2db471c9de1b7e898ca458c815b4ee55ad209)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version correctly reports the broken link and the result accepts it. The base_sha also reports it. cmark-gfm (cmarkgfm, table+tasklist) renders a checkbox followed by a two-column table and drops the third cell, so id 'extra' isn't on the page. The reference definition variant (\"- [x] [r]: /u\\n\\n![<b id=t>][r]\" with a link to #t) regresses the same way: reported at pinned, 0 broken at the result, and cmark-gfm renders an image without that id. The ok.md example (valid #setup reported broken) reproduces but isn't a regression: pinned and base_sha report it too; the same change settles it. Smallest change: in markdown_blocks (.github/scripts/check_doc_links.py, about line 490), after a LIST_ITEM_RE marker drop a leading \"[ ]\"/\"[x]\"/\"[X]\" plus its following spaces or tabs. In a scratch copy this settles all three examples and the 109 existing tests pass. Text after the marker must stay paragraph text otherwise: cmark-gfm shows \"- [ ] # Head\" as text, not a heading. Add a test for the table and the definition."
+ },
+ {
+  "id": "r14-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote reference whose label touches a line break counts as a reference, so a broken link to an id in that otherwise unused footnote passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "See the notes[^1\n].\n\n[^1]:\n\n    Note <b id=\"x\">k</b>\n\n[link](#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline zz/wrap.md  (at pinned 337c76e9fa052194998ca2a7ced6d4cf94a1da2c)",
+    "result": "pass",
+    "output": "zz/wrap.md:8: #x: no heading or anchor 'x' in zz/wrap.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline zz/wrap.md  (at a2a2db471c9de1b7e898ca458c815b4ee55ad209)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version reports the broken link and the result accepts it. Commit 179f0151~1 also reports it and 179f0151 doesn't, so that fixup introduced it. cmark-gfm with footnotes renders \"[^1\\n]\" as text and drops the footnote, so id 'x' isn't on the page; \"[^\\n1]\" behaves the same in both tools. The cause is \\s in FOOTNOTE_LABEL_RE (.github/scripts/check_doc_links.py:129), which accepts a newline. Smallest change: use [ \\t]* on both sides of the label (cmark-gfm does accept a space or a tab there). In a scratch copy this settles both forms, \"[^1 ]\" still counts, and the 109 existing tests pass. Add both newline forms to a test."
+ },
+ {
+  "id": "r14-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote reference inside an undefined \"[^...]\" is still counted although GitHub shows it as text, so a broken link to an id in that footnote passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "See [^the rule [^1]].\n\n[^1]:\n\n    Note <b id=\"x\">k</b>\n\n[link](#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline zz/nest.md  (at pinned 337c76e9fa052194998ca2a7ced6d4cf94a1da2c)",
+    "result": "pass",
+    "output": "zz/nest.md:7: #x: no heading or anchor 'x' in zz/nest.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline zz/nest.md  (at a2a2db471c9de1b7e898ca458c815b4ee55ad209)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "The pushed version reports the broken link and the result accepts it. cmark-gfm renders \"See [^the rule [^1]].\" as plain text with no footnote section, so id 'x' isn't on the page. The behaviour was already there at d53bd6cd~1, so an earlier fixup introduced it, not d53bd6cd; it is still a regression from the pinned version. The undefined-reference branch of inline_html (.github/scripts/check_doc_links.py, about line 410) deletes the collected html_parts but not the footnotes collected between the brackets. Smallest change: record len(footnotes) in each opener and delete footnotes from that index in this branch only. In a scratch copy this settles the case and the 109 existing tests pass. Add a test."
+ }
+]

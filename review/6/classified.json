@@ -1,0 +1,338 @@
+[
+ {
+  "id": "r6-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An anchor after the first \">\" of a CDATA section that is an HTML block is lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "<![CDATA[<p><a id=\"x\"></a>]]>\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-1-1.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-1-1.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-1-1.md:3: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-1-1.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "CDATA: GFM 0.29 §4.6 makes a line starting with <![CDATA[ an HTML block passed through unchanged; in HTML such a section outside foreign content is a bogus comment that ends at the first \">\", so the later <a> is an element (cmark-gfm output parsed with html5lib has the id). The block path (check_doc_links.py:280-288) feeds the raw block to HTMLParser, which skips to \"]]>\"; first bad commit e9619b00, and eb178da5 repaired only the inline form. Smallest change: end a CDATA section at the first \">\" when parsing HTML blocks too, plus a test. Same defect as r6-2-1."
+ },
+ {
+  "id": "r6-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unclosed \"<?\", \"<!X\" or tag in a list item or quote hides anchors in the following blocks.",
+  "basis": {
+   "kind": "regression",
+   "program": "- <?php starts a block\n\n<a id=\"x\"></a>\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-1-2.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-1-2.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-1-2.md:5: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-1-2.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "The parts are joined with only \"\\n\" (check_doc_links.py:288), so the tags GitHub generates between blocks (<p>, </li>, </blockquote>), whose \">\" ends the unclosed construct, are lost and HTMLParser swallows the next anchor. First bad commit 3687b79f; I reproduced all documents in the finding, and cmark-gfm output parsed with html5lib has the anchor in each. Smallest change: put a neutral tag (which contains a \">\") between parts of different blocks, so comments still span blocks but unclosed tags and bogus comments end; add a test. Same defect as r6-3-1."
+ },
+ {
+  "id": "r6-1-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Anchors in \"![...][ref]\" are dropped even when ref is not defined.",
+  "basis": {
+   "kind": "regression",
+   "program": "![k <a name=\"x\"></a>][r]\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-1-3.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-1-3.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-1-3.md:3: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-1-3.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §6.6/6.7: a full or collapsed reference needs a label that matches a definition in the document; without one the text is literal and the tag inside is rendered. INLINE_HTML_RE (check_doc_links.py:75) accepts any \"[...]\" after \"![...]\". First bad commit eaf597d3. With \"[r]: u.png\" defined, dropping the anchor is right and must stay. Smallest change: treat \"![...][label]\" as an image only if the label (or, for \"[]\", the description) is defined; add a test. Same defect as r6-2-3 and r6-3-3."
+ },
+ {
+  "id": "r6-1-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A tag in \"](<tag>)\" is taken as a link destination although the \"]\" closes no link.",
+  "basis": {
+   "kind": "regression",
+   "program": "see a](<a name=\"x\">)\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-1-4.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-1-4.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-1-4.md:3: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-1-4.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "The \"\\]\\(\" alternative (check_doc_links.py:76) never checks that a \"[\" opens the link, though GFM 0.29 §6.6 requires link text in matching brackets and forbids links inside links. First bad commit 032b83b1. Smallest change: match a destination only after a balanced link text that contains no link; add a test. The nested form \"[a [b](/u) c](<a name=\"x\">)\" also reproduces. Same defect as r6-3-7."
+ },
+ {
+  "id": "r6-1-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Tags inside the attributes of a tag that GitHub shows as text are not found as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "<iframe title=\"<a id='x'>\"></iframe>\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-1-5.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-1-5.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-1-5.md:3: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-1-5.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §6.11: the tag filter replaces only the leading \"<\" of such a tag with \"&lt;\", so what follows is parsed as HTML and <a id='x'> is an element. MarkdownAnchorCollector.handle_starttag (check_doc_links.py:557) drops the whole tag. The second document (title=\"a > b\" <a name=\"x\">) also reproduces. First bad commit 1f3aa4de. Smallest change: escape the leading \"<\" of the TEXT_TAGS in the HTML before it is parsed, instead of ignoring the parsed tag; add a test."
+ },
+ {
+  "id": "r6-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An anchor inside a multi-line CDATA HTML block is no longer found, so a valid link is reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "# T\n\n<![CDATA[\n<p>raw</p>\n<a name=\"x\"></a>\n]]>\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-2-1.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-2-1.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-2-1.md:8: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-2-1.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "CDATA: GFM 0.29 §4.6 makes a line starting with <![CDATA[ an HTML block passed through unchanged; in HTML such a section outside foreign content is a bogus comment that ends at the first \">\", so the later <a> is an element (cmark-gfm output parsed with html5lib has the id). The block path (check_doc_links.py:280-288) feeds the raw block to HTMLParser, which skips to \"]]>\"; first bad commit e9619b00, and eb178da5 repaired only the inline form. Smallest change: end a CDATA section at the first \">\" when parsing HTML blocks too, plus a test. Same defect as r6-1-1."
+ },
+ {
+  "id": "r6-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backtick (or trailing backslash) in a bare URL is read as inline markup and hides later anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "# T\n\nSee https://e.com/a`b <a name=\"x\"></a> and the ` key.\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-2-2.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-2-2.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-2-2.md:5: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-2-2.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §6.9 (extended autolinks): after a valid domain any non-space, non-\"<\" characters belong to the URL, so the backtick or backslash is part of the link and opens no code span or escape. INLINE_HTML_RE (check_doc_links.py:72-79) skips only \"<...>\" autolinks. First bad commit is 1f3aa4de (not 032b83b1, which handled only the \"<...>\" form). Smallest change: add an alternative for bare http(s):// and www. URLs; add a test. The www. and backslash forms also reproduce. Same defect as r6-3-2."
+ },
+ {
+  "id": "r6-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Tags in \"![...][label]\" are dropped even when the label is undefined and no image is made.",
+  "basis": {
+   "kind": "regression",
+   "program": "# T\n\n![k <a name=\"x\"></a>][nodef]\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-2-3.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-2-3.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-2-3.md:5: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-2-3.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §6.6/6.7: a full or collapsed reference needs a label that matches a definition in the document; without one the text is literal and the tag inside is rendered. INLINE_HTML_RE (check_doc_links.py:75) accepts any \"[...]\" after \"![...]\". First bad commit eaf597d3. With \"[r]: u.png\" defined, dropping the anchor is right and must stay. Smallest change: treat \"![...][label]\" as an image only if the label (or, for \"[]\", the description) is defined; add a test. Same defect as r6-1-3 and r6-3-3."
+ },
+ {
+  "id": "r6-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id in a footnote that is never referenced, which GitHub does not render, now counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "# T\n\n[^1]:\n\n    Unused note. <b id=\"x\">k</b>\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-2-4.md",
+    "result": "pass",
+    "output": "shepherd/scratch-k6/docs/r6-2-4.md:7: #x: no heading or anchor 'x' in shepherd/scratch-k6/docs/r6-2-4.md\nChecked 1 links in 1 files: 1 broken (exit 1) [expected: the link is reported broken]"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-2-4.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0) [expected: the link is reported broken]"
+   }
+  },
+  "reason": "The pushed version reports this broken link; the result accepts it, and nothing in the GFM specification requires that (it does not define footnotes; cmark-gfm omits an unreferenced one from its output). First bad commit for this document 5357ca15; the one-line form \"[^1]: Unused note. <b id=..>\" already since b2ef2e16. Only ids on non-<a> elements regress: an <a> anchor there was already accepted at the pushed version. An id in a referenced footnote must stay an anchor. Smallest change: leave out the blocks of a footnote whose label is not referenced anywhere in the text; add a test."
+ },
+ {
+  "id": "r6-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unclosed tag or \"<?\" in an HTML block hides the anchor of the following paragraph.",
+  "basis": {
+   "kind": "regression",
+   "program": "<div align=\"center\"\n\nSee <a name=\"x1\"></a>here\n\n[l](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-1.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-1.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-3-1.md:5: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-1.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "The parts are joined with only \"\\n\" (check_doc_links.py:288), so the tags GitHub generates between blocks (<p>, </li>, </blockquote>), whose \">\" ends the unclosed construct, are lost and HTMLParser swallows the next anchor. First bad commit 3687b79f; I reproduced all documents in the finding, and cmark-gfm output parsed with html5lib has the anchor in each. Smallest change: put a neutral tag (which contains a \">\") between parts of different blocks, so comments still span blocks but unclosed tags and bogus comments end; add a test. Same defect as r6-1-2, here also outside containers."
+ },
+ {
+  "id": "r6-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backtick or backslash in a bare URL is treated as inline markup and hides a following anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "The tick in https://e.com/a`b matters. <a name=\"x1\"></a>Press the ` key.\n\n[l](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-2.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-2.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-3-2.md:3: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-2.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §6.9 (extended autolinks): after a valid domain any non-space, non-\"<\" characters belong to the URL, so the backtick or backslash is part of the link and opens no code span or escape. INLINE_HTML_RE (check_doc_links.py:72-79) skips only \"<...>\" autolinks. First bad commit is 1f3aa4de (not 032b83b1, which handled only the \"<...>\" form). Smallest change: add an alternative for bare http(s):// and www. URLs; add a test. Same defect as r6-2-2."
+ },
+ {
+  "id": "r6-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An image description with an undefined reference label hides its anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "![shot <a name=\"x1\"></a>][todo]\n\n[l](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-3.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-3.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-3-3.md:3: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-3.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §6.6/6.7: a full or collapsed reference needs a label that matches a definition in the document; without one the text is literal and the tag inside is rendered. INLINE_HTML_RE (check_doc_links.py:75) accepts any \"[...]\" after \"![...]\". First bad commit eaf597d3. With \"[r]: u.png\" defined, dropping the anchor is right and must stay. Smallest change: treat \"![...][label]\" as an image only if the label (or, for \"[]\", the description) is defined; add a test. \"![<a name=\"x1\"></a>][]\" also reproduces. Same defect as r6-1-3 and r6-2-3."
+ },
+ {
+  "id": "r6-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "HTML block and declaration rules follow CommonMark 0.31.2 instead of GFM 0.29, which GitHub uses, so anchors are lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "<!todo fix this\n\nUse <a name=\"x1\"></a>\n\n[l](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-4.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-4.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-3-4.md:5: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-4.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §4.6 and §6.10 need an uppercase ASCII letter after \"<!\", and the §4.6 tag list has \"source\" and not \"search\". Cases (a) this document (first bad e9619b00), (b) \"Write <!important <a name=\"x1\"></a>here.\" (cf79440a) and (c) <source> after a paragraph line (1f3aa4de) all have the anchor at the pushed version and in cmark-gfm output, and lose it on the result. Case (d) <search> is not a regression (the anchor is wrongly accepted at both), but the same tag-list correction settles it. Smallest change: match \"<![A-Z]\" case-sensitively in HTML_BLOCKS and INLINE_HTML_RE, put \"source\" in HTML_BLOCK_TAGS and take \"search\" out, and link the GFM spec in the comment; add tests."
+ },
+ {
+  "id": "r6-3-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Whether a whitespace-only line ends an empty list item depends on its exact width.",
+  "basis": {
+   "kind": "regression",
+   "program": "-\n    \n    <b id=\"x1\">Text</b>\n\n[l](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-5.md",
+    "result": "pass",
+    "output": "shepherd/scratch-k6/docs/r6-3-5.md:5: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-5.md\nChecked 1 links in 1 files: 1 broken (exit 1) [expected: the link is reported broken]"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-5.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0) [expected: the link is reported broken]"
+   }
+  },
+  "reason": "True, but the specification makes the wide case the wrong one, not the narrow one the finding leads with. GFM 0.29 §2.1: a line of only spaces is a blank line; §5.2 (example 258): a list item can begin with at most one blank line. So the item ends whatever the width, and the indented line is code, without an anchor. The result is right for \"-\\n  \\n    <a id=..>\" (losing that anchor is required by the spec, so it is no regression, although cmark-gfm keeps it). It is wrong for the wider line: check_doc_links.py:303 tests \"not rest\", which is false when spaces remain, so the item stays open. With <b id> (this program) the pushed version reports the broken link and the result accepts it (since b4183c13; ff4efd4b fixed only the narrow line); with <a> the wide case was already accepted at the pushed version. Smallest change: test \"not rest.strip()\"; add a test. Note that cmark-gfm itself renders the element in both widths, so this follows the spec text rather than that implementation."
+ },
+ {
+  "id": "r6-3-6",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "\"===\" after a reference definition is treated as a setext underline, so the next indented line becomes code.",
+  "basis": {
+   "kind": "regression",
+   "program": "[l]:https://e.com\n===\n    <a id=\"x1\"></a>\n\n[k](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-6.md",
+    "result": "pass",
+    "output": "Checked 2 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-6.md",
+    "result": "fail",
+    "output": "shepherd/scratch-k6/docs/r6-3-6.md:5: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-6.md\nChecked 2 links in 1 files: 1 broken (exit 1)"
+   }
+  },
+  "reason": "GFM 0.29 §4.3 needs paragraph text before a setext underline and §4.7 says a definition is not part of a paragraph, so \"===\" is ordinary paragraph text and the indented line continues it (§4.4: indented code cannot interrupt a paragraph). is_underline (check_doc_links.py:308) looks only at in_paragraph, which is also true when the open block holds only definitions. First bad commit 60b30f87. Smallest change: do not count the line as an underline when REFERENCE_DEFINITIONS_RE matches the whole open block; add a test."
+ },
+ {
+  "id": "r6-3-7",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "\"](...)\" without an opening bracket is treated as a link destination, so an id in a code span counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "Not a link](`) <b id=\"x1\"></b> the ` key\n\n[l](#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > s_337c76e9.py && python3 s_337c76e9.py --offline r6-3-7.md",
+    "result": "pass",
+    "output": "shepherd/scratch-k6/docs/r6-3-7.md:3: #x1: no heading or anchor 'x1' in shepherd/scratch-k6/docs/r6-3-7.md\nChecked 1 links in 1 files: 1 broken (exit 1) [expected: the link is reported broken]"
+   },
+   "head": {
+    "cmd": "git show 17ba0184d9e4045213d77841aadf0351d01c15b6:.github/scripts/check_doc_links.py > s_17ba0184.py && python3 s_17ba0184.py --offline r6-3-7.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0) [expected: the link is reported broken]"
+   }
+  },
+  "reason": "The \"\\]\\(\" alternative (check_doc_links.py:76) never checks that a \"[\" opens the link, though GFM 0.29 §6.6 requires link text in matching brackets and forbids links inside links. First bad commit 032b83b1. Smallest change: match a destination only after a balanced link text that contains no link; add a test. Here the backticks form a code span around the tag (§6.3), so there is no anchor. The \"\\[key](\" form also reproduces, and in the inverse \"](`)`<a id=\"x1\">`\" the pushed version finds the real anchor and the result loses it. Same defect as r6-1-4."
+ }
+]

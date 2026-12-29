@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r12-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A blank line of four or more spaces counts as a code block, so it wrongly separates two HTML blocks and a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:480",
+  "change": "7eba05732c7b3c4a0adb1bb41a9ece5a776a4926",
+  "evidence": "markdown_blocks: `if not in_paragraph and rest.startswith(\"    \")` doesn't exclude blank lines, so a whitespace-only line of 4+ spaces outside a paragraph appends a \"code\" block. markdown_html_anchors then inserts \"<p>\" between the surrounding HTML blocks and ends the unclosed construct. GFM 4.4: an indented chunk is a sequence of non-blank lines; 4.9: blank lines between blocks are ignored. The fixup's cause (r8-2-2) says blank lines don't separate HTML blocks.\nb.md = 'See [x](#x).\\n\\n<div><?xml version=\"1.0\"\\n\\n    \\n<h2 id=\"x\">T</h2>\\n'\n`check_doc_links.py --offline b.md`: pinned: '#x: no heading or anchor' (1 broken); result: 0 broken. With an empty line or a line of 2 spaces in place of the 4-space line, the result gives set() for the anchors, as it should; with 4 spaces it gives {'x'}. cmark-gfm renders '<div><?xml version=\"1.0\"\\n<h2 id=\"x\">T</h2>', with nothing between the blocks, so the h2 is swallowed by the processing instruction and there is no element x."
+ },
+ {
+  "id": "r12-1-2",
+  "pr": 1918,
+  "title": "[bug][P1] A blank label '[ ]:' is taken for a reference definition, so ids in that text are lost and the text after it is misparsed",
+  "location": ".github/scripts/check_doc_links.py:79",
+  "change": "e3befc09176c5776b335c5256c7b5ca74fcd80a4",
+  "evidence": "REFERENCE_DEFINITIONS_RE (and REFERENCE_LABEL_RE) accept a label of only whitespace. GFM 4.7 / link label: 'at least one non-whitespace character' is required between the brackets (spec example: '[\\n ]: /uri' is a paragraph). The cause of this fixup is that a definition is recognised only where one can occur.\n1) '[ ]: <b id=\"x\">\\n' and 'Options:\\n\\n[ ]: /u \"<b id=\\'x\\'>\"\\n': result set(), so a valid link to #x is reported broken; cmark-gfm renders '<p>[ ]: <b id=\"x\"></p>' and '<p>[ ]: /u &quot;<b id=\\'x\\'>&quot;</p>', so x exists. (Pinned also gives set(): ids on non-<a> elements weren't supported.)\n2) Regression: '[ ]: /u\\n---\\n    <b id=\"x\">k</b>\\n': pinned {'--u'}, result {'--u','x'}. The first two lines are a setext heading and the third is indented code, so there is no x, but a broken link to #x now passes."
+ }
+]

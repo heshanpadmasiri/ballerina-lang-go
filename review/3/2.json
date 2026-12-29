@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r3-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A literal <style>, <script>, <title> etc. in text hides every later HTML anchor in the same block",
+  "location": ".github/scripts/check_doc_links.py:266",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "doc.md: `Use the <style> element. <a name=\"x\"></a>Details.\\n\\n[l](#x)\\n`. Ran `python3 check_doc_links.py --offline doc.md` with the script from each SHA. Pinned 337c76e9: `Checked 1 links in 1 files: 0 broken`. Result 60b30f87 (Python 3.12, the CI version, and 3.13): `doc.md:3: #x: no heading or anchor 'x' in doc.md`, 1 broken. `<script>` instead of `<style>` fails the same way; `<title>`, `<textarea>` and `<plaintext>` do too on Python 3.13.18. cmark-gfm (cmarkgfm 2025.10.22) renders `<p>Use the &lt;style> element. <a name=\"x\"></a>Details.</p>`: GFM's 'Disallowed Raw HTML' extension escapes these tags, so the later anchor exists. Cause: `markdown_html_anchors` joins the block's tags and feeds them to HTMLParser, which switches to raw-text mode at `<style>`/`<script>` and swallows the following tags. The same happens inside HTML blocks (` <div><style> <a name=\"x\"></a>`). The anchor is found at b4183c13 and lost from 1f3aa4de on."
+ },
+ {
+  "id": "r3-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Unpaired backticks in different table cells or rows are paired as a code span and hide the anchors between them",
+  "location": ".github/scripts/check_doc_links.py:264",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "doc.md: `| Char | Name |\\n|---|---|\\n| ` | backtick |\\n| <a name=\"x\"></a>' | quote |\\n| ` | end |\\n\\n[l](#x)\\n`. Ran `python3 check_doc_links.py --offline doc.md` with the script from each SHA. Pinned 337c76e9: `Checked 1 links in 1 files: 0 broken`. Result 60b30f87: `doc.md:7: #x: no heading or anchor 'x' in doc.md`, 1 broken. cmark-gfm renders `<td>`</td>` ... `<td><a name=\"x\"></a>'</td>` ... `<td>`</td>`, so the anchor is real: GFM splits a table into rows and cells before parsing each cell's inlines. Also within one row: `| ` | <a name=\"x\"></a> ` |`. Cause: `markdown_blocks` returns the table as one paragraph and INLINE_HTML_RE matches a code span across cells and lines. The anchor is found at b4183c13 and lost from 1f3aa4de on."
+ },
+ {
+  "id": "r3-2-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Anchors in the indented continuation paragraphs of a footnote are dropped as indented code",
+  "location": ".github/scripts/check_doc_links.py:307",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "doc.md: `Text[^1]\\n\\n[^1]: <https://e.com> says so.\\n\\n    <a name=\"x\"></a>More.\\n\\n[l](#x)\\n`. Ran `python3 check_doc_links.py --offline doc.md` with the script from each SHA. Pinned 337c76e9: `Checked 3 links in 1 files: 0 broken`. Result 60b30f87: `doc.md:7: #x: no heading or anchor 'x' in doc.md`, 1 broken. cmark-gfm with footnotes, which GitHub enables, renders the line inside the footnote as `<p><a name=\"x\"></a>More. ...</p>`, not as code. `markdown_blocks` knows only block quotes and list items as containers, so a footnote's 4-space continuation is treated as an indented code block. This also affects fragments on external GitHub Markdown files, which use the same function. The anchor is found at b4183c13 and lost from 1f3aa4de on."
+ },
+ {
+  "id": "r3-2-4",
+  "pr": 1918,
+  "title": "[bug][P3][regression] A backtick in an autolink opens a code span that hides a later anchor",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Rare input. doc.md: `<https://e.com/a`b> <a name=\"x\"></a> the ` key\\n\\n[l](#x)\\n`. Ran `python3 check_doc_links.py --offline doc.md` with the script from each SHA. Pinned 337c76e9: `Checked 1 links in 1 files: 0 broken`. Result 60b30f87: `doc.md:3: #x: no heading or anchor 'x' in doc.md`, 1 broken. cmark-gfm renders `<a href=\"https://e.com/a%60b\">...</a> <a name=\"x\"></a> the ` key`. CommonMark 0.31.2, Code spans: 'code spans, HTML tags, and autolinks have the same precedence', so the leftmost construct, the autolink, wins. INLINE_HTML_RE has no autolink alternative."
+ },
+ {
+  "id": "r3-2-5",
+  "pr": 1918,
+  "title": "[bug][P3] An empty heading (`#`) is taken for paragraph text, so an id in the indented code after it counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:309",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5; not settled by 1f3aa4dee33da7fc3926f0d029a727a659d0e692 or 60b30f87a593044ef52cca16b1a9221b43d87964",
+  "evidence": "Rare input. doc.md: `#\\n    <h2 id=\"x\">T</h2>\\n\\n[l](#x)\\n`. Ran `python3 check_doc_links.py --offline doc.md` with the script from each SHA. Pinned 337c76e9 reports the broken link (`doc.md:4: #x: no heading or anchor 'x'`, 1 broken). Result 60b30f87: 0 broken. cmark-gfm renders `<h1></h1>\\n<pre><code>&lt;h2 id=...`, so there is no such anchor. HEADING_RE requires whitespace after the `#`s, so `starts_leaf_block` is false for a bare `#` and `in_paragraph` stays true. CommonMark 0.31.2, ATX headings: the opening sequence 'must be followed by spaces or tabs, or by the end of line'. `## ` with a trailing space is handled correctly."
+ }
+]

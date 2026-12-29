@@ -1,0 +1,149 @@
+[
+ {
+  "id": "r9-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An element id inside brackets that start with ^ but form no link or defined footnote is accepted as an anchor, although GitHub renders the brackets' content as literal text.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\nSee [^see <b id=\"x\">k</b>] here.\n\n[go](#x)\n\nExpected (GFM / cmark-gfm): the link is broken and must be reported, exit 1",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha)",
+    "output": "doc.md:3: #x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "fail"
+   }
+  },
+  "reason": "Reproduced: cmark-gfm escapes the <b> tag, so x doesn't exist; the pushed version reports the broken link and the result accepts it. ![^<b id=\"x\">k</b>] and [^1 <b id=\"x\"></b>] with [^1] defined behave the same. Cause: .github/scripts/check_doc_links.py:388, where link_end returns None and the HTML parts collected since the opener stay. Smallest change: in that branch, when the bracket text starts with ^ and is no footnote label, `del html_parts[parts_before:]`; tried in a scratch copy, it fixes all three and the 87 existing tests pass."
+ },
+ {
+  "id": "r9-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A `---` line directly after a reference definition is treated as a thematic break instead of paragraph text, so the id on the indented line after it is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n[docs]: https://e.com\n---\n    <b id=\"x\">k</b>\n\n[go](#x)\n\nlink.md:\n[go](https://github.com/ballerina-nutcracker/ballerina/blob/main/doc.md#x)\n\nExpected (GFM / cmark-gfm): the link is valid, exit 0",
+   "base": {
+    "cmd": "check_doc_links.py link.md at 9459e3660c5c3df18c7e94acf2027e300b7c8a1c (base_sha), with urllib.request.urlopen stubbed to return cmark-gfm's rendering of doc.md with GitHub's user-content- id prefix (simulated github.com page; no network)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "check_doc_links.py link.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result), with urllib.request.urlopen stubbed to return cmark-gfm's rendering of doc.md with GitHub's user-content- id prefix (simulated github.com page; no network)",
+    "output": "link.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/doc.md#x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "fail"
+   }
+  },
+  "reason": "This is the claim of comment 1918-3 (own-repo main links to ids on non-<a> elements worked before the PR and are now reported missing), which the fix doesn't settle for this input. cmark-gfm renders <p>---\\n<b id=\"x\">k</b></p>. The result handles `--` but not `---`: at .github/scripts/check_doc_links.py:467 and :494 starts_leaf_block matches THEMATIC_BREAK_RE. The relative link #x is reported missing at base, pinned and result alike, so the regression is through the own-repo main link. Smallest change: when the line continues the paragraph as a setext underline but only definitions precede it, keep in_paragraph true at both places; `- - -` is no setext underline and stays a break. Tried in a scratch copy: fixed, 87 tests pass."
+ },
+ {
+  "id": "r9-1-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The second id of an element with a repeated id attribute is accepted as an anchor, although HTML keeps only the first.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n<h2 id=\"a\" id=\"b\">T</h2>\n\n[go](#b)\n\nExpected (GFM / cmark-gfm): the link is broken and must be reported, exit 1",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha)",
+    "output": "doc.md:3: #b: no heading or anchor 'b' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "fail"
+   }
+  },
+  "reason": "Reproduced: html5lib gives the h2 only the id a (WHATWG drops a duplicate attribute); the pushed version reports #b and the result accepts it. <h2 id=\"\" id=\"b\"> behaves the same. Cause: .github/scripts/check_doc_links.py:680 and :687 iterate every attribute html.parser returns. Smallest change: keep the first attribute of each name, e.g. dict(reversed(attrs)); tried in a scratch copy: fixed, 87 tests pass."
+ },
+ {
+  "id": "r9-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A `[Note]:` line without a destination is taken for a reference definition, so ids are wrongly accepted or missed.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n[Note]:\n===\n    <b id=\"x\">k</b>\n\n[go](#x)\n\nExpected (GFM / cmark-gfm): the link is broken and must be reported, exit 1",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha)",
+    "output": "doc.md:5: #x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "fail"
+   }
+  },
+  "reason": "Reproduced both directions. In the test case cmark-gfm renders <h1>[Note]:</h1> and a code block, so x doesn't exist; pinned reports it and the result accepts it, starting at 04da7dd4. The other case, `![logo <b id=\"x\">k</b>][note]` with `[Note]:`, has a real x: an own-repo main link to it passes at base_sha (simulated github.com page) and at 04da7dd4~1, and is reported missing at the result. Cause: .github/scripts/check_doc_links.py:70, where BALANCED_TEXT can match nothing and the negative lookahead `(?![<\\s)])` also succeeds at the end of the block. Smallest change: use the positive lookahead `(?=[^<\\s)])`; tried in a scratch copy: both cases fixed, 87 tests pass."
+ },
+ {
+  "id": "r9-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backslash at the end of a link destination is taken to escape the following space or newline, so the link, image or definition isn't recognised and a tag in its title or description counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n[a](C:\\docs\\ \"<b id='x'>\")\n\n[go](#x)\n\nExpected (GFM / cmark-gfm): the link is broken and must be reported, exit 1",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at 337c76e9fa052194998ca2a7ced6d4cf94a1da2c (pinned_sha)",
+    "output": "doc.md:3: #x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "fail"
+   }
+  },
+  "reason": "Reproduced: cmark-gfm renders a link whose title contains the tag, so x doesn't exist; pinned reports it and the result accepts it. An image with the definition `[a]: img\\` behaves the same. GFM 6.1 lets a backslash escape only ASCII punctuation, and a bare destination contains no space. Cause: the DOTALL `\\\\.` in BALANCED_TEXT, .github/scripts/check_doc_links.py:66 and :68. Smallest change: let the backslash match alone before whitespace or the end; tried in a scratch copy: fixed, 87 tests pass. Same root cause and fix as r9-3-2."
+ },
+ {
+  "id": "r9-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A line holding only a no-break space or other non-ASCII whitespace is treated as blank, so an indented HTML element after it is taken for code and its id is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n<div align=\"center\">\n \n    <h2 id=\"x\">Setup</h2>\n</div>\n\n[go](#x)\n\nlink.md:\n[go](https://github.com/ballerina-nutcracker/ballerina/blob/main/doc.md#x)\n\nExpected (GFM / cmark-gfm): the link is valid, exit 0",
+   "base": {
+    "cmd": "check_doc_links.py link.md at 9459e3660c5c3df18c7e94acf2027e300b7c8a1c (base_sha), with urllib.request.urlopen stubbed to return cmark-gfm's rendering of doc.md with GitHub's user-content- id prefix (simulated github.com page; no network)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "check_doc_links.py link.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result), with urllib.request.urlopen stubbed to return cmark-gfm's rendering of doc.md with GitHub's user-content- id prefix (simulated github.com page; no network)",
+    "output": "link.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/doc.md#x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "fail"
+   }
+  },
+  "reason": "This is the claim of comment 1918-3 (own-repo main links to ids on non-<a> elements worked before the PR and are now reported missing), which the fix doesn't settle for this input. GFM 2.1 counts only spaces and tabs as blank; cmark-gfm keeps one HTML block with the h2. The paragraph variant ('Text', U+00A0, indented h2) fails the same way. The relative link is reported missing at base, pinned and result alike, so the regression is through the own-repo main link. Causes: `^\\s*$` at .github/scripts/check_doc_links.py:111 and in HTML_BLOCKS, and line.strip() at :519 and :536. Smallest change: use only space and tab there; tried in a scratch copy: both U+00A0 cases fixed, 87 tests pass. For U+2028, which the finding also names but I didn't run, text.splitlines() at :426 splits the line as well, so it would also need splitting only at \\n, \\r\\n and \\r."
+ },
+ {
+  "id": "r9-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backslash before a space is accepted inside a bare link destination, so text that is no link is skipped as one and the id of a tag in it is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\nSee [the drive](C:\\my\\ dir \"<b id=x>\").\n\n[go](#x)\n\nlink.md:\n[go](https://github.com/ballerina-nutcracker/ballerina/blob/main/doc.md#x)\n\nExpected (GFM / cmark-gfm): the link is valid, exit 0",
+   "base": {
+    "cmd": "check_doc_links.py link.md at 9459e3660c5c3df18c7e94acf2027e300b7c8a1c (base_sha), with urllib.request.urlopen stubbed to return cmark-gfm's rendering of doc.md with GitHub's user-content- id prefix (simulated github.com page; no network)",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0",
+    "result": "pass"
+   },
+   "head": {
+    "cmd": "check_doc_links.py link.md at ca6464b54fd5447cc93fd9b50bc27b671a1e1cf4 (result), with urllib.request.urlopen stubbed to return cmark-gfm's rendering of doc.md with GitHub's user-content- id prefix (simulated github.com page; no network)",
+    "output": "link.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/doc.md#x: no heading or anchor 'x' in doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1",
+    "result": "fail"
+   }
+  },
+  "reason": "This is the claim of comment 1918-3 (own-repo main links to ids on non-<a> elements worked before the PR and are now reported missing), which the fix doesn't settle for this input. cmark-gfm makes no link of the brackets and renders the <b> element. The id was found at 032b83b1~1 and is lost from 032b83b1 on. The relative link is reported missing at base and pinned too, so the regression is through the own-repo main link. Cause: the DOTALL `\\\\.` in BALANCED_TEXT, .github/scripts/check_doc_links.py:66 and :68. Smallest change: the same as for r9-2-2, one fix settles both; tried in a scratch copy: fixed, 87 tests pass."
+ }
+]

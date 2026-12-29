@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r2-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] A literal `<!--` in prose hides every later element id in the file, so valid links are reported broken",
+  "location": ".github/scripts/check_doc_links.py:62",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Run `check_doc_links.py --offline` on a document containing `[a](g.md#setup)`, at 337c76e9 and at b4183c13; the rendering is from markdown-it-py's commonmark preset. g.md: `Start a comment with \\<!-- in HTML.\\n\\n<h2 id=\"setup\">Setup steps</h2>`. It renders as `<p>Start a comment with &lt;!-- in HTML.</p><h2 id=\"setup\">`, so #setup exists. b4183c13: `no heading or anchor 'setup'`, exit 1. The unescaped `Use <!-- to open a comment.` mid-paragraph gives the same rendering and the same error. HTML_COMMENT_RE ignores the backslash (HTML_ELEMENT_RE honours it) and `\\Z` lets an unclosed inline `<!--` run past its paragraph to the end of the file. Only an HTML block starting with `<!--` may do that. 337c76e9 also reports the link, because it did not support ids on h2; so this is not a regression, but the fix for comment 1918-3 does not hold for such files."
+ },
+ {
+  "id": "r2-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] `id=` text after a `<` that is never closed counts as an element id, so broken links pass",
+  "location": ".github/scripts/check_doc_links.py:61",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Run `check_doc_links.py --offline` on a document containing `[a](g.md#setup)`, at 337c76e9 and at b4183c13; the rendering is from markdown-it-py's commonmark preset. g.md: `The loop runs while a <b and id=\"setup\" is unset.` It renders as plain text (`a &lt;b and id=&quot;setup&quot;`), with no element. 337c76e9: `no heading or anchor 'setup'`, 1 broken. b4183c13: 0 broken. `Close every tag: <h2 id=\"setup\"\\n\\nmore` behaves the same. HTML_ELEMENT_RE never requires the closing `>` (or `/>`) after the attributes."
+ },
+ {
+  "id": "r2-2-3",
+  "pr": 1918,
+  "title": "[bug][P1] Ids inside <pre> blocks and blocks opened by an inline tag are missed when the block has indented lines after a blank line, or backticks",
+  "location": ".github/scripts/check_doc_links.py:63",
+  "change": "b4183c133a303b30c95d8ae8c5c227423835005c",
+  "evidence": "Run `check_doc_links.py --offline` on a document containing `[a](g.md#setup)`, at 337c76e9 and at b4183c13; the rendering is from markdown-it-py's commonmark preset. (1) g.md: `<pre>\\nfirst\\n\\n    <b id=\"setup\">second</b>\\n</pre>`; (2) g.md: `<span>\\n`<b id=\"setup\">k</b>`\\n</span>`. Both render with a real `<b id=\"setup\">` element. b4183c13 reports `no heading or anchor 'setup'` for both. HTML_BLOCK_RE covers only comments and CommonMark HTML block type 6, so type 1 (`<pre>`, which continues over blank lines to `</pre>`) and type 7 (any other complete tag alone on its line) are scanned as paragraphs, where indented lines and backticks are treated as code. 337c76e9 also reports these links (ids on non-<a> elements unsupported), so this is an incomplete fix, not a regression."
+ },
+ {
+  "id": "r2-2-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A paragraph line that starts with a number other than 1 is taken for a list item, so an id in the indented code after it counts",
+  "location": ".github/scripts/check_doc_links.py:280",
+  "change": "b4183c133a303b30c95d8ae8c5c227423835005c",
+  "evidence": "Run `check_doc_links.py --offline` on a document containing `[a](g.md#setup)`, at 337c76e9 and at b4183c13; the rendering is from markdown-it-py's commonmark preset. g.md: `The steps are in part\\n2. of the guide.\\n\\n    <h2 id=\"setup\">`. CommonMark lets an ordered list interrupt a paragraph only if it starts with 1, so this renders as `<p>The steps are in part\\n2. of the guide.</p><pre><code>&lt;h2 id=&quot;setup&quot;&gt;</code></pre>`. 337c76e9: `no heading or anchor 'setup'`, 1 broken. b4183c13: 0 broken. LIST_ITEM_RE is applied without checking in_paragraph or the start number (here and in starts_block)."
+ }
+]

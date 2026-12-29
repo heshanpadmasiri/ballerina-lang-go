@@ -1,0 +1,254 @@
+[
+ {
+  "id": "r3-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A literal <script>, <title> or similar raw-text tag in text hides every later anchor in the same block.",
+  "basis": {
+   "kind": "regression",
+   "program": "Wrap it in <script> tags, see [usage](#usage). <a name=\"usage\"></a>\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:1: #usage: no heading or anchor 'usage' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. GFM's 'Disallowed Raw HTML' extension escapes these tags and cmark-gfm renders `&lt;...>` followed by a real anchor element, so the link is valid. check_doc_links.py:264-266 feeds the block's tags to html.parser.HTMLParser, which enters raw-text mode at the start tag and swallows the anchor. `<title>` in the same sentence, and a `<title>` in an earlier cell of an HTML <table> block, fail the same way. Smallest change: keep MarkdownAnchorCollector out of raw-text mode (an override of set_cdata_mode that does nothing resolved every variant I tried on both Python versions)."
+ },
+ {
+  "id": "r3-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unpaired backtick or '<!--' in one table cell hides anchors in later cells and rows.",
+  "basis": {
+   "kind": "regression",
+   "program": "[x](#usage)\n\n| Char | Meaning |\n|---|---|\n| ` | backtick |\n| <a name=\"usage\"></a>x | y |\n| ` | again |\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:1: #usage: no heading or anchor 'usage' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm renders the backticks as literal text in their own cells and the anchor as a real element: GFM parses inlines per cell. markdown_blocks (check_doc_links.py:271) joins the table rows into one block and INLINE_HTML_RE (line 65) matches a code span across cells. The variants with `<!--`/`-->` in the first and last rows, and with both backticks in one row, also pass at the pinned SHA and fail on the result. Smallest change: scan each cell of a GFM table separately."
+ },
+ {
+  "id": "r3-1-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An anchor in a footnote's indented second paragraph is dropped as indented code.",
+  "basis": {
+   "kind": "regression",
+   "program": "Text[^1], see [x](#usage).\n\n[^1]: https://example.com/spec\n\n    <a name=\"usage\"></a>More on it.\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 2 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:1: #usage: no heading or anchor 'usage' in doc.md / Checked 2 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm with footnotes on (as GitHub has them) renders the indented line as a second paragraph of the footnote containing the anchor, not as code. markdown_blocks (check_doc_links.py:271) doesn't treat `[^1]:` as a container, so the line hits the indented-code branch at lines 307-308. Smallest change: treat a footnote definition as a container with a content offset of 4."
+ },
+ {
+  "id": "r3-1-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backtick in an autolink or link destination opens a false code span that hides a later anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "See <https://a.b/`> and [x](#usage).\n<a name=\"usage\"></a>Use `y`.\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 2 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:1: #usage: no heading or anchor 'usage' in doc.md / Checked 2 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm renders the autolink with the backtick in its URL and keeps the later anchor. CommonMark 0.31.2, 'Code spans', gives code spans, HTML tags and autolinks the same precedence, so the leftmost wins. INLINE_HTML_RE (check_doc_links.py:65-67) has no alternative for autolinks, so the backtick opens a false code span. With ``[l](<a`b>)`` followed by an anchor and `` `y` ``, the result likewise adds a false `#usage` error that the pinned SHA doesn't report. The input is rare, but valid input handled wrongly is P1 in the rubric. Smallest change: add non-HTML alternatives for autolinks and link destinations to INLINE_HTML_RE."
+ },
+ {
+  "id": "r3-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A literal <style>, <script>, <title> or similar tag in text hides every later HTML anchor in the same block.",
+  "basis": {
+   "kind": "regression",
+   "program": "Use the <style> element. <a name=\"x\"></a>Details.\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:3: #x: no heading or anchor 'x' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. GFM's 'Disallowed Raw HTML' extension escapes these tags and cmark-gfm renders `&lt;...>` followed by a real anchor element, so the link is valid. check_doc_links.py:264-266 feeds the block's tags to html.parser.HTMLParser, which enters raw-text mode at the start tag and swallows the anchor. The HTML-block variant ` <div><style> <a name=\"x\"></a>` fails the same way. Same defect as r3-1-1. Smallest change: keep MarkdownAnchorCollector out of raw-text mode (an override of set_cdata_mode that does nothing resolved every variant I tried on both Python versions)."
+ },
+ {
+  "id": "r3-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Unpaired backticks in different table cells or rows are paired as a code span and hide the anchors between them.",
+  "basis": {
+   "kind": "regression",
+   "program": "| Char | Name |\n|---|---|\n| ` | backtick |\n| <a name=\"x\"></a>' | quote |\n| ` | end |\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:7: #x: no heading or anchor 'x' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm renders the backticks as literal text in their own cells and the anchor as a real element: GFM parses inlines per cell. markdown_blocks (check_doc_links.py:271) joins the table rows into one block and INLINE_HTML_RE (line 65) matches a code span across cells. The one-row variant fails too. Same defect as r3-1-2. Smallest change: scan each cell of a GFM table separately."
+ },
+ {
+  "id": "r3-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Anchors in the indented continuation paragraphs of a footnote are dropped as indented code.",
+  "basis": {
+   "kind": "regression",
+   "program": "Text[^1]\n\n[^1]: <https://e.com> says so.\n\n    <a name=\"x\"></a>More.\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 3 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:7: #x: no heading or anchor 'x' in doc.md / Checked 3 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm with footnotes on (as GitHub has them) renders the indented line as a second paragraph of the footnote containing the anchor, not as code. markdown_blocks (check_doc_links.py:271) doesn't treat `[^1]:` as a container, so the line hits the indented-code branch at lines 307-308. Smallest change: treat a footnote definition as a container with a content offset of 4. Same defect as r3-1-3."
+ },
+ {
+  "id": "r3-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A backtick in an autolink opens a code span that hides a later anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "<https://e.com/a`b> <a name=\"x\"></a> the ` key\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:3: #x: no heading or anchor 'x' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm renders the autolink with the backtick in its URL and keeps the later anchor. CommonMark 0.31.2, 'Code spans', gives code spans, HTML tags and autolinks the same precedence, so the leftmost wins. INLINE_HTML_RE (check_doc_links.py:65-67) has no alternative for autolinks, so the backtick opens a false code span. Same defect as r3-1-4. The input is rare, but valid input handled wrongly is P1 in the rubric. Smallest change: add non-HTML alternatives for autolinks to INLINE_HTML_RE."
+ },
+ {
+  "id": "r3-2-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A bare `#` heading is taken for paragraph text, so an id in the indented code after it counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "#\n    <h2 id=\"x\">T</h2>\n\n[l](#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "doc.md:4: #x: no heading or anchor 'x' in doc.md / Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at b2ef2e16. The link is really broken: cmark-gfm renders `<h1></h1>` and then a code block, and CommonMark 0.31.2, 'ATX headings', lets the opening sequence be followed by the end of the line. The pinned SHA reports the link; the result passes it. HEADING_RE (check_doc_links.py:58) requires whitespace after the `#`s, so starts_leaf_block (line 354) is false for `#`, in_paragraph stays true and the indented-code check at line 307 is skipped. The input is rare, but a wrong result on valid input is P1 in the rubric. Smallest change: have starts_leaf_block also recognise 1-6 `#`s at the end of a line."
+ },
+ {
+  "id": "r3-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A stray backtick in one table cell hides real anchors in later rows, because a table is scanned as one inline block.",
+  "basis": {
+   "kind": "regression",
+   "program": "| Character | Name |\n|---|---|\n| ` | backtick |\n| $ | <a id=\"dollar\"></a>dollar |\n| ` | end of a raw template |\n\n[l](#dollar)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:7: #dollar: no heading or anchor 'dollar' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm renders the backticks as literal text in their own cells and the anchor as a real element: GFM parses inlines per cell. markdown_blocks (check_doc_links.py:271) joins the table rows into one block and INLINE_HTML_RE (line 65) matches a code span across cells. Same defect as r3-1-2. Smallest change: scan each cell of a GFM table separately."
+ },
+ {
+  "id": "r3-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An inline <title>, <script> or other raw-text tag hides every later anchor in the same paragraph.",
+  "basis": {
+   "kind": "regression",
+   "program": "Set the page <title> first. <a id=\"dollar\"></a>Then publish.\n\n[l](#dollar)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:3: #dollar: no heading or anchor 'dollar' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. GFM's 'Disallowed Raw HTML' extension escapes these tags and cmark-gfm renders `&lt;...>` followed by a real anchor element, so the link is valid. check_doc_links.py:264-266 feeds the block's tags to html.parser.HTMLParser, which enters raw-text mode at the start tag and swallows the anchor. The finding's `<script>` document (b) and `<div><title>a<a id=\"x\"></a></div>` fail the same way. Same defect as r3-1-1. Smallest change: keep MarkdownAnchorCollector out of raw-text mode (an override of set_cdata_mode that does nothing resolved every variant I tried on both Python versions)."
+ },
+ {
+  "id": "r3-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "INLINE_HTML_RE doesn't treat autolinks, link destinations and link titles as units, so a backtick in one hides a real anchor and a tag in a link title counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "See <https://example.com/a`b>. <a id=\"dollar\"></a>A backtick is `.\n\n[l](#dollar)\n",
+   "base": {
+    "cmd": "git show 337c76e9:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "git show 60b30f87:.github/scripts/check_doc_links.py > check_doc_links.py; python3.12 check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "doc.md:3: #dollar: no heading or anchor 'dollar' in doc.md / Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared with the pushed version (pinned_sha 337c76e9). Same results on Python 3.12.3 and 3.13.18; first wrong at 1f3aa4de. cmark-gfm renders the autolink with the backtick in its URL and keeps the later anchor. CommonMark 0.31.2, 'Code spans', gives code spans, HTML tags and autolinks the same precedence, so the leftmost wins. INLINE_HTML_RE (check_doc_links.py:65-67) has no alternative for autolinks, so the backtick opens a false code span. ``[a](<b`c>) <a id=\"x\"></a> `` ` `` `` fails the same way. Part (b) is also a regression, first wrong at b2ef2e16: for `[guide](https://example.com '<b id=\"dollar\">')` plus `[l](#dollar)`, the pinned SHA prints `doc.md:3: #dollar: no heading or anchor 'dollar' in doc.md` (1 broken) and the result prints `Checked 2 links in 1 files: 0 broken`, while cmark-gfm renders the tag as escaped title text, so no such element exists. Part (a) is the same defect as r3-1-4. The input is rare, but valid input handled wrongly is P1 in the rubric. Smallest change: add non-HTML alternatives for autolinks and whole link destinations with their titles to INLINE_HTML_RE."
+ }
+]

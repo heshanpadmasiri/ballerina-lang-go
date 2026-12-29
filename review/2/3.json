@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r2-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Unquoted or spaced `<a id=x>` shown in code now counts as an anchor, so a broken link to it passes",
+  "location": ".github/scripts/check_doc_links.py:226",
+  "change": "adaf0d98 (unquoted), daaa5667 (spaces around =); not settled by b4183c13",
+  "evidence": "doc.md: '[a](#x)\\n\\nWrite `<a id=x>` to add an anchor.\\n'. Ran `python3 check_doc_links.py --offline doc.md` with the script from 337c76e9 (pushed) and from b4183c13 (result); rendering checked with `pandoc -f commonmark -t html`. Pushed: \"#x: no heading or anchor 'x'\", 1 broken. Result: 0 broken. Rendered: <code>&lt;a id=x&gt;</code>, no such id. Same results for '> ```html\\n> <a id=x></a>\\n> ```', which is exactly the \"ids shown in code inside [block quotes] don't resolve\" case b4183c13 claims. `<a id = \"x\">` in a code span also changes from {} to {'x'} in markdown_text_anchors. Cause: html_element_ids skips code, but the HTML_ANCHOR_RE loop at lines 226-227 still scans raw lines, including code spans and fences inside containers, and adds id as well as name. The quoted form `<a id=\"x\">` in code already passed on the pushed version; only the newly recognised forms regress. The new tests use only <h2> in code, so they miss it."
+ },
+ {
+  "id": "r2-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Text that only looks like the start of a tag, with no closing `>`, now supplies ids, so a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:61",
+  "change": "b2ef2e16 (unquoted values: adaf0d98)",
+  "evidence": "doc.md: '[a](#five)\\n\\nThis holds if a <b and id=five in the table.\\n'. Ran `python3 check_doc_links.py --offline doc.md` with the script from 337c76e9 (pushed) and from b4183c13 (result); rendering checked with `pandoc -f commonmark -t html`. Pushed: \"#five: no heading or anchor 'five'\", 1 broken. Result: 0 broken. Rendered: 'if a &lt;b and id=five', plain text with no element. It also matches across a blank line: '[a](#five)\\n\\nCheck a <b\\n\\nid=five is next.\\n' gives 1 broken on pushed, 0 broken on result, though these are two paragraphs. Cause: HTML_ELEMENT_RE ends after the attributes and never requires `>` (or `/>`), and its \\s* crosses blank lines."
+ },
+ {
+  "id": "r2-3-3",
+  "pr": 1918,
+  "title": "[bug][P1] An escaped `\\<!--` in prose hides every element id after it, so valid links are still reported broken",
+  "location": ".github/scripts/check_doc_links.py:62",
+  "change": "b2ef2e16",
+  "evidence": "doc.md: '[go](#setup)\\n\\nStart a comment with \\\\<!-- and close it later.\\n\\n<h2 id=\"setup\">Setup steps</h2>\\n' (one backslash before <!--). Ran `python3 check_doc_links.py --offline doc.md` with the script from 337c76e9 (pushed) and from b4183c13 (result); rendering checked with `pandoc -f commonmark -t html`. Result: \"#setup: no heading or anchor 'setup'\", 1 broken (same as pushed, so the fix for comment 1918-3 doesn't take effect for this document). Rendered: '&lt;!-- and close it later.' followed by a real <h2 id=\"setup\">. Without the prose line the result accepts the link. Cause: HTML_COMMENT_RE has no (?<!\\\\) guard, unlike HTML_ELEMENT_RE, and its `\\Z` alternative then removes the rest of the document."
+ },
+ {
+  "id": "r2-3-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Indented code directly after a setext heading is read as HTML, so an id shown in it is accepted",
+  "location": ".github/scripts/check_doc_links.py:323",
+  "change": "b2ef2e16 / b4183c13",
+  "evidence": "doc.md: '[a](#x)\\n\\nExample\\n=======\\n    <h2 id=\"x\">Title</h2>\\n'. Ran `python3 check_doc_links.py --offline doc.md` with the script from 337c76e9 (pushed) and from b4183c13 (result); rendering checked with `pandoc -f commonmark -t html`. Pushed: \"#x: no heading or anchor 'x'\", 1 broken. Result: 0 broken. Rendered: <h1>Example</h1><pre><code>&lt;h2 id=...; markdown-it-py agrees. Cause: starts_block / without_code_blocks don't treat a `===` underline as ending the paragraph, so in_paragraph stays true and the indented line is kept. Rare: with the usual blank line after the heading the result is right."
+ }
+]

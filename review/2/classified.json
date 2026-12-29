@@ -1,0 +1,212 @@
+[
+ {
+  "id": "r2-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A `name` on a continuation line of an <a> tag is not collected, so a valid link to it is reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 1-1a] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api)\n\ng.md:\n<a id=\"usage\"\n   name=\"api\"></a>\n\n\n[case 1-1b] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#y)\n\ng.md:\n<a\n  name=\"y\"></a>\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 9459e366 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "pass",
+    "output": "9459e366 1-1a url exit=0 Checked 1 links in 1 files: 0 broken\n9459e366 1-1b url exit=0 Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "fail",
+    "output": "b4183c13 1-1a url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md | Checked 1 links in 1 files: 1 broken\nb4183c13 1-1b url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#y: no heading or anchor 'y' in g.md | Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True. The element renders with both anchors, but check_doc_links.py:226-227 matches `name` only on single lines, while html_element_ids (:248) scans the whole text for `id` only. Same basis as comment 1918-2#3 (both anchors on an element), which 908b4cb1 settles only for one-line tags. Relative links to the same anchors fail on base, pinned and result alike; the regression is for own-repo main links, which this PR moved from the fetched page to the local extractor. The base run used a stubbed github.com response, not the live site. Smallest change: collect `name` of <a> tags from the same whole-text scan as `id`."
+ },
+ {
+  "id": "r2-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Element ids in a <pre> block are dropped when indented after a blank line or between backticks, so valid links are reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 1-2a] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#opt-prof)\n\ng.md:\n<pre>\nUsage: bal run\n\n    <b id=\"opt-prof\">--prof</b>  profile\n</pre>\n\n\n[case 1-2b] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#y)\n\ng.md:\n<pre>\n`<b id=\"y\">k</b>`\n</pre>\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 9459e366 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "pass",
+    "output": "9459e366 1-2a url exit=0 Checked 1 links in 1 files: 0 broken\n9459e366 1-2b url exit=0 Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "fail",
+    "output": "b4183c13 1-2a url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#opt-prof: no heading or anchor 'opt-prof' in g.md | Checked 1 links in 1 files: 1 broken\nb4183c13 1-2b url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#y: no heading or anchor 'y' in g.md | Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True. CommonMark 4.6 type 1 blocks (pre, script, style, textarea) run to their closing tag, across blank lines, and their content is raw HTML; pandoc renders the <b id>. HTML_BLOCK_RE (:63-69) covers only comments and type 6. Same basis as comment 1918-3 (ids on any element), which the fixes leave unsettled here. Same defect as part 1 of r2-2-3. Relative links to the same anchors fail on base, pinned and result alike; the regression is for own-repo main links, which this PR moved from the fetched page to the local extractor. The base run used a stubbed github.com response, not the live site. Smallest change: treat type 1 as an HTML block that ends at its closing tag."
+ },
+ {
+  "id": "r2-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A literal `<!--` in prose, escaped or not, hides every later element id in the file, so valid links are reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 2-1a] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup)\n\ng.md:\nStart a comment with \\<!-- in HTML.\n\n<h2 id=\"setup\">Setup steps</h2>\n\n\n[case 2-1b] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup)\n\ng.md:\nUse <!-- to open a comment.\n\n<h2 id=\"setup\">Setup steps</h2>\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 9459e366 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "pass",
+    "output": "9459e366 2-1a url exit=0 Checked 1 links in 1 files: 0 broken\n9459e366 2-1b url exit=0 Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "fail",
+    "output": "b4183c13 2-1a url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken\nb4183c13 2-1b url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True. Both forms render as text followed by a real <h2 id=\"setup\">; without the prose line the result accepts the link (case 2-1control). HTML_COMMENT_RE (:62) has no backslash guard and its `\\Z` alternative removes the rest of the file. Same basis as comment 1918-3, which stays unsettled for such files. Covers r2-3-3. Relative links to the same anchors fail on base, pinned and result alike; the regression is for own-repo main links, which this PR moved from the fetched page to the local extractor. The base run used a stubbed github.com response, not the live site. Smallest change: honour the backslash, and let an unclosed `<!--` run to the end only when it starts an HTML block."
+ },
+ {
+  "id": "r2-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "`id=` text after a `<` that is never closed counts as an element id, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 2-2a] doc.md:\n[a](g.md#setup)\n\ng.md:\nThe loop runs while a <b and id=\"setup\" is unset.\n\n\n[case 2-2b] doc.md:\n[a](g.md#setup)\n\ng.md:\nClose every tag: <h2 id=\"setup\"\n\nmore\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 337c76e9 (check_doc_links.py --offline doc.md)",
+    "result": "pass",
+    "output": "337c76e9 2-2a rel exit=1 doc.md:1: g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken\n337c76e9 2-2b rel exit=1 doc.md:1: g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py --offline doc.md)",
+    "result": "fail",
+    "output": "b4183c13 2-2a rel exit=0 Checked 1 links in 1 files: 0 broken\nb4183c13 2-2b rel exit=0 Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "True. Pinned correctly reports the broken link and the result accepts it. Neither text renders as an element (CommonMark 6.6: an open tag ends with an optional `/` and `>`). HTML_ELEMENT_RE (:61) never requires the closing `>`. Same defect as r2-3-2. Smallest change: require `\\s*/?>` after the attributes and don't let a tag cross a blank line outside an HTML block."
+ },
+ {
+  "id": "r2-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Ids in <pre> blocks and in blocks opened by a complete inline tag on its own line are missed when indented after a blank line or between backticks.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 2-3a] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup)\n\ng.md:\n<pre>\nfirst\n\n    <b id=\"setup\">second</b>\n</pre>\n\n\n[case 2-3b] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup)\n\ng.md:\n<span>\n`<b id=\"setup\">k</b>`\n</span>\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 9459e366 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "pass",
+    "output": "9459e366 2-3a url exit=0 Checked 1 links in 1 files: 0 broken\n9459e366 2-3b url exit=0 Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "fail",
+    "output": "b4183c13 2-3a url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken\nb4183c13 2-3b url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True. Both render with a real <b id=\"setup\">. HTML_BLOCK_RE (:63-69) lacks CommonMark 4.6 type 1 (<pre>, ends at </pre>) and type 7 (any complete tag alone on its line, ends at a blank line). Same basis as comment 1918-3, unsettled here. Part 1 is the same defect as r2-1-2. Relative links to the same anchors fail on base, pinned and result alike; the regression is for own-repo main links, which this PR moved from the fetched page to the local extractor. The base run used a stubbed github.com response, not the live site. Smallest change: add types 1 and 7 with their own end conditions; type 7 must not interrupt a paragraph."
+ },
+ {
+  "id": "r2-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A paragraph line starting with a number other than 1 is taken as a list item, so an id in the indented code after it counts.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 2-4] doc.md:\n[a](g.md#setup)\n\ng.md:\nThe steps are in part\n2. of the guide.\n\n    <h2 id=\"setup\">\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 337c76e9 (check_doc_links.py --offline doc.md)",
+    "result": "pass",
+    "output": "337c76e9 2-4 rel exit=1 doc.md:1: g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py --offline doc.md)",
+    "result": "fail",
+    "output": "b4183c13 2-4 rel exit=0 Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "True. Pinned correctly reports the broken link and the result accepts it. CommonMark 5.3 lets an ordered list interrupt a paragraph only if it starts with 1, so the text renders as a paragraph and a code block with no element. LIST_ITEM_RE is applied without checking in_paragraph or the number, at :280 and in starts_block. Smallest change: when in_paragraph and no list is already open at that level, accept an ordered marker only if its number is 1."
+ },
+ {
+  "id": "r2-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unquoted or spaced `<a id=x>` shown in code now counts as an anchor, so a broken link to it passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 3-1a] doc.md:\n[a](g.md#x)\n\ng.md:\nWrite `<a id=x>` to add an anchor.\n\n\n[case 3-1b] doc.md:\n[a](g.md#x)\n\ng.md:\n> ```html\n> <a id=x></a>\n> ```\n\n\n[case 3-1c] doc.md:\n[a](g.md#x)\n\ng.md:\nWrite `<a id = \"x\">` to add an anchor.\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 337c76e9 (check_doc_links.py --offline doc.md)",
+    "result": "pass",
+    "output": "337c76e9 3-1a rel exit=1 doc.md:1: g.md#x: no heading or anchor 'x' in g.md | Checked 1 links in 1 files: 1 broken\n337c76e9 3-1b rel exit=1 doc.md:1: g.md#x: no heading or anchor 'x' in g.md | Checked 1 links in 1 files: 1 broken\n337c76e9 3-1c rel exit=1 doc.md:1: g.md#x: no heading or anchor 'x' in g.md | Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py --offline doc.md)",
+    "result": "fail",
+    "output": "b4183c13 3-1a rel exit=0 Checked 1 links in 1 files: 0 broken\nb4183c13 3-1b rel exit=0 Checked 1 links in 1 files: 0 broken\nb4183c13 3-1c rel exit=0 Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "True. Pinned correctly reports the broken link and the result accepts it. All three render as code with no such id. The HTML_ANCHOR_RE loop (:226-227) still scans raw lines, including code spans and fences in containers, and the fixups widened what it matches. The quoted form in code already passed on the pinned version; only the newly recognised forms regress. Smallest change: read <a> ids and names from the code-free text html_element_ids uses, which also settles r2-1-1."
+ },
+ {
+  "id": "r2-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Text that only looks like the start of a tag, with no closing `>`, supplies ids, even across a blank line, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 3-2a] doc.md:\n[a](g.md#five)\n\ng.md:\nThis holds if a <b and id=five in the table.\n\n\n[case 3-2b] doc.md:\n[a](g.md#five)\n\ng.md:\nCheck a <b\n\nid=five is next.\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 337c76e9 (check_doc_links.py --offline doc.md)",
+    "result": "pass",
+    "output": "337c76e9 3-2a rel exit=1 doc.md:1: g.md#five: no heading or anchor 'five' in g.md | Checked 1 links in 1 files: 1 broken\n337c76e9 3-2b rel exit=1 doc.md:1: g.md#five: no heading or anchor 'five' in g.md | Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py --offline doc.md)",
+    "result": "fail",
+    "output": "b4183c13 3-2a rel exit=0 Checked 1 links in 1 files: 0 broken\nb4183c13 3-2b rel exit=0 Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "True. Pinned correctly reports the broken link and the result accepts it. Both render as plain text with no element. HTML_ELEMENT_RE (:61) never requires `>` or `/>`, and its `\\s*` crosses blank lines. Same defect as r2-2-2; one change settles both: require the closing `>` and stop the match at a blank line outside an HTML block."
+ },
+ {
+  "id": "r2-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An escaped `\\<!--` in prose hides every element id after it, so valid links are reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 2-1a] doc.md:\n[a](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup)\n\ng.md:\nStart a comment with \\<!-- in HTML.\n\n<h2 id=\"setup\">Setup steps</h2>\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 9459e366 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "pass",
+    "output": "9459e366 2-1a url exit=0 Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py doc.md, g.md in the repository root; urlopen stubbed: a github.com page returns pandoc's CommonMark rendering of g.md with GitHub's user-content- prefix on ids and names)",
+    "result": "fail",
+    "output": "b4183c13 2-1a url exit=1 doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup: no heading or anchor 'setup' in g.md | Checked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "True. The prose renders as text followed by a real <h2 id=\"setup\">, but HTML_COMMENT_RE (:62) has no `(?<!\\\\)` guard and its `\\Z` alternative removes the rest of the file. Same basis as comment 1918-3, unsettled for such files. Duplicate of the escaped case of r2-2-1. Relative links to the same anchors fail on base, pinned and result alike; the regression is for own-repo main links, which this PR moved from the fetched page to the local extractor. The base run used a stubbed github.com response, not the live site. Smallest change: add the backslash guard; the r2-2-1 change covers it."
+ },
+ {
+  "id": "r2-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Indented code directly after a setext heading is read as HTML, so an id shown in it is accepted.",
+  "basis": {
+   "kind": "regression",
+   "program": "[case 3-4] doc.md:\n[a](g.md#x)\n\ng.md:\nExample\n=======\n    <h2 id=\"x\">Title</h2>\n",
+   "base": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py 337c76e9 (check_doc_links.py --offline doc.md)",
+    "result": "pass",
+    "output": "337c76e9 3-4 rel exit=1 doc.md:1: g.md#x: no heading or anchor 'x' in g.md | Checked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "cd /tmp/shepherd/scratch-k2 && python3 run.py b4183c13 (check_doc_links.py --offline doc.md)",
+    "result": "fail",
+    "output": "b4183c13 3-4 rel exit=0 Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "True. Pinned correctly reports the broken link and the result accepts it. It renders as <h1> followed by a code block with no element. A `===` underline is not treated as ending the paragraph (starts_block and the end of without_code_blocks, :323), so in_paragraph stays true and the indented line is kept. Smallest change: when in_paragraph and the line matches SETEXT_UNDERLINE_RE, end the paragraph."
+ }
+]

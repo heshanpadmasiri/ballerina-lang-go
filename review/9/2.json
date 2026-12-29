@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r9-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] A line `[Note]:` with no destination is now taken for a reference definition, so ids are missed or wrongly accepted",
+  "location": ".github/scripts/check_doc_links.py:70",
+  "change": "04da7dd467d203a390858502684135b6ff791c0f",
+  "evidence": "The fixup changed the bare destination in LINK_TARGET from `(...)+` to `(?![<\\s)]){BALANCED_TEXT}`, and BALANCED_TEXT is `(...)*`, so it can match nothing. At the end of a block, `[Note]:` therefore matches REFERENCE_DEFINITIONS_RE. GFM (link reference definitions): 'The link destination may not be omitted' (example `[foo]:` followed by a blank line and `[foo]` gives two paragraphs).\n\nmarkdown_text_anchors results, with cmark-gfm (cmarkgfm 2025.10.22, unsafe, footnotes) as the reference:\n1. '![logo <b id=\"x\">k</b>][note]\\n\\n[Note]:\\n\\nText.\\n' -> result: set(); before the fixup (04da7dd4~1): {'x'}; cmark-gfm: '<p>![logo <b id=\"x\">k</b>][note]</p><p>[Note]:</p>...', so x exists. End to end, a doc with `[a](g.md#x)` to that file is reported: \"g.md#x: no heading or anchor 'x'\" (exit 1). The pinned version also doesn't find it (it reads only <a>), but the b2ef2e16 fix for ids on any element does until 04da7dd4.\n2. '[Note]:\\n===\\n    <b id=\"x\">k</b>\\n' -> result: {'note', 'x'}; before the fixup and at pinned: {'note'}; cmark-gfm: <h1>[Note]:</h1> and then a code block, so there is no x and a broken link to #x now passes.\n\nThe destination must be non-empty (only `<>` may be empty)."
+ },
+ {
+  "id": "r9-2-2",
+  "pr": 1918,
+  "title": "[bug][P1] A backslash at the end of a link destination swallows the following space or newline, so the link, image or definition isn't recognised",
+  "location": ".github/scripts/check_doc_links.py:66",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a (pattern kept in 04da7dd467d203a390858502684135b6ff791c0f)",
+  "evidence": "In BALANCED_TEXT a backslash can only match as `\\\\.`, and the patterns are compiled with DOTALL, so `\\ ` or `\\<newline>` is taken as an escape. In GFM only ASCII punctuation can be escaped ('Backslashes before other characters are treated as literal backslashes') and a bare destination contains no space, so it ends right after the backslash.\n\nmarkdown_text_anchors results, with cmark-gfm (cmarkgfm 2025.10.22, unsafe, footnotes) as the reference:\n1. '[a](C:\\\\docs\\\\ \"<b id=\\'x\\'>\")\\n' (Python literal; the text is `[a](C:\\docs\\ \"<b id='x'>\")`) -> result: {'x'}; pinned: set(); cmark-gfm: <a href=\"C:%5Cdocs%5C\" title=\"&lt;b id='x'&gt;\">a</a>, no element x.\n2. '![k <b id=\"x\">k</b>][a]\\n\\n[a]: img\\\\\\n' (the definition is `[a]: img\\`) -> result: {'x'}; pinned: set(); cmark-gfm: one <img> with the tag as alt text, no element x.\nA broken link to #x is reported at pinned and passes on the result. This is what 032b83b1 (link destinations and titles aren't scanned for tags) and eaf597d3 (tags in image descriptions hold no anchors) say they prevent."
+ }
+]

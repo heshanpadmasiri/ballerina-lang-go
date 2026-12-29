@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r13-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A \">\" line doesn't end a footnote in a block quote, so an id shown in a code block passes as an anchor",
+  "location": ".github/scripts/check_doc_links.py:546",
+  "change": "a6a06ced57dfe86a985fbd802e31c3d93b7bd0a5",
+  "evidence": "The fix makes a line of 1-3 spaces end a footnote, because only a truly empty line continues one. strip_containers tests `line` after the outer containers' prefixes are stripped, so inside a block quote or list item a line such as \">\" or \"> \" (or 1-2 spaces in a \"- \" item) looks empty and continues the footnote. GitHub's parser looks at the whole source line, so there the footnote ends and the following indented line is a code block of the outer container.\n\nq.md:\n> See the note.[^b]\n>\n> [^b]: Details.\n>\n>     <b id=\"t3\">x</b>\n\n[l](#t3)\n\n`check_doc_links.py --offline q.md`:\n- pinned 337c76e9: \"#t3: no heading or anchor 't3'\", 1 broken (correct)\n- 7e3308a3: \"Checked 1 links in 1 files: 0 broken\" (wrong)\ncmark-gfm (cmarkgfm 2025.10.22, CMARK_OPT_UNSAFE|CMARK_OPT_FOOTNOTES) renders `<pre><code>&lt;b id=&quot;t3&quot;&gt;x&lt;/b&gt;` inside the block quote, and the footnote holds only \"Details.\".\nSame wrong result in a list item: '- [^b]\\n- [^b]: x\\n \\n      <b id=t3>' gives {'t3'}, cmark-gfm a code block. With a really empty line instead of ' ', both agree that t3 is an anchor. test_footnote_ends_at_a_line_of_few_spaces covers only a top-level footnote."
+ },
+ {
+  "id": "r13-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Container.is_inside recurses once per container, so a footnote about 1000 containers deep crashes the script",
+  "location": ".github/scripts/check_doc_links.py:154",
+  "change": "6d01aa32dd44dd8a97eba056a5cdc09f3fa07ef4",
+  "evidence": "markdown_html_anchors calls block.footnote.is_inside(first) for every block in a footnote, also when `first` is that footnote itself, so is_inside recurses through all enclosing containers.\n\npython3 -c \"print('> '*1000+'[^a]: x\\n\\n# H\\n\\n[l](#h)')\" > deep.md\n`check_doc_links.py --offline deep.md`:\n- pinned 337c76e9: \"Checked 1 links in 1 files: 0 broken\"\n- 6d01aa32^ (179f0151): \"Checked 1 links in 1 files: 0 broken\"\n- 7e3308a3: \"RecursionError: maximum recursion depth exceeded\" from is_inside, exit by traceback, no links checked\ncmark-gfm renders the file. With 900 levels the script still works. The input is contrived, but it is a crash that this fixup introduced; a loop over the parents avoids it."
+ }
+]

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r4-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A table delimiter row that lazily continues a paragraph in a quote or list item is taken as a table start, so a later real anchor is reported missing",
+  "location": ".github/scripts/check_doc_links.py:345",
+  "change": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+  "evidence": "doc.md: \"> Values\\n-|\\n    <a name=\\\"x\\\"></a>\\n\". Old: 0 broken. New: \"no heading or anchor 'x'\", 1 broken. cmark-gfm renders one paragraph in the block quote, `<blockquote><p>Values -| <a name=\"x\"></a></p></blockquote>`, so the anchor exists. The is_table_start branch checks only `in_paragraph and not is_underline`; it does not require `depth == len(containers)`, as the is_underline check does. It therefore clears in_paragraph on the lazy line and the next indented line is dropped as code. `> a\\n--\\n\\t<a id=\"x\">` fails the same way. The input is unusual; found by differential fuzzing. Checked by running `python3 check_doc_links.py --offline link.md`, where link.md links to `doc.md#x`, with the script from 337c76e9 (old) and 3bca4bc3 (new). GitHub's rendering was taken from cmark-gfm (cmarkgfm, raw HTML enabled)."
+ },
+ {
+  "id": "r4-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A `[label]: <tag>` line inside a paragraph is skipped as a reference definition, so its anchor is reported missing",
+  "location": ".github/scripts/check_doc_links.py:74",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "doc.md: \"See the notes:\\n[usage]: <a name=\\\"x\\\">\\ntext</a>\\n\". Old: 0 broken. New: \"no heading or anchor 'x'\", 1 broken. A link reference definition cannot interrupt a paragraph (CommonMark 4.7), and cmark-gfm renders `<p>See the notes: [usage]: <a name=\"x\"> text</a></p>`, so the anchor exists. The definition alternative in INLINE_HTML_RE uses `^` with re.MULTILINE, so it matches on any line of a paragraph, not only at its start (or after other definitions). The input is unusual; found by differential fuzzing. Checked by running `python3 check_doc_links.py --offline link.md`, where link.md links to `doc.md#x`, with the script from 337c76e9 (old) and 3bca4bc3 (new). GitHub's rendering was taken from cmark-gfm (cmarkgfm, raw HTML enabled)."
+ },
+ {
+  "id": "r4-3-3",
+  "pr": 1918,
+  "title": "[bug][P1] An id in a table cell beyond the header's column count is accepted, although GitHub drops that cell",
+  "location": ".github/scripts/check_doc_links.py:351",
+  "change": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+  "evidence": "doc.md: \"| Expr | Notes |\\n|---|---|\\n| `a|b` | <b id=\\\"x\\\">union</b> |\\n\" (the unescaped pipe in the code splits the cell, a common mistake). Old: \"no heading or anchor 'x'\", 1 broken. New: 0 broken, so a dead link passes. GFM, Tables: \"If there are greater, the excess is ignored\"; cmark-gfm renders the row as `<td>`a</td><td>b`</td>` with no id=\"x\" anywhere. Body rows append every cell from table_cells(rest) without limiting them to the header's count. For an <a> anchor in that cell the old version also passed, so only ids on other elements are a change from the pushed version. Checked by running `python3 check_doc_links.py --offline link.md`, where link.md links to `doc.md#x`, with the script from 337c76e9 (old) and 3bca4bc3 (new). GitHub's rendering was taken from cmark-gfm (cmarkgfm, raw HTML enabled)."
+ },
+ {
+  "id": "r4-3-4",
+  "pr": 1918,
+  "title": "[bug][P1] Ids shown inside an inline processing instruction, declaration or CDATA section are accepted as anchors",
+  "location": ".github/scripts/check_doc_links.py:75",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "doc.md: \"Run <?php echo \\\"<p id='x'>\\\" ?> first.\\n\". Old: \"no heading or anchor 'x'\", 1 broken. New: 0 broken, so a dead link passes. CommonMark 6.6 lists processing instructions, declarations and CDATA sections as inline raw HTML; cmark-gfm passes `<?php echo \"<p id='x'>\" ?>` through as one construct, not a <p> element. `x <![CDATA[<p id=\"x\">]]>` gives the same wrong result. INLINE_HTML_RE has only comments and tags, so it matches the <p> inside; the cause says anchors come only from real HTML tags, and HTML_BLOCKS handles these three forms only at the start of a line. For <a> anchors the old version also passed; ids on other elements are a change from the pushed version. Checked by running `python3 check_doc_links.py --offline link.md`, where link.md links to `doc.md#x`, with the script from 337c76e9 (old) and 3bca4bc3 (new). GitHub's rendering was taken from cmark-gfm (cmarkgfm, raw HTML enabled)."
+ }
+]

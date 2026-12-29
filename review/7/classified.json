@@ -1,0 +1,359 @@
+[
+ {
+  "id": "r7-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A mid-line footnote reference followed by ':' isn't counted as a reference, so the ids in that used footnote are dropped.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nSee it[^1]: good. Go to [x](#x).\n\n[^1]: <b id=\"x\"></b>Note\n\nd.md:\n[x](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x)\n\nExpected: exit 0 (GitHub's rendering has an element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "check_doc_links.py d.md  (script at base_sha 9459e3660, with urlopen replaced by a stand-in for the github.com page: g.md rendered by cmark-gfm, ids prefixed user-content-)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 1: d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Same basis as the comment behind these fixups (1918-3): before this PR a main-branch github.com link was checked against the rendered page and passed; it now goes through local extraction and is reported broken. The base page was simulated, not fetched. 175e8b11^ finds x and 175e8b11 loses it: FOOTNOTE_REFERENCE_RE's `(?!:)` (.github/scripts/check_doc_links.py:116) applies at any position, although '[^1]:' is a definition only at the start of a block. The finding's second half is also true and a regression against 337c76e9: '`[^1]`' and '<!-- [^1] -->' accept #x (pushed exit 1, result exit 0), though cmark-gfm omits the footnote. Smallest change: collect references from the parsed inline text (skipping code, escapes and comments) and exclude only the definition marker itself. Same defect as r7-2-1; second half as r7-2-2 and r7-3-2."
+ },
+ {
+  "id": "r7-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Link and image text with a bracket inside a code span, or brackets nested two deep, isn't recognised, so tags in titles or alt text count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n[the `]` key](/u \"<b id=x>\")\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. 06017c08^ also reports it, and 06017c08 introduced it. Also reproduced: '[a [b] [c [d] e] f](/u \"<b id=x>\")' and '![the `]` key <b id=\"x\"></b>](/u)' (pushed exit 1, result exit 0), and '![a <b id=\"x\"></b> `](/u)` b', where the real id x is missed. LINK_TEXT (.github/scripts/check_doc_links.py:65) is a regex that treats code spans as plain text and allows one nesting level. GFM links: code spans, autolinks and raw HTML bind more tightly than the brackets in link text, and brackets may nest when balanced. Smallest change: match brackets with a stack over the tokens INLINE_RE already yields, instead of LINK_TEXT. Same defect as r7-2-3 and r7-3-3."
+ },
+ {
+  "id": "r7-1-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Reference labels are compared without collapsing whitespace, so an image reference isn't recognised and tags in its description count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n![a <b id=x>][my\nref]\n\n[my ref]: /u\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. 06017c08 introduced it (06017c08^ reports the link). '[R  S]' with '[r s]:' and '[ r ]' with '[r]:' fail the same way. Labels are only lower-cased (.github/scripts/check_doc_links.py:299 and :333); GFM label matching case-folds and collapses consecutive internal whitespace to one space. Smallest change: normalise both sides with ' '.join(label.split()).casefold(). Same defect as r7-2-4 and the second case of r7-3-4."
+ },
+ {
+  "id": "r7-1-4",
+  "status": "to-fix",
+  "priority": "P3",
+  "claim": "A '<p>' is inserted between two adjacent HTML blocks, where GitHub inserts no tag, so an unclosed construct ends too early.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n<div><?xml version=\"1.0\"\n\n<h2 id=\"x\">T</h2>\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. aa089eee introduced it (aa089eee^ reports the link). .github/scripts/check_doc_links.py:302 appends '<p>' before every block, but cmark-gfm puts only a newline between adjacent HTML blocks, so the comment there is wrong for that pair. The opposite gap is also true: '- <div id=\"x\"' as the last block has id x in the rendering, and the result misses it (337c76e9 does too; the simulated base page passes). Smallest change: add the separator only when one of the two neighbouring blocks isn't HTML, and add one after the last block. P3 because only malformed HTML is affected."
+ },
+ {
+  "id": "r7-1-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A '--' or '-' line after reference definitions is taken for a table delimiter row instead of paragraph text.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n[r]: /u\n--\n`a\nb <b id=\"x\">`\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. 0557a5e7^ reports it too, so 0557a5e7 introduced it. Its fix is also incomplete: '[r]: /u\\n--\\n    <b id=\"x\"></b>' has id x in cmark-gfm but the result misses it, with '-' as well; only the '===' form works. Cause: is_underline is now false there, so can_start_table (.github/scripts/check_doc_links.py:413) is true and the definition line becomes a one-column table header. Smallest change: don't let a table start when the paragraph so far is only reference definitions. P1, not P3: the input is valid Markdown and gets a wrong result."
+ },
+ {
+  "id": "r7-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote reference followed by a colon isn't counted, so the ids in a used footnote are dropped.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nThe rule[^1]: read on.\n\n[^1]: Note. <b id=\"x\">k</b>\n\nd.md:\n[x](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x)\n\nExpected: exit 0 (GitHub's rendering has an element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "check_doc_links.py d.md  (script at base_sha 9459e3660, with urlopen replaced by a stand-in for the github.com page: g.md rendered by cmark-gfm, ids prefixed user-content-)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 1: d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Same basis as the comment behind these fixups (1918-3): before this PR a main-branch github.com link was checked against the rendered page and passed; it now goes through local extraction and is reported broken. The base page was simulated, not fetched. 175e8b11^ finds x and 175e8b11 loses it: `(?!:)` in FOOTNOTE_REFERENCE_RE (.github/scripts/check_doc_links.py:116) applies at any position. Smallest change: exclude only a '[^label]:' that starts a footnote definition. Same defect as r7-1-1."
+ },
+ {
+  "id": "r7-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote label in code or escaped counts as a reference, so ids in an unused footnote count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nWrite `[^1]` here.\n\n[^1]: Note. <b id=\"x\">k</b>\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. '\\[^1]' and '[^1]' in a fenced block give the same result. used_footnotes is a regex search over the raw text (.github/scripts/check_doc_links.py:345), so 175e8b11 doesn't settle its cause, 'a footnote that nothing refers to has no anchors'. Smallest change: collect references from the parsed inline text of the blocks, where code and escapes are already skipped. Same defect as r7-3-2."
+ },
+ {
+  "id": "r7-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Image descriptions are matched without regard to code spans, which exposes tags that are in code or alt text.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n![the ` key](k.png) <b id=\"x\">k</b> the ` key\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. Case (b), '![a `]` <b id=\"x\">k</b>](k.png)', gives the same: pushed exit 1, result exit 0, and cmark-gfm has no id x. LINK_RE and LINK_TEXT (.github/scripts/check_doc_links.py:65 and :72) treat backticks as ordinary text, and inline_html jumps to link.end(); in GFM code spans bind more tightly than the brackets. 06017c08's cause, skipping only where brackets really form an image, isn't settled. Smallest change: match brackets over the tokens INLINE_RE yields. Same defect as r7-1-2 and r7-3-3."
+ },
+ {
+  "id": "r7-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Reference labels aren't whitespace-normalised, so the description of an image reference is scanned for ids.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n![k <b id=\"x\">k</b>][my\nlogo]\n\n[my logo]: k.png\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. 06017c08 introduced it. '[a  b]' with '[A b]: /u' gives the same result. Only .lower() is applied (.github/scripts/check_doc_links.py:299 and :333); GFM also collapses consecutive internal whitespace. Smallest change: normalise whitespace and case on both sides. Same defect as r7-1-3."
+ },
+ {
+  "id": "r7-2-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A bare URL is recognised after characters where GFM forms no autolink, and missed after an underscore.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n[https://e.com/a`<b id=\"x\">k</b>`](/u)\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. f514345e introduced it (f514345e^ reports the link). 'See \"www.e.com/`<b id=\"x\">k</b>`\".' gives the same. The reverse case (b), '_www.e.com/a`b_ <b id=\"x\">k</b> the ` key', is also true: cmark-gfm has id x and the result misses it. The lookbehind `(?<![\\w/])` (.github/scripts/check_doc_links.py:79) isn't GFM's rule: start of a line, after whitespace, or after *, _, ~ or (. Smallest change: use `(?<![^\\s*_~(])`. Same defect as r7-3-1."
+ },
+ {
+  "id": "r7-2-6",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "'<!NAME' without whitespace after the name is taken for an inline declaration and hides the tag after it.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nWrite <!DOCTYPE<b id=\"x\">html</b>.\n\nd.md:\n[x](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x)\n\nExpected: exit 0 (GitHub's rendering has an element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "check_doc_links.py d.md  (script at base_sha 9459e3660, with urlopen replaced by a stand-in for the github.com page: g.md rendered by cmark-gfm, ids prefixed user-content-)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 1: d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Same basis as the comment behind these fixups (1918-3): before this PR a main-branch github.com link was checked against the rendered page and passed; it now goes through local extraction and is reported broken. The base page was simulated, not fetched. 337c76e9 also misses x, but 90b6ded1 was meant to make declarations follow the GFM spec, and its inline alternative `<!(?-i:[A-Z])[^>]*>` (.github/scripts/check_doc_links.py:80) checks only the first letter. GFM requires an uppercase name and then whitespace. Smallest change: `<!(?-i:[A-Z]+)\\s[^>]*>` for the inline form only; the HTML block start rule stays. Same defect as r7-3-5."
+ },
+ {
+  "id": "r7-2-7",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Inline text from '<!--' to '--->' isn't a comment in GFM, but the checker treats it as one and drops the ids in it.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nA <!-- <b id=\"x\">k</b> ---> end.\n\nd.md:\n[x](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x)\n\nExpected: exit 0 (GitHub's rendering has an element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "check_doc_links.py d.md  (script at base_sha 9459e3660, with urlopen replaced by a stand-in for the github.com page: g.md rendered by cmark-gfm, ids prefixed user-content-)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 1: d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Same basis as the comment behind these fixups (1918-3): before this PR a main-branch github.com link was checked against the rendered page and passed; it now goes through local extraction and is reported broken. The base page was simulated, not fetched. 337c76e9 also misses x, but 1f3aa4de was meant to ensure that a literal '<!--' hides nothing. The alternative `<!--.*?-->` (.github/scripts/check_doc_links.py:81) accepts text ending in '-', which GFM's comment rule excludes; cmark-gfm renders the '<!--' as text and the <b id=\"x\"> as an element. Smallest change: reject a comment whose text ends in '-', for the inline form only."
+ },
+ {
+  "id": "r7-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A bare URL is recognised where GFM forms no autolink, so ids shown in code or link titles count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nSee [https://e.com](https://e.com)/`<h2 id=\"x\">Title</h2>` here.\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. f514345e introduced it (f514345e^ reports the link). Cases 2, '[https://e.com](/u \"<b id=\\'x\\'>\")', and 3, after a '\"', give the same result. The bare-URL alternative (.github/scripts/check_doc_links.py:79) matches after '[' and '\"' and swallows the ']', the destination and the backtick. Smallest change: allow it only at the start of a line or after whitespace, *, _, ~ or (, as GFM says. Same defect as r7-2-5."
+ },
+ {
+  "id": "r7-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A footnote reference shown in code or escaped makes an unused footnote's ids count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nWrite `[^1]` for a note.\n\n[^1]: <b id=\"x\">k</b>\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. The fenced and escaped forms give the same result. used_footnotes searches the raw text (.github/scripts/check_doc_links.py:345), so 175e8b11 doesn't settle its cause. Smallest change: collect references from the parsed inline text. Same defect as r7-2-2."
+ },
+ {
+  "id": "r7-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Links and images are matched without regard to code spans or brackets nested deeper than one level.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n![k [a [b]] <b id=\"x\">k</b>](u.png)\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. Cases 1, 3 and 4 (a ']' in a code span in alt text, the same in link text with a tag in the title, and '![`](u.png) ... `') also give pushed exit 1 and result exit 0, and cmark-gfm has no such id in any of them. LINK_TEXT (.github/scripts/check_doc_links.py:65) is a one-level regex that ignores code spans, so 06017c08 doesn't settle its cause. I didn't run an autolink case. Smallest change: match brackets with a stack over the tokens INLINE_RE yields. Same defect as r7-1-2 and r7-2-3."
+ },
+ {
+  "id": "r7-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Shortcut image references, and labels that differ in whitespace, aren't recognised, so tags in their descriptions count as anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\n![k <b id=\"x\">]\n\n[k <b id=\"x\">]: u\n\nd.md:\n[x](g.md#x)\n\nExpected: exit 1 (GitHub's rendering has no element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 337c76e9 (pinned_sha))",
+    "result": "pass",
+    "output": "exit 1: d.md:1: g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link and the result accepts it. Case 2, '![r <b id=\"x\">][R  s]' with '[r s]: u', gives the same result. IMAGE_REFERENCE_RE (.github/scripts/check_doc_links.py:74) needs a second bracket pair, but GFM allows shortcut references for images; labels are compared with .lower() only (:299 and :333). Smallest change: make the second bracket pair optional and normalise whitespace in labels. The label half is the same defect as r7-1-3 and r7-2-4."
+ },
+ {
+  "id": "r7-3-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "'<!NAME' without whitespace after the name is taken for an inline declaration and hides an id.",
+  "basis": {
+   "kind": "regression",
+   "program": "g.md:\nWrite <!TODO<b id=\"x\">k</b>\n\nd.md:\n[x](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x)\n\nExpected: exit 0 (GitHub's rendering has an element with id x; checked with cmark-gfm, footnotes and raw HTML on).",
+   "base": {
+    "cmd": "check_doc_links.py d.md  (script at base_sha 9459e3660, with urlopen replaced by a stand-in for the github.com page: g.md rendered by cmark-gfm, ids prefixed user-content-)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline d.md  (script at 0557a5e7)",
+    "result": "fail",
+    "output": "exit 1: d.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Same basis as the comment behind these fixups (1918-3): before this PR a main-branch github.com link was checked against the rendered page and passed; it now goes through local extraction and is reported broken. The base page was simulated, not fetched. 337c76e9 also misses the id, but 90b6ded1 was meant to make declarations follow the GFM spec. Case 2, 'Write <!TODO`> or `<b id=\"x\">`.', fails the same way. The inline alternative (.github/scripts/check_doc_links.py:80) checks only the first letter; GFM requires an uppercase name and then whitespace. Smallest change: `<!(?-i:[A-Z]+)\\s[^>]*>` for the inline form. Same defect as r7-2-6."
+ }
+]

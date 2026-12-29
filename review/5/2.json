@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r5-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] an anchor in a footnote whose first line is empty is reported missing when a blank line follows the marker",
+  "location": ".github/scripts/check_doc_links.py:335",
+  "change": "363bac6964f00e08a4fc7e718a9dde1df33b39bc",
+  "evidence": "fn.md: 'See [note](#x) and text[^1].\\n\\n[^1]:\\n\\n    <a name=\"x\"></a>Note body.\\n'. `python3 check_doc_links.py --offline fn.md`: pinned 337c76e9 prints 'Checked 1 links in 1 files: 0 broken' (exit 0); cf79440a prints \"no heading or anchor 'x'\", 1 broken (exit 1). cmark-gfm (the cmarkgfm package, footnotes on) renders <li id=\"fn-1\"><p><a name=\"x\"></a>Note body. ...</p></li>, so the anchor exists. Cause: is_empty_item is set for footnote markers too (`not is_quote and not rest.strip()`), so the footnote container is popped at the blank line and its indented body is taken for indented code. The rule that at most one blank line can start the item applies to list items only. The footnote without the blank line, and one with text on the marker line, both work. The result was already wrong from 1f3aa4de on (footnotes weren't modelled then); 363bac69 was meant to fix footnote continuations and leaves this case."
+ },
+ {
+  "id": "r5-2-2",
+  "pr": 1918,
+  "title": "[docs][P3] the INLINE_HTML_RE comment says HTML comments can hold anchors",
+  "location": ".github/scripts/check_doc_links.py:71",
+  "change": "cf79440a65f0bbfe94b4eb297a0a79dfb71234d1",
+  "evidence": "The comment ends 'a declaration, a comment or a tag; only the last two can hold anchors.' A comment holds none: markdown_text_anchors('a <!-- <a id=\"x\"> --> b') returns set(). The html group does match the comment, but the collector then discards it. review_guidelines, Documentation: 'Check every claim a changed comment makes about what the code does'. Only a tag can hold anchors."
+ }
+]

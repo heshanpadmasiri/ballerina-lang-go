@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r8-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] Brackets around a link are dropped instead of made inactive, so a following `]` closes the wrong image opener",
+  "location": ".github/scripts/check_doc_links.py:380",
+  "change": "1f2acd4095a6ebe2cd7605053d553dd0299de8eb",
+  "evidence": "When a link closes, inline_html removes every earlier `[` from openers. The GFM spec the code cites (Phase 2, look for link or image) says to \"set all [ delimiters before the opening delimiter to inactive\", and that a later `]` which finds an inactive opener removes only that opener and is literal text. Here that `]` instead pops the enclosing `![`. Oracle: cmarkgfm 2025.10.22 (GitHub's own cmark-gfm library; tables, autolink, tagfilter, footnotes, unsafe HTML), ids read from its output. \n(1) markdown_text_anchors('![see [the [docs](/d)] <b id=\"x\">k</b>](logo.png)\\n'): result {'x'}; pushed version set(); cmark-gfm renders one <img> with the tag as alt text, so no id exists. A broken link to #x is reported on the pushed version and passes on the result.\n(2) '![a [b [c](u) <b id=\"x\">k</b>](v)\\n': result set(); cmark-gfm renders '![a [b <a href=\"u\">c</a> <b id=\"x\">k</b>](v)', so the id is real and a valid link to #x is reported broken (also not found on the pushed version, which knew only <a> anchors)."
+ },
+ {
+  "id": "r8-2-2",
+  "pr": 1918,
+  "title": "[bug][P1] Whether two HTML blocks are adjacent is decided wrongly when a code block, extra blank line or reference definition is between them",
+  "location": ".github/scripts/check_doc_links.py:340",
+  "change": "046b6fc4b91f4865c00708b3be72291e84b17dc5",
+  "evidence": "The fix claims an unclosed construct runs on only into an adjacent HTML block. The check compares neighbouring entries of markdown_blocks(), but that list leaves out code blocks (which GitHub renders as <pre>, ending the construct) and holds \"text\" entries for blank lines and reference definitions (which render as nothing). Oracle: cmarkgfm 2025.10.22 (GitHub's own cmark-gfm library; tables, autolink, tagfilter, footnotes, unsafe HTML), ids read from its output. \n(1) '<div><?xml version=\"1.0\"\\n\\n```sh\\ncode\\n```\\n<h2 id=\"x\">T</h2>\\n': result set(); cmark-gfm renders <pre><code> between the blocks and x is an id. A valid link to #x is reported broken.\n(2) The commit's own test with one more blank line, '<div><?xml version=\"1.0\"\\n\\n\\n<h2 id=\"x\">T</h2>\\n': result {'x'}; cmark-gfm output is '<div><?xml version=\"1.0\"\\n<h2 id=\"x\">T</h2>', identical to the one-blank-line case, for which the test expects set().\n(3) '<div><?xml version=\"1.0\"\\n\\n[r]: /u\\n\\n<h2 id=\"x\">T</h2>\\n': same as (2).\nThe pushed version returns set() for all three, so (2) and (3) are links reported broken there that now pass."
+ },
+ {
+  "id": "r8-2-3",
+  "pr": 1918,
+  "title": "[bug][P1] A footnote is continued across a line of 1-3 spaces, where GitHub ends it, so an id shown in code becomes an anchor",
+  "location": ".github/scripts/check_doc_links.py:502",
+  "change": "363bac6964f00e08a4fc7e718a9dde1df33b39bc",
+  "evidence": "strip_containers lets any whitespace-only line continue a footnote, as for a list item. cmark-gfm continues a footnote only on a line that is empty or indented by at least 4; a line of 1-3 spaces closes it, and the indented text after it is a code block. (The GFM spec doesn't cover footnotes, so the library is the only reference.) Oracle: cmarkgfm 2025.10.22 (GitHub's own cmark-gfm library; tables, autolink, tagfilter, footnotes, unsafe HTML), ids read from its output. \nmarkdown_text_anchors('Text[^1]\\n\\n[^1]: Note.\\n \\n    <b id=\"x\">k</b>\\n'): result {'x'}; pushed version set(); cmark-gfm renders '<pre><code>&lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;</code></pre>' outside the footnote. With an empty line or 4 spaces in place of the single space, both agree on {'x'}. A broken link to #x is reported on the pushed version and passes on the result."
+ }
+]

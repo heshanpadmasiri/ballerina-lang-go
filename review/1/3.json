@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r1-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Ids in code samples inside a list item or blockquote are now accepted as anchors, so a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:235",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Document list_fence.md:\n[link](#x)\n\n1. Run this:\n    ```html\n    <h2 id=\"x\">Title</h2>\n    ```\n\nCommand: python3 check_doc_links.py --offline list_fence.md\npushed 337c76e9: exit 1, scratch-r1-3/list_fence.md:1: #x: no heading or anchor 'x' in scratch-r1-3/list_fence.md\nChecked 1 links in 1 files: 1 broken\nresult b2ef2e16: exit 0, Checked 1 links in 1 files: 0 broken\n\nDocument quote_fence.md:\n[link](#x)\n\n> ```html\n> <h2 id=\"x\">Title</h2>\n> ```\n\nCommand: python3 check_doc_links.py --offline quote_fence.md\npushed 337c76e9: exit 1, scratch-r1-3/quote_fence.md:1: #x: no heading or anchor 'x' in scratch-r1-3/quote_fence.md\nChecked 1 links in 1 files: 1 broken\nresult b2ef2e16: exit 0, Checked 1 links in 1 files: 0 broken\n\nCommonMark (markdown-it-py) renders both samples as <pre><code>, so no element with id x exists. FENCE_RE only accepts fences indented by at most 3 spaces with no \">\" prefix, and INDENTED_CODE_RE needs a blank line first, so html_element_ids scans the code. This contradicts its docstring (\"ignoring tags inside code and comments\")."
+ },
+ {
+  "id": "r1-3-2",
+  "pr": 1918,
+  "title": "[bug][P1] Ids on elements inside a list item indented by 4 spaces are still reported as missing",
+  "location": ".github/scripts/check_doc_links.py:63",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Document list_block.md:\n[link](#x)\n\n1. Step one\n\n    <h2 id=\"x\">Title</h2>\n\nCommand: python3 check_doc_links.py --offline list_block.md\npushed 337c76e9: exit 1, scratch-r1-3/list_block.md:1: #x: no heading or anchor 'x' in scratch-r1-3/list_block.md\nChecked 1 links in 1 files: 1 broken\nresult b2ef2e16: exit 1, /tmp/shepherd/scratch-r1-3/list_block.md:1: #x: no heading or anchor 'x' in /tmp/shepherd/scratch-r1-3/list_block.md\nChecked 1 links in 1 files: 1 broken\n\nDocument nested_loose.md:\n[link](#x)\n\n- a\n\n    - <span id=\"x\"></span>b\n\nCommand: python3 check_doc_links.py --offline nested_loose.md\npushed 337c76e9: exit 1, scratch-r1-3/nested_loose.md:1: #x: no heading or anchor 'x' in scratch-r1-3/nested_loose.md\nChecked 1 links in 1 files: 1 broken\nresult b2ef2e16: exit 1, /tmp/shepherd/scratch-r1-3/nested_loose.md:1: #x: no heading or anchor 'x' in /tmp/shepherd/scratch-r1-3/nested_loose.md\nChecked 1 links in 1 files: 1 broken\n\nCommonMark (markdown-it-py) renders both as real elements inside the list item, not as code. INDENTED_CODE_RE strips every 4-space line after a blank line without regard to the enclosing list item, so the fix does not settle comment 1918-3 (recognize ids on any element). With <a id=\"x\"> in the same place the link passes on both builds, because the separate <a> loop does not strip indented lines."
+ },
+ {
+  "id": "r1-3-3",
+  "pr": 1918,
+  "title": "[bug][P1] An unquoted id on a non-<a> element is still reported as missing",
+  "location": ".github/scripts/check_doc_links.py:243",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Document unquoted.md:\n[link](#x)\n\n<h2 id=x>Title</h2>\n\nCommand: python3 check_doc_links.py --offline unquoted.md\npushed 337c76e9: exit 1, scratch-r1-3/unquoted.md:1: #x: no heading or anchor 'x' in scratch-r1-3/unquoted.md\nChecked 1 links in 1 files: 1 broken\nresult b2ef2e16: exit 1, /tmp/shepherd/scratch-r1-3/unquoted.md:1: #x: no heading or anchor 'x' in /tmp/shepherd/scratch-r1-3/unquoted.md\nChecked 1 links in 1 files: 1 broken\n\n<h2 id=x> is valid HTML and valid CommonMark raw HTML, and the external AnchorCollector accepts it. HTML_ATTRIBUTE_RE matches the unquoted value but does not capture it, and html_attribute_values drops it, so comment 1918-3 (local extraction should recognize ids on any element, as the external collector does) is not fully settled. Not a regression: it also failed on the pushed version."
+ }
+]

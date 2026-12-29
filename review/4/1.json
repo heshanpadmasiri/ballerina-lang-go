@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r4-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An element id inside a multi-block HTML comment is accepted as an anchor, so a broken link that the pushed version reports now passes",
+  "location": ".github/scripts/check_doc_links.py:277",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "c3.md:\n<div align=\"center\">\n<!--\n<p>one</p>\n\n<p id=\"old-setup\">two</p>\n-->\n</div>\n\n[a](#old-setup)\n\nCommand: python3 check_doc_links.py --offline c3.md\nPushed 337c76e9: \"#old-setup: no heading or anchor 'old-setup'\", 1 broken. Result 3bca4bc3: 0 broken.\n\ncmark-gfm (cmarkgfm, unsafe mode) renders the first seven lines as raw HTML with \"<!--\" ... \"-->\" intact around <p id=\"old-setup\">, so the element is commented out in the page and #old-setup does not exist. An HTML parser fed that output finds no id.\n\nCause: the <div> HTML block (CommonMark type 6) ends at the blank line, and <p id=...> starts a new HTML block. markdown_html_anchors creates a new MarkdownAnchorCollector per block, so the comment left open by the first block is forgotten. A comment opened in an HTML block stays open in the page until \"-->\" is seen in later HTML; this differs from a literal \"<!--\" in paragraph text, which is escaped and hides nothing (that case works). The same happens with <details>, <table> etc. as the first line. The fixups' own test (test_html_element_ids_in_code_and_comments_are_ignored) states that ids in comments are ignored, but covers only a comment that is an HTML block by itself. An <a name=\"...\"> in the same position is accepted by both versions; the regression is for ids on other elements."
+ },
+ {
+  "id": "r4-1-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] The id of a tag that GitHub shows as text (<iframe>, <title>, <textarea>, ...) is accepted as an anchor",
+  "location": ".github/scripts/check_doc_links.py:549",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "c2.md:\n<iframe id=\"demo\" src=\"x\"></iframe>\n\n[a](#demo)\n\nCommand: python3 check_doc_links.py --offline c2.md\nPushed 337c76e9: 1 broken (\"no heading or anchor 'demo'\"). Result 3bca4bc3: 0 broken.\n\ncmark-gfm output: &lt;iframe id=\"demo\" src=\"x\">&lt;/iframe> - the tag is text, so no element has the id. GFM's \"Disallowed Raw HTML\" extension does this for title, textarea, style, xmp, iframe, noembed, noframes, script, plaintext. MarkdownAnchorCollector's own docstring says GitHub shows such tags as text, yet handle_starttag still records their id. `Set <title id=\"x\"> first.` behaves the same. Practical impact is small: it needs a link to the id of one of these tags; no tracked file does this."
+ }
+]

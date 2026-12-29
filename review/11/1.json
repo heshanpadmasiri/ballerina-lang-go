@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r11-1-1",
+  "pr": 1918,
+  "title": "[bug][P1] The underline of a setext heading whose text is only `[label]:` is taken as a reference destination, so real ids are lost",
+  "location": ".github/scripts/check_doc_links.py:324 (REFERENCE_DEFINITIONS_RE.match(block.text)); the underline is appended to the block in markdown_blocks at `blocks[-1].lines.append(rest)`",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a (heading's own ids), eaf597d3c9e988aade71da7937ea571ed1a45f1b (image label); left open by 494258c269cd49421382c567462771818ca8469a, 'a reference definition needs a destination'",
+  "evidence": "Not a regression from the pushed version: both the pinned script and the result report these valid links as broken. The branch itself resolved them at b2ef2e16 and lost them again at 032b83b1 (doc 1) and eaf597d3 (doc 2).\n\nDoc 1:\n[Setup <b id=\"x\"></b>]:\n===\n\nSee [setup](#x).\n\nDoc 2:\n![logo <b id=\"x\">k</b>][note] and [go](#x)\n\n[note]:\n===\n\nText.\n\n`python3 check_doc_links.py --offline <doc>` at 115af1e7: `#x: no heading or anchor 'x'` for both.\ncmark-gfm (cmarkgfm package, table/autolink/tagfilter/footnotes extensions, unsafe) renders doc 1 as `<h1>[Setup <b id=\"x\"></b>]:</h1>` and doc 2 as `<p>![logo <b id=\"x\">k</b>][note] and <a href=\"#x\">go</a></p><h1>[note]:</h1>`, so x is an anchor in both.\nThe same loss occurs for underlines `=`, `==`, `-` and `--` in doc 1; with `---` x is found, because the thematic-break check puts that line in its own block.\n\nCause: when the paragraph before the underline is no complete definition (`is_text` is false), markdown_blocks correctly ends the paragraph as a heading, but appends the underline to the same text block. markdown_html_anchors then matches REFERENCE_DEFINITIONS_RE over `[label]:\\n===` and takes `===` as the destination: the heading's text is skipped as a definition and the label counts as defined. GFM spec 4.3: the contents of the heading are the result of parsing the preceding lines of text as inline content; the underline is not part of them. Not appending the underline when it really ends a paragraph would fix it."
+ }
+]

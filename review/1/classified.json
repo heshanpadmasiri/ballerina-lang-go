@@ -1,0 +1,149 @@
+[
+ {
+  "id": "r1-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unquoted id on an HTML element (<h2 id=unquoted>) is still reported missing, so the fix for 1918-3 is incomplete.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== r11.md\n# Doc\n\n<h2 id=unquoted>Title</h2>\n\n- item\n\n    <h3 id=\"listed\">Nested</h3>\n\n[a](#unquoted) [b](#listed)\n\n=== unquoted_a.md\n[link](#x)\n\n<a id=x></a>\n\n=== own.py (driver; main() of the given version's checker on a doc.md holding a github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#<fragment> link, guide.md = the file above; urlopen is stubbed to return that file rendered by markdown-it-py with GitHub's user-content- id prefix)\n\"\"\"usage: own.py VERSION_DIR FILE FRAGMENT: check a github.com main link to FILE; urlopen returns FILE rendered to HTML with GitHub's user-content- id prefix.\"\"\"\nimport sys,re,io,pathlib,tempfile\nsys.path[:0]=[str(pathlib.Path(sys.argv[1]).resolve()),\"/tmp/shepherd/scratch-k1/md\"]\nimport check_doc_links as c, markdown_it, email.message\nfrom unittest import mock\nroot=pathlib.Path(tempfile.mkdtemp()); c.REPO_ROOT=root\ntext=open(sys.argv[2]).read(); (root/\"guide.md\").write_text(text)\ndoc=root/\"doc.md\"; doc.write_text(f\"[t](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#{sys.argv[3]})\\n\")\nhtml=re.sub(r\"(<[a-z][^>]*?\\sid=)([\\\"']?)\",r\"\\1\\2user-content-\",markdown_it.MarkdownIt().render(text))\ndef urlopen(r,timeout=None):\n    b=io.BytesIO(html.encode()); b.headers=email.message.Message(); b.headers[\"Content-Type\"]=\"text/html\"; b.status=200; return b\nsys.argv=[\"check_doc_links.py\",str(doc)]\nwith mock.patch(\"urllib.request.urlopen\",urlopen): rc=c.main()\nprint(\"exit\",rc)\n",
+   "base": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py base r11.md unquoted; python3 /tmp/shepherd/scratch-k1/own.py base unquoted_a.md x  # base/check_doc_links.py from 9459e366",
+    "result": "pass",
+    "output": "r11.md #unquoted:\nChecked 1 links in 1 files: 0 broken\nexit 0\nunquoted_a.md #x:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   },
+   "head": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py head r11.md unquoted; python3 /tmp/shepherd/scratch-k1/own.py head unquoted_a.md x  # head/check_doc_links.py from b2ef2e16",
+    "result": "fail",
+    "output": "r11.md #unquoted:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#unquoted: no heading or anchor 'unquoted' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\nunquoted_a.md #x:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   }
+  },
+  "reason": "This is the unsettled part of comment 1918-3 (local extraction must keep ids on any element, as the external collector does) and has the same basis: at base_sha an own-repo main link to such an id was checked against GitHub's rendered HTML by html_anchors and passed; this PR routes it to markdown_text_anchors, and it still fails at b2ef2e16. The base run stubs the network response, so it does not prove GitHub's live rendering. It is not a regression against 337c76e9, which printed the same error. HTML_ATTRIBUTE_RE (.github/scripts/check_doc_links.py:60) matches an unquoted value without capturing it, and html_attribute_values (line 243) drops it. Smallest change: capture the unquoted alternative and use it in html_attribute_values (and its docstring), which also covers <a id=x>/<a name=x>; add an unquoted case to the any-element test."
+ },
+ {
+  "id": "r1-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id on a non-<a> element inside a list item indented by 4 spaces is dropped as indented code, so a valid link to it is still reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== r11.md\n# Doc\n\n<h2 id=unquoted>Title</h2>\n\n- item\n\n    <h3 id=\"listed\">Nested</h3>\n\n[a](#unquoted) [b](#listed)\n\n=== own.py (driver; main() of the given version's checker on a doc.md holding a github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#<fragment> link, guide.md = the file above; urlopen is stubbed to return that file rendered by markdown-it-py with GitHub's user-content- id prefix)\n\"\"\"usage: own.py VERSION_DIR FILE FRAGMENT: check a github.com main link to FILE; urlopen returns FILE rendered to HTML with GitHub's user-content- id prefix.\"\"\"\nimport sys,re,io,pathlib,tempfile\nsys.path[:0]=[str(pathlib.Path(sys.argv[1]).resolve()),\"/tmp/shepherd/scratch-k1/md\"]\nimport check_doc_links as c, markdown_it, email.message\nfrom unittest import mock\nroot=pathlib.Path(tempfile.mkdtemp()); c.REPO_ROOT=root\ntext=open(sys.argv[2]).read(); (root/\"guide.md\").write_text(text)\ndoc=root/\"doc.md\"; doc.write_text(f\"[t](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#{sys.argv[3]})\\n\")\nhtml=re.sub(r\"(<[a-z][^>]*?\\sid=)([\\\"']?)\",r\"\\1\\2user-content-\",markdown_it.MarkdownIt().render(text))\ndef urlopen(r,timeout=None):\n    b=io.BytesIO(html.encode()); b.headers=email.message.Message(); b.headers[\"Content-Type\"]=\"text/html\"; b.status=200; return b\nsys.argv=[\"check_doc_links.py\",str(doc)]\nwith mock.patch(\"urllib.request.urlopen\",urlopen): rc=c.main()\nprint(\"exit\",rc)\n",
+   "base": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py base r11.md listed  # base/check_doc_links.py from 9459e366",
+    "result": "pass",
+    "output": "r11.md #listed:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   },
+   "head": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py head r11.md listed  # head/check_doc_links.py from b2ef2e16",
+    "result": "fail",
+    "output": "r11.md #listed:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#listed: no heading or anchor 'listed' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   }
+  },
+  "reason": "This is the unsettled part of comment 1918-3 (local extraction must keep ids on any element, as the external collector does) and has the same basis: at base_sha an own-repo main link to such an id was checked against GitHub's rendered HTML by html_anchors and passed; this PR routes it to markdown_text_anchors, and it still fails at b2ef2e16. The base run stubs the network response, so it does not prove GitHub's live rendering. It is not a regression against 337c76e9, which printed the same error. INDENTED_CODE_RE (.github/scripts/check_doc_links.py:63) removes every 4-space/tab-indented line after a blank line, although inside a list item that indentation can be item content; markdown-it-py renders these as real elements. An <a id> in the same place passes, because its loop does not strip indented lines. The PR body's container limitation covers only generated anchors for headings in containers ('Headings inside Markdown containers ... get no anchor'), not explicit HTML ids. Smallest change: when dropping indented code, measure the indentation from the enclosing list item's content offset, and add a list-item test. Settle it together with the code-in-container regression, since both need list-aware code detection."
+ },
+ {
+  "id": "r1-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Ids shown in fenced code inside a nested list or blockquote, or in a code span that wraps over a line, now count as anchors, so a broken link to them passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== a.md\n# Guide\n\n- Install\n  - Linux:\n    ```html\n    <h2 id=\"fake\">Title</h2>\n    ```\n\n[a](#fake)\n\n=== b.md\n# Guide\n\n> ```html\n> <h2 id=\"fake\">Title</h2>\n> ```\n\n[a](#fake)\n\n=== span2.md\n# Guide\n\nUse `foo\nbar <b id=\"x\">` baz\n\n[a](#x)\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline <file>  # for a.md, b.md, span2.md, with the script from 337c76e9",
+    "result": "pass",
+    "output": "a.md:\nscratch-k1/a.md:9: #fake: no heading or anchor 'fake' in scratch-k1/a.md\nChecked 1 links in 1 files: 1 broken\nexit 1\nb.md:\nscratch-k1/b.md:7: #fake: no heading or anchor 'fake' in scratch-k1/b.md\nChecked 1 links in 1 files: 1 broken\nexit 1\nspan2.md:\nscratch-k1/span2.md:6: #x: no heading or anchor 'x' in scratch-k1/span2.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline <file>  # for a.md, b.md, span2.md, with the script from b2ef2e16",
+    "result": "fail",
+    "output": "a.md:\nChecked 1 links in 1 files: 0 broken\nexit 0\nb.md:\nChecked 1 links in 1 files: 0 broken\nexit 0\nspan2.md:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link, b2ef2e16 accepts it; markdown-it-py renders each fence as <pre><code>, so no element has the id. The new html_element_ids (.github/scripts/check_doc_links.py:233-240) scans text whose fences were removed only when indented by at most 3 spaces and without a '>' prefix (FENCE_RE, line 43), and INDENTED_CODE_RE (line 63) needs a preceding blank line. The same sample with <a id> already passed at base_sha and 337c76e9, so only non-<a> ids are the regression. Smallest change: make html_element_ids also skip fences inside list items and blockquotes, and add both cases to the code-and-comments test. The wrapped code span is also a real regression, but not with the finding's own example: a line that starts with <h2 starts an HTML block in CommonMark, so markdown-it-py renders that <h2 id=\"x\"> as a real element and accepting it is right. With the tag mid-line (span2.md) it is a code span and the link is wrongly accepted; settle that by removing code spans across lines within a paragraph instead of per line (line 235)."
+ },
+ {
+  "id": "r1-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id on a non-<a> element in a list item indented by 4 or more spaces is still reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== c.md\n# Guide\n\n- Install\n  - Linux\n\n    <h4 id=\"real\">Title</h4>\n\n[a](#real)\n\n=== d.md\n10. Install\n\n    <div id=\"real\">Title</div>\n\n[a](#real)\n\n=== own.py (driver; main() of the given version's checker on a doc.md holding a github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#<fragment> link, guide.md = the file above; urlopen is stubbed to return that file rendered by markdown-it-py with GitHub's user-content- id prefix)\n\"\"\"usage: own.py VERSION_DIR FILE FRAGMENT: check a github.com main link to FILE; urlopen returns FILE rendered to HTML with GitHub's user-content- id prefix.\"\"\"\nimport sys,re,io,pathlib,tempfile\nsys.path[:0]=[str(pathlib.Path(sys.argv[1]).resolve()),\"/tmp/shepherd/scratch-k1/md\"]\nimport check_doc_links as c, markdown_it, email.message\nfrom unittest import mock\nroot=pathlib.Path(tempfile.mkdtemp()); c.REPO_ROOT=root\ntext=open(sys.argv[2]).read(); (root/\"guide.md\").write_text(text)\ndoc=root/\"doc.md\"; doc.write_text(f\"[t](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#{sys.argv[3]})\\n\")\nhtml=re.sub(r\"(<[a-z][^>]*?\\sid=)([\\\"']?)\",r\"\\1\\2user-content-\",markdown_it.MarkdownIt().render(text))\ndef urlopen(r,timeout=None):\n    b=io.BytesIO(html.encode()); b.headers=email.message.Message(); b.headers[\"Content-Type\"]=\"text/html\"; b.status=200; return b\nsys.argv=[\"check_doc_links.py\",str(doc)]\nwith mock.patch(\"urllib.request.urlopen\",urlopen): rc=c.main()\nprint(\"exit\",rc)\n",
+   "base": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py base c.md real; python3 /tmp/shepherd/scratch-k1/own.py base d.md real  # base/check_doc_links.py from 9459e366",
+    "result": "pass",
+    "output": "c.md #real:\nChecked 1 links in 1 files: 0 broken\nexit 0\nd.md #real:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   },
+   "head": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py head c.md real; python3 /tmp/shepherd/scratch-k1/own.py head d.md real  # head/check_doc_links.py from b2ef2e16",
+    "result": "fail",
+    "output": "c.md #real:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#real: no heading or anchor 'real' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\nd.md #real:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#real: no heading or anchor 'real' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   }
+  },
+  "reason": "This is the unsettled part of comment 1918-3 (local extraction must keep ids on any element, as the external collector does) and has the same basis: at base_sha an own-repo main link to such an id was checked against GitHub's rendered HTML by html_anchors and passed; this PR routes it to markdown_text_anchors, and it still fails at b2ef2e16. The base run stubs the network response, so it does not prove GitHub's live rendering. It is not a regression against 337c76e9, which printed the same error. INDENTED_CODE_RE (.github/scripts/check_doc_links.py:63) removes every 4-space/tab-indented line after a blank line, although inside a list item that indentation can be item content; markdown-it-py renders these as real elements. An <a id> in the same place passes, because its loop does not strip indented lines. The PR body's container limitation covers only generated anchors for headings in containers ('Headings inside Markdown containers ... get no anchor'), not explicit HTML ids. Smallest change: when dropping indented code, measure the indentation from the enclosing list item's content offset, and add a list-item test. Settle it together with the code-in-container regression, since both need list-aware code detection."
+ },
+ {
+  "id": "r1-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Ids in fenced code samples inside a list item or blockquote are now accepted as anchors, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== list_fence.md\n[link](#x)\n\n1. Run this:\n    ```html\n    <h2 id=\"x\">Title</h2>\n    ```\n\n=== quote_fence.md\n[link](#x)\n\n> ```html\n> <h2 id=\"x\">Title</h2>\n> ```\n",
+   "base": {
+    "cmd": "python3 check_doc_links.py --offline <file>  # for list_fence.md, quote_fence.md, with the script from 337c76e9",
+    "result": "pass",
+    "output": "list_fence.md:\nscratch-k1/list_fence.md:1: #x: no heading or anchor 'x' in scratch-k1/list_fence.md\nChecked 1 links in 1 files: 1 broken\nexit 1\nquote_fence.md:\nscratch-k1/quote_fence.md:1: #x: no heading or anchor 'x' in scratch-k1/quote_fence.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   },
+   "head": {
+    "cmd": "python3 check_doc_links.py --offline <file>  # for list_fence.md, quote_fence.md, with the script from b2ef2e16",
+    "result": "fail",
+    "output": "list_fence.md:\nChecked 1 links in 1 files: 0 broken\nexit 0\nquote_fence.md:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   }
+  },
+  "reason": "Compared with the pushed version: 337c76e9 reports the broken link, b2ef2e16 accepts it; markdown-it-py renders each fence as <pre><code>, so no element has the id. The new html_element_ids (.github/scripts/check_doc_links.py:233-240) scans text whose fences were removed only when indented by at most 3 spaces and without a '>' prefix (FENCE_RE, line 43), and INDENTED_CODE_RE (line 63) needs a preceding blank line. The same sample with <a id> already passed at base_sha and 337c76e9, so only non-<a> ids are the regression. Smallest change: make html_element_ids also skip fences inside list items and blockquotes, and add both cases to the code-and-comments test."
+ },
+ {
+  "id": "r1-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id on an element inside a list item indented by 4 spaces is still reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== list_block.md\n[link](#x)\n\n1. Step one\n\n    <h2 id=\"x\">Title</h2>\n\n=== nested_loose.md\n[link](#x)\n\n- a\n\n    - <span id=\"x\"></span>b\n\n=== own.py (driver; main() of the given version's checker on a doc.md holding a github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#<fragment> link, guide.md = the file above; urlopen is stubbed to return that file rendered by markdown-it-py with GitHub's user-content- id prefix)\n\"\"\"usage: own.py VERSION_DIR FILE FRAGMENT: check a github.com main link to FILE; urlopen returns FILE rendered to HTML with GitHub's user-content- id prefix.\"\"\"\nimport sys,re,io,pathlib,tempfile\nsys.path[:0]=[str(pathlib.Path(sys.argv[1]).resolve()),\"/tmp/shepherd/scratch-k1/md\"]\nimport check_doc_links as c, markdown_it, email.message\nfrom unittest import mock\nroot=pathlib.Path(tempfile.mkdtemp()); c.REPO_ROOT=root\ntext=open(sys.argv[2]).read(); (root/\"guide.md\").write_text(text)\ndoc=root/\"doc.md\"; doc.write_text(f\"[t](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#{sys.argv[3]})\\n\")\nhtml=re.sub(r\"(<[a-z][^>]*?\\sid=)([\\\"']?)\",r\"\\1\\2user-content-\",markdown_it.MarkdownIt().render(text))\ndef urlopen(r,timeout=None):\n    b=io.BytesIO(html.encode()); b.headers=email.message.Message(); b.headers[\"Content-Type\"]=\"text/html\"; b.status=200; return b\nsys.argv=[\"check_doc_links.py\",str(doc)]\nwith mock.patch(\"urllib.request.urlopen\",urlopen): rc=c.main()\nprint(\"exit\",rc)\n",
+   "base": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py base list_block.md x; python3 /tmp/shepherd/scratch-k1/own.py base nested_loose.md x  # base/check_doc_links.py from 9459e366",
+    "result": "pass",
+    "output": "list_block.md #x:\nChecked 1 links in 1 files: 0 broken\nexit 0\nnested_loose.md #x:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   },
+   "head": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py head list_block.md x; python3 /tmp/shepherd/scratch-k1/own.py head nested_loose.md x  # head/check_doc_links.py from b2ef2e16",
+    "result": "fail",
+    "output": "list_block.md #x:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\nnested_loose.md #x:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   }
+  },
+  "reason": "This is the unsettled part of comment 1918-3 (local extraction must keep ids on any element, as the external collector does) and has the same basis: at base_sha an own-repo main link to such an id was checked against GitHub's rendered HTML by html_anchors and passed; this PR routes it to markdown_text_anchors, and it still fails at b2ef2e16. The base run stubs the network response, so it does not prove GitHub's live rendering. It is not a regression against 337c76e9, which printed the same error. INDENTED_CODE_RE (.github/scripts/check_doc_links.py:63) removes every 4-space/tab-indented line after a blank line, although inside a list item that indentation can be item content; markdown-it-py renders these as real elements. An <a id> in the same place passes, because its loop does not strip indented lines. The PR body's container limitation covers only generated anchors for headings in containers ('Headings inside Markdown containers ... get no anchor'), not explicit HTML ids. Smallest change: when dropping indented code, measure the indentation from the enclosing list item's content offset, and add a list-item test. Settle it together with the code-in-container regression, since both need list-aware code detection."
+ },
+ {
+  "id": "r1-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unquoted id on a non-<a> element is still reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "=== unquoted.md\n[link](#x)\n\n<h2 id=x>Title</h2>\n\n=== own.py (driver; main() of the given version's checker on a doc.md holding a github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#<fragment> link, guide.md = the file above; urlopen is stubbed to return that file rendered by markdown-it-py with GitHub's user-content- id prefix)\n\"\"\"usage: own.py VERSION_DIR FILE FRAGMENT: check a github.com main link to FILE; urlopen returns FILE rendered to HTML with GitHub's user-content- id prefix.\"\"\"\nimport sys,re,io,pathlib,tempfile\nsys.path[:0]=[str(pathlib.Path(sys.argv[1]).resolve()),\"/tmp/shepherd/scratch-k1/md\"]\nimport check_doc_links as c, markdown_it, email.message\nfrom unittest import mock\nroot=pathlib.Path(tempfile.mkdtemp()); c.REPO_ROOT=root\ntext=open(sys.argv[2]).read(); (root/\"guide.md\").write_text(text)\ndoc=root/\"doc.md\"; doc.write_text(f\"[t](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#{sys.argv[3]})\\n\")\nhtml=re.sub(r\"(<[a-z][^>]*?\\sid=)([\\\"']?)\",r\"\\1\\2user-content-\",markdown_it.MarkdownIt().render(text))\ndef urlopen(r,timeout=None):\n    b=io.BytesIO(html.encode()); b.headers=email.message.Message(); b.headers[\"Content-Type\"]=\"text/html\"; b.status=200; return b\nsys.argv=[\"check_doc_links.py\",str(doc)]\nwith mock.patch(\"urllib.request.urlopen\",urlopen): rc=c.main()\nprint(\"exit\",rc)\n",
+   "base": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py base unquoted.md x  # base/check_doc_links.py from 9459e366",
+    "result": "pass",
+    "output": "unquoted.md #x:\nChecked 1 links in 1 files: 0 broken\nexit 0\n"
+   },
+   "head": {
+    "cmd": "python3 /tmp/shepherd/scratch-k1/own.py head unquoted.md x  # head/check_doc_links.py from b2ef2e16",
+    "result": "fail",
+    "output": "unquoted.md #x:\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\nexit 1\n"
+   }
+  },
+  "reason": "This is the unsettled part of comment 1918-3 (local extraction must keep ids on any element, as the external collector does) and has the same basis: at base_sha an own-repo main link to such an id was checked against GitHub's rendered HTML by html_anchors and passed; this PR routes it to markdown_text_anchors, and it still fails at b2ef2e16. The base run stubs the network response, so it does not prove GitHub's live rendering. It is not a regression against 337c76e9, which printed the same error. HTML_ATTRIBUTE_RE (.github/scripts/check_doc_links.py:60) matches an unquoted value without capturing it, and html_attribute_values (line 243) drops it. Smallest change: capture the unquoted alternative and use it in html_attribute_values (and its docstring), which also covers <a id=x>/<a name=x>; add an unquoted case to the any-element test."
+ }
+]

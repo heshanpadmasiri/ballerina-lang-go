@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r16-1-1",
+  "pr": 1918,
+  "title": "[bug][P1] The id of a tag in `[^x \u2026 [a](u) [b] c](u)` is dropped, so a link to an anchor GitHub renders is reported broken",
+  "location": ".github/scripts/check_doc_links.py:419",
+  "change": "10aa487801e77fe705d547f58e3afceac578a559",
+  "evidence": "g1.md: 'See [^x <b id=\"k\">y</b> [a](a.md) [b] c](a.md).'; d1.md: '[l](g1.md#k)'; a.md exists. Command: python3 check_doc_links.py --offline d1.md\n- 10aa4878~ (parent of the fixup): 'Checked 1 links in 1 files: 0 broken'\n- 10aa4878 and HEAD 1517cd81: \"g1.md#k: no heading or anchor 'k'\", 1 broken\n- pushed 337c76e9: also 1 broken (it finds no ids on non-<a> elements). The same results hold with '<a\\n id=\"k\">' wrapped over two lines instead of <b>.\ncmark-gfm (cmarkgfm 2025.10.22, footnotes on, raw HTML allowed) renders: <p><a href=\"u\">^x <b id=k2>y</b> <a href=\"u\">a</a> [b] c</a></p> for the equivalent '[^x <b id=k2>y</b> [a](u) [b] c](u)', so the anchor exists. Under the GFM spec's rule that links can't contain links the outer brackets would be literal text, and the tag would still be raw HTML; neither reading drops it.\nCause: when the outer opener is inactive, end is None without looking for a destination, and since '[b]' reset is_link_last, the branch treats the brackets as an undefined footnote reference and deletes html_parts. But '](u)' follows. cmark-gfm makes the outer brackets a link whenever a bracket was opened after the inner link. The fixup's own case, without '(u)' after the closing bracket ('[^x <b id=k2>y</b> [a](u) [b] c]'), is rendered as text and handled correctly."
+ },
+ {
+  "id": "r16-1-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A footnote that ends in an empty list item stays open after a line of 1-3 spaces, so an id shown in a code block counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:470",
+  "change": "a6a06ced57dfe86a985fbd802e31c3d93b7bd0a5",
+  "evidence": "g2.md: 'See[^1].\\n\\n[^1]: -\\n \\n    <b id=\"k\">code</b>\\n' (line 4 is one space); d2.md: '[l](g2.md#k)'. Command: python3 check_doc_links.py --offline d2.md\n- pushed 337c76e9: \"g2.md#k: no heading or anchor 'k'\", 1 broken (correct)\n- HEAD 1517cd81: 'Checked 1 links in 1 files: 0 broken' (wrong)\ncmark-gfm (cmarkgfm 2025.10.22, footnotes on) ends the footnote at the one-space line and renders <pre><code>&lt;b id=k1&gt;k&lt;/b&gt;</code></pre> outside it. With '[^1]: a' or '[^1]: - a' in place of '[^1]: -', HEAD agrees with it, so a6a06ced's claim (a line of 1-3 spaces ends a footnote) fails only for the empty item.\nThe opposite error also occurs: for 'A.\\n\\n[^1]: -\\n \\n    code\\nText <b id=k1>k</b>\\n' cmark-gfm renders <p>Text <b id=k1>k</b></p>, but markdown_html_anchors returns no k1, because it puts the text in the unused footnote.\nCause: strip_containers returns depth 0 (the footnote doesn't continue), but the is_empty_item branch pops only the item and then sets depth = len(containers), which marks the footnote as continued. depth should not grow there, e.g. min(depth, len(containers))."
+ }
+]

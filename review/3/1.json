@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r3-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A bare <title>, <script>, <style> or similar tag hides every later anchor in its block",
+  "location": ".github/scripts/check_doc_links.py:260",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Document doc.md:\nWrap it in <script> tags, see [usage](#usage). <a name=\"usage\"></a>\n\nCommand: `python3 check_doc_links.py --offline doc.md` (Python 3.12, CI's minor version, locally 3.12.3).\nAt 337c76e9: 0 broken.\nAt 60b30f87: `doc.md:1: #usage: no heading or anchor 'usage' in doc.md`, exit 1.\nExpected (cmark-gfm via cmarkgfm, GitHub's renderer): `&lt;script> tags, see ... <a name=\"usage\"></a>`: GFM's tagfilter escapes the tag, so the anchor stays a real element.\nCause: the matched tags of a block are joined and fed to html.parser.HTMLParser, which treats everything after a raw-text start tag as text until its end tag. <script>, <style>, <title>, <textarea>, <iframe>, <xmp> and <plaintext> were each run and each loses the anchor on the 3.12.3 and 3.13.18 builds here. It also happens inside an HTML block: `<table>` with a cell `<title>` loses an anchor in a later row on 3.13.18.\nRunning markdown_text_anchors at every commit of the branch shows the anchor is first lost at 1f3aa4de."
+ },
+ {
+  "id": "r3-1-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Table cells are scanned as one paragraph, so a lone backtick or '<!--' in one cell hides anchors in later cells and rows",
+  "location": ".github/scripts/check_doc_links.py:271",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Document doc.md:\n[x](#usage)\n\n| Char | Meaning |\n|---|---|\n| ` | backtick |\n| <a name=\"usage\"></a>x | y |\n| ` | again |\n\nCommand: `python3 check_doc_links.py --offline doc.md` (Python 3.12, CI's minor version, locally 3.12.3).\nAt 337c76e9: 0 broken.\nAt 60b30f87: `doc.md:1: #usage: no heading or anchor 'usage' in doc.md`, exit 1.\nExpected (cmark-gfm via cmarkgfm, GitHub's renderer): `<td>`</td> ... <td><a name=\"usage\"></a>x</td> ... <td>`</td>`: inlines are parsed per cell, so no code span or comment crosses a cell.\nThe same table with `<!--` in the first row and `-->` in the last gives the same two results. Within one row, `| ` | <a name=\"usage\"></a>backtick ` |` also loses the anchor. Cause: markdown_blocks joins all rows of a GFM table into one block and INLINE_HTML_RE matches with DOTALL over it.\nRunning markdown_text_anchors at every commit of the branch shows the anchor is first lost at 1f3aa4de."
+ },
+ {
+  "id": "r3-1-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An anchor in a footnote's second paragraph is dropped as indented code",
+  "location": ".github/scripts/check_doc_links.py:271",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Document doc.md:\nText[^1], see [x](#usage).\n\n[^1]: https://example.com/spec\n\n    <a name=\"usage\"></a>More on it.\n\nCommand: `python3 check_doc_links.py --offline doc.md` (Python 3.12, CI's minor version, locally 3.12.3).\nAt 337c76e9: 0 broken.\nAt 60b30f87: `doc.md:1: #usage: no heading or anchor 'usage' in doc.md`, exit 1.\nExpected (cmark-gfm via cmarkgfm, GitHub's renderer): with footnotes enabled, `<li id=\"fn-1\"> ... <p><a name=\"usage\"></a>More on it. ...`: the four-space-indented paragraph continues the footnote.\nCause: a GFM footnote definition (`[^1]: ...`) isn't treated as a container, so its continuation paragraph hits the `rest.startswith(\"    \")` indented-code branch.\nRunning markdown_text_anchors at every commit of the branch shows the anchor is first lost at 1f3aa4de."
+ },
+ {
+  "id": "r3-1-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A backtick inside an autolink or link destination opens a false code span that hides a later anchor",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Document doc.md:\nSee <https://a.b/`> and [x](#usage).\n<a name=\"usage\"></a>Use `y`.\n\nCommand: `python3 check_doc_links.py --offline doc.md` (Python 3.12, CI's minor version, locally 3.12.3).\nAt 337c76e9: 0 broken.\nAt 60b30f87: `doc.md:1: #usage: no heading or anchor 'usage' in doc.md`, exit 1.\nExpected (cmark-gfm via cmarkgfm, GitHub's renderer): `<a href=\"https://a.b/%60\">...</a> ... <a name=\"usage\"></a>Use <code>y</code>.`: the autolink takes its backtick, so the code span is only `y`.\n`See [l](<a`b>).\\n<a name=\"usage\"></a>x `y`` loses the anchor too. Cause: INLINE_HTML_RE has no alternative for autolinks or link destinations, so their backtick pairs with the next one. This is rare input: it needs a literal backtick in a URL and another in the same paragraph.\nRunning markdown_text_anchors at every commit of the branch shows the anchor is first lost at 1f3aa4de."
+ }
+]

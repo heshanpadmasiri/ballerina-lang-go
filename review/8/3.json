@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r8-3-1",
+  "pr": 1918,
+  "title": "[bug][P1] A backtick in an http(s)/ftp URL that follows a quote, '=', '|', a digit or a non-ASCII letter still starts a code span and hides later ids",
+  "location": ".github/scripts/check_doc_links.py:78",
+  "change": "bcb8792700c857071ac264a12a7aad6e15e4f0fd",
+  "evidence": "The lookbehind (?<![^\\s*_~(]) is applied to every bare URL, but GFM restricts the preceding character only for 'www.' autolinks; for http://, https:// and ftp:// cmark-gfm links the URL after any non-letter character (and after non-ASCII letters). bcb87927's cause is 'a bare URL is recognised only where GFM makes an autolink'; here GFM makes one and the script doesn't.\n1) 'See \"https://e.com/a`b\" <b id=\"x\">k</b> the ` key\\n' -> GFM: <p>See &quot;<a href=\"https://e.com/a%60b\">https://e.com/a`b</a>&quot; <b id=\"x\">k</b> the ` key</p>; expected {'x'}, pinned set(), result set() (a link to #x is reported broken).\n2) 'path=https://e.com/a`b <b id=\"x\">k</b> the ` key\\n' -> expected {'x'}, result set().\n3) '|https://e.com/a`b <b id=\"x\">k</b> `\\n' -> expected {'x'}, result set().\nWith a space or '(' before the URL the result is {'x'}. The existing test with \"www.e.com/`...`\" is right, because www. does have the restriction. Not a regression from pinned. Reference rendering: cmarkgfm (cmark-gfm with table, strikethrough, autolink, tagfilter, tasklist, footnotes), ids read with html5lib. 'pinned' is 337c76e9, 'result' is bc1de2b5; each value is markdown_text_anchors(text)."
+ },
+ {
+  "id": "r8-3-2",
+  "pr": 1918,
+  "title": "[bug][P1] Link destinations with nested parentheses or an escaped '>' aren't recognised as links, so ids in their titles count as anchors",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "LINK_TARGET allows one level of parentheses and no escape inside <...>. GFM allows any balanced nesting (cmark: 32 levels) and backslash escapes in <...>. 032b83b's cause is that link destinations and titles aren't scanned for tags.\n1) '[a](/u(b(c)) \"<b id=x>\")\\n' -> GFM: <p><a href=\"/u(b(c))\" title=\"&lt;b id=x&gt;\">a</a></p>; expected set(), pinned set(), result {'x'}.\n2) '[a](</a\\\\>b> \"<b id=x>\")\\n' -> GFM: <a href=\"/a%3Eb\" title=\"&lt;b id=x&gt;\">a</a>; expected set(), pinned set(), result {'x'}.\nSo a broken link to #x, reported on pinned, passes on the result. Reference rendering: cmarkgfm (cmark-gfm with table, strikethrough, autolink, tagfilter, tasklist, footnotes), ids read with html5lib. 'pinned' is 337c76e9, 'result' is bc1de2b5; each value is markdown_text_anchors(text)."
+ },
+ {
+  "id": "r8-3-3",
+  "pr": 1918,
+  "title": "[bug][P1] A reference definition whose label contains an escaped bracket isn't recognised, so ids in its title or in an image description that uses it count as anchors",
+  "location": ".github/scripts/check_doc_links.py:69",
+  "change": "582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+  "evidence": "REFERENCE_LABEL_RE and REFERENCE_DEFINITIONS_RE use [^\\[\\]]+ for the label, while LINK_LABEL_RE (the use side) accepts backslash escapes. GFM allows backslash-escaped brackets in both.\n1) '[int\\\\[\\\\]]: /u \"<b id=\\'x\\'>\"\\n\\n[int\\\\[\\\\]]\\n' -> GFM: <p><a href=\"/u\" title=\"&lt;b id='x'&gt;\">int[]</a></p>; expected set(), pinned set(), result {'x'}.\n2) '![k <b id=\"x\">][a\\\\]b]\\n\\n[a\\\\]b]: u.png\\n' -> GFM: <p><img src=\"u.png\" alt=\"k &lt;b id=&quot;x&quot;&gt;\" /></p>; expected set(), pinned set(), result {'x'}.\nSo a broken link to #x, reported on pinned, passes on the result. Reference rendering: cmarkgfm (cmark-gfm with table, strikethrough, autolink, tagfilter, tasklist, footnotes), ids read with html5lib. 'pinned' is 337c76e9, 'result' is bc1de2b5; each value is markdown_text_anchors(text)."
+ },
+ {
+  "id": "r8-3-4",
+  "pr": 1918,
+  "title": "[bug][P1] An unclosed comment in a footnote hides the ids of everything written after the footnote, though GitHub puts footnotes at the end of the page",
+  "location": ".github/scripts/check_doc_links.py:335",
+  "change": "3687b79fd992ab9a5a73db9a1b35850e69ab6a27",
+  "evidence": "markdown_html_anchors feeds the blocks to one HTML parser in source order, so that a comment can span blocks. Footnotes are rendered after all other content, so a comment left open in one can't hide body text.\n'A[^1]\\n\\n[^1]: Note\\n\\n    <!-- draft\\n\\n<h2 id=\"x\">T</h2>\\n' -> GFM: <p>A<sup>..</sup></p> <h2 id=\"x\">T</h2> <section class=\"footnotes\"> .. <p>Note</p> <!-- draft ..; expected {'x'}, pinned set(), result set() (a link to #x is reported broken). '[^1]: <!-- note' followed by '<b id=\"x\">k</b>' in a later paragraph behaves the same. Not a regression from pinned (pinned finds no non-<a> ids). Reference rendering: cmarkgfm (cmark-gfm with table, strikethrough, autolink, tagfilter, tasklist, footnotes), ids read with html5lib. 'pinned' is 337c76e9, 'result' is bc1de2b5; each value is markdown_text_anchors(text)."
+ }
+]

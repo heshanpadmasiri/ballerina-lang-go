@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r14-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] The \"[ ]\"/\"[x]\" marker of a task list item is parsed as paragraph text, so a table or reference definition right after it isn't recognised",
+  "location": ".github/scripts/check_doc_links.py:490 (markdown_blocks; LIST_ITEM_RE at line 123)",
+  "change": "c1b4ea16b06367853e4800fc2f94d9cf0b0156b9 (cells beyond the header's column count), with b4183c133a303b30c95d8ae8c5c227423835005c (list items) and 72aa11b0fd9bb5843f90c4fb45e81423a388ca93 (table cells)",
+  "evidence": "GitHub's parser (cmark-gfm, run through cmarkgfm with footnotes and unsafe HTML; tasklist and table extensions on) removes the task marker before it parses the item's first paragraph. markdown_blocks keeps \"[ ] \" in the text, so the header row \"[ ] | a | b |\" counts 3 cells instead of 2, the delimiter row doesn't match, and the whole table is read as one paragraph.\n\nbad.md (the link is broken: the third cell is excess and GitHub drops it):\n- [ ] | a | b |\n  |---|---|\n  | x | y | <b id=\"extra\"></b> |\n\n[link](#extra)\n\npython3 check_doc_links.py --offline bad.md\n  pushed 337c76e9: \"#extra: no heading or anchor 'extra'\" -> 1 broken (correct)\n  result a2a2db47: \"Checked 1 links in 1 files: 0 broken\" (wrong)\ncmark-gfm output has <input type=\"checkbox\" .../> followed by a <table> with columns a, b and the row x, y; there is no id=\"extra\".\n\nok.md (the link is valid):\n- [ ] | a | b |\n  |---|---|\n  | `x | y |\n  | <b id=\"setup\"></b> | z` |\n\n[link](#setup)\n\n  result a2a2db47: \"no heading or anchor 'setup'\" -> 1 broken (wrong; the backticks are in different cells, and cmark-gfm renders <b id=\"setup\"></b>). The pushed version also reports it, as it finds only <a> anchors. Without the \"[ ] \" marker the result finds 'setup'.\n\nSame cause with a reference definition: \"- [x] [r]: /u\\n\\n![<b id=t>][r]\" gives {'t'}, while cmark-gfm takes \"[r]: /u\" as a definition and renders <img src=\"/u\" alt=\"...\">, with no element with that id.\n\nNo test in test_check_doc_links.py covers a task list item followed by a table or a definition."
+ }
+]

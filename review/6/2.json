@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r6-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An anchor inside a multi-line CDATA HTML block is no longer found, so a valid link is reported broken",
+  "location": ".github/scripts/check_doc_links.py:288",
+  "change": "e9619b004a4aca6c46f67011f3decc67c0edfd45 (first failing commit; eb178da5549ec8c0bccebd348823d96ed58faaa7 fixed only the inline form)",
+  "evidence": "Document (printf form): '# T\\n\\n<![CDATA[\\n<p>raw</p>\\n<a name=\"x\"></a>\\n]]>\\n\\n[l](#x)\\n'\nCommand: python3 check_doc_links.py --offline doc.md\nPinned 337c76e9: 0 broken, exit 0\nHead 17ba0184: '#x: no heading or anchor 'x'', 1 broken, exit 1\ncmark-gfm 0.29.0.gfm.13 (GitHub's renderer library, run via cmarkgfm, output parsed with html5lib) passes the block through unchanged, and in HTML a '<![CDATA[' outside foreign content is a bogus comment that ends at the first '>' (here the one of <p>), so <a name=\"x\"> is a real element: html5lib finds 'x'. The HTML-block path feeds the raw block to HTMLParser, which on Python 3.13.18 skips to ']]>'. eb178da5's cause (r5-3-2) states the first-'>' rule, but it changed only INLINE_HTML_RE, so inline '<![CDATA[<p><a id=\"x\"></a>]]>' yields x while the block form yields nothing."
+ },
+ {
+  "id": "r6-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A backtick in a bare URL starts a code span that hides the anchors after it",
+  "location": ".github/scripts/check_doc_links.py:74",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692 (first failing commit; 032b83b15b03b7a02a192d3c3c08baff20354f3a fixed only <...> autolinks)",
+  "evidence": "Document (printf form): '# T\\n\\nSee https://e.com/a`b <a name=\"x\"></a> and the ` key.\\n\\n[l](#x)\\n'\nCommand: python3 check_doc_links.py --offline doc.md\nPinned 337c76e9: 0 broken, exit 0\nHead 17ba0184: '#x: no heading or anchor 'x'', 1 broken, exit 1\ncmark-gfm 0.29.0.gfm.13 (GitHub's renderer library, run via cmarkgfm, output parsed with html5lib) renders '<a href=\"https://e.com/a%60b\">https://e.com/a`b</a> <a name=\"x\"></a> and the ` key.': a GFM extended autolink takes the backtick, so no code span forms and the anchor exists. 'www.e.com/a`b <a name=\"x\"></a> and the ` key' fails the same way. The cause of 032b83b1 is that autolinks aren't scanned for code spans; INLINE_HTML_RE skips only the '<...>' form. A backslash at the end of a bare URL ('https://e.com/\\<a name=\"x\"></a>') loses the anchor for the same reason."
+ },
+ {
+  "id": "r6-2-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tags in '![...][label]' are dropped even when the label is undefined and no image is made",
+  "location": ".github/scripts/check_doc_links.py:75",
+  "change": "eaf597d3c9e988aade71da7937ea571ed1a45f1b",
+  "evidence": "Document (printf form): '# T\\n\\n![k <a name=\"x\"></a>][nodef]\\n\\n[l](#x)\\n'\nCommand: python3 check_doc_links.py --offline doc.md\nPinned 337c76e9: 0 broken, exit 0\nHead 17ba0184: '#x: no heading or anchor 'x'', 1 broken, exit 1\ncmark-gfm 0.29.0.gfm.13 (GitHub's renderer library, run via cmarkgfm, output parsed with html5lib) renders '<p>![k <a name=\"x\"></a>][nodef]</p>': without a definition of the label this is plain text, and the anchor is a real element. The pattern accepts any '[label]' after '![...]' without checking that it is defined. Passes at eaf597d3's parent, fails at eaf597d3."
+ },
+ {
+  "id": "r6-2-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An id in a footnote that is never referenced, which GitHub doesn't show, now counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:329",
+  "change": "5357ca15a596abe1fd4bd25bb3a289dd0f0fe66f (first commit that accepts this document); ids on non-<a> elements since b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "Document (printf form): '# T\\n\\n[^1]:\\n\\n    Unused note. <b id=\"x\">k</b>\\n\\n[l](#x)\\n'\nCommand: python3 check_doc_links.py --offline doc.md\nPinned 337c76e9: '#x: no heading or anchor 'x'', 1 broken, exit 1\nHead 17ba0184: 0 broken, exit 0\ncmark-gfm 0.29.0.gfm.13 (GitHub's renderer library, run via cmarkgfm, output parsed with html5lib) with footnotes enabled renders only the heading and the link: an unreferenced footnote definition is omitted, so #x is a broken link. The pinned version reports it; the head accepts it. Low impact: it needs an unused footnote. <a name> anchors in unused footnotes were already accepted at the pinned version."
+ }
+]

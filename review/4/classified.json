@@ -1,0 +1,170 @@
+[
+ {
+  "id": "r4-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An element id inside an HTML comment that is opened in one HTML block and continues past a blank line is accepted as an anchor, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n<div align=\"center\">\n<!--\n<p>one</p>\n\n<p id=\"old-setup\">two</p>\n-->\n</div>\n\nlink.md:\n[a](doc.md#old-setup)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#old-setup: no heading or anchor 'old-setup' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   }
+  },
+  "reason": "Correct result is 'broken': cmark-gfm emits <!-- ... --> verbatim around the <p id>, so the page has no such element. The pushed version reports it; every commit from 1f3aa4de on passes it, because markdown_html_anchors creates a new MarkdownAnchorCollector per block (check_doc_links.py:275-280) and forgets the comment left open. Same defect as r4-2-1. Smallest change: one collector for the whole document, fed each block's HTML in order; I tried this and it reports the link while the existing 52 tests still pass."
+ },
+ {
+  "id": "r4-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The id of a tag that GitHub escapes to text (<iframe>, <title>, <textarea>, ...) is accepted as an anchor, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n<iframe id=\"demo\" src=\"x\"></iframe>\n\nlink.md:\n[a](doc.md#demo)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#demo: no heading or anchor 'demo' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   }
+  },
+  "reason": "Correct result is 'broken': cmark-gfm prints &lt;iframe id=\"demo\" ...> (GFM 'Disallowed Raw HTML'), so no element has the id. The pushed version reports it; every commit from b2ef2e16 on passes it, because MarkdownAnchorCollector.handle_starttag records ids of every tag. 'Set <title id=\"x\"> first.' behaves the same. Smallest change: ignore the nine disallowed tags (title, textarea, style, xmp, iframe, noembed, noframes, script, plaintext) in MarkdownAnchorCollector.handle_starttag."
+ },
+ {
+  "id": "r4-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An element id inside an HTML comment that spans a blank line within an HTML block counts as an anchor, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n<div align=\"center\">\n  <img src=\"logo.png\">\n  <!--\n  <p>Hidden</p>\n\n  <h2 id=\"old-setup\">Old setup</h2>\n  -->\n</div>\n\nlink.md:\n[a](doc.md#old-setup)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#old-setup: no heading or anchor 'old-setup' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   }
+  },
+  "reason": "Correct result is 'broken': cmark-gfm emits <!--, the <h2> and --> verbatim, so the heading is commented out. The pushed version reports it (as does b4183c13); every commit from 1f3aa4de on passes it, because each block gets a new MarkdownAnchorCollector. Same defect as r4-1-1, settled by the same change: one collector for the whole document (tried; existing 52 tests still pass)."
+ },
+ {
+  "id": "r4-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A tag after '[text]:' in a table cell or on a later line of a paragraph is skipped as a reference definition's destination, so a valid anchor is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n| Key | Text |\n|---|---|\n| [API]: <a name=\"api\"/> | x |\n\nlink.md:\n[a](doc.md#api)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#api: no heading or anchor 'api' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   }
+  },
+  "reason": "Correct result is 'found': cmark-gfm renders a live <a name=\"api\"/> in the cell; a reference definition can't occur in a table cell or interrupt a paragraph (CommonMark 0.31.2, 4.7). The pushed version and 363bac69 pass; 032b83b1 and the result fail, because the '^ {0,3}\\[...\\]:' alternative of INLINE_HTML_RE is MULTILINE and is also applied to each table cell. The mid-paragraph form 'The sections are:\\n[API]: <a name=\"api\"/>' regresses the same way (same defect as r4-3-2). Smallest change: allow the definition alternative only at the start of a paragraph block (or directly after another definition), and never in table cells. Anchoring it to the block's start alone fixes the paragraph form but not the cell form."
+ },
+ {
+  "id": "r4-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A table delimiter row that lazily continues a paragraph in a block quote or list item is taken as a table start, so a later real anchor is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n> Values\n-|\n    <a name=\"x\"></a>\n\nlink.md:\n[a](doc.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#x: no heading or anchor 'x' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   }
+  },
+  "reason": "Correct result is 'found': cmark-gfm renders one paragraph in the quote containing <a name=\"x\"></a>. The pushed version and de5829c5 pass; 72aa11b0 and the result fail, because the is_table_start branch in markdown_blocks lacks the depth == len(containers) condition that is_underline has. '> a\\n--\\n\\t<a id=\"x\">' fails the same way. The input is unusual, but it worked on the pushed version. Smallest change: add 'depth == len(containers)' to that condition; care is needed that depth is stale after new containers are opened on the line, where in_paragraph is already false. I tried it: both inputs pass and the existing 52 tests still pass."
+ },
+ {
+  "id": "r4-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A '[label]: <tag>' line inside a paragraph is skipped as a reference definition, so its anchor is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\nSee the notes:\n[usage]: <a name=\"x\">\ntext</a>\n\nlink.md:\n[a](doc.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#x: no heading or anchor 'x' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   }
+  },
+  "reason": "Correct result is 'found': a definition can't interrupt a paragraph (CommonMark 0.31.2, 4.7) and cmark-gfm renders a live <a name=\"x\">. The pushed version and 363bac69 pass; 032b83b1 and the result fail, because the definition alternative of INLINE_HTML_RE uses '^' with MULTILINE and so matches on any paragraph line. Same defect as the paragraph half of r4-2-2. Smallest change: match that alternative only at the start of the block (or directly after another definition); with \\A instead of '^' this input passes and the existing 52 tests still pass."
+ },
+ {
+  "id": "r4-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An element id in a table cell beyond the header's column count is accepted as an anchor although GitHub drops that cell, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\n| Expr | Notes |\n|---|---|\n| `a|b` | <b id=\"x\">union</b> |\n\nlink.md:\n[a](doc.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#x: no heading or anchor 'x' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   }
+  },
+  "reason": "Correct result is 'broken': GFM Tables says excess cells are ignored, and cmark-gfm's output has no id=\"x\". The pushed version reports it; the result passes it. The first commit that passes it is b2ef2e16 (ids on non-<a> elements), not the 72aa11b0 the finding names; 72aa11b0 added the table parsing that keeps the excess cells. For an <a> in that cell base, pushed version and result all pass, so only non-<a> ids regress. Smallest change: remember the header's cell count in markdown_blocks and append only that many cells of each body row."
+ },
+ {
+  "id": "r4-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id shown inside an inline processing instruction, declaration or CDATA section is accepted as an anchor, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "doc.md:\nRun <?php echo \"<p id='x'>\" ?> first.\n\nlink.md:\n[a](doc.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 337c76e9 (pinned_sha)",
+    "result": "pass",
+    "output": "/tmp/shepherd/scratch-k4/link.md:1: doc.md#x: no heading or anchor 'x' in /tmp/shepherd/scratch-k4/doc.md\nChecked 1 links in 1 files: 1 broken\nexit 1"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline link.md   # script from 3bca4bc3 (result)",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\nexit 0"
+   }
+  },
+  "reason": "Correct result is 'broken': these are single raw-HTML constructs (CommonMark 0.31.2, 6.6), and cmark-gfm passes '<?php ... ?>' through whole, not as a <p> element. The pushed version reports it; the result passes it. The first commit that passes it is b2ef2e16 (ids on non-<a> elements); 1f3aa4de, which the finding names, introduced INLINE_HTML_RE without these forms. 'x <![CDATA[<p id=\"x\">]]>' behaves the same. With an <a> in the PHP example the pushed version also passes (base reports it), so for the pushed-to-result comparison only non-<a> ids regress. Smallest change: add non-HTML alternatives for <?...?>, <!X...> and <![CDATA[...]]> to INLINE_HTML_RE, before the html group."
+ }
+]

@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r14-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A footnote reference whose label touches a line break counts as a reference, so a broken link to an id in that footnote passes",
+  "location": ".github/scripts/check_doc_links.py:129",
+  "change": "179f0151ea9bd41dcf66380ff3c227a8c36fe02b",
+  "evidence": "The fixup's cause is spaces around the label, but `\\^\\s*[^\\]\\s]+\\s*` also accepts a newline. wrap.md:\n\nSee the notes[^1\n].\n\n[^1]:\n\n    Note <b id=\"x\">k</b>\n\n[link](#x)\n\n`check_doc_links.py --offline wrap.md`: 337c76e9: 'docs/wrap.md:8: #x: no heading or anchor 'x' ...', 'Checked 1 links in 1 files: 1 broken' (correct). a2a2db47: 'Checked 1 links in 1 files: 0 broken' (wrong). GitHub's parser (cmarkgfm 2025.10.22, footnotes+table+autolink+tagfilter) makes no reference and drops the footnote: `<p>See the notes[^].</p>\\n<p><a href=\"#x\">link</a></p>`, so id x isn't on the page. `[^\\n1]` behaves the same. markdown_text_anchors on the same text returns set() at 179f0151~1 and {'x'} at 179f0151, so this fixup introduced it. GFM's written spec doesn't cover footnotes, so the parser is the reference. Allowing only spaces and tabs (`[ \\t]*`) around the label fits the cause."
+ },
+ {
+  "id": "r14-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A footnote reference inside an undefined `[^...]` counts as a reference although GitHub shows it as text, so a broken link to an id in that footnote passes",
+  "location": ".github/scripts/check_doc_links.py:410",
+  "change": "d53bd6cdda6e334adaf18d6fa008ef48261cb33f",
+  "evidence": "The fixup makes the content of an undefined footnote reference text, but removes only the tags in it (`del html_parts[parts_before:]`); footnotes already collected between the brackets stay in `footnotes`. nest.md:\n\nSee [^the rule [^1]].\n\n[^1]:\n\n    Note <b id=\"x\">k</b>\n\n[link](#x)\n\n`check_doc_links.py --offline nest.md`: 337c76e9: 'docs/nest.md:7: #x: no heading or anchor 'x' ...', 'Checked 1 links in 1 files: 1 broken' (correct). a2a2db47: 'Checked 1 links in 1 files: 0 broken' (wrong). GitHub's parser (cmarkgfm 2025.10.22, same extensions) prints `<p>See [^the rule [^1]].</p>\\n<p><a href=\"#x\">link</a></p>` and no footnote section, so id x isn't on the page. With `See [^the rule [^1] <b id=\"z\">k</b>].` the result drops z but still keeps x, i.e. the fix handles only half of the text. The inner reference was already counted before d53bd6cd (since ca6ab506 collects footnotes); d53bd6cd's rule should cover it too. By contrast, inside an image description (`![a[^1]](/u)`) GitHub does keep the footnote, so only this branch should drop them. GFM's written spec doesn't cover footnotes, so the parser is the reference."
+ }
+]

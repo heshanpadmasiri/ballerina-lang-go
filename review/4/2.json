@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r4-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An id inside an HTML comment that spans a blank line within an HTML block now counts as an anchor, so a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:279",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Document s.md:\n<div align=\"center\">\n  <img src=\"logo.png\">\n  <!--\n  <p>Hidden</p>\n\n  <h2 id=\"old-setup\">Old setup</h2>\n  -->\n</div>\n\n[setup](#old-setup)\n\nCommand: python3 check_doc_links.py --offline s.md\nPushed 337c76e9 (and every fixup up to b4183c13): \"#old-setup: no heading or anchor 'old-setup'\", 1 broken, exit 1.\nResult 3bca4bc3 (and every commit from 1f3aa4de on): \"Checked 1 links in 1 files: 0 broken\".\ncmark-gfm (cmarkgfm package) emits `<!--`, the <h2> and `-->` verbatim, so in the rendered HTML the heading is inside a comment and there is no such anchor. Cause: the <div> HTML block ends at the blank line, so markdown_blocks splits the comment over two blocks, and markdown_html_anchors feeds each block to a new MarkdownAnchorCollector; the open comment is lost and the second block's <h2> is read as a live tag. The fixup's cause says anchors come only from real HTML tags; test_html_element_ids_in_code_and_comments_are_ignored covers only a comment that starts its own HTML block. (A `<!--` that is escaped text in a paragraph must still hide nothing; here it is raw HTML in an HTML block.)"
+ },
+ {
+  "id": "r4-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A tag after \"[text]:\" is skipped as a link destination where no reference definition is possible (mid-paragraph line, table cell), so a valid anchor is reported missing",
+  "location": ".github/scripts/check_doc_links.py:74",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "d2.md: '| Key | Text |\\n|---|---|\\n| [API]: <a name=\"api\"/> | x |\\n\\n[api](#api)\\n'\nCommand: python3 check_doc_links.py --offline d2.md\nPushed 337c76e9 (and 363bac69, the commit before this fixup): 0 broken.\n032b83b1 and result 3bca4bc3: \"#api: no heading or anchor 'api'\", 1 broken.\nThe same anchor is lost mid-paragraph: d1.md 'The sections are:\\n[API]: <a name=\"api\"/>\\n\\n[Usage]: a\\n\\n[api](#api)\\n' gets the extra '#api: no heading or anchor' error only from 032b83b1 on. (On both builds extract_links also reads such a line as a definition with target 'a', a separate existing error, so there the change is visible on its own only when the document is a link target that isn't itself checked, e.g. one fetched from another repository.)\ncmark-gfm renders `[API]: <a name=\"api\"/>` as text plus a live <a> tag in both: a link reference definition cannot interrupt a paragraph (CommonMark 0.31.2, section 4.7) and cannot occur in a table cell. Cause: the `^ {0,3}\\[...\\]:\\s*LINK_TARGET$` alternative of INLINE_HTML_RE uses MULTILINE, so it matches at any line of a paragraph and in each table cell (each cell is its own block), and LINK_TARGET's `<[^<>\\n]*>` swallows the tag. Only reached when the tag is the last thing on the line or in the cell."
+ }
+]

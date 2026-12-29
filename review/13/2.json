@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r13-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A lone `|` below a table is treated as a table row instead of ending the table, so ids in the paragraph it starts are wrongly accepted or missed",
+  "location": ".github/scripts/check_doc_links.py:511",
+  "change": "7e3308a30e0f640132187d48aa5eefe611a1d18c",
+  "evidence": "The fixup made table_cells('|') return [] and guards only the header (`if cells and ...`). The body-row branch of markdown_blocks (`if table_columns and not starts_leaf_block(rest)`) still accepts the line: it adds no cells but sets columns = table_columns, so the table stays open. cmark-gfm (GitHub's parser), for which a lone pipe is no row, ends the table and starts a paragraph with '|'.\n\nDocument A (guide.md):\n| A | B |\n|---|---|\n| 1 | 2 |\n|\nUse `a | b\nc <b id=\"x1\">k</b>` here.\n\ncmarkgfm 2025.10.22 (table, autolink, strikethrough, tagfilter; footnotes): '</table>\\n<p>|\\nUse <code>a | b c &lt;b id=&quot;x1&quot;&gt;k&lt;/b&gt;</code> here.</p>' -> no element x1.\nmarkdown_text_anchors: pushed 337c76e9 -> set() (link guide.md#x1 is reported broken, correct); result 7e3308a3 -> {'x1'} (the broken link passes).\n\nDocument B: same table and '|' line, then\nUse <b\nid=\"x1\">k</b> here.\ncmark-gfm: '<p>|\\nUse <b\\nid=\"x1\">k</b> here.</p>' -> x1 exists. Result 7e3308a3 -> set(), so a valid link to #x1 is reported broken (pushed: also set(); cause comment 1918-3 not met)."
+ },
+ {
+  "id": "r13-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] After a table delimiter that doesn't match its header, a later delimiter in the same paragraph starts a table, unlike on GitHub",
+  "location": ".github/scripts/check_doc_links.py:503",
+  "change": "72aa11b0fd9bb5843f90c4fb45e81423a388ca93",
+  "evidence": "markdown_blocks tries every delimiter line of a paragraph. cmark-gfm tries only the first: extensions/table.c try_opening_table_header sets CMARK_NODE__TABLE_VISITED on the paragraph when the column counts differ, and returns at once for any later delimiter row, so the whole paragraph stays text. (The GFM spec says a mismatched delimiter makes no table; it doesn't describe a second try in the same paragraph, so this rests on GitHub's parser.)\n\nDocument A:\nOptions:\n|---|---|\n| A | B |\n|---|---|\n| `a | <b id=\"x1\">k</b>` |\n\ncmarkgfm 2025.10.22: '<p>Options:\\n|---|---|\\n| A | B |\\n|---|---|\\n| <code>a | &lt;b id=&quot;x1&quot;&gt;k&lt;/b&gt;</code> |</p>' -> no element x1.\nmarkdown_text_anchors: pushed 337c76e9 -> set() (link to #x1 reported broken, correct); result 7e3308a3 -> {'x1'} (the broken link passes).\n\nDocument B:\nOptions\n| --- | --- |\nKey | Value\n--- | ---\nUse <b\nid=\"x1\">k</b>\ncmark-gfm: one <p> containing <b id=\"x1\">. Result 7e3308a3 -> set(), so a valid link to #x1 is reported broken (pushed: also set())."
+ }
+]

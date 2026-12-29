@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r1-1-1",
+  "pr": 1918,
+  "title": "[bug][P1] Unquoted ids on elements are still reported missing, so the fix for 1918-3 is incomplete (not a regression)",
+  "location": ".github/scripts/check_doc_links.py:60",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "a.md: '# Doc\\n\\n<h2 id=unquoted>Title</h2>\\n\\n- item\\n\\n    <h3 id=\"listed\">Nested</h3>\\n\\n[a](#unquoted) [b](#listed)\\n', run through check_local_links(extract_links(a.md)). Pushed (337c76e9) and result (b2ef2e16) both print: \"#unquoted: no heading or anchor 'unquoted'\". The cause asks to 'recognize id attributes on any element' because 'the external HTML collector recognizes IDs on any element'; html_anchors('<h2 id=unquoted>T</h2>') returns {'unquoted'}. Unquoted attribute values are valid HTML and CommonMark (markdown-it-py renders the tag as an <h2>). HTML_ATTRIBUTE_RE matches the unquoted value but has no capture group for it, so html_attribute_values drops it. The same applies to <a id=x> and <a name=x>, which the pushed version also missed."
+ },
+ {
+  "id": "r1-1-2",
+  "pr": 1918,
+  "title": "[bug][P1] Ids on elements nested in list items are dropped as indented code, so valid links to them are still reported missing (not a regression)",
+  "location": ".github/scripts/check_doc_links.py:63",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "a.md: '# Doc\\n\\n<h2 id=unquoted>Title</h2>\\n\\n- item\\n\\n    <h3 id=\"listed\">Nested</h3>\\n\\n[a](#unquoted) [b](#listed)\\n', run through check_local_links(extract_links(a.md)). Pushed and result both print: \"#listed: no heading or anchor 'listed'\". The <h3> is list-item content, not code: CommonMark measures indentation from the item's content offset (2 for '- '), leaving 2 spaces; markdown-it-py renders <li><p>item</p>  <h3 id=\"listed\">Nested</h3></li>. INDENTED_CODE_RE removes every line indented by 4 spaces or a tab after a blank line, without regard to an enclosing list item, before HTML_ELEMENT_RE runs. Existing <a> handling does not have this problem: markdown_text_anchors('1. x\\n\\n\\t<a id=\"x\"></a>\\n\\t<b id=\"y\">') returns {'x'} only. The PR body's container limitation covers Markdown headings only, not HTML ids. Impact is limited: no Markdown file in this repository currently hits it."
+ }
+]

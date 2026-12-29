@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r10-3-1",
+  "pr": 1918,
+  "title": "[bug][P1] A no-break space still counts as Markdown whitespace in headings, setext underlines and closing fences, so ids are missed and ids in fenced code are accepted",
+  "location": ".github/scripts/check_doc_links.py:544",
+  "change": "3c5805a9fa3b029a2cb70bb6c085a2a66c3411f2",
+  "evidence": "Cause r9-3-1 says only ASCII spaces and tabs are Markdown whitespace. The fixup made most patterns re.ASCII, but markdown_blocks/starts_leaf_block still use HEADING_RE (line 58), SETEXT_UNDERLINE_RE (line 60) and closes_fence's .strip() (line 234), which accept U+00A0 and other Unicode spaces.\nGFM: the opening # sequence 'must be followed by a space or by the end of line'; a setext underline may have 'any number of trailing spaces'; a closing fence 'may be followed only by spaces'.\nResults of markdown_text_anchors (pinned = 337c76e9, result = 3c5805a9; reference = cmark-gfm via cmarkgfm 2025.10.22):\n1. '#\\u00a0Setup\\n    <b id=\"zq\">k</b>\\n': pinned {'setup'}, result {'setup'} (zq missing); reference '<p>#\\u00a0Setup\\n<b id=\"zq\">k</b></p>', so zq is an anchor.\n2. 'Text\\n===\\u00a0\\n    <b id=\"zq\">k</b>\\n': pinned {'text'}, result {'text'} (zq missing); the reference has zq in the paragraph.\n3. '```\\n```\\u00a0\\n<b id=\"zq\">k</b>\\n```\\n': pinned set(), result {'zq'}; the reference shows all of it as one code block. The pinned script reports a link to #zq as broken; the result accepts it (regression).\n4. '#\\u00a0Setup `a\\n<b id=\"zq\">k</b>`\\n': pinned {'setup-a'}, result {'setup-a', 'zq'}; the reference has the tag in a code span. Also a dead link that is now accepted.\nThese patterns are shared with the existing heading-slug code (heading_of, is_setext_text, markdown_text_lines), so changing them there also changes slugs: GitHub makes no heading of case 1."
+ },
+ {
+  "id": "r10-3-2",
+  "pr": 1918,
+  "title": "[bug][P1] A backslash before a bare URL hides the URL, so a backtick in it still starts a code span and later ids are missed",
+  "location": ".github/scripts/check_doc_links.py:83",
+  "change": "f514345ec655560e1712b1a09c9963d8e4b7ca27",
+  "evidence": "INLINE_RE's first alternative is '\\\\.', which consumes a backslash with any character. GFM section 6.1: 'Any ASCII punctuation character may be backslash-escaped'; 'Backslashes before other characters are treated as literal backslashes'. In '\\https://...' the backslash and 'h' are consumed together, so bare_url never matches and the backtick in the URL opens a code span. Fixup 87bb2324 corrected the same rule only inside link destinations.\nResults of markdown_text_anchors:\n- '\\https://e.com/a`b <b id=\"zq\">k</b> the ` key\\n': pinned set(), result set(); cmark-gfm (cmarkgfm 2025.10.22): '<p>\\<a href=\"https://e.com/a%60b\">https://e.com/a`b</a> <b id=\"zq\">k</b> the ` key</p>', so zq is an anchor.\n- 'D:\\https://e.com/a`b <b id=\"zq\">k</b> the ` key\\n': the same (result set(), cmark-gfm has zq).\n- Control without the backslash: result {'zq'}, as cause r6-2-2 requires.\nNot a regression: the pinned script knows no ids on <b>. A valid link to #zq is reported broken on both."
+ }
+]

@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r9-3-1",
+  "pr": 1918,
+  "title": "[bug][P1] A line holding only a no-break space (or other non-ASCII whitespace) is treated as blank, so a following indented HTML element's id is reported missing",
+  "location": ".github/scripts/check_doc_links.py:111",
+  "change": "e9619b004a4aca6c46f67011f3decc67c0edfd45",
+  "evidence": "GFM 0.29 section 2.1: \"A line containing no characters, or a line containing only spaces (U+0020) or tabs (U+0009), is called a blank line.\" BLANK_RE (line 111, `^\\s*$`) and the `line.strip()` tests in starts_leaf_block (line 536) and strip_containers (line 519) use Unicode whitespace instead, so U+00A0, U+3000 and U+2028 lines end the HTML block or paragraph and the next line, indented by 4, becomes a code block. Document nb.md (line 2 is U+00A0 only):\n<div align=\"center\">\n\u00a0\n    <h2 id=\"setup\">Setup</h2>\n</div>\n\n[go](#setup)\n\nCommand: python3 .github/scripts/check_doc_links.py --offline nb.md. Result: 'nb.md:6: #setup: no heading or anchor 'setup'', 1 broken. cmark-gfm 0.29.0.gfm.2 (via cmarkgfm, with table, autolink, tagfilter, footnotes) keeps one HTML block and outputs <h2 id=\"setup\">, so the link works. 'Text\\n\u00a0\\n    <h2 id=\"K1\">T</h2>\\n' also returns set() but renders the h2 (lazy continuation of the paragraph; the block splitting since b4183c13 has the same problem). The pushed version also reports this link broken (it knows only <a> tags), so this is not a regression: the change doesn't fully do what 1918-3 and the block-structure fixups claim."
+ },
+ {
+  "id": "r9-3-2",
+  "pr": 1918,
+  "title": "[bug][P1] A backslash before a space is accepted inside a link destination, so text that is no link is skipped and its id is lost",
+  "location": ".github/scripts/check_doc_links.py:66",
+  "change": "04da7dd467d203a390858502684135b6ff791c0f",
+  "evidence": "GFM 0.29 section 6.6: an unbracketed link destination is \"a nonempty sequence of characters that does not include ASCII space or control characters\"; section 6.1 lets a backslash escape only ASCII punctuation. BALANCED_TEXT (lines 66-68) has the alternative `\\\\.`, compiled with DOTALL, which consumes a backslash plus a space or newline. Document:\nSee [the drive](C:\\my\\ dir \"<b id=drive>\").\n\n[go](#drive)\n\nCommand: python3 .github/scripts/check_doc_links.py --offline sp.md. Result: '#drive: no heading or anchor 'drive''. cmark-gfm 0.29.0.gfm.2 (via cmarkgfm, with table, autolink, tagfilter, footnotes) makes no link of the brackets (<p>See [the drive](C:\\my\\ dir &quot;<b id=...>&quot;).</p>), so the <b> element and its id exist. markdown_text_anchors on this paragraph (with id='K1' in the title) returned {'k1'} from b2ef2e16 until 363bac69 and set() from 032b83b1 on; 04da7dd4 rewrote the pattern and kept the fault. The pushed version doesn't find it either (only <a> tags), so this is not a regression from pinned_sha."
+ }
+]

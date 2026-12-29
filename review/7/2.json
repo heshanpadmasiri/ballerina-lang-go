@@ -1,0 +1,58 @@
+[
+ {
+  "id": "r7-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] A footnote reference followed by a colon isn't counted, so the ids in a used footnote are dropped",
+  "location": ".github/scripts/check_doc_links.py:116",
+  "change": "175e8b11962a22825051c34e4027a9f9816eff32",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). g.md: 'The rule[^1]: read on.\\n\\n[^1]: Note. <b id=\"x\">k</b>\\n'. cmark-gfm renders the reference and the footnote, with id x. Pushed: 1 broken. Result: 1 broken (wrong). Cause: FOOTNOTE_REFERENCE_RE has `(?!:)` at any position, although `[^1]:` is a definition only at the start of a block. The commit's claim is limited to footnotes that nothing refers to, and this one is referred to; without the unused-footnote rule the id is collected."
+ },
+ {
+  "id": "r7-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A footnote label shown in code or escaped counts as a reference, so a link to an id in an unused footnote passes",
+  "location": ".github/scripts/check_doc_links.py:116",
+  "change": "175e8b11962a22825051c34e4027a9f9816eff32",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). g.md: 'Write `[^1]` here.\\n\\n[^1]: Note. <b id=\"x\">k</b>\\n'. cmark-gfm renders no footnote and no id x. Pushed: 1 broken (right). Result: 0 broken (wrong). Same with `\\[^1]` and with the reference inside a fenced code block. Cause: used_footnotes is found by a regex over the raw text, code and escapes included, so the fix doesn't settle 'a footnote that nothing refers to has no anchors'."
+ },
+ {
+  "id": "r7-2-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An image description is matched without regard to code spans, which exposes or hides the wrong tags",
+  "location": ".github/scripts/check_doc_links.py:72",
+  "change": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). (a) g.md: '![the ` key](k.png) <b id=\"x\">k</b> the ` key\\n': the code span runs from the first backtick to the second, so there is no image and no id. Pushed: 1 broken (right). Result: 0 broken (wrong). (b) g.md: '![a `]` <b id=\"x\">k</b>](k.png)\\n': the bracket is in a code span, so this is an image and its description holds no id. Pushed: 1 broken (right). Result: 0 broken (wrong). GFM: code spans bind more tightly than the brackets in link text. LINK_RE/LINK_TEXT treats backticks as ordinary text and inline_html jumps to link.end(), so the skip doesn't happen only where brackets really form an image, as the cause says."
+ },
+ {
+  "id": "r7-2-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Reference labels aren't whitespace-normalised, so the description of an image reference is scanned for ids",
+  "location": ".github/scripts/check_doc_links.py:315",
+  "change": "06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). g.md: '![k <b id=\"x\">k</b>][my\\nlogo]\\n\\n[my logo]: k.png\\n' (a label wrapped over a line). cmark-gfm renders an <img> and no id x. Pushed: 1 broken (right). Result: 0 broken (wrong). '![k ...][a  b]' with '[A b]: /u' fails the same way. GFM label matching case-folds and collapses consecutive internal whitespace to one space; the code only calls .lower()."
+ },
+ {
+  "id": "r7-2-5",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A bare URL is recognised where GFM makes no autolink, and missed after an underscore",
+  "location": ".github/scripts/check_doc_links.py:77",
+  "change": "f514345ec655560e1712b1a09c9963d8e4b7ca27",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). (a) g.md: '[https://e.com/a`<b id=\"x\">k</b>`](/u)\\n': no autolink after '[', so the tag is in a code span and there is no id. Pushed: 1 broken (right). Result: 0 broken (wrong). 'See \"www.e.com/`<b id=\"x\">k</b>`\".' behaves the same. (b) g.md: '_www.e.com/a`b_ <b id=\"x\">k</b> the ` key\\n': an autolink, so x is an id. Result: 1 broken (wrong). GFM: 'All such recognized autolinks can only come at the beginning of a line, after whitespace, or any of the delimiting characters *, _, ~, and (.' The lookbehind `(?<![\\w/])` allows other characters such as '[' and '\"', and rejects '_', which is in \\w."
+ },
+ {
+  "id": "r7-2-6",
+  "pr": 1918,
+  "title": "[bug][P1] An inline declaration without whitespace after its name still hides a tag",
+  "location": ".github/scripts/check_doc_links.py:77",
+  "change": "90b6ded1378f2f32247a17027b110b0af8e9180b",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). g.md: 'Write <!DOCTYPE<b id=\"x\">html</b>.\\n'. cmark-gfm renders '&lt;!DOCTYPE<b id=\"x\">'. Pushed: 1 broken. Result: 1 broken (wrong). GFM: 'A declaration consists of the string <!, a name consisting of one or more uppercase ASCII letters, whitespace, a string of characters not including the character >, and the character >.' The alternative `<!(?-i:[A-Z])[^>]*>` checks only the first letter, so declarations don't fully follow the GFM spec as the cause says."
+ },
+ {
+  "id": "r7-2-7",
+  "pr": 1918,
+  "title": "[bug][P1] Inline text ending in '--->' that is no comment in GFM hides the ids in it",
+  "location": ".github/scripts/check_doc_links.py:77",
+  "change": "1f3aa4dee33da7fc3926f0d029a727a659d0e692",
+  "evidence": "Setup: g.md is the document below, d.md is `[x](g.md#x)`; `check_doc_links.py --offline d.md` run with the pushed and the result script; GitHub rendering taken from cmark-gfm (cmarkgfm 2025.10.22, footnotes on). g.md: 'A <!-- <b id=\"x\">k</b> ---> end.\\n'. cmark-gfm renders '&lt;!-- <b id=\"x\">k</b> ---&gt;', with id x. Pushed: 1 broken. Result: 1 broken (wrong). GFM: an HTML comment's text 'does not end with -'. The alternative `<!--.*?-->` accepts it, so a literal '<!--' still hides an anchor, against the cause 'a literal \"<!--\" hides nothing'."
+ }
+]

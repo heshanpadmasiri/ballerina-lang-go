@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r10-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A no-break space after '#', a setext underline or a closing fence is still treated as Markdown whitespace, so an id shown as code is accepted and a real id is missed",
+  "location": ".github/scripts/check_doc_links.py:58",
+  "change": "3c5805a9fa3b029a2cb70bb6c085a2a66c3411f2",
+  "evidence": "3c5805a9 (cause r9-3-1: \"only ASCII spaces and tabs are Markdown whitespace\") made most patterns ASCII, and markdown_blocks' docstring now says \"Only spaces and tabs are whitespace in Markdown: a line with a no-break space isn't blank\". But markdown_blocks still decides block structure with HEADING_RE (via starts_leaf_block) and SETEXT_UNDERLINE_RE, whose \\s is Unicode, and with closes_fence, whose .strip() is Unicode. GFM needs a space after the #s of an ATX heading (https://github.github.com/gfm/#atx-headings), and allows only spaces after a setext underline or a closing fence.\n\nRegression (broken link accepted), hide.md, where <NBSP> is U+00A0:\nText\n#<NBSP>T `a\n<b id=\"x\">k</b>` b\n\n[go](#x)\n\npython3 check_doc_links.py --offline hide.md\n- pinned 337c76e9: \"hide.md:5: #x: no heading or anchor 'x'\", 1 broken (correct)\n- result 3c5805a9: \"0 broken\" (wrong)\ncmark-gfm 0.29.0.gfm.13 (cmarkgfm 2025.10.22) renders one paragraph with the tag in a code span: <p>Text\\n#<NBSP>T <code>a &lt;b id=&quot;x&quot;&gt;k&lt;/b&gt;</code> b</p>. There is no element x.\n\nSame root cause, the fix's claim not settled (a valid link to #x is reported broken on both builds, although cmark-gfm renders <b id=\"x\">):\n- \"#<NBSP>Setup\\n    <b id=\\\"x\\\">k</b>\\n\\n[go](#x)\\n\": the first line is taken for a heading, so the second becomes indented code; cmark-gfm gives <p>#<NBSP>Setup\\n<b id=\"x\">k</b></p>\n- \"Text\\n===<NBSP>\\n    <b id=\\\"x\\\">k</b>\\n\\n[go](#x)\\n\": the same with a setext underline; \"-<NBSP>\" too.\nAnd markdown_text_anchors(\"```\\n<b id=q0>\\n```<NBSP>\\n<b id=q1>\\n\") returns {'q1'}, although cmark-gfm keeps the fence open and shows q1 as code."
+ }
+]

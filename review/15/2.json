@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r15-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] A tag or footnote reference in an undefined footnote reference still counts when that reference also holds a link followed by another bracket",
+  "location": ".github/scripts/check_doc_links.py:423",
+  "change": "38c8776ce8fc6870abc1d602df1640476f0ca2f3 (also d53bd6cdda6e334adaf18d6fa008ef48261cb33f)",
+  "evidence": "Checked with markdown_text_anchors on both versions and with cmark-gfm 0.29.0.gfm.13 (GitHub's parser, footnotes + table/autolink/tagfilter/tasklist extensions, unsafe HTML on). Both fixups say the content of an undefined footnote reference is text. Programs:\n(a) 'See [^a [r](u) and [^1]].\\n\\n[^1]: <b id=x>k</b>\\n' -> result {'x'}; pushed version set(); cmark-gfm: '<p>See [^a [r](u) and [^1]].</p>', the footnote isn't rendered, so no x.\n(b) 'See [^a [r](u), [b] and <b id=x>k</b>].\\n' -> result {'x'}; pushed version set(); cmark-gfm: '<p>See [^a [r](u), [b] and &lt;b id=x&gt;k&lt;/b&gt;].</p>'.\nSo a broken link to #x passes. Cause: the inner link turns every outer '[' into None, and the closing bracket then hits 'if opener is None: continue' before the undefined-footnote branch. In cmark-gfm, any '[' after the link lets the outer bracket be processed again. Without a later '[' ('[^a [r](u) <b id=x>k</b> d]') cmark-gfm does show the tag, and the result is right. The GFM spec does not define footnotes, so GitHub's parser is the reference, as in those fixups' causes."
+ },
+ {
+  "id": "r15-2-2",
+  "pr": 1918,
+  "title": "[bug][P1] An empty task list item followed by a blank line keeps the indented code after it, so ids shown in code count as anchors",
+  "location": ".github/scripts/check_doc_links.py:499",
+  "change": "e78f3896b006492757079b1f208dd2fa8f3e7b59",
+  "evidence": "Checked with markdown_text_anchors on both versions and with cmark-gfm 0.29.0.gfm.13 (GitHub's parser, footnotes + table/autolink/tagfilter/tasklist extensions, unsafe HTML on). '- [ ] \\n\\n    <b id=\"x\">k</b>\\n' (a space after ']') -> result {'x'}; pushed version set(); cmark-gfm: '<ul><li><input type=\"checkbox\" disabled=\"\" /> </li></ul><pre><code>&lt;b id=...', i.e. indented code and no x. A broken link to #x passes. Same for '- [x] ' and for two trailing spaces. The fixup removes the marker from the text, but is_empty_item is computed from the rest that still contains '[ ]', so the item isn't treated as empty when nothing follows the marker. '- [ ]' without trailing whitespace is no task item, and the result is right there."
+ },
+ {
+  "id": "r15-2-3",
+  "pr": 1918,
+  "title": "[bug][P1] A link followed by brackets that hold only whitespace isn't recognised as a shortcut reference",
+  "location": ".github/scripts/check_doc_links.py:434",
+  "change": "582a18aaefd4d79ec8c4d6693a637c46436c2e47 / 06017c08cce4bff61f630cbc500b3485ad87d84d",
+  "evidence": "Checked with markdown_text_anchors on both versions and with cmark-gfm 0.29.0.gfm.13 (GitHub's parser, footnotes + table/autolink/tagfilter/tasklist extensions, unsafe HTML on). GFM spec, link label: 'Between these brackets there must be at least one non-whitespace character'; shortcut reference link: a label 'not followed by [] or a link label'. '[ ]' is no link label, so '[r][ ]' is the link [r] followed by the text '[ ]'. LINK_LABEL_RE accepts '[ ]', and link_end then looks up the label ' ' and returns None.\n(a) '[see [r][ ] now](/v \"<b id=\\'x\\'>\")\\n\\n[r]: /u\\n' -> result set(); cmark-gfm: '[see <a href=\"/u\">r</a> now](/v \"<b id=\\'x\\'>\")' with a real <b id=x>, so a valid link to #x is reported broken.\n(b) '![k <b id=\"x\">][ ]\\n\\n[k <b id=\"x\">]: u.png\\n' -> result {'x'}; pushed version set(); cmark-gfm: '<img src=\"u.png\" alt=\"k &lt;b id=...\">', no x."
+ },
+ {
+  "id": "r15-2-4",
+  "pr": 1918,
+  "title": "[bug][P1] The email autolink pattern accepts text that is no email autolink and swallows the backticks in it",
+  "location": ".github/scripts/check_doc_links.py:88",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a",
+  "evidence": "Checked with markdown_text_anchors on both versions and with cmark-gfm 0.29.0.gfm.13 (GitHub's parser, footnotes + table/autolink/tagfilter/tasklist extensions, unsafe HTML on). GFM spec, email address: the local part is [a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+ (no comma, parenthesis or bracket) and each domain label is alphanumerics and inner hyphens (no '_'). INLINE_RE uses '[^\\s<>\"@]+@[\\w.-]+'.\n(a) 'Pass <`x`,`@y> or `<b id=\"x\">k</b>`.\\n' -> result set(); cmark-gfm: 'Pass &lt;<code>x</code>,<code>@y&gt; or </code><b id=\"x\">k</b>`.', so a valid link to #x is reported broken. The version before this fixup returned {'x'}.\n(b) 'Pass <key`@my_host> then <b id=\"x\">k</b> and the ` key\\n' -> result {'x'}; pushed version set(); cmark-gfm: the tag is inside <code>, no x. The version before this fixup returned set()."
+ },
+ {
+  "id": "r15-2-5",
+  "pr": 1918,
+  "title": "[bug][P1] A reference definition directly above a table header is treated as a definition, but GitHub shows it as text",
+  "location": ".github/scripts/check_doc_links.py:337",
+  "change": "032b83b15b03b7a02a192d3c3c08baff20354f3a / 582a18aaefd4d79ec8c4d6693a637c46436c2e47",
+  "evidence": "Checked with markdown_text_anchors on both versions and with cmark-gfm 0.29.0.gfm.13 (GitHub's parser, footnotes + table/autolink/tagfilter/tasklist extensions, unsafe HTML on). When a table header is the last line of a paragraph, GitHub keeps the lines above it as plain paragraph text and doesn't extract definitions from them; the GFM spec doesn't settle this case.\n(a) '[r]: /u \"<b id=x>\"\\n| A |\\n|---|\\n| 1 |\\n' -> result set(); cmark-gfm: '<p>[r]: /u &quot;<b id=x>&quot;</p><table>...', x is an anchor. Before 032b83b1 the result was {'x'}.\n(b) '[r]: u.png\\n| A |\\n|---|\\n\\n![<b id=x>][r]\\n' -> result set(); cmark-gfm: '<p>[r]: u.png</p><table>...</table><p>![<b id=x>][r]</p>', x is an anchor because r is undefined. With a blank line before the table, both agree that r is defined.\nIn both cases a valid link to #x is reported broken."
+ }
+]

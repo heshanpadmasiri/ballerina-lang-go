@@ -1,0 +1,107 @@
+[
+ {
+  "id": "r13-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A lone \"|\" after a table's rows is taken as another table row instead of ending the table, so an id shown only in a code span is accepted as an anchor and a real id split over lines after it is missed.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\n| A |\n|---|\n| x |\n|\n`a\nb <b id=\"x\">`\n\ndoc.md:\n[link](guide.md#x)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > <scratch>/v/337c76e9/check_doc_links.py; python3 <scratch>/v/337c76e9/check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   },
+   "head": {
+    "cmd": "git show 7e3308a30e0f640132187d48aa5eefe611a1d18c:.github/scripts/check_doc_links.py > <scratch>/v/7e3308a3/check_doc_links.py; python3 <scratch>/v/7e3308a3/check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   }
+  },
+  "reason": "cmark-gfm (cmarkgfm 2025.10.22) ends the table at \"|\" and renders '<p>|\\n<code>a b &lt;b id=&quot;x&quot;&gt;</code></p>', so no element x exists: the pushed version rightly reports the link and the result lets it pass. The regression entered with 72aa11b0 (its parent reports the link, it doesn't). The GFM spec says nothing that requires the change. Smallest change: at .github/scripts/check_doc_links.py:511 continue the table only if table_cells(rest) is non-empty; with that, both of the finding's documents match cmark-gfm and the 105 existing tests pass. The second document (<b\\nid=\"x\"> after the lone pipe) also reproduces, but fails on the pushed version too; the same change settles it. Same defect as r13-2-1."
+ },
+ {
+  "id": "r13-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A lone `|` below a table's rows keeps the table open instead of starting a paragraph, so ids in that paragraph are wrongly accepted or missed.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\n| A | B |\n|---|---|\n| 1 | 2 |\n|\nUse `a | b\nc <b id=\"x1\">k</b>` here.\n\ndoc.md:\n[link](guide.md#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > <scratch>/v/337c76e9/check_doc_links.py; python3 <scratch>/v/337c76e9/check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "doc.md:1: guide.md#x1: no heading or anchor 'x1' in guide.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   },
+   "head": {
+    "cmd": "git show 7e3308a30e0f640132187d48aa5eefe611a1d18c:.github/scripts/check_doc_links.py > <scratch>/v/7e3308a3/check_doc_links.py; python3 <scratch>/v/7e3308a3/check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   }
+  },
+  "reason": "cmark-gfm (cmarkgfm 2025.10.22) renders '</table>\\n<p>|\\nUse <code>a | b c &lt;b id=&quot;x1&quot;&gt;k&lt;/b&gt;</code> here.</p>', so no element x1 exists: the pushed version rightly reports the link and the result lets it pass. The regression entered with 72aa11b0 (its parent reports the link, it doesn't). The GFM spec says nothing that requires the change. Smallest change: at .github/scripts/check_doc_links.py:511 continue the table only if table_cells(rest) is non-empty; with that, both of the finding's documents match cmark-gfm and the 105 existing tests pass. Document B also reproduces, but fails on the pushed version too; the same change settles it. Same defect as r13-1-1, so one fix covers both."
+ },
+ {
+  "id": "r13-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "After a delimiter row whose column count doesn't match its header, a later matching delimiter in the same paragraph still starts a table, although GitHub's parser keeps the whole paragraph as text.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\nOptions:\n|---|---|\n| A | B |\n|---|---|\n| `a | <b id=\"x1\">k</b>` |\n\ndoc.md:\n[link](guide.md#x1)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > <scratch>/v/337c76e9/check_doc_links.py; python3 <scratch>/v/337c76e9/check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "doc.md:1: guide.md#x1: no heading or anchor 'x1' in guide.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   },
+   "head": {
+    "cmd": "git show 7e3308a30e0f640132187d48aa5eefe611a1d18c:.github/scripts/check_doc_links.py > <scratch>/v/7e3308a3/check_doc_links.py; python3 <scratch>/v/7e3308a3/check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   }
+  },
+  "reason": "cmark-gfm (cmarkgfm 2025.10.22) renders all five lines as one <p> with the tag inside <code>, so no element x1 exists: the pushed version rightly reports the link and the result lets it pass. The regression entered with 72aa11b0 (its parent reports the link). The GFM spec only says that a mismatched delimiter makes no table, so it doesn't require the change. Document B also reproduces, but fails on the pushed version too. Smallest change: at .github/scripts/check_doc_links.py:503-505 remember that a paragraph has already had a delimiter row that didn't match, try no later one in it, and reset that when a new text block starts; with that both documents match cmark-gfm and the 105 existing tests pass."
+ },
+ {
+  "id": "r13-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Inside a block quote or list item, a line that is blank only after the outer container's prefix is stripped (\">\") wrongly continues a footnote, so an id shown in the code block after it is accepted as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md:\n> See the note.[^b]\n>\n> [^b]: Details.\n>\n>     <b id=\"t3\">x</b>\n\ndoc.md:\n[link](guide.md#t3)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > <scratch>/v/337c76e9/check_doc_links.py; python3 <scratch>/v/337c76e9/check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "doc.md:1: guide.md#t3: no heading or anchor 't3' in guide.md\nChecked 1 links in 1 files: 1 broken (exit 1)"
+   },
+   "head": {
+    "cmd": "git show 7e3308a30e0f640132187d48aa5eefe611a1d18c:.github/scripts/check_doc_links.py > <scratch>/v/7e3308a3/check_doc_links.py; python3 <scratch>/v/7e3308a3/check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   }
+  },
+  "reason": "cmark-gfm (cmarkgfm 2025.10.22, footnotes on) renders '<pre><code>&lt;b id=&quot;t3&quot;&gt;x&lt;/b&gt;' in the block quote and a footnote with only \"Details.\", so no element t3 exists: the pushed version rightly reports the link and the result lets it pass. Footnotes aren't in the GFM spec, so it doesn't require the change. The list-item variant ('- [^b]\\n- [^b]: x\\n \\n      <b id=\"t3\">x</b>') gives the same wrong pass. a6a06ced didn't introduce this (its parent passes the link too); it settled only the top-level case. Smallest change: in strip_containers (.github/scripts/check_doc_links.py:546) test the whole source line for emptiness for a footnote, not the line left after the outer prefixes; with that both variants match cmark-gfm, a really empty line in the list item still continues the footnote, and the 105 existing tests pass."
+ },
+ {
+  "id": "r13-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Container.is_inside recurses once per enclosing container, so a footnote about 1000 containers deep crashes the script with a RecursionError.",
+  "basis": {
+   "kind": "regression",
+   "program": "guide.md, written by: python3 -c \"print('> '*1000+'[^a]: x\\n\\n# H')\" > guide.md\n\ndoc.md:\n[link](guide.md#h)\n",
+   "base": {
+    "cmd": "git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > <scratch>/v/337c76e9/check_doc_links.py; python3 <scratch>/v/337c76e9/check_doc_links.py --offline doc.md",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken (exit 0)"
+   },
+   "head": {
+    "cmd": "git show 7e3308a30e0f640132187d48aa5eefe611a1d18c:.github/scripts/check_doc_links.py > <scratch>/v/7e3308a3/check_doc_links.py; python3 <scratch>/v/7e3308a3/check_doc_links.py --offline doc.md",
+    "result": "fail",
+    "output": "RecursionError: maximum recursion depth exceeded (traceback, exit 1, no links checked)"
+   }
+  },
+  "reason": "The heading exists (cmark-gfm renders <h1>H</h1>), the pushed version and 179f0151 (the parent of 6d01aa32) pass the link, and the result crashes, so 6d01aa32 introduced it. 900 levels still work. The input is contrived, but it worked on the pushed version and no specification requires the change. P1 rather than P0 because the script is not the compiler front end. Smallest change: walk the parents in a loop in Container.is_inside (.github/scripts/check_doc_links.py:154-155); with that the link passes and the 105 existing tests pass."
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {
+  "id": "r8-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A table whose header row looks like a reference definition is no longer recognised, so ids in code or in ignored cells after it count as anchors and real ids can be missed",
+  "location": ".github/scripts/check_doc_links.py:417",
+  "change": "bc1de2b52607d4c5eafa8e44d4fae3d51b74d136",
+  "evidence": "The fix's cause is only that dashes after reference definitions are text (`[r]: /u` then `--`). The fixup also makes every table delimiter row need `not REFERENCE_DEFINITIONS_RE.fullmatch(blocks[-1].text)` (can_end_paragraph, used by can_start_table), so `|---|`, `-|`, `:--` and `|---|---|` after such a line no longer start a table. cmark-gfm (0.29.0.gfm.13, the GFM reference implementation, via cmarkgfm) does make a table there, with the definition line as the header row; only a line the setext rule takes first (`--`, `---`, `===`) stays text. The parent commit bc1de2b5^ was right for all of these inputs.\n\nmarkdown_text_anchors(text), pushed = 337c76e9, parent = bc1de2b5^, result = bc1de2b5; cmark-gfm = ids in its HTML:\n1. '[r]: /u\\n|---|\\n    <b id=\"x\"></b>\\n'  cmark-gfm: {} (table, then <pre><code>&lt;b id=...); pushed: {}; parent: {}; result: {'x'}. Same for '-|' and ':--' as the delimiter row.\n2. '[r]: /u\\n|---|\\n| ` | ` <b id=\"x\">k</b>\\n'  cmark-gfm: {} (cell beyond the header's column count); pushed: {}; parent: {}; result: {'x'}.\n3. '[r]: /u \"a|b\"\\n|---|---|\\n| ` | <b id=\"x\">k</b> ` |\\n'  cmark-gfm: {'x'}; pushed: {}; parent: {'x'}; result: {} (the backticks pair up across cells).\n\nSo in 1 and 2 a broken link to #x, which the pushed version reports, now passes; in 3 a valid link that the parent commit accepted is reported as broken. Found by differential fuzzing against cmark-gfm. The reference-definition condition is needed only when the line is also a setext underline (`--`), not for other delimiter rows. The added test covers only `--`."
+ }
+]

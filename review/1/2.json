@@ -1,0 +1,18 @@
+[
+ {
+  "id": "r1-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Ids shown in fenced code inside a nested list or blockquote now count as anchors, so a broken link to them passes",
+  "location": ".github/scripts/check_doc_links.py:233",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "html_element_ids relies on markdown_text_lines, whose FENCE_RE only sees fences indented by at most 3 spaces and without a '> ' prefix, and INDENTED_CODE_RE only drops indented lines after a blank line. Code in these containers is therefore scanned as HTML, contradicting the docstring 'ignoring tags inside code and comments'. Input a.md:\n# Guide\n\n- Install\n  - Linux:\n    ```html\n    <h2 id=\"fake\">Title</h2>\n    ```\n\n[a](#fake)\n\nInput b.md: the same fence written as '> ```html' / '> <h2 id=\"fake\">Title</h2>' / '> ```', plus [a](#fake). markdown-it-py (CommonMark) renders both as <pre><code>, with no element that has the id.\nCommand: python3 check_doc_links.py --offline a.md (and b.md)\n337c76e9: \"#fake: no heading or anchor 'fake'\", 1 broken, for each file.\nb2ef2e16: 0 broken, for each file. A code span that wraps over a line ('Use `foo\\n<h2 id=\"x\">` bar') also gives {'x'} on b2ef2e16 and set() on 337c76e9, because INLINE_CODE_RE is applied per line. No file in this repository currently hits this."
+ },
+ {
+  "id": "r1-2-2",
+  "pr": 1918,
+  "title": "[bug][P1] Ids on non-<a> elements in a list item indented 4 or more spaces are still reported missing",
+  "location": ".github/scripts/check_doc_links.py:63",
+  "change": "b2ef2e163e1f33e25f034aad737c9cb90c3829d5",
+  "evidence": "The fixup's cause (comment 1918-3) asks that ids on any element resolve. INDENTED_CODE_RE deletes every line indented 4+ spaces after a blank line, including list item content, where that indentation is not code. Input c.md:\n# Guide\n\n- Install\n  - Linux\n\n    <h4 id=\"real\">Title</h4>\n\n[a](#real)\n\nInput d.md: '10. Install', blank line, '    <div id=\"real\">Title</div>', blank line, '[a](#real)'. markdown-it-py (CommonMark) renders real <h4 id=\"real\"> and <div id=\"real\"> elements.\nCommand: python3 check_doc_links.py --offline c.md (and d.md)\n337c76e9: \"no heading or anchor 'real'\", 1 broken, for each file.\nb2ef2e16: the same error, so the fix does not take effect here. Not a regression; it is an incomplete fix. No file in this repository currently hits this."
+ }
+]
