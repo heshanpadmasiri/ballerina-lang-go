@@ -152,7 +152,7 @@ class Container:
 
 @dataclass
 class MarkdownBlock:
-    kind: str  # "html", "code", "cell" (a table cell) or "text"
+    kind: str  # "html", "code", "cell" (a table cell), "text", or "start" for the start of a container
     container: Container | None
     footnote: Container | None  # the footnote it belongs to
     lines: list[str]
@@ -427,7 +427,7 @@ def normalized_label(label: str) -> str:
 
 
 def markdown_blocks(text: str) -> list[MarkdownBlock]:
-    """Split Markdown text into blocks. Code blocks have no lines.
+    """Split Markdown text into blocks. Code blocks and starts of containers have no lines.
 
     Only spaces and tabs are whitespace in Markdown: a line with a no-break space isn't blank.
     """
@@ -471,6 +471,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                     containers.append(Container(FOOTNOTE_OFFSET, normalized_label(marker[1])))
                 else:
                     containers.append(Container(max(marker.end(), len(marker[0].rstrip()) + 1)))
+                blocks.append(new_block("start", containers))
                 rest = rest[marker.end() :]
                 in_paragraph = False
                 columns = 0
