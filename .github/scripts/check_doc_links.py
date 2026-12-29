@@ -66,8 +66,8 @@ LINK_TARGET = (
     r"(?:<[^<>\n]*>|(?!<)(?:[^()\s\\]|\\.|\([^()\s]*\))+)"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
-REFERENCE_LABEL_RE = re.compile(r"^ {0,3}\[([^\[\]]+)\]:", re.MULTILINE)
-REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
+REFERENCE_LABEL_RE = re.compile(r"^ *\[([^\[\]]+)\]:", re.MULTILINE)
+REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: *\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
 LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL)
 # An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
@@ -294,7 +294,7 @@ def markdown_html_anchors(text: str) -> set[str]:
         if kind == "text" and (match := REFERENCE_DEFINITIONS_RE.match(block))
     }
     labels = {
-        label.lower() for match in definitions.values() for label in REFERENCE_LABEL_RE.findall(match[0])
+        normalized_label(label) for match in definitions.values() for label in REFERENCE_LABEL_RE.findall(match[0])
     }
     for index, (kind, block) in enumerate(blocks):
         html_parts.append("<p>")  # like the tags GitHub puts between blocks, this ends an unclosed construct
@@ -342,9 +342,13 @@ def link_end(text: str, start: int, close: int, labels: set[str]) -> int | None:
     if destination:
         return destination.end()
     label = LINK_LABEL_RE.match(text, close + 1)
-    if label and (label[1] or text[start:close]).lower() in labels:
-        return label.end()
+    if normalized_label(label[1] if label and label[1] else text[start:close]) in labels:
+        return label.end() if label else close + 1
     return None
+
+
+def normalized_label(label: str) -> str:
+    return " ".join(label.split()).casefold()
 
 
 def markdown_blocks(text: str) -> list[tuple[str, str]]:

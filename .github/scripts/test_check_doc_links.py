@@ -293,6 +293,15 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_image_reference_labels_are_normalized(self):
+        for text in (
+            "![k <b id=\"x\">][my\nLogo]\n\n[my  logo]: k.png\n",
+            "![k <b id=\"x\">]\n\n[k <b id=\"x\">]: k.png\n",
+            "![k <b id=\"x\">][b]\n\n[a]: a.png\n     [b]: b.png\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
