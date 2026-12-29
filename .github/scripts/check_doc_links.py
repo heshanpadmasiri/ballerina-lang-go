@@ -92,6 +92,8 @@ LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
 LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)")
 TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
 TABLE_CELL_BREAK_RE = re.compile(r"(?<!\\)\|")
+FOOTNOTE_RE = re.compile(r" {0,3}\[\^[^\]\s]+\]:\s*")
+FOOTNOTE_OFFSET = 4
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
@@ -276,7 +278,7 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
     Each table cell is a block, because inline markup can't cross cells.
     """
     blocks: list[tuple[bool, list[str]]] = []
-    containers: list[int | None] = []  # content offset of each open list item, None for a block quote
+    containers: list[int | None] = []  # content offset of each open list item or footnote, None for a block quote
     fence = None
     html_end = None
     in_paragraph = False
@@ -305,9 +307,14 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
             continue
         if html_end is None:
             while starts_container(rest) and not (in_paragraph and LIST_CONTINUES_PARAGRAPH_RE.match(rest)):
-                marker = QUOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)
+                marker = QUOTE_RE.match(rest) or FOOTNOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)
                 is_quote = marker.re is QUOTE_RE
-                containers.append(None if is_quote else max(marker.end(), len(marker[0].rstrip()) + 1))
+                if is_quote:
+                    containers.append(None)
+                elif marker.re is FOOTNOTE_RE:
+                    containers.append(FOOTNOTE_OFFSET)
+                else:
+                    containers.append(max(marker.end(), len(marker[0].rstrip()) + 1))
                 rest = rest[marker.end() :]
                 in_paragraph = in_table = False
                 is_empty_item = not is_quote and not rest.strip()
@@ -362,8 +369,10 @@ def strip_containers(line: str, containers: list[int | None]) -> tuple[str, int]
 
 
 def starts_container(line: str) -> bool:
-    """Report whether a line starts with a block quote or list item marker."""
-    return not THEMATIC_BREAK_RE.match(line) and bool(QUOTE_RE.match(line) or LIST_ITEM_RE.match(line))
+    """Report whether a line starts with a block quote, list item or footnote marker."""
+    return not THEMATIC_BREAK_RE.match(line) and any(
+        pattern.match(line) for pattern in (QUOTE_RE, LIST_ITEM_RE, FOOTNOTE_RE)
+    )
 
 
 def starts_leaf_block(line: str) -> bool:
