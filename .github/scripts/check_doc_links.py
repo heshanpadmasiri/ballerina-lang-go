@@ -477,7 +477,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 in_paragraph = False
                 columns = 0
                 is_empty_item = marker.re is LIST_ITEM_RE and not rest.strip(" \t")
-            if not in_paragraph and rest.startswith("    "):
+            if not in_paragraph and rest.startswith("    ") and not BLANK_RE.match(rest):
                 blocks.append(new_block("code", containers))
                 columns = 0
                 continue
