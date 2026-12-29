@@ -58,6 +58,9 @@ REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_ATTRIBUTE_RE = re.compile(r"\s*([^\s=>\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|[^\s>\"'][^\s>]*))?")
+HTML_ELEMENT_RE = re.compile(rf"(?<!\\)<[a-z][a-z0-9-]*(?=\s)((?:{HTML_ATTRIBUTE_RE.pattern})+)", re.IGNORECASE)
+HTML_COMMENT_RE = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+INDENTED_CODE_RE = re.compile(r"(?:\A|(?<=\n\n))(?:(?: {4}|\t).*(?:\n+|\Z))+")
 HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)((?:{HTML_ATTRIBUTE_RE.pattern})+)", re.IGNORECASE)
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
@@ -206,7 +209,7 @@ def markdown_anchors(path: Path) -> set[str]:
 
 
 def markdown_text_anchors(text: str) -> set[str]:
-    anchors = set()
+    anchors = html_element_ids(text)
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in markdown_text_lines(text):
@@ -225,6 +228,16 @@ def markdown_text_anchors(text: str) -> set[str]:
         slug_counts[unique] = 0
         anchors.add(unique)
     return anchors
+
+
+def html_element_ids(text: str) -> set[str]:
+    """Return the ids of the HTML elements in Markdown text, ignoring tags inside code and comments."""
+    visible = "\n".join(INLINE_CODE_RE.sub("", line).rstrip() for _, line in markdown_text_lines(text))
+    visible = HTML_COMMENT_RE.sub("", INDENTED_CODE_RE.sub("", visible))
+    ids = set()
+    for tag in HTML_ELEMENT_RE.finditer(visible):
+        ids |= html_attribute_values(tag.group(1), ("id",))
+    return ids
 
 
 def html_attribute_values(attributes: str, names: tuple[str, ...]) -> set[str]:
