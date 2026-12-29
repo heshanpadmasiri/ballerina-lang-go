@@ -467,6 +467,9 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_lone_pipe_starts_no_table(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("|\n|---|\n`a\nb <b id=\"x\">`\n"), set())
 
+    def test_lone_pipe_ends_a_table(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("| A |\n|---|\n| x |\n|\n`a\nb <b id=\"x\">`\n"), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

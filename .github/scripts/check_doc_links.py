@@ -508,8 +508,9 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                     in_paragraph = False
                     columns = len(cells)
                     continue
-                if table_columns and not starts_leaf_block(rest):
-                    blocks.extend(new_block("cell", containers, cell) for cell in table_cells(rest)[:table_columns])
+                cells = table_cells(rest)
+                if table_columns and cells and not starts_leaf_block(rest):
+                    blocks.extend(new_block("cell", containers, cell) for cell in cells[:table_columns])
                     columns = table_columns
                     continue
                 if in_paragraph and continues_with_underline and not is_text:
