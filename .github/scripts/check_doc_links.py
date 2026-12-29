@@ -391,9 +391,10 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
     html_parts: list[str] = []
     footnotes = []
     # The open brackets, like the delimiter stack of https://github.github.com/gfm/#phase-2-inline-structure:
-    # whether each opens an image, where its text starts, and how many HTML parts and footnotes precede it. None can
-    # open no link.
-    openers: list[tuple[bool, int, int, int] | None] = []
+    # whether each opens an image, where its text starts, and how many HTML parts and footnotes precede it.
+    openers: list[tuple[bool, int, int, int]] = []
+    inactive_openers = 0  # how many of the first openers can't open a link, because they contain one
+    is_link_last = False  # whether no bracket was opened since the last link
     position = 0
     while match := INLINE_RE.search(text, position):
         position = match.end()
@@ -402,15 +403,13 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
         elif match["bare_url"] and openers:
             position = match.start() + 1  # GitHub makes no link of a bare URL inside brackets
         elif match["bracket"] == "]" and openers:
-            opener = openers.pop()
-            if opener is None:
-                continue
-            is_image, start, parts_before, footnotes_before = opener
-            end = link_end(text, start, match.start(), labels)
+            is_image, start, parts_before, footnotes_before = openers.pop()
+            is_inactive = not is_image and len(openers) < inactive_openers
+            end = None if is_inactive else link_end(text, start, match.start(), labels)
             if end is None:
                 if FOOTNOTE_LABEL_RE.fullmatch(text, start, match.start()):
                     footnotes.append(normalized_label(text[start + 1 : match.start()]))
-                elif text.startswith("^", start):
+                elif text.startswith("^", start) and not (is_inactive and is_link_last):
                     # GitHub shows an undefined footnote reference as text.
                     del html_parts[parts_before:]
                     del footnotes[footnotes_before:]
@@ -419,10 +418,12 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
             if is_image:
                 del html_parts[parts_before:]  # the description becomes plain text
             else:
-                # A link can't contain a link.
-                openers = [opener if opener and opener[0] else None for opener in openers]
+                inactive_openers = len(openers)
+                is_link_last = True
         elif match["bracket"] in ("[", "!["):
+            inactive_openers = min(inactive_openers, len(openers))
             openers.append((match["bracket"] == "![", match.end(), len(html_parts), len(footnotes)))
+            is_link_last = False
     return html_parts, footnotes
 
 

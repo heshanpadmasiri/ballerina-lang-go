@@ -494,6 +494,14 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "See [^the rule [^1]].\n\n[^1]: <b id=\"x\">k</b>\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_link_in_an_undefined_footnote_reference_leaves_it_text(self):
+        for text in (
+            "See [^a [r](u) and [^1]].\n\n[^1]: <b id=x>k</b>\n",
+            "See [^a [r](u), [b] and <b id=x>k</b>].\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
