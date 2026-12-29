@@ -77,6 +77,10 @@ REFERENCE_DEFINITIONS_RE = re.compile(
 )
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
 LINK_LABEL_RE = re.compile(r"\[(?!\s+\])((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
+# https://github.github.com/gfm/#email-address
+EMAIL = (
+    r"[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*"
+)
 # A valid domain has no underscore in its last two segments: https://github.github.com/gfm/#valid-domain
 DOMAIN_CHAR = r"(?:[\w-]|[^\x00-\x7f])"
 INVALID_DOMAIN = rf"(?:{DOMAIN_CHAR}|\.)*_{DOMAIN_CHAR}*(?:\.{DOMAIN_CHAR}*)?(?!{DOMAIN_CHAR}|\.)"
@@ -85,7 +89,7 @@ INVALID_DOMAIN = rf"(?:{DOMAIN_CHAR}|\.)*_{DOMAIN_CHAR}*(?:\.{DOMAIN_CHAR}*)?(?!
 # footnotes, "![^" starts no image but a "!" and a footnote reference or link.
 INLINE_RE = re.compile(
     rf"{ESCAPE_OR_BACKSLASH}|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
-    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
+    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|" + EMAIL + r")>"
     rf"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?!{INVALID_DOMAIN}){DOMAIN_CHAR}[^\s<]*)"
     r"|<!(?-i:[A-Z]+)\s[^>]*>|(?P<bracket>!\[(?!\^)|\[|\])"
     rf"|(?P<html><\?.*?\?>|<!\[CDATA\[.*?\]\]>|<!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})",

@@ -511,6 +511,12 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "![k <b id=\"x\">][ ]\n\n[k <b id=\"x\">]: u.png\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_text_that_is_no_email_autolink_is_scanned(self):
+        text = "Pass <`x`,`@y> or `<b id=\"x\">k</b>`.\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+        text = "Pass <key`@my_host> then <b id=\"x\">k</b> and the ` key\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
