@@ -447,6 +447,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
     html_end = None
     in_paragraph = False
     columns = 0  # of the open table, 0 outside tables
+    can_be_table = True  # GitHub tries only the first delimiter row in a paragraph
     is_empty_item = False
     for line in re.split(r"\r\n?|\n", text):
         rest, depth = strip_containers(line.expandtabs(4), containers)
@@ -503,14 +504,16 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
             if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
                 html_end = BLANK_RE
             if html_end is None:
-                can_start_table = in_paragraph and continues_paragraph and not continues_with_underline
-                cells = table_cells(blocks[-1].lines[-1]) if can_start_table and TABLE_DELIMITER_RE.match(rest) else []
-                if cells and len(cells) == len(table_cells(rest)):
-                    blocks[-1].lines.pop()
-                    blocks.extend(new_block("cell", containers, cell) for cell in cells)
-                    in_paragraph = False
-                    columns = len(cells)
-                    continue
+                can_start_table = can_be_table and in_paragraph and continues_paragraph and not continues_with_underline
+                if can_start_table and TABLE_DELIMITER_RE.match(rest):
+                    cells = table_cells(blocks[-1].lines[-1])
+                    if cells and len(cells) == len(table_cells(rest)):
+                        blocks[-1].lines.pop()
+                        blocks.extend(new_block("cell", containers, cell) for cell in cells)
+                        in_paragraph = False
+                        columns = len(cells)
+                        continue
+                    can_be_table = False
                 cells = table_cells(rest)
                 if table_columns and cells and not starts_leaf_block(rest):
                     blocks.extend(new_block("cell", containers, cell) for cell in cells[:table_columns])
@@ -521,6 +524,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                     continue
                 if not in_paragraph:
                     blocks.append(new_block("text", containers))
+                    can_be_table = True
                 blocks[-1].lines.append(rest)
                 in_paragraph = bool(is_text) or not starts_leaf_block(rest)
                 continue
