@@ -499,10 +499,13 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                     blocks.extend(new_block("cell", containers, cell) for cell in table_cells(rest)[:table_columns])
                     columns = table_columns
                     continue
+                if in_paragraph and continues_with_underline and not is_text:
+                    in_paragraph = False
+                    continue
                 if not in_paragraph:
                     blocks.append(new_block("text", containers))
                 blocks[-1].lines.append(rest)
-                in_paragraph = bool(is_text) or not (continues_with_underline or starts_leaf_block(rest))
+                in_paragraph = bool(is_text) or not starts_leaf_block(rest)
                 continue
             blocks.append(new_block("html", containers))
         blocks[-1].lines.append(rest)

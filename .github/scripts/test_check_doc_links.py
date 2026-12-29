@@ -420,6 +420,9 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "\\https://e.com/a`b <b id=\"x\">k</b> the ` key\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_setext_underline_is_no_reference_destination(self):
+        self.assertIn("x", check_doc_links.markdown_text_anchors("[Setup <b id=\"x\"></b>]:\n===\n"))
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
