@@ -77,7 +77,7 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(anchors, {"api"})
 
     def test_html_anchors_include_both_name_and_id(self):
-        anchors = check_doc_links.markdown_text_anchors("<a name=\"api\" href=/x?a=b id='usage'></a>\n")
+        anchors = check_doc_links.markdown_text_anchors("<a name=\"api\" href=/x id='usage'></a>\n")
         self.assertEqual(anchors, {"api", "usage"})
 
     def test_ids_on_any_html_element_are_anchors(self):
@@ -115,6 +115,23 @@ class CheckDocLinksTest(unittest.TestCase):
             "Use `a\nb <h2 id=\"wrapped\">` here.\n"
         )
         self.assertEqual(anchors, set())
+
+    def test_html_anchors_on_a_tag_that_wraps_over_lines(self):
+        anchors = check_doc_links.markdown_text_anchors("<a id=\"usage\"\n   name=\"api\"></a>\n")
+        self.assertEqual(anchors, {"usage", "api"})
+
+    def test_text_that_is_not_an_html_tag_has_no_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "Write `<a id=code>` or \\<a id=escaped>.\n\n> ```\n> <a id=fenced></a>\n> ```\n\n"
+            "Loop while a <b and id=unclosed.\n\nClose a <b\n\nid=split> tag.\n"
+        )
+        self.assertEqual(anchors, set())
+
+    def test_literal_comment_opener_does_not_hide_later_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "Escape \\<!-- here.\n\n<h2 id=\"a\">A</h2>\n\nOr use <!-- there.\n\n<h2 id=\"b\">B</h2>\n"
+        )
+        self.assertEqual(anchors, {"a", "b"})
 
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
