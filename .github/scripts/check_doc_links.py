@@ -434,7 +434,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
         continues_paragraph = in_paragraph and depth == len(containers)
         continues_with_underline = continues_paragraph and SETEXT_UNDERLINE_RE.match(rest)
         # Reference definitions are no paragraph text, so a line of dashes after them underlines nothing.
-        is_underline = continues_with_underline and not REFERENCE_DEFINITIONS_RE.fullmatch(blocks[-1].text)
+        is_text = continues_with_underline and REFERENCE_DEFINITIONS_RE.fullmatch(blocks[-1].text)
         if depth < len(containers):
             columns = 0
             fence = html_end = None
@@ -466,7 +466,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 blocks.append(new_block("code", containers))
                 columns = 0
                 continue
-            if starts_leaf_block(rest):
+            if starts_leaf_block(rest) and not is_text:
                 in_paragraph = False
             fence = opening_fence(rest)
             if fence is not None:
@@ -493,7 +493,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 if not in_paragraph:
                     blocks.append(new_block("text", containers))
                 blocks[-1].lines.append(rest)
-                in_paragraph = not (is_underline or starts_leaf_block(rest))
+                in_paragraph = bool(is_text) or not (continues_with_underline or starts_leaf_block(rest))
                 continue
             blocks.append(new_block("html", containers))
         blocks[-1].lines.append(rest)

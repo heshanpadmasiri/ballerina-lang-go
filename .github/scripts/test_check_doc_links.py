@@ -379,6 +379,9 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_three_dashes_after_a_reference_definition_are_text(self):
+        self.assertIn("x", check_doc_links.markdown_text_anchors("[docs]: /u\n---\n    <b id=\"x\">k</b>\n"))
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
