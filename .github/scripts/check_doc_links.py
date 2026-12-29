@@ -107,6 +107,10 @@ TABLE_CELL_BREAK_RE = re.compile(r"(?<!\\)\|")
 FOOTNOTE_RE = re.compile(r" {0,3}\[\^[^\]\s]+\]:\s*")
 FOOTNOTE_OFFSET = 4
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
+# An <a> tag with a quoted name or id anywhere on a line, even where the Markdown structure is unclear.
+LINE_ANCHOR_RE = re.compile(
+    r"<a\s(?:(?:[^>\"']|\"[^\"]*\"|'[^']*')*\s)?(?:name|id)=(?:\"([^\"]+)\"|'([^']+)')", re.IGNORECASE
+)
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
 
@@ -258,6 +262,7 @@ def markdown_text_anchors(text: str) -> set[str]:
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in markdown_text_lines(text):
+        anchors.update((double or single).lower() for double, single in LINE_ANCHOR_RE.findall(line))
         heading_text = heading_of(line, previous if previous and previous[0] == number - 1 else None)
         previous = (number, line)
         if heading_text is None:

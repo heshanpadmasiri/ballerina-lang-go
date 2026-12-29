@@ -224,6 +224,16 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_quoted_anchor_is_found_next_to_malformed_markup(self):
+        for text in (
+            "<div align=\"center\"\n\nSee <a name=\"x\"></a>here\n",
+            "- <?php\n\n<a name=\"x\"></a>\n",
+            "Text\n===\n    <a name=\"x\"></a>\n",
+            "<iframe title=\"<a id='x'>\"></iframe>\n",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("x", check_doc_links.markdown_text_anchors(text))
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
