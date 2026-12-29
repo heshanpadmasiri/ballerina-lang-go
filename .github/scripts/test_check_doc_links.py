@@ -342,6 +342,12 @@ class CheckDocLinksTest(unittest.TestCase):
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
         self.assertEqual(check_doc_links.markdown_text_anchors("![a [b [c](u) <b id=\"x\">k</b>](v)\n"), {"x"})
 
+    def test_blocks_between_html_blocks_decide_where_an_unclosed_construct_ends(self):
+        for between, expected in (("\n\n", set()), ("\n[r]: /u\n\n", set()), ("\n```\ncode\n```\n", {"x"})):
+            with self.subTest(between=between):
+                text = f"<div><?xml version=\"1.0\"\n{between}<h2 id=\"x\">T</h2>\n"
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), expected)
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

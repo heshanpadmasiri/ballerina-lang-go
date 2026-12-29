@@ -139,7 +139,7 @@ class Container:
 
 @dataclass
 class MarkdownBlock:
-    kind: str  # "html", "cell" (a table cell) or "text"
+    kind: str  # "html", "code", "cell" (a table cell) or "text"
     container: Container | None
     footnote: Container | None  # the footnote it belongs to
     lines: list[str]
@@ -332,7 +332,9 @@ def markdown_html_anchors(text: str) -> set[str]:
         used_footnotes |= footnotes
     html_parts = []
     previous = None
-    for block, parts in zip(blocks, block_parts):
+    for index, (block, parts) in enumerate(zip(blocks, block_parts)):
+        if block.kind == "text" and not block.text[definitions[index].end() if index in definitions else 0 :].strip():
+            continue  # GitHub renders nothing for blank lines and reference definitions
         label = block.footnote and block.footnote.label
         if label and (label not in used_footnotes or first_footnotes[label] is not block.footnote):
             continue
@@ -403,7 +405,7 @@ def normalized_label(label: str) -> str:
 
 
 def markdown_blocks(text: str) -> list[MarkdownBlock]:
-    """Split Markdown text into blocks, leaving out code blocks."""
+    """Split Markdown text into blocks. Code blocks have no lines."""
     blocks: list[MarkdownBlock] = []
     containers: list[Container] = []
     fence = None
@@ -449,12 +451,14 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 columns = 0
                 is_empty_item = marker.re is LIST_ITEM_RE and not rest.strip()
             if not in_paragraph and rest.startswith("    "):
+                blocks.append(new_block("code", containers))
                 columns = 0
                 continue
             if starts_leaf_block(rest):
                 in_paragraph = False
             fence = opening_fence(rest)
             if fence is not None:
+                blocks.append(new_block("code", containers))
                 columns = 0
                 continue
             table_columns, columns = columns, 0
