@@ -56,7 +56,6 @@ AUTOLINK_RE = re.compile(r"<(https?://[^\s<>]+)>")
 BACKSLASH_ESCAPE_RE = re.compile(r"\\(.)")
 REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
-EMPTY_HEADING_RE = re.compile(r" {0,3}#{1,6}$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
@@ -73,7 +72,9 @@ LINK_TARGET = (
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
 REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE | re.ASCII)
-REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: *\[(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL | re.ASCII)
+REFERENCE_DEFINITIONS_RE = re.compile(
+    rf"(?: *\[(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL | re.ASCII
+)
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
 LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
 # An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
@@ -105,12 +106,15 @@ HTML_BLOCKS = [
         (r" {0,3}<\?", r"\?>"),
         (r" {0,3}<!(?-i:[A-Z])", r">"),
         (r" {0,3}<!\[CDATA\[", r"\]\]>"),
-        (rf" {{0,3}}</?(?:{HTML_BLOCK_TAGS})(?:\s|/?>|$)", r"^\s*$"),
+        (rf" {{0,3}}</?(?:{HTML_BLOCK_TAGS})(?:\s|/?>|$)", r"^[ \t]*$"),
     )
 ]
 # Any other tag alone on its line also starts an HTML block, but can't interrupt a paragraph.
 LONE_HTML_TAG_RE = re.compile(rf" {{0,3}}{HTML_TAG}\s*$", re.IGNORECASE | re.ASCII)
-BLANK_RE = re.compile(r"^\s*$", re.ASCII)
+BLANK_RE = re.compile(r"^[ \t]*$")
+# Unlike HEADING_RE and SETEXT_UNDERLINE_RE, these take only spaces and tabs as whitespace.
+ATX_HEADING_START_RE = re.compile(r" {0,3}#{1,6}(?:[ \t]|$)")
+UNDERLINE_RE = re.compile(r" {0,3}(?:=+|-+)[ \t]*$")
 QUOTE_RE = re.compile(r" {0,3}> ?")
 LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)", re.ASCII)
 # A list item that can't interrupt a paragraph: an empty one, or an ordered one that doesn't start with 1.
@@ -415,7 +419,7 @@ def link_end(text: str, start: int, close: int, labels: set[str]) -> int | None:
 
 
 def normalized_label(label: str) -> str:
-    return " ".join(label.split()).casefold()
+    return re.sub(r"\s+", " ", label, flags=re.ASCII).strip(" ").casefold()
 
 
 def markdown_blocks(text: str) -> list[MarkdownBlock]:
@@ -437,7 +441,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
             depth = len(containers)
         is_empty_item = False
         continues_paragraph = in_paragraph and depth == len(containers)
-        continues_with_underline = continues_paragraph and SETEXT_UNDERLINE_RE.match(rest)
+        continues_with_underline = continues_paragraph and UNDERLINE_RE.match(rest)
         # Reference definitions are no paragraph text, so a line of dashes after them underlines nothing.
         is_text = continues_with_underline and REFERENCE_DEFINITIONS_RE.fullmatch(blocks[-1].text)
         if depth < len(containers):
@@ -451,7 +455,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                 in_paragraph = False
         if fence is not None:
             marker = FENCE_RE.match(rest)
-            if marker and closes_fence(fence, marker):
+            if marker and closes_fence(fence, marker) and BLANK_RE.match(marker.group(2)):
                 fence = None
             continue
         if html_end is None:
@@ -541,14 +545,14 @@ def starts_leaf_block(line: str) -> bool:
     """Report whether a line is blank or, apart from a container, starts a block that ends the paragraph before it."""
     return (
         not line.strip(" \t")
-        or any(pattern.match(line) for pattern in (THEMATIC_BREAK_RE, HEADING_RE, EMPTY_HEADING_RE))
+        or any(pattern.match(line) for pattern in (THEMATIC_BREAK_RE, ATX_HEADING_START_RE))
         or opening_fence(line) is not None
         or html_block_end(line) is not None
     )
 
 
 def table_cells(row: str) -> list[str]:
-    cells = TABLE_CELL_BREAK_RE.split(row.strip().removeprefix("|"))
+    cells = TABLE_CELL_BREAK_RE.split(row.strip(" \t").removeprefix("|"))
     return cells[:-1] if len(cells) > 1 and not cells[-1] else cells
 
 

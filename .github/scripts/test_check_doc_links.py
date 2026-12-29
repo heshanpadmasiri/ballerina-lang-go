@@ -401,6 +401,21 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
 
+    def test_no_break_space_is_no_markdown_whitespace(self):
+        for text in (
+            "#\u00a0Setup\n    <b id=\"x\">k</b>\n",
+            "Text\n===\u00a0\n    <b id=\"x\">k</b>\n",
+            "![k <b id=\"x\">k</b>][my\u00a0logo]\n\n[my logo]: u.png\n",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("x", check_doc_links.markdown_text_anchors(text))
+        for text in (
+            "```\n```\u00a0\n<b id=\"x\">k</b>\n```\n",
+            "A | B |\u00a0\n---|---\n` | <h2 id=\"x\">k</h2>`\n",
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn("x", check_doc_links.markdown_text_anchors(text))
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
