@@ -452,6 +452,12 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_blank_label_defines_no_reference(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("- [ ]: <h2 id=\"x\">\n"), {"x"})
 
+    def test_footnote_reference_can_have_spaces_around_its_label(self):
+        for reference in ("[^1 ]", "[^ 1]"):
+            with self.subTest(reference=reference):
+                anchors = check_doc_links.markdown_text_anchors(f"See{reference}.\n\n[^1]: <b id=\"x\">k</b>\n")
+                self.assertEqual(anchors, {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
