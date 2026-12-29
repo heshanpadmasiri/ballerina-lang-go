@@ -66,14 +66,15 @@ LINK_TARGET = (
     r"(?:<[^<>\n]*>|(?!<)(?:[^()\s\\]|\\.|\([^()\s]*\))+)"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
-# An escape, a code span, an unmatched backtick run, an autolink, a link's or reference definition's destination and
-# title, a comment or a tag; only the last two are HTML.
+REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
+# An escape, a code span, an unmatched backtick run, an autolink, a link's destination and title, a comment or a tag;
+# only the last two are HTML.
 INLINE_HTML_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
-    rf"|\]\(\s*{LINK_TARGET}\s*\)|^ {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*$"
+    rf"|\]\(\s*{LINK_TARGET}\s*\)"
     rf"|(?P<html><!--.*?-->|{HTML_TAG})",
-    re.IGNORECASE | re.DOTALL | re.MULTILINE,
+    re.IGNORECASE | re.DOTALL,
 )
 HTML_BLOCK_TAGS = (
     "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|"
@@ -274,20 +275,22 @@ def markdown_text_anchors(text: str) -> set[str]:
 def markdown_html_anchors(text: str) -> set[str]:
     """Return the lower-cased ids of the HTML elements in Markdown text, and the names of its <a> elements."""
     html_parts = []
-    for is_html, block in markdown_blocks(text):
-        html_parts += [block] if is_html else [match["html"] or "" for match in INLINE_HTML_RE.finditer(block)]
+    for kind, block in markdown_blocks(text):
+        if kind == "html":
+            html_parts.append(block)
+            continue
+        definitions = REFERENCE_DEFINITIONS_RE.match(block) if kind == "text" else None
+        start = definitions.end() if definitions else 0
+        html_parts += [match["html"] or "" for match in INLINE_HTML_RE.finditer(block, start)]
     collector = MarkdownAnchorCollector()
     # Parse all blocks as one page: a comment opened in one HTML block can end in a later one.
     collector.feed("\n".join(html_parts))
     return {anchor.lower() for anchor in collector.anchors}
 
 
-def markdown_blocks(text: str) -> list[tuple[bool, str]]:
-    """Split Markdown text into its HTML blocks (True) and its other blocks (False), leaving out code blocks.
-
-    Each table cell is a block, because inline markup can't cross cells.
-    """
-    blocks: list[tuple[bool, list[str]]] = []
+def markdown_blocks(text: str) -> list[tuple[str, str]]:
+    """Split Markdown text into blocks of kind "html", "cell" (a table cell) or "text", leaving out code blocks."""
+    blocks: list[tuple[str, list[str]]] = []
     containers: list[int | None] = []  # content offset of each open list item or footnote, None for a block quote
     fence = None
     html_end = None
@@ -343,24 +346,24 @@ def markdown_blocks(text: str) -> list[tuple[bool, str]]:
                 html_end = BLANK_RE
             if html_end is None:
                 if in_paragraph and not is_underline and is_table_start(blocks[-1][1][-1], rest):
-                    blocks.extend((False, [cell]) for cell in table_cells(blocks[-1][1].pop()))
+                    blocks.extend(("cell", [cell]) for cell in table_cells(blocks[-1][1].pop()))
                     in_paragraph = False
                     in_table = True
                     continue
                 if was_in_table and not starts_leaf_block(rest):
-                    blocks.extend((False, [cell]) for cell in table_cells(rest))
+                    blocks.extend(("cell", [cell]) for cell in table_cells(rest))
                     in_table = True
                     continue
                 if not in_paragraph:
-                    blocks.append((False, []))
+                    blocks.append(("text", []))
                 blocks[-1][1].append(rest)
                 in_paragraph = not (is_underline or starts_leaf_block(rest))
                 continue
-            blocks.append((True, []))
+            blocks.append(("html", []))
         blocks[-1][1].append(rest)
         if html_end.search(rest):
             html_end = None
-    return [(is_html, "\n".join(lines)) for is_html, lines in blocks]
+    return [(kind, "\n".join(lines)) for kind, lines in blocks]
 
 
 def strip_containers(line: str, containers: list[int | None]) -> tuple[str, int]:

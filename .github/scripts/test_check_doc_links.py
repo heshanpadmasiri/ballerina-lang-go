@@ -190,6 +190,12 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("<iframe id=\"x\"></iframe>\n\nSet <title id=\"y\"> first.\n")
         self.assertEqual(anchors, set())
 
+    def test_text_that_only_looks_like_a_reference_definition_is_scanned(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "The notes:\n[usage]: <a name=\"x\"/>\n\n| Key |\n|---|\n| [API]: <a name=\"y\"/> |\n"
+        )
+        self.assertEqual(anchors, {"x", "y"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
