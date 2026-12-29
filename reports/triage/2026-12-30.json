@@ -1,0 +1,119 @@
+{
+ "generated_at": "2026-12-29T23:39:07Z",
+ "upstream_main": "f93644328113c3c0a95fe219aed50bde43629b13",
+ "issues": [
+  {
+   "number": 2143,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2143",
+   "title": "[Bug]: xml `toString` writes a carriage return unescaped, so parsing the output gives a different value",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\npublic function main() returns error? {\n    xml x = check xml:fromString(\"<e>a&#13;b</e>\");\n    io:println(x.data() == \"a\\rb\");\n    xml y = check xml:fromString(x.toString());\n    io:println(y == x);\n\n    xml attr = xml:createElement(\"e\", {\"k\": \"a\\rb\"});\n    io:println(check xml:fromString(attr.toString()) == attr);\n}\n",
+   "output": "--- 2143a.bal\ntrue\nfalse\nfalse\nexit=0",
+   "bir_ok": true,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs a carriage return inside xml text or an attribute value",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces: prints true, false, false. The BIR is plain toString/fromString/== calls and is correct. The wrong result comes from lang.value toString, so langlib, as for earlier toString issues (#1259, #2081, #2093). The serializer's escapers in values/xml.go (xmlAttributeEscaper and the plain content escaper) do not escape CR, while the template escapers do; that code is shared with other output paths, so `runtime` is the alternative label (#532 and #1413, on xml serialization, use it). Clean-context spec check: valid, expects true three times. Line 1 is explicit; the other two are a strong inference: direct-style ToString is 'v in XML syntax' and XML 1.0 §2.11 reads a raw CR as LF, but the spec never states the round trip or CR escaping. Related, not duplicates: #532 (general xml serialization improvement; possible umbrella), #1413, #1590.",
+   "labels_to_add": [
+    "langlib"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2142,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2142",
+   "title": "[Bug]: item type of `xml<xml:Element & readonly>` loses `readonly` in foreach and in `get`, `iterator` and `forEach`",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\npublic function main() {\n    xml:Element & readonly e = xml `<a/>`;\n    xml<xml:Element & readonly> s = e;\n    foreach xml:Element & readonly item in s {\n        io:println(item);\n    }\n}\n",
+   "output": "--- 2142a.bal\nerror[SEMANTIC_ERROR]: invalid variable type xml<xml:Element>\n --> 2142a.bal:6:13\n  |\n6 |     foreach xml:Element & readonly item in s {\n  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2142get.bal\nerror[SEMANTIC_ERROR]: incompatible type: expected xml<xml:Element>, got xml:Element\n --> 2142get.bal:6:36\n  |\n6 |     xml:Element & readonly first = s.get(0);\n  |                                    ^^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2142iter.bal\nerror[SEMANTIC_ERROR]: incompatible type: expected nil|{| value: xml<xml:Element>, never... |}, got nil|{| value: xml:Element, never... |}\n --> 2142iter.bal:7:51\n  |\n7 |     record {|xml:Element & readonly value;|}? r = it.next();\n  |                                                   ^^^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2142each.bal\nerror[SEMANTIC_ERROR]: XML callback has incompatible return type\n --> 2142each.bal:6:15\n  |\n6 |     s.forEach(function(xml:Element & readonly item) {\n  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n7 |         io:println(item);\n  |         ^^^^^^^^^^^^^^^^^\n8 |     });\n  |     ^\n\nballerina: compilation contains errors\nexit=1\n--- 2142plain.bal\n<a/>\nexit=0\n--- 2142rt.bal\ntrue\nexit=0",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs an xml sequence type whose item type is intersected with readonly",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces for foreach, get, iterator and forEach, each in its own program. The control with plain xml:Element (2142plain) prints <a/>, and s.get(0) is readonly is true at run time (2142rt), so only the static type is wrong. The type checker rejects valid programs, so frontend; not langlib, because foreach has the same defect without any library call. map, filter and slice were not tested. Clean-context spec check: valid. The value type of xml<T> is T (§5.1.6) and get/iterator/forEach use ItemType (§11.3.16). Its one doubt is the initialisation of `e`: the spec does not say explicitly that an xml template is read-only when the expected type is readonly; main accepts that line. No duplicate found. Related: #1132.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2141,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2141",
+   "title": "[Bug]: calling a function variable after a false type test still uses the excluded function type",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\ntype IntFn function (int) returns int;\ntype StrFn function (string) returns int;\n\nfunction call(IntFn|StrFn f) returns int {\n    if f is function (int) returns int {\n        return f(3);\n    }\n    StrFn g = f;\n    io:println(g(\"abcd\"));\n    return f(\"abc\");\n}\n\npublic function main() {\n    io:println(call(function(string s) returns int => s.length()));\n}\n",
+   "output": "--- 2141a.bal\nerror[SEMANTIC_ERROR]: incompatible arguments for function call\n  --> 2141a.bal:12:12\n   |\n12 |     return f(\"abc\");\n   |            ^^^^^^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2141b.bal\nerror[SEMANTIC_ERROR]: incompatible type: expected string, got int|string\n --> 2141b.bal:9:16\n  |\n9 |     string s = f(4);\n  |                ^^^^\n\nballerina: compilation contains errors\nexit=1\n--- 2141named-a.bal\n4\n3\nexit=0\n--- 2141named-b.bal\ns4\nexit=0",
+   "bir_ok": false,
+   "frontend_internal_error": false,
+   "edge_case": true,
+   "edge_case_reason": "needs a union of function types narrowed by a false test whose type is written inline instead of by its declared name",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces for both programs (2141a, 2141b). With `f is IntFn` instead (2141named-a, 2141named-b) they print 4, 3 and s4. The type checker rejects valid programs, so frontend. Clean-context spec check: valid. Functions are inherently immutable (§5.1.2), so false-branch narrowing is plain set difference (§7.12). `StrFn g = f` is essentially explicit; the direct calls through f are a strong inference, because §6.15 speaks of the 'declared type' of the function variable. That literal reading would also reject the call in the true branch. Related, not duplicates: #2098, #1493, #1593 (narrowed types not used by other operations). Open PR #2146 changes narrowing, but its description does not cover this case; it was not tested here.",
+   "labels_to_add": [
+    "frontend"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  },
+  {
+   "number": 2140,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/issues/2140",
+   "title": "[Bug]: assigning nil to a `map<int>` member or a record rest field compiles, then panics with \"inherent type violation\"",
+   "type": "Type/Bug",
+   "reproducible": true,
+   "issue_has_reproducer": true,
+   "reproducer": "import ballerina/io;\n\ntype R record {|\n    int a?;\n    int...;\n|};\n\npublic function main() {\n    R r = {a: 1, \"z\": 2};\n    r[\"a\"] = ();\n    io:println(r);\n    r[\"z\"] = ();\n    io:println(r);\n\n    map<int> m = {a: 1, b: 2};\n    int? v = ();\n    m[\"a\"] = v;\n    io:println(m);\n}\n",
+   "output": "--- 2140a.bal\n{\"z\":2}\nerror: inherent type violation\n        at main(2140a.bal:12)\nexit=1\n--- 2140b.bal\nerror: inherent type violation\n        at main(2140b.bal:5)\nexit=1\n--- 2140c.bal\nerror: inherent type violation\n        at main(2140c.bal:5)\nexit=1",
+   "bir_ok": true,
+   "frontend_internal_error": false,
+   "edge_case": false,
+   "edge_case_reason": "",
+   "sub_issues": [],
+   "valid": true,
+   "reasoning": "Reproduces for a rest field (2140a), a map member (2140b) and an absent map key (2140c); the declared optional field in 2140a is removed correctly. The BIR for the failing stores has the same form as for the working optional-field store, and the interpreter decides on removal: Map.ShouldDeleteOnNilStore (values/map.go:78) returns true only for declared optional fields. So runtime. Not runtime-crash: it ends with a proper Ballerina error. map<int> m[\"a\"] = \"s\" is reported as 'expected nil|int', so the type checker accepts nil for these stores. The 2140a run stops at line 12, so its map part is covered by 2140b and 2140c only. Clean-context spec check against 2024R1: valid by an explicit rule (§7.14.2: nil removes the member; §7.14.1: removing an absent member has no effect), expected {\"z\":2}, {}, {\"b\":2}. DECISION TO CONFIRM: the `master` spec page (headed 2022R4 preview) has no remove operation, so under it these stores are compile errors and the label would be `frontend`. No duplicate found. #369 (closed) added removal for declared optional fields only.",
+   "labels_to_add": [
+    "runtime"
+   ],
+   "remove_triage": true,
+   "close": false,
+   "close_reason": "",
+   "duplicate_of": null,
+   "parent_issue": null
+  }
+ ],
+ "undetermined": [],
+ "skipped": [
+  2100,
+  2095,
+  2087,
+  1563,
+  1554,
+  1542,
+  1532,
+  1485,
+  1304
+ ],
+ "notes": "4 issues triaged (2 frontend, 1 langlib, 1 runtime), 0 undetermined, 9 skipped as already reported and unchanged. All 4 already have Type/Bug, so no type label is added. File names in `output` are local: a and b are programs of the issue or small variants; named, plain, rt, get, iter and each are controls or split versions. The @output comments were removed, so the spec check did not see the expected results. `reproducer` holds the first program. Judgement calls: runtime for #2140 depends on following spec 2024R1; langlib (not runtime) for #2143."
+}
