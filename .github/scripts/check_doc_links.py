@@ -414,11 +414,13 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
             depth = len(containers)
         is_empty_item = False
         continues_paragraph = in_paragraph and depth == len(containers)
-        is_underline = (
+        # An underline or table delimiter needs paragraph text before it, and reference definitions are none.
+        can_end_paragraph = (
             continues_paragraph
-            and SETEXT_UNDERLINE_RE.match(rest)
+            and (SETEXT_UNDERLINE_RE.match(rest) or TABLE_DELIMITER_RE.match(rest))
             and not REFERENCE_DEFINITIONS_RE.fullmatch(blocks[-1].text)
         )
+        is_underline = can_end_paragraph and SETEXT_UNDERLINE_RE.match(rest)
         if depth < len(containers):
             columns = 0
             fence = html_end = None
@@ -460,8 +462,8 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
             if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
                 html_end = BLANK_RE
             if html_end is None:
-                can_start_table = in_paragraph and continues_paragraph and not is_underline
-                cells = table_cells(blocks[-1].lines[-1]) if can_start_table and TABLE_DELIMITER_RE.match(rest) else []
+                can_start_table = in_paragraph and can_end_paragraph and not is_underline
+                cells = table_cells(blocks[-1].lines[-1]) if can_start_table else []
                 if cells and len(cells) == len(table_cells(rest)):
                     blocks[-1].lines.pop()
                     blocks.extend(new_block("cell", containers, cell) for cell in cells)
