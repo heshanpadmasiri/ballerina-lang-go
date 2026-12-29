@@ -112,7 +112,8 @@ LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
 LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?!0*1[.)])\d)")
 TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$")
 TABLE_CELL_BREAK_RE = re.compile(r"(?<!\\)\|")
-FOOTNOTE_RE = re.compile(r" {0,3}\[\^[^\]\s]+\]:\s*")
+FOOTNOTE_RE = re.compile(r" {0,3}\[\^([^\]\s]+)\]:\s*")
+FOOTNOTE_REFERENCE_RE = re.compile(r"\[\^([^\]\s]+)\](?!:)")
 FOOTNOTE_OFFSET = 4
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
 # An <a> tag with a quoted name or id anywhere on a line, even where the Markdown structure is unclear.
@@ -337,7 +338,12 @@ def inline_html(text: str, labels: set[str]) -> list[str]:
 
 
 def markdown_blocks(text: str) -> list[tuple[str, str]]:
-    """Split Markdown text into blocks of kind "html", "cell" (a table cell) or "text", leaving out code blocks."""
+    """Split Markdown text into blocks of kind "html", "cell" (a table cell) or "text".
+
+    Code blocks and footnotes that nothing refers to are left out.
+    """
+    used_footnotes = {label.lower() for label in FOOTNOTE_REFERENCE_RE.findall(text)}
+    unused_footnote = None  # the position in containers of the open unused footnote
     blocks: list[tuple[str, list[str]]] = []
     containers: list[int | None] = []  # content offset of each open list item or footnote, None for a block quote
     fence = None
@@ -367,6 +373,8 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
             if marker and closes_fence(fence, marker):
                 fence = None
             continue
+        if unused_footnote is not None and unused_footnote >= len(containers):
+            unused_footnote = None
         if html_end is None:
             while starts_container(rest) and not (in_paragraph and LIST_CONTINUES_PARAGRAPH_RE.match(rest)):
                 marker = QUOTE_RE.match(rest) or FOOTNOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)
@@ -374,6 +382,8 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
                 if is_quote:
                     containers.append(None)
                 elif marker.re is FOOTNOTE_RE:
+                    if unused_footnote is None and marker[1].lower() not in used_footnotes:
+                        unused_footnote = len(containers)
                     containers.append(FOOTNOTE_OFFSET)
                 else:
                     containers.append(max(marker.end(), len(marker[0].rstrip()) + 1))
@@ -391,6 +401,7 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
                 columns = 0
                 continue
             table_columns, columns = columns, 0
+            cell_kind = "cell" if unused_footnote is None else "unused"
             html_end = html_block_end(rest)
             if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
                 html_end = BLANK_RE
@@ -399,24 +410,24 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
                 cells = table_cells(blocks[-1][1][-1]) if can_start_table and TABLE_DELIMITER_RE.match(rest) else []
                 if cells and len(cells) == len(table_cells(rest)):
                     blocks[-1][1].pop()
-                    blocks.extend(("cell", [cell]) for cell in cells)
+                    blocks.extend((cell_kind, [cell]) for cell in cells)
                     in_paragraph = False
                     columns = len(cells)
                     continue
                 if table_columns and not starts_leaf_block(rest):
-                    blocks.extend(("cell", [cell]) for cell in table_cells(rest)[:table_columns])
+                    blocks.extend((cell_kind, [cell]) for cell in table_cells(rest)[:table_columns])
                     columns = table_columns
                     continue
                 if not in_paragraph:
-                    blocks.append(("text", []))
+                    blocks.append(("text" if unused_footnote is None else "unused", []))
                 blocks[-1][1].append(rest)
                 in_paragraph = not (is_underline or starts_leaf_block(rest))
                 continue
-            blocks.append(("html", []))
+            blocks.append(("html" if unused_footnote is None else "unused", []))
         blocks[-1][1].append(rest)
         if html_end.search(rest):
             html_end = None
-    return [(kind, "\n".join(lines)) for kind, lines in blocks]
+    return [(kind, "\n".join(lines)) for kind, lines in blocks if kind != "unused"]
 
 
 def strip_containers(line: str, containers: list[int | None]) -> tuple[str, int]:
