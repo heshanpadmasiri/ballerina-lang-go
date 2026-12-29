@@ -128,7 +128,7 @@ LIST_CONTINUES_PARAGRAPH_RE = re.compile(r" {0,3}(?:(?:[-+*]|\d{1,9}[.)])\s*$|(?
 TABLE_DELIMITER_RE = re.compile(r"(?! {4})\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$", re.ASCII)
 TABLE_CELL_BREAK_RE = re.compile(r"(?<!\\)\|")
 FOOTNOTE_RE = re.compile(r" {0,3}\[\^([^\]\s]+)\]:\s*", re.ASCII)
-FOOTNOTE_LABEL_RE = re.compile(r"\^\s*[^\]\s]+\s*", re.ASCII)
+FOOTNOTE_LABEL_RE = re.compile(r"\^[ \t]*[^\]\s]+[ \t]*", re.ASCII)
 FOOTNOTE_OFFSET = 4
 THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$", re.ASCII)
 # An <a> tag with a quoted name or id anywhere on a line, even where the Markdown structure is unclear.
