@@ -320,7 +320,7 @@ def markdown_html_anchors(text: str) -> set[str]:
     labels = {
         normalized_label(label) for match in definitions.values() for label in REFERENCE_LABEL_RE.findall(match[0])
     }
-    used_footnotes: set[str] = set()
+    used_footnotes: dict[str, None] = {}  # in the order of their first reference
     first_footnotes: dict[str, Container] = {}  # by label; GitHub ignores a repeated one
     block_parts = []
     for index, block in enumerate(blocks):
@@ -333,15 +333,21 @@ def markdown_html_anchors(text: str) -> set[str]:
         start = definitions[index].end() if index in definitions else 0
         parts, footnotes = inline_html(block.text[start:], labels)
         block_parts.append(parts)
-        used_footnotes |= footnotes
+        used_footnotes |= dict.fromkeys(footnotes)
+    shown = [
+        (block, parts)
+        for index, (block, parts) in enumerate(zip(blocks, block_parts))
+        # GitHub renders nothing for blank lines and reference definitions.
+        if block.kind != "text" or block.text[definitions[index].end() if index in definitions else 0 :].strip()
+    ]
+    # GitHub shows the used footnotes after all other blocks.
+    page = [(block, parts) for block, parts in shown if block.footnote is None]
+    for label in used_footnotes:
+        footnote = first_footnotes.get(label)
+        page += [(block, parts) for block, parts in shown if footnote and block.footnote is footnote]
     html_parts = []
     previous = None
-    for index, (block, parts) in enumerate(zip(blocks, block_parts)):
-        if block.kind == "text" and not block.text[definitions[index].end() if index in definitions else 0 :].strip():
-            continue  # GitHub renders nothing for blank lines and reference definitions
-        label = block.footnote and block.footnote.label
-        if label and (label not in used_footnotes or first_footnotes[label] is not block.footnote):
-            continue
+    for block, parts in page:
         # GitHub puts tags between blocks, except between two HTML blocks. They end an unclosed construct.
         if previous and not (previous.kind == block.kind == "html" and previous.container is block.container):
             html_parts.append("<p>")
@@ -355,13 +361,13 @@ def markdown_html_anchors(text: str) -> set[str]:
     return {anchor.lower() for anchor in collector.anchors}
 
 
-def inline_html(text: str, labels: set[str]) -> tuple[list[str], set[str]]:
+def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
     """Return the HTML tags and comments in inline Markdown text, and the labels of the footnotes it refers to.
 
     labels are the document's reference labels.
     """
     html_parts: list[str] = []
-    footnotes = set()
+    footnotes = []
     # The open brackets, like the delimiter stack of https://github.github.com/gfm/#phase-2-inline-structure:
     # whether each opens an image, where its text starts, and how many HTML parts precede it. None can open no link.
     openers: list[tuple[bool, int, int] | None] = []
@@ -380,7 +386,7 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], set[str]]:
             end = link_end(text, start, match.start(), labels)
             if end is None:
                 if FOOTNOTE_LABEL_RE.fullmatch(text, start, match.start()):
-                    footnotes.add(normalized_label(text[start + 1 : match.start()]))
+                    footnotes.append(normalized_label(text[start + 1 : match.start()]))
                 continue
             position = end
             if is_image:

@@ -370,6 +370,10 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_unclosed_comment_in_a_footnote_hides_no_other_block(self):
+        text = "A[^1]\n\n[^1]: Note\n\n    <!-- draft\n\n<h2 id=\"x\">T</h2>\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
