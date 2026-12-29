@@ -470,6 +470,10 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_lone_pipe_ends_a_table(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("| A |\n|---|\n| x |\n|\n`a\nb <b id=\"x\">`\n"), set())
 
+    def test_footnote_in_a_quote_ends_at_a_line_with_only_the_marker(self):
+        anchors = check_doc_links.markdown_text_anchors("> See[^b]\n>\n> [^b]: Details.\n>\n>     <b id=\"x\">k</b>\n")
+        self.assertEqual(anchors, set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
