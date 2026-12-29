@@ -56,6 +56,7 @@ AUTOLINK_RE = re.compile(r"<(https?://[^\s<>]+)>")
 BACKSLASH_ESCAPE_RE = re.compile(r"\\(.)")
 REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
+EMPTY_HEADING_RE = re.compile(r" {0,3}#{1,6}$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
@@ -388,7 +389,7 @@ def starts_leaf_block(line: str) -> bool:
     """Report whether a line is blank or, apart from a container, starts a block that ends the paragraph before it."""
     return (
         not line.strip()
-        or bool(THEMATIC_BREAK_RE.match(line) or HEADING_RE.match(line))
+        or any(pattern.match(line) for pattern in (THEMATIC_BREAK_RE, HEADING_RE, EMPTY_HEADING_RE))
         or opening_fence(line) is not None
         or html_block_end(line) is not None
     )
