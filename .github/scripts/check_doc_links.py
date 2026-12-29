@@ -568,6 +568,9 @@ def starts_leaf_block(line: str) -> bool:
 
 
 def table_cells(row: str) -> list[str]:
+    """Split a table row into its cells. A lone "|" has none."""
+    if row.strip(" \t") == "|":
+        return []
     cells = TABLE_CELL_BREAK_RE.split(row.strip(" \t").removeprefix("|"))
     return cells[:-1] if len(cells) > 1 and not cells[-1] else cells
 
