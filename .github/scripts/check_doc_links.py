@@ -391,8 +391,9 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
     html_parts: list[str] = []
     footnotes = []
     # The open brackets, like the delimiter stack of https://github.github.com/gfm/#phase-2-inline-structure:
-    # whether each opens an image, where its text starts, and how many HTML parts precede it. None can open no link.
-    openers: list[tuple[bool, int, int] | None] = []
+    # whether each opens an image, where its text starts, and how many HTML parts and footnotes precede it. None can
+    # open no link.
+    openers: list[tuple[bool, int, int, int] | None] = []
     position = 0
     while match := INLINE_RE.search(text, position):
         position = match.end()
@@ -404,13 +405,15 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
             opener = openers.pop()
             if opener is None:
                 continue
-            is_image, start, parts_before = opener
+            is_image, start, parts_before, footnotes_before = opener
             end = link_end(text, start, match.start(), labels)
             if end is None:
                 if FOOTNOTE_LABEL_RE.fullmatch(text, start, match.start()):
                     footnotes.append(normalized_label(text[start + 1 : match.start()]))
                 elif text.startswith("^", start):
-                    del html_parts[parts_before:]  # GitHub shows an undefined footnote reference as text
+                    # GitHub shows an undefined footnote reference as text.
+                    del html_parts[parts_before:]
+                    del footnotes[footnotes_before:]
                 continue
             position = end
             if is_image:
@@ -419,7 +422,7 @@ def inline_html(text: str, labels: set[str]) -> tuple[list[str], list[str]]:
                 # A link can't contain a link.
                 openers = [opener if opener and opener[0] else None for opener in openers]
         elif match["bracket"] in ("[", "!["):
-            openers.append((match["bracket"] == "![", match.end(), len(html_parts)))
+            openers.append((match["bracket"] == "![", match.end(), len(html_parts), len(footnotes)))
     return html_parts, footnotes
 
 

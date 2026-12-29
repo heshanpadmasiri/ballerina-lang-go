@@ -490,6 +490,10 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_footnote_reference_label_ends_at_a_line_break(self):
         self.assertEqual(check_doc_links.markdown_text_anchors("See[^1\n].\n\n[^1]: <b id=\"x\">k</b>\n"), set())
 
+    def test_footnote_reference_in_an_undefined_one_is_text(self):
+        text = "See [^the rule [^1]].\n\n[^1]: <b id=\"x\">k</b>\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
