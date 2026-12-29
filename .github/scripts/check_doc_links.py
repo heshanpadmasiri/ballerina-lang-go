@@ -72,11 +72,11 @@ REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET
 LINK_RE = re.compile(rf"\[({LINK_TEXT})\]\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
 NESTED_LINK_RE = re.compile(rf"(?<!!){LINK_RE.pattern}", re.DOTALL)
 IMAGE_REFERENCE_RE = re.compile(rf"\[({LINK_TEXT})\]\[([^\[\]]*)\]", re.DOTALL)
-# An escape, a code span, an unmatched backtick run, an autolink, a processing instruction, a CDATA section, a
-# declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
+# An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
+# CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
 INLINE_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
-    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
+    r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>|(?<![\w/])(?:(?:https?|ftp)://|www\.)\w[^\s<]*"
     r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<![a-z][^>]*>"
     rf"|(?P<html><!--.*?-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL,
