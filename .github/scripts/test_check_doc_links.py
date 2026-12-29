@@ -99,6 +99,23 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("<h2 id=Setup>Title</h2>\n<a name=api></a>\n")
         self.assertEqual(anchors, {"setup", "api"})
 
+    def test_html_element_ids_in_list_items_and_quotes_are_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "- Install\n  - Linux\n\n    <h4 id=\"nested\">Title</h4>\n\n"
+            "10. Run\n\n    <div id=\"ordered\"></div>\n\n"
+            "> <h2 id=\"quoted\">Title</h2>\n"
+        )
+        self.assertEqual(anchors, {"nested", "ordered", "quoted"})
+
+    def test_html_element_ids_in_code_inside_containers_are_ignored(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "- Install\n  - Linux:\n    ```html\n    <h2 id=\"nested\">\n    ```\n\n"
+            "1. Run\n\n       <h2 id=\"indented\">\n\n"
+            "> ```html\n> <h2 id=\"quoted\">\n> ```\n\n"
+            "Use `a\nb <h2 id=\"wrapped\">` here.\n"
+        )
+        self.assertEqual(anchors, set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

@@ -60,7 +60,17 @@ SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_ATTRIBUTE_RE = re.compile(r"\s*([^\s=>\"']+)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>\"'][^\s>]*)))?")
 HTML_ELEMENT_RE = re.compile(rf"(?<!\\)<[a-z][a-z0-9-]*(?=\s)((?:{HTML_ATTRIBUTE_RE.pattern})+)", re.IGNORECASE)
 HTML_COMMENT_RE = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
-INDENTED_CODE_RE = re.compile(r"(?:\A|(?<=\n\n))(?:(?: {4}|\t).*(?:\n+|\Z))+")
+HTML_BLOCK_RE = re.compile(
+    r" {0,3}(?:<!--|</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|"
+    r"dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|"
+    r"legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|"
+    r"tfoot|th|thead|title|tr|track|ul)(?:\s|/?>|$))",
+    re.IGNORECASE,
+)
+QUOTE_RE = re.compile(r" {0,3}> ?")
+LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|\d{1,9}[.)])(?: {1,4}(?=\S)| |$)")
+THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?:\s*\1){2,}\s*$")
+CODE_SPAN_RE = re.compile(r"(?<![\\`])(`+)(?!`)(?:(?!\n\n).)+?(?<!`)\1(?!`)", re.DOTALL)
 HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)((?:{HTML_ATTRIBUTE_RE.pattern})+)", re.IGNORECASE)
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
@@ -232,12 +242,93 @@ def markdown_text_anchors(text: str) -> set[str]:
 
 def html_element_ids(text: str) -> set[str]:
     """Return the ids of the HTML elements in Markdown text, ignoring tags inside code and comments."""
-    visible = "\n".join(INLINE_CODE_RE.sub("", line).rstrip() for _, line in markdown_text_lines(text))
-    visible = HTML_COMMENT_RE.sub("", INDENTED_CODE_RE.sub("", visible))
+    visible = HTML_COMMENT_RE.sub("", CODE_SPAN_RE.sub("", without_code_blocks(text)))
     ids = set()
     for tag in HTML_ELEMENT_RE.finditer(visible):
         ids |= html_attribute_values(tag.group(1), ("id",))
     return ids
+
+
+def without_code_blocks(text: str) -> str:
+    """Return Markdown text without code blocks and list or quote markers, with a blank line between blocks.
+
+    Backticks in HTML blocks are dropped, because they don't delimit code spans there.
+    """
+    lines: list[str] = []
+    containers: list[int | None] = []  # content offset of each open list item, None for a block quote
+    fence = None
+    html_block = None  # what ends the open HTML block: "-->" for a comment, "" for a blank line
+    in_paragraph = False
+    for line in text.splitlines():
+        rest, depth = strip_containers(line.expandtabs(4), containers)
+        if depth < len(containers):
+            fence = html_block = None
+            if not in_paragraph or starts_block(rest):
+                del containers[depth:]
+                in_paragraph = False
+                lines.append("")
+        if fence is not None:
+            marker = FENCE_RE.match(rest)
+            if marker and closes_fence(fence, marker):
+                fence = None
+            continue
+        if html_block is not None:
+            lines.append(rest.replace("`", ""))
+            if html_block in rest if html_block else not rest.strip():
+                html_block = None
+            continue
+        while not THEMATIC_BREAK_RE.match(rest) and (marker := QUOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)):
+            is_quote = marker.re is QUOTE_RE
+            containers.append(None if is_quote else max(marker.end(), len(marker[0].rstrip()) + 1))
+            rest = rest[marker.end() :]
+            in_paragraph = False
+            lines.append("")
+        if not in_paragraph and rest.startswith("    "):
+            continue
+        if starts_block(rest):
+            in_paragraph = False
+            lines.append("")
+        fence = opening_fence(rest)
+        if fence is not None:
+            continue
+        is_html_block = HTML_BLOCK_RE.match(rest) is not None
+        lines.append(rest.replace("`", "") if is_html_block else rest)
+        if is_html_block:
+            terminator = "-->" if rest.lstrip().startswith("<!--") else ""
+            html_block = None if terminator and terminator in rest else terminator
+        elif starts_block(rest):
+            lines.append("")
+        else:
+            in_paragraph = True
+    return "\n".join(lines)
+
+
+def strip_containers(line: str, containers: list[int | None]) -> tuple[str, int]:
+    """Strip the prefixes of the open containers that a line continues; return the rest and how many it continues."""
+    for depth, offset in enumerate(containers):
+        if offset is None:
+            marker = QUOTE_RE.match(line)
+            if not marker:
+                return line, depth
+            line = line[marker.end() :]
+        elif line.strip() and not line.startswith(" " * offset):
+            return line, depth
+        else:
+            line = line[offset:]
+    return line, len(containers)
+
+
+def starts_block(line: str) -> bool:
+    """Report whether a line is blank or starts a block that ends the paragraph before it."""
+    patterns = (QUOTE_RE, LIST_ITEM_RE, THEMATIC_BREAK_RE, HEADING_RE, HTML_BLOCK_RE)
+    return not line.strip() or opening_fence(line) is not None or any(pattern.match(line) for pattern in patterns)
+
+
+def opening_fence(line: str) -> str | None:
+    marker = FENCE_RE.match(line)
+    if not marker or (marker.group(1)[0] == "`" and "`" in marker.group(2)):
+        return None
+    return marker.group(1)
 
 
 def html_attribute_values(attributes: str, names: tuple[str, ...]) -> set[str]:
