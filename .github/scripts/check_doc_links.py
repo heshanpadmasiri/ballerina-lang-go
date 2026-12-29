@@ -495,6 +495,9 @@ class AnchorCollector(html.parser.HTMLParser):
 
 
 class MarkdownAnchorCollector(AnchorCollector):
+    def set_cdata_mode(self, *args: object, **kwargs: object) -> None:
+        """Keep parsing after a tag such as <script> or <title>: GitHub shows these tags as text."""
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         super().handle_starttag(tag, [(name, value) for name, value in attrs if name == "id" or tag == "a"])
 

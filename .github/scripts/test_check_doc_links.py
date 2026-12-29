@@ -151,6 +151,12 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("Example\n=======\n    <h2 id=\"x\">Title</h2>\n")
         self.assertEqual(anchors, {"example"})
 
+    def test_raw_text_tags_do_not_hide_later_anchors(self):
+        for tag in ("script", "style", "title", "textarea"):
+            for text in (f"Set <{tag}> first. <a name=\"x\"></a>\n", f"<div><{tag}>\n<a name=\"x\"></a></div>\n"):
+                with self.subTest(text=text):
+                    self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
