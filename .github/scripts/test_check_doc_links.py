@@ -186,6 +186,10 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"shown"})
 
+    def test_ids_of_tags_that_github_shows_as_text_are_ignored(self):
+        anchors = check_doc_links.markdown_text_anchors("<iframe id=\"x\"></iframe>\n\nSet <title id=\"y\"> first.\n")
+        self.assertEqual(anchors, set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

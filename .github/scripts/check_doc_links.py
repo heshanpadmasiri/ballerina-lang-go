@@ -542,11 +542,15 @@ class AnchorCollector(html.parser.HTMLParser):
 
 
 class MarkdownAnchorCollector(AnchorCollector):
+    # GitHub shows these tags as text: https://github.github.com/gfm/#disallowed-raw-html-extension-
+    TEXT_TAGS = ("title", "textarea", "style", "xmp", "iframe", "noembed", "noframes", "script", "plaintext")
+
     def set_cdata_mode(self, *args: object, **kwargs: object) -> None:
-        """Keep parsing after a tag such as <script> or <title>: GitHub shows these tags as text."""
+        """Keep parsing tags after one of TEXT_TAGS."""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        super().handle_starttag(tag, [(name, value) for name, value in attrs if name == "id" or tag == "a"])
+        if tag not in self.TEXT_TAGS:
+            super().handle_starttag(tag, [(name, value) for name, value in attrs if name == "id" or tag == "a"])
 
 
 def html_anchors(body: str) -> set[str]:
