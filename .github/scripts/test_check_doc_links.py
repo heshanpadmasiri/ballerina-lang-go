@@ -253,6 +253,10 @@ class CheckDocLinksTest(unittest.TestCase):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
         self.assertEqual(check_doc_links.markdown_text_anchors("a](`) <b id=\"x\"></b> the ` key\n"), set())
 
+    def test_tag_inside_a_tag_that_github_shows_as_text_is_an_anchor(self):
+        anchors = check_doc_links.markdown_text_anchors("<iframe id=\"y\" title=\"<b id='x'>\"></iframe>\n")
+        self.assertEqual(anchors, {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

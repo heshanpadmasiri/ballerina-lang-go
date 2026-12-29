@@ -81,6 +81,10 @@ INLINE_RE = re.compile(
     rf"|(?P<html><!--.*?-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL,
 )
+# GitHub escapes the "<" of these tags: https://github.github.com/gfm/#disallowed-raw-html-extension-
+TEXT_TAG_START_RE = re.compile(
+    r"<(?=/?(?:title|textarea|style|xmp|iframe|noembed|noframes|script|plaintext)(?:\s|/?>))", re.IGNORECASE
+)
 HTML_BLOCK_TAGS = (
     "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|"
     "fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|"
@@ -303,7 +307,7 @@ def markdown_html_anchors(text: str) -> set[str]:
         html_parts += inline_html(block[start:], labels)
     collector = MarkdownAnchorCollector()
     # Parse all blocks as one page: a comment opened in one HTML block can end in a later one.
-    collector.feed("\n".join(html_parts))
+    collector.feed(TEXT_TAG_START_RE.sub("&lt;", "\n".join(html_parts)))
     return {anchor.lower() for anchor in collector.anchors}
 
 
@@ -590,15 +594,8 @@ class AnchorCollector(html.parser.HTMLParser):
 
 
 class MarkdownAnchorCollector(AnchorCollector):
-    # GitHub shows these tags as text: https://github.github.com/gfm/#disallowed-raw-html-extension-
-    TEXT_TAGS = ("title", "textarea", "style", "xmp", "iframe", "noembed", "noframes", "script", "plaintext")
-
-    def set_cdata_mode(self, *args: object, **kwargs: object) -> None:
-        """Keep parsing tags after one of TEXT_TAGS."""
-
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag not in self.TEXT_TAGS:
-            super().handle_starttag(tag, [(name, value) for name, value in attrs if name == "id" or tag == "a"])
+        super().handle_starttag(tag, [(name, value) for name, value in attrs if name == "id" or tag == "a"])
 
 
 def html_anchors(body: str) -> set[str]:
