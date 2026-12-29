@@ -67,7 +67,7 @@ BALANCED_TEXT = r"(?:[^()\s\\]|\\.)*"
 for _ in range(32):
     BALANCED_TEXT = rf"(?:[^()\s\\]|\\.|\({BALANCED_TEXT}\))*"
 LINK_TARGET = (
-    rf"(?:<(?:[^<>\n\\]|\\.)*>|(?![<\s)]){BALANCED_TEXT})"
+    rf"(?:<(?:[^<>\n\\]|\\.)*>|(?=[^<\s)]){BALANCED_TEXT})"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
 REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE)
