@@ -68,7 +68,7 @@ LINK_TARGET = (
 )
 REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
 # An escape, a code span, an unmatched backtick run, an autolink, an image, a link's destination and title, a processing
-# instruction, a CDATA section, a declaration, a comment or a tag; only the last two can hold anchors.
+# instruction, a CDATA section, a declaration, a comment or a tag; only a tag can hold anchors.
 INLINE_HTML_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
