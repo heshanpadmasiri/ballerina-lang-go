@@ -62,16 +62,14 @@ HTML_TAG = (
     r"(?:<[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*/?>"
     r"|</[a-z][a-z0-9-]*\s*>)"
 )
-LINK_TEXT = r"(?:[^\[\]\\]|\\.|\[[^\[\]]*\])*"
 LINK_TARGET = (
     r"(?:<[^<>\n]*>|(?!<)(?:[^()\s\\]|\\.|\([^()\s]*\))+)"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
 REFERENCE_LABEL_RE = re.compile(r"^ {0,3}\[([^\[\]]+)\]:", re.MULTILINE)
 REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
-LINK_RE = re.compile(rf"\[({LINK_TEXT})\]\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
-NESTED_LINK_RE = re.compile(rf"(?<!!){LINK_RE.pattern}", re.DOTALL)
-IMAGE_REFERENCE_RE = re.compile(rf"\[({LINK_TEXT})\]\[([^\[\]]*)\]", re.DOTALL)
+LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
+LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL)
 # An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
 # CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
 INLINE_RE = re.compile(
@@ -314,27 +312,39 @@ def markdown_html_anchors(text: str) -> set[str]:
 
 def inline_html(text: str, labels: set[str]) -> list[str]:
     """Return the HTML tags and comments in inline Markdown text; labels are the document's reference labels."""
-    html_parts = []
-    link_ends: dict[int, int] = {}  # where each link ends, by the position of the bracket that closes its text
+    html_parts: list[str] = []
+    # The open brackets, like the delimiter stack of https://github.github.com/gfm/#phase-2-inline-structure:
+    # whether each opens an image, where its text starts, and how many HTML parts precede it.
+    openers: list[tuple[bool, int, int]] = []
     position = 0
     while match := INLINE_RE.search(text, position):
         position = match.end()
         if match["html"]:
             html_parts.append(match["html"])
-        elif match["bracket"] == "]":
-            position = link_ends.get(match.start(), position)
-        elif match["bracket"]:
-            opening = match.end() - 1
-            link = LINK_RE.match(text, opening)
-            if match["bracket"] == "![":
-                reference = IMAGE_REFERENCE_RE.match(text, opening)
-                if link:
-                    position = link.end()
-                elif reference and (reference[2] or reference[1]).lower() in labels:
-                    position = reference.end()
-            elif link and not NESTED_LINK_RE.search(link[1]):
-                link_ends[link.end(1)] = link.end()
+        elif match["bracket"] == "]" and openers:
+            is_image, start, parts_before = openers.pop()
+            end = link_end(text, start, match.start(), labels)
+            if end is None:
+                continue
+            position = end
+            if is_image:
+                del html_parts[parts_before:]  # the description becomes plain text
+            else:
+                openers = [opener for opener in openers if opener[0]]  # a link can't contain a link
+        elif match["bracket"] in ("[", "!["):
+            openers.append((match["bracket"] == "![", match.end(), len(html_parts)))
     return html_parts
+
+
+def link_end(text: str, start: int, close: int, labels: set[str]) -> int | None:
+    """Return where the link or image whose text is text[start:close] ends, or None if the brackets form none."""
+    destination = LINK_DESTINATION_RE.match(text, close + 1)
+    if destination:
+        return destination.end()
+    label = LINK_LABEL_RE.match(text, close + 1)
+    if label and (label[1] or text[start:close]).lower() in labels:
+        return label.end()
+    return None
 
 
 def markdown_blocks(text: str) -> list[tuple[str, str]]:

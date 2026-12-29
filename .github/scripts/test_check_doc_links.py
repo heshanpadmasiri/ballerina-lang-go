@@ -283,6 +283,16 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_underline_after_reference_definitions_is_text(self):
         self.assertIn("x", check_doc_links.markdown_text_anchors("[l]: /u\n===\n    <b id=\"x\"></b>\n"))
 
+    def test_brackets_in_code_or_nested_in_link_text_are_matched(self):
+        for text in (
+            "[the `]` key](/u \"<b id='x'>\")\n",
+            "![the `]` key <b id=\"x\">k</b>](u.png)\n",
+            "![k [a [b]] <b id=\"x\">k</b>](u.png)\n",
+            "![the ` key](k.png) <b id=\"x\">k</b> the ` key\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
