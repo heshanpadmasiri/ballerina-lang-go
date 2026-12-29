@@ -303,7 +303,8 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
             containers.pop()  # an item can start with at most one blank line
             depth = len(containers)
         is_empty_item = False
-        is_underline = in_paragraph and depth == len(containers) and SETEXT_UNDERLINE_RE.match(rest)
+        continues_paragraph = in_paragraph and depth == len(containers)
+        is_underline = continues_paragraph and SETEXT_UNDERLINE_RE.match(rest)
         if depth < len(containers):
             in_table = False
             fence = html_end = None
@@ -345,7 +346,8 @@ def markdown_blocks(text: str) -> list[tuple[str, str]]:
             if html_end is None and not in_paragraph and LONE_HTML_TAG_RE.match(rest):
                 html_end = BLANK_RE
             if html_end is None:
-                if in_paragraph and not is_underline and is_table_start(blocks[-1][1][-1], rest):
+                can_start_table = in_paragraph and continues_paragraph and not is_underline
+                if can_start_table and is_table_start(blocks[-1][1][-1], rest):
                     blocks.extend(("cell", [cell]) for cell in table_cells(blocks[-1][1].pop()))
                     in_paragraph = False
                     in_table = True

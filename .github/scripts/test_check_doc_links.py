@@ -196,6 +196,10 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"x", "y"})
 
+    def test_lazy_line_that_looks_like_a_table_delimiter_continues_the_paragraph(self):
+        anchors = check_doc_links.markdown_text_anchors("> Values\n-|\n    <a name=\"x\"></a>\n")
+        self.assertEqual(anchors, {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
