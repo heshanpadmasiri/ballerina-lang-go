@@ -382,6 +382,9 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_three_dashes_after_a_reference_definition_are_text(self):
         self.assertIn("x", check_doc_links.markdown_text_anchors("[docs]: /u\n---\n    <b id=\"x\">k</b>\n"))
 
+    def test_repeated_id_attribute_is_ignored(self):
+        self.assertEqual(check_doc_links.markdown_text_anchors("<h2 id=\"a\" id=\"b\">T</h2>\n"), {"a"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

@@ -686,7 +686,8 @@ class AnchorCollector(html.parser.HTMLParser):
 
 class MarkdownAnchorCollector(AnchorCollector):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        super().handle_starttag(tag, [(name, value) for name, value in attrs if name == "id" or tag == "a"])
+        first_attrs = dict(reversed(attrs))  # HTML ignores a repeated attribute
+        super().handle_starttag(tag, [(name, first_attrs[name]) for name in first_attrs if name == "id" or tag == "a"])
 
 
 def html_anchors(body: str) -> set[str]:
