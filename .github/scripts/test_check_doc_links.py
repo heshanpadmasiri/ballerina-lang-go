@@ -423,6 +423,13 @@ class CheckDocLinksTest(unittest.TestCase):
     def test_setext_underline_is_no_reference_destination(self):
         self.assertIn("x", check_doc_links.markdown_text_anchors("[Setup <b id=\"x\"></b>]:\n===\n"))
 
+    def test_bare_url_needs_a_valid_domain(self):
+        for url in ("http://my_host/", "https://my_host.example/", "www.my_site.com/"):
+            with self.subTest(url=url):
+                self.assertEqual(check_doc_links.markdown_text_anchors(f"Set {url}`<b id=\"x\">T</b>` here.\n"), set())
+        anchors = check_doc_links.markdown_text_anchors("https://a_b.example.com/`<b id=\"x\">T</b> the ` key\n")
+        self.assertEqual(anchors, {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

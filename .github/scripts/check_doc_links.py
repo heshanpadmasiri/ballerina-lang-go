@@ -77,12 +77,15 @@ REFERENCE_DEFINITIONS_RE = re.compile(
 )
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL | re.ASCII)
 LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL | re.ASCII)
+# A valid domain has no underscore in its last two segments: https://github.github.com/gfm/#valid-domain
+DOMAIN_CHAR = r"(?:[\w-]|[^\x00-\x7f])"
+INVALID_DOMAIN = rf"(?:{DOMAIN_CHAR}|\.)*_{DOMAIN_CHAR}*(?:\.{DOMAIN_CHAR}*)?(?!{DOMAIN_CHAR}|\.)"
 # An escape or backslash, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a
 # CDATA section, a declaration, a comment or a tag, or the start or end of a link or image; only a tag can hold anchors.
 INLINE_RE = re.compile(
     rf"{ESCAPE_OR_BACKSLASH}|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
-    r"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?:\w|[^\x00-\x7f])[^\s<]*)"
+    rf"|(?P<bare_url>(?:(?<![^\s*_~(])www\.|(?<![a-z])(?:https?|ftp)://)(?!{INVALID_DOMAIN}){DOMAIN_CHAR}[^\s<]*)"
     r"|<\?(?=.*?\?>)[^>]*>|<!\[CDATA\[(?=.*?\]\]>)[^>]*>|<!(?-i:[A-Z]+)\s[^>]*>"
     rf"|(?P<html><!--(?!-?>)(?:(?!--).)*-->|{HTML_TAG})|(?P<bracket>!?\[|\])",
     re.IGNORECASE | re.DOTALL | re.ASCII,
