@@ -67,12 +67,12 @@ LINK_TARGET = (
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
 REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: {{0,3}}\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
-# An escape, a code span, an unmatched backtick run, an autolink, a link's destination and title, a comment or a tag;
-# only the last two are HTML.
+# An escape, a code span, an unmatched backtick run, an autolink, a link's destination and title, a processing
+# instruction, a CDATA section, a declaration, a comment or a tag; only the last two can hold anchors.
 INLINE_HTML_RE = re.compile(
     r"\\.|(`+)(?!`).+?(?<!`)\1(?!`)|`+"
     r"|<(?:[a-z][a-z0-9+.-]{1,31}:[^\s<>]*|[^\s<>\"@]+@[\w.-]+)>"
-    rf"|\]\(\s*{LINK_TARGET}\s*\)"
+    rf"|\]\(\s*{LINK_TARGET}\s*\)|<\?.*?\?>|<!\[CDATA\[.*?\]\]>|<![a-z][^>]*>"
     rf"|(?P<html><!--.*?-->|{HTML_TAG})",
     re.IGNORECASE | re.DOTALL,
 )

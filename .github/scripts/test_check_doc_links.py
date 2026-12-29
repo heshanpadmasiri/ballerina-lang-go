@@ -204,6 +204,11 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("| A | B |\n|---|---|\n| `a|b` | <b id=\"x\">c</b> |\n")
         self.assertEqual(anchors, set())
 
+    def test_inline_processing_instructions_and_cdata_have_no_anchors(self):
+        for text in ("Run <?php echo \"<p id='x'>\" ?> first.\n", "Use <![CDATA[<p id=\"x\">]]> here.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
