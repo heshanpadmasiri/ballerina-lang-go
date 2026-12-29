@@ -166,7 +166,9 @@ class Container:
 
 @dataclass
 class MarkdownBlock:
-    kind: str  # "html", "code", "cell" (a table cell), "text", or "start" for the start of a container
+    # "html", "code", "cell" (a table cell), "start" (of a container), "text", or "above-table" for the text directly
+    # above a table, in which GitHub finds no reference definitions
+    kind: str
     container: Container | None
     footnote: Container | None  # the footnote it belongs to
     lines: list[str]
@@ -362,7 +364,8 @@ def markdown_html_anchors(text: str) -> set[str]:
         (block, parts)
         for index, (block, parts) in enumerate(zip(blocks, block_parts))
         # GitHub renders nothing for blank lines and reference definitions.
-        if block.kind != "text" or block.text[definitions[index].end() if index in definitions else 0 :].strip(" \t\n")
+        if block.kind not in ("text", "above-table")
+        or block.text[definitions[index].end() if index in definitions else 0 :].strip(" \t\n")
     ]
     # GitHub shows the used footnotes after all other blocks.
     page = [(block, parts) for block, parts in shown if block.footnote is None]
@@ -531,6 +534,7 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
                     cells = table_cells(blocks[-1].lines[-1])
                     if cells and len(cells) == len(table_cells(rest)):
                         blocks[-1].lines.pop()
+                        blocks[-1].kind = "above-table"
                         blocks.extend(new_block("cell", containers, cell) for cell in cells)
                         in_paragraph = False
                         columns = len(cells)

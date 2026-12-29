@@ -517,6 +517,10 @@ class CheckDocLinksTest(unittest.TestCase):
         text = "Pass <key`@my_host> then <b id=\"x\">k</b> and the ` key\n"
         self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_reference_definition_directly_above_a_table_is_text(self):
+        text = "[r]: u.png\n| A |\n|---|\n\n![<b id=x>][r]\n"
+        self.assertEqual(check_doc_links.markdown_text_anchors(text), {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
