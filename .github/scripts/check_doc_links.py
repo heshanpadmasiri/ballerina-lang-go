@@ -148,7 +148,11 @@ class Container:
     """An open block quote, list item or footnote."""
 
     offset: int | None  # how far the content of a list item or footnote is indented, None for a block quote
+    parent: Container | None
     label: str | None = None  # of a footnote
+
+    def is_inside(self, other: Container) -> bool:
+        return self.parent is not None and (self.parent is other or self.parent.is_inside(other))
 
 
 @dataclass
@@ -331,11 +335,13 @@ def markdown_html_anchors(text: str) -> set[str]:
         normalized_label(label) for match in definitions.values() for label in REFERENCE_LABEL_RE.findall(match[0])
     }
     used_footnotes: dict[str, None] = {}  # in the order of their first reference
-    first_footnotes: dict[str, Container] = {}  # by label; GitHub ignores a repeated one
+    first_footnotes: dict[str, Container] = {}  # by label, the one that ends first; GitHub ignores a repeated one
     block_parts = []
     for index, block in enumerate(blocks):
         if block.footnote:
-            first_footnotes.setdefault(block.footnote.label, block.footnote)
+            first = first_footnotes.setdefault(block.footnote.label, block.footnote)
+            if block.footnote.is_inside(first):
+                first_footnotes[block.footnote.label] = block.footnote
         if block.kind == "html":
             block_parts.append([block.text])
             continue
@@ -466,12 +472,13 @@ def markdown_blocks(text: str) -> list[MarkdownBlock]:
         if html_end is None:
             while starts_container(rest) and not (in_paragraph and LIST_CONTINUES_PARAGRAPH_RE.match(rest)):
                 marker = QUOTE_RE.match(rest) or FOOTNOTE_RE.match(rest) or LIST_ITEM_RE.match(rest)
+                parent = containers[-1] if containers else None
                 if marker.re is QUOTE_RE:
-                    containers.append(Container(None))
+                    containers.append(Container(None, parent))
                 elif marker.re is FOOTNOTE_RE:
-                    containers.append(Container(FOOTNOTE_OFFSET, normalized_label(marker[1])))
+                    containers.append(Container(FOOTNOTE_OFFSET, parent, normalized_label(marker[1])))
                 else:
-                    containers.append(Container(max(marker.end(), len(marker[0].rstrip()) + 1)))
+                    containers.append(Container(max(marker.end(), len(marker[0].rstrip()) + 1), parent))
                 blocks.append(new_block("start", containers))
                 rest = rest[marker.end() :]
                 in_paragraph = False

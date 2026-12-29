@@ -458,6 +458,12 @@ class CheckDocLinksTest(unittest.TestCase):
                 anchors = check_doc_links.markdown_text_anchors(f"See{reference}.\n\n[^1]: <b id=\"x\">k</b>\n")
                 self.assertEqual(anchors, {"x"})
 
+    def test_footnote_inside_one_with_the_same_label_wins(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "a[^1]\n\n[^1]: Outer <b id=\"y\">k</b>.\n\n    [^1]: Inner <b id=\"x\">k</b>\n"
+        )
+        self.assertEqual(anchors, {"x"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
