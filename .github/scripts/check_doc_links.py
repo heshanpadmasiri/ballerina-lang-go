@@ -70,8 +70,8 @@ LINK_TARGET = (
     rf"(?:<(?:[^<>\n\\]|\\.)*>|(?![<\s)]){BALANCED_TEXT})"
     r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?"
 )
-REFERENCE_LABEL_RE = re.compile(r"^ *\[([^\[\]]+)\]:", re.MULTILINE)
-REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: *\[[^\[\]]+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
+REFERENCE_LABEL_RE = re.compile(r"^ *\[((?:[^\[\]\\]|\\.)+)\]:", re.MULTILINE)
+REFERENCE_DEFINITIONS_RE = re.compile(rf"(?: *\[(?:[^\[\]\\]|\\.)+\]:\s*{LINK_TARGET}[^\S\n]*(?:\n|\Z))+", re.DOTALL)
 LINK_DESTINATION_RE = re.compile(rf"\(\s*(?:{LINK_TARGET})?\s*\)", re.DOTALL)
 LINK_LABEL_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]", re.DOTALL)
 # An escape, a code span, an unmatched backtick run, an autolink or bare URL, a processing instruction, a

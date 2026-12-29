@@ -362,6 +362,14 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
 
+    def test_reference_label_can_have_escaped_brackets(self):
+        for text in (
+            "[int\\[\\]]: /u \"<b id='x'>\"\n",
+            "![k <b id=\"x\">][a\\]b]\n\n[a\\]b]: u.png\n",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), set())
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
