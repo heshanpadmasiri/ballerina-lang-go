@@ -80,6 +80,18 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("<a name=\"api\" id='usage'></a>\n")
         self.assertEqual(anchors, {"api", "usage"})
 
+    def test_html_ids_on_any_element_are_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "<h2 id=\"Setup\">Title</h2>\n<div name='not-an-anchor'><p id='api'></p></div>\n"
+        )
+        self.assertEqual(anchors, {"setup", "api"})
+
+    def test_html_ids_in_code_spans_comments_and_escapes_are_not_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "`<h2 id='code'>` and \\<p id='escaped'>\n<!--\n<h2 id='comment'>\n-->\n<p id='real'></p>\n"
+        )
+        self.assertEqual(anchors, {"real"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

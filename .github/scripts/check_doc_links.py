@@ -59,7 +59,11 @@ HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_ATTRIBUTE = r"[\s/]*([^\s/>=]+)(?:\s*=\s*(\"[^\"\n]*\"|'[^'\n]*'|[^\s>\"'][^\s>]*))?"
 HTML_ATTRIBUTE_RE = re.compile(HTML_ATTRIBUTE)
-HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)(?P<attributes>(?:{HTML_ATTRIBUTE})*)", re.IGNORECASE)
+# Escapes, code spans and comments are matched first, so that tags inside them are skipped.
+HTML_TAG_RE = re.compile(
+    r"\\.|(?<!`)(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|<!--(?:-?>|(?s:.*?)-->)|"
+    rf"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?=\s)(?P<attributes>(?:{HTML_ATTRIBUTE})*)"
+)
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
 
@@ -207,11 +211,11 @@ def markdown_anchors(path: Path) -> set[str]:
 
 
 def markdown_text_anchors(text: str) -> set[str]:
-    anchors = set()
+    lines = markdown_text_lines(text)
+    anchors = html_tag_anchors("\n".join(line for _, line in lines))
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
-    for number, line in markdown_text_lines(text):
-        anchors.update(html_tag_anchors(line))
+    for number, line in lines:
         heading_text = heading_of(line, previous if previous and previous[0] == number - 1 else None)
         previous = (number, line)
         if heading_text is None:
@@ -228,11 +232,14 @@ def markdown_text_anchors(text: str) -> set[str]:
 
 
 def html_tag_anchors(text: str) -> set[str]:
-    """Return the lower-cased quoted id and name values of the <a> tags in Markdown text."""
+    """Return the lower-cased quoted ids of the HTML tags in Markdown text, and the names of its <a> tags."""
     anchors = set()
-    for tag in HTML_ANCHOR_RE.finditer(text):
+    for tag in HTML_TAG_RE.finditer(text):
+        if tag["tag"] is None:
+            continue
+        anchor_attributes = ("id", "name") if tag["tag"].lower() == "a" else ("id",)
         for name, value in HTML_ATTRIBUTE_RE.findall(tag["attributes"]):
-            if name.lower() in ("id", "name") and value[:1] in ("'", '"'):
+            if name.lower() in anchor_attributes and value[:1] in ("'", '"'):
                 anchors.add(value[1:-1].lower())
     return anchors
 
