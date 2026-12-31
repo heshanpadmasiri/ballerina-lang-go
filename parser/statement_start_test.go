@@ -32,19 +32,33 @@ func TestStatementStart(t *testing.T) {
 			"T [...r] = v;", "T[n] [a, b] = v;", "T['a] 'b = v;", `T[] \u{61}b = v;`, "T[] é = v;",
 			"T [[_, a]] = v;", "T [{a: _}] = v;", "T [error(m, ...r)] = v;", "@A T [a] = v;", "@A T[n] x = v;",
 			"T[] [a] = v;", "T[*] [{a}] = v;", "T[2][] [a] = v;",
+			"(T[]) x = v;", "(T[1]) x = v;", "(T)[] x = v;", "(T)[n][] x = v;", "(T)? x = v;", "(T|U) & V x = v;",
+			"([T, U]) x = v;", "(function () returns int) x = v;", "(T) [a, b] = v;", "() x = v;", "(1|2) x = v;",
+			"[(T)[]] x = v;", "[(T)[1]] x = v;", "[T, U...] x = v;", "[T][n] x = v;", "[T, U]? x = v;", "[T] [a] = v;",
+			"[T, U] {a} = v;", "(function () returns [T, U]) [a, b] = v;", "([@A {b: [1]} [T, U]][]) [a, b] = v;",
+			"([@m:A {b: 1} [T, U]][]) [a, b] = v;", "(T|0x1.Ap1)[1] [a] = v;",
+			"[] x = v;", `["a", 2] x = v;`, "(-1|2) x = v;", `(map<T>|"a") x = v;`, "(int) [a] = v;",
+			"(T|U)[n] [{a}] = v;", "@A (T) [a] = v;", "(record {| int a = b.c; |}[2]) [a, b] = v;",
+			"(T[]|table<U> key(a)) x = v;", "(table<T> key<U>[]) x = v;", "(map<-1|2>|stream<T, U>) [a, b] = v;",
 		},
 		cst.ASSIGNMENT_STATEMENT: {
 			"xs[1 + i] = v;", "xs[a ? b : c] = v;", "xs[let int a = 1 in a] = v;", "xs[0][1 + i].y = v;", "a:xs[1 + i] = v;",
 			"t[k1, k2].x = v;", `t["a", 2] = v;`, `xs["]"] = v;`, "xs[string `]${\"]\"}`] = v;",
 			"xs[i] = v;", `xs["a"][k1, k2] = v;`, `t[k1, k2]["a"] = v;`, "xs[1 + f(...natural { 1] a })] = v;",
 			"xs[check natural { 1] a 2] ${b} }] = v;",
+			"(a).b = v;", "(a).b[1 + 2] = v;", "(a)[1] = v;", `(a)["x"] = v;`, "(a.b)[c] = v;", "(a.b)[c()] = v;",
+			`(a["x"])[b, c] = v;`, "(a[1 + i])[b, c] = v;", "[a, [b, c], ...d] = v;",
+			"[_, {a, b: c}, error(m, c, d = e)] = v;", "[] = v;",
 		},
 		cst.COMPOUND_ASSIGNMENT_STATEMENT: {"xs[1 + i] += 1;", "xs[1 + i] |= 1;", "xs[1 + i] &= 1;", "xs[1 + i] >>>= 1;"},
 		cst.CALL_STATEMENT: {
 			"xs[-1].foo();",
+			"(a).foo();", "(a + b).foo();", "(<T>a)[1].foo();", "(let int a = 1 in a).foo();", "[1, 2].foo();",
+			"[a, b][0].foo();", "(natural { 1) a 2) b }).foo();", "(natural (m) { 1) ${b} }).foo();",
 		},
 		cst.ACTION_STATEMENT: {
 			"xs[1 + i]->foo();", "xs[1 + i]->>w;",
+			"(a)->foo();",
 		},
 	} {
 		for _, statement := range statements {

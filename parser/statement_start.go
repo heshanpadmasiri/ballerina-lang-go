@@ -19,11 +19,14 @@ package parser
 import (
 	"github.com/ballerina-nutcracker/ballerina/cst"
 	"github.com/ballerina-nutcracker/ballerina/cst/build"
+	"github.com/ballerina-nutcracker/ballerina/parser/common"
 )
 
-// A statement that starts with a name and a bracket can be a declaration, an assignment or an expression:
+// A statement that starts with a bracket, or with a name and a bracket, can be a declaration, an assignment, a
+// destructuring assignment or an expression:
 //
-//	T[n] x = v;     xs[i] = v;       xs[i].foo();
+//	T[n] x = v;     xs[i] = v;       [T, U] x = v;     [a, b] = v;
+//	(T|U) x = v;    (x).foo();
 //
 // What is in the brackets does not always tell, but the token after them does. The functions here read the source up
 // to that token, so that the statement is parsed as what it is from its first token on.
@@ -38,12 +41,15 @@ const (
 	readingDeclaration
 	// readingExpression is a statement that starts with an expression: a call, an action or an assignment.
 	readingExpression
+	// readingDestructuring is an assignment to a binding pattern.
+	readingDestructuring
 )
 
-// parseStatementByReading parses the statement at the next token if it starts with a name and brackets and what
-// follows them tells what it is.
+// parseStatementByReading parses the statement at the next token if it starts with brackets and what follows them
+// tells what it is.
 func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qualifiers []build.TransientNode) (statement build.TransientNode, ok bool) {
-	reading := b.readStatement(b.builder.ListLen(b.getAnnotations(annots)) > 0)
+	kind := b.peek().Kind()
+	reading := b.readStatement(kind, b.builder.ListLen(b.getAnnotations(annots)) > 0)
 	if reading == readingUnknown {
 		return build.TransientNode{}, false
 	}
@@ -52,25 +58,40 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	case readingDeclaration:
 		declaration, _ := b.parseVariableDeclInner(b.getAnnotations(annots), build.TransientNode{}, nil, nil, false)
 		return declaration, true
+	case readingDestructuring:
+		b.startContext(common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT)
+		return b.parseAssignmentStmtRhs(b.parseBindingPattern()), true
 	default:
 		return b.parseStatementStartWithExpr(b.getAnnotations(annots)), true
 	}
 }
 
-// readStatement finds the brackets after the name that the statement starts with.
-func (b *ballerinaParser) readStatement(annotated bool) statementReading {
-	if b.peek().Kind() == cst.OPEN_BRACKET_TOKEN {
-		return readingUnknown
+// readStatement finds the brackets of the statement that starts with a token of the given kind.
+func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) statementReading {
+	src := b.builder.Source()
+	switch kind {
+	case cst.OPEN_BRACKET_TOKEN:
+		if pos, ok := b.bracketAt(1, kind); ok {
+			return readTupleOrList(src, pos)
+		}
+	case cst.OPEN_PAREN_TOKEN:
+		if pos, ok := b.bracketAt(1, kind); ok {
+			before := probablyType
+			if annotated {
+				before = onlyType
+			}
+			return readParenthesized(src, pos, before)
+		}
+	default:
+		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
+			before := probablyVariable
+			if annotated {
+				before = onlyType // an assignment has no annotations
+			}
+			return readAfterGroups(src, pos, before, true)
+		}
 	}
-	pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN)
-	if !ok {
-		return readingUnknown
-	}
-	before := probablyVariable
-	if annotated {
-		before = onlyType // an assignment has no annotations
-	}
-	return readAfterGroups(b.builder.Source(), pos, before, true)
+	return readingUnknown
 }
 
 // bracketAt returns the offset of the token at the given position if it is the opening bracket.
@@ -94,12 +115,156 @@ func (b *ballerinaParser) afterOptionalName(at int) int {
 	return at + 1
 }
 
+// readTupleOrList is for a statement that starts with `[`: a tuple type, a list constructor or a list binding pattern.
+func readTupleOrList(src string, pos int) statementReading {
+	group, ok := matchBracket(src, pos)
+	if !ok {
+		return readingUnknown
+	}
+	next, _ := sourceTokenAt(src, group.close+1)
+	if next == sourceEqual {
+		return readPattern(src, pos)
+	}
+	// `[T] [a] = v;` cannot be an assignment to a member, a list constructor is not a variable.
+	return readAfterGroups(src, group.close+1, onlyType, canHoldTypes(src, pos))
+}
+
+// readParenthesized is for a statement that starts with `(`: a type or an expression in parentheses.
+func readParenthesized(src string, pos int, before typeOrVariable) statementReading {
+	group, ok := matchBracket(src, pos)
+	if !ok {
+		return readingUnknown
+	}
+	if next, _ := sourceTokenAt(src, group.close+1); next == sourceEqual {
+		return readingExpression
+	}
+	return readAfterGroups(src, group.close+1, before, canHoldTypes(src, pos))
+}
+
+// canHoldTypes is for brackets at the start of a statement. It returns false if there is something in them that a type
+// cannot have, such as an operator, an access to a member or a call. It does not find everything.
+func canHoldTypes(src string, open int) bool {
+	_, ok := skipPossibleTypes(src, open)
+	return ok
+}
+
+// skipPossibleTypes returns the offset after the brackets at open. ok is false if they hold something that a type
+// cannot have.
+func skipPossibleTypes(src string, open int) (next int, ok bool) {
+	beforePrevious, previous := sourceOther, sourceOpenParen
+	typeParameters := 0 // how many `<` are open
+	for pos := open + 1; ; {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, pos)
+		isStart := previous == sourceOpenParen || previous == sourcePipeOrAnd || previous == sourceComma
+		ok := true
+		switch token {
+		case sourceClose, sourceEOF:
+			return next, true
+		case sourceAccess:
+			ok = false
+		case sourceComma:
+			ok = src[open] == openBracket || typeParameters > 0
+		case sourceOperator:
+			switch src[start] {
+			case lt:
+				// `map<T>` or `table<T> key<U>`
+				ok = !isStart && (previous != sourceName || beforePrevious == sourceOperator) && byteAt(src, next) != equal
+				typeParameters++
+				token = sourceOpenParen // what follows starts a type
+			case gt:
+				ok = typeParameters > 0
+				typeParameters--
+			case plus, minus:
+				ok = isStart
+			default:
+				ok = false
+			}
+		case sourceOpenParen:
+			switch previous {
+			case sourceOther: // `function (T)`
+				next, ok = afterBracket(src, start)
+			case sourceErrorKeyword:
+				ok = false
+			case sourceName:
+				next, ok = afterBracket(src, start)
+				ok = ok && beforePrevious == sourceOperator // `table<T> key(a)`
+			default:
+				next, ok = skipPossibleTypes(src, start)
+			}
+		case sourceOpenBracket:
+			if isStart {
+				next, ok = skipPossibleTypes(src, start) // a tuple type
+				break
+			}
+			ok = isDimension(src, next)
+			next, _ = afterBracket(src, start)
+		case sourceOpenBrace:
+			next, ok = afterBracket(src, start)
+		case sourceOther:
+			switch {
+			case src[start] == openBrace: // `{| T a; |}`
+				next, ok = afterBracket(src, start)
+			case src[start] == at: // `@A T`
+				pos = skipAnnotation(src, next)
+				continue
+			case isIdentifierInitialChar(rune(src[start])):
+				keyword := keywordKind(src[start:next])
+				ok = !startsExpression(keyword)
+				if keyword == cst.RETURNS_KEYWORD {
+					token = sourceOpenParen // what follows starts a type
+				}
+			default:
+				ok = src[start] != exclamationMark && src[start] != negation
+			}
+		default:
+		}
+		if !ok {
+			return next, false
+		}
+		beforePrevious, previous, pos = previous, token, next
+	}
+}
+
+// skipAnnotation returns the offset after the annotation whose name starts at pos.
+func skipAnnotation(src string, pos int) int {
+	_, pos = sourceTokenAt(src, pos)
+	if token, next := sourceTokenAt(src, pos); token == sourceColon {
+		_, pos = sourceTokenAt(src, next)
+	}
+	if token, next := sourceTokenAt(src, pos); token == sourceOpenBrace {
+		if next, ok := afterBracket(src, next-1); ok {
+			return next
+		}
+	}
+	return pos
+}
+
+// afterBracket returns the offset after the bracket that closes the one at open.
+func afterBracket(src string, open int) (next int, ok bool) {
+	group, ok := matchBracket(src, open)
+	return group.close + 1, ok
+}
+
+// startsExpression tells if a keyword is one that an expression can start with and a type cannot.
+func startsExpression(keyword cst.SyntaxKind) bool {
+	switch keyword {
+	case cst.CHECK_KEYWORD, cst.CHECKPANIC_KEYWORD, cst.TYPEOF_KEYWORD, cst.TRAP_KEYWORD, cst.NEW_KEYWORD, cst.LET_KEYWORD,
+		cst.FROM_KEYWORD:
+		return true
+	default:
+		return false
+	}
+}
+
 // typeOrVariable is what comes before the `[...]` that readAfterGroups reads. It decides how to read `=` after them.
 type typeOrVariable uint8
 
 const (
 	// onlyType is not followed by the key of a member.
 	onlyType typeOrVariable = iota
+	// probablyType can be a variable, but `(T) [a] = v;` is read as a declaration.
+	probablyType
 	// probablyVariable can be a type, but `m[a] = v;` is read as an assignment.
 	probablyVariable
 )
@@ -232,6 +397,15 @@ func isOnlyPattern(src string, pos, end int) bool {
 func isWildcard(src string, pos int) bool {
 	token, next := sourceTokenAt(src, pos)
 	return token == sourceName && src[skipMinutiae(src, pos):next] == "_"
+}
+
+// readPattern is for brackets with `=` after them. If they are not a binding pattern, the statement has an error, and
+// readingUnknown gets the better message for it.
+func readPattern(src string, pos int) statementReading {
+	if _, ok := skipBindingPattern(src, pos); ok {
+		return readingDestructuring
+	}
+	return readingUnknown
 }
 
 // skipBindingPattern returns the offset after the binding pattern at pos. ok is false if there is none, or one with a
