@@ -11562,6 +11562,7 @@ func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDesc(qualifiers []build.Tra
 		b.endContext()
 		return b.parseAnonFuncExprOrFuncTypeDescWithComponents(qualifierList, functionKeyword, funcSignature)
 	}
+	b.endContext()
 	funcSignature = build.TransientNode{}
 	nodes := b.createFuncTypeQualNodeList(qualifiers, functionKeyword, false)
 	qualifierList = nodes[0]
