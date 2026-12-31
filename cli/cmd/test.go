@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/ballerina-nutcracker/ballerina/ast"
+	"github.com/ballerina-nutcracker/ballerina/cli/internal/executable"
 	"github.com/ballerina-nutcracker/ballerina/cli/internal/testfilter"
 	debugcommon "github.com/ballerina-nutcracker/ballerina/common"
 	_ "github.com/ballerina-nutcracker/ballerina/lib/rt"
@@ -557,6 +558,15 @@ func runTestsForModule(cmd *cobra.Command, opts *testCmdOptions, stderr io.Write
 	if len(birPkgs) == 0 {
 		return 1, testError("BIR generation failed: no BIR package produced")
 	}
+	tyEnv := project.Environment().TypeEnv()
+	if len(module.PackageInstance().Modules()) > 1 {
+		// Each module is tested in a runtime of its own, and a runtime keeps data in the BIR, so the modules
+		// cannot share it.
+		birPkgs, tyEnv, err = executable.CopyPackages(birPkgs, tyEnv)
+		if err != nil {
+			return 1, err
+		}
+	}
 
 	rootOrg := module.PackageInstance().PackageOrg().Value()
 	rootName := pkgName
@@ -568,7 +578,6 @@ func runTestsForModule(cmd *cobra.Command, opts *testCmdOptions, stderr io.Write
 		}
 	}
 
-	tyEnv := project.Environment().TypeEnv()
 	pal, cleanupSignals := palnative.NewPlatform()
 	defer cleanupSignals()
 	root := configurable.RootModule{Org: rootOrg, Package: pkgName, Module: moduleName}

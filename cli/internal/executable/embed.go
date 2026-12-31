@@ -218,6 +218,15 @@ func MarshalPayload(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env) ([]byte, erro
 	return buf, nil
 }
 
+// CopyPackages returns a copy of birPkgs, and the type environment that it uses.
+func CopyPackages(birPkgs []*bir.BIRPackage, tyEnv semtypes.Env) ([]*bir.BIRPackage, semtypes.Env, error) {
+	payload, err := MarshalPayload(birPkgs, tyEnv)
+	if err != nil {
+		return nil, nil, err
+	}
+	return unmarshalPayload(payload)
+}
+
 func unmarshalPayload(payload []byte) ([]*bir.BIRPackage, semtypes.Env, error) {
 	if len(payload) < 4 {
 		return nil, nil, fmt.Errorf("payload too short")
