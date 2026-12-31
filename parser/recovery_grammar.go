@@ -62,6 +62,12 @@ func (b *ballerinaParserErrorHandler) isEndOfObjectType(nextLookahead int) bool 
 	return slices.Contains(ends, b.tokenReader.PeekN(nextLookahead).Kind()) || slices.Contains(ends, b.tokenReader.PeekN(nextLookahead+1).Kind())
 }
 
+// isEndOfLetVariables reports whether no other variable of a let clause comes next. The parser decides that with the
+// same function.
+func (b *ballerinaParserErrorHandler) isEndOfLetVariables(nextLookahead int) bool {
+	return isEndOfLetVarDeclarations(b.tokenReader.builder, b.tokenReader.PeekN(nextLookahead), b.tokenReader.PeekN(nextLookahead+1))
+}
+
 // isImportPrefix reports whether token can be the prefix of an import. The parser has the list of predeclared prefixes.
 func (b *ballerinaParserErrorHandler) isImportPrefix(token build.TransientNode) bool {
 	return token.Kind() == cst.IDENTIFIER_TOKEN || isPredeclaredPrefix(token.Kind())
