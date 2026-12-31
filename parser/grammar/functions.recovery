@@ -307,7 +307,3 @@ fragment func-type-qualifiers =
 # A named worker has a return type as well.
 under NAMED_WORKER_DECL =
     entry( RETURNS_KEYWORD return-type => BLOCK_STMT ) ;
-
-# Contexts that other parts of the grammar also have rules for.
-shared CLOSE_BRACE CLOSE_BRACKET ELLIPSIS EXPRESSION_RHS IN_KEYWORD OPEN_BRACE OPEN_BRACKET SEMICOLON
-    VARIABLE_REF_RHS ;
