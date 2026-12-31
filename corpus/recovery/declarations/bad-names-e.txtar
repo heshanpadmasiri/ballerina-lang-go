@@ -76,3 +76,4 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
    |
 19 | int ' = 1; // @error
    |     ^^
+-- trace --

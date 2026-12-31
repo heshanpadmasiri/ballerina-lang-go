@@ -76,8 +76,8 @@ func TestRecovery(t *testing.T) {
 				t.Fatal(err)
 			}
 			sourceName := strings.TrimSuffix(filepath.Base(inputPath), ".txtar") + ".bal"
-			if len(archive.Files) < 2 || archive.Files[0].Name != sourceName || archive.Files[1].Name != "ast" {
-				t.Fatalf("expected %s and ast sections in %s", sourceName, inputPath)
+			if len(archive.Files) == 0 || archive.Files[0].Name != sourceName {
+				t.Fatalf("expected a %s section in %s", sourceName, inputPath)
 			}
 			content := string(archive.Files[0].Data)
 			sourcePath := sourceName
@@ -103,13 +103,18 @@ func TestRecovery(t *testing.T) {
 			}
 			printer := ast.PrettyPrinter{Fallback: printRecoveryFallback, DiagnosticEnv: cx.DiagnosticEnv()}
 			actualStderr := printRecoveryDiagnostics(cx, sourcePath, content)
-			compareRecoveryGolden(t, inputPath, archive, printRecoveryResult(printer, env, result, completed), actualStderr)
+			compareRecoveryGoldens(t, inputPath, archive, []txtar.File{
+				{Name: "ast", Data: []byte(printRecoveryResult(printer, env, result, completed))},
+				{Name: "stderr", Data: []byte(actualStderr)},
+			})
 			finalPhaseReached := recoveryPhaseLimit >= finalPhase
 			if finalPhaseReached {
 				testharness.ValidateErrorMarkers(t, sourcePath, content, projects.NewDiagnosticResult(cx.Diagnostics()), cx.DiagnosticEnv())
 			}
 			for _, section := range archive.Files[3:] {
 				switch section.Name {
+				case "trace":
+					// TestRecoveryTraces of the parser package compares it, in debug builds.
 				case "diagnostic-counts":
 					if finalPhaseReached {
 						assertRecoveryDiagnosticCounts(t, cx, string(section.Data))
@@ -229,33 +234,29 @@ func printRecoveryDiagnostics(cx *context.CompilerContext, sourcePath, content s
 	return normalizeIntegrationStderr(stderr.String())
 }
 
-// compareRecoveryGolden compares the ast section and the stderr section that follows it; -update rewrites both,
-// adding the stderr section when it is missing.
-func compareRecoveryGolden(t *testing.T, inputPath string, archive *txtar.Archive, actualAST, actualStderr string) {
+// compareRecoveryGoldens compares the sections after the source with goldens; -update rewrites them, adding
+// those that are missing.
+func compareRecoveryGoldens(t *testing.T, inputPath string, archive *txtar.Archive, goldens []txtar.File) {
 	t.Helper()
-	hasStderr := len(archive.Files) > 2 && archive.Files[2].Name == "stderr"
-	if *update {
-		archive.Files[1].Data = []byte(actualAST)
-		if hasStderr {
-			archive.Files[2].Data = []byte(actualStderr)
-		} else {
-			archive.Files = slices.Insert(archive.Files, 2, txtar.File{Name: "stderr", Data: []byte(actualStderr)})
+	for i, golden := range goldens {
+		section := i + 1
+		exists := len(archive.Files) > section && archive.Files[section].Name == golden.Name
+		switch {
+		case *update && exists:
+			archive.Files[section].Data = golden.Data
+		case *update:
+			archive.Files = slices.Insert(archive.Files, section, golden)
+		case !exists:
+			t.Fatalf("expected section %d of %s to be %s", section+1, inputPath, golden.Name)
+		default:
+			expected, actual := string(archive.Files[section].Data), string(golden.Data)
+			if test_util.NormalizeNewlines(expected) != test_util.NormalizeNewlines(actual) {
+				t.Errorf("recovery %s mismatch: %s\n%s", golden.Name, inputPath, test_util.FormatExpectedGot(expected, actual))
+			}
 		}
-		if test_util.UpdateTxtarArchiveIfNeeded(t, inputPath, archive.Files) {
-			t.Errorf("updated recovery golden: %s", inputPath)
-		}
-		return
 	}
-	if !hasStderr {
-		t.Fatalf("expected a stderr section after the ast section in %s", inputPath)
-	}
-	expectedAST := string(archive.Files[1].Data)
-	if test_util.NormalizeNewlines(expectedAST) != test_util.NormalizeNewlines(actualAST) {
-		t.Errorf("recovery AST mismatch: %s\n%s", inputPath, test_util.FormatExpectedGot(expectedAST, actualAST))
-	}
-	expectedStderr := string(archive.Files[2].Data)
-	if test_util.NormalizeNewlines(expectedStderr) != test_util.NormalizeNewlines(actualStderr) {
-		t.Errorf("recovery stderr mismatch: %s\n%s", inputPath, test_util.FormatExpectedGot(expectedStderr, actualStderr))
+	if *update && test_util.UpdateTxtarArchiveIfNeeded(t, inputPath, archive.Files) {
+		t.Errorf("updated recovery golden: %s", inputPath)
 	}
 }
 

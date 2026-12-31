@@ -51,3 +51,12 @@ error[SYNTAX_ERROR]: invalid token
    |
 20 |     ) values.push(18); // @error
    |     ^^^^^^^^
+-- trace --
+20:5 ")" at STATEMENT in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched, 1 removed: CALL_STMT
+  2 matched: CLOSE_BRACE, VAR_DECL_STMT, FOREACH_STMT, BLOCK_STMT
+  2 matched, 1 removed: 8 others
+  1 matched: 8 others
+  1 matched, 1 removed: NAMED_WORKER_DECL
+  0 matched: FORK_STMT
+  => remove for CALL_STMT

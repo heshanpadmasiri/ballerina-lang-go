@@ -59,3 +59,20 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 19 |     var _ = x is int ? select [ ) where ]; // @error
    |
+-- trace --
+19:24 "select" at SEMICOLON in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  1 matched, 1 removed: insert SEMICOLON, remove
+  => insert SEMICOLON
+19:24 "select" at STATEMENT in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched, 1 removed: VAR_DECL_STMT, CALL_STMT
+  1 matched, 1 removed: 18 others
+  0 matched: NAMED_WORKER_DECL, FORK_STMT, XML_NAMESPACE_DECLARATION
+  => remove for VAR_DECL_STMT
+19:33 ")" at STMT_START_BRACKETED_LIST_MEMBER in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched, 1 removed: TYPE_DESCRIPTOR
+  1 matched: LIST_BINDING_PATTERN_MEMBER
+  => insert OPEN_PARENTHESIS for TYPE_DESCRIPTOR
+19:35 "where" at TYPE_DESC_OR_EXPR_RHS in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched, 1 removed: TYPE_DESC_RHS_OR_BP_RHS, EXPRESSION_RHS
+  dead end: ASSIGN_OP
+  => remove for TYPE_DESC_RHS_OR_BP_RHS

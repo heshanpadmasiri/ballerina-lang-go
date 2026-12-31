@@ -34,3 +34,4 @@ error[SYNTAX_ERROR]: missing function name
    |
 17 | function () {} // @error
    |
+-- trace --

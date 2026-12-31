@@ -105,3 +105,14 @@ error[SYNTAX_ERROR]: missing type desc
    |
 23 |     worker w returns { // @error missing return type
    |
+-- trace --
+18:12 "{" at WORKER_NAME in NAMED_WORKER_DECL < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert WORKER_NAME
+  1 matched, 1 removed: remove
+  => insert WORKER_NAME
+23:22 "{" at TYPE_DESCRIPTOR in TYPE_DESC_IN_RETURN_TYPE_DESC < NAMED_WORKER_DECL < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: SIMPLE_TYPE_DESC_IDENTIFIER
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER
+29:17 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < BLOCK_STMT < NAMED_WORKER_DECL < FUNC_BODY_BLOCK
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

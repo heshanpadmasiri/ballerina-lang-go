@@ -97,6 +97,25 @@ fatal[UNIMPLEMENTED_ERROR]: transformTransactionStatement unimplemented
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 29 | }
    |
+-- trace --
+19:17 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < BLOCK_STMT < TRANSACTION_STMT < FUNC_BODY_BLOCK
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+20:17 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < BLOCK_STMT < TRANSACTION_STMT < FUNC_BODY_BLOCK
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+21:19 "@" at SEMICOLON in VAR_DECL_STMT < BLOCK_STMT < TRANSACTION_STMT < FUNC_BODY_BLOCK
+  2 matched, 2 removed: remove
+  1 matched: insert SEMICOLON
+  => remove
+21:21 "@" at SEMICOLON in VAR_DECL_STMT < BLOCK_STMT < TRANSACTION_STMT < FUNC_BODY_BLOCK
+  3 matched, 1 removed: remove
+  1 matched: insert SEMICOLON
+  => remove
+23:19 "G" at EXPRESSION_RHS in VAR_DECL_STMT < BLOCK_STMT < TRANSACTION_STMT < FUNC_BODY_BLOCK
+  3 matched: BINARY_OPERATOR
+  3 matched, 1 removed: SEMICOLON
+  => insert BINARY_OPERATOR
 -- diagnostic-counts --
 4 invalid token
 2 missing identifier

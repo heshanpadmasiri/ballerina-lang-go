@@ -36,3 +36,8 @@ error[SYNTAX_ERROR]: missing open brace token
    |
 17 | enum Palette RED, BLUE } // @error
    |
+-- trace --
+17:14 "RED" at OPEN_BRACE in MODULE_ENUM_DECLARATION < COMP_UNIT
+  3 matched: insert OPEN_BRACE
+  1 matched, 1 removed: remove
+  => insert OPEN_BRACE

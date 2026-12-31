@@ -75,3 +75,23 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 22 | int after = 0; // @error
    |
+-- trace --
+18:1 "const" at SEMICOLON in MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert SEMICOLON
+  2 matched, 1 removed: remove
+  => insert SEMICOLON
+19:1 "int" at SEMICOLON in CONSTANT_DECL < COMP_UNIT
+  3 matched: insert SEMICOLON
+  1 matched, 1 removed: remove
+  => insert SEMICOLON
+20:1 "listener" at SEMICOLON in VAR_DECL_STMT < COMP_UNIT
+  3 matched: insert SEMICOLON
+  2 matched, 1 removed: remove
+  => insert SEMICOLON
+21:1 "annotation" at EXPRESSION_RHS in LISTENER_DECL < COMP_UNIT
+  3 matched: SEMICOLON
+  => insert SEMICOLON
+22:1 "int" at ATTACH_POINT_END in ANNOT_ATTACH_POINTS_LIST < ANNOTATION_DECL < COMP_UNIT
+  3 matched: SEMICOLON
+  1 matched: COMMA
+  => insert SEMICOLON

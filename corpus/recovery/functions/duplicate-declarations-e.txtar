@@ -71,3 +71,20 @@ error[SYNTAX_ERROR]: missing external keyword
    |
 18 | function method() returns int; // @error duplicate declaration and missing body
    |
+-- trace --
+17:30 ";" at FUNC_BODY in FUNC_DEF < COMP_UNIT
+  2 matched: EXTERNAL_FUNC_BODY
+  2 matched, 1 removed: FUNC_BODY_BLOCK
+  => insert ASSIGN_OP for EXTERNAL_FUNC_BODY
+17:30 ";" at EXTERNAL_FUNC_BODY_OPTIONAL_ANNOTS in EXTERNAL_FUNC_BODY < FUNC_DEF < COMP_UNIT
+  3 matched: EXTERNAL_KEYWORD
+  1 matched: ANNOTATIONS
+  => insert EXTERNAL_KEYWORD
+18:30 ";" at FUNC_BODY in FUNC_DEF < COMP_UNIT
+  2 matched: EXTERNAL_FUNC_BODY
+  2 matched, 1 removed: FUNC_BODY_BLOCK
+  => insert ASSIGN_OP for EXTERNAL_FUNC_BODY
+18:30 ";" at EXTERNAL_FUNC_BODY_OPTIONAL_ANNOTS in EXTERNAL_FUNC_BODY < FUNC_DEF < COMP_UNIT
+  3 matched: EXTERNAL_KEYWORD
+  1 matched: ANNOTATIONS
+  => insert EXTERNAL_KEYWORD

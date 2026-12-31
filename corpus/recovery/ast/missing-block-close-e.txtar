@@ -53,3 +53,7 @@ error[SYNTAX_ERROR]: missing close brace token
    |
 18 |     if true { int inner = 1; else { int other = 2; } // @error
    |
+-- trace --
+18:30 "else" at STATEMENT in BLOCK_STMT < IF_BLOCK < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: CLOSE_BRACE
+  => insert CLOSE_BRACE

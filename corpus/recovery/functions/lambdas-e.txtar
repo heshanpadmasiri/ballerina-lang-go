@@ -277,3 +277,7 @@ error[SYNTAX_ERROR]: missing identifier
    |
 20 |     var c = function(int x = ) returns int => 1; // @error
    |
+-- trace --
+20:30 ")" at EXPR_START_OR_INFERRED_TYPEDESC_DEFAULT_START in DEFAULTABLE_PARAM < PARAM_LIST < ANON_FUNC_EXPRESSION < VAR_DECL_STMT
+  3 matched: EXPRESSION
+  => insert BASIC_LITERAL for EXPRESSION

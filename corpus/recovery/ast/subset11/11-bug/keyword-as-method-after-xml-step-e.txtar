@@ -42,3 +42,11 @@ error[SYNTAX_ERROR]: invalid token
    |
 18 |     xml v = x/<a>.if(1); // @error
    |                   ^^
+-- trace --
+18:19 "if" at IDENTIFIER in XML_STEP_EXTENDS < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched, 1 removed: insert IDENTIFIER, remove
+  => remove (without inserting IDENTIFIER first)
+18:21 "(" at IDENTIFIER in XML_STEP_EXTENDS < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: insert IDENTIFIER
+  1 matched, 1 removed: remove
+  => insert IDENTIFIER

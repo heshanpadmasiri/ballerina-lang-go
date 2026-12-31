@@ -30,5 +30,6 @@ error[SYNTAX_ERROR]: '_' is a keyword, and may not be used as an identifier
    |
 17 | enum _ { R } // @error
    |      ^^
+-- trace --
 -- diagnostic-counts --
 1 '_' is a keyword, and may not be used as an identifier

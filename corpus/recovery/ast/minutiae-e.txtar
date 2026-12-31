@@ -62,3 +62,4 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
    |
 20 |     { int ' = 1; int good = 2; } // @error
    |           ^^
+-- trace --

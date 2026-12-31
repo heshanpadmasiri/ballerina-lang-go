@@ -395,3 +395,7 @@ error[SYNTAX_ERROR]: missing identifier
    |
 25 |     x = foo(=1); // @error
    |
+-- trace --
+25:13 "=" at ARG_START in ARG_LIST < ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: VARIABLE_NAME
+  => insert VARIABLE_NAME

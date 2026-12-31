@@ -147,3 +147,7 @@ error[SYNTAX_ERROR]: type inclusion in object constructor
    |     ^^^^^^^^^^^^^^^^^
 21 |     resource function get path(int _) {} // @error
    |     ^^^^^^^^^
+-- trace --
+23:32 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < OBJECT_CONSTRUCTOR_MEMBER
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

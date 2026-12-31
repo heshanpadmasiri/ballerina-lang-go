@@ -166,3 +166,7 @@ error[SYNTAX_ERROR]: missing identifier
    |
 26 | function bodyOnly(int value) returns int => value + ; // @error
    |
+-- trace --
+26:53 ";" at TERMINAL_EXPRESSION in FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

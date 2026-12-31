@@ -148,3 +148,33 @@ fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
    |
 23 |     value -> worker1; // @error
    |     ^^^^^^^^^^^^^^^^
+-- trace --
+18:23 ";" at ARG_LIST_CLOSE_PAREN in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert ARG_LIST_CLOSE_PAREN
+  1 matched, 1 removed: remove
+  => insert ARG_LIST_CLOSE_PAREN
+19:26 "two" at VARIABLE_REF_RHS in MULTI_WAIT_FIELDS < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: COMMA
+  2 matched: CLOSE_BRACE
+  => insert COMMA
+24:19 "->" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+24:25 ";" at ARG_LIST_CLOSE_PAREN in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert ARG_LIST_CLOSE_PAREN
+  1 matched, 1 removed: remove
+  => insert ARG_LIST_CLOSE_PAREN
+25:19 "->" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched: BASIC_LITERAL, VARIABLE_REF, ACCESS_EXPRESSION, NEW_KEYWORD, FLUSH_KEYWORD, COMMIT_KEYWORD, TRANSACTIONAL_KEYWORD
+  1 matched: 22 others
+  1 matched, 2 removed: TYPE_CAST, LET_EXPRESSION
+  0 matched: ANON_FUNC_EXPRESSION
+  => insert BASIC_LITERAL
+25:31 ";" at ARG_LIST_CLOSE_PAREN in CLIENT_RESOURCE_ACCESS_ACTION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: insert ARG_LIST_CLOSE_PAREN
+  1 matched, 1 removed: remove
+  => insert ARG_LIST_CLOSE_PAREN
+26:25 ";" at CLOSE_PARENTHESIS in BRACED_EXPR_OR_ANON_FUNC_PARAMS < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert CLOSE_PARENTHESIS
+  1 matched, 1 removed: remove
+  => insert CLOSE_PARENTHESIS

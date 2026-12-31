@@ -115,3 +115,35 @@ fatal[UNIMPLEMENTED_ERROR]: anonymous distinct types not supported
    |
 25 | type R record { distinct error e; }; // @error
    |                 ^^^^^^^^^^^^^^^
+-- trace --
+17:11 ";" at NIL_OR_PARENTHESISED_TYPE_DESC_RHS in TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: CLOSE_PARENTHESIS
+  => insert CLOSE_PARENTHESIS
+18:17 ";" at GT in TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert GT
+  1 matched, 1 removed: remove
+  => insert GT
+19:23 ";" at STREAM_TYPE_FIRST_PARAM_RHS in TYPE_DESC_IN_STREAM_TYPE_DESC < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: GT
+  1 matched: COMMA
+  => insert GT
+20:27 ";" at CLOSE_PARENTHESIS in PARAM_LIST < FUNC_TYPE_DESC < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION
+  3 matched: insert CLOSE_PARENTHESIS
+  1 matched, 1 removed: remove
+  => insert CLOSE_PARENTHESIS
+21:17 "string" at TYPE_DESC_IN_TUPLE_RHS in TUPLE_MEMBERS < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: COMMA
+  3 matched, 1 removed: CLOSE_BRACKET
+  => insert COMMA
+22:16 ";" at CLOSE_PARENTHESIS in TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert CLOSE_PARENTHESIS
+  1 matched, 1 removed: remove
+  => insert CLOSE_PARENTHESIS
+23:17 ";" at CLOSE_BRACKET in ARRAY_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert CLOSE_BRACKET
+  1 matched, 1 removed: remove
+  => insert CLOSE_BRACKET
+24:28 ";" at GT in TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert GT
+  1 matched, 1 removed: remove
+  => insert GT

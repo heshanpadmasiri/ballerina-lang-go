@@ -176,3 +176,4 @@ error[SYNTAX_ERROR]: missing identifier
    |
 18 | type BrokenTuple [int, missing:]; // @error
    |
+-- trace --

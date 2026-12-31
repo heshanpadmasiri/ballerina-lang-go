@@ -88,3 +88,10 @@ error[SYNTAX_ERROR]: named arg followed by positional arg
    |
 20 | function positionalAfterNamed() returns int => callee(a = 1, 2); // @error
    |                                                           ^^^^
+-- trace --
+18:49 "2" at EXPRESSION_RHS in ARG_LIST < FUNC_DEF < COMP_UNIT
+  3 matched: COMMA
+  => insert COMMA
+19:59 ")" at TERMINAL_EXPRESSION in ARG_LIST < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

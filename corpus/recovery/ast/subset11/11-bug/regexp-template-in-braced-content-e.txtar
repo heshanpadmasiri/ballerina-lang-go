@@ -68,3 +68,14 @@ fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
    |
 18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
    |                                 ^^^^^^^
+-- trace --
+18:56 "; // @error a template in brac"... at EXPRESSION_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  1 matched, 1 removed: SEMICOLON
+  0 matched: 10 others
+  => insert SEMICOLON
+18:56 "; // @error a template in brac"... at STATEMENT in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched, 1 removed: CLOSE_BRACE
+  0 matched: 22 others
+  => remove for CLOSE_BRACE (without inserting CLOSE_BRACE first)
+21:1 end of file at CLOSE_BRACE in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  => insert CLOSE_BRACE (not searched)

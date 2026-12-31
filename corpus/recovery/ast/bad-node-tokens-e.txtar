@@ -71,3 +71,8 @@ error[SYNTAX_ERROR]: missing comma token
    |
 24 |     LIGHT BRIGHT = "b" // @error
    |
+-- trace --
+24:11 "BRIGHT" at ENUM_MEMBER_RHS in ENUM_MEMBER_LIST < MODULE_ENUM_DECLARATION < COMP_UNIT
+  3 matched: ENUM_MEMBER_END
+  3 matched, 1 removed: ASSIGN_OP
+  => insert COMMA for ENUM_MEMBER_END

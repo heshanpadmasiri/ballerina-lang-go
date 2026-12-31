@@ -53,3 +53,8 @@ error[SYNTAX_ERROR]: missing open brace token
    |
 18 |     if true int inner = 1; } else { int other = 2; } // @error
    |
+-- trace --
+18:13 "int" at OPEN_BRACE in BLOCK_STMT < IF_BLOCK < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: insert OPEN_BRACE
+  2 matched, 1 removed: remove
+  => insert OPEN_BRACE

@@ -135,3 +135,10 @@ error[SYNTAX_ERROR]: missing identifier
    |
 23 | type B mod:; // @error
    |
+-- trace --
+17:13 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+20:15 ";" at TERMINAL_EXPRESSION in CONSTANT_DECL < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

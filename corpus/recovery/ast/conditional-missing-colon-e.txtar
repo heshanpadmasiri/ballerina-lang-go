@@ -138,3 +138,39 @@ error[SYNTAX_ERROR]: missing identifier
    |
 23 |     var r5 = c ? @a:b {} function () {}; // @error
    |
+-- trace --
+19:21 ";" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+19:21 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+20:27 ";" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+20:27 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+21:25 ";" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+21:25 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+22:32 ";" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+22:32 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+23:40 ";" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+23:40 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

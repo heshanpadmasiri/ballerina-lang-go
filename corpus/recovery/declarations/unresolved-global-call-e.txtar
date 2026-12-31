@@ -148,3 +148,4 @@ error[SEMANTIC_ERROR]: unused variable 'unresolved'
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 19 | 
    |
+-- trace --

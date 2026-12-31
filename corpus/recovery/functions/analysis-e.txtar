@@ -308,3 +308,4 @@ error[SEMANTIC_ERROR]: unused variable 'x'
    |
 28 |     var signatureError = isolated function(int x = ordinary()) returns int => missingSignatureBody; // @error independent isolated default
    |                                            ^^^^^^^^^^^^^^^^^^
+-- trace --

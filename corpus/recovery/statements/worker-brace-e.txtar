@@ -52,3 +52,15 @@ error[SYNTAX_ERROR]: invalid token
    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 28 |         return 1;
    |
+-- trace --
+21:9 ")" at STATEMENT in BLOCK_STMT < NAMED_WORKER_DECL < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched, 1 removed: CLOSE_BRACE
+  2 matched, 1 removed: BLOCK_STMT
+  2 matched, 2 removed: CALL_STMT
+  1 matched: 18 others
+  0 matched: NAMED_WORKER_DECL, FORK_STMT
+  => remove for CLOSE_BRACE
+27:26 ")" at OPEN_BRACE in BLOCK_STMT < NAMED_WORKER_DECL < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched, 1 removed: remove
+  2 matched: insert OPEN_BRACE
+  => remove
