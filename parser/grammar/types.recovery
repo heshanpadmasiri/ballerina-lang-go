@@ -1,0 +1,273 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Type descriptors.
+
+# Tokens
+
+keywords RECORD_KEYWORD OBJECT_KEYWORD MAP_KEYWORD TABLE_KEYWORD STREAM_KEYWORD ERROR_KEYWORD ;
+
+token SIMPLE_TYPE_DESC_IDENTIFIER QUALIFIED_IDENTIFIER_START_IDENTIFIER
+                                 = IDENTIFIER_TOKEN ;
+token SIMPLE_TYPE_DESCRIPTOR     = @isSimpleTypeName insert ANY_KEYWORD ;
+token PARAMETERIZED_TYPE         = TYPEDESC_KEYWORD | FUTURE_KEYWORD | XML_KEYWORD | ERROR_KEYWORD insert ERROR_KEYWORD ;
+token KEY_KEYWORD                = keyword KEY_KEYWORD ;
+token COLON                      = COLON_TOKEN ;
+token PIPE                       = PIPE_TOKEN ;
+token BITWISE_AND_OPERATOR       = BITWISE_AND_TOKEN ;
+token UNION_OR_INTERSECTION_TOKEN = PIPE_TOKEN | BITWISE_AND_TOKEN insert PIPE_TOKEN ;
+token QUESTION_MARK              = QUESTION_MARK_TOKEN ;
+token LT STREAM_TYPE_PARAM_START_TOKEN = LT_TOKEN ;
+token GT                         = GT_TOKEN ;
+token CLOSED_RECORD_BODY_START   = OPEN_BRACE_PIPE_TOKEN ;
+token CLOSED_RECORD_BODY_END     = CLOSE_BRACE_PIPE_TOKEN ;
+token TUPLE_TYPE_DESC_START      = OPEN_BRACKET_TOKEN ;
+token PARENTHESISED_TYPE_DESC_START = OPEN_PAREN_TOKEN ;
+token DECIMAL_INTEGER_LITERAL_TOKEN = DECIMAL_INTEGER_LITERAL_TOKEN ;
+token HEX_INTEGER_LITERAL_TOKEN  = HEX_INTEGER_LITERAL_TOKEN ;
+token FIRST_OBJECT_TYPE_QUALIFIER SECOND_OBJECT_TYPE_QUALIFIER
+                                 = CLIENT_KEYWORD | ISOLATED_KEYWORD | SERVICE_KEYWORD insert OBJECT_KEYWORD ;
+
+complete TYPE_DESCRIPTOR TYPE_REFERENCE TYPE_REFERENCE_IN_TYPE_INCLUSION = IDENTIFIER_TOKEN ;
+complete OPTIONAL_TYPE_DESCRIPTOR = OPTIONAL_TYPE_DESC ;
+complete ARRAY_TYPE_DESCRIPTOR   = ARRAY_TYPE_DESC ;
+complete RECORD_FIELD            = RECORD_KEYWORD ;
+complete OBJECT_TYPE_DESCRIPTOR  = OBJECT_KEYWORD ;
+complete MAP_TYPE_DESCRIPTOR     = MAP_KEYWORD ;
+
+# Where a type can be
+
+# Each of these frames is open while its type is parsed. In a bracketed list, a member can be a type too.
+frames type-desc =
+    TYPE_DESC_BEFORE_IDENTIFIER TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY TYPE_DESC_IN_ANGLE_BRACKETS
+    TYPE_DESC_IN_ANNOTATION_DECL TYPE_DESC_IN_EXPRESSION TYPE_DESC_IN_PARAM TYPE_DESC_IN_PARENTHESIS
+    TYPE_DESC_IN_PATH_PARAM TYPE_DESC_IN_RECORD_FIELD TYPE_DESC_IN_RETURN_TYPE_DESC TYPE_DESC_IN_SERVICE
+    TYPE_DESC_IN_STREAM_TYPE_DESC TYPE_DESC_IN_TUPLE TYPE_DESC_IN_TYPE_BINDING_PATTERN TYPE_DESC_IN_TYPE_DEF
+    TYPE_REFERENCE_IN_TYPE_INCLUSION BRACKETED_LIST STMT_START_BRACKETED_LIST ;
+
+under * = TYPE_DESC_IN_ANNOTATION_DECL{ type } or-outer-type( => ANNOTATION_TAG ) ;
+under * = TYPE_DESC_BEFORE_IDENTIFIER{ type } or-outer-type( => VARIABLE_NAME ) ;
+under * = TYPE_DESC_IN_RECORD_FIELD{ type } or-outer-type( => VARIABLE_NAME ) ;
+under * = TYPE_DESC_IN_TYPE_BINDING_PATTERN{ type } or-outer-type( => BINDING_PATTERN ) ;
+under * = TYPE_DESC_IN_TYPE_DEF{ type } or-outer-type( => SEMICOLON ) ;
+under * = TYPE_DESC_IN_EXPRESSION{ type } or-outer-type( => EXPRESSION_RHS ) ;
+under * = TYPE_DESC_IN_ANGLE_BRACKETS{ type } => GT ;
+under * = TYPE_DESC_IN_TUPLE{ type } => TYPE_DESC_IN_TUPLE_RHS ;
+under * = TYPE_DESC_IN_SERVICE{ type } => OPTIONAL_ABSOLUTE_PATH ;
+under * = TYPE_DESC_IN_PATH_PARAM{ type } => PATH_PARAM_ELLIPSIS ;
+under * = TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY{ type } => BINDING_PATTERN_STARTING_IDENTIFIER ;
+under * = TYPE_DESC_IN_PARENTHESIS{ type CLOSE_PARENTHESIS } => TYPE_DESC_RHS ;
+under STMT_START_BRACKETED_LIST = entry( END_OF_TYPE_DESC => TYPE_DESC_IN_TUPLE_RHS ) ;
+under BRACKETED_LIST = entry( END_OF_TYPE_DESC => EXPRESSION_RHS ) ;
+
+fragment type =
+    TYPE_DESCRIPTOR... END_OF_TYPE_DESC ;
+
+fragment or-outer-type($rest) =
+    when( in type-desc: => TYPE_DESC_RHS | else: $rest ) ;
+
+under * =
+    TYPE_REFERENCE_IN_TYPE_INCLUSION{ qualified-name } or-outer-type( => SEMICOLON ) ;
+
+under TYPE_REFERENCE_IN_TYPE_INCLUSION =
+    entry( END_OF_TYPE_DESC <end> => SEMICOLON )
+    entry( SIMPLE_TYPE_DESC_IDENTIFIER <end> or-outer-type( => SEMICOLON ) ) ;
+
+# Types
+
+under type-desc =
+    TYPE_DESCRIPTOR(
+        ! SIMPLE_TYPE_DESC_IDENTIFIER
+      | => TYPE_REFERENCE
+      | SIMPLE_TYPE_DESCRIPTOR
+      | => OBJECT_TYPE_DESCRIPTOR
+      | => RECORD_TYPE_DESCRIPTOR
+      | MAP_TYPE_DESCRIPTOR MAP_KEYWORD => LT
+      | PARAMETERIZED_TYPE OPTIONAL_TYPE_PARAMETER( => LT | ! )
+      | TUPLE_TYPE_DESC_START => TUPLE_MEMBERS
+      | STREAM_KEYWORD => STREAM_TYPE_PARAM_START_TOKEN
+      | TABLE_KEYWORD => ROW_TYPE_PARAM
+      | => FUNC_TYPE_DESC
+      | => CONSTANT_EXPRESSION
+      | PARENTHESISED_TYPE_DESC_START => TYPE_DESC_IN_PARENTHESIS
+    )
+    TYPE_DESC_RHS(
+        ! => END_OF_TYPE_DESC
+      | => ARRAY_TYPE_DESCRIPTOR
+      | => OPTIONAL_TYPE_DESCRIPTOR
+      | PIPE => TYPE_DESCRIPTOR
+      | BITWISE_AND_OPERATOR => TYPE_DESCRIPTOR
+    ) ;
+
+under type-desc =
+    entry( UNION_OR_INTERSECTION_TOKEN => TYPE_DESCRIPTOR ) ;
+
+# The `>` in `stream<map<int>>` that ends the type parameter of the map is taken for the end of the stream type,
+# because the frame of the stream type is the innermost one there.
+under type-desc =
+    entry( LT TYPE_DESC_IN_ANGLE_BRACKETS... GT => TYPE_DESC_RHS ) ;
+
+under * =
+    entry( TYPE_DESC_WITHOUT_ISOLATED( ! => FUNC_TYPE_DESC | => OBJECT_TYPE_DESCRIPTOR ) ) ;
+
+under * =
+    OPTIONAL_TYPE_DESCRIPTOR{ QUESTION_MARK } => TYPE_DESC_RHS ;
+
+under * =
+    ARRAY_TYPE_DESCRIPTOR{
+        OPEN_BRACKET
+        ARRAY_LENGTH(
+            !
+          | DECIMAL_INTEGER_LITERAL_TOKEN
+          | HEX_INTEGER_LITERAL_TOKEN
+          | ASTERISK
+          | VARIABLE_REF...
+        )
+        CLOSE_BRACKET
+    }
+    after-bracketed-type ;
+
+under * =
+    TUPLE_MEMBERS{
+        TUPLE_MEMBER( ANNOTATIONS... => TUPLE_MEMBER | ! )
+        => TYPE_DESC_IN_TUPLE
+        entry( COMMA => TUPLE_MEMBER )
+        entry( ELLIPSIS CLOSE_BRACKET )
+    }
+    after-bracketed-type ;
+
+under * =
+    TYPE_DESC_IN_TUPLE_RHS( ! => CLOSE_BRACKET | => COMMA | => ELLIPSIS ) ;
+
+under * =
+    entry( TUPLE_TYPE_MEMBER_RHS( ! => CLOSE_BRACKET | => COMMA ) ) ;
+
+# At the start of a statement, a bracketed list can be the type of a variable or a binding pattern.
+fragment after-bracketed-type =
+    when( in STMT_START_BRACKETED_LIST: after CLOSE_BRACKET | else: => TYPE_DESC_RHS ) ;
+
+under * =
+    STREAM_TYPE_PARAM_START_TOKEN
+    TYPE_DESC_IN_STREAM_TYPE_DESC{
+        type
+        STREAM_TYPE_FIRST_PARAM_RHS( COMMA => TYPE_DESCRIPTOR | ! )
+        GT
+    }
+    when( in CLASS_DESCRIPTOR_IN_NEW_EXPR: <end> => ARG_LIST_OPEN_PAREN | else: => TYPE_DESC_RHS ) ;
+
+under * =
+    ROW_TYPE_PARAM{ LT TYPE_DESC_IN_ANGLE_BRACKETS... GT } => TABLE_TYPE_DESC_RHS ;
+
+under type-desc =
+    TABLE_TYPE_DESC_RHS(
+        KEY_KEYWORD KEY_CONSTRAINTS_RHS( ! => OPEN_PARENTHESIS | => LT )
+      | ! => TYPE_DESC_RHS
+    ) ;
+
+under type-desc =
+    entry( OPEN_PARENTHESIS <start KEY_SPECIFIER> => KEY_SPECIFIER_RHS ) ;
+
+under * =
+    entry( NIL_OR_PARENTHESISED_TYPE_DESC_RHS( ! => CLOSE_PARENTHESIS | => TYPE_DESCRIPTOR ) ) ;
+
+under type-desc =
+    entry( CLOSE_PARENTHESIS => TYPE_DESC_RHS ) ;
+
+under type-desc =
+    entry( ERROR_KEYWORD => LT ) ;
+
+# Record types
+
+under * =
+    RECORD_TYPE_DESCRIPTOR{
+        RECORD_KEYWORD
+        RECORD_BODY_START(
+            CLOSED_RECORD_BODY_START
+            RECORD_FIELD_OR_RECORD_END(
+                ! RECORD_BODY_END(
+                    CLOSED_RECORD_BODY_END <end> when( EOF_TOKEN: => EOF | else: => TYPE_DESC_RHS )
+                  | !
+                )
+              | => RECORD_FIELD
+            )
+          | ! OPEN_BRACE => RECORD_FIELD
+        )
+        CLOSE_BRACE
+    }
+    => TYPE_DESC_RHS ;
+
+under * =
+    RECORD_FIELD{
+        RECORD_FIELD_START(
+            ! TYPE_DESC_IN_RECORD_FIELD... => VARIABLE_NAME
+          | ASTERISK TYPE_REFERENCE_IN_TYPE_INCLUSION... => SEMICOLON
+          | ANNOTATIONS... RECORD_FIELD_WITHOUT_METADATA( => ASTERISK | ! => TYPE_DESC_IN_RECORD_FIELD )
+        )
+        entry(
+            VARIABLE_NAME
+            FIELD_DESCRIPTOR_RHS(
+                !
+              | QUESTION_MARK
+              | ASSIGN_OP EXPRESSION... EXPRESSION_RHS( | expression-continues )
+            )
+            SEMICOLON
+        )
+    }
+    => RECORD_FIELD_OR_RECORD_END ;
+
+under RECORD_FIELD =
+    entry( FIELD_OR_REST_DESCIPTOR_RHS( ! => VARIABLE_NAME | ELLIPSIS => VARIABLE_NAME ) ) ;
+
+# Object types
+
+under * =
+    OBJECT_TYPE_DESCRIPTOR{
+        OBJECT_TYPE_START(
+            !
+          | FIRST_OBJECT_TYPE_QUALIFIER
+            OBJECT_TYPE_WITHOUT_FIRST_QUALIFIER( ! | SECOND_OBJECT_TYPE_QUALIFIER )
+        )
+        OBJECT_KEYWORD OPEN_BRACE OBJECT_TYPE_MEMBER... CLOSE_BRACE
+    }
+    => TYPE_DESC_RHS ;
+
+# Names of types
+
+under * =
+    TYPE_REFERENCE{ qualified-name }
+    when(
+        in ERROR_CONSTRUCTOR:                          => ARG_LIST_OPEN_PAREN
+      | in OBJECT_CONSTRUCTOR:                         => OPEN_BRACE
+      | in ERROR_MATCH_PATTERN, ERROR_BINDING_PATTERN: => OPEN_PARENTHESIS
+      | in CLASS_DESCRIPTOR_IN_NEW_EXPR:               <end> => ARG_LIST_OPEN_PAREN
+      | else:                                          => TYPE_DESC_RHS
+    ) ;
+
+under type-desc =
+    entry( COLON IDENTIFIER => TYPE_DESC_RHS ) ;
+
+# The parser asks about these after a keyword that starts a type or, as in `map:Type`, is the prefix of a module.
+under * = entry( MAP_TYPE_OR_TYPE_REF( => COLON | ! => LT ) ) ;
+under * = entry( STREAM_TYPE_OR_TYPE_REF( => COLON | ! => LT ) ) ;
+under * = entry( TABLE_TYPE_OR_TYPE_REF( => COLON | ! => ROW_TYPE_PARAM ) ) ;
+under * = entry( PARAMETERIZED_TYPE_OR_TYPE_REF( => COLON | ! => OPTIONAL_TYPE_PARAMETER ) ) ;
+under * = entry( TYPE_DESC_RHS_OR_TYPE_REF( => COLON | ! => TYPE_DESC_RHS ) ) ;
+under * =
+    entry(
+        OBJECT_TYPE_OR_TYPE_REF(
+            => COLON
+          | ! OBJECT_TYPE_OBJECT_KEYWORD_RHS <start OBJECT_TYPE_DESCRIPTOR> => OPEN_BRACE
+        )
+    ) ;

@@ -61,7 +61,7 @@ choices in-list-expression-continues =
     ! => BINARY_OPERATOR | => DOT | => ANNOT_CHAINING_TOKEN | => OPTIONAL_CHAINING_TOKEN
   | => CONDITIONAL_EXPRESSION | => XML_NAVIGATE_EXPR | => MEMBER_ACCESS_KEY_EXPR ;
 
-choices statement-expression-continues =
+choices expression-continues =
     ! => BINARY_OPERATOR | => IS_KEYWORD | => DOT | => ANNOT_CHAINING_TOKEN | => OPTIONAL_CHAINING_TOKEN
   | => CONDITIONAL_EXPRESSION | => XML_NAVIGATE_EXPR | => MEMBER_ACCESS_KEY_EXPR | => RIGHT_ARROW
   | => SYNC_SEND_TOKEN ;
@@ -205,7 +205,7 @@ fragment func-def($after-name, $body) =
         # Only the parser gets to the body `=> expression;`, the search does not try it.
         entry(
             EXPR_FUNC_BODY_START EXPRESSION...
-            EXPRESSION_RHS( SEMICOLON after-definition-semicolon | statement-expression-continues )
+            EXPRESSION_RHS( SEMICOLON after-definition-semicolon | expression-continues )
         )
     } ;
 
@@ -293,7 +293,7 @@ under * =
           | STMT_LEVEL_AMBIGUOUS_FUNC_TYPE_DESC_RHS
             <end>
             when(
-                @inTypeDesc: => TYPE_DESC_RHS
+                in type-desc: => TYPE_DESC_RHS
               | else:        <switch VAR_DECL_STMT> <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> => TYPE_DESC_RHS
             )
         )
@@ -308,7 +308,9 @@ fragment func-type-qualifiers =
 under NAMED_WORKER_DECL =
     entry( RETURNS_KEYWORD return-type => BLOCK_STMT ) ;
 
-# error_handler.go still says what comes after these contexts in the rest of the language. The tokens above hold
-# there too.
-shared OPEN_PARENTHESIS CLOSE_PARENTHESIS OPEN_BRACE CLOSE_BRACE COMMA SEMICOLON ASSIGN_OP ELLIPSIS ASTERISK
-       VARIABLE_NAME ANNOTATIONS ANNOTATION_END END_OF_TYPE_DESC EXPRESSION_RHS ;
+# Contexts that other parts of the grammar also have rules for.
+shared ANNOTATIONS ANNOTATION_END ASSIGN_OP ASTERISK CLOSE_BRACE CLOSE_BRACKET CLOSE_PARENTHESIS COLON
+    COMMA DECIMAL_INTEGER_LITERAL_TOKEN ELLIPSIS ERROR_KEYWORD EXPRESSION_RHS GT IDENTIFIER
+    KEY_KEYWORD LT MAP_KEYWORD OBJECT_KEYWORD OPEN_BRACE OPEN_BRACKET OPEN_PARENTHESIS PIPE
+    QUALIFIED_IDENTIFIER_START_IDENTIFIER QUESTION_MARK SEMICOLON STREAM_KEYWORD TABLE_KEYWORD
+    VARIABLE_NAME ;

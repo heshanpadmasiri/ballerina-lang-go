@@ -763,16 +763,7 @@ var (
 	topLevelNodeWithoutMetadata                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_EOF, common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE_WITHOUT_MODIFIER, common.PARSER_RULE_CONTEXT_PUBLIC_KEYWORD}
 	topLevelNodeWithoutModifier                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_EOF, common.PARSER_RULE_CONTEXT_FUNC_DEF, common.PARSER_RULE_CONTEXT_MODULE_VAR_DECL, common.PARSER_RULE_CONTEXT_MODULE_CLASS_DEFINITION, common.PARSER_RULE_CONTEXT_SERVICE_DECL, common.PARSER_RULE_CONTEXT_LISTENER_DECL, common.PARSER_RULE_CONTEXT_MODULE_TYPE_DEFINITION, common.PARSER_RULE_CONTEXT_CONSTANT_DECL, common.PARSER_RULE_CONTEXT_ANNOTATION_DECL, common.PARSER_RULE_CONTEXT_XML_NAMESPACE_DECLARATION, common.PARSER_RULE_CONTEXT_MODULE_ENUM_DECLARATION, common.PARSER_RULE_CONTEXT_IMPORT_DECL}
 	typeOrVarName                                  = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_VARIABLE_NAME, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN}
-	fieldDescriptorRhs                             = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_SEMICOLON, common.PARSER_RULE_CONTEXT_QUESTION_MARK, common.PARSER_RULE_CONTEXT_ASSIGN_OP}
-	fieldOrRestDesciptorRhs                        = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_VARIABLE_NAME, common.PARSER_RULE_CONTEXT_ELLIPSIS}
-	recordBodyStart                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_START, common.PARSER_RULE_CONTEXT_OPEN_BRACE}
-	recordBodyEnd                                  = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_END, common.PARSER_RULE_CONTEXT_CLOSE_BRACE}
-	typeDescriptors                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESC_IDENTIFIER, common.PARSER_RULE_CONTEXT_TYPE_REFERENCE, common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESCRIPTOR, common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR, common.PARSER_RULE_CONTEXT_RECORD_TYPE_DESCRIPTOR, common.PARSER_RULE_CONTEXT_MAP_TYPE_DESCRIPTOR, common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE, common.PARSER_RULE_CONTEXT_TUPLE_TYPE_DESC_START, common.PARSER_RULE_CONTEXT_STREAM_KEYWORD, common.PARSER_RULE_CONTEXT_TABLE_KEYWORD, common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC, common.PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION, common.PARSER_RULE_CONTEXT_PARENTHESISED_TYPE_DESC_START}
-	typeDescriptorWithoutIsolated                  = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC, common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR}
 	classDescriptor                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TYPE_REFERENCE, common.PARSER_RULE_CONTEXT_STREAM_KEYWORD}
-	recordFieldOrRecordEnd                         = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_RECORD_BODY_END, common.PARSER_RULE_CONTEXT_RECORD_FIELD}
-	recordFieldStart                               = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD, common.PARSER_RULE_CONTEXT_ASTERISK, common.PARSER_RULE_CONTEXT_ANNOTATIONS}
-	recordFieldWithoutMetadata                     = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ASTERISK, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD}
 	argStartOrArgListEnd                           = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_END, common.PARSER_RULE_CONTEXT_ARG_START}
 	argStart                                       = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_VARIABLE_NAME, common.PARSER_RULE_CONTEXT_ELLIPSIS, common.PARSER_RULE_CONTEXT_EXPRESSION}
 	argEnd                                         = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_END, common.PARSER_RULE_CONTEXT_COMMA}
@@ -792,8 +783,6 @@ var (
 	objectMethodWithoutFirstQualifier              = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_FUNC_DEF, common.PARSER_RULE_CONTEXT_OBJECT_METHOD_SECOND_QUALIFIER}
 	objectMethodWithoutSecondQualifier             = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_FUNC_DEF, common.PARSER_RULE_CONTEXT_OBJECT_METHOD_THIRD_QUALIFIER}
 	objectMethodWithoutThirdQualifier              = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_FUNC_DEF, common.PARSER_RULE_CONTEXT_OBJECT_METHOD_FOURTH_QUALIFIER}
-	objectTypeStart                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD, common.PARSER_RULE_CONTEXT_FIRST_OBJECT_TYPE_QUALIFIER}
-	objectTypeWithoutFirstQualifier                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD, common.PARSER_RULE_CONTEXT_SECOND_OBJECT_TYPE_QUALIFIER}
 	objectConstructorStart                         = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD, common.PARSER_RULE_CONTEXT_FIRST_OBJECT_CONS_QUALIFIER}
 	objectConsWithoutFirstQualifier                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD, common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER}
 	objectConstructorRhs                           = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_OPEN_BRACE, common.PARSER_RULE_CONTEXT_TYPE_REFERENCE}
@@ -811,7 +800,6 @@ var (
 	specificFieldRhs                               = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_MAPPING_FIELD_END}
 	mappingFieldEnd                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_BRACE, common.PARSER_RULE_CONTEXT_COMMA}
 	constDeclRhs                                   = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TYPE_NAME_OR_VAR_NAME, common.PARSER_RULE_CONTEXT_ASSIGN_OP}
-	arrayLength                                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_BRACKET, common.PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN, common.PARSER_RULE_CONTEXT_HEX_INTEGER_LITERAL_TOKEN, common.PARSER_RULE_CONTEXT_ASTERISK, common.PARSER_RULE_CONTEXT_VARIABLE_REF}
 	stmtStartWithExprRhs                           = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_SEMICOLON, common.PARSER_RULE_CONTEXT_ASSIGN_OP, common.PARSER_RULE_CONTEXT_RIGHT_ARROW, common.PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR}
 	exprStmtRhs                                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_SEMICOLON, common.PARSER_RULE_CONTEXT_ASSIGN_OP, common.PARSER_RULE_CONTEXT_RIGHT_ARROW, common.PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR}
 	expressionStatementStart                       = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CHECKING_KEYWORD, common.PARSER_RULE_CONTEXT_OPEN_PARENTHESIS, common.PARSER_RULE_CONTEXT_START_KEYWORD, common.PARSER_RULE_CONTEXT_FLUSH_KEYWORD}
@@ -835,12 +823,8 @@ var (
 	keySpecifierRhs                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS, common.PARSER_RULE_CONTEXT_VARIABLE_NAME}
 	tableKeyRhs                                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COMMA, common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS}
 	letVarDeclStart                                = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN, common.PARSER_RULE_CONTEXT_ANNOTATIONS}
-	streamTypeFirstParamRhs                        = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COMMA, common.PARSER_RULE_CONTEXT_GT}
 	templateMember                                 = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TEMPLATE_STRING, common.PARSER_RULE_CONTEXT_INTERPOLATION_START_TOKEN, common.PARSER_RULE_CONTEXT_TEMPLATE_END}
 	templateStringRhs                              = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_INTERPOLATION_START_TOKEN, common.PARSER_RULE_CONTEXT_TEMPLATE_END}
-	keyConstraintsRhs                              = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_OPEN_PARENTHESIS, common.PARSER_RULE_CONTEXT_LT}
-	typeDescRhs                                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_END_OF_TYPE_DESC, common.PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR, common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR, common.PARSER_RULE_CONTEXT_PIPE, common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR}
-	tableTypeDescRhs                               = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_KEY_KEYWORD, common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS}
 	newKeywordRhs                                  = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN, common.PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR_IN_NEW_EXPR, common.PARSER_RULE_CONTEXT_EXPRESSION_RHS}
 	tableConstructorOrQueryStart                   = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TABLE_KEYWORD, common.PARSER_RULE_CONTEXT_STREAM_KEYWORD, common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION, common.PARSER_RULE_CONTEXT_MAP_KEYWORD}
 	tableConstructorOrQueryRhs                     = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR, common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION}
@@ -851,10 +835,7 @@ var (
 	annotationRefRhs                               = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ANNOTATION_END, common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR}
 	inferParamEndOrParenthesisEnd                  = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS, common.PARSER_RULE_CONTEXT_EXPR_FUNC_BODY_START}
 	optionalPeerWorker                             = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_PEER_WORKER_NAME, common.PARSER_RULE_CONTEXT_EXPRESSION_RHS}
-	typeDescInTupleRhs                             = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_BRACKET, common.PARSER_RULE_CONTEXT_COMMA, common.PARSER_RULE_CONTEXT_ELLIPSIS}
-	tupleTypeMemberRhs                             = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_BRACKET, common.PARSER_RULE_CONTEXT_COMMA}
 	listConstructorMemberEnd                       = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_BRACKET, common.PARSER_RULE_CONTEXT_COMMA}
-	nilOrParenthesisedTypeDescRhs                  = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS, common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR}
 	bindingPattern                                 = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_BINDING_PATTERN_STARTING_IDENTIFIER, common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN, common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN, common.PARSER_RULE_CONTEXT_ERROR_BINDING_PATTERN}
 	listBindingPatternsStart                       = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN_MEMBER, common.PARSER_RULE_CONTEXT_CLOSE_BRACKET}
 	listBindingPatternContents                     = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_BINDING_PATTERN, common.PARSER_RULE_CONTEXT_REST_BINDING_PATTERN}
@@ -944,13 +925,6 @@ var (
 	relativeResourcePathEnd                        = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_RESOURCE_ACCESSOR_DEF_OR_DECL_RHS, common.PARSER_RULE_CONTEXT_SLASH}
 	configVarDeclRhs                               = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_EXPRESSION, common.PARSER_RULE_CONTEXT_QUESTION_MARK}
 	errorConstructorRhs                            = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN, common.PARSER_RULE_CONTEXT_TYPE_REFERENCE}
-	optionalTypeParameter                          = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_LT, common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS}
-	mapTypeOrTypeRef                               = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_LT}
-	objectTypeOrTypeRef                            = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_OBJECT_TYPE_OBJECT_KEYWORD_RHS}
-	streamTypeOrTypeRef                            = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_LT}
-	tableTypeOrTypeRef                             = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_ROW_TYPE_PARAM}
-	parameterizedTypeOrTypeRef                     = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER}
-	typeDescRhsOrTypeRef                           = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS}
 	transactionStmtRhsOrTypeRef                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TYPE_REF_COLON, common.PARSER_RULE_CONTEXT_TRANSACTION_STMT_TRANSACTION_KEYWORD_RHS}
 	tableConsOrQueryExprOrVarRef                   = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_VAR_REF_COLON, common.PARSER_RULE_CONTEXT_EXPRESSION_START_TABLE_KEYWORD_RHS}
 	queryExprOrVarRef                              = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_VAR_REF_COLON, common.PARSER_RULE_CONTEXT_QUERY_CONSTRUCT_TYPE_RHS}
@@ -968,7 +942,6 @@ var (
 	optionalResourceAccessMethod                   = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_DOT, common.PARSER_RULE_CONTEXT_OPTIONAL_RESOURCE_ACCESS_ACTION_ARG_LIST}
 	optionalResourceAccessActionArgList            = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN, common.PARSER_RULE_CONTEXT_ACTION_END}
 	optionalTopLevelSemicolon                      = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE, common.PARSER_RULE_CONTEXT_SEMICOLON}
-	tupleMember                                    = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ANNOTATIONS, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE}
 	naturalExpressionStart                         = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_NATURAL_KEYWORD, common.PARSER_RULE_CONTEXT_CONST_KEYWORD}
 	optionalParenthesizedArgList                   = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN, common.PARSER_RULE_CONTEXT_OPEN_BRACE}
 )
@@ -1054,8 +1027,6 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		common.PARSER_RULE_CONTEXT_IMPORT_MODULE_NAME,
 		common.PARSER_RULE_CONTEXT_MAPPING_FIELD_NAME,
 		common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_START_IDENTIFIER,
-		common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESC_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_ANNOTATION_TAG,
 		common.PARSER_RULE_CONTEXT_NAMESPACE_PREFIX,
@@ -1077,36 +1048,24 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		return token.Kind() == cst.IDENTIFIER_TOKEN || isPredeclaredPrefix(token.Kind()), true
 	case common.PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_PREDECLARED_PREFIX:
 		return isPredeclaredPrefix(token.Kind()), true
-	case common.PARSER_RULE_CONTEXT_PARENTHESISED_TYPE_DESC_START,
-		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN:
+	case common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN:
 		return token.Kind() == cst.OPEN_PAREN_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_ARG_LIST_CLOSE_PAREN:
 		return token.Kind() == cst.CLOSE_PAREN_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESCRIPTOR:
-		return isSimpleType(token.Kind()) || token.Kind() == cst.ERROR_KEYWORD || token.Kind() == cst.STREAM_KEYWORD || token.Kind() == cst.TYPEDESC_KEYWORD, true
 	case common.PARSER_RULE_CONTEXT_BINARY_OPERATOR:
 		return b.isBinaryOperator(token), true
 	case common.PARSER_RULE_CONTEXT_ERROR_MESSAGE_BINDING_PATTERN_END_COMMA,
 		common.PARSER_RULE_CONTEXT_ERROR_MESSAGE_MATCH_PATTERN_END_COMMA:
 		return token.Kind() == cst.COMMA_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_END:
-		return token.Kind() == cst.CLOSE_BRACE_PIPE_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_START:
-		return token.Kind() == cst.OPEN_BRACE_PIPE_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_QUESTION_MARK:
-		return token.Kind() == cst.QUESTION_MARK_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_FIRST_OBJECT_CONS_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_FIRST_OBJECT_TYPE_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_TYPE_QUALIFIER:
+		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER:
 		return token.Kind() == cst.CLIENT_KEYWORD || token.Kind() == cst.ISOLATED_KEYWORD || token.Kind() == cst.SERVICE_KEYWORD, true
 	case common.PARSER_RULE_CONTEXT_FIRST_CLASS_TYPE_QUALIFIER,
 		common.PARSER_RULE_CONTEXT_SECOND_CLASS_TYPE_QUALIFIER,
 		common.PARSER_RULE_CONTEXT_THIRD_CLASS_TYPE_QUALIFIER,
 		common.PARSER_RULE_CONTEXT_FOURTH_CLASS_TYPE_QUALIFIER:
 		return token.Kind() == cst.DISTINCT_KEYWORD || token.Kind() == cst.CLIENT_KEYWORD || token.Kind() == cst.READONLY_KEYWORD || token.Kind() == cst.ISOLATED_KEYWORD || token.Kind() == cst.SERVICE_KEYWORD, true
-	case common.PARSER_RULE_CONTEXT_OPEN_BRACKET,
-		common.PARSER_RULE_CONTEXT_TUPLE_TYPE_DESC_START:
+	case common.PARSER_RULE_CONTEXT_OPEN_BRACKET:
 		return token.Kind() == cst.OPEN_BRACKET_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_CLOSE_BRACKET:
 		return token.Kind() == cst.CLOSE_BRACKET_TOKEN, true
@@ -1114,33 +1073,21 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		return token.Kind() == cst.DOT_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_BOOLEAN_LITERAL:
 		return token.Kind() == cst.TRUE_KEYWORD || token.Kind() == cst.FALSE_KEYWORD, true
-	case common.PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN:
-		return token.Kind() == cst.DECIMAL_INTEGER_LITERAL_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_SLASH,
 		common.PARSER_RULE_CONTEXT_ABSOLUTE_PATH_SINGLE_SLASH,
 		common.PARSER_RULE_CONTEXT_RESOURCE_METHOD_CALL_SLASH_TOKEN:
 		return token.Kind() == cst.SLASH_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_BASIC_LITERAL:
 		return b.isBasicLiteral(token.Kind()), true
-	case common.PARSER_RULE_CONTEXT_COLON,
-		common.PARSER_RULE_CONTEXT_VAR_REF_COLON,
+	case common.PARSER_RULE_CONTEXT_VAR_REF_COLON,
 		common.PARSER_RULE_CONTEXT_TYPE_REF_COLON:
 		return token.Kind() == cst.COLON_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_STRING_LITERAL_TOKEN:
 		return token.Kind() == cst.STRING_LITERAL_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_UNARY_OPERATOR:
 		return b.isUnaryOperator(token), true
-	case common.PARSER_RULE_CONTEXT_HEX_INTEGER_LITERAL_TOKEN:
-		return token.Kind() == cst.HEX_INTEGER_LITERAL_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_RIGHT_ARROW:
 		return token.Kind() == cst.RIGHT_ARROW_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE:
-		return isParameterizedTypeToken(token.Kind()), true
-	case common.PARSER_RULE_CONTEXT_LT,
-		common.PARSER_RULE_CONTEXT_STREAM_TYPE_PARAM_START_TOKEN:
-		return token.Kind() == cst.LT_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_GT:
-		return token.Kind() == cst.GT_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_FIELD_IDENT:
 		return token.Kind() == cst.FIELD_KEYWORD, true
 	case common.PARSER_RULE_CONTEXT_FUNCTION_IDENT:
@@ -1161,12 +1108,8 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		return token.Kind() == cst.DECIMAL_FLOATING_POINT_LITERAL_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_HEX_FLOATING_POINT_LITERAL_TOKEN:
 		return token.Kind() == cst.HEX_FLOATING_POINT_LITERAL_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_PIPE:
-		return token.Kind() == cst.PIPE_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_TEMPLATE_START, common.PARSER_RULE_CONTEXT_TEMPLATE_END:
 		return token.Kind() == cst.BACKTICK_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR:
-		return token.Kind() == cst.BITWISE_AND_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_RIGHT_DOUBLE_ARROW:
 		return token.Kind() == cst.RIGHT_DOUBLE_ARROW_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_PLUS_TOKEN:
@@ -1189,8 +1132,6 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		return token.Kind() == cst.TRANSACTIONAL_KEYWORD, true
 	case common.PARSER_RULE_CONTEXT_SERVICE_DECL_QUALIFIER:
 		return token.Kind() == cst.ISOLATED_KEYWORD, true
-	case common.PARSER_RULE_CONTEXT_UNION_OR_INTERSECTION_TOKEN:
-		return token.Kind() == cst.PIPE_TOKEN || token.Kind() == cst.BITWISE_AND_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_DOT_LT_TOKEN:
 		return token.Kind() == cst.DOT_LT_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_SLASH_LT_TOKEN:
@@ -1199,8 +1140,6 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		return token.Kind() == cst.DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN, true
 	case common.PARSER_RULE_CONTEXT_SLASH_ASTERISK_TOKEN:
 		return token.Kind() == cst.SLASH_ASTERISK_TOKEN, true
-	case common.PARSER_RULE_CONTEXT_KEY_KEYWORD:
-		return token.Kind() == cst.KEY_KEYWORD || isKeyKeyword(b.tokenReader.builder, token), true
 	case common.PARSER_RULE_CONTEXT_NATURAL_KEYWORD:
 		return token.Kind() == cst.NATURAL_KEYWORD || isNaturalKeyword(b.tokenReader.builder, token), true
 	case common.PARSER_RULE_CONTEXT_VAR_KEYWORD:
@@ -1264,9 +1203,7 @@ func (b *ballerinaParserErrorHandler) isKeyword(currentCtx common.ParserRuleCont
 		common.PARSER_RULE_CONTEXT_ROLLBACK_KEYWORD,
 		common.PARSER_RULE_CONTEXT_ENUM_KEYWORD,
 		common.PARSER_RULE_CONTEXT_MATCH_KEYWORD,
-		common.PARSER_RULE_CONTEXT_RECORD_KEYWORD,
 		common.PARSER_RULE_CONTEXT_TYPE_KEYWORD,
-		common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD,
 		common.PARSER_RULE_CONTEXT_ABSTRACT_KEYWORD,
 		common.PARSER_RULE_CONTEXT_CLIENT_KEYWORD,
 		common.PARSER_RULE_CONTEXT_IF_KEYWORD,
@@ -1296,11 +1233,7 @@ func (b *ballerinaParserErrorHandler) isKeyword(currentCtx common.ParserRuleCont
 		common.PARSER_RULE_CONTEXT_TRAP_KEYWORD,
 		common.PARSER_RULE_CONTEXT_FOREACH_KEYWORD,
 		common.PARSER_RULE_CONTEXT_IN_KEYWORD,
-		common.PARSER_RULE_CONTEXT_TABLE_KEYWORD,
-		common.PARSER_RULE_CONTEXT_KEY_KEYWORD,
-		common.PARSER_RULE_CONTEXT_ERROR_KEYWORD,
 		common.PARSER_RULE_CONTEXT_LET_KEYWORD,
-		common.PARSER_RULE_CONTEXT_STREAM_KEYWORD,
 		common.PARSER_RULE_CONTEXT_XML_KEYWORD,
 		common.PARSER_RULE_CONTEXT_RE_KEYWORD,
 		common.PARSER_RULE_CONTEXT_STRING_KEYWORD,
@@ -1313,7 +1246,6 @@ func (b *ballerinaParserErrorHandler) isKeyword(currentCtx common.ParserRuleCont
 		common.PARSER_RULE_CONTEXT_JOIN_KEYWORD,
 		common.PARSER_RULE_CONTEXT_OUTER_KEYWORD,
 		common.PARSER_RULE_CONTEXT_CLASS_KEYWORD,
-		common.PARSER_RULE_CONTEXT_MAP_KEYWORD,
 		common.PARSER_RULE_CONTEXT_COLLECT_KEYWORD,
 		common.PARSER_RULE_CONTEXT_NATURAL_KEYWORD:
 		return true
@@ -1338,15 +1270,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_STATEMENT,
 		common.PARSER_RULE_CONTEXT_STATEMENT_WITHOUT_ANNOTS,
 		common.PARSER_RULE_CONTEXT_TYPE_NAME_OR_VAR_NAME,
-		common.PARSER_RULE_CONTEXT_FIELD_DESCRIPTOR_RHS,
-		common.PARSER_RULE_CONTEXT_FIELD_OR_REST_DESCIPTOR_RHS,
-		common.PARSER_RULE_CONTEXT_RECORD_BODY_END,
-		common.PARSER_RULE_CONTEXT_RECORD_BODY_START,
-		common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_WITHOUT_ISOLATED,
-		common.PARSER_RULE_CONTEXT_RECORD_FIELD_OR_RECORD_END,
-		common.PARSER_RULE_CONTEXT_RECORD_FIELD_START,
-		common.PARSER_RULE_CONTEXT_RECORD_FIELD_WITHOUT_METADATA,
 		common.PARSER_RULE_CONTEXT_ARG_START,
 		common.PARSER_RULE_CONTEXT_ARG_START_OR_ARG_LIST_END,
 		common.PARSER_RULE_CONTEXT_NAMED_OR_POSITIONAL_ARG_RHS,
@@ -1359,7 +1282,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_OBJECT_METHOD_START,
 		common.PARSER_RULE_CONTEXT_OBJECT_FUNC_OR_FIELD,
 		common.PARSER_RULE_CONTEXT_OBJECT_FUNC_OR_FIELD_WITHOUT_VISIBILITY,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_START,
 		common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_START,
 		common.PARSER_RULE_CONTEXT_ELSE_BLOCK,
 		common.PARSER_RULE_CONTEXT_ELSE_BODY,
@@ -1376,7 +1298,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_OPTIONAL_ABSOLUTE_PATH,
 		common.PARSER_RULE_CONTEXT_CONST_DECL_TYPE,
 		common.PARSER_RULE_CONTEXT_CONST_DECL_RHS,
-		common.PARSER_RULE_CONTEXT_ARRAY_LENGTH,
 		common.PARSER_RULE_CONTEXT_STMT_START_WITH_EXPR_RHS,
 		common.PARSER_RULE_CONTEXT_EXPR_STMT_RHS,
 		common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT_START,
@@ -1388,7 +1309,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_ATTACH_POINT_END,
 		common.PARSER_RULE_CONTEXT_XML_NAMESPACE_PREFIX_DECL,
 		common.PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION_START,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS,
 		common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_FIRST_MEMBER,
 		common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER,
 		common.PARSER_RULE_CONTEXT_TYPE_CAST_PARAM,
@@ -1400,7 +1320,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_TABLE_KEY_RHS,
 		common.PARSER_RULE_CONTEXT_LET_VAR_DECL_START,
 		common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST_END,
-		common.PARSER_RULE_CONTEXT_STREAM_TYPE_FIRST_PARAM_RHS,
 		common.PARSER_RULE_CONTEXT_TEMPLATE_MEMBER,
 		common.PARSER_RULE_CONTEXT_TEMPLATE_STRING_RHS,
 		common.PARSER_RULE_CONTEXT_WORKER_NAME_RHS,
@@ -1411,8 +1330,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN_MEMBER,
 		common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN_END,
 		common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN_MEMBER,
-		common.PARSER_RULE_CONTEXT_KEY_CONSTRAINTS_RHS,
-		common.PARSER_RULE_CONTEXT_TABLE_TYPE_DESC_RHS,
 		common.PARSER_RULE_CONTEXT_NEW_KEYWORD_RHS,
 		common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_START,
 		common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_RHS,
@@ -1421,10 +1338,7 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_ANON_FUNC_PARAM_RHS,
 		common.PARSER_RULE_CONTEXT_ANNOTATION_REF_RHS,
 		common.PARSER_RULE_CONTEXT_INFER_PARAM_END_OR_PARENTHESIS_END,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE_RHS,
-		common.PARSER_RULE_CONTEXT_TUPLE_TYPE_MEMBER_RHS,
 		common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER_END,
-		common.PARSER_RULE_CONTEXT_NIL_OR_PARENTHESISED_TYPE_DESC_RHS,
 		common.PARSER_RULE_CONTEXT_REMOTE_OR_RESOURCE_CALL_OR_ASYNC_SEND_RHS,
 		common.PARSER_RULE_CONTEXT_REMOTE_CALL_OR_ASYNC_SEND_END,
 		common.PARSER_RULE_CONTEXT_RECEIVE_WORKERS,
@@ -1508,17 +1422,9 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_PATH_PARAM_ELLIPSIS,
 		common.PARSER_RULE_CONTEXT_OPTIONAL_PATH_PARAM_NAME,
 		common.PARSER_RULE_CONTEXT_OBJECT_CONS_WITHOUT_FIRST_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_WITHOUT_FIRST_QUALIFIER,
 		common.PARSER_RULE_CONTEXT_CONFIG_VAR_DECL_RHS,
 		common.PARSER_RULE_CONTEXT_SERVICE_DECL_START,
 		common.PARSER_RULE_CONTEXT_ERROR_CONSTRUCTOR_RHS,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER,
-		common.PARSER_RULE_CONTEXT_MAP_TYPE_OR_TYPE_REF,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_OR_TYPE_REF,
-		common.PARSER_RULE_CONTEXT_STREAM_TYPE_OR_TYPE_REF,
-		common.PARSER_RULE_CONTEXT_TABLE_TYPE_OR_TYPE_REF,
-		common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE_OR_TYPE_REF,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS_OR_TYPE_REF,
 		common.PARSER_RULE_CONTEXT_TRANSACTION_STMT_RHS_OR_TYPE_REF,
 		common.PARSER_RULE_CONTEXT_TABLE_CONS_OR_QUERY_EXPR_OR_VAR_REF,
 		common.PARSER_RULE_CONTEXT_QUERY_EXPR_OR_VAR_REF,
@@ -1542,7 +1448,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_OPTIONAL_RESOURCE_ACCESS_METHOD,
 		common.PARSER_RULE_CONTEXT_OPTIONAL_RESOURCE_ACCESS_ACTION_ARG_LIST,
 		common.PARSER_RULE_CONTEXT_OPTIONAL_TOP_LEVEL_SEMICOLON,
-		common.PARSER_RULE_CONTEXT_TUPLE_MEMBER,
 		common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT,
 		common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT_END,
 		common.PARSER_RULE_CONTEXT_RESULT_CLAUSE,
@@ -1579,23 +1484,8 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_VAR_DECL_STMT
 	case common.PARSER_RULE_CONTEXT_TYPE_NAME_OR_VAR_NAME:
 		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
-	case common.PARSER_RULE_CONTEXT_FIELD_DESCRIPTOR_RHS:
-		return common.PARSER_RULE_CONTEXT_SEMICOLON
-	case common.PARSER_RULE_CONTEXT_FIELD_OR_REST_DESCIPTOR_RHS:
-		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
-	case common.PARSER_RULE_CONTEXT_RECORD_BODY_END:
-		return common.PARSER_RULE_CONTEXT_CLOSE_BRACE
-	case common.PARSER_RULE_CONTEXT_RECORD_BODY_START, common.PARSER_RULE_CONTEXT_OPTIONAL_PARENTHESIZED_ARG_LIST:
+	case common.PARSER_RULE_CONTEXT_OPTIONAL_PARENTHESIZED_ARG_LIST:
 		return common.PARSER_RULE_CONTEXT_OPEN_BRACE
-	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESC_IDENTIFIER
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_WITHOUT_ISOLATED:
-		return common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD_OR_RECORD_END:
-		return common.PARSER_RULE_CONTEXT_RECORD_BODY_END
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD_START,
-		common.PARSER_RULE_CONTEXT_RECORD_FIELD_WITHOUT_METADATA:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD
 	case common.PARSER_RULE_CONTEXT_ARG_START:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION
 	case common.PARSER_RULE_CONTEXT_ARG_START_OR_ARG_LIST_END:
@@ -1619,8 +1509,7 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_OBJECT_FUNC_OR_FIELD_WITHOUT_VISIBILITY
 	case common.PARSER_RULE_CONTEXT_OBJECT_FUNC_OR_FIELD_WITHOUT_VISIBILITY:
 		return common.PARSER_RULE_CONTEXT_OBJECT_FIELD_START
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_START,
-		common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_START:
+	case common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_START:
 		return common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD
 	case common.PARSER_RULE_CONTEXT_ELSE_BLOCK:
 		return common.PARSER_RULE_CONTEXT_STATEMENT
@@ -1651,8 +1540,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
 	case common.PARSER_RULE_CONTEXT_CONST_DECL_RHS:
 		return common.PARSER_RULE_CONTEXT_ASSIGN_OP
-	case common.PARSER_RULE_CONTEXT_ARRAY_LENGTH:
-		return common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
 	case common.PARSER_RULE_CONTEXT_STMT_START_WITH_EXPR_RHS,
 		common.PARSER_RULE_CONTEXT_EXPR_STMT_RHS:
 		return common.PARSER_RULE_CONTEXT_SEMICOLON
@@ -1674,8 +1561,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_SEMICOLON
 	case common.PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION_START:
 		return common.PARSER_RULE_CONTEXT_VARIABLE_REF
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS:
-		return common.PARSER_RULE_CONTEXT_END_OF_TYPE_DESC
 	case common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_FIRST_MEMBER:
 		return common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
 	case common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER:
@@ -1696,8 +1581,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_GROUP_BY_CLAUSE_END
 	case common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT:
 		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
-	case common.PARSER_RULE_CONTEXT_STREAM_TYPE_FIRST_PARAM_RHS:
-		return common.PARSER_RULE_CONTEXT_GT
 	case common.PARSER_RULE_CONTEXT_TEMPLATE_MEMBER, common.PARSER_RULE_CONTEXT_TEMPLATE_STRING_RHS:
 		return common.PARSER_RULE_CONTEXT_TEMPLATE_END
 	case common.PARSER_RULE_CONTEXT_WORKER_NAME_RHS:
@@ -1715,10 +1598,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_CLOSE_BRACE
 	case common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN_MEMBER:
 		return common.PARSER_RULE_CONTEXT_FIELD_BINDING_PATTERN
-	case common.PARSER_RULE_CONTEXT_KEY_CONSTRAINTS_RHS:
-		return common.PARSER_RULE_CONTEXT_OPEN_PARENTHESIS
-	case common.PARSER_RULE_CONTEXT_TABLE_TYPE_DESC_RHS:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 	case common.PARSER_RULE_CONTEXT_NEW_KEYWORD_RHS:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION_RHS
 	case common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_START:
@@ -1734,14 +1613,8 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_ANNOTATION_END
 	case common.PARSER_RULE_CONTEXT_INFER_PARAM_END_OR_PARENTHESIS_END:
 		return common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE_RHS:
-		return common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
-	case common.PARSER_RULE_CONTEXT_TUPLE_TYPE_MEMBER_RHS:
-		return common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
 	case common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER_END:
 		return common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
-	case common.PARSER_RULE_CONTEXT_NIL_OR_PARENTHESISED_TYPE_DESC_RHS:
-		return common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS
 	case common.PARSER_RULE_CONTEXT_REMOTE_OR_RESOURCE_CALL_OR_ASYNC_SEND_RHS:
 		return common.PARSER_RULE_CONTEXT_PEER_WORKER_NAME
 	case common.PARSER_RULE_CONTEXT_REMOTE_CALL_OR_ASYNC_SEND_END:
@@ -1894,8 +1767,7 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 	case common.PARSER_RULE_CONTEXT_PATH_PARAM_ELLIPSIS,
 		common.PARSER_RULE_CONTEXT_OPTIONAL_PATH_PARAM_NAME:
 		return common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
-	case common.PARSER_RULE_CONTEXT_OBJECT_CONS_WITHOUT_FIRST_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_WITHOUT_FIRST_QUALIFIER:
+	case common.PARSER_RULE_CONTEXT_OBJECT_CONS_WITHOUT_FIRST_QUALIFIER:
 		return common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD
 	case common.PARSER_RULE_CONTEXT_CONFIG_VAR_DECL_RHS:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION
@@ -1903,20 +1775,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_SERVICE_KEYWORD
 	case common.PARSER_RULE_CONTEXT_ERROR_CONSTRUCTOR_RHS:
 		return common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN
-	case common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-	case common.PARSER_RULE_CONTEXT_MAP_TYPE_OR_TYPE_REF:
-		return common.PARSER_RULE_CONTEXT_LT
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_OR_TYPE_REF:
-		return common.PARSER_RULE_CONTEXT_OBJECT_TYPE_OBJECT_KEYWORD_RHS
-	case common.PARSER_RULE_CONTEXT_STREAM_TYPE_OR_TYPE_REF:
-		return common.PARSER_RULE_CONTEXT_LT
-	case common.PARSER_RULE_CONTEXT_TABLE_TYPE_OR_TYPE_REF:
-		return common.PARSER_RULE_CONTEXT_ROW_TYPE_PARAM
-	case common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE_OR_TYPE_REF:
-		return common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS_OR_TYPE_REF:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 	case common.PARSER_RULE_CONTEXT_TRANSACTION_STMT_RHS_OR_TYPE_REF:
 		return common.PARSER_RULE_CONTEXT_TRANSACTION_STMT_TRANSACTION_KEYWORD_RHS
 	case common.PARSER_RULE_CONTEXT_TABLE_CONS_OR_QUERY_EXPR_OR_VAR_REF:
@@ -1956,8 +1814,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 		return common.PARSER_RULE_CONTEXT_ACTION_END
 	case common.PARSER_RULE_CONTEXT_OPTIONAL_TOP_LEVEL_SEMICOLON:
 		return common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE
-	case common.PARSER_RULE_CONTEXT_TUPLE_MEMBER:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE
 	case common.PARSER_RULE_CONTEXT_RESULT_CLAUSE:
 		return common.PARSER_RULE_CONTEXT_SELECT_CLAUSE
 	case common.PARSER_RULE_CONTEXT_SINGLE_OR_ALTERNATE_WORKER_SEPARATOR:
@@ -1996,30 +1852,8 @@ func (b *ballerinaParserErrorHandler) seekInHandWrittenAlternatives(currentCtx c
 		alternativeRules = topLevelNodeWithoutModifier
 	case common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE_WITHOUT_METADATA:
 		alternativeRules = topLevelNodeWithoutMetadata
-	case common.PARSER_RULE_CONTEXT_FIELD_DESCRIPTOR_RHS:
-		alternativeRules = fieldDescriptorRhs
-	case common.PARSER_RULE_CONTEXT_FIELD_OR_REST_DESCIPTOR_RHS:
-		alternativeRules = fieldOrRestDesciptorRhs
-	case common.PARSER_RULE_CONTEXT_RECORD_BODY_END:
-		alternativeRules = recordBodyEnd
-	case common.PARSER_RULE_CONTEXT_RECORD_BODY_START:
-		alternativeRules = recordBodyStart
-	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
-		if !b.isInTypeDescContext() {
-			abandonPath("assertion failed")
-			return nil
-		}
-		alternativeRules = typeDescriptors
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_WITHOUT_ISOLATED:
-		alternativeRules = typeDescriptorWithoutIsolated
 	case common.PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR:
 		alternativeRules = classDescriptor
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD_OR_RECORD_END:
-		alternativeRules = recordFieldOrRecordEnd
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD_START:
-		alternativeRules = recordFieldStart
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD_WITHOUT_METADATA:
-		alternativeRules = recordFieldWithoutMetadata
 	case common.PARSER_RULE_CONTEXT_CLASS_MEMBER_OR_OBJECT_MEMBER_START:
 		alternativeRules = classMemberOrObjectMemberStart
 	case common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_MEMBER_START:
@@ -2044,8 +1878,6 @@ func (b *ballerinaParserErrorHandler) seekInHandWrittenAlternatives(currentCtx c
 		alternativeRules = objectFuncOrField
 	case common.PARSER_RULE_CONTEXT_OBJECT_FUNC_OR_FIELD_WITHOUT_VISIBILITY:
 		alternativeRules = objectFuncOrFieldWithoutVisibility
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_START:
-		alternativeRules = objectTypeStart
 	case common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_START:
 		alternativeRules = objectConstructorStart
 	case common.PARSER_RULE_CONTEXT_IMPORT_PREFIX_DECL:
@@ -2124,20 +1956,6 @@ func (b *ballerinaParserErrorHandler) seekInHandWrittenAlternatives(currentCtx c
 		alternativeRules = relativeResourcePathEnd
 	case common.PARSER_RULE_CONTEXT_SERVICE_DECL_START:
 		alternativeRules = serviceDeclStart
-	case common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER:
-		alternativeRules = optionalTypeParameter
-	case common.PARSER_RULE_CONTEXT_MAP_TYPE_OR_TYPE_REF:
-		alternativeRules = mapTypeOrTypeRef
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_OR_TYPE_REF:
-		alternativeRules = objectTypeOrTypeRef
-	case common.PARSER_RULE_CONTEXT_STREAM_TYPE_OR_TYPE_REF:
-		alternativeRules = streamTypeOrTypeRef
-	case common.PARSER_RULE_CONTEXT_TABLE_TYPE_OR_TYPE_REF:
-		alternativeRules = tableTypeOrTypeRef
-	case common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE_OR_TYPE_REF:
-		alternativeRules = parameterizedTypeOrTypeRef
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS_OR_TYPE_REF:
-		alternativeRules = typeDescRhsOrTypeRef
 	case common.PARSER_RULE_CONTEXT_TRANSACTION_STMT_RHS_OR_TYPE_REF:
 		alternativeRules = transactionStmtRhsOrTypeRef
 	case common.PARSER_RULE_CONTEXT_TABLE_CONS_OR_QUERY_EXPR_OR_VAR_REF:
@@ -2154,16 +1972,12 @@ func (b *ballerinaParserErrorHandler) seekInHandWrittenAlternatives(currentCtx c
 		alternativeRules = moduleVarWithoutFirstQual
 	case common.PARSER_RULE_CONTEXT_MODULE_VAR_WITHOUT_SECOND_QUAL:
 		alternativeRules = moduleVarWithoutSecondQual
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_WITHOUT_FIRST_QUALIFIER:
-		alternativeRules = objectTypeWithoutFirstQualifier
 	case common.PARSER_RULE_CONTEXT_TYPE_CAST_PARAM_START_OR_INFERRED_TYPEDESC_DEFAULT_END:
 		alternativeRules = typeCastParamStartOrInferredTypedescDefaultEnd
 	case common.PARSER_RULE_CONTEXT_ANNOTATION_DECL_START:
 		alternativeRules = annotationDeclStart
 	case common.PARSER_RULE_CONTEXT_OPTIONAL_TOP_LEVEL_SEMICOLON:
 		alternativeRules = optionalTopLevelSemicolon
-	case common.PARSER_RULE_CONTEXT_TUPLE_MEMBER:
-		alternativeRules = tupleMember
 	default:
 		return b.seekMatchInStmtRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
 			isEntryPoint)
@@ -2191,24 +2005,12 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 		alternativeRules = callStatement
 	case common.PARSER_RULE_CONTEXT_RETURN_STMT_RHS:
 		alternativeRules = returnRhs
-	case common.PARSER_RULE_CONTEXT_ARRAY_LENGTH:
-		alternativeRules = arrayLength
 	case common.PARSER_RULE_CONTEXT_STMT_START_WITH_EXPR_RHS:
 		alternativeRules = stmtStartWithExprRhs
 	case common.PARSER_RULE_CONTEXT_EXPR_STMT_RHS:
 		alternativeRules = exprStmtRhs
 	case common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT_START:
 		alternativeRules = expressionStatementStart
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS:
-		if !b.isInTypeDescContext() {
-			abandonPath("assertion failed")
-			result = nil
-			b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-			return result
-		}
-		alternativeRules = typeDescRhs
-	case common.PARSER_RULE_CONTEXT_STREAM_TYPE_FIRST_PARAM_RHS:
-		alternativeRules = streamTypeFirstParamRhs
 	case common.PARSER_RULE_CONTEXT_WORKER_NAME_RHS:
 		alternativeRules = workerNameRhs
 	case common.PARSER_RULE_CONTEXT_BINDING_PATTERN:
@@ -2237,18 +2039,8 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 		alternativeRules = errorFieldBindingPattern
 	case common.PARSER_RULE_CONTEXT_ERROR_FIELD_BINDING_PATTERN_END:
 		alternativeRules = errorFieldBindingPatternEnd
-	case common.PARSER_RULE_CONTEXT_KEY_CONSTRAINTS_RHS:
-		alternativeRules = keyConstraintsRhs
-	case common.PARSER_RULE_CONTEXT_TABLE_TYPE_DESC_RHS:
-		alternativeRules = tableTypeDescRhs
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE_RHS:
-		alternativeRules = typeDescInTupleRhs
-	case common.PARSER_RULE_CONTEXT_TUPLE_TYPE_MEMBER_RHS:
-		alternativeRules = tupleTypeMemberRhs
 	case common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER_END:
 		alternativeRules = listConstructorMemberEnd
-	case common.PARSER_RULE_CONTEXT_NIL_OR_PARENTHESISED_TYPE_DESC_RHS:
-		alternativeRules = nilOrParenthesisedTypeDescRhs
 	case common.PARSER_RULE_CONTEXT_REMOTE_OR_RESOURCE_CALL_OR_ASYNC_SEND_RHS:
 		alternativeRules = remoteOrResourceCallOrAsyncSendRhs
 	case common.PARSER_RULE_CONTEXT_REMOTE_CALL_OR_ASYNC_SEND_END:
@@ -2637,8 +2429,6 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		return b.getNextRuleForOpenParenthesis()
 	case common.PARSER_RULE_CONTEXT_SEMICOLON:
 		return b.getNextRuleForSemicolon(nextLookahead)
-	case common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 	case common.PARSER_RULE_CONTEXT_VARIABLE_NAME:
 		return b.getNextRuleForVarName()
 	case common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT:
@@ -2653,15 +2443,6 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		return b.getNextRuleForComma()
 	case common.PARSER_RULE_CONTEXT_MODULE_TYPE_DEFINITION:
 		return common.PARSER_RULE_CONTEXT_TYPE_KEYWORD
-	case common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_END:
-		b.EndContext()
-		nextToken = b.tokenReader.PeekN(nextLookahead)
-		if nextToken.Kind() == cst.EOF_TOKEN {
-			return common.PARSER_RULE_CONTEXT_EOF
-		}
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-	case common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_START:
-		return common.PARSER_RULE_CONTEXT_RECORD_FIELD_OR_RECORD_END
 	case common.PARSER_RULE_CONTEXT_ELLIPSIS:
 		parentCtx = b.GetParentContext()
 		switch parentCtx {
@@ -2684,8 +2465,6 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		}
 	case common.PARSER_RULE_CONTEXT_QUESTION_MARK:
 		return b.getNextRuleForQuestionMark()
-	case common.PARSER_RULE_CONTEXT_RECORD_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_RECORD_KEYWORD
 	case common.PARSER_RULE_CONTEXT_ASTERISK:
 		parentCtx = b.GetParentContext()
 		switch parentCtx {
@@ -2699,15 +2478,10 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		}
 	case common.PARSER_RULE_CONTEXT_TYPE_NAME:
 		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_DEF
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_OBJECT_TYPE_START
-	case common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_TYPE_QUALIFIER:
+	case common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER:
 		return common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD
 	case common.PARSER_RULE_CONTEXT_FIRST_OBJECT_CONS_QUALIFIER:
 		return common.PARSER_RULE_CONTEXT_OBJECT_CONS_WITHOUT_FIRST_QUALIFIER
-	case common.PARSER_RULE_CONTEXT_FIRST_OBJECT_TYPE_QUALIFIER:
-		return common.PARSER_RULE_CONTEXT_OBJECT_TYPE_WITHOUT_FIRST_QUALIFIER
 	case common.PARSER_RULE_CONTEXT_OPEN_BRACKET:
 		return b.getNextRuleForOpenBracket()
 	case common.PARSER_RULE_CONTEXT_CLOSE_BRACKET:
@@ -2800,14 +2574,10 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_CONST_KEYWORD
 	case common.PARSER_RULE_CONTEXT_TYPEOF_EXPRESSION:
 		return common.PARSER_RULE_CONTEXT_TYPEOF_KEYWORD
-	case common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_QUESTION_MARK
 	case common.PARSER_RULE_CONTEXT_UNARY_EXPRESSION:
 		return common.PARSER_RULE_CONTEXT_UNARY_OPERATOR
 	case common.PARSER_RULE_CONTEXT_UNARY_OPERATOR:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION
-	case common.PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_OPEN_BRACKET
 	case common.PARSER_RULE_CONTEXT_DOC_STRING:
 		return common.PARSER_RULE_CONTEXT_ANNOTATIONS
 	case common.PARSER_RULE_CONTEXT_ANNOTATIONS:
@@ -2815,8 +2585,6 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 	case common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR:
 		return common.PARSER_RULE_CONTEXT_OPEN_BRACE
 	case common.PARSER_RULE_CONTEXT_VARIABLE_REF,
-		common.PARSER_RULE_CONTEXT_TYPE_REFERENCE,
-		common.PARSER_RULE_CONTEXT_TYPE_REFERENCE_IN_TYPE_INCLUSION,
 		common.PARSER_RULE_CONTEXT_ANNOT_REFERENCE,
 		common.PARSER_RULE_CONTEXT_FIELD_ACCESS_IDENTIFIER:
 		return common.PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_START_IDENTIFIER
@@ -2827,8 +2595,7 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 			return common.PARSER_RULE_CONTEXT_COLON
 		}
 		fallthrough
-	case common.PARSER_RULE_CONTEXT_IDENTIFIER,
-		common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESC_IDENTIFIER:
+	case common.PARSER_RULE_CONTEXT_IDENTIFIER:
 		return b.getNextRuleForIdentifier()
 	case common.PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_PREDECLARED_PREFIX:
 		return common.PARSER_RULE_CONTEXT_COLON
@@ -2840,8 +2607,7 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_TYPE_KEYWORD
 	case common.PARSER_RULE_CONTEXT_RIGHT_ARROW:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION
-	case common.PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN,
-		common.PARSER_RULE_CONTEXT_HEX_INTEGER_LITERAL_TOKEN:
+	case common.PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN:
 		return b.getNextRuleForDecimalIntegerLiteral()
 	case common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT_START
@@ -2849,8 +2615,6 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_LOCK_KEYWORD
 	case common.PARSER_RULE_CONTEXT_LOCK_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_BLOCK_STMT
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD:
-		return common.PARSER_RULE_CONTEXT_RECORD_FIELD_START
 	case common.PARSER_RULE_CONTEXT_ANNOTATION_TAG:
 		return common.PARSER_RULE_CONTEXT_ANNOT_OPTIONAL_ATTACH_POINTS
 	case common.PARSER_RULE_CONTEXT_ANNOT_ATTACH_POINTS_LIST:
@@ -2924,8 +2688,6 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_ERROR_CONSTRUCTOR_RHS
 	case common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN_RHS:
 		return b.getNextRuleForBindingPatternDefault()
-	case common.PARSER_RULE_CONTEXT_TUPLE_MEMBERS:
-		return common.PARSER_RULE_CONTEXT_TUPLE_MEMBER
 	case common.PARSER_RULE_CONTEXT_SINGLE_OR_ALTERNATE_WORKER:
 		return common.PARSER_RULE_CONTEXT_PEER_WORKER_NAME
 	case common.PARSER_RULE_CONTEXT_XML_STEP_EXTENDS:
@@ -2974,8 +2736,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_LET_VAR_DECL_START
 	case common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST:
 		return common.PARSER_RULE_CONTEXT_EXPRESSION
-	case common.PARSER_RULE_CONTEXT_END_OF_TYPE_DESC:
-		return b.getNextRuleForTypeDescriptor()
 	case common.PARSER_RULE_CONTEXT_TYPED_BINDING_PATTERN:
 		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
 	case common.PARSER_RULE_CONTEXT_BINDING_PATTERN_STARTING_IDENTIFIER:
@@ -2994,8 +2754,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		return b.getNextRuleForLt()
 	case common.PARSER_RULE_CONTEXT_GT:
 		return b.getNextRuleForGt()
-	case common.PARSER_RULE_CONTEXT_STREAM_TYPE_PARAM_START_TOKEN:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC
 	case common.PARSER_RULE_CONTEXT_TYPE_CAST_PARAM_START:
 		b.StartContext(common.PARSER_RULE_CONTEXT_TYPE_CAST)
 		return common.PARSER_RULE_CONTEXT_TYPE_CAST_PARAM
@@ -3035,30 +2793,12 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		b.EndContext()
 		b.EndContext()
 		return common.PARSER_RULE_CONTEXT_EXPRESSION_RHS
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANNOTATION_DECL,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_DEF,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANGLE_BRACKETS,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PARENTHESIS,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_SERVICE,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PATH_PARAM,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
 	case common.PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR_IN_NEW_EXPR:
 		return common.PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR
 	case common.PARSER_RULE_CONTEXT_VAR_DECL_STARTED_WITH_DENTIFIER,
 		common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS_IN_TYPED_BP:
 		b.StartContext(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN)
 		return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-	case common.PARSER_RULE_CONTEXT_ROW_TYPE_PARAM:
-		return common.PARSER_RULE_CONTEXT_LT
-	case common.PARSER_RULE_CONTEXT_PARENTHESISED_TYPE_DESC_START:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PARENTHESIS
 	case common.PARSER_RULE_CONTEXT_SELECT_CLAUSE:
 		return common.PARSER_RULE_CONTEXT_SELECT_KEYWORD
 	case common.PARSER_RULE_CONTEXT_COLLECT_CLAUSE:
@@ -3105,8 +2845,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_DO_CLAUSE
 	case common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION:
 		return common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_START
-	case common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
 	case common.PARSER_RULE_CONTEXT_BRACED_EXPR_OR_ANON_FUNC_PARAMS:
 		return common.PARSER_RULE_CONTEXT_IMPLICIT_ANON_FUNC_PARAM
 	case common.PARSER_RULE_CONTEXT_IMPLICIT_ANON_FUNC_PARAM:
@@ -3121,8 +2859,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_SIGNED_INT_OR_FLOAT_RHS
 	case common.PARSER_RULE_CONTEXT_SIGNED_INT_OR_FLOAT_RHS:
 		return b.getNextRuleForExpr()
-	case common.PARSER_RULE_CONTEXT_TUPLE_TYPE_DESC_START:
-		return common.PARSER_RULE_CONTEXT_TUPLE_MEMBERS
 	case common.PARSER_RULE_CONTEXT_METHOD_NAME:
 		parentCtx = b.GetParentContext()
 		if parentCtx == common.PARSER_RULE_CONTEXT_XML_STEP_EXTENDS {
@@ -3185,8 +2921,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_ENUM_MEMBER_RHS
 	case common.PARSER_RULE_CONTEXT_TYPED_BINDING_PATTERN_TYPE_RHS:
 		return common.PARSER_RULE_CONTEXT_BINDING_PATTERN
-	case common.PARSER_RULE_CONTEXT_UNION_OR_INTERSECTION_TOKEN:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
 	case common.PARSER_RULE_CONTEXT_MATCH_STMT:
 		return common.PARSER_RULE_CONTEXT_MATCH_KEYWORD
 	case common.PARSER_RULE_CONTEXT_MATCH_BODY:
@@ -3273,10 +3007,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleInternal(currentCtx common.Pars
 		return common.PARSER_RULE_CONTEXT_MODULE_VAR_WITHOUT_SECOND_QUAL
 	case common.PARSER_RULE_CONTEXT_MODULE_VAR_THIRD_QUAL:
 		return common.PARSER_RULE_CONTEXT_VAR_DECL_STMT
-	case common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE:
-		return common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER
-	case common.PARSER_RULE_CONTEXT_MAP_TYPE_DESCRIPTOR:
-		return common.PARSER_RULE_CONTEXT_MAP_KEYWORD
 	case common.PARSER_RULE_CONTEXT_TRANSACTION_STMT_TRANSACTION_KEYWORD_RHS:
 		b.StartContext(common.PARSER_RULE_CONTEXT_TRANSACTION_STMT)
 		return common.PARSER_RULE_CONTEXT_BLOCK_STMT
@@ -3397,8 +3127,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		return common.PARSER_RULE_CONTEXT_SEMICOLON
 	case common.PARSER_RULE_CONTEXT_RETURN_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_RETURN_STMT_RHS
-	case common.PARSER_RULE_CONTEXT_RECORD_KEYWORD:
-		return common.PARSER_RULE_CONTEXT_RECORD_BODY_START
 	case common.PARSER_RULE_CONTEXT_TYPE_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_TYPE_NAME
 	case common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD:
@@ -3406,9 +3134,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		if parentCtx == common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR {
 			return common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_TYPE_REF
 		}
-		return common.PARSER_RULE_CONTEXT_OPEN_BRACE
-	case common.PARSER_RULE_CONTEXT_OBJECT_TYPE_OBJECT_KEYWORD_RHS:
-		b.StartContext(common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR)
 		return common.PARSER_RULE_CONTEXT_OPEN_BRACE
 	case common.PARSER_RULE_CONTEXT_ABSTRACT_KEYWORD, common.PARSER_RULE_CONTEXT_CLIENT_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD
@@ -3575,9 +3300,6 @@ func (b *ballerinaParserErrorHandler) startContextIfRequired(currentCtx common.P
 		common.PARSER_RULE_CONTEXT_VAR_DECL_STMT,
 		common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT,
 		common.PARSER_RULE_CONTEXT_MODULE_TYPE_DEFINITION,
-		common.PARSER_RULE_CONTEXT_RECORD_FIELD,
-		common.PARSER_RULE_CONTEXT_RECORD_TYPE_DESCRIPTOR,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST,
 		common.PARSER_RULE_CONTEXT_OBJECT_FUNC_OR_FIELD,
 		common.PARSER_RULE_CONTEXT_IF_BLOCK,
@@ -3595,12 +3317,8 @@ func (b *ballerinaParserErrorHandler) startContextIfRequired(currentCtx common.P
 		common.PARSER_RULE_CONTEXT_SERVICE_DECL,
 		common.PARSER_RULE_CONTEXT_LISTENER_DECL,
 		common.PARSER_RULE_CONTEXT_CONSTANT_DECL,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR,
-		common.PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR,
 		common.PARSER_RULE_CONTEXT_ANNOTATIONS,
 		common.PARSER_RULE_CONTEXT_VARIABLE_REF,
-		common.PARSER_RULE_CONTEXT_TYPE_REFERENCE_IN_TYPE_INCLUSION,
-		common.PARSER_RULE_CONTEXT_TYPE_REFERENCE,
 		common.PARSER_RULE_CONTEXT_ANNOT_REFERENCE,
 		common.PARSER_RULE_CONTEXT_FIELD_ACCESS_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR,
@@ -3621,7 +3339,6 @@ func (b *ballerinaParserErrorHandler) startContextIfRequired(currentCtx common.P
 		common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL,
 		common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL,
 		common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST,
-		common.PARSER_RULE_CONTEXT_ROW_TYPE_PARAM,
 		common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION,
 		common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_MEMBER,
 		common.PARSER_RULE_CONTEXT_CLASS_MEMBER,
@@ -3669,23 +3386,9 @@ func (b *ballerinaParserErrorHandler) startContextIfRequired(currentCtx common.P
 		common.PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR_IN_NEW_EXPR,
 		common.PARSER_RULE_CONTEXT_BRACED_EXPRESSION,
 		common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION,
-		common.PARSER_RULE_CONTEXT_TUPLE_MEMBERS,
 		common.PARSER_RULE_CONTEXT_SINGLE_OR_ALTERNATE_WORKER,
 		common.PARSER_RULE_CONTEXT_XML_STEP_EXTENDS,
-		common.PARSER_RULE_CONTEXT_NATURAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANNOTATION_DECL,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_DEF,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANGLE_BRACKETS,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PARENTHESIS,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_SERVICE,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PATH_PARAM,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY:
+		common.PARSER_RULE_CONTEXT_NATURAL_EXPRESSION:
 		b.StartContext(currentCtx)
 	default:
 		break
@@ -3898,78 +3601,6 @@ func (b *ballerinaParserErrorHandler) getNextRuleForComma() common.ParserRuleCon
 	default:
 		abandonPath("getNextRuleForComma found: " + parentCtx.String())
 		return common.PARSER_RULE_CONTEXT_NONE
-	}
-}
-
-func (b *ballerinaParserErrorHandler) getNextRuleForTypeDescriptor() common.ParserRuleContext {
-	parentCtx := b.GetParentContext()
-	switch parentCtx {
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANNOTATION_DECL:
-		b.EndContext()
-		if b.isInTypeDescContext() {
-			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-		}
-		return common.PARSER_RULE_CONTEXT_ANNOTATION_TAG
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER,
-		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD:
-		b.EndContext()
-		if b.isInTypeDescContext() {
-			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-		}
-		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN:
-		b.EndContext()
-		if b.isInTypeDescContext() {
-			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-		}
-		return common.PARSER_RULE_CONTEXT_BINDING_PATTERN
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_DEF:
-		b.EndContext()
-		if b.isInTypeDescContext() {
-			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-		}
-		return common.PARSER_RULE_CONTEXT_SEMICOLON
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANGLE_BRACKETS:
-		b.EndContext()
-		return common.PARSER_RULE_CONTEXT_GT
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION:
-		b.EndContext()
-		if b.isInTypeDescContext() {
-			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
-		}
-		return common.PARSER_RULE_CONTEXT_EXPRESSION_RHS
-	case common.PARSER_RULE_CONTEXT_COMP_UNIT:
-		b.StartContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
-		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
-	case common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_MEMBER,
-		common.PARSER_RULE_CONTEXT_CLASS_MEMBER,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_MEMBER:
-		return common.PARSER_RULE_CONTEXT_VARIABLE_NAME
-	case common.PARSER_RULE_CONTEXT_ANNOTATION_DECL:
-		return common.PARSER_RULE_CONTEXT_IDENTIFIER
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC:
-		return common.PARSER_RULE_CONTEXT_STREAM_TYPE_FIRST_PARAM_RHS
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PARENTHESIS:
-		return common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE:
-		b.EndContext()
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE_RHS
-	case common.PARSER_RULE_CONTEXT_STMT_START_BRACKETED_LIST:
-		return common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE_RHS
-	case common.PARSER_RULE_CONTEXT_TYPE_REFERENCE_IN_TYPE_INCLUSION:
-		b.EndContext()
-		return common.PARSER_RULE_CONTEXT_SEMICOLON
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_SERVICE:
-		b.EndContext()
-		return common.PARSER_RULE_CONTEXT_OPTIONAL_ABSOLUTE_PATH
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PATH_PARAM:
-		b.EndContext()
-		return common.PARSER_RULE_CONTEXT_PATH_PARAM_ELLIPSIS
-	case common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY:
-		b.EndContext()
-		return common.PARSER_RULE_CONTEXT_BINDING_PATTERN_STARTING_IDENTIFIER
-	default:
-		return common.PARSER_RULE_CONTEXT_EXPRESSION_RHS
 	}
 }
 
@@ -4852,14 +4483,9 @@ func (b *ballerinaParserErrorHandler) GetExpectedTokenKind(ctx common.ParserRule
 
 func (b *ballerinaParserErrorHandler) handWrittenExpectedTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {
 	switch ctx {
-	case common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESCRIPTOR:
-		return cst.ANY_KEYWORD
 	case common.PARSER_RULE_CONTEXT_VAR_DECL_STMT,
 		common.PARSER_RULE_CONTEXT_ASSIGNMENT_OR_VAR_DECL_STMT,
 		common.PARSER_RULE_CONTEXT_TYPE_NAME,
-		common.PARSER_RULE_CONTEXT_TYPE_REFERENCE_IN_TYPE_INCLUSION,
-		common.PARSER_RULE_CONTEXT_TYPE_REFERENCE,
-		common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESC_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_FIELD_ACCESS_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_CLASS_NAME,
 		common.PARSER_RULE_CONTEXT_IMPORT_MODULE_NAME,
@@ -4868,7 +4494,6 @@ func (b *ballerinaParserErrorHandler) handWrittenExpectedTokenKind(ctx common.Pa
 		common.PARSER_RULE_CONTEXT_VARIABLE_REF,
 		common.PARSER_RULE_CONTEXT_BASIC_LITERAL,
 		common.PARSER_RULE_CONTEXT_IDENTIFIER,
-		common.PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_START_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_NAMESPACE_PREFIX,
 		common.PARSER_RULE_CONTEXT_IMPLICIT_ANON_FUNC_PARAM,
 		common.PARSER_RULE_CONTEXT_METHOD_NAME,
@@ -4895,20 +4520,12 @@ func (b *ballerinaParserErrorHandler) handWrittenExpectedTokenKind(ctx common.Pa
 		common.PARSER_RULE_CONTEXT_ERROR_FIELD_BINDING_PATTERN,
 		common.PARSER_RULE_CONTEXT_ERROR_CAUSE_SIMPLE_BINDING_PATTERN,
 		common.PARSER_RULE_CONTEXT_PATH_SEGMENT_IDENT,
-		common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR,
 		common.PARSER_RULE_CONTEXT_NAMED_ARG_BINDING_PATTERN:
 		return cst.IDENTIFIER_TOKEN
-	case common.PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN,
-		common.PARSER_RULE_CONTEXT_SIGNED_INT_OR_FLOAT_RHS:
+	case common.PARSER_RULE_CONTEXT_SIGNED_INT_OR_FLOAT_RHS:
 		return cst.DECIMAL_INTEGER_LITERAL_TOKEN
 	case common.PARSER_RULE_CONTEXT_STRING_LITERAL_TOKEN:
 		return cst.STRING_LITERAL_TOKEN
-	case common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR:
-		return cst.OPTIONAL_TYPE_DESC
-	case common.PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR:
-		return cst.ARRAY_TYPE_DESC
-	case common.PARSER_RULE_CONTEXT_HEX_INTEGER_LITERAL_TOKEN:
-		return cst.HEX_INTEGER_LITERAL_TOKEN
 	case common.PARSER_RULE_CONTEXT_OBJECT_FIELD_RHS:
 		return cst.SEMICOLON_TOKEN
 	case common.PARSER_RULE_CONTEXT_DECIMAL_FLOATING_POINT_LITERAL_TOKEN:
@@ -4926,8 +4543,6 @@ func (b *ballerinaParserErrorHandler) handWrittenExpectedTokenKind(ctx common.Pa
 
 func (b *ballerinaParserErrorHandler) getExpectedSeperatorTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {
 	switch ctx {
-	case common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR:
-		return cst.BITWISE_AND_TOKEN
 	case common.PARSER_RULE_CONTEXT_EQUAL_OR_RIGHT_ARROW:
 		return cst.EQUAL_TOKEN
 	case common.PARSER_RULE_CONTEXT_EOF:
@@ -4939,26 +4554,20 @@ func (b *ballerinaParserErrorHandler) getExpectedSeperatorTokenKind(ctx common.P
 	case common.PARSER_RULE_CONTEXT_ERROR_MESSAGE_BINDING_PATTERN_END_COMMA,
 		common.PARSER_RULE_CONTEXT_ERROR_MESSAGE_MATCH_PATTERN_END_COMMA:
 		return cst.COMMA_TOKEN
-	case common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
-		common.PARSER_RULE_CONTEXT_PARENTHESISED_TYPE_DESC_START:
+	case common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN:
 		return cst.OPEN_PAREN_TOKEN
-	case common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_END:
-		return cst.CLOSE_BRACE_PIPE_TOKEN
-	case common.PARSER_RULE_CONTEXT_CLOSED_RECORD_BODY_START:
-		return cst.OPEN_BRACE_PIPE_TOKEN
-	case common.PARSER_RULE_CONTEXT_QUESTION_MARK:
-		return cst.QUESTION_MARK_TOKEN
 	case common.PARSER_RULE_CONTEXT_CLOSE_BRACKET:
 		return cst.CLOSE_BRACKET_TOKEN
 	case common.PARSER_RULE_CONTEXT_DOT, common.PARSER_RULE_CONTEXT_METHOD_CALL_DOT:
 		return cst.DOT_TOKEN
-	case common.PARSER_RULE_CONTEXT_OPEN_BRACKET, common.PARSER_RULE_CONTEXT_TUPLE_TYPE_DESC_START:
+	case common.PARSER_RULE_CONTEXT_OPEN_BRACKET:
 		return cst.OPEN_BRACKET_TOKEN
 	case common.PARSER_RULE_CONTEXT_SLASH,
 		common.PARSER_RULE_CONTEXT_ABSOLUTE_PATH_SINGLE_SLASH,
 		common.PARSER_RULE_CONTEXT_RESOURCE_METHOD_CALL_SLASH_TOKEN:
 		return cst.SLASH_TOKEN
-	case common.PARSER_RULE_CONTEXT_COLON, common.PARSER_RULE_CONTEXT_TYPE_REF_COLON, common.PARSER_RULE_CONTEXT_VAR_REF_COLON:
+	case common.PARSER_RULE_CONTEXT_TYPE_REF_COLON,
+		common.PARSER_RULE_CONTEXT_VAR_REF_COLON:
 		return cst.COLON_TOKEN
 	case common.PARSER_RULE_CONTEXT_UNARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR,
@@ -4966,11 +4575,6 @@ func (b *ballerinaParserErrorHandler) getExpectedSeperatorTokenKind(ctx common.P
 		return cst.PLUS_TOKEN
 	case common.PARSER_RULE_CONTEXT_RIGHT_ARROW:
 		return cst.RIGHT_ARROW_TOKEN
-	case common.PARSER_RULE_CONTEXT_GT:
-		return cst.GT_TOKEN
-	case common.PARSER_RULE_CONTEXT_LT,
-		common.PARSER_RULE_CONTEXT_STREAM_TYPE_PARAM_START_TOKEN:
-		return cst.LT_TOKEN
 	case common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN:
 		return cst.SYNC_SEND_TOKEN
 	case common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN:
@@ -5015,16 +4619,12 @@ func (b *ballerinaParserErrorHandler) getExpectedKeywordKind(ctx common.ParserRu
 		return cst.FUNCTION_KEYWORD
 	case common.PARSER_RULE_CONTEXT_PUBLIC_KEYWORD:
 		return cst.PUBLIC_KEYWORD
-	case common.PARSER_RULE_CONTEXT_RECORD_FIELD,
-		common.PARSER_RULE_CONTEXT_RECORD_KEYWORD,
-		common.PARSER_RULE_CONTEXT_RECORD_IDENT:
+	case common.PARSER_RULE_CONTEXT_RECORD_IDENT:
 		return cst.RECORD_KEYWORD
 	case common.PARSER_RULE_CONTEXT_TYPE_KEYWORD,
 		common.PARSER_RULE_CONTEXT_SINGLE_KEYWORD_ATTACH_POINT_IDENT:
 		return cst.TYPE_KEYWORD
-	case common.PARSER_RULE_CONTEXT_OBJECT_KEYWORD,
-		common.PARSER_RULE_CONTEXT_OBJECT_IDENT,
-		common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR:
+	case common.PARSER_RULE_CONTEXT_OBJECT_IDENT:
 		return cst.OBJECT_KEYWORD
 	case common.PARSER_RULE_CONTEXT_PRIVATE_KEYWORD:
 		return cst.PRIVATE_KEYWORD
@@ -5072,11 +4672,7 @@ func (b *ballerinaParserErrorHandler) getExpectedKeywordKind(ctx common.ParserRu
 		return cst.IS_KEYWORD
 	case common.PARSER_RULE_CONTEXT_TYPEOF_KEYWORD:
 		return cst.TYPEOF_KEYWORD
-	case common.PARSER_RULE_CONTEXT_MAP_KEYWORD, common.PARSER_RULE_CONTEXT_MAP_TYPE_DESCRIPTOR:
-		return cst.MAP_KEYWORD
-	case common.PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE,
-		common.PARSER_RULE_CONTEXT_ERROR_KEYWORD,
-		common.PARSER_RULE_CONTEXT_ERROR_BINDING_PATTERN:
+	case common.PARSER_RULE_CONTEXT_ERROR_BINDING_PATTERN:
 		return cst.ERROR_KEYWORD
 	case common.PARSER_RULE_CONTEXT_NULL_KEYWORD:
 		return cst.NULL_KEYWORD
@@ -5123,14 +4719,6 @@ func (b *ballerinaParserErrorHandler) getExpectedKeywordKind(ctx common.ParserRu
 		return cst.FOREACH_KEYWORD
 	case common.PARSER_RULE_CONTEXT_IN_KEYWORD:
 		return cst.IN_KEYWORD
-	case common.PARSER_RULE_CONTEXT_PIPE, common.PARSER_RULE_CONTEXT_UNION_OR_INTERSECTION_TOKEN:
-		return cst.PIPE_TOKEN
-	case common.PARSER_RULE_CONTEXT_TABLE_KEYWORD:
-		return cst.TABLE_KEYWORD
-	case common.PARSER_RULE_CONTEXT_KEY_KEYWORD:
-		return cst.KEY_KEYWORD
-	case common.PARSER_RULE_CONTEXT_STREAM_KEYWORD:
-		return cst.STREAM_KEYWORD
 	case common.PARSER_RULE_CONTEXT_LET_KEYWORD:
 		return cst.LET_KEYWORD
 	case common.PARSER_RULE_CONTEXT_XML_KEYWORD:
@@ -5187,9 +4775,7 @@ func (b *ballerinaParserErrorHandler) getExpectedKeywordKind(ctx common.ParserRu
 func (b *ballerinaParserErrorHandler) getExpectedQualifierKind(ctx common.ParserRuleContext) cst.SyntaxKind {
 	switch ctx {
 	case common.PARSER_RULE_CONTEXT_FIRST_OBJECT_CONS_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_FIRST_OBJECT_TYPE_QUALIFIER,
-		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_TYPE_QUALIFIER:
+		common.PARSER_RULE_CONTEXT_SECOND_OBJECT_CONS_QUALIFIER:
 		return cst.OBJECT_KEYWORD
 	case common.PARSER_RULE_CONTEXT_FIRST_CLASS_TYPE_QUALIFIER,
 		common.PARSER_RULE_CONTEXT_SECOND_CLASS_TYPE_QUALIFIER,

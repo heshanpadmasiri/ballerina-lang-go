@@ -19,6 +19,8 @@ package parser
 import (
 	"slices"
 
+	"github.com/ballerina-nutcracker/ballerina/cst"
+	"github.com/ballerina-nutcracker/ballerina/cst/build"
 	"github.com/ballerina-nutcracker/ballerina/parser/common"
 )
 
@@ -45,12 +47,21 @@ func (b *ballerinaParserErrorHandler) leaveFrames(contexts ...common.ParserRuleC
 	}
 }
 
-// inTypeDesc is a predicate of the grammar.
-func (b *ballerinaParserErrorHandler) inTypeDesc(int) bool {
-	return b.isInTypeDescContext()
-}
+// The rest are the predicates of the grammar, for what its rules cannot say.
 
-// insideFuncTypeDesc is a predicate of the grammar.
+// insideFuncTypeDesc reports whether the search is somewhere in a function type. The function type can be
+// anywhere on the context stack, and the grammar only tests the innermost frames.
 func (b *ballerinaParserErrorHandler) insideFuncTypeDesc(int) bool {
 	return b.HasAncestorContext(common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC)
+}
+
+// isSimpleTypeName reports whether token is a type, or the start of a type, that a type descriptor may consist of. The
+// parser has the list of simple types.
+func (b *ballerinaParserErrorHandler) isSimpleTypeName(token build.TransientNode) bool {
+	switch token.Kind() {
+	case cst.ERROR_KEYWORD, cst.STREAM_KEYWORD, cst.TYPEDESC_KEYWORD:
+		return true
+	default:
+		return isSimpleType(token.Kind())
+	}
 }
