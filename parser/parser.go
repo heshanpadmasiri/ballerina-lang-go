@@ -3029,9 +3029,9 @@ func (b *ballerinaParser) getMissingBinaryOperatorContext(opPrecedenceLevel oper
 		return common.PARSER_RULE_CONTEXT_LT_TOKEN
 	case operatorPrecedenceEquality:
 		return common.PARSER_RULE_CONTEXT_DOUBLE_EQUAL
-	case bitwiseAnd:
+	case operatorPrecedenceBitwiseAnd:
 		return common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR
-	case bitwiseXor:
+	case operatorPrecedenceBitwiseXor:
 		return common.PARSER_RULE_CONTEXT_BITWISE_XOR
 	case operatorPrecedenceBitwiseOr:
 		return common.PARSER_RULE_CONTEXT_PIPE
