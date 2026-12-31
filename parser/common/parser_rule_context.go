@@ -154,7 +154,6 @@ const (
 	PARSER_RULE_CONTEXT_LISTENERS_LIST
 	PARSER_RULE_CONTEXT_LISTENERS_LIST_END
 	PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_BLOCK
-	PARSER_RULE_CONTEXT_RESOURCE_KEYWORD_RHS
 	PARSER_RULE_CONTEXT_OPTIONAL_RELATIVE_PATH
 	PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH
 	PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH_START
@@ -164,13 +163,11 @@ const (
 	PARSER_RULE_CONTEXT_PATH_PARAM_ELLIPSIS
 	PARSER_RULE_CONTEXT_OPTIONAL_PATH_PARAM_NAME
 	PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH_END
-	PARSER_RULE_CONTEXT_RESOURCE_PATH_END
 	PARSER_RULE_CONTEXT_RESOURCE_ACCESSOR_DEF_OR_DECL_RHS
 	PARSER_RULE_CONTEXT_LISTENER_DECL
 	PARSER_RULE_CONTEXT_CONSTANT_DECL
 	PARSER_RULE_CONTEXT_CONST_DECL_TYPE
 	PARSER_RULE_CONTEXT_CONST_DECL_RHS
-	PARSER_RULE_CONTEXT_NIL_TYPE_DESCRIPTOR
 	PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR
 	PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR
 	PARSER_RULE_CONTEXT_ARRAY_LENGTH
@@ -180,8 +177,6 @@ const (
 	PARSER_RULE_CONTEXT_ANNOTATION_END
 	PARSER_RULE_CONTEXT_ANNOTATION_REF_RHS
 	PARSER_RULE_CONTEXT_DOC_STRING
-	PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER
-	PARSER_RULE_CONTEXT_EQUAL_OR_RIGHT_ARROW
 	PARSER_RULE_CONTEXT_ANNOTATION_DECL
 	PARSER_RULE_CONTEXT_ANNOT_DECL_OPTIONAL_TYPE
 	PARSER_RULE_CONTEXT_ANNOT_DECL_RHS
@@ -238,9 +233,7 @@ const (
 	PARSER_RULE_CONTEXT_RECEIVE_FIELD_NAME
 	PARSER_RULE_CONTEXT_INFER_PARAM_END_OR_PARENTHESIS_END
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER_END
-	PARSER_RULE_CONTEXT_TYPED_BINDING_PATTERN
 	PARSER_RULE_CONTEXT_BINDING_PATTERN
-	PARSER_RULE_CONTEXT_CAPTURE_BINDING_PATTERN
 	PARSER_RULE_CONTEXT_REST_BINDING_PATTERN
 	PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN
 	PARSER_RULE_CONTEXT_LIST_BINDING_PATTERNS_START
@@ -287,7 +280,6 @@ const (
 	PARSER_RULE_CONTEXT_STMT_START_BRACKETED_LIST_RHS
 	PARSER_RULE_CONTEXT_BRACKETED_LIST
 	PARSER_RULE_CONTEXT_BRACKETED_LIST_RHS
-	PARSER_RULE_CONTEXT_BRACED_LIST_RHS
 	PARSER_RULE_CONTEXT_BRACKETED_LIST_MEMBER
 	PARSER_RULE_CONTEXT_BRACKETED_LIST_MEMBER_END
 	PARSER_RULE_CONTEXT_LIST_BINDING_MEMBER_OR_ARRAY_LENGTH
@@ -296,9 +288,7 @@ const (
 	PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR
 	PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR_MEMBER
 	PARSER_RULE_CONTEXT_LIST_BP_OR_LIST_CONSTRUCTOR_MEMBER
-	PARSER_RULE_CONTEXT_VAR_REF_OR_TYPE_REF
 	PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_OR_ANON_FUNC
-	PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_OR_ANON_FUNC_START
 	PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_RHS_OR_ANON_FUNC_BODY
 	PARSER_RULE_CONTEXT_STMT_LEVEL_AMBIGUOUS_FUNC_TYPE_DESC_RHS
 	PARSER_RULE_CONTEXT_RECORD_FIELD_NAME_OR_TYPE_NAME
@@ -342,12 +332,10 @@ const (
 	PARSER_RULE_CONTEXT_LIMIT_CLAUSE
 	PARSER_RULE_CONTEXT_JOIN_CLAUSE
 	PARSER_RULE_CONTEXT_JOIN_CLAUSE_START
-	PARSER_RULE_CONTEXT_JOIN_CLAUSE_END
 	PARSER_RULE_CONTEXT_ON_CLAUSE
 	PARSER_RULE_CONTEXT_INTERMEDIATE_CLAUSE
 	PARSER_RULE_CONTEXT_INTERMEDIATE_CLAUSE_START
 	PARSER_RULE_CONTEXT_ON_FAIL_CLAUSE
-	PARSER_RULE_CONTEXT_ON_FA
 	PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER
 	PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE
 	PARSER_RULE_CONTEXT_MAP_TYPE_DESCRIPTOR
@@ -373,7 +361,6 @@ const (
 
 	// Statements
 	PARSER_RULE_CONTEXT_STATEMENT
-	PARSER_RULE_CONTEXT_STATEMENTS
 	PARSER_RULE_CONTEXT_STATEMENT_WITHOUT_ANNOTS
 	PARSER_RULE_CONTEXT_ASSIGNMENT_STMT
 	PARSER_RULE_CONTEXT_VAR_DECL_STMT
@@ -420,13 +407,10 @@ const (
 	PARSER_RULE_CONTEXT_TYPE_KEYWORD
 	PARSER_RULE_CONTEXT_CLASS_KEYWORD
 	PARSER_RULE_CONTEXT_PUBLIC_KEYWORD
-	PARSER_RULE_CONTEXT_PRIVATE_KEYWORD
 	PARSER_RULE_CONTEXT_FUNCTION_KEYWORD
 	PARSER_RULE_CONTEXT_EXTERNAL_KEYWORD
 	PARSER_RULE_CONTEXT_RECORD_KEYWORD
 	PARSER_RULE_CONTEXT_OBJECT_KEYWORD
-	PARSER_RULE_CONTEXT_ABSTRACT_KEYWORD
-	PARSER_RULE_CONTEXT_CLIENT_KEYWORD
 	PARSER_RULE_CONTEXT_IF_KEYWORD
 	PARSER_RULE_CONTEXT_ELSE_KEYWORD
 	PARSER_RULE_CONTEXT_WHILE_KEYWORD
@@ -444,7 +428,6 @@ const (
 	PARSER_RULE_CONTEXT_TYPEOF_KEYWORD
 	PARSER_RULE_CONTEXT_IS_KEYWORD
 	PARSER_RULE_CONTEXT_MAP_KEYWORD
-	PARSER_RULE_CONTEXT_NULL_KEYWORD
 	PARSER_RULE_CONTEXT_LOCK_KEYWORD
 	PARSER_RULE_CONTEXT_ANNOTATION_KEYWORD
 	PARSER_RULE_CONTEXT_SOURCE_KEYWORD
@@ -480,7 +463,6 @@ const (
 	PARSER_RULE_CONTEXT_BASE64_KEYWORD
 	PARSER_RULE_CONTEXT_READONLY_KEYWORD
 	PARSER_RULE_CONTEXT_MATCH_KEYWORD
-	PARSER_RULE_CONTEXT_DISTINCT_KEYWORD
 	PARSER_RULE_CONTEXT_CONFLICT_KEYWORD
 	PARSER_RULE_CONTEXT_LIMIT_KEYWORD
 	PARSER_RULE_CONTEXT_JOIN_KEYWORD
@@ -490,7 +472,6 @@ const (
 	PARSER_RULE_CONTEXT_ORDER_KEYWORD
 	PARSER_RULE_CONTEXT_BY_KEYWORD
 	PARSER_RULE_CONTEXT_EQUALS_KEYWORD
-	PARSER_RULE_CONTEXT_NOT_IS_KEYWORD
 	PARSER_RULE_CONTEXT_RE_KEYWORD
 	PARSER_RULE_CONTEXT_GROUP_KEYWORD
 	PARSER_RULE_CONTEXT_NATURAL_KEYWORD
@@ -522,7 +503,6 @@ const (
 	PARSER_RULE_CONTEXT_TEMPLATE_END
 	PARSER_RULE_CONTEXT_LT_TOKEN
 	PARSER_RULE_CONTEXT_GT_TOKEN
-	PARSER_RULE_CONTEXT_ERROR_TYPE_PARAM_START
 	PARSER_RULE_CONTEXT_PARENTHESISED_TYPE_DESC_START
 	PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR
 	PARSER_RULE_CONTEXT_EXPR_FUNC_BODY_START
@@ -552,7 +532,6 @@ const (
 	PARSER_RULE_CONTEXT_BINARY_OPERATOR
 	PARSER_RULE_CONTEXT_TYPE_NAME
 	PARSER_RULE_CONTEXT_CLASS_NAME
-	PARSER_RULE_CONTEXT_BOOLEAN_LITERAL
 	PARSER_RULE_CONTEXT_CHECKING_KEYWORD
 	PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR
 	PARSER_RULE_CONTEXT_UNARY_OPERATOR
@@ -569,7 +548,6 @@ const (
 	PARSER_RULE_CONTEXT_PATH_SEGMENT_IDENT
 	PARSER_RULE_CONTEXT_NAMESPACE_PREFIX
 	PARSER_RULE_CONTEXT_WORKER_NAME
-	PARSER_RULE_CONTEXT_FIELD_OR_FUNC_NAME
 	PARSER_RULE_CONTEXT_ORDER_DIRECTION
 	PARSER_RULE_CONTEXT_VAR_REF_COLON
 	PARSER_RULE_CONTEXT_TYPE_REF_COLON
@@ -580,7 +558,6 @@ const (
 	PARSER_RULE_CONTEXT_EXPRESSION
 	PARSER_RULE_CONTEXT_TERMINAL_EXPRESSION
 	PARSER_RULE_CONTEXT_EXPRESSION_RHS
-	PARSER_RULE_CONTEXT_FUNC_CALL
 	PARSER_RULE_CONTEXT_BASIC_LITERAL
 	PARSER_RULE_CONTEXT_ACCESS_EXPRESSION // method-call, field-access, member-access
 	PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN
@@ -600,8 +577,6 @@ const (
 	PARSER_RULE_CONTEXT_NIL_LITERAL
 	PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION
 	PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION_START
-	PARSER_RULE_CONTEXT_DECIMAL_FLOATING_POINT_LITERAL_TOKEN
-	PARSER_RULE_CONTEXT_HEX_FLOATING_POINT_LITERAL_TOKEN
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_FIRST_MEMBER
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER
@@ -614,7 +589,6 @@ const (
 	PARSER_RULE_CONTEXT_ROW_LIST_RHS
 	PARSER_RULE_CONTEXT_TABLE_ROW_END
 	PARSER_RULE_CONTEXT_NEW_KEYWORD_RHS
-	PARSER_RULE_CONTEXT_IMPLICIT_NEW
 	PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR_IN_NEW_EXPR
 	PARSER_RULE_CONTEXT_LET_EXPRESSION
 	PARSER_RULE_CONTEXT_ANON_FUNC_EXPRESSION
@@ -652,7 +626,6 @@ const (
 	PARSER_RULE_CONTEXT_TYPE_CAST_PARAM_START_OR_INFERRED_TYPEDESC_DEFAULT_END
 	PARSER_RULE_CONTEXT_END_OF_PARAMS_OR_NEXT_PARAM_START
 	PARSER_RULE_CONTEXT_BRACED_EXPRESSION
-	PARSER_RULE_CONTEXT_ACTION
 
 	// Contexts that expect a type
 	PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANNOTATION_DECL
@@ -674,7 +647,6 @@ const (
 
 	// XML
 	PARSER_RULE_CONTEXT_XML_CONTENT
-	PARSER_RULE_CONTEXT_XML_TAG
 	PARSER_RULE_CONTEXT_XML_START_OR_EMPTY_TAG
 	PARSER_RULE_CONTEXT_XML_START_OR_EMPTY_TAG_END
 	PARSER_RULE_CONTEXT_XML_END_TAG
@@ -736,7 +708,6 @@ const (
 	PARSER_RULE_CONTEXT_TRANSACTION_STMT_TRANSACTION_KEYWORD_RHS
 	PARSER_RULE_CONTEXT_TRANSACTION_STMT_RHS_OR_TYPE_REF
 	PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_START_IDENTIFIER
-	PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_PREDECLARED_PREFIX
 	PARSER_RULE_CONTEXT_TYPE_DESC_RHS_OR_BP_RHS
 	PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN_RHS
 	PARSER_RULE_CONTEXT_TYPE_DESC_RHS_IN_TYPED_BP
@@ -875,7 +846,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_LISTENERS_LIST:                                         "listeners-list",
 	PARSER_RULE_CONTEXT_LISTENERS_LIST_END:                                     "listeners-list-end",
 	PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_BLOCK:                               "object-constructor-block",
-	PARSER_RULE_CONTEXT_RESOURCE_KEYWORD_RHS:                                   "resource-keyword-rhs",
 	PARSER_RULE_CONTEXT_OPTIONAL_RELATIVE_PATH:                                 "optional-relative-path",
 	PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH:                                 "relative-resource-path",
 	PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH_START:                           "relative-resource-path-start",
@@ -885,13 +855,11 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_PATH_PARAM_ELLIPSIS:                                    "path-param-ellipsis",
 	PARSER_RULE_CONTEXT_OPTIONAL_PATH_PARAM_NAME:                               "optional-path-param-name",
 	PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH_END:                             "relative-resource-path-end",
-	PARSER_RULE_CONTEXT_RESOURCE_PATH_END:                                      "relative-resource-path-end",
 	PARSER_RULE_CONTEXT_RESOURCE_ACCESSOR_DEF_OR_DECL_RHS:                      "resource-accessor-def-or-decl-rhs",
 	PARSER_RULE_CONTEXT_LISTENER_DECL:                                          "listener-decl",
 	PARSER_RULE_CONTEXT_CONSTANT_DECL:                                          "const-decl",
 	PARSER_RULE_CONTEXT_CONST_DECL_TYPE:                                        "const-decl-type",
 	PARSER_RULE_CONTEXT_CONST_DECL_RHS:                                         "const-decl-rhs",
-	PARSER_RULE_CONTEXT_NIL_TYPE_DESCRIPTOR:                                    "nil-type-descriptor",
 	PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR:                               "optional-type-descriptor",
 	PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR:                                  "array-type-descriptor",
 	PARSER_RULE_CONTEXT_ARRAY_LENGTH:                                           "array-length",
@@ -901,8 +869,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_ANNOTATION_END:                                         "annot-end",
 	PARSER_RULE_CONTEXT_ANNOTATION_REF_RHS:                                     "annot-ref-rhs",
 	PARSER_RULE_CONTEXT_DOC_STRING:                                             "doc-string",
-	PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER:                                   "qualified-identifier",
-	PARSER_RULE_CONTEXT_EQUAL_OR_RIGHT_ARROW:                                   "equal-or-right-arrow",
 	PARSER_RULE_CONTEXT_ANNOTATION_DECL:                                        "annotation-decl",
 	PARSER_RULE_CONTEXT_ANNOT_DECL_OPTIONAL_TYPE:                               "annot-decl-optional-type",
 	PARSER_RULE_CONTEXT_ANNOT_DECL_RHS:                                         "annot-decl-rhs",
@@ -959,9 +925,7 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_RECEIVE_FIELD_NAME:                                     "receive-field-name",
 	PARSER_RULE_CONTEXT_INFER_PARAM_END_OR_PARENTHESIS_END:                     "infer-param-end-or-parenthesis-end",
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER_END:                            "list-constructor-member-end",
-	PARSER_RULE_CONTEXT_TYPED_BINDING_PATTERN:                                  "typed-binding-pattern",
 	PARSER_RULE_CONTEXT_BINDING_PATTERN:                                        "binding-pattern",
-	PARSER_RULE_CONTEXT_CAPTURE_BINDING_PATTERN:                                "capture-binding-pattern",
 	PARSER_RULE_CONTEXT_REST_BINDING_PATTERN:                                   "rest-binding-pattern",
 	PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN:                                   "list-binding-pattern",
 	PARSER_RULE_CONTEXT_LIST_BINDING_PATTERNS_START:                            "list-binding-patterns-start",
@@ -1008,7 +972,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_STMT_START_BRACKETED_LIST_RHS:                          "stmt-start-bracketed-list-rhs",
 	PARSER_RULE_CONTEXT_BRACKETED_LIST:                                         "bracketed-list",
 	PARSER_RULE_CONTEXT_BRACKETED_LIST_RHS:                                     "bracketed-list-rhs",
-	PARSER_RULE_CONTEXT_BRACED_LIST_RHS:                                        "braced-list-rhs",
 	PARSER_RULE_CONTEXT_BRACKETED_LIST_MEMBER:                                  "bracketed-list-member",
 	PARSER_RULE_CONTEXT_BRACKETED_LIST_MEMBER_END:                              "bracketed-list-member-end",
 	PARSER_RULE_CONTEXT_LIST_BINDING_MEMBER_OR_ARRAY_LENGTH:                    "list-binding-member-or-array-length",
@@ -1017,9 +980,7 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR:                      "mapping-bp-or-mapping-cons",
 	PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR_MEMBER:               "mapping-bp-or-mapping-cons-member",
 	PARSER_RULE_CONTEXT_LIST_BP_OR_LIST_CONSTRUCTOR_MEMBER:                     "list-bp-or-list-cons-member",
-	PARSER_RULE_CONTEXT_VAR_REF_OR_TYPE_REF:                                    "var-ref",
 	PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_OR_ANON_FUNC:                            "func-desc-type-or-anon-func",
-	PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_OR_ANON_FUNC_START:                      "func-desc-type-or-anon-func-start",
 	PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_RHS_OR_ANON_FUNC_BODY:                   "func-type-desc-rhs-or-anon-func-body",
 	PARSER_RULE_CONTEXT_STMT_LEVEL_AMBIGUOUS_FUNC_TYPE_DESC_RHS:                "stmt-level-func-type-desc-rhs",
 	PARSER_RULE_CONTEXT_RECORD_FIELD_NAME_OR_TYPE_NAME:                         "record-field-name-or-type-name",
@@ -1063,12 +1024,10 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_LIMIT_CLAUSE:                                           "limit-clause",
 	PARSER_RULE_CONTEXT_JOIN_CLAUSE:                                            "join-clause",
 	PARSER_RULE_CONTEXT_JOIN_CLAUSE_START:                                      "join-clause-start",
-	PARSER_RULE_CONTEXT_JOIN_CLAUSE_END:                                        "join-clause-end",
 	PARSER_RULE_CONTEXT_ON_CLAUSE:                                              "on-clause",
 	PARSER_RULE_CONTEXT_INTERMEDIATE_CLAUSE:                                    "intermediate-clause",
 	PARSER_RULE_CONTEXT_INTERMEDIATE_CLAUSE_START:                              "intermediate-clause-start",
 	PARSER_RULE_CONTEXT_ON_FAIL_CLAUSE:                                         "on_fail_clause",
-	PARSER_RULE_CONTEXT_ON_FA:                                                  "on_fail_clause",
 	PARSER_RULE_CONTEXT_OPTIONAL_TYPE_PARAMETER:                                "optional-type-parameter",
 	PARSER_RULE_CONTEXT_PARAMETERIZED_TYPE:                                     "parameterized-type",
 	PARSER_RULE_CONTEXT_MAP_TYPE_DESCRIPTOR:                                    "map-type-descriptor",
@@ -1092,7 +1051,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_NATURAL_EXPRESSION:                                     "natural-expression",
 	PARSER_RULE_CONTEXT_NATURAL_EXPRESSION_START:                               "natural-expression-start",
 	PARSER_RULE_CONTEXT_STATEMENT:                                              "statement",
-	PARSER_RULE_CONTEXT_STATEMENTS:                                             "statements",
 	PARSER_RULE_CONTEXT_STATEMENT_WITHOUT_ANNOTS:                               "statement-without-annots",
 	PARSER_RULE_CONTEXT_ASSIGNMENT_STMT:                                        "assignment-stmt",
 	PARSER_RULE_CONTEXT_VAR_DECL_STMT:                                          "var-decl-stmt",
@@ -1137,13 +1095,10 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_TYPE_KEYWORD:                                           "type",
 	PARSER_RULE_CONTEXT_CLASS_KEYWORD:                                          "class",
 	PARSER_RULE_CONTEXT_PUBLIC_KEYWORD:                                         "public",
-	PARSER_RULE_CONTEXT_PRIVATE_KEYWORD:                                        "private",
 	PARSER_RULE_CONTEXT_FUNCTION_KEYWORD:                                       "function",
 	PARSER_RULE_CONTEXT_EXTERNAL_KEYWORD:                                       "external",
 	PARSER_RULE_CONTEXT_RECORD_KEYWORD:                                         "record",
 	PARSER_RULE_CONTEXT_OBJECT_KEYWORD:                                         "object",
-	PARSER_RULE_CONTEXT_ABSTRACT_KEYWORD:                                       "abstract",
-	PARSER_RULE_CONTEXT_CLIENT_KEYWORD:                                         "client",
 	PARSER_RULE_CONTEXT_IF_KEYWORD:                                             "if",
 	PARSER_RULE_CONTEXT_ELSE_KEYWORD:                                           "else",
 	PARSER_RULE_CONTEXT_WHILE_KEYWORD:                                          "while",
@@ -1161,7 +1116,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_TYPEOF_KEYWORD:                                         "typeof",
 	PARSER_RULE_CONTEXT_IS_KEYWORD:                                             "is",
 	PARSER_RULE_CONTEXT_MAP_KEYWORD:                                            "map",
-	PARSER_RULE_CONTEXT_NULL_KEYWORD:                                           "null",
 	PARSER_RULE_CONTEXT_LOCK_KEYWORD:                                           "lock",
 	PARSER_RULE_CONTEXT_ANNOTATION_KEYWORD:                                     "annotation",
 	PARSER_RULE_CONTEXT_SOURCE_KEYWORD:                                         "source",
@@ -1197,7 +1151,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_BASE64_KEYWORD:                                         "base64",
 	PARSER_RULE_CONTEXT_READONLY_KEYWORD:                                       "readonly",
 	PARSER_RULE_CONTEXT_MATCH_KEYWORD:                                          "match",
-	PARSER_RULE_CONTEXT_DISTINCT_KEYWORD:                                       "distinct",
 	PARSER_RULE_CONTEXT_CONFLICT_KEYWORD:                                       "conflict",
 	PARSER_RULE_CONTEXT_LIMIT_KEYWORD:                                          "limit",
 	PARSER_RULE_CONTEXT_JOIN_KEYWORD:                                           "join",
@@ -1207,7 +1160,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_ORDER_KEYWORD:                                          "order",
 	PARSER_RULE_CONTEXT_BY_KEYWORD:                                             "by",
 	PARSER_RULE_CONTEXT_EQUALS_KEYWORD:                                         "equals",
-	PARSER_RULE_CONTEXT_NOT_IS_KEYWORD:                                         "!is",
 	PARSER_RULE_CONTEXT_RE_KEYWORD:                                             "re",
 	PARSER_RULE_CONTEXT_GROUP_KEYWORD:                                          "group",
 	PARSER_RULE_CONTEXT_NATURAL_KEYWORD:                                        "natural",
@@ -1237,7 +1189,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_TEMPLATE_END:                                           "`",
 	PARSER_RULE_CONTEXT_LT_TOKEN:                                               "<",
 	PARSER_RULE_CONTEXT_GT_TOKEN:                                               ">",
-	PARSER_RULE_CONTEXT_ERROR_TYPE_PARAM_START:                                 "<",
 	PARSER_RULE_CONTEXT_PARENTHESISED_TYPE_DESC_START:                          "(",
 	PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR:                                   "&",
 	PARSER_RULE_CONTEXT_EXPR_FUNC_BODY_START:                                   "=>",
@@ -1265,7 +1216,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_BINARY_OPERATOR:                                        "binary-operator",
 	PARSER_RULE_CONTEXT_TYPE_NAME:                                              "type-name",
 	PARSER_RULE_CONTEXT_CLASS_NAME:                                             "class-name",
-	PARSER_RULE_CONTEXT_BOOLEAN_LITERAL:                                        "boolean-literal",
 	PARSER_RULE_CONTEXT_CHECKING_KEYWORD:                                       "checking-keyword",
 	PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR:                               "compound-binary-operator",
 	PARSER_RULE_CONTEXT_UNARY_OPERATOR:                                         "unary-operator",
@@ -1282,7 +1232,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_PATH_SEGMENT_IDENT:                                     "path-segment-ident",
 	PARSER_RULE_CONTEXT_NAMESPACE_PREFIX:                                       "namespace-prefix",
 	PARSER_RULE_CONTEXT_WORKER_NAME:                                            "worker-name",
-	PARSER_RULE_CONTEXT_FIELD_OR_FUNC_NAME:                                     "field-or-func-name",
 	PARSER_RULE_CONTEXT_ORDER_DIRECTION:                                        "order-direction",
 	PARSER_RULE_CONTEXT_VAR_REF_COLON:                                          "var-ref-colon",
 	PARSER_RULE_CONTEXT_TYPE_REF_COLON:                                         "type-ref-colon",
@@ -1291,7 +1240,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_EXPRESSION:                                             "expression",
 	PARSER_RULE_CONTEXT_TERMINAL_EXPRESSION:                                    "terminal-expression",
 	PARSER_RULE_CONTEXT_EXPRESSION_RHS:                                         "expression-rhs",
-	PARSER_RULE_CONTEXT_FUNC_CALL:                                              "func-call",
 	PARSER_RULE_CONTEXT_BASIC_LITERAL:                                          "basic-literal",
 	PARSER_RULE_CONTEXT_ACCESS_EXPRESSION:                                      "access-expr",
 	PARSER_RULE_CONTEXT_DECIMAL_INTEGER_LITERAL_TOKEN:                          "decimal-int-literal-token",
@@ -1311,8 +1259,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_NIL_LITERAL:                                            "nil-literal",
 	PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION:                                    "constant-expr",
 	PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION_START:                              "constant-expr-start",
-	PARSER_RULE_CONTEXT_DECIMAL_FLOATING_POINT_LITERAL_TOKEN:                   "decimal-floating-point-literal-token",
-	PARSER_RULE_CONTEXT_HEX_FLOATING_POINT_LITERAL_TOKEN:                       "hex-floating-point-literal-token",
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR:                                       "list-constructor",
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_FIRST_MEMBER:                          "list-constructor-first-member",
 	PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER:                                "list-constructor-member",
@@ -1325,7 +1271,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_ROW_LIST_RHS:                                           "row-list-rhs",
 	PARSER_RULE_CONTEXT_TABLE_ROW_END:                                          "table-row-end",
 	PARSER_RULE_CONTEXT_NEW_KEYWORD_RHS:                                        "new-keyword-rhs",
-	PARSER_RULE_CONTEXT_IMPLICIT_NEW:                                           "implicit-new",
 	PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR_IN_NEW_EXPR:                           "class-descriptor-in-new-expr",
 	PARSER_RULE_CONTEXT_LET_EXPRESSION:                                         "let-expr",
 	PARSER_RULE_CONTEXT_ANON_FUNC_EXPRESSION:                                   "anon-func-expression",
@@ -1363,7 +1308,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_TYPE_CAST_PARAM_START_OR_INFERRED_TYPEDESC_DEFAULT_END: "type-cast-param-start-or-inferred-typedesc-default-end",
 	PARSER_RULE_CONTEXT_END_OF_PARAMS_OR_NEXT_PARAM_START:                      "end-of-params-or-next-param-start",
 	PARSER_RULE_CONTEXT_BRACED_EXPRESSION:                                      "braced-expression",
-	PARSER_RULE_CONTEXT_ACTION:                                                 "action",
 	PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANNOTATION_DECL:                           "type-desc-annotation-descl",
 	PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER:                            "type-desc-before-identifier",
 	PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD:                              "type-desc-in-record-field",
@@ -1381,7 +1325,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_TYPE_DESC_IN_PATH_PARAM:                                "type-desc-in-path-param",
 	PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY:            "type-desc-before-identifier-in-grouping-key",
 	PARSER_RULE_CONTEXT_XML_CONTENT:                                            "xml-content",
-	PARSER_RULE_CONTEXT_XML_TAG:                                                "xml-tag",
 	PARSER_RULE_CONTEXT_XML_START_OR_EMPTY_TAG:                                 "xml-start-or-empty-tag",
 	PARSER_RULE_CONTEXT_XML_START_OR_EMPTY_TAG_END:                             "xml-start-or-empty-tag-end",
 	PARSER_RULE_CONTEXT_XML_END_TAG:                                            "xml-end-tag",
@@ -1441,7 +1384,6 @@ var parserRuleContextNames = [...]string{
 	PARSER_RULE_CONTEXT_TRANSACTION_STMT_TRANSACTION_KEYWORD_RHS:               "transaction-stmt-transaction-keyword-rhs",
 	PARSER_RULE_CONTEXT_TRANSACTION_STMT_RHS_OR_TYPE_REF:                       "transaction-stmt-rhs-or-type-ref",
 	PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_START_IDENTIFIER:                  "qualified-identifier-start-identifier",
-	PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_PREDECLARED_PREFIX:                "qualified-identifier-predeclared-prefix",
 	PARSER_RULE_CONTEXT_TYPE_DESC_RHS_OR_BP_RHS:                                "type-desc-rhs-or-binding-pattern-rhs",
 	PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN_RHS:                               "list-binding-pattern-rhs",
 	PARSER_RULE_CONTEXT_TYPE_DESC_RHS_IN_TYPED_BP:                              "type-desc-rhs-in-typed-binding-pattern",
@@ -1555,10 +1497,6 @@ func (p ParserRuleContext) GetErrorCode() diagnostics.DiagnosticCode {
 	case PARSER_RULE_CONTEXT_NIL_LITERAL,
 		PARSER_RULE_CONTEXT_ERROR_MATCH_PATTERN:
 		return &ERROR_MISSING_ERROR_KEYWORD
-	case PARSER_RULE_CONTEXT_DECIMAL_FLOATING_POINT_LITERAL_TOKEN:
-		return &ERROR_MISSING_DECIMAL_FLOATING_POINT_LITERAL
-	case PARSER_RULE_CONTEXT_HEX_FLOATING_POINT_LITERAL_TOKEN:
-		return &ERROR_MISSING_HEX_FLOATING_POINT_LITERAL
 	case PARSER_RULE_CONTEXT_STATEMENT,
 		PARSER_RULE_CONTEXT_STATEMENT_WITHOUT_ANNOTS:
 		return &ERROR_MISSING_CLOSE_BRACE_TOKEN
@@ -1586,8 +1524,7 @@ func (p ParserRuleContext) getSeperatorTokenErrorCode() diagnostics.DiagnosticCo
 		return &ERROR_MISSING_LOGICAL_OR_TOKEN
 	case PARSER_RULE_CONTEXT_ELVIS:
 		return &ERROR_MISSING_ELVIS_TOKEN
-	case PARSER_RULE_CONTEXT_EQUAL_OR_RIGHT_ARROW,
-		PARSER_RULE_CONTEXT_ASSIGN_OP:
+	case PARSER_RULE_CONTEXT_ASSIGN_OP:
 		return &ERROR_MISSING_EQUAL_TOKEN
 	case PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		PARSER_RULE_CONTEXT_UNARY_OPERATOR,
@@ -1708,12 +1645,6 @@ func (p ParserRuleContext) getKeywordErrorCode() diagnostics.DiagnosticCode {
 	switch p {
 	case PARSER_RULE_CONTEXT_PUBLIC_KEYWORD:
 		return &ERROR_MISSING_PUBLIC_KEYWORD
-	case PARSER_RULE_CONTEXT_PRIVATE_KEYWORD:
-		return &ERROR_MISSING_PRIVATE_KEYWORD
-	case PARSER_RULE_CONTEXT_ABSTRACT_KEYWORD:
-		return &ERROR_MISSING_ABSTRACT_KEYWORD
-	case PARSER_RULE_CONTEXT_CLIENT_KEYWORD:
-		return &ERROR_MISSING_CLIENT_KEYWORD
 	case PARSER_RULE_CONTEXT_IMPORT_KEYWORD:
 		return &ERROR_MISSING_IMPORT_KEYWORD
 	case PARSER_RULE_CONTEXT_FUNCTION_KEYWORD,
@@ -1766,8 +1697,6 @@ func (p ParserRuleContext) getKeywordErrorCode() diagnostics.DiagnosticCode {
 		return &ERROR_MISSING_RETURN_KEYWORD
 	case PARSER_RULE_CONTEXT_EXTERNAL_KEYWORD:
 		return &ERROR_MISSING_EXTERNAL_KEYWORD
-	case PARSER_RULE_CONTEXT_BOOLEAN_LITERAL:
-		return &ERROR_MISSING_TRUE_KEYWORD
 	case PARSER_RULE_CONTEXT_IF_KEYWORD:
 		return &ERROR_MISSING_IF_KEYWORD
 	case PARSER_RULE_CONTEXT_ELSE_KEYWORD:
@@ -1786,8 +1715,6 @@ func (p ParserRuleContext) getKeywordErrorCode() diagnostics.DiagnosticCode {
 		return &ERROR_MISSING_TYPEOF_KEYWORD
 	case PARSER_RULE_CONTEXT_IS_KEYWORD:
 		return &ERROR_MISSING_IS_KEYWORD
-	case PARSER_RULE_CONTEXT_NULL_KEYWORD:
-		return &ERROR_MISSING_NULL_KEYWORD
 	case PARSER_RULE_CONTEXT_LOCK_KEYWORD:
 		return &ERROR_MISSING_LOCK_KEYWORD
 	case PARSER_RULE_CONTEXT_FORK_KEYWORD:
@@ -1885,8 +1812,6 @@ func (p ParserRuleContext) getKeywordErrorCode() diagnostics.DiagnosticCode {
 		return &ERROR_MISSING_STREAM_KEYWORD
 	case PARSER_RULE_CONTEXT_READONLY_KEYWORD:
 		return &ERROR_MISSING_READONLY_KEYWORD
-	case PARSER_RULE_CONTEXT_DISTINCT_KEYWORD:
-		return &ERROR_MISSING_DISTINCT_KEYWORD
 	case PARSER_RULE_CONTEXT_CLASS_KEYWORD,
 		PARSER_RULE_CONTEXT_FIRST_CLASS_TYPE_QUALIFIER,
 		PARSER_RULE_CONTEXT_SECOND_CLASS_TYPE_QUALIFIER,
