@@ -1067,6 +1067,13 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 
 // accepts reports whether token can stand for ctx. isToken is false if ctx does not stand for a token.
 func (b *ballerinaParserErrorHandler) accepts(ctx common.ParserRuleContext, token build.TransientNode) (accepts bool, isToken bool) {
+	if accepts, isToken := b.grammarAccepts(ctx, token); isToken {
+		return accepts, isToken
+	}
+	return b.handWrittenAccepts(ctx, token)
+}
+
+func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleContext, token build.TransientNode) (accepts bool, isToken bool) {
 	switch ctx {
 	case common.PARSER_RULE_CONTEXT_EOF:
 		return token.Kind() == cst.EOF_TOKEN, true
@@ -1374,6 +1381,10 @@ func (b *ballerinaParserErrorHandler) isKeyword(currentCtx common.ParserRuleCont
 }
 
 func (b *ballerinaParserErrorHandler) HasAlternativePaths(currentCtx common.ParserRuleContext) bool {
+	return grammarCompletion(currentCtx) != common.PARSER_RULE_CONTEXT_NONE || b.hasHandWrittenAlternatives(currentCtx)
+}
+
+func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx common.ParserRuleContext) bool {
 	switch currentCtx {
 	case common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE,
 		common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE_WITHOUT_MODIFIER,
@@ -1631,6 +1642,13 @@ func (b *ballerinaParserErrorHandler) HasAlternativePaths(currentCtx common.Pars
 }
 
 func (b *ballerinaParserErrorHandler) getShortestAlternative(currentCtx common.ParserRuleContext) common.ParserRuleContext {
+	if completion := grammarCompletion(currentCtx); completion != common.PARSER_RULE_CONTEXT_NONE {
+		return completion
+	}
+	return b.handWrittenShortestAlternative(currentCtx)
+}
+
+func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx common.ParserRuleContext) common.ParserRuleContext {
 	switch currentCtx {
 	case common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE,
 		common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE_WITHOUT_MODIFIER,
@@ -2094,6 +2112,18 @@ func (b *ballerinaParserErrorHandler) getShortestAlternative(currentCtx common.P
 
 func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	b.logStart("seekMatchInAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	alternatives := b.grammarAlternatives(currentCtx)
+	if alternatives == nil {
+		result = b.seekInHandWrittenAlternatives(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
+	}
+	result = b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternatives, isEntryPoint)
+	b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	return result
+}
+
+func (b *ballerinaParserErrorHandler) seekInHandWrittenAlternatives(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
 	case common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE:
@@ -2152,9 +2182,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
 		if !b.isInTypeDescContext() {
 			abandonPath("assertion failed")
-			result = nil
-			b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-			return result
+			return nil
 		}
 		alternativeRules = typeDescriptors
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_WITHOUT_ISOLATED:
@@ -2335,14 +2363,10 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 	case common.PARSER_RULE_CONTEXT_TUPLE_MEMBER:
 		alternativeRules = tupleMember
 	default:
-		result = b.seekMatchInStmtRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
+		return b.seekMatchInStmtRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
 			isEntryPoint)
-		b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-		return result
 	}
-	result = b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
-	b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-	return result
+	return b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
 }
 
 func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
@@ -2813,6 +2837,13 @@ func (b *ballerinaParserErrorHandler) modifyAlternativesWithArgListStart(alterna
 }
 
 func (b *ballerinaParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext, nextLookahead int) common.ParserRuleContext {
+	if next, found := b.grammarNextRule(currentCtx, nextLookahead); found {
+		return next
+	}
+	return b.handWrittenNextRule(currentCtx, nextLookahead)
+}
+
+func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.ParserRuleContext, nextLookahead int) common.ParserRuleContext {
 	b.startContextIfRequired(currentCtx)
 	var parentCtx common.ParserRuleContext
 	var nextToken build.TransientNode
@@ -5274,6 +5305,13 @@ func (b *ballerinaParserErrorHandler) GetInsertSolution(ctx common.ParserRuleCon
 }
 
 func (b *ballerinaParserErrorHandler) GetExpectedTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {
+	if kind := grammarInsertKind(ctx); kind != cst.NONE {
+		return kind
+	}
+	return b.handWrittenExpectedTokenKind(ctx)
+}
+
+func (b *ballerinaParserErrorHandler) handWrittenExpectedTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {
 	switch ctx {
 	case common.PARSER_RULE_CONTEXT_EXTERNAL_FUNC_BODY:
 		return cst.EQUAL_TOKEN

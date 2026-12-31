@@ -175,6 +175,8 @@ go generate ./cst ./cst/build
 
 `./init.sh` also builds `tree-gen`, but then refreshes the golden files of every module, which takes much longer and ignores test failures.
 
+The rules of error recovery are generated from `parser/grammar` by [`recovery-gen`](../../compiler-tools/recovery-gen/README.md). After changing a grammar file, run `go generate ./parser`.
+
 ## Cross-compiling
 
 ```bash

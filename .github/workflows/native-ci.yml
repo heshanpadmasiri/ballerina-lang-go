@@ -32,6 +32,12 @@ jobs:
         with:
           go-version: '1.27.1'
 
+      - name: Test recovery grammar generator
+        run: python3 -m unittest discover -s compiler-tools/recovery-gen -p 'test_*.py'
+
+      - name: Check recovery grammar code is up to date
+        run: python3 compiler-tools/recovery-gen/recovery_gen.py --check
+
       - name: Install Hyperfine
         run: |
           sudo apt-get update
