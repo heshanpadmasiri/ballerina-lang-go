@@ -57,7 +57,7 @@ BACKSLASH_ESCAPE_RE = re.compile(r"\\(.)")
 REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
-HTML_ATTRIBUTE = r"[\s/]*([^\s/>=]+)(?:\s*=\s*(\"[^\"\n]*\"|'[^'\n]*'|[^\s>\"'][^\s>]*))?"
+HTML_ATTRIBUTE = r"[\s/]*([^\s/>=]+)(?:\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>\"'][^\s>]*))?"
 HTML_ATTRIBUTE_RE = re.compile(HTML_ATTRIBUTE)
 HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)(?P<attributes>(?:{HTML_ATTRIBUTE})*)", re.IGNORECASE)
 # The tags that start an HTML block, whose content is not parsed as Markdown, anywhere a line starts.
@@ -74,7 +74,7 @@ HTML_SPACE = r"(?:[^\S\n]|\n(?![^\S\n]*(?:\n|\Z)))"
 HTML_TAG_RE = re.compile(
     r"\\.|(?<!`)(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|<!--(?:-?>|(?s:.*?)-->)|"
     rf"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:{HTML_SPACE}+[a-zA-Z_:][\w.:-]*"
-    rf"(?:{HTML_SPACE}*={HTML_SPACE}*(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s\"'=<>`]+))?)*){HTML_SPACE}*/?>"
+    rf"(?:{HTML_SPACE}*={HTML_SPACE}*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*){HTML_SPACE}*/?>"
 )
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
