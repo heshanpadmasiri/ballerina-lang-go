@@ -166,6 +166,16 @@ class CheckDocLinksTest(unittest.TestCase):
                 check_doc_links.collect_html_anchors(text.splitlines(), collected)
                 self.assertEqual(collected, anchors)
 
+    def test_tags_that_are_not_rendered_as_html_are_not_anchors(self):
+        for text in (
+            "[a](b \"<b id='fake'>\")",
+            "![<b id='fake'>q](a)",
+            "A <![CDATA[ <b id='fake'> ]]>",
+            "A <?php\n<b id='fake'>?>",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(f"{text} <b id='api'>\n"), {"api"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

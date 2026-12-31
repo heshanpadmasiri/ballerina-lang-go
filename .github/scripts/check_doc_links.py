@@ -64,8 +64,19 @@ HTML_TAG = (
     r"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:\s+[a-zA-Z_:][\w.:-]*"
     r"(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*)\s*/?>"
 )
-# Escapes, code spans and comments are matched first, so that tags inside them are skipped.
-INLINE_HTML_RE = re.compile(rf"\\.|(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|`+|<!--(?:-?>|.*?-->)|{HTML_TAG}", re.DOTALL)
+LINK_TARGET = (
+    r"\s*(?:<[^<>\n]*>|[^\s<]\S*?)?"
+    r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?\s*"
+)
+# Constructs whose content is not rendered as HTML are matched first, so that tags inside them are skipped: escapes,
+# code spans, comments, processing instructions, CDATA sections, declarations, images and link targets.
+INLINE_HTML_RE = re.compile(
+    r"\\.|(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|`+|"
+    r"<!--(?:-?>|.*?-->)|<\?.*?\?>|<!\[CDATA\[.*?\]\]>|<![a-zA-Z].*?>|"
+    rf"!\[(?:\\.|[^\[\]\\`]|\[[^\[\]`]*\])*\]\({LINK_TARGET}\)|\]\({LINK_TARGET}\)|"
+    rf"{HTML_TAG}",
+    re.DOTALL,
+)
 # How each kind of HTML block in the CommonMark specification starts and ends. None stands for a blank line.
 HTML_BLOCKS = (
     (
