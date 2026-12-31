@@ -44,6 +44,8 @@ type solution struct {
 	TokenText string
 	TokenKind cst.SyntaxKind
 	Depth     int
+	// next is the fix below this one in the recoveryResult that the solution was pushed to.
+	next *solution
 	// nodes is set only on a solution that is applied. Recovery builds many candidate solutions
 	// and applies few, so the nodes are kept out of the candidates.
 	nodes *solutionNodes
@@ -73,16 +75,6 @@ func (s *solution) RemovedToken() build.TransientNode {
 	return s.nodes.removedToken
 }
 
-func newSolutionWithDepth(action action, ctx common.ParserRuleContext, tokenKind cst.SyntaxKind, tokenText string, depth int) *solution {
-	return &solution{
-		Action:    action,
-		Ctx:       ctx,
-		TokenText: tokenText,
-		TokenKind: tokenKind,
-		Depth:     depth,
-	}
-}
-
 func (s *solution) ToString() string {
 	actionStr := "UNKNOWN"
 	switch s.Action {
@@ -103,32 +95,23 @@ func (s *solution) ToString() string {
 type recoveryResult struct {
 	matches     int
 	removeFixes int
-	fixes       []*solution
-	solution    *solution
-}
-
-func newResult(fixes []*solution, matches int) *recoveryResult {
-	return &recoveryResult{
-		fixes:   fixes,
-		matches: matches,
-	}
+	// fixes is the top of the stack of fixes, which are linked through solution.next.
+	fixes    *solution
+	fixCount int
+	solution *solution
 }
 
 func (r *recoveryResult) peekFix() *solution {
-	if len(r.fixes) == 0 {
-		return nil
-	}
-	return r.fixes[len(r.fixes)-1]
+	return r.fixes
 }
 
 func (r *recoveryResult) popFix() *solution {
-	if len(r.fixes) == 0 {
+	sol := r.fixes
+	if sol == nil {
 		return nil
 	}
-
-	sol := r.fixes[len(r.fixes)-1]
-	r.fixes = r.fixes[:len(r.fixes)-1]
-
+	r.fixes = sol.next
+	r.fixCount--
 	if sol.Action == actionRemove {
 		r.removeFixes--
 	}
@@ -139,11 +122,40 @@ func (r *recoveryResult) pushFix(sol *solution) {
 	if sol.Action == actionRemove {
 		r.removeFixes++
 	}
-	r.fixes = append(r.fixes, sol)
+	sol.next = r.fixes
+	r.fixes = sol
+	r.fixCount++
 }
 
-func (r *recoveryResult) fixesSize() int {
-	return len(r.fixes)
+// arena hands out pointers to elements of fixed-size chunks. After a reset it hands out the same elements
+// again, so a pointer must not be used past the next one.
+type arena[T any] struct {
+	chunks [][]T
+	used   int
+}
+
+const (
+	arenaChunkSize = 512
+	// arenaRetainedChunks is the number of chunks that a reset keeps.
+	arenaRetainedChunks = 64
+)
+
+func (a *arena[T]) new(value T) *T {
+	if a.used == len(a.chunks)*arenaChunkSize {
+		a.chunks = append(a.chunks, make([]T, arenaChunkSize))
+	}
+	element := &a.chunks[a.used/arenaChunkSize][a.used%arenaChunkSize]
+	a.used++
+	*element = value
+	return element
+}
+
+func (a *arena[T]) reset() {
+	if len(a.chunks) > arenaRetainedChunks {
+		clear(a.chunks[arenaRetainedChunks:])
+		a.chunks = a.chunks[:arenaRetainedChunks]
+	}
+	a.used = 0
 }
 
 // ============================================================================
@@ -194,6 +206,12 @@ type abstractParserErrorHandlerBase struct {
 	previousTokenIndex int
 	itterCount         int
 	budget             searchBudget
+	// searchStack holds the context stacks of the search: a sub-search works on a copy of its caller's
+	// stack, right above it.
+	searchStack []common.ParserRuleContext
+	// results and solutions hold what the search from one syntax error creates.
+	results   arena[recoveryResult]
+	solutions arena[solution]
 	// endOfFileRemovals counts, for each rule and context stack depth, the fixes that removed the end of the file.
 	endOfFileRemovals map[endOfFileRule]int
 }
@@ -284,10 +302,29 @@ func abandonPath(reason string) {
 	panic(abandonedPath(reason))
 }
 
+// newSolution returns a solution that lasts until the next search. Recover copies the one it returns.
+func (m *abstractParserErrorHandlerMethods) newSolution(action action, ctx common.ParserRuleContext, tokenKind cst.SyntaxKind, tokenText string, depth int) *solution {
+	return m.solutions.new(solution{
+		Action:    action,
+		Ctx:       ctx,
+		TokenText: tokenText,
+		TokenKind: tokenKind,
+		Depth:     depth,
+	})
+}
+
+// newResult returns a result without fixes that lasts until the next search.
+func (m *abstractParserErrorHandlerMethods) newResult(matches int) *recoveryResult {
+	return m.results.new(recoveryResult{matches: matches})
+}
+
+// Recover finds and applies the fix for a syntax error at nextToken, where currentCtx was expected.
 func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) (result *solution) {
 	m.logStart("Recover", currentCtx, nextToken, isCompletion)
 
 	m.budget = searchBudget{}
+	m.results.reset()
+	m.solutions.reset()
 	currentTokenIndex := m.tokenReader.GetCurrentTokenIndex()
 	if currentTokenIndex == m.previousTokenIndex {
 		m.itterCount++
@@ -307,8 +344,10 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		}
 	}
 	if fix != nil {
-		m.applyFix(fix)
-		result = fix
+		chosen := *fix
+		chosen.next = nil
+		m.applyFix(&chosen)
+		result = &chosen
 		m.logEnd("Recover", result, currentCtx, nextToken, isCompletion)
 		return result
 	}
@@ -340,7 +379,7 @@ func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.Parse
 		return nil
 	}
 	fix := endOfFileFixes[tries%len(endOfFileFixes)]
-	return newSolutionWithDepth(actionInsert, fix.ctx, fix.kind, fix.ctx.String(), -1)
+	return m.newSolution(actionInsert, fix.ctx, fix.kind, fix.ctx.String(), -1)
 }
 
 func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
@@ -355,9 +394,14 @@ func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.Pars
 }
 
 func (m *abstractParserErrorHandlerMethods) getFailSafeSolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
-	sol := newSolutionWithDepth(actionRemove, currentCtx, nextToken.Kind(), m.tokenReader.builder.Text(nextToken), -1)
-	sol.nodes = &solutionNodes{removedToken: m.ConsumeInvalidToken()}
-	return sol
+	return &solution{
+		Action:    actionRemove,
+		Ctx:       currentCtx,
+		TokenText: m.tokenReader.builder.Text(nextToken),
+		TokenKind: nextToken.Kind(),
+		Depth:     -1,
+		nodes:     &solutionNodes{removedToken: m.ConsumeInvalidToken()},
+	}
 }
 
 func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recoveryResult, currentCtx common.ParserRuleContext, nextToken build.TransientNode) {
@@ -366,9 +410,9 @@ func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recovery
 		return
 	}
 	if (sol.Action == actionKeep) && (nextToken.Kind() == cst.DOCUMENTATION_STRING) {
-		bestMatch.solution = newSolutionWithDepth(actionRemove, currentCtx, cst.DOCUMENTATION_STRING, currentCtx.String(), -1)
+		bestMatch.solution = m.newSolution(actionRemove, currentCtx, cst.DOCUMENTATION_STRING, currentCtx.String(), -1)
 	}
-	if (sol.Action != actionInsert) || (bestMatch.fixesSize() < 2) {
+	if (sol.Action != actionInsert) || (bestMatch.fixCount < 2) {
 		return
 	}
 	firstFix := bestMatch.popFix()
@@ -432,12 +476,18 @@ func (m *abstractParserErrorHandlerMethods) getCtxStackSnapshot() []common.Parse
 func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.ParserRuleContext) (bestMatch *recoveryResult) {
 	m.logStart("seekMatchStart", currentCtx)
 	tempCtxStack := m.ctxStack
+	// The buffer has room for the deepest search seen on a stack of this size. A copy that does not fit is
+	// allocated by append.
+	if size := 32 * (len(tempCtxStack) + 16); cap(m.searchStack) < size {
+		m.searchStack = make([]common.ParserRuleContext, 0, 2*size)
+	}
+	m.ctxStack = append(m.searchStack[:0], tempCtxStack...)
 	func() {
 		defer func() {
 			if r := recover(); r != nil {
 				logRecoveredPanic("seekMatchStart", r)
-				bestMatch = newResult(make([]*solution, 0), lookaheadLimit-1)
-				bestMatch.solution = newSolutionWithDepth(actionRemove, currentCtx, cst.SyntaxKind(0), currentCtx.String(), -1)
+				bestMatch = m.newResult(lookaheadLimit - 1)
+				bestMatch.solution = m.newSolution(actionRemove, currentCtx, cst.SyntaxKind(0), currentCtx.String(), -1)
 			}
 		}()
 		bestMatch = m.seekMatchInSubTree(currentCtx, 1, 0, true)
@@ -451,7 +501,8 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) (result *recoveryResult) {
 	m.logStart("seekMatchInSubTree", currentCtx, lookahead, currentDepth, isEntryPoint)
 	tempCtxStack := m.ctxStack
-	m.ctxStack = m.getCtxStackSnapshot()
+	// Nothing above the caller's stack is in use, and the sub-search cannot reach below its own copy.
+	m.ctxStack = append(tempCtxStack[len(tempCtxStack):], tempCtxStack...)
 	m.budget.enter()
 	result = m.Self.SeekMatch(currentCtx, lookahead, currentDepth, isEntryPoint)
 	m.budget.nesting--
@@ -521,68 +572,59 @@ func (m *abstractParserErrorHandlerMethods) GetContextStack() (result []common.P
 
 func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead int, currentDepth int, currentMatches int, alternativeRules []common.ParserRuleContext, isEntryPoint bool) (result *recoveryResult) {
 	m.logStart("seekInAlternativesPaths", lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
-	results := make([][]*recoveryResult, lookaheadLimit)
-	bestMatchIndex := 0
+	var bestMatch *recoveryResult
 	nesting := m.budget.nesting
 
 	for _, rule := range alternativeRules {
 		tempCtxStack := m.ctxStack
-		var result *recoveryResult
-		shouldContinue := false
-		func() {
-			defer func() {
-				if r := recover(); r != nil {
-					logRecoveredPanic("seekInAlternativesPaths", r)
-					shouldContinue = true
-				}
-			}()
-			result = m.seekMatchInSubTree(rule, lookahead, currentDepth, isEntryPoint)
-		}()
+		result := m.seekAlternative(rule, lookahead, currentDepth, isEntryPoint)
 		m.ctxStack = tempCtxStack
 		m.budget.nesting = nesting
 
-		if shouldContinue {
+		if result == nil {
 			continue
 		}
-
 		if m.hasFoundBestAlternative(result) {
 			result = m.getFinalResult(currentMatches, result)
 			m.logEnd("seekInAlternativesPaths", result, lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
 			return result
 		}
-		similarResults := results[result.matches]
-		if similarResults == nil {
-			similarResults = make([]*recoveryResult, 0)
-			results[result.matches] = similarResults
-			if bestMatchIndex < result.matches {
-				bestMatchIndex = result.matches
-			}
+		if bestMatch == nil || isBetterMatch(result, bestMatch) {
+			bestMatch = result
 		}
-		results[result.matches] = append(results[result.matches], result)
 	}
-
-	bestMatches := results[bestMatchIndex]
-	bestMatch := bestMatches[0]
-	for i := 1; i < len(bestMatches); i++ {
-		currentMatch := bestMatches[i]
-		currentMatchRemoveFixes := currentMatch.removeFixes
-		bestMatchRemoveFixes := bestMatch.removeFixes
-		if bestMatchRemoveFixes == 0 {
-			break
-		}
-		if currentMatchRemoveFixes == bestMatchRemoveFixes {
-			currentSol := bestMatch.peekFix()
-			foundSol := currentMatch.peekFix()
-			if (currentSol.Action == actionRemove) && (foundSol.Action == actionInsert) {
-				bestMatch = currentMatch
-			}
-		} else if currentMatchRemoveFixes < bestMatchRemoveFixes {
-			bestMatch = currentMatch
-		}
+	if bestMatch == nil {
+		abandonPath("no alternative can be followed")
 	}
 	result = m.getFinalResult(currentMatches, bestMatch)
 	m.logEnd("seekInAlternativesPaths", result, lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
 	return result
+}
+
+// seekAlternative searches one alternative. It returns nil if the path had to be abandoned.
+func (m *abstractParserErrorHandlerMethods) seekAlternative(rule common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) (result *recoveryResult) {
+	defer func() {
+		if r := recover(); r != nil {
+			logRecoveredPanic("seekAlternative", r)
+			result = nil
+		}
+	}()
+	return m.seekMatchInSubTree(rule, lookahead, currentDepth, isEntryPoint)
+}
+
+// isBetterMatch reports whether the result of an alternative is better than that of an earlier one. More
+// matches are better, then fewer removed tokens, then inserting a token over removing one.
+func isBetterMatch(result, earlier *recoveryResult) bool {
+	switch {
+	case result.matches != earlier.matches:
+		return result.matches > earlier.matches
+	case result.removeFixes != earlier.removeFixes:
+		return result.removeFixes < earlier.removeFixes
+	case earlier.removeFixes == 0:
+		return false
+	default:
+		return earlier.peekFix().Action == actionRemove && result.peekFix().Action == actionInsert
+	}
 }
 
 func (m *abstractParserErrorHandlerMethods) hasFoundBestAlternative(result *recoveryResult) bool {
@@ -609,7 +651,7 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinue(currentCtx common.Par
 	if isEntryPoint {
 		fixedPathResult.solution = fixedPathResult.peekFix()
 	} else {
-		fixedPathResult.solution = newSolutionWithDepth(actionKeep, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), -1)
+		fixedPathResult.solution = m.newSolution(actionKeep, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), -1)
 	}
 	result = m.getFinalResult(matchingRulesCount, fixedPathResult)
 	m.logEnd("fixAndContinue", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
@@ -624,27 +666,27 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common
 	var action *solution
 
 	if (insertionResult.matches == 0) && (deletionResult.matches == 0) {
-		action = newSolutionWithDepth(actionInsert, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), currentDepth)
+		action = m.newSolution(actionInsert, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), currentDepth)
 		insertionResult.pushFix(action)
 		fixedPathResult = insertionResult
 	} else if insertionResult.matches == deletionResult.matches {
 		if insertionResult.removeFixes <= (deletionResult.removeFixes + 1) {
-			action = newSolutionWithDepth(actionInsert, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), currentDepth)
+			action = m.newSolution(actionInsert, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), currentDepth)
 			insertionResult.pushFix(action)
 			fixedPathResult = insertionResult
 		} else {
 			token := m.tokenReader.PeekN(lookahead)
-			action = newSolutionWithDepth(actionRemove, currentCtx, token.Kind(), m.tokenReader.builder.Text(token), currentDepth)
+			action = m.newSolution(actionRemove, currentCtx, token.Kind(), m.tokenReader.builder.Text(token), currentDepth)
 			deletionResult.pushFix(action)
 			fixedPathResult = deletionResult
 		}
 	} else if insertionResult.matches > deletionResult.matches {
-		action = newSolutionWithDepth(actionInsert, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), currentDepth)
+		action = m.newSolution(actionInsert, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), currentDepth)
 		insertionResult.pushFix(action)
 		fixedPathResult = insertionResult
 	} else {
 		token := m.tokenReader.PeekN(lookahead)
-		action = newSolutionWithDepth(actionRemove, currentCtx, token.Kind(), m.tokenReader.builder.Text(token), currentDepth)
+		action = m.newSolution(actionRemove, currentCtx, token.Kind(), m.tokenReader.builder.Text(token), currentDepth)
 		deletionResult.pushFix(action)
 		fixedPathResult = deletionResult
 	}
@@ -1175,10 +1217,10 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 				break
 			}
 			if b.HasAlternativePaths(currentCtx) {
-				result := b.seekMatchInAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
+				result = b.seekMatchInAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
 					isEntryPoint)
-				b.logEnd("SeekMatch", &result, currentCtx, lookahead, currentDepth, isEntryPoint)
-				return &result
+				b.logEnd("SeekMatch", result, currentCtx, lookahead, currentDepth, isEntryPoint)
+				return result
 			}
 			skipRule = true
 			hasMatch = true
@@ -1196,8 +1238,8 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 		}
 		currentCtx = b.GetNextRule(currentCtx, lookahead)
 	}
-	result = newResult(make([]*solution, 0), matchingRulesCount)
-	result.solution = newSolutionWithDepth(actionKeep, currentCtx, cst.NONE, currentCtx.String(), -1)
+	result = b.newResult(matchingRulesCount)
+	result.solution = b.newSolution(actionKeep, currentCtx, cst.NONE, currentCtx.String(), -1)
 	b.logEnd("SeekMatch", result, currentCtx, lookahead, currentDepth, isEntryPoint)
 	return result
 }
@@ -2015,7 +2057,7 @@ func (b *ballerinaParserErrorHandler) getShortestAlternative(currentCtx common.P
 	}
 }
 
-func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result recoveryResult) {
+func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	b.logStart("seekMatchInAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
@@ -2075,7 +2117,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
 		if !b.isInTypeDescContext() {
 			abandonPath("assertion failed")
-			result = recoveryResult{}
+			result = nil
 			b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 			return result
 		}
@@ -2263,12 +2305,12 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 		b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 		return result
 	}
-	result = *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	result = b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
 	b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	return result
 }
 
-func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result recoveryResult) {
+func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	b.logStart("seekMatchInStmtRelatedAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
@@ -2299,7 +2341,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS:
 		if !b.isInTypeDescContext() {
 			abandonPath("assertion failed")
-			result = recoveryResult{}
+			result = nil
 			b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 			return result
 		}
@@ -2456,12 +2498,12 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 		b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 		return result
 	}
-	result = *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	result = b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
 	b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	return result
 }
 
-func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result recoveryResult) {
+func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	b.logStart("seekMatchInExprRelatedAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
@@ -2580,31 +2622,31 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 		alternativeRules = optionalParenthesizedArgList
 	default:
 		abandonPath("seekMatchInExprRelatedAlternativePaths found: " + currentCtx.String())
-		result = recoveryResult{}
+		result = nil
 		b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 		return result
 	}
-	result = *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	result = b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
 	b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	return result
 }
 
-func (b *ballerinaParserErrorHandler) seekInStatements(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) recoveryResult {
+func (b *ballerinaParserErrorHandler) seekInStatements(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) *recoveryResult {
 	nextToken := b.tokenReader.PeekN(lookahead)
 	if nextToken.Kind() == cst.SEMICOLON_TOKEN {
 		result := b.seekMatchInSubTree(common.PARSER_RULE_CONTEXT_STATEMENT, lookahead+1, currentDepth+1,
 			isEntryPoint)
-		result.pushFix(newSolutionWithDepth(actionRemove, currentCtx, nextToken.Kind(), b.tokenReader.builder.Text(nextToken), currentDepth))
-		return *b.getFinalResult(currentMatches, result)
+		result.pushFix(b.newSolution(actionRemove, currentCtx, nextToken.Kind(), b.tokenReader.builder.Text(nextToken), currentDepth))
+		return b.getFinalResult(currentMatches, result)
 	}
-	return *b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, statements, isEntryPoint)
+	return b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, statements, isEntryPoint)
 }
 
-func (b *ballerinaParserErrorHandler) seekInAccessExpression(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) recoveryResult {
+func (b *ballerinaParserErrorHandler) seekInAccessExpression(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) *recoveryResult {
 	nextToken := b.tokenReader.PeekN(lookahead)
 	currentDepth++
 	if nextToken.Kind() != cst.IDENTIFIER_TOKEN {
-		return *b.fixAndContinue(currentCtx, lookahead, currentDepth, currentMatches, isEntryPoint)
+		return b.fixAndContinue(currentCtx, lookahead, currentDepth, currentMatches, isEntryPoint)
 	}
 	var nextContext common.ParserRuleContext
 	nextNextToken := b.tokenReader.PeekN(lookahead + 1)
@@ -2621,10 +2663,10 @@ func (b *ballerinaParserErrorHandler) seekInAccessExpression(currentCtx common.P
 	currentMatches++
 	lookahead++
 	result := b.SeekMatch(nextContext, lookahead, currentDepth, isEntryPoint)
-	return *b.getFinalResult(currentMatches, result)
+	return b.getFinalResult(currentMatches, result)
 }
 
-func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, currentDepth int, currentMatches int, isEntryPoint bool, allowFuncCall bool) recoveryResult {
+func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, currentDepth int, currentMatches int, isEntryPoint bool, allowFuncCall bool) *recoveryResult {
 	parentCtx := b.GetParentContext()
 	var alternatives []common.ParserRuleContext
 	switch parentCtx {
@@ -2662,7 +2704,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, cu
 		if allowFuncCall {
 			alternatives = b.modifyAlternativesWithArgListStart(alternatives)
 		}
-		return *b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, alternatives, isEntryPoint)
+		return b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, alternatives, isEntryPoint)
 	}
 	var nextContext common.ParserRuleContext
 	if ((parentCtx == common.PARSER_RULE_CONTEXT_IF_BLOCK) || (parentCtx == common.PARSER_RULE_CONTEXT_WHILE_BLOCK)) || (parentCtx == common.PARSER_RULE_CONTEXT_FOREACH_STMT) {
@@ -2705,13 +2747,13 @@ func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, cu
 		nextContext = common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
 	} else {
 		abandonPath("seekMatchInExpressionRhs found: " + parentCtx.String())
-		return recoveryResult{}
+		return nil
 	}
 	alternatives = b.getExpressionRhsAlternatives(nextContext)
 	if allowFuncCall {
 		alternatives = b.modifyAlternativesWithArgListStart(alternatives)
 	}
-	return *b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, alternatives, isEntryPoint)
+	return b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, alternatives, isEntryPoint)
 }
 
 func (b *ballerinaParserErrorHandler) getExpressionRhsAlternatives(nextContext common.ParserRuleContext) []common.ParserRuleContext {
@@ -5182,7 +5224,7 @@ func (b *ballerinaParserErrorHandler) GetInsertSolution(ctx common.ParserRuleCon
 		b.budget.countStep()
 		kind := b.GetExpectedTokenKind(ctx)
 		if kind != cst.NONE {
-			return newSolutionWithDepth(actionInsert, ctx, kind, ctx.String(), -1)
+			return b.newSolution(actionInsert, ctx, kind, ctx.String(), -1)
 		}
 		if b.HasAlternativePaths(ctx) {
 			ctx = b.getShortestAlternative(ctx)

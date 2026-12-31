@@ -152,8 +152,8 @@ func (p *xmlParserErrorHandler) SeekMatch(currentCtx common.ParserRuleContext, l
 		}
 	}
 
-	result := newResult(make([]*solution, 0), matchingRulesCount)
-	result.solution = newSolutionWithDepth(actionKeep, currentCtx, p.GetExpectedTokenKind(currentCtx), currentCtx.String(), -1)
+	result := p.newResult(matchingRulesCount)
+	result.solution = p.newSolution(actionKeep, currentCtx, p.GetExpectedTokenKind(currentCtx), currentCtx.String(), -1)
 	return result
 }
 
@@ -276,7 +276,7 @@ func (p *xmlParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext,
 
 func (p *xmlParserErrorHandler) GetInsertSolution(ctx common.ParserRuleContext) *solution {
 	kind := p.GetExpectedTokenKind(ctx)
-	return newSolutionWithDepth(actionInsert, ctx, kind, ctx.String(), -1)
+	return p.newSolution(actionInsert, ctx, kind, ctx.String(), -1)
 }
 
 func (p *xmlParserErrorHandler) GetExpectedTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {

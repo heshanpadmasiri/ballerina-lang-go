@@ -63,8 +63,6 @@ func (m *abstractParserErrorHandlerMethods) formatLogged(values []any) string {
 			parts[i] = formatContextStack(value)
 		case *solution:
 			parts[i] = formatSolution(value)
-		case recoveryResult:
-			parts[i] = formatResult(&value)
 		case *recoveryResult:
 			parts[i] = formatResult(value)
 		default:
@@ -142,5 +140,5 @@ func formatResult(result *recoveryResult) string {
 		return "nil"
 	}
 	solutionStr := formatSolution(result.solution)
-	return fmt.Sprintf("matches:%d removeFixes:%d fixes:%d solution:%s", result.matches, result.removeFixes, len(result.fixes), solutionStr)
+	return fmt.Sprintf("matches:%d removeFixes:%d fixes:%d solution:%s", result.matches, result.removeFixes, result.fixCount, solutionStr)
 }
