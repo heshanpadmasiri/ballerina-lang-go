@@ -71,8 +71,10 @@ HTML_BLOCK_RE = re.compile(
 # Escapes, code spans and comments are matched first, so that tags inside them are skipped.
 # Whitespace inside a tag, which cannot contain a blank line.
 HTML_SPACE = r"(?:[^\S\n]|\n(?![^\S\n]*(?:\n|\Z)))"
+# A character of a paragraph, which ends at a blank line.
+PARAGRAPH_CHARACTER = r"(?:[^\n]|\n(?![^\S\n]*\n))"
 HTML_TAG_RE = re.compile(
-    r"\\.|(?<!`)(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|<!--(?:-?>|(?s:.*?)-->)|"
+    rf"\\.|(?<!`)(?P<code>`+)(?!`){PARAGRAPH_CHARACTER}+?(?<!`)(?P=code)(?!`)|<!--(?:-?>|(?s:.*?)-->)|"
     rf"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:{HTML_SPACE}+[a-zA-Z_:][\w.:-]*"
     rf"(?:{HTML_SPACE}*={HTML_SPACE}*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*){HTML_SPACE}*/?>"
 )

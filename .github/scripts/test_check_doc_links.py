@@ -116,6 +116,12 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"api"})
 
+    def test_html_ids_around_a_wrapped_code_span(self):
+        anchors = check_doc_links.markdown_text_anchors(
+            "Run `go\nbuild` <b id='api'></b> then `go test`.\n\nWrite `a\n<b id='fake'>` here.\n"
+        )
+        self.assertEqual(anchors, {"api"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
