@@ -65,8 +65,8 @@ HTML_TAG = (
     r"(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*)\s*/?>"
 )
 LINK_TARGET = (
-    r"\s*(?:<[^<>\n]*>|[^\s<]\S*?)?"
-    r"(?:\s+(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\((?:\\.|[^()\\])*\)))?\s*"
+    r"\s*+(?:<[^<>\n]*>|[^\s<]\S*?)?"
+    r"(?:\s++(?:\"(?:\\.|[^\"\\])*+\"|'(?:\\.|[^'\\])*+'|\((?:\\.|[^()\\])*+\)))?\s*+"
 )
 # Constructs whose content is not rendered as HTML are matched first, so that tags inside them are skipped: escapes,
 # code spans, comments, processing instructions, CDATA sections, declarations, images and link targets.
