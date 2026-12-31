@@ -128,6 +128,19 @@ class CheckDocLinksTest(unittest.TestCase):
                 text = f"Open with <!-- here.\n\n{tag}\n\nClose with --> here.\n"
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), {"api"})
 
+    def test_html_ids_in_nested_code_blocks_are_not_anchors(self):
+        cases = {
+            "Example:\n\n    <h2 id='fake'>x</h2>\n": set(),
+            "Example:\n\n    <!--\n\n<h2 id='api'></h2>\n": {"api"},
+            "1. Step\n\n    ```html\n    <p id='fake'>\n    ```\n": set(),
+            "- ```html\n  <p id='fake'>\n\n  <p id='fake'>\n  ```\n": set(),
+            "> ~~~\n> <p id='fake'>\n> ~~~\n\n<p id='api'></p>\n": {"api"},
+            "<div>\n    <h2 id='api'>\n</div>\n": {"api"},
+        }
+        for text, anchors in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), anchors)
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

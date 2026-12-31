@@ -75,8 +75,13 @@ HTML_SPACE = r"(?:[^\S\n]|\n(?![^\S\n]*(?:\n|\Z)))"
 PARAGRAPH_CHARACTER = r"(?:[^\n]|\n(?![^\S\n]*\n))"
 # List and block quote markers at the start of a line.
 CONTAINER_MARKER = r"(?:(?:>|[-*+]|[0-9]{1,9}[.)])[ \t]*)"
+INDENTED_LINE_RE = re.compile(r"^(?: {4}| {0,3}\t)")
+HTML_LINE_RE = re.compile(r"^ {0,3}</?[a-zA-Z]")
+REMOVED_FENCE = "\0"
 HTML_TAG_RE = re.compile(
     rf"\\.|(?<!`)(?P<code>`+)(?!`){PARAGRAPH_CHARACTER}+?(?<!`)(?P=code)(?!`)|"
+    # A fence after a list or block quote marker, which markdown_text_lines keeps.
+    rf"^[ \t]*{CONTAINER_MARKER}+(?P<fence>`{{3,}}|~{{3,}})(?s:.*?)(?:(?P=fence)|{REMOVED_FENCE}|\Z)|"
     # A comment that starts a line can contain blank lines.
     rf"^ {{0,3}}{CONTAINER_MARKER}*<!--(?:-?>|(?s:.*?)(?:-->|\Z))|<!--(?:-?>|{PARAGRAPH_CHARACTER}*?-->)|"
     rf"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:{HTML_SPACE}+[a-zA-Z_:][\w.:-]*"
@@ -274,11 +279,25 @@ def attribute_values(attributes: str, names: tuple[str, ...]) -> set[str]:
 
 
 def html_text(lines: list[tuple[int, str]]) -> str:
-    """Join Markdown lines for HTML_TAG_RE, without the backticks and backslashes that are plain text in HTML blocks."""
+    """Join Markdown lines for HTML_TAG_RE, without the parts that only their block shows to be plain text.
+
+    These are indented lines, unless they continue lines that start with an HTML tag, and the backticks and
+    backslashes in HTML blocks. REMOVED_FENCE marks where the lines skip a fenced code block.
+    """
     text = []
-    in_html_block = False
-    for _, line in lines:
-        in_html_block = bool(line.strip()) and (in_html_block or HTML_BLOCK_RE.match(line) is not None)
+    previous_number = 0
+    after_html_line = in_html_block = False
+    for number, line in lines:
+        if number != previous_number + 1:
+            text.append(REMOVED_FENCE)
+            after_html_line = in_html_block = False
+        previous_number = number
+        if not line.strip() or (INDENTED_LINE_RE.match(line) and not after_html_line):
+            after_html_line = in_html_block = False
+            text.append("")
+            continue
+        after_html_line = after_html_line or HTML_LINE_RE.match(line) is not None
+        in_html_block = in_html_block or HTML_BLOCK_RE.match(line) is not None
         text.append(re.sub(r"[`\\]", " ", line) if in_html_block else line)
     return "\n".join(text)
 
