@@ -479,208 +479,216 @@ func (l *lexer) processIdentifierEnd() {
 func (l *lexer) processIdentifierOrKeyword() build.TransientNode {
 	l.processUnquotedIdentifier()
 	tokenText := l.getLexeme()
-	switch tokenText {
+	if tokenText == re && l.getNextNonWhiteSpaceOrNonCommentChar() == backtick {
+		return l.getSyntaxToken(cst.RE_KEYWORD)
+	}
+	kind := keywordKind(tokenText)
+	if kind == cst.IDENTIFIER_TOKEN {
+		return l.getIdentifierToken()
+	}
+	return l.getSyntaxToken(kind)
+}
+
+// keywordKind returns the kind of the keyword with the given text, or IDENTIFIER_TOKEN if there is none. `re` is a
+// keyword only before a backtick, so it is not one here.
+func keywordKind(text string) cst.SyntaxKind {
+	switch text {
 	case intKeyword:
-		return l.getSyntaxToken(cst.INT_KEYWORD)
+		return cst.INT_KEYWORD
 	case float:
-		return l.getSyntaxToken(cst.FLOAT_KEYWORD)
+		return cst.FLOAT_KEYWORD
 	case stringKeyword:
-		return l.getSyntaxToken(cst.STRING_KEYWORD)
+		return cst.STRING_KEYWORD
 	case boolean:
-		return l.getSyntaxToken(cst.BOOLEAN_KEYWORD)
+		return cst.BOOLEAN_KEYWORD
 	case decimal:
-		return l.getSyntaxToken(cst.DECIMAL_KEYWORD)
+		return cst.DECIMAL_KEYWORD
 	case xml:
-		return l.getSyntaxToken(cst.XML_KEYWORD)
+		return cst.XML_KEYWORD
 	case jsonKeyword:
-		return l.getSyntaxToken(cst.JSON_KEYWORD)
+		return cst.JSON_KEYWORD
 	case handle:
-		return l.getSyntaxToken(cst.HANDLE_KEYWORD)
+		return cst.HANDLE_KEYWORD
 	case anyKeyword:
-		return l.getSyntaxToken(cst.ANY_KEYWORD)
+		return cst.ANY_KEYWORD
 	case anydata:
-		return l.getSyntaxToken(cst.ANYDATA_KEYWORD)
+		return cst.ANYDATA_KEYWORD
 	case never:
-		return l.getSyntaxToken(cst.NEVER_KEYWORD)
+		return cst.NEVER_KEYWORD
 	case byteKeyword:
-		return l.getSyntaxToken(cst.BYTE_KEYWORD)
+		return cst.BYTE_KEYWORD
 
 	// Keywords
 	case public:
-		return l.getSyntaxToken(cst.PUBLIC_KEYWORD)
+		return cst.PUBLIC_KEYWORD
 	case private:
-		return l.getSyntaxToken(cst.PRIVATE_KEYWORD)
+		return cst.PRIVATE_KEYWORD
 	case function:
-		return l.getSyntaxToken(cst.FUNCTION_KEYWORD)
+		return cst.FUNCTION_KEYWORD
 	case returnKeyword:
-		return l.getSyntaxToken(cst.RETURN_KEYWORD)
+		return cst.RETURN_KEYWORD
 	case returns:
-		return l.getSyntaxToken(cst.RETURNS_KEYWORD)
+		return cst.RETURNS_KEYWORD
 	case external:
-		return l.getSyntaxToken(cst.EXTERNAL_KEYWORD)
+		return cst.EXTERNAL_KEYWORD
 	case typeKeyword:
-		return l.getSyntaxToken(cst.TYPE_KEYWORD)
+		return cst.TYPE_KEYWORD
 	case record:
-		return l.getSyntaxToken(cst.RECORD_KEYWORD)
+		return cst.RECORD_KEYWORD
 	case object:
-		return l.getSyntaxToken(cst.OBJECT_KEYWORD)
+		return cst.OBJECT_KEYWORD
 	case remote:
-		return l.getSyntaxToken(cst.REMOTE_KEYWORD)
+		return cst.REMOTE_KEYWORD
 	case abstract:
-		return l.getSyntaxToken(cst.ABSTRACT_KEYWORD)
+		return cst.ABSTRACT_KEYWORD
 	case client:
-		return l.getSyntaxToken(cst.CLIENT_KEYWORD)
+		return cst.CLIENT_KEYWORD
 	case ifKeyword:
-		return l.getSyntaxToken(cst.IF_KEYWORD)
+		return cst.IF_KEYWORD
 	case elseKeyword:
-		return l.getSyntaxToken(cst.ELSE_KEYWORD)
+		return cst.ELSE_KEYWORD
 	case while:
-		return l.getSyntaxToken(cst.WHILE_KEYWORD)
+		return cst.WHILE_KEYWORD
 	case trueKeyword:
-		return l.getSyntaxToken(cst.TRUE_KEYWORD)
+		return cst.TRUE_KEYWORD
 	case falseKeyword:
-		return l.getSyntaxToken(cst.FALSE_KEYWORD)
+		return cst.FALSE_KEYWORD
 	case check:
-		return l.getSyntaxToken(cst.CHECK_KEYWORD)
+		return cst.CHECK_KEYWORD
 	case fail:
-		return l.getSyntaxToken(cst.FAIL_KEYWORD)
+		return cst.FAIL_KEYWORD
 	case checkpanic:
-		return l.getSyntaxToken(cst.CHECKPANIC_KEYWORD)
+		return cst.CHECKPANIC_KEYWORD
 	case continueKeyword:
-		return l.getSyntaxToken(cst.CONTINUE_KEYWORD)
+		return cst.CONTINUE_KEYWORD
 	case breakKeyword:
-		return l.getSyntaxToken(cst.BREAK_KEYWORD)
+		return cst.BREAK_KEYWORD
 	case panicKeyword:
-		return l.getSyntaxToken(cst.PANIC_KEYWORD)
+		return cst.PANIC_KEYWORD
 	case importKeyword:
-		return l.getSyntaxToken(cst.IMPORT_KEYWORD)
+		return cst.IMPORT_KEYWORD
 	case as:
-		return l.getSyntaxToken(cst.AS_KEYWORD)
+		return cst.AS_KEYWORD
 	case service:
-		return l.getSyntaxToken(cst.SERVICE_KEYWORD)
+		return cst.SERVICE_KEYWORD
 	case on:
-		return l.getSyntaxToken(cst.ON_KEYWORD)
+		return cst.ON_KEYWORD
 	case resource:
-		return l.getSyntaxToken(cst.RESOURCE_KEYWORD)
+		return cst.RESOURCE_KEYWORD
 	case listener:
-		return l.getSyntaxToken(cst.LISTENER_KEYWORD)
+		return cst.LISTENER_KEYWORD
 	case constKeyword:
-		return l.getSyntaxToken(cst.CONST_KEYWORD)
+		return cst.CONST_KEYWORD
 	case final:
-		return l.getSyntaxToken(cst.FINAL_KEYWORD)
+		return cst.FINAL_KEYWORD
 	case typeof:
-		return l.getSyntaxToken(cst.TYPEOF_KEYWORD)
+		return cst.TYPEOF_KEYWORD
 	case is:
-		return l.getSyntaxToken(cst.IS_KEYWORD)
+		return cst.IS_KEYWORD
 	case null:
-		return l.getSyntaxToken(cst.NULL_KEYWORD)
+		return cst.NULL_KEYWORD
 	case lock:
-		return l.getSyntaxToken(cst.LOCK_KEYWORD)
+		return cst.LOCK_KEYWORD
 	case annotation:
-		return l.getSyntaxToken(cst.ANNOTATION_KEYWORD)
+		return cst.ANNOTATION_KEYWORD
 	case source:
-		return l.getSyntaxToken(cst.SOURCE_KEYWORD)
+		return cst.SOURCE_KEYWORD
 	case varKeyword:
-		return l.getSyntaxToken(cst.VAR_KEYWORD)
+		return cst.VAR_KEYWORD
 	case worker:
-		return l.getSyntaxToken(cst.WORKER_KEYWORD)
+		return cst.WORKER_KEYWORD
 	case parameter:
-		return l.getSyntaxToken(cst.PARAMETER_KEYWORD)
+		return cst.PARAMETER_KEYWORD
 	case field:
-		return l.getSyntaxToken(cst.FIELD_KEYWORD)
+		return cst.FIELD_KEYWORD
 	case isolated:
-		return l.getSyntaxToken(cst.ISOLATED_KEYWORD)
+		return cst.ISOLATED_KEYWORD
 	case xmlns:
-		return l.getSyntaxToken(cst.XMLNS_KEYWORD)
+		return cst.XMLNS_KEYWORD
 	case fork:
-		return l.getSyntaxToken(cst.FORK_KEYWORD)
+		return cst.FORK_KEYWORD
 	case mapKeyword:
-		return l.getSyntaxToken(cst.MAP_KEYWORD)
+		return cst.MAP_KEYWORD
 	case future:
-		return l.getSyntaxToken(cst.FUTURE_KEYWORD)
+		return cst.FUTURE_KEYWORD
 	case typedesc:
-		return l.getSyntaxToken(cst.TYPEDESC_KEYWORD)
+		return cst.TYPEDESC_KEYWORD
 	case trap:
-		return l.getSyntaxToken(cst.TRAP_KEYWORD)
+		return cst.TRAP_KEYWORD
 	case in:
-		return l.getSyntaxToken(cst.IN_KEYWORD)
+		return cst.IN_KEYWORD
 	case foreach:
-		return l.getSyntaxToken(cst.FOREACH_KEYWORD)
+		return cst.FOREACH_KEYWORD
 	case table:
-		return l.getSyntaxToken(cst.TABLE_KEYWORD)
+		return cst.TABLE_KEYWORD
 	case errorKeyword:
-		return l.getSyntaxToken(cst.ERROR_KEYWORD)
+		return cst.ERROR_KEYWORD
 	case let:
-		return l.getSyntaxToken(cst.LET_KEYWORD)
+		return cst.LET_KEYWORD
 	case stream:
-		return l.getSyntaxToken(cst.STREAM_KEYWORD)
+		return cst.STREAM_KEYWORD
 	case newKeyword:
-		return l.getSyntaxToken(cst.NEW_KEYWORD)
+		return cst.NEW_KEYWORD
 	case readonly:
-		return l.getSyntaxToken(cst.READONLY_KEYWORD)
+		return cst.READONLY_KEYWORD
 	case distinct:
-		return l.getSyntaxToken(cst.DISTINCT_KEYWORD)
+		return cst.DISTINCT_KEYWORD
 	case from:
-		return l.getSyntaxToken(cst.FROM_KEYWORD)
+		return cst.FROM_KEYWORD
 	case start:
-		return l.getSyntaxToken(cst.START_KEYWORD)
+		return cst.START_KEYWORD
 	case flush:
-		return l.getSyntaxToken(cst.FLUSH_KEYWORD)
+		return cst.FLUSH_KEYWORD
 	case wait:
-		return l.getSyntaxToken(cst.WAIT_KEYWORD)
+		return cst.WAIT_KEYWORD
 	case do:
-		return l.getSyntaxToken(cst.DO_KEYWORD)
+		return cst.DO_KEYWORD
 	case transaction:
-		return l.getSyntaxToken(cst.TRANSACTION_KEYWORD)
+		return cst.TRANSACTION_KEYWORD
 	case commit:
-		return l.getSyntaxToken(cst.COMMIT_KEYWORD)
+		return cst.COMMIT_KEYWORD
 	case retry:
-		return l.getSyntaxToken(cst.RETRY_KEYWORD)
+		return cst.RETRY_KEYWORD
 	case rollback:
-		return l.getSyntaxToken(cst.ROLLBACK_KEYWORD)
+		return cst.ROLLBACK_KEYWORD
 	case transactional:
-		return l.getSyntaxToken(cst.TRANSACTIONAL_KEYWORD)
+		return cst.TRANSACTIONAL_KEYWORD
 	case enum:
-		return l.getSyntaxToken(cst.ENUM_KEYWORD)
+		return cst.ENUM_KEYWORD
 	case base16Keyword:
-		return l.getSyntaxToken(cst.BASE16_KEYWORD)
+		return cst.BASE16_KEYWORD
 	case base64Keyword:
-		return l.getSyntaxToken(cst.BASE64_KEYWORD)
+		return cst.BASE64_KEYWORD
 	case match:
-		return l.getSyntaxToken(cst.MATCH_KEYWORD)
+		return cst.MATCH_KEYWORD
 	case conflict:
-		return l.getSyntaxToken(cst.CONFLICT_KEYWORD)
+		return cst.CONFLICT_KEYWORD
 	case class:
-		return l.getSyntaxToken(cst.CLASS_KEYWORD)
+		return cst.CLASS_KEYWORD
 	case configurable:
-		return l.getSyntaxToken(cst.CONFIGURABLE_KEYWORD)
+		return cst.CONFIGURABLE_KEYWORD
 	case where:
-		return l.getSyntaxToken(cst.WHERE_KEYWORD)
+		return cst.WHERE_KEYWORD
 	case selectKeyword:
-		return l.getSyntaxToken(cst.SELECT_KEYWORD)
+		return cst.SELECT_KEYWORD
 	case limit:
-		return l.getSyntaxToken(cst.LIMIT_KEYWORD)
+		return cst.LIMIT_KEYWORD
 	case outer:
-		return l.getSyntaxToken(cst.OUTER_KEYWORD)
+		return cst.OUTER_KEYWORD
 	case equals:
-		return l.getSyntaxToken(cst.EQUALS_KEYWORD)
+		return cst.EQUALS_KEYWORD
 	case order:
-		return l.getSyntaxToken(cst.ORDER_KEYWORD)
+		return cst.ORDER_KEYWORD
 	case by:
-		return l.getSyntaxToken(cst.BY_KEYWORD)
+		return cst.BY_KEYWORD
 	case ascending:
-		return l.getSyntaxToken(cst.ASCENDING_KEYWORD)
+		return cst.ASCENDING_KEYWORD
 	case descending:
-		return l.getSyntaxToken(cst.DESCENDING_KEYWORD)
+		return cst.DESCENDING_KEYWORD
 	case join:
-		return l.getSyntaxToken(cst.JOIN_KEYWORD)
-	case re:
-		if l.getNextNonWhiteSpaceOrNonCommentChar() == backtick {
-			return l.getSyntaxToken(cst.RE_KEYWORD)
-		}
-		return l.getIdentifierToken()
+		return cst.JOIN_KEYWORD
 	default:
-		return l.getIdentifierToken()
+		return cst.IDENTIFIER_TOKEN
 	}
 }
 
