@@ -3533,6 +3533,9 @@ func (b *ballerinaParser) parseStatementWithAnnotataions(annots build.TransientN
 
 func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualifiers []build.TransientNode) (build.TransientNode, []build.TransientNode) {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
+	if statement, ok := b.parseStatementByReading(annots, qualifiers); ok {
+		return statement, qualifiers
+	}
 	nextToken := b.peek()
 	if b.isPredeclaredIdentifier(nextToken.Kind()) {
 		return b.parseStmtStartsWithTypeOrExpr(b.getAnnotations(annots), qualifiers), qualifiers

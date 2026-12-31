@@ -1,0 +1,21 @@
+(main
+  (bb0 () ()
+    (var-def (position 24:5 24:15)
+      (variable (position 24:5 24:15) p (position 24:7 24:8) (type
+        (user-defined-type (position 24:5 24:6) P (position 24:5 24:6))) (expr
+        (list-constructor-expr (position 24:11 24:14)
+          (literal (position 24:12 24:13) 1)))))
+    (var-def (position 25:5 26:15)
+      (variable (position 25:5 26:15) $bp$0 (position 26:7 26:10) (type
+        (user-defined-type (position 26:5 26:6) P (position 26:5 26:6))) (expr
+        (simple-var-ref (position 26:13 26:14) p (position 26:13 26:14)))
+        (annotation-attachment (position 25:5 25:7) A (position 25:6 25:7)
+          (literal (position 25:5 25:7) true)))
+      (list-binding-pattern (position 26:7 26:10)
+        (capture-binding-pattern (position 26:8 26:9)
+          (variable (position 26:8 26:9) x (position 26:8 26:9)))))
+    (expression-stmt (position 27:5 27:19)
+      (invocation (position 27:5 27:18) io (position 27:5 27:7) println (position 27:8 27:15) (
+        (simple-var-ref (position 27:16 27:17) x (position 27:16 27:17)))))
+  )
+)
