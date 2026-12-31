@@ -68,7 +68,6 @@ HTML_BLOCK_RE = re.compile(
     r"th|thead|title|tr|track|ul)(?:[\s/>]|$)",
     re.IGNORECASE,
 )
-# Escapes, code spans and comments are matched first, so that tags inside them are skipped.
 # Whitespace inside a tag, which cannot contain a blank line.
 HTML_SPACE = r"(?:[^\S\n]|\n(?![^\S\n]*(?:\n|\Z)))"
 # A character of a paragraph, which ends at a blank line.
@@ -78,6 +77,7 @@ CONTAINER_MARKER = r"(?:(?:>|[-*+]|[0-9]{1,9}[.)])[ \t]*)"
 INDENTED_LINE_RE = re.compile(r"^(?: {4}| {0,3}\t)")
 HTML_LINE_RE = re.compile(r"^ {0,3}</?[a-zA-Z]")
 REMOVED_FENCE = "\0"
+# Escapes, code spans and comments are matched first, so that tags inside them are skipped.
 HTML_TAG_RE = re.compile(
     rf"\\.|(?<!`)(?P<code>`+)(?!`){PARAGRAPH_CHARACTER}+?(?<!`)(?P=code)(?!`)|"
     # A fence after a list or block quote marker, which markdown_text_lines keeps.
