@@ -195,23 +195,29 @@ class RulesTest(unittest.TestCase):
             Tables(grammar, {"A", "X"})
 
 
+    def test_every_context_needs_a_rule(self):
+        tables = compile_grammar("under * = F{ X } => Y ; under * = Y => F ;")
+        tables.check_complete({"X", "V"}, {"V"})
+        with self.assertRaisesRegex(GrammarError, "the parser names V, which has no rule"):
+            tables.check_complete({"V"}, set())
+        for named, not_searched in (({"X"}, {"X"}), (set(), {"V"})):
+            with self.assertRaisesRegex(GrammarError, "should not be in the list"):
+                tables.check_complete(named, not_searched)
+        for source in ("under A = X => Z ;", "under * = C( => X | X => C ) ; extend D = C | => Z ;"):
+            with self.assertRaisesRegex(GrammarError, "test.recovery:1: there is no rule for Z"):
+                compile_grammar(source).check_complete(set(), set())
+
+
 class DecisionTest(unittest.TestCase):
     def test_reads_only_the_frames_that_matter(self):
         rows = {("A", "F"): Go((), "X"), ("B", "F"): Go((), "X"), ("G",): Go((), "Y")}
-        decision = decide(rows, shared=False)
+        decision = decide(rows)
         self.assertEqual(decision, FrameSwitch(0, ((("F",), Go((), "X")), (("G",), Go((), "Y"))), None))
 
     def test_longest_match_counts(self):
         rows = {(): Go((), "X"), ("F",): Go((), "Y"), ("A", "F"): Go((), "Z")}
         inner = FrameSwitch(1, ((("A",), Go((), "Z")),), Go((), "Y"))
-        self.assertEqual(decide(rows, shared=False), FrameSwitch(0, ((("F",), inner),), Go((), "X")))
-
-    def test_shared_context_tells_other_frames_apart(self):
-        rows = {("F",): Go((), "X")}
-        self.assertEqual(decide(rows, shared=False), Go((), "X"))
-        self.assertEqual(decide(rows, shared=True), FrameSwitch(0, ((("F",), Go((), "X")),), None))
-        inner = FrameSwitch(1, ((("A",), Go((), "X")),), None)
-        self.assertEqual(decide({("A", "F"): Go((), "X")}, shared=True), FrameSwitch(0, ((("F",), inner),), None))
+        self.assertEqual(decide(rows), FrameSwitch(0, ((("F",), inner),), Go((), "X")))
 
 
 class ListingTest(unittest.TestCase):

@@ -175,7 +175,7 @@ class Tables:
                 raise GrammarError(f"{ctx} is a choice in one rule and not in another")
             if self.is_choice(ctx) and ctx in self.grammar.tokens:
                 raise GrammarError(f"{ctx} is a choice and has a token")
-        for ctx in (*self.grammar.tokens, *self.grammar.completions, *self.grammar.skips, *sorted(self.grammar.shared)):
+        for ctx in (*self.grammar.tokens, *self.grammar.completions, *self.grammar.skips):
             if ctx not in self.rows:
                 raise GrammarError(f"{ctx} is declared, but no rule uses it")
         for ctx in self.grammar.completions:
@@ -199,14 +199,26 @@ class Tables:
                 if ctx not in contexts:
                     raise GrammarError(f"{at}: there is no context {ctx}")
 
+    def check_complete(self, named, not_searched):
+        """named are the contexts that the parser names, and not_searched those at which it never asks for recovery"""
+        for ctx in (*(ctx for ctx, _, _ in self.targets), *self.grammar.completion_jumps.values()):
+            if ctx not in self.rows:
+                raise GrammarError(f"{self.contexts[ctx]}: there is no rule for {ctx}")
+        for ctx in sorted(named):
+            if ctx not in self.rows and ctx not in not_searched:
+                raise GrammarError(f"the parser names {ctx}, which has no rule")
+        for ctx in sorted(not_searched):
+            if ctx in self.rows or ctx not in named:
+                raise GrammarError(f"{ctx} should not be in the list of contexts without a rule")
+
     def _target_problem(self, ctx, frames, at):
         """why the search cannot go to ctx under these frames, None if it can"""
         if ctx not in self.rows:
             if ctx in self.pushed:
                 return f"{at}: {ctx} is only pushed, the search cannot go there"
-            return None  # it has its rules in error_handler.go
+            return None  # check_complete reports it
         known = _known(frames)
-        if ctx not in self.grammar.shared and not any(
+        if not any(
             all(a == b for a, b in zip(reversed(known), reversed(row))) for row in self.rows[ctx]
         ):
             return f"{at}: no rule for {ctx} under {' > '.join(known)}"
@@ -445,15 +457,13 @@ class FrameSwitch:
     default: object
 
 
-def decide(rows, shared):
-    """Turns the rows of a context into a decision that reads no more of the stack than needed. The rows are
-    taken to cover every stack that occurs, unless the context is shared with code outside the grammar."""
-    return _decide(tuple(rows.items()), 0, shared)
+def decide(rows):
+    """Turns the rows of a context into a decision that reads no more of the stack than needed."""
+    return _decide(tuple(rows.items()), 0)
 
 
-def _decide(rows, depth, shared):
-    catch_all = any(len(frames) <= depth for frames, _ in rows)
-    if len({row for _, row in rows}) == 1 and (not shared or catch_all):
+def _decide(rows, depth):
+    if len({row for _, row in rows}) == 1:
         return rows[0][1]
     groups = defaultdict(list)
     for frames, row in rows:
@@ -464,7 +474,7 @@ def _decide(rows, depth, shared):
     branches = defaultdict(list)
     for ctx, group in groups.items():
         candidates = tuple(group) + ((default,) if default else ())
-        branches[_decide(candidates, depth + 1, shared)].append(ctx)
+        branches[_decide(candidates, depth + 1)].append(ctx)
     default_row = default[1] if default else None
     branches.pop(default_row, None)
     if not branches:

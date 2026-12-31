@@ -43,11 +43,10 @@ Each ends with `;`. `#` starts a comment.
 | `choices name = a \| b ;` | Alternatives to use in several choices, or in other lists of choices. |
 | `extend X = Y \| => Z ;` | The choice `X` has the alternatives that `Y` has under the same frames, and then `Z`. |
 | `skip KIND before X ;` | If a token of that kind is next at the choice `X`, remove it and make the choice again, without trying the alternatives. |
-| `shared X Y ;` | `error_handler.go` also has rules for these contexts. The grammar only says what comes next, and what is tried, under the frames that it names. Which tokens `X` accepts and what is made up for it holds everywhere. |
 
 `token` and `complete` take several contexts, as in `token X Y = KIND ;`.
 
-If two rules match a stack, the one that names more frames counts. If a context is not shared, the generated code only reads the frames that tell its rules apart, so it also answers for a stack that no rule names.
+If two rules match a stack, the one that names more frames counts. The generated code only reads the frames that tell the rules of a context apart, so it also answers for a stack that no rule names. A path on which nothing follows is abandoned.
 
 ## Items
 
@@ -58,7 +57,7 @@ If two rules match a stack, the one that names more frames counts. If a context 
 | `X( a \| ! b )` | If there is no search, take `b` instead of the first alternative. |
 | `X{ items }` | `X` is a frame during the items. |
 | `push X{ items }` | The same, but the search never is at `X` itself. |
-| `X...` | `X` with all that belongs to it. Another rule, or `error_handler.go`, says what that is, and comes back to the item after `X...`. |
+| `X...` | `X` with all that belongs to it. Another rule says what that is, and comes back to the item after `X...`. |
 | `=> X` | Go on at `X`, which has its own rules. |
 | `after X` | Go on with what follows `X` under the frames that are open now. |
 | `again` | Leave the innermost frame and start it again, for the next element of a list. |
@@ -69,4 +68,4 @@ If two rules match a stack, the one that names more frames counts. If a context 
 | `entry( items )` | The item before does not lead here. The parser asks for recovery here, or a `=> X` in another place leads here. |
 | `name`, `name( items )`, `name( a: items, b: items )` | A fragment. A parameter without an argument is empty. |
 
-The generator rejects a grammar if a context does not exist or has no successor, if an item cannot be reached, or if two rules contradict each other. A context without a rule in the grammar must have one in `error_handler.go`; the generator does not check that.
+The generator rejects a grammar if a context does not exist or has no rule, if nothing follows a context, if an item cannot be reached, or if two rules contradict each other. It also rejects a grammar without a rule for a context that `parser.go` names. `NOT_SEARCHED` in `recovery_gen.py` lists the exceptions: contexts at which the parser never asks for recovery.

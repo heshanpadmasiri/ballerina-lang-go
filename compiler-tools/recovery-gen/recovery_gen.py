@@ -36,6 +36,21 @@ GRAMMAR = REPOSITORY / "parser" / "grammar"
 GO_CODE = REPOSITORY / "parser" / "recovery_grammar_gen.go"
 CONTEXTS = REPOSITORY / "parser" / "common" / "parser_rule_context.go"
 LISTING = GRAMMAR / "listing.txt"
+PARSER = REPOSITORY / "parser" / "parser.go"
+
+# The contexts in parser.go that have no rule, because the parser never asks for recovery there.
+NOT_SEARCHED = {
+    "NONE",
+    # Only frames.
+    *("AMBIGUOUS_STMT", "ASSIGNMENT_OR_VAR_DECL_STMT", "BRACKETED_LIST", "FUNC_TYPE_DESC_OR_ANON_FUNC"),
+    *("INTERPOLATION", "MAPPING_BP_OR_MAPPING_CONSTRUCTOR", "STMT_START_BRACKETED_LIST"),
+    # Only the state of parseFunctionBodyBlock.
+    *("DEFAULT_WORKER", "DEFAULT_WORKER_INIT", "NAMED_WORKERS"),
+    # Only for diagnostics.
+    *("BITWISE_XOR", "DOUBLE_EQUAL", "DOUBLE_LT", "ELVIS", "LOGICAL_AND", "LOGICAL_OR", "LT_TOKEN"),
+    # Only asked for if the next token is a name.
+    "RECORD_FIELD_NAME_OR_TYPE_NAME",
+}
 
 GO_HEADER = """// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
 //
@@ -164,7 +179,7 @@ class GoWriter:
 
     def write_decisions(self, is_choice):
         contexts = [ctx for ctx in sorted(self.tables.rows) if self.tables.is_choice(ctx) == is_choice]
-        decisions = [(ctx, decide(self.tables.rows[ctx], ctx in self.grammar.shared)) for ctx in contexts]
+        decisions = [(ctx, decide(self.tables.rows[ctx])) for ctx in contexts]
         for ctx, decision in decisions:
             self.name_lists(ctx, decision)
         self.switch(decisions, self.write_decision)
@@ -273,7 +288,7 @@ def listing(tables):
             behaviours = defaultdict(set)
             count = _telling_frames(rows)
             # A rule that names more frames than this one does not hold in other places.
-            shorter = ctx in tables.grammar.shared or () in tables.rows[ctx]
+            shorter = () in tables.rows[ctx]
             needs_frames = frame != "" and shorter and all(outer for outer, _ in rows)
             if needs_frames:
                 count = max(count, 1)
@@ -357,6 +372,7 @@ def generate():
     for path in sorted(GRAMMAR.glob("*.recovery")):
         grammar.read(path.name, path.read_text())
     tables = Tables(grammar, set(re.findall(r"^\tPARSER_RULE_CONTEXT_(\w+)", CONTEXTS.read_text(), re.M)))
+    tables.check_complete(set(re.findall(r"\bcommon\.PARSER_RULE_CONTEXT_(\w+)", PARSER.read_text())), NOT_SEARCHED)
     go_code = GoWriter(tables).write()
     formatted = subprocess.run(["gofmt"], input=go_code, capture_output=True, text=True)
     if formatted.returncode != 0:

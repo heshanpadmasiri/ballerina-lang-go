@@ -184,7 +184,6 @@ class Grammar:
         self.skips = {}  # choice -> kind of a token that is removed in front of it
         self.frame_sets = {}  # name -> contexts
         self.rules = []
-        self.shared = set()
 
     def read(self, name, source):
         _Reader(self, name, source).read()
@@ -247,7 +246,6 @@ class _Reader:
             "extend": self.read_extension,
             "frames": self.read_frame_set,
             "under": self.read_rule,
-            "shared": self.read_shared,
         }
         while self.peek_kind() != "end":
             if self.peek() not in declarations:
@@ -351,9 +349,6 @@ class _Reader:
                 frames.append(self.take_frame())
         self.expect("=")
         self.grammar.rules.append(Rule(tuple(frames), self.read_sequence(), at))
-
-    def read_shared(self):
-        self.grammar.shared.update(self.take_contexts())
 
     def read_alternatives(self):
         alternatives, completion = [], None
