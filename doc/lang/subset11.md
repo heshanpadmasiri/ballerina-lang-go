@@ -378,6 +378,18 @@ These are intentional departures from the [language specification](https://balle
 - Named arguments and omitted defaultable arguments are supported for method calls and client remote method call actions only when the receiver type has one positive object atom. The receiver may also be `readonly & T`, where `T` has one positive object atom.
   - Type narrowing does not necessarily produce such a receiver type; for example, a receiver that still has multiple object alternatives is unsupported for named and default arguments.
 
+### Rest arguments
+
+- [Rest arguments](https://ballerina.io/spec/lang/master/#rest-arg) are supported in every call, in [new expressions](https://ballerina.io/spec/lang/master/#new-expr) for objects and in [start actions](https://ballerina.io/spec/lang/master/#start-action), with the following restrictions:
+  - A rest argument that is a mapping, or that leaves out defaultable parameters, needs a callee with a known parameter signature, as named and default arguments do.
+  - A call of a value whose type is a union of function types, or of a method of a union of object types, cannot have a rest argument.
+  - A call to a dependently-typed function cannot have a rest argument.
+  - In a call to a langlib function whose type depends on its arguments, such as `array:push`, a rest argument can supply only the rest parameter.
+  - If the rest argument is a list constructor without spread members, such as `f(...[1])`, a parameter without a member gets its default, and it is an error if the parameter is required.
+  - Any other list constructor, such as one in a conditional expression or one with a spread member, is constructed as if it were assigned to a variable. Missing members get filler values, also for required parameters: `f(...(flag ? [1] : [2, 3]))` can call `f(1, 0)`. If parameters have defaults, the constructor can be rejected because its type is not clear. To avoid both, assign the list to a variable with a declared type first.
+  - A mapping whose type leaves open whether it gives an included record as a whole, such as `record {|A a?; int y?;|}` for `function f(*A a, int y = 0)`, cannot be a rest argument.
+  - The methods of a stream cannot be called with a rest argument.
+
 ### Other invocation restrictions
 
 - Functions whose type depends on their arguments can only be called; a reference to one cannot be used as a function value. This covers dependently-typed functions, which have a `typedesc` parameter referred to by the return type, and langlib functions such as `value:clone` and `map:remove`. Method values of dependently-typed methods are not affected.

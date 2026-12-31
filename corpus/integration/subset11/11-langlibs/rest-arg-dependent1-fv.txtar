@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: rest argument is not supported in a call to a dependently typed function
+  --> rest-arg-dependent1-fv.bal:20:35
+   |
+20 |     int n = check 1.cloneWithType(...[]); // @error the function is dependently typed
+   |                                   ^^^^^

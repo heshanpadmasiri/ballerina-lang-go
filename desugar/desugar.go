@@ -146,6 +146,7 @@ func inferredLambda(expr ast.BLangActionOrExpression) *ast.BLangLambdaFunction {
 		*ast.BLangTableConstructorExpr,
 		*ast.BLangMultipleWaitAction,
 		*ast.BLangNamedArgsExpression,
+		*ast.BLangRestArg,
 		*ast.BLangNewExpression,
 		*ast.BLangNilConditionalExpr,
 		*ast.BLangNumericLiteral,

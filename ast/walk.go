@@ -946,6 +946,9 @@ func Walk(v Visitor, node BLangNode) {
 		}
 		Walk(v, node.Expr.(BLangNode))
 
+	case *BLangRestArg:
+		Walk(v, node.Expr.(BLangNode))
+
 	case *BLangNewExpression:
 		if node.TypeDescriptor != nil {
 			Walk(v, node.TypeDescriptor)

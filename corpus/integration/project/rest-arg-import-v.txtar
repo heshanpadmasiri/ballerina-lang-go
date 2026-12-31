@@ -1,0 +1,11 @@
+-- stdout --
+a 1 []
+b 7 [8]
+a {"size":3,"name":"none"}
+c {"size":4,"name":"none"}
+own {"size":3,"name":"none"}
+#1 3
+#2 5
+s2
+s2 a 3
+-- stderr --

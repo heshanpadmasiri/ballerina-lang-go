@@ -411,13 +411,7 @@ func (f *moduleCodeFinder) VisitTypeData(*ast.TypeData) ast.Visitor { return f }
 // containing an expression that runs module code is already reported, and a range expression evaluates to an object whose methods are
 // not of this module.
 func (a *uninitVarAnalyzer) checkIteration(collection ast.BLangActionOrExpression) {
-	for {
-		group, ok := collection.(*ast.BLangGroupExpr)
-		if !ok {
-			break
-		}
-		collection = group.Expression
-	}
+	collection = common.Ungrouped(collection)
 	if !a.isObject(collection) {
 		return
 	}

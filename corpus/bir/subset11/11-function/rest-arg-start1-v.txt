@@ -1,0 +1,242 @@
+module $anon.. v 0.0.0;
+class Multiplier {
+  factor int
+
+  apply(int,int) -> int{
+    bb0 {
+      %6 = a;
+      %7 = b;
+      %5 = * %6 %7;
+      %8 = %5;
+      %10 = ConstantLoad factor
+      %9 = self[%10];
+      %11 = %9;
+      %4 = * %8 %11;
+      %0 = %4;
+      return;
+    }
+  }
+
+  init() -> nil{
+    bb0 {
+      %2 = ConstantLoad 10
+      %3 = ConstantLoad factor
+      self[%3] = %2;
+      return;
+    }
+  }
+}
+sum(int,int,[int...]...) -> int{
+  bb0 {
+    %5 = a;
+    %6 = b;
+    %4 = + %5 %6;
+    result = %4;
+    $desugar$0 = rest;
+    %9 = ConstantLoad 0
+    $desugar$1 = %9;
+    %11 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
+  }
+  bb1 {
+    $desugar$2 = %11;
+    GOTO bb2;
+  }
+  bb2 {
+    %14 = $desugar$1;
+    %15 = $desugar$2;
+    %13 = < %14 %15;
+    %13 ? bb3 : bb4;
+  }
+  bb3 {
+    PushScopeFrame 9
+    %0 = (1, $desugar$0)[(1, $desugar$1)];
+    value = %0;
+    %3 = (1, result);
+    %4 = value;
+    %2 = + %3 %4;
+    (1, result) = %2;
+    %6 = (1, $desugar$1);
+    %7 = ConstantLoad 1
+    %8 = %7;
+    %5 = + %6 %8;
+    (1, $desugar$1) = %5;
+    PopScopeFrame
+    GOTO bb2;
+  }
+  bb4 {
+    %0 = result;
+    return;
+  }
+}
+main() -> nil|error{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 2
+    %3 = ConstantLoad 3
+    %4 = ConstantLoad 3
+    %5 = newArray [int...][%4]{%1, %2, %3}
+    xs = %5;
+    %7 = ConstantLoad 1
+    %8 = %7;
+    %9 = start invoke-indirect $anon/.:sum(%8,...xs) as (a, b = $default$1) isolated=false -> bb1;
+  }
+  bb1 {
+    first = %9;
+    %11 = ConstantLoad 100
+    %12 = %11;
+    %13 = invoke-direct ballerina/lang.array:push(xs,%12) -> bb2;
+  }
+  bb2 {
+    %15 = wait first -> bb3;
+  }
+  bb3 {
+    %16 = %15 is error
+    %16 ? bb4 : bb5;
+  }
+  bb4 {
+    %0 = %15;
+    return;
+  }
+  bb5 {
+    %14 = %15;
+    GOTO bb6;
+  }
+  bb6 {
+    result = %14;
+    %18 = result;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb7;
+  }
+  bb7 {
+    %20 = ConstantLoad 2
+    %21 = ConstantLoad 1
+    %22 = newArray [int, never...][%21]{%20}
+    one = %22;
+    %24 = newObject $anon/.:Multiplier
+    %25 = invoke-direct $anon/.:Multiplier.init(%24) -> bb8;
+  }
+  bb8 {
+    %27 = %25 is nil
+    %27 ? bb9 : bb10;
+  }
+  bb9 {
+    %26 = %24;
+    GOTO bb11;
+  }
+  bb10 {
+    %26 = %25;
+    GOTO bb11;
+  }
+  bb11 {
+    multiplier = %26;
+    %29 = start invoke-indirect multiplier.apply(...one) as (a, b = $default$0) isolated=false -> bb12;
+  }
+  bb12 {
+    second = %29;
+    %32 = wait second -> bb13;
+  }
+  bb13 {
+    %33 = %32 is error
+    %33 ? bb14 : bb15;
+  }
+  bb14 {
+    %0 = %32;
+    return;
+  }
+  bb15 {
+    %31 = %32;
+    GOTO bb16;
+  }
+  bb16 {
+    result = %31;
+    %34 = result;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb17;
+  }
+  bb17 {
+    %37 = fp $anon/.:$default$2
+    $desugar$0 = %37;
+    %38 = fp $anon/.:sum
+    f = %38;
+    %40 = start invoke-indirect f(...one) as (a, b = $desugar$0) isolated=false -> bb18;
+  }
+  bb18 {
+    third = %40;
+    %43 = wait third -> bb19;
+  }
+  bb19 {
+    %44 = %43 is error
+    %44 ? bb20 : bb21;
+  }
+  bb20 {
+    %0 = %43;
+    return;
+  }
+  bb21 {
+    %42 = %43;
+    GOTO bb22;
+  }
+  bb22 {
+    result = %42;
+    %45 = result;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb23;
+  }
+  bb23 {
+    %47 = invoke-direct ballerina/lang.__internal:createLatch() -> bb24;
+  }
+  bb24 {
+    $desugar$1 = %47;
+    %50 = closure_fp $anon/.:$worker:main:summing
+    $desugar$3 = %50;
+    %52 = start invoke-indirect $desugar$3() isolated=false -> bb25;
+  }
+  bb25 {
+    $desugar$2 = %52;
+    %53 = invoke-direct ballerina/lang.__internal:openLatch($desugar$1) -> bb26;
+  }
+  bb26 {
+    %54 = wait $desugar$2 -> bb27;
+  }
+  bb27 {
+    result = %54;
+    %55 = result;
+    %56 = invoke-direct ballerina/io:println(%55) -> bb28;
+  }
+  bb28 {
+    return;
+  }
+}
+$default$0(int) -> int{
+  bb0 {
+    %3 = a;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$default$1(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 5
+    %0 = %2;
+    return;
+  }
+}
+$default$2(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 30
+    %0 = %2;
+    return;
+  }
+}
+$worker:main:summing() -> int{
+  bb0 {
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$1)) -> bb1;
+  }
+  bb1 {
+    %2 = invoke-indirect $anon/.:sum(...(1, one)) as (a, b = $default$1) -> bb2;
+  }
+  bb2 {
+    %0 = %2;
+    return;
+  }
+}

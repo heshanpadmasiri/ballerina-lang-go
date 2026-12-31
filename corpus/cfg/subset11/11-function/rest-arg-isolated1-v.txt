@@ -1,0 +1,53 @@
+(add
+  (bb0 () ()
+    (binary-expr (position 21:69 21:90) +
+      (binary-expr (position 21:69 21:74) +
+        (simple-var-ref (position 21:69 21:70) a (position 21:69 21:70))
+        (simple-var-ref (position 21:73 21:74) b (position 21:73 21:74)))
+      (invocation (position 21:77 21:90) lang.array (position 21:77 21:90) length (position 21:82 21:88) (
+        (simple-var-ref (position 21:77 21:81) rest (position 21:77 21:81)))))
+  )
+)
+(locked
+  (bb0 () ()
+    (var-def (position 27:9 27:31)
+      (variable (position 27:9 27:31) xs (position 27:15 27:17) (type
+        (array-type (position 27:9 27:14)
+          (value-type (position 27:9 27:12) int) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 27:20 27:30)
+          (simple-var-ref (position 27:21 27:26) total (position 27:21 27:26))
+          (literal (position 27:28 27:29) 4)))))
+    (assignment (position 28:9 28:34)
+      (simple-var-ref (position 28:9 28:14) total (position 28:9 28:14))
+      (invocation (position 28:17 28:33) add (position 28:17 28:20) (
+        (literal (position 28:21 28:22) 3)
+        (literal (position 28:24 28:25) 4)
+        (rest-arg (position 28:27 28:32)
+          (simple-var-ref (position 28:30 28:32) xs (position 28:30 28:32))))))
+    (return (position 29:9 29:22)
+      (simple-var-ref (position 29:16 29:21) total (position 29:16 29:21)))
+  )
+)
+(main
+  (bb0 () ()
+    (expression-stmt (position 34:5 34:36)
+      (invocation (position 34:5 34:35) io (position 34:5 34:7) println (position 34:8 34:15) (
+        (invocation (position 34:16 34:34) wrapped (position 34:16 34:23) (
+          (list-constructor-expr (position 34:24 34:33)
+            (literal (position 34:25 34:26) 5)
+            (literal (position 34:28 34:29) 6)
+            (literal (position 34:31 34:32) 7)))))))
+    (expression-stmt (position 35:5 35:26)
+      (invocation (position 35:5 35:25) io (position 35:5 35:7) println (position 35:8 35:15) (
+        (invocation (position 35:16 35:24) locked (position 35:16 35:22) ()))))
+  )
+)
+(wrapped
+  (bb0 () ()
+    (invocation (position 23:52 23:68) add (position 23:52 23:55) (
+      (literal (position 23:56 23:57) 1)
+      (literal (position 23:59 23:60) 2)
+      (rest-arg (position 23:62 23:67)
+        (simple-var-ref (position 23:65 23:67) xs (position 23:65 23:67)))))
+  )
+)

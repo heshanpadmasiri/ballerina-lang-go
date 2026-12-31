@@ -95,6 +95,8 @@ func validateActionOrExprInner(cx scope.Context, e ast.BLangActionOrExpression, 
 		return validateCheckPanickedExpr(cx, e, expected)
 	case *ast.BLangTrapExpr:
 		return validateTrapExpr(cx, e, expected)
+	case *ast.BLangRestArg:
+		return validateActionOrExpr(cx, e.Expr, semtypes.SemType{})
 	case *ast.BLangNamedArgsExpression:
 		return validateNamedArg(cx, e, expected)
 	case *ast.BLangNewExpression:

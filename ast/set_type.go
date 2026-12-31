@@ -98,6 +98,8 @@ func SetType(node BLangActionOrExpression, ty semtypes.SemType) {
 		n.Ty = ty
 	case *BLangInvocation:
 		n.Ty = ty
+	case *BLangRestArg:
+		n.Ty = ty
 	case *BLangNamedArgsExpression:
 		n.Ty = ty
 	case *BLangDefaultArg:

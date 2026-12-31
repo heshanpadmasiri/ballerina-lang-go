@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: rest argument is not supported when the called value does not have a single function type
+  --> rest-arg-method-union1-fv.bal:27:62
+   |
+27 | function area(Square|Circle shape) returns int => shape.area(...[1]); // @error the object has several object types
+   |                                                              ^^^^^^

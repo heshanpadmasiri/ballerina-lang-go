@@ -1,0 +1,24 @@
+-- stdout --
+a {"retries":3}
+b {"mode":"fast","retries":3}
+c {"retries":9}
+d {"retries":4}
+e {"mode":"slow","retries":3}
+f {"retries":3}
+{"x":1,"y":0} {"k":2}
+{"x":5,"y":0} {"flag":true}
+{"x":6,"y":0} {"k":7}
+1 {"z":2,"name":"tag"}
+true none
+true b
+9 {"":"s","id":null}
+311 356
+351 316
+{"k":"v"} {"y":1}
+{"k":"v"} {"y":1}
+{"j":"w","a":1} {"k":"v","b":2}
+{"a":1} {"k":"v","b":2}
+3 {"$0":"s"}
+2
+2
+-- stderr --

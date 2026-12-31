@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: stream method 'next' takes no arguments
+  --> rest-arg-stream1-e.bal:19:9
+   |
+19 |     _ = values.next(...[]); // @error
+   |         ^^^^^^^^^^^^^^^^^^

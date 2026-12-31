@@ -122,6 +122,8 @@ func (p *PrettyPrinter) PrintInner(node BLangNode) {
 		p.printAlternateWaitAction(t)
 	case *BLangMultipleWaitAction:
 		p.printMultipleWaitAction(t)
+	case *BLangRestArg:
+		p.printRestArg(t)
 	case *BLangNamedArgsExpression:
 		p.printNamedArgsExpression(t)
 	case *BLangDefaultArg:
@@ -1111,6 +1113,15 @@ func (p *PrettyPrinter) printRemoteMethodCallAction(node *BLangRemoteMethodCallA
 	}
 	p.printSticky(")")
 
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printRestArg(node *BLangRestArg) {
+	p.StartNode()
+	p.PrintString("rest-arg")
+	p.indentLevel++
+	p.PrintInner(node.Expr.(BLangNode))
+	p.indentLevel--
 	p.EndNode()
 }
 

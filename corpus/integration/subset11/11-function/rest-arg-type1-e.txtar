@@ -1,0 +1,193 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: ambiguous inherent type for list constructor
+  --> rest-arg-type1-e.bal:99:70
+   |
+99 | function ambiguousLength(boolean flag) returns int => two(...(flag ? [1] : [2, 3])); // @error
+   |                                                                      ^^^
+
+error[SEMANTIC_ERROR]: incompatible arguments for function call
+   --> rest-arg-type1-e.bal:139:57
+    |
+139 | function anyFunction(function f) returns any|error => f(...ints); // @error
+    |                                                         ^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for argument: expected 'int', got '"a"'
+   --> rest-arg-type1-e.bal:137:40
+    |
+137 | function firstArg() returns int => two("a", ...[]); // @error
+    |                                        ^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '[int, int, never...]|[int, never...]', got '[int...]'
+  --> rest-arg-type1-e.bal:77:52
+   |
+77 | function requiredMayBeMissing() returns int => two(...ints); // @error
+   |                                                    ^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '[int, int, never...]|[int, never...]|{| a: int, b: int, never... |}', got '5'
+  --> rest-arg-type1-e.bal:87:53
+   |
+87 | function neitherListNorMapping() returns int => two(...5); // @error
+   |                                                     ^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '[int...]', got '[string...]'
+  --> rest-arg-type1-e.bal:91:64
+   |
+91 | function memberType(string[] strings) returns int => rest("a", ...strings); // @error
+   |                                                                ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '[int...]|{| never... |}', got '[int...]|{| int... |}'
+  --> rest-arg-type1-e.bal:89:71
+   |
+89 | function listOrMapping(int[]|map<int> value) returns int => rest("a", ...value); // @error
+   |                                                                       ^^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '[never...]', got '[int...]'
+  --> rest-arg-type1-e.bal:81:45
+   |
+81 | function tooMany() returns int => two(1, 2, ...ints); // @error
+   |                                             ^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected 'never', got '{| a: int, b: int, never... |}'
+   --> rest-arg-type1-e.bal:141:70
+    |
+141 | function unnamed(function (int, int) returns int f) returns int => f(...args); // @error
+    |                                                                      ^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '{| a: int, b: int, never... |}', got '{| int... |}'
+  --> rest-arg-type1-e.bal:79:43
+   |
+79 | function extraFields() returns int => two(...intMap); // @error
+   |                                           ^^^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '{| b: int, never... |}', got '{| a: int, b: int, never... |}'
+  --> rest-arg-type1-e.bal:85:40
+   |
+85 | function given() returns int => two(1, ...args); // @error
+   |                                        ^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '{| m: int, n: int, never... |}|{| b: {| n: int, int... |}, m: int, never... |}|{| a: {| m: int, int... |}, n: int, never... |}|{| a: {| m: int, int... |}, b: {| n: int, int... |}, never... |}', got '{| m: int, int... |}'
+   --> rest-arg-type1-e.bal:127:79
+    |
+127 | function ambiguousField(record {|int m; int...;|} value) returns int => opens(...value); // @error
+    |                                                                               ^^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type for rest argument: expected '{| x: int, y: int, never... |}|{| p: {| x: int, never... |}, y: int, never... |}', got '{| p: {| x: int, never... |}, y: int, never... |}'
+   --> rest-arg-type1-e.bal:145:99
+    |
+145 | function recordOrFields(record {|OptionalPoint p?; int y?;|} value) returns int => optionalFields(...value); // @error
+    |                                                                                                   ^^^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type: expected int, got "a"
+   --> rest-arg-type1-e.bal:131:48
+    |
+131 | function initType() returns One => new One(...["a"]); // @error
+    |                                                ^^^
+
+error[SEMANTIC_ERROR]: incompatible type: expected int, got "a"
+  --> rest-arg-type1-e.bal:93:57
+   |
+93 | function constructorMemberType() returns int => two(...["a"]); // @error
+   |                                                         ^^^
+
+error[SEMANTIC_ERROR]: incompatible type: expected never, got 1
+   --> rest-arg-type1-e.bal:117:53
+    |
+117 | function unknownName() returns int => two(1, ...{c: 1}); // @error
+    |                                                     ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected never, got 1
+   --> rest-arg-type1-e.bal:125:63
+    |
+125 | function recordGiven() returns int => point(1, {x: 1}, ...{y: 1}); // @error
+    |                                                               ^
+
+error[SEMANTIC_ERROR]: list type not found in expected type
+   --> rest-arg-type1-e.bal:119:63
+    |
+119 | function restParamName() returns int => rest("a", ...{values: [1]}); // @error
+    |                                                               ^^^
+
+error[SEMANTIC_ERROR]: missing non-defaultable required record field 'sameName'
+   --> rest-arg-type1-e.bal:111:64
+    |
+111 | function missingFieldNamedAsParam() returns int => sameName(...{}); // @error
+    |                                                                ^^
+
+error[SEMANTIC_ERROR]: missing required parameter
+   --> rest-arg-type1-e.bal:143:80
+    |
+143 | function missingUnnamed(function (int, int) returns int f) returns int => f(...[1]); // @error
+    |                                                                                ^^^
+
+error[SEMANTIC_ERROR]: missing required parameter 'a'
+  --> rest-arg-type1-e.bal:97:50
+   |
+97 | function missingInGroup() returns int => two(...([])); // @error
+   |                                                  ^^
+
+error[SEMANTIC_ERROR]: missing required parameter 'label'
+  --> rest-arg-type1-e.bal:95:43
+   |
+95 | function missing() returns int => rest(...[]); // @error
+   |                                           ^^
+
+error[SEMANTIC_ERROR]: missing required parameter 'p'
+   --> rest-arg-type1-e.bal:101:58
+    |
+101 | function missingRecord() returns int => optionalFirst(...[]); // @error
+    |                                                          ^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for list constructor
+   --> rest-arg-type1-e.bal:115:51
+    |
+115 | function spreadMayBeEmpty() returns int => two(...[...ints]); // @error
+    |                                                   ^^^^^^^^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+   --> rest-arg-type1-e.bal:103:57
+    |
+103 | function missingRecursiveField() returns int => size(...{v: 1}); // @error
+    |                                                         ^^^^^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+   --> rest-arg-type1-e.bal:113:78
+    |
+113 | function missingMutualField(Handler handler) returns int => handler.serve(...{}); // @error
+    |                                                                              ^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+   --> rest-arg-type1-e.bal:121:52
+    |
+121 | function missingField() returns int => point(1, ...{y: 1}); // @error
+    |                                                    ^^^^^^
+
+error[SEMANTIC_ERROR]: no applicable inherent type for mapping constructor
+   --> rest-arg-type1-e.bal:123:54
+    |
+123 | function recordAndField() returns int => point(1, ...{p: {x: 1}, y: 1}); // @error
+    |                                                      ^^^^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: rest argument not allowed after named argument
+   --> rest-arg-type1-e.bal:135:49
+    |
+135 | function afterNamed() returns int => two(a = 1, ...{b: 2}); // @error
+    |                                                 ^^^^^^^^^
+
+error[SEMANTIC_ERROR]: rest argument not allowed in a new stream expression
+   --> rest-arg-type1-e.bal:133:61
+    |
+133 | function streamArg() returns stream<int> => new stream<int>(...[1]); // @error
+    |                                                             ^^^^^^
+
+error[SEMANTIC_ERROR]: too many arguments
+  --> rest-arg-type1-e.bal:83:51
+   |
+83 | function tooManyBefore() returns int => two(1, 2, 3, ...[]); // @error
+   |                                                   ^
+
+error[SEMANTIC_ERROR]: too many members in list constructor
+   --> rest-arg-type1-e.bal:129:49
+    |
+129 | function noInit() returns Plain => new Plain(...[1]); // @error
+    |                                                 ^^^

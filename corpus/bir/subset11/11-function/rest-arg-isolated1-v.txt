@@ -1,0 +1,90 @@
+module $anon.. v 0.0.0;
+total  int;
+add(int,int,[int...]...) -> int{
+  bb0 {
+    %6 = a;
+    %7 = b;
+    %5 = + %6 %7;
+    %8 = %5;
+    %9 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
+  }
+  bb1 {
+    %10 = %9;
+    %4 = + %8 %10;
+    %0 = %4;
+    return;
+  }
+}
+wrapped([int...]) -> int{
+  bb0 {
+    %2 = ConstantLoad 1
+    %3 = %2;
+    %4 = ConstantLoad 2
+    %5 = %4;
+    %6 = invoke-indirect $anon/.:add(%3,%5,...xs) as (a, b) -> bb1;
+  }
+  bb1 {
+    %0 = %6;
+    return;
+  }
+}
+locked() -> int{
+  bb0 {
+    lock-start "$anon/.:total" GOTO bb1;
+  }
+  bb1 {
+    PushScopeFrame 9
+    %0 = ConstantLoad 4
+    %1 = ConstantLoad 2
+    %2 = newArray [int...][%1]{total, %0}
+    xs = %2;
+    %4 = ConstantLoad 3
+    %5 = %4;
+    %6 = ConstantLoad 4
+    %7 = %6;
+    %8 = invoke-indirect $anon/.:add(%5,%7,...xs) as (a, b) -> bb2;
+  }
+  bb2 {
+    total = %8;
+    (1, %0) = total;
+    PopScopeFrame
+    lock-end "$anon/.:total" GOTO bb3;
+  }
+  bb3 {
+    return;
+  }
+  bb4 {
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 5
+    %2 = ConstantLoad 6
+    %3 = ConstantLoad 7
+    %4 = ConstantLoad 3
+    %5 = newArray [int...][%4]{%1, %2, %3}
+    %6 = invoke-direct $anon/.:wrapped(%5) -> bb1;
+  }
+  bb1 {
+    %7 = %6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
+  }
+  bb2 {
+    %9 = invoke-direct $anon/.:locked() -> bb3;
+  }
+  bb3 {
+    %10 = %9;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb4;
+  }
+  bb4 {
+    return;
+  }
+}
+$default$0(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 2
+    %0 = %2;
+    return;
+  }
+}

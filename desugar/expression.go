@@ -113,6 +113,9 @@ func walkExpressionInner(cx *functionContext, node ast.BLangActionOrExpression) 
 	case *BLangServiceInit, *BLangExpressionThunk:
 		// Desugar-introduced nodes; nothing to rewrite further.
 		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
+	case *ast.BLangRestArg:
+		expr.Expr = walkExpression(cx, expr.Expr).(ast.BLangExpression)
+		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
 	case *ast.BLangNamedArgsExpression:
 		result := walkExpression(cx, expr.Expr)
 		expr.Expr = result.(ast.BLangExpression)
@@ -716,7 +719,26 @@ func walkCallArgs(cx *functionContext, args []ast.BLangExpression, pos diagnosti
 		result := walkExpression(cx, arg)
 		walkedArgs[i] = result.(ast.BLangExpression)
 	}
+	if rest, given := ast.RestArg(args); rest != nil {
+		// A callee without a signature has no defaults.
+		sig, _ := fnSig()
+		walkedArgs = append(walkedArgs, defaultsAfterRestArg(cx, sig, given, rest.GetPosition())...)
+	}
 	return initStmts, walkedArgs
+}
+
+// defaultsAfterRestArg returns the defaults that a call with a rest argument may need: the ones of the parameters
+// after the given arguments. The runtime evaluates those that the rest argument omits.
+func defaultsAfterRestArg(cx *functionContext, sig model.UntypedFunctionSignature, given int, pos diagnostics.Location) []ast.BLangExpression {
+	var defaults []ast.BLangExpression
+	for i := given; i < sig.FixedParamCount(); i++ {
+		if param, ok := sig.DefaultableParam(i); ok {
+			defaultArg := &ast.BLangDefaultArg{DefaultClosure: defaultClosure(cx, param.Symbol)}
+			defaultArg.SetPosition(pos)
+			defaults = append(defaults, defaultArg)
+		}
+	}
+	return defaults
 }
 
 // defaultClosure returns the local variable that has the function of a default, or the function itself if there is

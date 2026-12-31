@@ -1,0 +1,6 @@
+-- stdout --
+3
+-- stderr --
+error: divide by zero
+        at divide(rest-arg-panic1-p.bal:19)
+           main(rest-arg-panic1-p.bal:24)

@@ -158,6 +158,10 @@ func NewBLangNamedArgsExpression(pos diagnostics.Location, name IdentifierNode, 
 	}
 }
 
+func NewBLangRestArg(pos diagnostics.Location, expr BLangExpression) *BLangRestArg {
+	return &BLangRestArg{pos: pos, Expr: expr}
+}
+
 func (b *bLangValueExpressionBase) IsOptionalAccess() bool {
 	return b.flags.Has(valueExpressionFlagOptionalAccess)
 }
@@ -559,6 +563,13 @@ type (
 		// JBallerina has symbols for these as well. Need to think if we need them as well (for go to definition)
 	}
 
+	// BLangRestArg is the rest argument `...Expr` of a call. The parameters it supplies are only known when the
+	// call runs. After desugar, a BLangDefaultArg follows it for each defaultable parameter that it can omit.
+	BLangRestArg struct {
+		bLangExpressionBase
+		Expr BLangExpression
+	}
+
 	BLangNewExpression struct {
 		bLangExpressionBase
 		ClassSymbol    model.SymbolRef
@@ -705,6 +716,7 @@ var (
 	_ BLangNode                   = &BLangMappingConstructorExpr{}
 	_ BLangExpression             = &BLangNamedArgsExpression{}
 	_ NamedArgNode                = &BLangNamedArgsExpression{}
+	_ BLangExpression             = &BLangRestArg{}
 	_ BLangExpression             = &BLangTrapExpr{}
 	_ BLangExpression             = &BLangNewExpression{}
 	_ BLangExpression             = &BLangXMLFilterExpression{}
@@ -1281,6 +1293,17 @@ func (b *BLangNamedArgsExpression) GetName() IdentifierNode {
 
 func (b *BLangNamedArgsExpression) GetExpression() BLangExpression {
 	return b.Expr
+}
+
+// RestArg returns the rest argument in args and the number of arguments before it. If there is none, it returns nil
+// and len(args).
+func RestArg(args []BLangExpression) (*BLangRestArg, int) {
+	for i, arg := range args {
+		if rest, ok := arg.(*BLangRestArg); ok {
+			return rest, i
+		}
+	}
+	return nil, len(args)
 }
 
 func (b *BLangTrapExpr) GetExpression() BLangActionOrExpression {

@@ -16,7 +16,10 @@
 
 package common
 
-import "github.com/ballerina-nutcracker/ballerina/model"
+import (
+	"github.com/ballerina-nutcracker/ballerina/ast"
+	"github.com/ballerina-nutcracker/ballerina/model"
+)
 
 type OperatorExpression interface {
 	GetOperatorKind() model.OperatorKind
@@ -28,5 +31,16 @@ func IsRangeExpr(expr OperatorExpression) bool {
 		return true
 	default:
 		return false
+	}
+}
+
+// Ungrouped returns expr without the parentheses around it.
+func Ungrouped(expr ast.BLangActionOrExpression) ast.BLangActionOrExpression {
+	for {
+		group, ok := expr.(*ast.BLangGroupExpr)
+		if !ok {
+			return expr
+		}
+		expr = group.Expression
 	}
 }

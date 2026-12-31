@@ -84,7 +84,8 @@ public function main() {
           (bad-expr-or-action let (position 33:13 33:31) (tokens ("let" 33:13 33:16) ("int" 33:17 33:20) ("=" 33:23 33:24) ("in" 33:27 33:29))))))
       (expression-stmt (position 34:1 35:1)
         (invocation (position 34:1 34:13) foo (position 34:1 34:8) (
-          (bad-expr-or-action rest-argument (position 34:9 34:12) (tokens ("..." 34:9 34:12))))))
+          (rest-arg (position 34:9 34:12)
+            (simple-var-ref (position 34:12 34:12) (bad-identifier) (position 34:12 34:12))))))
       (var-def (position 35:1 36:1)
         (variable (position 35:1 36:1) x (position 35:9 35:11) (type
           (value-type (position 35:1 35:9) int)) (expr
