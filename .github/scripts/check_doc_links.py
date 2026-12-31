@@ -256,26 +256,28 @@ def markdown_text_anchors(text: str) -> set[str]:
 
 
 def html_tag_anchors(lines: list[tuple[int, str]]) -> set[str]:
-    """Return the lower-cased quoted ids of the HTML tags in Markdown lines, and the names of the <a> tags.
+    """Return the lower-cased ids of the HTML tags in Markdown lines, and the names of the <a> tags.
 
     An <a> tag counts wherever it appears on a line; any other tag only where Markdown renders it as HTML.
     """
     anchors = set()
     for _, line in lines:
         for tag in HTML_ANCHOR_RE.finditer(line):
-            anchors |= attribute_values(tag["attributes"], ("id", "name"))
+            anchors |= attribute_values(tag["attributes"], ("id", "name"), quoted_only=True)
     for tag in HTML_TAG_RE.finditer(html_text(lines)):
         if tag["tag"]:
-            anchors |= attribute_values(tag["attributes"], ("id", "name") if tag["tag"].lower() == "a" else ("id",))
+            names = ("id", "name") if tag["tag"].lower() == "a" else ("id",)
+            anchors |= attribute_values(tag["attributes"], names, quoted_only=False)
     return anchors
 
 
-def attribute_values(attributes: str, names: tuple[str, ...]) -> set[str]:
-    return {
-        value[1:-1].lower()
-        for name, value in HTML_ATTRIBUTE_RE.findall(attributes)
-        if name.lower() in names and value[:1] in ("'", '"')
-    }
+def attribute_values(attributes: str, names: tuple[str, ...], quoted_only: bool) -> set[str]:
+    values = set()
+    for name, value in HTML_ATTRIBUTE_RE.findall(attributes):
+        quoted = value[:1] in ("'", '"')
+        if name.lower() in names and (quoted or not quoted_only):
+            values.add((value[1:-1] if quoted else value).lower())
+    return values - {""}
 
 
 def html_text(lines: list[tuple[int, str]]) -> str:

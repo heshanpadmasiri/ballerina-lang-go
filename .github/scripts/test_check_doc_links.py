@@ -141,6 +141,10 @@ class CheckDocLinksTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(check_doc_links.markdown_text_anchors(text), anchors)
 
+    def test_unquoted_html_ids_are_anchors(self):
+        anchors = check_doc_links.markdown_text_anchors("<h2 id=Api>T</h2>\n\n<a name=usage></a> if x <a then id=fake\n")
+        self.assertEqual(anchors, {"api", "usage"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
