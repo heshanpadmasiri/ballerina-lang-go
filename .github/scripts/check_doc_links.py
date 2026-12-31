@@ -59,6 +59,15 @@ HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_ATTRIBUTE = r"[\s/]*([^\s/>=]+)(?:\s*=\s*(\"[^\"\n]*\"|'[^'\n]*'|[^\s>\"'][^\s>]*))?"
 HTML_ATTRIBUTE_RE = re.compile(HTML_ATTRIBUTE)
+HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)(?P<attributes>(?:{HTML_ATTRIBUTE})*)", re.IGNORECASE)
+# The tags that start an HTML block, whose content is not parsed as Markdown, anywhere a line starts.
+HTML_BLOCK_RE = re.compile(
+    r"^ {0,3}</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|"
+    r"dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|"
+    r"link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|search|section|summary|table|tbody|td|tfoot|"
+    r"th|thead|title|tr|track|ul)(?:[\s/>]|$)",
+    re.IGNORECASE,
+)
 # Escapes, code spans and comments are matched first, so that tags inside them are skipped.
 HTML_TAG_RE = re.compile(
     r"\\.|(?<!`)(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|<!--(?:-?>|(?s:.*?)-->)|"
@@ -212,7 +221,7 @@ def markdown_anchors(path: Path) -> set[str]:
 
 def markdown_text_anchors(text: str) -> set[str]:
     lines = markdown_text_lines(text)
-    anchors = html_tag_anchors("\n".join(line for _, line in lines))
+    anchors = html_tag_anchors(lines)
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in lines:
@@ -231,17 +240,37 @@ def markdown_text_anchors(text: str) -> set[str]:
     return anchors
 
 
-def html_tag_anchors(text: str) -> set[str]:
-    """Return the lower-cased quoted ids of the HTML tags in Markdown text, and the names of its <a> tags."""
+def html_tag_anchors(lines: list[tuple[int, str]]) -> set[str]:
+    """Return the lower-cased quoted ids of the HTML tags in Markdown lines, and the names of the <a> tags.
+
+    An <a> tag counts wherever it appears on a line; any other tag only where Markdown renders it as HTML.
+    """
     anchors = set()
-    for tag in HTML_TAG_RE.finditer(text):
-        if tag["tag"] is None:
-            continue
-        anchor_attributes = ("id", "name") if tag["tag"].lower() == "a" else ("id",)
-        for name, value in HTML_ATTRIBUTE_RE.findall(tag["attributes"]):
-            if name.lower() in anchor_attributes and value[:1] in ("'", '"'):
-                anchors.add(value[1:-1].lower())
+    for _, line in lines:
+        for tag in HTML_ANCHOR_RE.finditer(line):
+            anchors |= attribute_values(tag["attributes"], ("id", "name"))
+    for tag in HTML_TAG_RE.finditer(html_text(lines)):
+        if tag["tag"]:
+            anchors |= attribute_values(tag["attributes"], ("id", "name") if tag["tag"].lower() == "a" else ("id",))
     return anchors
+
+
+def attribute_values(attributes: str, names: tuple[str, ...]) -> set[str]:
+    return {
+        value[1:-1].lower()
+        for name, value in HTML_ATTRIBUTE_RE.findall(attributes)
+        if name.lower() in names and value[:1] in ("'", '"')
+    }
+
+
+def html_text(lines: list[tuple[int, str]]) -> str:
+    """Join Markdown lines for HTML_TAG_RE, without the backticks and backslashes that are plain text in HTML blocks."""
+    text = []
+    in_html_block = False
+    for _, line in lines:
+        in_html_block = bool(line.strip()) and (in_html_block or HTML_BLOCK_RE.match(line) is not None)
+        text.append(re.sub(r"[`\\]", " ", line) if in_html_block else line)
+    return "\n".join(text)
 
 
 def heading_of(line: str, previous: tuple[int, str] | None) -> str | None:

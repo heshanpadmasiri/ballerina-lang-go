@@ -92,6 +92,13 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"real"})
 
+    def test_html_anchors_after_literal_markdown_characters_in_html_blocks(self):
+        for block in ("A ` tick {} and ` tick", "C:\\{}"):
+            for tag in ("<a id='api'></a>", "<b id='api'></b>"):
+                with self.subTest(block=block, tag=tag):
+                    text = f"<div>\n{block.format(tag)}\n</div>\n"
+                    self.assertEqual(check_doc_links.markdown_text_anchors(text), {"api"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
