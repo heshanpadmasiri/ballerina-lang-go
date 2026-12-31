@@ -60,34 +60,41 @@ SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
 HTML_ATTRIBUTE = r"[\s/]*([^\s/>=]+)(?:\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s>\"'][^\s>]*))?"
 HTML_ATTRIBUTE_RE = re.compile(HTML_ATTRIBUTE)
 HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)(?P<attributes>(?:{HTML_ATTRIBUTE})*)", re.IGNORECASE)
-# The tags that start an HTML block, whose content is not parsed as Markdown, anywhere a line starts.
-HTML_BLOCK_RE = re.compile(
-    r"^ {0,3}</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|"
-    r"dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|"
-    r"link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|search|section|summary|table|tbody|td|tfoot|"
-    r"th|thead|title|tr|track|ul)(?:[\s/>]|$)",
-    re.IGNORECASE,
+HTML_TAG = (
+    r"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:\s+[a-zA-Z_:][\w.:-]*"
+    r"(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*)\s*/?>"
 )
-# Whitespace inside a tag, which cannot contain a blank line.
-HTML_SPACE = r"(?:[^\S\n]|\n(?![^\S\n]*(?:\n|\Z)))"
-# A character of a paragraph, which ends at a blank line.
-PARAGRAPH_CHARACTER = r"(?:[^\n]|\n(?![^\S\n]*\n))"
-# List and block quote markers at the start of a line.
-CONTAINER_MARKER = r"(?:(?:>|[-*+]|[0-9]{1,9}[.)])[ \t]*)"
-INDENTED_LINE_RE = re.compile(r"^(?: {4}| {0,3}\t)")
-HTML_LINE_RE = re.compile(r"^ {0,3}</?[a-zA-Z]")
-REMOVED_FENCE = "\0"
 # Escapes, code spans and comments are matched first, so that tags inside them are skipped.
-HTML_TAG_RE = re.compile(
-    rf"\\.|(?<!`)(?P<code>`+)(?!`){PARAGRAPH_CHARACTER}+?(?<!`)(?P=code)(?!`)|"
-    # A fence after a list or block quote marker, which markdown_text_lines keeps.
-    rf"^[ \t]*{CONTAINER_MARKER}+(?P<fence>`{{3,}}|~{{3,}})(?s:.*?)(?:(?P=fence)|{REMOVED_FENCE}|\Z)|"
-    # A comment that starts a line can contain blank lines.
-    rf"^ {{0,3}}{CONTAINER_MARKER}*<!--(?:-?>|(?s:.*?)(?:-->|\Z))|<!--(?:-?>|{PARAGRAPH_CHARACTER}*?-->)|"
-    rf"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:{HTML_SPACE}+[a-zA-Z_:][\w.:-]*"
-    rf"(?:{HTML_SPACE}*={HTML_SPACE}*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*){HTML_SPACE}*/?>",
-    re.MULTILINE,
+INLINE_HTML_RE = re.compile(rf"\\.|(?P<code>`+)(?!`).+?(?<!`)(?P=code)(?!`)|`+|<!--(?:-?>|.*?-->)|{HTML_TAG}", re.DOTALL)
+# How each kind of HTML block in the CommonMark specification starts and ends. None stands for a blank line.
+HTML_BLOCKS = (
+    (
+        re.compile(r" {0,3}<(?:script|pre|style|textarea)(?:[\s>]|$)", re.IGNORECASE),
+        re.compile(r"</(?:script|pre|style|textarea)>", re.IGNORECASE),
+    ),
+    (re.compile(r" {0,3}<!--"), re.compile(r"-->")),
+    (re.compile(r" {0,3}<\?"), re.compile(r"\?>")),
+    (re.compile(r" {0,3}<![a-zA-Z]"), re.compile(r">")),
+    (re.compile(r" {0,3}<!\[CDATA\["), re.compile(r"\]\]>")),
+    (
+        re.compile(
+            r" {0,3}</?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|"
+            r"dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|"
+            r"iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|"
+            r"table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[\s>]|/>|$)",
+            re.IGNORECASE,
+        ),
+        None,
+    ),
+    # Unlike the others, this kind cannot interrupt a paragraph.
+    (re.compile(rf" {{0,3}}(?:{HTML_TAG}|</[a-zA-Z][a-zA-Z0-9-]*\s*>)\s*$"), None),
 )
+CODE_INDENT = "    "
+THEMATIC_BREAK_RE = re.compile(r" {0,3}([-*_])(?: *\1){2,} *$")
+BLOCK_QUOTE_RE = re.compile(r" {0,3}> ?")
+LIST_ITEM_RE = re.compile(r" {0,3}(?:[-+*]|(?P<number>[0-9]{1,9})[.)])(?:(?P<empty> *$)| {1,4}(?! )| )")
+TABLE_DELIMITER_RE = re.compile(r"[ |:]*-[ |:-]*$")
+TABLE_CELL_RE = re.compile(r"(?:\\.|[^|\\])+")
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
 
@@ -236,10 +243,14 @@ def markdown_anchors(path: Path) -> set[str]:
 
 def markdown_text_anchors(text: str) -> set[str]:
     lines = markdown_text_lines(text)
-    anchors = html_tag_anchors(lines)
+    anchors = set()
+    collect_html_anchors(text.expandtabs(4).splitlines(), anchors)
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in lines:
+        # An <a> tag counts wherever it appears on a line, even where Markdown does not render it as HTML.
+        for tag in HTML_ANCHOR_RE.finditer(line):
+            anchors |= attribute_values(tag["attributes"], ("id", "name"), quoted_only=True)
         heading_text = heading_of(line, previous if previous and previous[0] == number - 1 else None)
         previous = (number, line)
         if heading_text is None:
@@ -255,22 +266,6 @@ def markdown_text_anchors(text: str) -> set[str]:
     return anchors
 
 
-def html_tag_anchors(lines: list[tuple[int, str]]) -> set[str]:
-    """Return the lower-cased ids of the HTML tags in Markdown lines, and the names of the <a> tags.
-
-    An <a> tag counts wherever it appears on a line; any other tag only where Markdown renders it as HTML.
-    """
-    anchors = set()
-    for _, line in lines:
-        for tag in HTML_ANCHOR_RE.finditer(line):
-            anchors |= attribute_values(tag["attributes"], ("id", "name"), quoted_only=True)
-    for tag in HTML_TAG_RE.finditer(html_text(lines)):
-        if tag["tag"]:
-            names = ("id", "name") if tag["tag"].lower() == "a" else ("id",)
-            anchors |= attribute_values(tag["attributes"], names, quoted_only=False)
-    return anchors
-
-
 def attribute_values(attributes: str, names: tuple[str, ...], quoted_only: bool) -> set[str]:
     values = set()
     for name, value in HTML_ATTRIBUTE_RE.findall(attributes):
@@ -280,28 +275,155 @@ def attribute_values(attributes: str, names: tuple[str, ...], quoted_only: bool)
     return values - {""}
 
 
-def html_text(lines: list[tuple[int, str]]) -> str:
-    """Join Markdown lines for HTML_TAG_RE, without the parts that only their block shows to be plain text.
+def collect_html_anchors(lines: list[str], anchors: set[str]) -> bool:
+    """Add the lower-cased ids of the HTML elements in Markdown lines, and the names of the <a> elements, to anchors.
 
-    These are indented lines, unless they continue lines that start with an HTML tag, and the backticks and
-    backslashes in HTML blocks. REMOVED_FENCE marks where the lines skip a fenced code block.
+    The lines are split into blocks as in the CommonMark specification. Return whether they end in a paragraph
+    that a following line can continue.
     """
-    text = []
-    previous_number = 0
-    after_html_line = in_html_block = False
-    for number, line in lines:
-        if number != previous_number + 1:
-            text.append(REMOVED_FENCE)
-            after_html_line = in_html_block = False
-        previous_number = number
-        if not line.strip() or (INDENTED_LINE_RE.match(line) and not after_html_line):
-            after_html_line = in_html_block = False
-            text.append("")
+    in_paragraph = False
+    index = 0
+    while index < len(lines):
+        start = index
+        line = lines[start]
+        index += 1
+        in_paragraph = False
+        if not line.strip() or line.startswith(CODE_INDENT):
             continue
-        after_html_line = after_html_line or HTML_LINE_RE.match(line) is not None
-        in_html_block = in_html_block or HTML_BLOCK_RE.match(line) is not None
-        text.append(re.sub(r"[`\\]", " ", line) if in_html_block else line)
-    return "\n".join(text)
+        fence = opening_fence(line)
+        html_block = html_block_start(line, HTML_BLOCKS)
+        if fence:
+            index = fenced_code_end(lines, index, fence)
+        elif html_block:
+            index = html_block_end(lines, start, html_block[1])
+            anchors |= html_block_anchors("\n".join(lines[start:index]))
+        elif HEADING_RE.match(line):
+            anchors |= inline_html_anchors(line)
+        elif THEMATIC_BREAK_RE.match(line):
+            continue
+        elif BLOCK_QUOTE_RE.match(line) or LIST_ITEM_RE.match(line):
+            content, index = container_content(lines, start)
+            in_paragraph = collect_html_anchors(content, anchors)
+        else:
+            index, in_paragraph = paragraph_end(lines, index)
+            for text in inline_texts(lines[start:index]):
+                anchors |= inline_html_anchors(text)
+    return in_paragraph
+
+
+def starts_block(line: str, in_paragraph: bool) -> bool:
+    """Tell whether a line starts a block other than a paragraph; in_paragraph is set if it would interrupt one."""
+    if line.startswith(CODE_INDENT):
+        return False
+    item = LIST_ITEM_RE.match(line)
+    if item and in_paragraph and (item["empty"] is not None or item["number"] not in (None, "1")):
+        item = None
+    html_blocks = HTML_BLOCKS[:-1] if in_paragraph else HTML_BLOCKS
+    patterns = (HEADING_RE, THEMATIC_BREAK_RE, BLOCK_QUOTE_RE)
+    return bool(
+        item
+        or opening_fence(line)
+        or html_block_start(line, html_blocks)
+        or any(pattern.match(line) for pattern in patterns)
+    )
+
+
+def opening_fence(line: str) -> str | None:
+    marker = FENCE_RE.match(line)
+    if marker is None or (marker.group(1)[0] == "`" and "`" in marker.group(2)):
+        return None
+    return marker.group(1)
+
+
+def fenced_code_end(lines: list[str], index: int, fence: str) -> int:
+    for end in range(index, len(lines)):
+        marker = FENCE_RE.match(lines[end])
+        if marker and closes_fence(fence, marker):
+            return end + 1
+    return len(lines)
+
+
+def html_block_start(
+    line: str, blocks: tuple[tuple[re.Pattern[str], re.Pattern[str] | None], ...]
+) -> tuple[re.Pattern[str], re.Pattern[str] | None] | None:
+    return next((block for block in blocks if block[0].match(line)), None)
+
+
+def html_block_end(lines: list[str], start: int, end_re: re.Pattern[str] | None) -> int:
+    for index in range(start, len(lines)):
+        if end_re is None and not lines[index].strip():
+            return index
+        if end_re is not None and end_re.search(lines[index]):
+            return index + 1
+    return len(lines)
+
+
+def paragraph_end(lines: list[str], index: int) -> tuple[int, bool]:
+    """Return the end of the paragraph or setext heading before index, and whether a later line can continue it."""
+    while index < len(lines) and lines[index].strip():
+        if SETEXT_UNDERLINE_RE.match(lines[index]):
+            return index + 1, False
+        if starts_block(lines[index], in_paragraph=True):
+            break
+        index += 1
+    return index, True
+
+
+def container_content(lines: list[str], start: int) -> tuple[list[str], int]:
+    """Return the lines inside the block quote or list item at start, without its markers, and its end."""
+    quote = BLOCK_QUOTE_RE.match(lines[start])
+    item = LIST_ITEM_RE.match(lines[start])
+    width = 0
+    if quote is None:
+        width = item.end() if item["empty"] is None else len(lines[start].rstrip()) + 1
+    content = [lines[start][quote.end() if quote else width:]]
+    index = start + 1
+    if quote is None and item["empty"] is not None and index < len(lines) and not lines[index].strip():
+        return content, index
+    after_lazy_line = False
+    for line in lines[index:]:
+        marker = BLOCK_QUOTE_RE.match(line)
+        if quote and marker:
+            content.append(line[marker.end():])
+            after_lazy_line = False
+        elif quote is None and not line[:width].strip():
+            content.append(line[width:])
+            after_lazy_line = False
+        elif (
+            line.strip()
+            and not starts_block(line, in_paragraph=False)
+            and (after_lazy_line or collect_html_anchors(content, set()))
+        ):
+            content.append(line)
+            after_lazy_line = True
+        else:
+            break
+        index += 1
+    return content, index
+
+
+def inline_texts(lines: list[str]) -> list[str]:
+    """Split the lines of a paragraph into the texts that inline constructs cannot leave: table cells, or all of it."""
+    for index in range(1, len(lines)):
+        if "|" in lines[index - 1] and TABLE_DELIMITER_RE.match(lines[index]):
+            cells = [cell for row in lines[index - 1:] for cell in TABLE_CELL_RE.findall(row)]
+            return ["\n".join(lines[:index - 1]), *cells]
+    return ["\n".join(lines)]
+
+
+def inline_html_anchors(text: str) -> set[str]:
+    anchors = set()
+    for match in INLINE_HTML_RE.finditer(text):
+        if match["tag"]:
+            names = ("id", "name") if match["tag"].lower() == "a" else ("id",)
+            anchors |= attribute_values(match["attributes"], names, quoted_only=False)
+    return anchors
+
+
+def html_block_anchors(text: str) -> set[str]:
+    collector = HtmlBlockAnchorCollector()
+    collector.feed(text)
+    return collector.anchors
 
 
 def heading_of(line: str, previous: tuple[int, str] | None) -> str | None:
@@ -416,6 +538,17 @@ def retry_after_seconds(value: str | None) -> float | None:
 
 def is_bot_challenge(err: urllib.error.HTTPError) -> bool:
     return err.code == 403 and err.headers.get("cf-mitigated") == "challenge"
+
+
+class HtmlBlockAnchorCollector(html.parser.HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.anchors: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            if value and (name == "id" or (name == "name" and tag == "a")):
+                self.anchors.add(value.lower())
 
 
 class AnchorCollector(html.parser.HTMLParser):

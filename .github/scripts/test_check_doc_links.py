@@ -145,6 +145,27 @@ class CheckDocLinksTest(unittest.TestCase):
         anchors = check_doc_links.markdown_text_anchors("<h2 id=Api>T</h2>\n\n<a name=usage></a> if x <a then id=fake\n")
         self.assertEqual(anchors, {"api", "usage"})
 
+    def test_html_ids_follow_markdown_block_structure(self):
+        cases = {
+            "- Step\n\n    <h2 id='api'>T</h2>\n": {"api"},
+            "Some text\n    <b id='api'></b> more\n": {"api"},
+            "10. ```js\n    code\n    ```\n\n<h2 id='api'>T</h2>\n": {"api"},
+            "> ```\n> code\n\n<h2 id='api'>T</h2>\n": {"api"},
+            "- ```sh\n  echo '```' && x\n  <p id='fake'>\n  ```\n": set(),
+            "- the ` char\n- use `<b id='fake'>` here\n": set(),
+            "# The ` key\n<b id='api'>x</b> is ` too\n": {"api"},
+            "> Run `go\nbuild` <b id='api'></b> or `go test`\n": {"api"},
+            "| ` | <b id='api'></b> |\n|---|---|\n| ` | `<b id='fake'>` |\n": {"api"},
+            "Use <b title=\"x> here.\n\nThe \" id='fake'> foo\n": set(),
+            "<span>\nA ` tick <b id='api'></b> and ` tick\n</span>\n": {"api"},
+            "<pre>\n\nA ` tick <b id='api'></b> and ` tick\n</pre>\n": {"api"},
+        }
+        for text, anchors in cases.items():
+            with self.subTest(text=text):
+                collected = set()
+                check_doc_links.collect_html_anchors(text.splitlines(), collected)
+                self.assertEqual(collected, anchors)
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
