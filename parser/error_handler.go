@@ -357,8 +357,15 @@ type abstractParserErrorHandlerMethods struct {
 	Self abstractParserErrorHandler
 }
 
-func (m *abstractParserErrorHandlerMethods) internalError(message string) {
-	m.Self.GetTokenReader().internalError(message)
+// abandonedPath is the panic value of abandonPath. It says why, for the recovery trace.
+type abandonedPath string
+
+// abandonPath gives up the path that the recovery search is on, because a rule on it cannot continue
+// in the current context. The search tries paths that the source may not follow, so this is not a
+// compiler error. It does not return: the enclosing search recovers the panic and tries its next path.
+func abandonPath(reason string) {
+	//nolint:forbidigo // the panic never leaves the search, and unwinding is how a path deep in it ends
+	panic(abandonedPath(reason))
 }
 
 func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) (result *solution) {
@@ -448,10 +455,6 @@ func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserR
 		defer func() {
 			if r := recover(); r != nil {
 				logRecoveredPanic("getCompletion", r)
-				if false {
-					m.internalError("assertion failed")
-					return
-				}
 				sol = m.getResolution(context, nextToken)
 			}
 		}()
@@ -508,10 +511,6 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 		defer func() {
 			if r := recover(); r != nil {
 				logRecoveredPanic("seekMatchStart", r)
-				if false {
-					m.internalError("assertion failed")
-					return
-				}
 				bestMatch = newResult(make([]*solution, 0), lookaheadLimit-1)
 				bestMatch.solution = newSolutionWithDepth(actionRemove, currentCtx, cst.SyntaxKind(0), currentCtx.String(), -1)
 			}
@@ -624,10 +623,6 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 			defer func() {
 				if r := recover(); r != nil {
 					logRecoveredPanic("seekInAlternativesPaths", r)
-					if false {
-						m.internalError("assertion failed")
-						return
-					}
 					shouldContinue = true
 				}
 			}()
@@ -2120,7 +2115,7 @@ func (b *ballerinaParserErrorHandler) getShortestAlternative(currentCtx common.P
 	case common.PARSER_RULE_CONTEXT_NATURAL_EXPRESSION_START:
 		return common.PARSER_RULE_CONTEXT_NATURAL_KEYWORD
 	default:
-		b.internalError("Alternative path entry not found")
+		abandonPath("Alternative path entry not found")
 		return common.PARSER_RULE_CONTEXT_EOF
 	}
 }
@@ -2191,7 +2186,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 		alternativeRules = recordBodyStart
 	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
 		if !b.isInTypeDescContext() {
-			b.internalError("assertion failed")
+			abandonPath("assertion failed")
 			return recoveryResult{}
 		}
 		alternativeRules = typeDescriptors
@@ -2414,7 +2409,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 		alternativeRules = expressionStatementStart
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS:
 		if !b.isInTypeDescContext() {
-			b.internalError("assertion failed")
+			abandonPath("assertion failed")
 			return recoveryResult{}
 		}
 		alternativeRules = typeDescRhs
@@ -2690,7 +2685,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_OPTIONAL_PARENTHESIZED_ARG_LIST:
 		alternativeRules = optionalParenthesizedArgList
 	default:
-		b.internalError("seekMatchInExprRelatedAlternativePaths found: " + currentCtx.String())
+		abandonPath("seekMatchInExprRelatedAlternativePaths found: " + currentCtx.String())
 		return recoveryResult{}
 	}
 	return *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
@@ -2811,7 +2806,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, cu
 	} else if parentCtx == common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION {
 		nextContext = common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
 	} else {
-		b.internalError("seekMatchInExpressionRhs found: " + parentCtx.String())
+		abandonPath("seekMatchInExpressionRhs found: " + parentCtx.String())
 		return recoveryResult{}
 	}
 	alternatives = b.getExpressionRhsAlternatives(nextContext)
@@ -3671,7 +3666,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		case common.PARSER_RULE_CONTEXT_XML_NAMESPACE_DECLARATION:
 			return common.PARSER_RULE_CONTEXT_NAMESPACE_PREFIX
 		}
-		b.internalError("next rule of as keyword found: " + parentCtx.String())
+		abandonPath("next rule of as keyword found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	case common.PARSER_RULE_CONTEXT_CONTINUE_KEYWORD, common.PARSER_RULE_CONTEXT_BREAK_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_SEMICOLON
@@ -3824,7 +3819,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		if ((parentCtx == common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR) || (parentCtx == common.PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR)) || (parentCtx == common.PARSER_RULE_CONTEXT_MAPPING_FIELD) {
 			return common.PARSER_RULE_CONTEXT_SPECIFIC_FIELD
 		}
-		b.internalError("next rule of readonly keyword found: " + currentCtx.String())
+		abandonPath("next rule of readonly keyword found: " + currentCtx.String())
 		return common.ParserRuleContext{}
 	case common.PARSER_RULE_CONTEXT_DISTINCT_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
@@ -3836,7 +3831,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		return common.PARSER_RULE_CONTEXT_BINDING_PATTERN
 	case common.PARSER_RULE_CONTEXT_EQUALS_KEYWORD:
 		if b.GetParentContext() != common.PARSER_RULE_CONTEXT_ON_CLAUSE {
-			b.internalError("assertion failed")
+			abandonPath("assertion failed")
 			return common.ParserRuleContext{}
 		}
 		b.EndContext()
@@ -3855,7 +3850,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		}
 		return common.PARSER_RULE_CONTEXT_LT
 	default:
-		b.internalError("getNextRuleForKeywords found: " + currentCtx.String())
+		abandonPath("getNextRuleForKeywords found: " + currentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4164,7 +4159,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForParamType() common.ParserRul
 	case common.PARSER_RULE_CONTEXT_REST_PARAM:
 		return common.PARSER_RULE_CONTEXT_ELLIPSIS
 	default:
-		b.internalError("getNextRuleForParamType found: " + parentCtx.String())
+		abandonPath("getNextRuleForParamType found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4232,7 +4227,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForComma() common.ParserRuleCon
 		b.EndContext()
 		return common.PARSER_RULE_CONTEXT_NAMED_ARG_MATCH_PATTERN_RHS
 	default:
-		b.internalError("getNextRuleForComma found: " + parentCtx.String())
+		abandonPath("getNextRuleForComma found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4300,7 +4295,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForTypeDescriptor() common.Pars
 		case common.PARSER_RULE_CONTEXT_NAMED_WORKER_DECL:
 			return common.PARSER_RULE_CONTEXT_BLOCK_STMT
 		default:
-			b.internalError("next rule of type-desc-in-return-type found: " + parentCtx.String())
+			abandonPath("next rule of type-desc-in-return-type found: " + parentCtx.String())
 			return common.ParserRuleContext{}
 		}
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION:
@@ -4400,7 +4395,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForEqualOp() common.ParserRuleC
 		if b.isStatement(parentCtx) {
 			return common.PARSER_RULE_CONTEXT_EXPRESSION
 		}
-		b.internalError("getNextRuleForEqualOp found: " + parentCtx.String())
+		abandonPath("getNextRuleForEqualOp found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4522,7 +4517,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForCloseBrace(nextLookahead int
 		b.EndContext()
 		return common.PARSER_RULE_CONTEXT_REGULAR_COMPOUND_STMT_RHS
 	default:
-		b.internalError("getNextRuleForCloseBrace found: " + parentCtx.String())
+		abandonPath("getNextRuleForCloseBrace found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4665,7 +4660,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForVarName() common.ParserRuleC
 		if b.isStatement(parentCtx) {
 			return common.PARSER_RULE_CONTEXT_VAR_DECL_STMT_RHS
 		}
-		b.internalError("getNextRuleForVarName found: " + parentCtx.String())
+		abandonPath("getNextRuleForVarName found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4751,7 +4746,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForSemicolon(nextLookahead int)
 	} else if parentCtx == common.PARSER_RULE_CONTEXT_COMP_UNIT {
 		return common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE
 	} else {
-		b.internalError("getNextRuleForSemicolon found: " + parentCtx.String())
+		abandonPath("getNextRuleForSemicolon found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -5065,7 +5060,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForIdentifier() common.ParserRu
 		if b.isInTypeDescContext() {
 			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 		}
-		b.internalError("getNextRuleForIdentifier found: " + parentCtx.String())
+		abandonPath("getNextRuleForIdentifier found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -5134,7 +5129,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForTypeReference() common.Parse
 		if b.isInTypeDescContext() {
 			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 		}
-		b.internalError("getNextRuleForTypeReference found: " + parentCtx.String())
+		abandonPath("getNextRuleForTypeReference found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -5176,7 +5171,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForFuncTypeFuncKeywordRhs() com
 		b.SwitchContext(common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER)
 	}
 	if !b.isInTypeDescContext() {
-		b.internalError("assertion failed")
+		abandonPath("assertion failed")
 		return common.ParserRuleContext{}
 	}
 	b.StartContext(common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC)
