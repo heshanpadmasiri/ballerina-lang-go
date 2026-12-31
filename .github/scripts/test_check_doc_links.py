@@ -122,6 +122,12 @@ class CheckDocLinksTest(unittest.TestCase):
         )
         self.assertEqual(anchors, {"api"})
 
+    def test_literal_comment_start_does_not_hide_html_anchors(self):
+        for tag in ("<a id='api'></a>", "<h2 id='api'></h2>"):
+            with self.subTest(tag=tag):
+                text = f"Open with <!-- here.\n\n{tag}\n\nClose with --> here.\n"
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), {"api"})
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())

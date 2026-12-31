@@ -73,10 +73,15 @@ HTML_BLOCK_RE = re.compile(
 HTML_SPACE = r"(?:[^\S\n]|\n(?![^\S\n]*(?:\n|\Z)))"
 # A character of a paragraph, which ends at a blank line.
 PARAGRAPH_CHARACTER = r"(?:[^\n]|\n(?![^\S\n]*\n))"
+# List and block quote markers at the start of a line.
+CONTAINER_MARKER = r"(?:(?:>|[-*+]|[0-9]{1,9}[.)])[ \t]*)"
 HTML_TAG_RE = re.compile(
-    rf"\\.|(?<!`)(?P<code>`+)(?!`){PARAGRAPH_CHARACTER}+?(?<!`)(?P=code)(?!`)|<!--(?:-?>|(?s:.*?)-->)|"
+    rf"\\.|(?<!`)(?P<code>`+)(?!`){PARAGRAPH_CHARACTER}+?(?<!`)(?P=code)(?!`)|"
+    # A comment that starts a line can contain blank lines.
+    rf"^ {{0,3}}{CONTAINER_MARKER}*<!--(?:-?>|(?s:.*?)(?:-->|\Z))|<!--(?:-?>|{PARAGRAPH_CHARACTER}*?-->)|"
     rf"<(?P<tag>[a-zA-Z][a-zA-Z0-9-]*)(?P<attributes>(?:{HTML_SPACE}+[a-zA-Z_:][\w.:-]*"
-    rf"(?:{HTML_SPACE}*={HTML_SPACE}*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*){HTML_SPACE}*/?>"
+    rf"(?:{HTML_SPACE}*={HTML_SPACE}*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*){HTML_SPACE}*/?>",
+    re.MULTILINE,
 )
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
