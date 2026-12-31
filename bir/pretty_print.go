@@ -535,6 +535,9 @@ func (p *PrettyPrinter) printInvocation(invocation Invocation) string {
 			}
 			args[i] = p.PrintOperand(*arg)
 		}
+		if invocation.Rest != nil {
+			args = append(args, "..."+p.PrintOperand(*invocation.Rest))
+		}
 		call := fmt.Sprintf("invoke-indirect %s(%s)", p.printCallee(invocation.Callee), strings.Join(args, ","))
 		if invocation.Params == nil {
 			return call
@@ -547,6 +550,8 @@ func (p *PrettyPrinter) printInvocation(invocation Invocation) string {
 
 func (p *PrettyPrinter) printCallee(callee Callee) string {
 	switch callee := callee.(type) {
+	case *NamedFunction:
+		return callee.Name.String()
 	case *FunctionValue:
 		return p.PrintOperand(callee.Fn)
 	case *Method:
@@ -562,6 +567,13 @@ func (p *PrettyPrinter) printParams(params []Param) string {
 	printed := make([]string, len(params))
 	for i, param := range params {
 		printed[i] = param.Name
+		if param.Record != nil {
+			printed[i] = "*" + printed[i]
+			if param.Record.TakesExtraFields {
+				printed[i] += "..."
+			}
+			printed[i] += " " + p.PrintSemType(param.Record.Type) + p.printFieldDefaults(param.Record.Defaults)
+		}
 		if param.Default != nil {
 			printed[i] += " = " + p.printDefaultRef(param.Default)
 		}

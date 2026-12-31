@@ -36,6 +36,7 @@ const (
 	calleeKindFunctionValue calleeKind = iota
 	calleeKindMethod
 	calleeKindResourceMethod
+	calleeKindNamedFunction
 )
 
 type defaultRefKind uint8
@@ -57,6 +58,7 @@ func (bw *birWriter) writeInvocation(buf *bytes.Buffer, invocation bir.Invocatio
 		write(buf, invocationKindIndirect)
 		bw.writeCallee(buf, invocation.Callee)
 		bw.writeIndirectArgs(buf, invocation.Args)
+		bw.writeOptionalOperand(buf, invocation.Rest)
 		bw.writeParams(buf, invocation.Params)
 	default:
 		panic(fmt.Sprintf("unsupported invocation type: %T", invocation))
@@ -73,6 +75,7 @@ func (br *birReader) readInvocation(varMap map[int32]*bir.BIRLocalVariableDcl) b
 		return &bir.InvokeIndirect{
 			Callee: br.readCallee(varMap),
 			Args:   br.readIndirectArgs(varMap),
+			Rest:   br.readOptionalOperand(varMap),
 			Params: br.readParams(varMap),
 		}
 	default:
@@ -95,6 +98,9 @@ func (bw *birWriter) writeCallee(buf *bytes.Buffer, callee bir.Callee) {
 		bw.writeStringCPEntry(buf, callee.Accessor)
 		bw.writeStringCPEntry(buf, callee.Member)
 		bw.writeOperands(buf, callee.Path)
+	case *bir.NamedFunction:
+		write(buf, calleeKindNamedFunction)
+		bw.writeQualifiedName(buf, callee.Name)
 	default:
 		panic(fmt.Sprintf("unsupported callee type: %T", callee))
 	}
@@ -115,6 +121,8 @@ func (br *birReader) readCallee(varMap map[int32]*bir.BIRLocalVariableDcl) bir.C
 			Member:   string(br.readStringCPEntry()),
 			Path:     br.readOperands(varMap),
 		}
+	case calleeKindNamedFunction:
+		return &bir.NamedFunction{Name: br.readQualifiedName()}
 	default:
 		panic(fmt.Sprintf("unsupported callee kind: %d", kind))
 	}
@@ -156,6 +164,13 @@ func (bw *birWriter) writeParams(buf *bytes.Buffer, params []bir.Param) {
 	for _, param := range params {
 		bw.writeStringCPEntry(buf, param.Name)
 		bw.writeDefaultRef(buf, param.Default)
+		write(buf, param.Record != nil)
+		if param.Record != nil {
+			bw.writeType(buf, param.Record.Type)
+			bw.writeFieldDefaults(buf, param.Record.Defaults)
+			write(buf, param.Record.IsReadonly)
+			write(buf, param.Record.TakesExtraFields)
+		}
 	}
 }
 
@@ -167,6 +182,14 @@ func (br *birReader) readParams(varMap map[int32]*bir.BIRLocalVariableDcl) []bir
 	params := make([]bir.Param, count)
 	for i := range params {
 		params[i] = bir.Param{Name: string(br.readStringCPEntry()), Default: br.readDefaultRef(varMap)}
+		var isRecord bool
+		br.read(&isRecord)
+		if isRecord {
+			record := &bir.IncludedRecord{Type: br.readType(), Defaults: br.readFieldDefaults()}
+			br.read(&record.IsReadonly)
+			br.read(&record.TakesExtraFields)
+			params[i].Record = record
+		}
 	}
 	return params
 }

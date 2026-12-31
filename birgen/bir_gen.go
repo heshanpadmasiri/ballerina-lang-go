@@ -2291,7 +2291,7 @@ func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee
 func calleeParams(sig model.UntypedFunctionSignature) []bir.Param {
 	params := make([]bir.Param, sig.FixedParamCount())
 	for i := range params {
-		params[i].Name = sig.ParamNames[i]
+		params[i].Name = model.IncludedRecordFieldName(sig.ParamNames[i])
 	}
 	return params
 }
