@@ -1976,7 +1976,7 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 
 func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	b.logStart("seekMatchInAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-	alternatives := b.grammarAlternatives(currentCtx)
+	alternatives := b.grammarAlternatives(currentCtx, lookahead)
 	if alternatives == nil {
 		result = b.seekInHandWrittenAlternatives(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 		b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)

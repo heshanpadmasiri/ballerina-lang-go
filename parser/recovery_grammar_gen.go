@@ -604,7 +604,7 @@ var (
 
 // grammarAlternatives returns what is tried at ctx, in this order. It is nil if ctx is not a choice, or if the
 // grammar does not say what is tried on this stack.
-func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleContext) []common.ParserRuleContext {
+func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleContext, nextLookahead int) []common.ParserRuleContext {
 	switch ctx {
 	case common.PARSER_RULE_CONTEXT_ANON_FUNC_BODY:
 		return anonFuncBodyAlternatives

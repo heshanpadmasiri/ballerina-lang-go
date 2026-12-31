@@ -34,12 +34,18 @@ Each ends with `;`. `#` starts a comment.
 | `token X = KIND ;` | `X` is a token of that kind. Several kinds are separated by `\|`. |
 | `token X = keyword KIND ;` | An identifier that is spelled like the keyword is accepted too. |
 | `token X = @predicate insert KIND ;` | The Go method `predicate(token)` decides. `insert` names the token that is made up if `X` is missing. It is needed whenever `X` accepts more than one kind. |
+| `keywords X Y ;` | Short for `token X = keyword X ;` and `token Y = keyword Y ;`. |
 | `complete X = KIND ;` | If there is no search at `X`, a context without a token, a token of that kind is made up. |
 | `complete X => Y ;` | If there is no search at the choice `X`, go on at `Y`, which is not one of its alternatives. |
 | `under A > B = items ;` | The rules for the frames `A` and, inside it, `B`. `under *` holds for every stack. |
+| `frames name = A B ;` | A set of frames. `under name = items ;` holds in each of them. A rule for one of the frames counts before it. |
 | `fragment name($a, $b) = items ;` | Items to use in several places. A fragment cannot contain itself. |
 | `choices name = a \| b ;` | Alternatives to use in several choices, or in other lists of choices. |
+| `extend X = Y \| => Z ;` | The choice `X` has the alternatives that `Y` has under the same frames, and then `Z`. |
+| `skip KIND before X ;` | If a token of that kind is next at the choice `X`, remove it and make the choice again, without trying the alternatives. |
 | `shared X Y ;` | `error_handler.go` also has rules for these contexts. The grammar only says what comes next, and what is tried, under the frames that it names. Which tokens `X` accepts and what is made up for it holds everywhere. |
+
+`token` and `complete` take several contexts, as in `token X Y = KIND ;`.
 
 If two rules match a stack, the one that names more frames counts. If a context is not shared, the generated code only reads the frames that tell its rules apart, so it also answers for a stack that no rule names.
 
@@ -58,8 +64,9 @@ If two rules match a stack, the one that names more frames counts. If a context 
 | `again` | Leave the innermost frame and start it again, for the next element of a list. |
 | `<start X>`, `<end>`, `<switch X>` | Open a frame, leave the innermost one, or replace it. For places where the parser finds out late what it is parsing. |
 | `<leave X Y>` | Leave all innermost frames that are `X` or `Y`. |
-| `when( KIND: a \| in X: b \| @predicate: c \| else: d )` | Look at the next token or at the innermost frame, or call the Go method `predicate(nextLookahead)`, and do not search. The frames are those after the items before the `when`. |
-| `entry( items )` | The parser can ask for recovery here, but nothing in the rules leads here. |
+| `when( KIND: a \| in X: b \| @predicate: c \| else: d )` | Look at the next token or at the innermost frame, or call the Go method `predicate(nextLookahead)`, and do not search. `X` can also name a set of frames. The frames are those after the items before the `when`. |
+| `X( when( KIND: a \| else: b ) )` | The next token decides between the lists of choices `a` and `b`. |
+| `entry( items )` | The item before does not lead here. The parser asks for recovery here, or a `=> X` in another place leads here. |
 | `name`, `name( items )`, `name( a: items, b: items )` | A fragment. A parameter without an argument is empty. |
 
 The generator rejects a grammar if a context does not exist or has no successor, if an item cannot be reached, or if two rules contradict each other. A context without a rule in the grammar must have one in `error_handler.go`; the generator does not check that.
