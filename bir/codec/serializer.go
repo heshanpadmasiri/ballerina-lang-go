@@ -344,11 +344,7 @@ func (bw *birWriter) writeInstruction(buf *bytes.Buffer, instr bir.BIRInstructio
 				bw.writeOperand(buf, entry.ValueOp())
 			}
 		}
-		bw.writeLength(buf, len(instr.Defaults))
-		for _, def := range instr.Defaults {
-			bw.writeStringCPEntry(buf, def.FieldName)
-			bw.writeStringCPEntry(buf, def.FunctionLookupKey)
-		}
+		bw.writeFieldDefaults(buf, instr.Defaults)
 	case *bir.NewError:
 		bw.writeType(buf, instr.Type)
 		bw.writeOperand(buf, instr.LhsOp)
@@ -444,6 +440,14 @@ func (bw *birWriter) writeInstruction(buf *bytes.Buffer, instr bir.BIRInstructio
 		bw.writeOperand(buf, instr.LhsOp)
 	default:
 		panic(fmt.Sprintf("unsupported instruction type: %T", instr))
+	}
+}
+
+func (bw *birWriter) writeFieldDefaults(buf *bytes.Buffer, defaults []bir.MappingConstructorDefaultEntry) {
+	bw.writeLength(buf, len(defaults))
+	for _, def := range defaults {
+		bw.writeStringCPEntry(buf, def.FieldName)
+		bw.writeStringCPEntry(buf, def.FunctionLookupKey)
 	}
 }
 

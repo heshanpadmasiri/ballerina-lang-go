@@ -78,14 +78,7 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 		seen[keyStr] = struct{}{}
 		entries = append(entries, values.MapEntry{Key: keyStr, Value: valueVal})
 	}
-	for _, def := range newMap.Defaults {
-		if _, exists := seen[def.FieldName]; exists {
-			continue
-		}
-		fn := ctx.Env.Registry.(*modules.Registry).Function(def.FunctionLookupKey)
-		val := executeFunction(ctx, fn, nil, frame)
-		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
-	}
+	entries = appendFieldDefaults(ctx, entries, seen, newMap.Defaults, frame)
 	for _, entry := range computedEntries {
 		if !semtypes.IsSubtype(ctx.TypeCtx(), values.SemTypeForValue(entry.Value), atomic.FieldInnerVal(entry.Key)) {
 			panic(values.NewError(semtypes.Error, "inherent type violation", nil, "", nil))
@@ -94,6 +87,19 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 	}
 	m := values.NewMap(newMap.Type, atomic, newMap.IsReadonly, entries)
 	setOperandValue(ctx, newMap.GetLhsOperand(), frame, m)
+}
+
+// appendFieldDefaults adds the default values of the fields that are not in seen.
+func appendFieldDefaults(ctx *extern.Context, entries []values.MapEntry, seen map[string]struct{}, defaults []bir.MappingConstructorDefaultEntry, frame *Frame) []values.MapEntry {
+	for _, def := range defaults {
+		if _, exists := seen[def.FieldName]; exists {
+			continue
+		}
+		fn := ctx.Env.Registry.(*modules.Registry).Function(def.FunctionLookupKey)
+		val := executeFunction(ctx, fn, nil, frame)
+		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
+	}
+	return entries
 }
 
 func execNewGenericTable(ctx *extern.Context, newTable *bir.NewTable, frame *Frame) {

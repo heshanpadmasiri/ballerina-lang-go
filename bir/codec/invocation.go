@@ -123,23 +123,32 @@ func (br *birReader) readCallee(varMap map[int32]*bir.BIRLocalVariableDcl) bir.C
 func (bw *birWriter) writeIndirectArgs(buf *bytes.Buffer, args []*bir.BIROperand) {
 	bw.writeLength(buf, len(args))
 	for _, arg := range args {
-		write(buf, arg != nil)
-		if arg != nil {
-			bw.writeOperand(buf, arg)
-		}
+		bw.writeOptionalOperand(buf, arg)
 	}
 }
 
 func (br *birReader) readIndirectArgs(varMap map[int32]*bir.BIRLocalVariableDcl) []*bir.BIROperand {
 	args := make([]*bir.BIROperand, br.readLength())
 	for i := range args {
-		var given bool
-		br.read(&given)
-		if given {
-			args[i] = br.readOperand(varMap)
-		}
+		args[i] = br.readOptionalOperand(varMap)
 	}
 	return args
+}
+
+func (bw *birWriter) writeOptionalOperand(buf *bytes.Buffer, operand *bir.BIROperand) {
+	write(buf, operand != nil)
+	if operand != nil {
+		bw.writeOperand(buf, operand)
+	}
+}
+
+func (br *birReader) readOptionalOperand(varMap map[int32]*bir.BIRLocalVariableDcl) *bir.BIROperand {
+	var given bool
+	br.read(&given)
+	if !given {
+		return nil
+	}
+	return br.readOperand(varMap)
 }
 
 func (bw *birWriter) writeParams(buf *bytes.Buffer, params []bir.Param) {
