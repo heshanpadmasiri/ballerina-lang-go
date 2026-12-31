@@ -185,9 +185,9 @@ var endOfFileFixes = []struct {
 const maxEndOfFileRemovals = 2
 
 // These bound the recovery from one syntax error, so that a rule which leads back to itself cannot make it
-// endless. The corpus sources and mutants stay far below them: they need at most 529,250 steps and 21 open
-// sub-searches. A search that exceeds a limit takes the best path it has found, or removes the token if
-// there is none.
+// endless. The corpus sources and mutants stay far below them: they need at most 7,971 steps and 21 open
+// sub-searches, and only nested query expressions are known to add to the latter. A search that exceeds a
+// limit takes the best path it has found, or removes the token if there is none.
 const (
 	// maxSearchSteps bounds the rules that a search visits.
 	maxSearchSteps = 5_000_000
@@ -212,6 +212,13 @@ type abstractParserErrorHandlerBase struct {
 	// results and solutions hold what the search from one syntax error creates.
 	results   arena[recoveryResult]
 	solutions arena[solution]
+	memo      searchMemo
+	stackUse  stackUse
+	// maxSteps is maxSearchSteps, except in the test of the memo.
+	maxSteps int
+	// checkMemo is set only in the test of the memo. The search then runs each sub-search that it remembers
+	// again, and passes both results.
+	checkMemo func(remembered, result *recoveryResult)
 	// endOfFileRemovals counts, for each rule and context stack depth, the fixes that removed the end of the file.
 	endOfFileRemovals map[endOfFileRule]int
 }
@@ -222,6 +229,7 @@ func newAbstractParserErrorHandlerBase(tokenReader *tokenReader) abstractParserE
 		ctxStack:           make([]common.ParserRuleContext, 0),
 		previousTokenIndex: -1,
 		itterCount:         0,
+		maxSteps:           maxSearchSteps,
 	}
 }
 
@@ -231,6 +239,14 @@ func (b *abstractParserErrorHandlerBase) resetState() {
 	b.previousTokenIndex = -1
 	b.itterCount = 0
 	b.endOfFileRemovals = nil
+}
+
+// countSearchStep abandons every path that is still open once the search has taken maxSteps.
+func (b *abstractParserErrorHandlerBase) countSearchStep() {
+	b.budget.steps++
+	if b.budget.steps > b.maxSteps {
+		abandonPath("too many steps")
+	}
 }
 
 type endOfFileRule struct {
@@ -251,14 +267,6 @@ func (b *abstractParserErrorHandlerBase) countEndOfFileRemoval(ctx common.Parser
 type searchBudget struct {
 	steps   int
 	nesting int
-}
-
-// countStep abandons every path that is still open once the search has taken maxSearchSteps.
-func (s *searchBudget) countStep() {
-	s.steps++
-	if s.steps > maxSearchSteps {
-		abandonPath("too many steps")
-	}
 }
 
 // enter counts one more open sub-search. The caller restores nesting when the sub-search ends.
@@ -325,6 +333,7 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 	m.budget = searchBudget{}
 	m.results.reset()
 	m.solutions.reset()
+	m.memo.reset()
 	currentTokenIndex := m.tokenReader.GetCurrentTokenIndex()
 	if currentTokenIndex == m.previousTokenIndex {
 		m.itterCount++
@@ -501,12 +510,29 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) (result *recoveryResult) {
 	m.logStart("seekMatchInSubTree", currentCtx, lookahead, currentDepth, isEntryPoint)
 	tempCtxStack := m.ctxStack
+	args := searchArgs{ctx: currentCtx, depth: uint8(currentDepth), isEntryPoint: isEntryPoint, lookahead: int32(lookahead)}
+	known := m.memo.find(args, tempCtxStack)
+	if known != nil && m.checkMemo == nil {
+		m.stackUse.include(known.use(len(tempCtxStack)))
+		result = m.results.new(known.result)
+		m.logEnd("seekMatchInSubTree", result, currentCtx, lookahead, currentDepth, isEntryPoint)
+		return result
+	}
+	callerUse := m.stackUse
+	m.stackUse = newStackUse(len(tempCtxStack))
 	// Nothing above the caller's stack is in use, and the sub-search cannot reach below its own copy.
 	m.ctxStack = append(tempCtxStack[len(tempCtxStack):], tempCtxStack...)
 	m.budget.enter()
 	result = m.Self.SeekMatch(currentCtx, lookahead, currentDepth, isEntryPoint)
 	m.budget.nesting--
 	m.ctxStack = tempCtxStack
+	if known != nil {
+		m.checkMemo(&known.result, result)
+	} else {
+		m.memo.remember(args, tempCtxStack, m.stackUse, result)
+	}
+	callerUse.include(m.stackUse)
+	m.stackUse = callerUse
 	m.logEnd("seekMatchInSubTree", result, currentCtx, lookahead, currentDepth, isEntryPoint)
 	return result
 }
@@ -521,6 +547,7 @@ func (m *abstractParserErrorHandlerMethods) StartContext(context common.ParserRu
 func (m *abstractParserErrorHandlerMethods) EndContext() {
 	m.logStart("EndContext")
 	ctxStack := m.ctxStack
+	m.stackUse.remove(len(ctxStack) - 1)
 	m.ctxStack = ctxStack[:len(ctxStack)-1]
 	m.logEnd("EndContext", nil)
 }
@@ -528,14 +555,15 @@ func (m *abstractParserErrorHandlerMethods) EndContext() {
 func (m *abstractParserErrorHandlerMethods) SwitchContext(context common.ParserRuleContext) {
 	m.logStart("SwitchContext", context)
 	ctxStack := m.ctxStack
-	ctxStack = ctxStack[:len(ctxStack)-1]
-	m.ctxStack = append(ctxStack, context)
+	m.stackUse.remove(len(ctxStack) - 1)
+	ctxStack[len(ctxStack)-1] = context
 	m.logEnd("SwitchContext", nil)
 }
 
 func (m *abstractParserErrorHandlerMethods) GetParentContext() (result common.ParserRuleContext) {
 	m.logStart("GetParentContext")
 	ctxStack := m.ctxStack
+	m.stackUse.read(len(ctxStack) - 1)
 	result = ctxStack[len(ctxStack)-1]
 	m.logEnd("GetParentContext", result)
 	return result
@@ -544,27 +572,23 @@ func (m *abstractParserErrorHandlerMethods) GetParentContext() (result common.Pa
 func (m *abstractParserErrorHandlerMethods) GetGrandParentContext() (result common.ParserRuleContext) {
 	m.logStart("GetGrandParentContext")
 	ctxStack := m.ctxStack
-	parent := ctxStack[len(ctxStack)-1]
-	ctxStack = ctxStack[:len(ctxStack)-1]
-
-	grandParent := ctxStack[len(ctxStack)-1]
-
-	m.ctxStack = append(ctxStack, parent)
-	result = grandParent
+	m.stackUse.read(len(ctxStack) - 2)
+	result = ctxStack[len(ctxStack)-2]
 	m.logEnd("GetGrandParentContext", result)
 	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) HasAncestorContext(context common.ParserRuleContext) (result bool) {
 	m.logStart("HasAncestorContext", context)
-	ctxStack := m.ctxStack
-	result = slices.Contains(ctxStack, context)
+	m.stackUse.all = true
+	result = slices.Contains(m.ctxStack, context)
 	m.logEnd("HasAncestorContext", result, context)
 	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) GetContextStack() (result []common.ParserRuleContext) {
 	m.logStart("GetContextStack")
+	m.stackUse.all = true
 	result = m.ctxStack
 	m.logEnd("GetContextStack", result)
 	return result
@@ -576,12 +600,15 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 	nesting := m.budget.nesting
 
 	for _, rule := range alternativeRules {
-		tempCtxStack := m.ctxStack
+		tempCtxStack, use := m.ctxStack, m.stackUse
 		result := m.seekAlternative(rule, lookahead, currentDepth, isEntryPoint)
 		m.ctxStack = tempCtxStack
 		m.budget.nesting = nesting
 
 		if result == nil {
+			// What the abandoned search has used is lost.
+			m.stackUse = use
+			m.stackUse.all = true
 			continue
 		}
 		if m.hasFoundBestAlternative(result) {
@@ -983,7 +1010,7 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 	var skipRule bool
 	matchingRulesCount := 0
 	for currentDepth < lookaheadLimit {
-		b.budget.countStep()
+		b.countSearchStep()
 		skipRule = false
 		lookahead = b.getNextLookahead(lookahead)
 		nextToken := b.tokenReader.PeekN(lookahead)
@@ -5221,7 +5248,7 @@ func (b *ballerinaParserErrorHandler) isParameter(ctx common.ParserRuleContext) 
 
 func (b *ballerinaParserErrorHandler) GetInsertSolution(ctx common.ParserRuleContext) *solution {
 	for {
-		b.budget.countStep()
+		b.countSearchStep()
 		kind := b.GetExpectedTokenKind(ctx)
 		if kind != cst.NONE {
 			return b.newSolution(actionInsert, ctx, kind, ctx.String(), -1)
