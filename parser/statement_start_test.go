@@ -50,6 +50,7 @@ func TestStatementStart(t *testing.T) {
 			`(a["x"])[b, c] = v;`, "(a[1 + i])[b, c] = v;", "[a, [b, c], ...d] = v;",
 			"[_, {a, b: c}, error(m, c, d = e)] = v;", "[] = v;",
 			"{a, b} = v;", "{a: b, c: {d}, ...e} = v;", "{} = v;",
+			"error(m, c, a = b) = v;", "error T(m) = v;",
 		},
 		cst.COMPOUND_ASSIGNMENT_STATEMENT: {"xs[1 + i] += 1;", "xs[1 + i] |= 1;", "xs[1 + i] &= 1;", "xs[1 + i] >>>= 1;"},
 		cst.CALL_STATEMENT: {
@@ -59,6 +60,7 @@ func TestStatementStart(t *testing.T) {
 			"{a: 1}.foo();", "{a, b}.foo();", "{a: function () { b(); }}.foo();", "{[a]: 1}.foo();",
 			"{a: let int b = 1 in b}.foo();", "{a: let int b = 1, int c = 2 in b}.foo();", "{...let T b = c in b}.foo();",
 			"{a: from int b in c let int d = b select d}.foo();",
+			`error("x").foo();`, `error T("x").foo();`, `error a:T("x").foo().bar();`, `error("x")[0].foo();`,
 		},
 		cst.ACTION_STATEMENT: {
 			"xs[1 + i]->foo();", "xs[1 + i]->>w;",

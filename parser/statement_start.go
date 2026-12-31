@@ -93,6 +93,10 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 		if pos, ok := b.bracketAt(1, kind); ok {
 			return readBraces(src, pos)
 		}
+	case cst.ERROR_KEYWORD:
+		if pos, ok := b.bracketAt(b.afterOptionalName(2), cst.OPEN_PAREN_TOKEN); ok {
+			return readErrorConstructor(src, pos)
+		}
 	default:
 		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
 			before := probablyVariable
@@ -408,6 +412,20 @@ func isOnlyPattern(src string, pos, end int) bool {
 func isWildcard(src string, pos int) bool {
 	token, next := sourceTokenAt(src, pos)
 	return token == sourceName && src[skipMinutiae(src, pos):next] == "_"
+}
+
+// readErrorConstructor is for a statement that starts with `error(` or `error T(`. pos is that of the `(`.
+func readErrorConstructor(src string, pos int) statementReading {
+	group, ok := matchBracket(src, pos)
+	if !ok {
+		return readingUnknown
+	}
+	switch next, _ := sourceTokenAt(src, group.close+1); next {
+	case sourceAccess, sourceOperator, sourceOpenBracket, sourceSemicolon:
+		return readingExpression
+	default:
+		return readingUnknown // `error(m) = e;` among others, which the parser expects without a rule
+	}
 }
 
 // readBraces is for a statement that starts with `{`: a block, a mapping constructor or a mapping binding pattern.
