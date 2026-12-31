@@ -4760,6 +4760,10 @@ func (b *ballerinaParser) parseMemberAccessKeyExprs(isRhsExpr bool) build.Transi
 			break
 		}
 		exprList = append(exprList, keyExprEnd)
+		if b.peek().Kind() == cst.CLOSE_BRACKET_TOKEN {
+			name := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
+			exprList = append(exprList, b.builder.CreateSimpleNameReferenceNode(name))
+		}
 	}
 	exprListList := b.builder.List(exprList)
 	b.builder.Release(exprList)
