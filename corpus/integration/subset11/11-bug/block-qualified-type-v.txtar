@@ -1,0 +1,7 @@
+-- stdout --
+true
+[2]
+s
+[4,5]
+true
+-- stderr --

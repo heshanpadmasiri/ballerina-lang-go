@@ -23,10 +23,10 @@ import (
 )
 
 // A statement that starts with a bracket, or with a name and a bracket, can be a declaration, an assignment, a
-// destructuring assignment or an expression:
+// destructuring assignment, an expression or a block:
 //
 //	T[n] x = v;     xs[i] = v;       [T, U] x = v;     [a, b] = v;
-//	(T|U) x = v;    (x).foo();
+//	(T|U) x = v;    (x).foo();       {a, b} = v;       { foo(); }
 //
 // What is in the brackets does not always tell, but the token after them does. The functions here read the source up
 // to that token, so that the statement is parsed as what it is from its first token on.
@@ -43,6 +43,7 @@ const (
 	readingExpression
 	// readingDestructuring is an assignment to a binding pattern.
 	readingDestructuring
+	readingBlock
 )
 
 // parseStatementByReading parses the statement at the next token if it starts with brackets and what follows them
@@ -53,6 +54,10 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	if reading == readingUnknown {
 		return build.TransientNode{}, false
 	}
+	if kind == cst.OPEN_BRACE_TOKEN {
+		b.reportInvalidStatementAnnots(annots, qualifiers)
+		annots = build.TransientNode{}
+	}
 	b.reportInvalidQualifierList(qualifiers)
 	switch reading {
 	case readingDeclaration:
@@ -61,6 +66,8 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	case readingDestructuring:
 		b.startContext(common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT)
 		return b.parseAssignmentStmtRhs(b.parseBindingPattern()), true
+	case readingBlock:
+		return b.parseBlockNode(), true
 	default:
 		return b.parseStatementStartWithExpr(b.getAnnotations(annots)), true
 	}
@@ -81,6 +88,10 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 				before = onlyType
 			}
 			return readParenthesized(src, pos, before)
+		}
+	case cst.OPEN_BRACE_TOKEN:
+		if pos, ok := b.bracketAt(1, kind); ok {
+			return readBraces(src, pos)
 		}
 	default:
 		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
@@ -397,6 +408,29 @@ func isOnlyPattern(src string, pos, end int) bool {
 func isWildcard(src string, pos int) bool {
 	token, next := sourceTokenAt(src, pos)
 	return token == sourceName && src[skipMinutiae(src, pos):next] == "_"
+}
+
+// readBraces is for a statement that starts with `{`: a block, a mapping constructor or a mapping binding pattern.
+func readBraces(src string, pos int) statementReading {
+	if next, _ := sourceTokenAt(src, pos+1); next == sourceOpenBrace {
+		return readingBlock // a mapping starts with a name
+	}
+	group, ok := scanBracket(src, pos, true)
+	if group.block {
+		return readingBlock // even without a `}`
+	}
+	if !ok {
+		return readingUnknown
+	}
+	switch next, _ := sourceTokenAt(src, group.close+1); next {
+	case sourceEqual:
+		return readPattern(src, pos)
+	case sourceAccess:
+		return readingExpression
+	default:
+		// A block without `;`, such as `{ if a { } }`, or an error. The first token tells them apart.
+		return readingUnknown
+	}
 }
 
 // readPattern is for brackets with `=` after them. If they are not a binding pattern, the statement has an error, and

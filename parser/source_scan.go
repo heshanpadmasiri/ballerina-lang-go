@@ -61,12 +61,25 @@ type bracketGroup struct {
 	close int
 	// comma is set if there is one directly inside the brackets, not in a nested pair.
 	comma bool
+	// block is set if the brackets are the braces of a block. Only scanBracket with stopInBlock sets it.
+	block bool
 }
 
 // matchBracket finds the bracket that closes the one at pos. It gives up if there is none, or if a `;` that is not in
 // braces shows that the statement ends before it.
+//
+//shallow:allow only readBraces needs the flag
 func matchBracket(src string, pos int) (bracketGroup, bool) {
+	return scanBracket(src, pos, false)
+}
+
+// scanBracket is matchBracket, except that with stopInBlock it stops as soon as a `;` directly inside the brackets
+// shows that they are those of a block.
+func scanBracket(src string, pos int, stopInBlock bool) (bracketGroup, bool) {
 	var group bracketGroup
+	assignment, mapping := false, false
+	inLet := false      // the `=` of a let expression or clause is not one of an assignment
+	typeParameters := 0 // how many `<` are open
 	closer := byte(closeParanthesis)
 	switch src[pos] {
 	case openBracket:
@@ -89,13 +102,34 @@ func matchBracket(src string, pos int) (bracketGroup, bool) {
 			}
 			if depth == 0 {
 				group.close = pos
+				group.block = stopInBlock && assignment && !mapping // `{ x = 1 }` without its `;`
 				return group, src[pos] == closer
 			}
 		case comma:
-			group.comma = group.comma || depth == 1
+			if depth == 1 {
+				group.comma = true
+				mapping = mapping || !assignment && !inLet && typeParameters == 0
+			}
 		case semicolon:
 			if braces <= 0 {
 				return group, false
+			}
+			// A mapping has none, but it can be that of the statement if the `}` is missing.
+			if stopInBlock && depth == 1 && !mapping {
+				group.block = true
+				return group, false
+			}
+		case equal:
+			assignment = assignment || depth == 1 && !inLet && isAssignmentSign(src, pos)
+		case 'l':
+			inLet = inLet || stopInBlock && depth == 1 && isLet(src, pos)
+		case lt:
+			if depth == 1 {
+				typeParameters++
+			}
+		case gt:
+			if depth == 1 && typeParameters > 0 && src[pos-1] != minus && src[pos-1] != equal {
+				typeParameters--
 			}
 		default:
 			next, open := skipOpaque(src, pos)
@@ -107,6 +141,21 @@ func matchBracket(src string, pos int) (bracketGroup, bool) {
 		pos++
 	}
 	return group, false
+}
+
+// isLet tells if the `l` at pos starts the word let.
+func isLet(src string, pos int) bool {
+	if !strings.HasPrefix(src[pos:], "let") || nameEnd(src, pos) != pos+len("let") {
+		return false
+	}
+	before, _ := utf8.DecodeLastRuneInString(src[:pos])
+	return !isIdentifierFollowingChar(before) && before != singleQuote
+}
+
+// isAssignmentSign tells if the `=` at pos is not a part of `==`, `=>`, `<=`, `>=` or `!=`.
+func isAssignmentSign(src string, pos int) bool {
+	next := byteAt(src, pos+1)
+	return next != equal && next != gt && !strings.ContainsRune("=<>!", rune(src[pos-1]))
 }
 
 // skipOpaque returns the offset after what starts at pos and has no brackets that count: a string, a comment, a

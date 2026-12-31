@@ -49,16 +49,27 @@ func TestStatementStart(t *testing.T) {
 			"(a).b = v;", "(a).b[1 + 2] = v;", "(a)[1] = v;", `(a)["x"] = v;`, "(a.b)[c] = v;", "(a.b)[c()] = v;",
 			`(a["x"])[b, c] = v;`, "(a[1 + i])[b, c] = v;", "[a, [b, c], ...d] = v;",
 			"[_, {a, b: c}, error(m, c, d = e)] = v;", "[] = v;",
+			"{a, b} = v;", "{a: b, c: {d}, ...e} = v;", "{} = v;",
 		},
 		cst.COMPOUND_ASSIGNMENT_STATEMENT: {"xs[1 + i] += 1;", "xs[1 + i] |= 1;", "xs[1 + i] &= 1;", "xs[1 + i] >>>= 1;"},
 		cst.CALL_STATEMENT: {
 			"xs[-1].foo();",
 			"(a).foo();", "(a + b).foo();", "(<T>a)[1].foo();", "(let int a = 1 in a).foo();", "[1, 2].foo();",
 			"[a, b][0].foo();", "(natural { 1) a 2) b }).foo();", "(natural (m) { 1) ${b} }).foo();",
+			"{a: 1}.foo();", "{a, b}.foo();", "{a: function () { b(); }}.foo();", "{[a]: 1}.foo();",
+			"{a: let int b = 1 in b}.foo();", "{a: let int b = 1, int c = 2 in b}.foo();", "{...let T b = c in b}.foo();",
+			"{a: from int b in c let int d = b select d}.foo();",
 		},
 		cst.ACTION_STATEMENT: {
 			"xs[1 + i]->foo();", "xs[1 + i]->>w;",
 			"(a)->foo();",
+			"{a: 1}->foo();",
+		},
+		cst.BLOCK_STATEMENT: {
+			"{ }", "{ a:b? c = v; }", "{ a:b[] c = v; }", "{ a:b[1].foo(); }", "{ a:b|c d = v; }", "{ {a, b} = v; }",
+			"{ if a { } }", "{ a:x = b; }", "{ foo(); } <- w;", "{ foo(); } [a, b] = v;", "{ { xs[1 + i] = v; } }",
+			"{ a:x = let int b = 1, int c = 2 in b; }", "{ a:T|stream<map<int>, b> c = v; }",
+			"{ if let int a = 1, int b = 2 in c { } foo(); }", "{ a:let_ = b; }", "{ 'let = b; }",
 		},
 	} {
 		for _, statement := range statements {

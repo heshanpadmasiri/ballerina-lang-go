@@ -1,0 +1,90 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (import-package (position 18:1 18:36) ballerina (position 18:8 18:18) lang (position 18:18 18:22) int (position 18:23 18:27) (as ints (position 18:31 18:35)))
+  (function (position 20:1 48:2) main (position 20:17 20:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 20:24 48:2)
+      (block-stmt (position 21:5 24:6)
+        (var-def (position 22:9 22:30)
+          (variable (position 22:9 22:30) a (position 22:23 22:24) (type
+            (union-type (position 22:9 22:22)
+              (user-defined-type (position 22:9 22:21) ints (position 22:9 22:13) Signed8 (position 22:14 22:21))
+              (value-type (position 22:21 22:22) null))) (expr
+            (literal (position 22:27 22:29) <nil>))))
+        (expression-stmt (position 23:9 23:29)
+          (invocation (position 23:9 23:28) io (position 23:9 23:11) println (position 23:12 23:19) (
+            (type-test-expr is (position 23:20 23:27)
+              (simple-var-ref (position 23:20 23:21) a (position 23:20 23:21))
+              (value-type (position 23:25 23:27) null))))))
+      (block-stmt (position 25:5 29:6)
+        (var-def (position 26:9 26:32)
+          (variable (position 26:9 26:32) a (position 26:24 26:25) (type
+            (array-type (position 26:9 26:23)
+              (user-defined-type (position 26:9 26:21) ints (position 26:9 26:13) Signed8 (position 26:14 26:21)) dimensions: 1 ([]))) (expr
+            (list-constructor-expr (position 26:28 26:31)
+              (literal (position 26:29 26:30) 1)))))
+        (assignment (position 27:9 27:18)
+          (index-based-access (position 27:9 27:13)
+            (simple-var-ref (position 27:9 27:10) a (position 27:9 27:10))
+            (literal (position 27:11 27:12) 0))
+          (literal (position 27:16 27:17) 2))
+        (expression-stmt (position 28:9 28:23)
+          (invocation (position 28:9 28:22) io (position 28:9 28:11) println (position 28:12 28:19) (
+            (simple-var-ref (position 28:20 28:21) a (position 28:20 28:21))))))
+      (block-stmt (position 30:5 33:6)
+        (var-def (position 31:9 31:37)
+          (variable (position 31:9 31:37) a (position 31:29 31:30) (type
+            (union-type (position 31:9 31:28)
+              (user-defined-type (position 31:9 31:21) ints (position 31:9 31:13) Signed8 (position 31:14 31:21))
+              (value-type (position 31:22 31:28) string))) (expr
+            (literal (position 31:33 31:36) s))))
+        (expression-stmt (position 32:9 32:23)
+          (invocation (position 32:9 32:22) io (position 32:9 32:11) println (position 32:12 32:19) (
+            (simple-var-ref (position 32:20 32:21) a (position 32:20 32:21))))))
+      (block-stmt (position 34:5 43:6)
+        (block-stmt (position 35:9 42:10)
+          (var-def (position 36:13 36:31)
+            (variable (position 36:13 36:31) xs (position 36:19 36:21) (type
+              (array-type (position 36:13 36:18)
+                (value-type (position 36:13 36:16) int) dimensions: 1 ([]))) (expr
+              (list-constructor-expr (position 36:24 36:30)
+                (literal (position 36:25 36:26) 1)
+                (literal (position 36:28 36:29) 2)))))
+          (assignment (position 37:13 37:27)
+            (index-based-access (position 37:13 37:22)
+              (simple-var-ref (position 37:13 37:15) xs (position 37:13 37:15))
+              (binary-expr (position 37:16 37:21) +
+                (literal (position 37:16 37:17) 0)
+                (literal (position 37:20 37:21) 1)))
+            (literal (position 37:25 37:26) 5))
+          (block-stmt (position 38:13 40:14)
+            (assignment (position 39:17 39:31)
+              (index-based-access (position 39:17 39:26)
+                (simple-var-ref (position 39:17 39:19) xs (position 39:17 39:19))
+                (binary-expr (position 39:20 39:25) -
+                  (literal (position 39:20 39:21) 1)
+                  (literal (position 39:24 39:25) 1)))
+              (literal (position 39:29 39:30) 4)))
+          (expression-stmt (position 41:13 41:28)
+            (invocation (position 41:13 41:27) io (position 41:13 41:15) println (position 41:16 41:23) (
+              (simple-var-ref (position 41:24 41:26) xs (position 41:24 41:26)))))))
+      (block-stmt (position 44:5 47:6)
+        (var-def (position 45:9 45:53)
+          (variable (position 45:9 45:53) a (position 45:47 45:48) (type
+            (union-type (position 45:9 45:46)
+              (user-defined-type (position 45:9 45:21) ints (position 45:9 45:13) Signed8 (position 45:14 45:21))
+              (stream-type (position 45:22 45:46)
+                (constrained-type (position 45:29 45:37)
+                  (builtin-ref-type (position 45:29 45:37) map)
+                  (value-type (position 45:33 45:36) int))
+                (union-type (position 45:39 45:45)
+                  (error-type (position 45:39 45:44))
+                  (value-type (position 45:44 45:45) null))))) (expr
+            (literal (position 45:51 45:52) 1))))
+        (expression-stmt (position 46:9 46:30)
+          (invocation (position 46:9 46:29) io (position 46:9 46:11) println (position 46:12 46:19) (
+            (type-test-expr is (position 46:20 46:28)
+              (simple-var-ref (position 46:20 46:21) a (position 46:20 46:21))
+              (value-type (position 46:25 46:28) int)))))))))

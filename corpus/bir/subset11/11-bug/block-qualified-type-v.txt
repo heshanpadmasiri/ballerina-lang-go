@@ -1,0 +1,71 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    PushScopeFrame 5
+    %0 = ConstantLoad <nil>
+    a = %0;
+    %2 = a is nil
+    %3 = %2;
+    %4 = println(%3) -> bb1;
+  }
+  bb1 {
+    PopScopeFrame
+    PushScopeFrame 7
+    %0 = ConstantLoad 1
+    %1 = ConstantLoad 1
+    %2 = newArray [int:Signed8...][%1]{%0}
+    a = %2;
+    %4 = ConstantLoad 2
+    %5 = ConstantLoad 0
+    a[%5] = %4;
+    %6 = println(a) -> bb2;
+  }
+  bb2 {
+    PopScopeFrame
+    PushScopeFrame 3
+    %0 = ConstantLoad s
+    a = %0;
+    %2 = println(a) -> bb3;
+  }
+  bb3 {
+    PopScopeFrame
+    PushScopeFrame 0
+    PushScopeFrame 12
+    %0 = ConstantLoad 1
+    %1 = ConstantLoad 2
+    %2 = ConstantLoad 2
+    %3 = newArray [int...][%2]{%0, %1}
+    xs = %3;
+    %5 = ConstantLoad 5
+    %7 = ConstantLoad 0
+    %8 = %7;
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %6 = + %8 %10;
+    xs[%6] = %5;
+    PushScopeFrame 6
+    %0 = ConstantLoad 4
+    %2 = ConstantLoad 1
+    %3 = %2;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %1 = - %3 %5;
+    (1, xs)[%1] = %0;
+    PopScopeFrame
+    %11 = println(xs) -> bb4;
+  }
+  bb4 {
+    PopScopeFrame
+    PopScopeFrame
+    PushScopeFrame 5
+    %0 = ConstantLoad 1
+    a = %0;
+    %2 = a is int
+    %3 = %2;
+    %4 = println(%3) -> bb5;
+  }
+  bb5 {
+    PopScopeFrame
+    return;
+  }
+}
