@@ -244,6 +244,22 @@ var (
 	completionItterLimit = 15
 )
 
+// endOfFileFixes are the tokens that endOfFileFix tries, in this order. Each one ends some construct.
+var endOfFileFixes = []struct {
+	ctx  common.ParserRuleContext
+	kind cst.SyntaxKind
+}{
+	{common.PARSER_RULE_CONTEXT_SEMICOLON, cst.SEMICOLON_TOKEN},
+	{common.PARSER_RULE_CONTEXT_CLOSE_BRACE, cst.CLOSE_BRACE_TOKEN},
+	{common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS, cst.CLOSE_PAREN_TOKEN},
+	{common.PARSER_RULE_CONTEXT_CLOSE_BRACKET, cst.CLOSE_BRACKET_TOKEN},
+	{common.PARSER_RULE_CONTEXT_GT, cst.GT_TOKEN},
+	{common.PARSER_RULE_CONTEXT_VARIABLE_NAME, cst.IDENTIFIER_TOKEN},
+}
+
+// maxEndOfFileRemovals is how often a rule may remove the end of the file before endOfFileFix steps in.
+const maxEndOfFileRemovals = 2
+
 // These bound the recovery from one syntax error, so that a rule which leads back to itself cannot make it
 // endless. The corpus sources and mutants stay far below them: they need at most 529,250 steps and 21 open
 // sub-searches. A search that exceeds a limit takes the best path it has found, or removes the token if
@@ -270,6 +286,7 @@ type abstractParserErrorHandlerData interface {
 	GetItterCount() int
 	SetItterCount(int)
 	searchBudget() *searchBudget
+	countEndOfFileRemoval(common.ParserRuleContext) int
 }
 
 // ============================================================================
@@ -282,6 +299,8 @@ type abstractParserErrorHandlerBase struct {
 	previousTokenIndex int
 	itterCount         int
 	budget             searchBudget
+	// endOfFileRemovals counts, for each rule and context stack depth, the fixes that removed the end of the file.
+	endOfFileRemovals map[endOfFileRule]int
 }
 
 func newAbstractParserErrorHandlerBase(tokenReader *tokenReader) *abstractParserErrorHandlerBase {
@@ -298,6 +317,7 @@ func (b *abstractParserErrorHandlerBase) resetState() {
 	b.ctxStack = b.ctxStack[:0]
 	b.previousTokenIndex = -1
 	b.itterCount = 0
+	b.endOfFileRemovals = nil
 }
 
 // Getter/setter implementations for AbstractParserErrorHandlerBase
@@ -336,6 +356,20 @@ func (b *abstractParserErrorHandlerBase) SetItterCount(itterCount int) {
 
 func (b *abstractParserErrorHandlerBase) searchBudget() *searchBudget {
 	return &b.budget
+}
+
+type endOfFileRule struct {
+	ctx   common.ParserRuleContext
+	depth int
+}
+
+func (b *abstractParserErrorHandlerBase) countEndOfFileRemoval(ctx common.ParserRuleContext) int {
+	if b.endOfFileRemovals == nil {
+		b.endOfFileRemovals = map[endOfFileRule]int{}
+	}
+	rule := endOfFileRule{ctx, len(b.ctxStack)}
+	b.endOfFileRemovals[rule]++
+	return b.endOfFileRemovals[rule]
 }
 
 // searchBudget counts what the current recovery search has used of its limits.
@@ -432,6 +466,11 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 	} else if m.Self.GetItterCount() < resolutionItterLimit {
 		fix = m.getResolution(currentCtx, nextToken)
 	}
+	if fix == nil || fix.Action == actionRemove {
+		if endFix := m.endOfFileFix(currentCtx); endFix != nil {
+			fix = endFix
+		}
+	}
 	if fix != nil {
 		m.applyFix(fix)
 		return fix
@@ -447,6 +486,22 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		}
 	}
 	return m.getFailSafeSolution(currentCtx, nextToken)
+}
+
+// endOfFileFix returns a token to insert where the parser is about to remove the end of the file once more
+// for the same rule. Removing any other token brings the parser closer to the end, but the end of the file
+// is still there after its removal, so a rule that accepts none of the fixes it gets would never return.
+// It returns nil while the removal is harmless.
+func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.ParserRuleContext) *solution {
+	if m.Self.GetTokenReader().Peek().Kind() != cst.EOF_TOKEN {
+		return nil
+	}
+	tries := m.Self.countEndOfFileRemoval(currentCtx) - maxEndOfFileRemovals - 1
+	if tries < 0 {
+		return nil
+	}
+	fix := endOfFileFixes[tries%len(endOfFileFixes)]
+	return newSolutionWithDepth(actionInsert, fix.ctx, fix.kind, fix.ctx.String(), -1)
 }
 
 func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {

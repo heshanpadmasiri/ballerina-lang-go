@@ -1,0 +1,31 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: invalid token
+  --> binding-pattern-end-of-file-e.bal:19:23
+   |
+19 |     [(T)[1]] // @error
+   |
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> binding-pattern-end-of-file-e.bal:19:23
+   |
+19 |     [(T)[1]] // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> binding-pattern-end-of-file-e.bal:19:23
+   |
+19 |     [(T)[1]] // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> binding-pattern-end-of-file-e.bal:19:23
+   |
+19 |     [(T)[1]] // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> binding-pattern-end-of-file-e.bal:19:6
+   |
+19 |     [(T)[1]] // @error
+   |
