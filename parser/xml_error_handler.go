@@ -87,6 +87,7 @@ func (p *xmlParserErrorHandler) SeekMatch(currentCtx common.ParserRuleContext, l
 	matchingRulesCount := 0
 
 	for currentDepth < lookaheadLimit {
+		p.budget.countStep()
 		hasMatch = true
 		skipRule = false
 		nextToken := p.tokenReader.PeekN(lookahead)

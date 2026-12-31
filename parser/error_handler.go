@@ -244,6 +244,18 @@ var (
 	completionItterLimit = 15
 )
 
+// These bound the recovery from one syntax error, so that a rule which leads back to itself cannot make it
+// endless. The corpus sources and mutants stay far below them: they need at most 529,250 steps and 21 open
+// sub-searches. A search that exceeds a limit takes the best path it has found, or removes the token if
+// there is none.
+const (
+	// maxSearchSteps bounds the rules that a search visits.
+	maxSearchSteps = 5_000_000
+	// maxSearchNesting bounds the sub-searches that are open at once. A rule that leads back to itself
+	// through its alternatives would otherwise overflow the stack, which ends the process.
+	maxSearchNesting = 1000
+)
+
 // ============================================================================
 // AbstractParserErrorHandlerData - Field access interface
 // ============================================================================
@@ -257,6 +269,7 @@ type abstractParserErrorHandlerData interface {
 	SetPreviousTokenIndex(int)
 	GetItterCount() int
 	SetItterCount(int)
+	searchBudget() *searchBudget
 }
 
 // ============================================================================
@@ -268,6 +281,7 @@ type abstractParserErrorHandlerBase struct {
 	ctxStack           []common.ParserRuleContext
 	previousTokenIndex int
 	itterCount         int
+	budget             searchBudget
 }
 
 func newAbstractParserErrorHandlerBase(tokenReader *tokenReader) *abstractParserErrorHandlerBase {
@@ -318,6 +332,32 @@ func (b *abstractParserErrorHandlerBase) GetItterCount() int {
 
 func (b *abstractParserErrorHandlerBase) SetItterCount(itterCount int) {
 	b.itterCount = itterCount
+}
+
+func (b *abstractParserErrorHandlerBase) searchBudget() *searchBudget {
+	return &b.budget
+}
+
+// searchBudget counts what the current recovery search has used of its limits.
+type searchBudget struct {
+	steps   int
+	nesting int
+}
+
+// countStep abandons every path that is still open once the search has taken maxSearchSteps.
+func (s *searchBudget) countStep() {
+	s.steps++
+	if s.steps > maxSearchSteps {
+		abandonPath("too many steps")
+	}
+}
+
+// enter counts one more open sub-search. The caller restores nesting when the sub-search ends.
+func (s *searchBudget) enter() {
+	s.nesting++
+	if s.nesting > maxSearchNesting {
+		abandonPath("too many nested sub-searches")
+	}
 }
 
 // ============================================================================
@@ -378,6 +418,7 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		})
 	}()
 
+	*m.Self.searchBudget() = searchBudget{}
 	currentTokenIndex := m.Self.GetTokenReader().GetCurrentTokenIndex()
 	if currentTokenIndex == m.Self.GetPreviousTokenIndex() {
 		m.Self.SetItterCount(m.Self.GetItterCount() + 1)
@@ -533,7 +574,10 @@ func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common
 	}()
 	tempCtxStack := m.Self.GetCtxStack()
 	m.Self.SetCtxStack(m.getCtxStackSnapshot())
+	budget := m.Self.searchBudget()
+	budget.enter()
 	result = m.Self.SeekMatch(currentCtx, lookahead, currentDepth, isEntryPoint)
+	budget.nesting--
 	m.Self.SetCtxStack(tempCtxStack)
 	return result
 }
@@ -614,6 +658,8 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 	}()
 	results := make([][]*recoveryResult, lookaheadLimit)
 	bestMatchIndex := 0
+	budget := m.Self.searchBudget()
+	nesting := budget.nesting
 
 	for _, rule := range alternativeRules {
 		tempCtxStack := m.Self.GetCtxStack()
@@ -629,6 +675,7 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 			result = m.seekMatchInSubTree(rule, lookahead, currentDepth, isEntryPoint)
 		}()
 		m.Self.SetCtxStack(tempCtxStack)
+		budget.nesting = nesting
 
 		if shouldContinue {
 			continue
@@ -1051,6 +1098,7 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 	var skipRule bool
 	matchingRulesCount := 0
 	for currentDepth < lookaheadLimit {
+		b.budget.countStep()
 		skipRule = false
 		lookahead = b.getNextLookahead(lookahead)
 		nextToken := b.tokenReader.PeekN(lookahead)
@@ -5267,16 +5315,18 @@ func (b *ballerinaParserErrorHandler) isParameter(ctx common.ParserRuleContext) 
 }
 
 func (b *ballerinaParserErrorHandler) GetInsertSolution(ctx common.ParserRuleContext) *solution {
-	kind := b.GetExpectedTokenKind(ctx)
-	if kind != cst.NONE {
-		return newSolutionWithDepth(actionInsert, ctx, kind, ctx.String(), -1)
+	for {
+		b.budget.countStep()
+		kind := b.GetExpectedTokenKind(ctx)
+		if kind != cst.NONE {
+			return newSolutionWithDepth(actionInsert, ctx, kind, ctx.String(), -1)
+		}
+		if b.HasAlternativePaths(ctx) {
+			ctx = b.getShortestAlternative(ctx)
+		} else {
+			ctx = b.GetNextRule(ctx, 1)
+		}
 	}
-	if b.HasAlternativePaths(ctx) {
-		ctx = b.getShortestAlternative(ctx)
-		return b.GetInsertSolution(ctx)
-	}
-	ctx = b.GetNextRule(ctx, 1)
-	return b.GetInsertSolution(ctx)
 }
 
 func (b *ballerinaParserErrorHandler) GetExpectedTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {
