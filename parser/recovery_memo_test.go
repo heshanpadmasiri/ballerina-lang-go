@@ -23,11 +23,11 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/parser"
 )
 
-// TestSearchMemoKeepsResults parses each broken input with and without the memo of the recovery search. The
+// TestSearchKeepsResults parses each broken input with and without what makes the recovery search faster. The
 // memo reuses a result where the recorded stack use says that it cannot differ, so a search that reads the
-// stack without recording it shows up here. It is a Go test because the output of the parser has no trace
-// of the memo.
-func TestSearchMemoKeepsResults(t *testing.T) {
+// stack without recording it shows up here. The search also ends the paths that cannot be the best one. It is a Go
+// test because the output of the parser does not show either.
+func TestSearchKeepsResults(t *testing.T) {
 	if os.Getenv("GOARCH") == "wasm" {
 		t.Skip("slow without the memo")
 	}
@@ -57,6 +57,11 @@ func TestSearchMemoKeepsResults(t *testing.T) {
 			}
 			if diagnosticsText(withoutMemo) != diagnosticsText(cx) {
 				t.Error("the diagnostics differ without the memo")
+			}
+			fullSearch := newParserContext()
+			unitOfFullSearch := parser.SyntaxTreeOfFullSearch(fullSearch, input.name, input.source)
+			if treeText(unitOfFullSearch) != treeText(unit) || diagnosticsText(fullSearch) != diagnosticsText(cx) {
+				t.Error("the syntax tree or the diagnostics differ if each path is followed")
 			}
 		})
 	}

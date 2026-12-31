@@ -185,7 +185,7 @@ var endOfFileFixes = []struct {
 const maxEndOfFileRemovals = 2
 
 // These bound the recovery from one syntax error, so that a rule which leads back to itself cannot make it
-// endless. The corpus sources and mutants stay far below them: they need at most 7,971 steps and 21 open
+// endless. The corpus sources and mutants stay far below them: they need fewer than 5,000 steps and 21 open
 // sub-searches, and only nested query expressions are known to add to the latter. A search that exceeds a
 // limit takes the best path it has found, or removes the token if there is none.
 const (
@@ -214,6 +214,12 @@ type abstractParserErrorHandlerBase struct {
 	solutions arena[solution]
 	memo      searchMemo
 	stackUse  stackUse
+	// needed is how many tokens the current sub-search must match to lead to a better path than the best one so
+	// far. If it cannot, its result has fewer matches than that, but otherwise means nothing. The sub-search may also
+	// end before a dead end for which a full search would abandon the alternative.
+	needed int
+	// followAll is set if each path is followed to its end, also if it cannot be the best one.
+	followAll bool
 	// maxSteps is maxSearchSteps, except in the test of the memo.
 	maxSteps int
 	// checkMemo is set only in the test of the memo. The search then runs each sub-search that it remembers
@@ -331,6 +337,7 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 	m.logStart("Recover", currentCtx, nextToken, isCompletion)
 
 	m.budget = searchBudget{}
+	m.needed = 0
 	m.results.reset()
 	m.solutions.reset()
 	m.memo.reset()
@@ -509,9 +516,14 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 
 func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) (result *recoveryResult) {
 	m.logStart("seekMatchInSubTree", currentCtx, lookahead, currentDepth, isEntryPoint)
+	if lookaheadLimit-currentDepth < m.needed {
+		result = m.newResult(0)
+		m.logEnd("seekMatchInSubTree", result, currentCtx, lookahead, currentDepth, isEntryPoint)
+		return result
+	}
 	tempCtxStack := m.ctxStack
 	args := searchArgs{ctx: currentCtx, depth: uint8(currentDepth), isEntryPoint: isEntryPoint, lookahead: int32(lookahead)}
-	known := m.memo.find(args, tempCtxStack)
+	known := m.memo.find(args, m.needed, tempCtxStack)
 	if known != nil && m.checkMemo == nil {
 		m.stackUse.include(known.use(len(tempCtxStack)))
 		result = m.results.new(known.result)
@@ -527,9 +539,11 @@ func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common
 	m.budget.nesting--
 	m.ctxStack = tempCtxStack
 	if known != nil {
-		m.checkMemo(&known.result, result)
+		if known.result.matches >= m.needed || result.matches >= m.needed {
+			m.checkMemo(&known.result, result)
+		}
 	} else {
-		m.memo.remember(args, tempCtxStack, m.stackUse, result)
+		m.memo.remember(args, m.needed, tempCtxStack, m.stackUse, result)
 	}
 	callerUse.include(m.stackUse)
 	m.stackUse = callerUse
@@ -597,13 +611,17 @@ func (m *abstractParserErrorHandlerMethods) GetContextStack() (result []common.P
 func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead int, currentDepth int, currentMatches int, alternativeRules []common.ParserRuleContext, isEntryPoint bool) (result *recoveryResult) {
 	m.logStart("seekInAlternativesPaths", lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
 	var bestMatch *recoveryResult
-	nesting := m.budget.nesting
+	nesting, needed := m.budget.nesting, m.needed
 
 	for _, rule := range alternativeRules {
 		tempCtxStack, use := m.ctxStack, m.stackUse
+		m.needed = needed - currentMatches
+		if bestMatch != nil && !m.followAll {
+			m.needed = max(m.needed, matchesToBeat(bestMatch))
+		}
 		result := m.seekAlternative(rule, lookahead, currentDepth, isEntryPoint)
 		m.ctxStack = tempCtxStack
-		m.budget.nesting = nesting
+		m.budget.nesting, m.needed = nesting, needed
 
 		if result == nil {
 			// What the abandoned search has used is lost.
@@ -654,6 +672,15 @@ func isBetterMatch(result, earlier *recoveryResult) bool {
 	}
 }
 
+// matchesToBeat returns how many matches a later alternative needs to be taken instead of best.
+func matchesToBeat(best *recoveryResult) int {
+	needed := best.matches
+	if best.removeFixes == 0 {
+		needed++ // isBetterMatch prefers the earlier one of two such results
+	}
+	return min(needed, lookaheadLimit-1) // enough for hasFoundBestAlternative
+}
+
 func (m *abstractParserErrorHandlerMethods) hasFoundBestAlternative(result *recoveryResult) bool {
 	if result.matches < (lookaheadLimit - 1) {
 		return false
@@ -674,7 +701,9 @@ func (m *abstractParserErrorHandlerMethods) getFinalResult(currentMatches int, b
 
 func (m *abstractParserErrorHandlerMethods) fixAndContinue(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
 	m.logStart("fixAndContinue", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	m.needed -= matchingRulesCount
 	fixedPathResult := m.fixAndContinueCore(currentCtx, lookahead, currentDepth)
+	m.needed += matchingRulesCount
 	if isEntryPoint {
 		fixedPathResult.solution = fixedPathResult.peekFix()
 	} else {
@@ -2661,8 +2690,10 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 func (b *ballerinaParserErrorHandler) seekInStatements(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) *recoveryResult {
 	nextToken := b.tokenReader.PeekN(lookahead)
 	if nextToken.Kind() == cst.SEMICOLON_TOKEN {
+		b.needed -= currentMatches
 		result := b.seekMatchInSubTree(common.PARSER_RULE_CONTEXT_STATEMENT, lookahead+1, currentDepth+1,
 			isEntryPoint)
+		b.needed += currentMatches
 		result.pushFix(b.newSolution(actionRemove, currentCtx, nextToken.Kind(), b.tokenReader.builder.Text(nextToken), currentDepth))
 		return b.getFinalResult(currentMatches, result)
 	}
@@ -2689,7 +2720,9 @@ func (b *ballerinaParserErrorHandler) seekInAccessExpression(currentCtx common.P
 	}
 	currentMatches++
 	lookahead++
+	b.needed -= currentMatches
 	result := b.SeekMatch(nextContext, lookahead, currentDepth, isEntryPoint)
+	b.needed += currentMatches
 	return b.getFinalResult(currentMatches, result)
 }
 

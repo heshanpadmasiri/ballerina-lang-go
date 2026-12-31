@@ -47,6 +47,18 @@ func SyntaxTreeWithoutMemo(cx *context.CompilerContext, fileName, content string
 	return builder.Finish(parser.Parse())
 }
 
+// SyntaxTreeOfFullSearch is GetSyntaxTree, but recovery follows each path to its end, also if it cannot be the best.
+func SyntaxTreeOfFullSearch(cx *context.CompilerContext, fileName, content string) *cst.Unit {
+	cx.DiagnosticEnv().RegisterFile(fileName, text.TextDocumentFromText(content))
+	builder := build.NewBuilder(fileName, content)
+	lexer := newLexer(cx, fileName, text.CharReaderFromText(content), builder)
+	parser := newBallerinaParserFromTokenReader(createTokenReader(cx, fileName, lexer, builder))
+	parser.createXMLParser()
+	parser.errorHandler.(*ballerinaParserErrorHandler).followAll = true
+	parser.xmlParser.errorHandler.(*xmlParserErrorHandler).followAll = true
+	return builder.Finish(parser.Parse())
+}
+
 func sameResult(a, b *recoveryResult) bool {
 	if a.matches != b.matches || a.removeFixes != b.removeFixes || a.fixCount != b.fixCount || !sameSolution(a.solution, b.solution) {
 		return false

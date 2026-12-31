@@ -46,7 +46,9 @@ type rememberedSearch struct {
 	// whole stack.
 	stack   []common.ParserRuleContext
 	usedAll bool
-	result  recoveryResult
+	// needed is the value for the sub-search. If the result has fewer matches, it only says that there are too few.
+	needed int
+	result recoveryResult
 	// earlier is the search with the same arguments that was remembered before this one.
 	earlier *rememberedSearch
 }
@@ -70,9 +72,13 @@ func (s *searchMemo) reset() {
 	s.stacks = s.stacks[:0]
 }
 
-// find returns the remembered search that has the same result on the given stack, or nil.
-func (s *searchMemo) find(args searchArgs, stack []common.ParserRuleContext) *rememberedSearch {
+// find returns the remembered search that has the same result on the given stack, or nil. If the result has fewer
+// than needed matches, the one of the remembered search has too, but it can be another one.
+func (s *searchMemo) find(args searchArgs, needed int, stack []common.ParserRuleContext) *rememberedSearch {
 	for search := s.latest[args]; search != nil; search = search.earlier {
+		if search.result.matches < search.needed && needed < search.needed {
+			continue
+		}
 		below := len(stack) - len(search.stack)
 		if below < 0 || (search.usedAll && below > 0) {
 			continue
@@ -84,7 +90,7 @@ func (s *searchMemo) find(args searchArgs, stack []common.ParserRuleContext) *re
 	return nil
 }
 
-func (s *searchMemo) remember(args searchArgs, stack []common.ParserRuleContext, use stackUse, result *recoveryResult) {
+func (s *searchMemo) remember(args searchArgs, needed int, stack []common.ParserRuleContext, use stackUse, result *recoveryResult) {
 	if len(s.stacks) >= maxRememberedStacks {
 		return
 	}
@@ -99,6 +105,7 @@ func (s *searchMemo) remember(args searchArgs, stack []common.ParserRuleContext,
 	s.latest[args] = s.searches.new(rememberedSearch{
 		stack:   s.stacks[start:],
 		usedAll: use.all,
+		needed:  needed,
 		result:  *result,
 		earlier: s.latest[args],
 	})
