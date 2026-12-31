@@ -15,4 +15,17 @@
 
 # Expressions, actions and queries. templates.recovery has the template expressions.
 
+fragment mapping-field($value) =
+    MAPPING_FIELD(
+        ! SPECIFIC_FIELD(
+            ! MAPPING_FIELD_NAME SPECIFIC_FIELD_RHS( => COLON | ! MAPPING_FIELD_END( ! => CLOSE_BRACE | => COMMA ) )
+          | STRING_LITERAL_TOKEN => COLON
+        )
+      | => ELLIPSIS
+      | COMPUTED_FIELD_NAME... => COLON
+      # The search does not look for the keyword itself.
+      | READONLY_KEYWORD => SPECIFIC_FIELD
+    )
+    entry( COLON $value ) ;
+
 frames let-variable = LET_EXPR_LET_VAR_DECL LET_CLAUSE_LET_VAR_DECL ;
