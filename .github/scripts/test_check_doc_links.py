@@ -99,6 +99,17 @@ class CheckDocLinksTest(unittest.TestCase):
                     text = f"<div>\n{block.format(tag)}\n</div>\n"
                     self.assertEqual(check_doc_links.markdown_text_anchors(text), {"api"})
 
+    def test_incomplete_html_tags_are_text(self):
+        cases = {
+            "Use it when i <n holds.\n\n<a name='api'></a>\n": {"api"},
+            "Use it when a <b holds.\n\nThen set id='fake' in the config.\n": set(),
+            "if x <b id='fake' then\n": set(),
+            "if x <b\n\nid='fake'>\n": set(),
+        }
+        for text, anchors in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(check_doc_links.markdown_text_anchors(text), anchors)
+
     def test_thematic_break_after_blank_line_is_not_a_heading(self):
         path = self.write("doc.md", "Text\n\n---\n")
         self.assertEqual(check_doc_links.markdown_anchors(path), set())
