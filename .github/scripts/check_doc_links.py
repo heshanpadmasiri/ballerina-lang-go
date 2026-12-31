@@ -57,9 +57,9 @@ BACKSLASH_ESCAPE_RE = re.compile(r"\\(.)")
 REFERENCE_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+.*)?$")
 HEADING_RE = re.compile(r"^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$")
 SETEXT_UNDERLINE_RE = re.compile(r"^ {0,3}(=+|-+)\s*$")
-HTML_ANCHOR_RE = re.compile(
-    r"<a\s(?:(?:\"[^\"]*\"|'[^']*'|[^>\"'])*\s)?(?:name|id)\s*=\s*(?:\"([^\"]+)\"|'([^']+)')", re.IGNORECASE
-)
+HTML_ATTRIBUTE = r"[\s/]*([^\s/>=]+)(?:\s*=\s*(\"[^\"\n]*\"|'[^'\n]*'|[^\s>\"'][^\s>]*))?"
+HTML_ATTRIBUTE_RE = re.compile(HTML_ATTRIBUTE)
+HTML_ANCHOR_RE = re.compile(rf"<a(?=\s)(?P<attributes>(?:{HTML_ATTRIBUTE})*)", re.IGNORECASE)
 GITHUB_LINE_FRAGMENT_RE = re.compile(r"^L\d+(C\d+)?(-L\d+(C\d+)?)?$")
 
 
@@ -211,7 +211,7 @@ def markdown_text_anchors(text: str) -> set[str]:
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in markdown_text_lines(text):
-        anchors.update((double or single).lower() for double, single in HTML_ANCHOR_RE.findall(line))
+        anchors.update(html_tag_anchors(line))
         heading_text = heading_of(line, previous if previous and previous[0] == number - 1 else None)
         previous = (number, line)
         if heading_text is None:
@@ -224,6 +224,16 @@ def markdown_text_anchors(text: str) -> set[str]:
             unique = f"{slug}-{slug_counts[slug]}"
         slug_counts[unique] = 0
         anchors.add(unique)
+    return anchors
+
+
+def html_tag_anchors(text: str) -> set[str]:
+    """Return the lower-cased quoted id and name values of the <a> tags in Markdown text."""
+    anchors = set()
+    for tag in HTML_ANCHOR_RE.finditer(text):
+        for name, value in HTML_ATTRIBUTE_RE.findall(tag["attributes"]):
+            if name.lower() in ("id", "name") and value[:1] in ("'", '"'):
+                anchors.add(value[1:-1].lower())
     return anchors
 
 
