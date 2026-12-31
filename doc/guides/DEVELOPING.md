@@ -109,6 +109,8 @@ go test -run='^$' -bench=. -benchmem ./parser
 
 `BenchmarkMutants` parses valid files with one token deleted, inserted or replaced, or cut off early. They are a sample of what [`mutants.py`](../../compiler-tools/parser-check/mutants.py) generates.
 
+To check that a parser change leaves its output alone, or to see which inputs it affects, compare two commits with the [parser check](../../compiler-tools/parser-check/README.md).
+
 ### WASM
 
 The interpreter also builds and runs under `js/wasm`. Running the tests needs Node.js; the [WASM CI workflow](../../.github/workflows/wasm-ci.yml) pins a version because Node 24 can hang after the tests pass. To test one package:
