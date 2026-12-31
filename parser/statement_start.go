@@ -54,6 +54,13 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	if reading == readingUnknown {
 		return build.TransientNode{}, false
 	}
+	if kind == cst.OBJECT_KEYWORD && reading == readingExpression {
+		// The qualifiers belong to the object constructor.
+		b.startContext(common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
+		expr := b.parseTerminalExpressionInner(b.getAnnotations(annots), qualifiers, false, true, false)
+		expr = b.parseExpressionRhsInner(operatorPrecedenceDefault, expr, false, true, false, false)
+		return b.parseStatementStartWithExprRhs(expr), true
+	}
 	if kind == cst.OPEN_BRACE_TOKEN {
 		b.reportInvalidStatementAnnots(annots, qualifiers)
 		annots = build.TransientNode{}
@@ -96,6 +103,10 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 	case cst.ERROR_KEYWORD:
 		if pos, ok := b.bracketAt(b.afterOptionalName(2), cst.OPEN_PAREN_TOKEN); ok {
 			return readErrorConstructor(src, pos)
+		}
+	case cst.OBJECT_KEYWORD:
+		if pos, ok := b.bracketAt(b.afterOptionalName(2), cst.OPEN_BRACE_TOKEN); ok {
+			return readObject(src, pos)
 		}
 	default:
 		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
@@ -425,6 +436,20 @@ func readErrorConstructor(src string, pos int) statementReading {
 		return readingExpression
 	default:
 		return readingUnknown // `error(m) = e;` among others, which the parser expects without a rule
+	}
+}
+
+// readObject is for a statement that starts with `object {`: a type or a constructor. pos is that of the `{`.
+func readObject(src string, pos int) statementReading {
+	group, ok := matchBracket(src, pos)
+	if !ok {
+		return readingUnknown
+	}
+	switch next, _ := sourceTokenAt(src, group.close+1); next {
+	case sourceAccess, sourceOperator:
+		return readingExpression
+	default:
+		return readingUnknown
 	}
 }
 

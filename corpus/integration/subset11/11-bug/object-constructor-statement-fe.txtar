@@ -1,0 +1,45 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: transformObjectConstructorExpression unimplemented
+  --> object-constructor-statement-fe.bal:24:5
+   |
+24 |     object {
+   |     ^^^^^^^^
+25 |         int k = 1;
+   |         ^^^^^^^^^^
+26 | 
+   | 
+27 |         function f() {
+   |         ^^^^^^^^^^^^^^
+28 |             io:println(self.k); // @output 1
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |         }
+   |         ^
+30 |     }.f();
+   |     ^
+
+fatal[UNIMPLEMENTED_ERROR]: transformObjectConstructorExpression unimplemented
+  --> object-constructor-statement-fe.bal:31:5
+   |
+31 |     client object {
+   |     ^^^^^^^^^^^^^^^
+32 |         remote function g(int x) {
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |             io:println(x); // @output 2
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |         }
+   |         ^
+35 |     }->g(2);
+   |     ^
+
+fatal[UNIMPLEMENTED_ERROR]: transformObjectConstructorExpression unimplemented
+  --> object-constructor-statement-fe.bal:36:5
+   |
+36 |     object T {
+   |     ^^^^^^^^^^
+37 |         function h() {
+   |         ^^^^^^^^^^^^^^
+38 |         }
+   |         ^
+39 |     }.h();
+   |     ^
