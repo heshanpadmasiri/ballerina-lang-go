@@ -65,6 +65,5 @@ func recoveryHandler(source string) *ballerinaParserErrorHandler {
 	cx.DiagnosticEnv().RegisterFile(fileName, text.TextDocumentFromText(source))
 	builder := build.NewBuilder(fileName, source)
 	lexer := newLexer(cx, fileName, text.CharReaderFromText(source), builder)
-	handler := newBallerinaParserErrorHandlerFromTokenReader(createTokenReader(cx, fileName, lexer, builder))
-	return handler.Self.(*ballerinaParserErrorHandler)
+	return newBallerinaParserErrorHandlerFromTokenReader(createTokenReader(cx, fileName, lexer, builder))
 }

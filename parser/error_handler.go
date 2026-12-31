@@ -273,23 +273,6 @@ const (
 )
 
 // ============================================================================
-// AbstractParserErrorHandlerData - Field access interface
-// ============================================================================
-
-type abstractParserErrorHandlerData interface {
-	GetTokenReader() *tokenReader
-	SetTokenReader(*tokenReader)
-	GetCtxStack() []common.ParserRuleContext
-	SetCtxStack([]common.ParserRuleContext)
-	GetPreviousTokenIndex() int
-	SetPreviousTokenIndex(int)
-	GetItterCount() int
-	SetItterCount(int)
-	searchBudget() *searchBudget
-	countEndOfFileRemoval(common.ParserRuleContext) int
-}
-
-// ============================================================================
 // AbstractParserErrorHandlerBase - Base struct with fields
 // ============================================================================
 
@@ -303,8 +286,8 @@ type abstractParserErrorHandlerBase struct {
 	endOfFileRemovals map[endOfFileRule]int
 }
 
-func newAbstractParserErrorHandlerBase(tokenReader *tokenReader) *abstractParserErrorHandlerBase {
-	return &abstractParserErrorHandlerBase{
+func newAbstractParserErrorHandlerBase(tokenReader *tokenReader) abstractParserErrorHandlerBase {
+	return abstractParserErrorHandlerBase{
 		tokenReader:        tokenReader,
 		ctxStack:           make([]common.ParserRuleContext, 0),
 		previousTokenIndex: -1,
@@ -318,44 +301,6 @@ func (b *abstractParserErrorHandlerBase) resetState() {
 	b.previousTokenIndex = -1
 	b.itterCount = 0
 	b.endOfFileRemovals = nil
-}
-
-// Getter/setter implementations for AbstractParserErrorHandlerBase
-
-func (b *abstractParserErrorHandlerBase) GetTokenReader() *tokenReader {
-	return b.tokenReader
-}
-
-func (b *abstractParserErrorHandlerBase) SetTokenReader(tokenReader *tokenReader) {
-	b.tokenReader = tokenReader
-}
-
-func (b *abstractParserErrorHandlerBase) GetCtxStack() []common.ParserRuleContext {
-	return b.ctxStack
-}
-
-func (b *abstractParserErrorHandlerBase) SetCtxStack(ctxStack []common.ParserRuleContext) {
-	b.ctxStack = ctxStack
-}
-
-func (b *abstractParserErrorHandlerBase) GetPreviousTokenIndex() int {
-	return b.previousTokenIndex
-}
-
-func (b *abstractParserErrorHandlerBase) SetPreviousTokenIndex(previousTokenIndex int) {
-	b.previousTokenIndex = previousTokenIndex
-}
-
-func (b *abstractParserErrorHandlerBase) GetItterCount() int {
-	return b.itterCount
-}
-
-func (b *abstractParserErrorHandlerBase) SetItterCount(itterCount int) {
-	b.itterCount = itterCount
-}
-
-func (b *abstractParserErrorHandlerBase) searchBudget() *searchBudget {
-	return &b.budget
 }
 
 type endOfFileRule struct {
@@ -398,29 +343,13 @@ func (s *searchBudget) enter() {
 // AbstractParserErrorHandler - Main interface
 // ============================================================================
 
-type abstractParserTracer any
-
+// abstractParserErrorHandler is what the search needs from the handler of one grammar.
 type abstractParserErrorHandler interface {
-	abstractParserErrorHandlerData
-	abstractParserTracer
-
-	// Abstract methods (to be implemented by concrete classes like BallerinaParserErrorHandler)
 	HasAlternativePaths(context common.ParserRuleContext) bool
 	SeekMatch(context common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) *recoveryResult
 	GetNextRule(context common.ParserRuleContext, nextLookahead int) common.ParserRuleContext
 	GetExpectedTokenKind(context common.ParserRuleContext) cst.SyntaxKind
 	GetInsertSolution(context common.ParserRuleContext) *solution
-
-	// Default/concrete methods (implemented in AbstractParserErrorHandlerMethods)
-	Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) *solution
-	ConsumeInvalidToken() build.TransientNode
-	StartContext(context common.ParserRuleContext)
-	EndContext()
-	SwitchContext(context common.ParserRuleContext)
-	GetParentContext() common.ParserRuleContext
-	GetGrandParentContext() common.ParserRuleContext
-	HasAncestorContext(context common.ParserRuleContext) bool
-	GetContextStack() []common.ParserRuleContext
 }
 
 // ============================================================================
@@ -428,6 +357,7 @@ type abstractParserErrorHandler interface {
 // ============================================================================
 
 type abstractParserErrorHandlerMethods struct {
+	abstractParserErrorHandlerBase
 	Self abstractParserErrorHandler
 }
 
@@ -444,26 +374,26 @@ func abandonPath(reason string) {
 
 func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) (result *solution) {
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(Recover start %s %s %s)", currentCtx.String(), formatSTToken(m.Self.GetTokenReader().builder, nextToken), formatBool(isCompletion))
+		return fmt.Sprintf("(Recover start %s %s %s)", currentCtx.String(), formatSTToken(m.tokenReader.builder, nextToken), formatBool(isCompletion))
 	})
 	defer func() {
 		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(Recover end (%s %s %s) %s)", currentCtx.String(), formatSTToken(m.Self.GetTokenReader().builder, nextToken), formatBool(isCompletion), formatSolution(result))
+			return fmt.Sprintf("(Recover end (%s %s %s) %s)", currentCtx.String(), formatSTToken(m.tokenReader.builder, nextToken), formatBool(isCompletion), formatSolution(result))
 		})
 	}()
 
-	*m.Self.searchBudget() = searchBudget{}
-	currentTokenIndex := m.Self.GetTokenReader().GetCurrentTokenIndex()
-	if currentTokenIndex == m.Self.GetPreviousTokenIndex() {
-		m.Self.SetItterCount(m.Self.GetItterCount() + 1)
+	m.budget = searchBudget{}
+	currentTokenIndex := m.tokenReader.GetCurrentTokenIndex()
+	if currentTokenIndex == m.previousTokenIndex {
+		m.itterCount++
 	} else {
-		m.Self.SetItterCount(0)
-		m.Self.SetPreviousTokenIndex(currentTokenIndex)
+		m.itterCount = 0
+		m.previousTokenIndex = currentTokenIndex
 	}
 	var fix *solution
-	if isCompletion && (m.Self.GetItterCount() < completionItterLimit) {
+	if isCompletion && (m.itterCount < completionItterLimit) {
 		fix = m.getCompletion(currentCtx, nextToken)
-	} else if m.Self.GetItterCount() < resolutionItterLimit {
+	} else if m.itterCount < resolutionItterLimit {
 		fix = m.getResolution(currentCtx, nextToken)
 	}
 	if fix == nil || fix.Action == actionRemove {
@@ -477,11 +407,11 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 	}
 	// Fail safe. This means we can't find a path to recover.
 	if isCompletion {
-		if m.Self.GetItterCount() == completionItterLimit {
+		if m.itterCount == completionItterLimit {
 			debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "fail safe reached" })
 		}
 	} else {
-		if m.Self.GetItterCount() == resolutionItterLimit {
+		if m.itterCount == resolutionItterLimit {
 			debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "fail safe reached" })
 		}
 	}
@@ -493,10 +423,10 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 // is still there after its removal, so a rule that accepts none of the fixes it gets would never return.
 // It returns nil while the removal is harmless.
 func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.ParserRuleContext) *solution {
-	if m.Self.GetTokenReader().Peek().Kind() != cst.EOF_TOKEN {
+	if m.tokenReader.Peek().Kind() != cst.EOF_TOKEN {
 		return nil
 	}
-	tries := m.Self.countEndOfFileRemoval(currentCtx) - maxEndOfFileRemovals - 1
+	tries := m.countEndOfFileRemoval(currentCtx) - maxEndOfFileRemovals - 1
 	if tries < 0 {
 		return nil
 	}
@@ -506,7 +436,7 @@ func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.Parse
 
 func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(getResolution start %s %s)", currentCtx.String(), formatSTToken(m.Self.GetTokenReader().builder, nextToken))
+		return fmt.Sprintf("(getResolution start %s %s)", currentCtx.String(), formatSTToken(m.tokenReader.builder, nextToken))
 	})
 	bestMatch := m.seekMatchStart(currentCtx)
 	m.validateSolution(bestMatch, currentCtx, nextToken)
@@ -518,8 +448,8 @@ func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.Pars
 }
 
 func (m *abstractParserErrorHandlerMethods) getFailSafeSolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
-	sol := newSolutionWithDepth(actionRemove, currentCtx, nextToken.Kind(), m.Self.GetTokenReader().builder.Text(nextToken), -1)
-	sol.nodes = &solutionNodes{removedToken: m.Self.ConsumeInvalidToken()}
+	sol := newSolutionWithDepth(actionRemove, currentCtx, nextToken.Kind(), m.tokenReader.builder.Text(nextToken), -1)
+	sol.nodes = &solutionNodes{removedToken: m.ConsumeInvalidToken()}
 	return sol
 }
 
@@ -543,8 +473,8 @@ func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recovery
 }
 
 func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserRuleContext, nextToken build.TransientNode) *solution {
-	tempCtxStack := m.Self.GetCtxStack()
-	m.Self.SetCtxStack(m.getCtxStackSnapshot())
+	tempCtxStack := m.ctxStack
+	m.ctxStack = m.getCtxStackSnapshot()
 	var sol *solution
 	func() {
 		// TODO: check if we panic inside this method
@@ -557,7 +487,7 @@ func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserR
 		sol = m.Self.GetInsertSolution(context)
 	}()
 
-	m.Self.SetCtxStack(tempCtxStack)
+	m.ctxStack = tempCtxStack
 	return sol
 }
 
@@ -565,18 +495,18 @@ func (m *abstractParserErrorHandlerMethods) ConsumeInvalidToken() (result build.
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(ConsumeInvalidToken start)" })
 	defer func() {
 		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(ConsumeInvalidToken end %s)", formatSTToken(m.Self.GetTokenReader().builder, result))
+			return fmt.Sprintf("(ConsumeInvalidToken end %s)", formatSTToken(m.tokenReader.builder, result))
 		})
 	}()
-	return m.Self.GetTokenReader().Read()
+	return m.tokenReader.Read()
 }
 
 func (m *abstractParserErrorHandlerMethods) applyFix(fix *solution) {
 	switch fix.Action {
 	case actionRemove:
-		removed := m.Self.ConsumeInvalidToken()
-		fix.nodes = &solutionNodes{removedToken: removed, recoveredNode: m.Self.GetTokenReader().Peek()}
-		fix.TokenKind = m.Self.GetTokenReader().Peek().Kind()
+		removed := m.ConsumeInvalidToken()
+		fix.nodes = &solutionNodes{removedToken: removed, recoveredNode: m.tokenReader.Peek()}
+		fix.TokenKind = m.tokenReader.Peek().Kind()
 	case actionInsert:
 		fix.nodes = &solutionNodes{recoveredNode: m.handleMissingToken(fix)}
 	case actionKeep:
@@ -585,11 +515,11 @@ func (m *abstractParserErrorHandlerMethods) applyFix(fix *solution) {
 }
 
 func (m *abstractParserErrorHandlerMethods) handleMissingToken(fix *solution) build.TransientNode {
-	return m.Self.GetTokenReader().builder.AddDiagnostic(m.Self.GetTokenReader().builder.MissingToken(fix.TokenKind), fix.Ctx.GetErrorCode())
+	return m.tokenReader.builder.AddDiagnostic(m.tokenReader.builder.MissingToken(fix.TokenKind), fix.Ctx.GetErrorCode())
 }
 
 func (m *abstractParserErrorHandlerMethods) getCtxStackSnapshot() []common.ParserRuleContext {
-	ctxStack := m.Self.GetCtxStack()
+	ctxStack := m.ctxStack
 	snapshot := make([]common.ParserRuleContext, len(ctxStack))
 	copy(snapshot, ctxStack)
 	return snapshot
@@ -602,7 +532,7 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 			return fmt.Sprintf("(seekMatchStart end (%s) %s)", currentCtx.String(), formatResult(bestMatch))
 		})
 	}()
-	tempCtxStack := m.Self.GetCtxStack()
+	tempCtxStack := m.ctxStack
 	func() {
 		defer func() {
 			if r := recover(); r != nil {
@@ -613,7 +543,7 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 		}()
 		bestMatch = m.seekMatchInSubTree(currentCtx, 1, 0, true)
 	}()
-	m.Self.SetCtxStack(tempCtxStack)
+	m.ctxStack = tempCtxStack
 
 	return bestMatch
 }
@@ -627,35 +557,34 @@ func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common
 			return fmt.Sprintf("(seekMatchInSubTree end (%s %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, formatBool(isEntryPoint), formatResult(result))
 		})
 	}()
-	tempCtxStack := m.Self.GetCtxStack()
-	m.Self.SetCtxStack(m.getCtxStackSnapshot())
-	budget := m.Self.searchBudget()
-	budget.enter()
+	tempCtxStack := m.ctxStack
+	m.ctxStack = m.getCtxStackSnapshot()
+	m.budget.enter()
 	result = m.Self.SeekMatch(currentCtx, lookahead, currentDepth, isEntryPoint)
-	budget.nesting--
-	m.Self.SetCtxStack(tempCtxStack)
+	m.budget.nesting--
+	m.ctxStack = tempCtxStack
 	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) StartContext(context common.ParserRuleContext) {
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(StartContext start %s)", context.String()) })
-	ctxStack := m.Self.GetCtxStack()
-	m.Self.SetCtxStack(append(ctxStack, context))
+	ctxStack := m.ctxStack
+	m.ctxStack = append(ctxStack, context)
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(StartContext end (%s))", context.String()) })
 }
 
 func (m *abstractParserErrorHandlerMethods) EndContext() {
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(EndContext start)" })
-	ctxStack := m.Self.GetCtxStack()
-	m.Self.SetCtxStack(ctxStack[:len(ctxStack)-1])
+	ctxStack := m.ctxStack
+	m.ctxStack = ctxStack[:len(ctxStack)-1]
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(EndContext end)" })
 }
 
 func (m *abstractParserErrorHandlerMethods) SwitchContext(context common.ParserRuleContext) {
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(SwitchContext start %s)", context.String()) })
-	ctxStack := m.Self.GetCtxStack()
+	ctxStack := m.ctxStack
 	ctxStack = ctxStack[:len(ctxStack)-1]
-	m.Self.SetCtxStack(append(ctxStack, context))
+	m.ctxStack = append(ctxStack, context)
 	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(SwitchContext end)" })
 }
 
@@ -664,7 +593,7 @@ func (m *abstractParserErrorHandlerMethods) GetParentContext() (result common.Pa
 	defer func() {
 		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(GetParentContext end %s)", result.String()) })
 	}()
-	ctxStack := m.Self.GetCtxStack()
+	ctxStack := m.ctxStack
 	return ctxStack[len(ctxStack)-1]
 }
 
@@ -673,13 +602,13 @@ func (m *abstractParserErrorHandlerMethods) GetGrandParentContext() (result comm
 	defer func() {
 		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(GetGrandParentContext end %s)", result.String()) })
 	}()
-	ctxStack := m.Self.GetCtxStack()
+	ctxStack := m.ctxStack
 	parent := ctxStack[len(ctxStack)-1]
 	ctxStack = ctxStack[:len(ctxStack)-1]
 
 	grandParent := ctxStack[len(ctxStack)-1]
 
-	m.Self.SetCtxStack(append(ctxStack, parent))
+	m.ctxStack = append(ctxStack, parent)
 	return grandParent
 }
 
@@ -690,7 +619,7 @@ func (m *abstractParserErrorHandlerMethods) HasAncestorContext(context common.Pa
 			return fmt.Sprintf("(HasAncestorContext end (%s) %s)", context.String(), formatBool(result))
 		})
 	}()
-	ctxStack := m.Self.GetCtxStack()
+	ctxStack := m.ctxStack
 	return slices.Contains(ctxStack, context)
 }
 
@@ -699,7 +628,7 @@ func (m *abstractParserErrorHandlerMethods) GetContextStack() (result []common.P
 	defer func() {
 		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(GetContextStack end %s)", formatContextStack(result)) })
 	}()
-	return m.Self.GetCtxStack()
+	return m.ctxStack
 }
 
 func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead int, currentDepth int, currentMatches int, alternativeRules []common.ParserRuleContext, isEntryPoint bool) (result *recoveryResult) {
@@ -713,11 +642,10 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 	}()
 	results := make([][]*recoveryResult, lookaheadLimit)
 	bestMatchIndex := 0
-	budget := m.Self.searchBudget()
-	nesting := budget.nesting
+	nesting := m.budget.nesting
 
 	for _, rule := range alternativeRules {
-		tempCtxStack := m.Self.GetCtxStack()
+		tempCtxStack := m.ctxStack
 		var result *recoveryResult
 		shouldContinue := false
 		func() {
@@ -729,8 +657,8 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 			}()
 			result = m.seekMatchInSubTree(rule, lookahead, currentDepth, isEntryPoint)
 		}()
-		m.Self.SetCtxStack(tempCtxStack)
-		budget.nesting = nesting
+		m.ctxStack = tempCtxStack
+		m.budget.nesting = nesting
 
 		if shouldContinue {
 			continue
@@ -837,8 +765,8 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common
 			insertionResult.pushFix(action)
 			fixedPathResult = insertionResult
 		} else {
-			token := m.Self.GetTokenReader().PeekN(lookahead)
-			action = newSolutionWithDepth(actionRemove, currentCtx, token.Kind(), m.Self.GetTokenReader().builder.Text(token), currentDepth)
+			token := m.tokenReader.PeekN(lookahead)
+			action = newSolutionWithDepth(actionRemove, currentCtx, token.Kind(), m.tokenReader.builder.Text(token), currentDepth)
 			deletionResult.pushFix(action)
 			fixedPathResult = deletionResult
 		}
@@ -847,8 +775,8 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common
 		insertionResult.pushFix(action)
 		fixedPathResult = insertionResult
 	} else {
-		token := m.Self.GetTokenReader().PeekN(lookahead)
-		action = newSolutionWithDepth(actionRemove, currentCtx, token.Kind(), m.Self.GetTokenReader().builder.Text(token), currentDepth)
+		token := m.tokenReader.PeekN(lookahead)
+		action = newSolutionWithDepth(actionRemove, currentCtx, token.Kind(), m.tokenReader.builder.Text(token), currentDepth)
 		deletionResult.pushFix(action)
 		fixedPathResult = deletionResult
 	}
@@ -856,7 +784,6 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common
 }
 
 type ballerinaParserErrorHandler struct {
-	abstractParserErrorHandlerBase
 	abstractParserErrorHandlerMethods
 }
 
@@ -1108,12 +1035,11 @@ var (
 	optionalParenthesizedArgList                   = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN, common.PARSER_RULE_CONTEXT_OPEN_BRACE}
 )
 
-func newBallerinaParserErrorHandlerFromTokenReader(tokenReader *tokenReader) ballerinaParserErrorHandler {
-	this := ballerinaParserErrorHandler{
-		abstractParserErrorHandlerBase: *newAbstractParserErrorHandlerBase(tokenReader),
-	}
-	this.Self = &this
-	return this
+func newBallerinaParserErrorHandlerFromTokenReader(tokenReader *tokenReader) *ballerinaParserErrorHandler {
+	b := &ballerinaParserErrorHandler{}
+	b.abstractParserErrorHandlerBase = newAbstractParserErrorHandlerBase(tokenReader)
+	b.Self = b
+	return b
 }
 
 func (b *ballerinaParserErrorHandler) isEndOfObjectTypeNode(nextLookahead int) bool {

@@ -37,8 +37,7 @@ func newXMLParser(tokenReader *tokenReader) *xmlParser {
 		insertedToken:        build.TransientNode{},
 		builder:              tokenReader.builder,
 	}
-	errorHandler := newXMLParserErrorHandlerFromTokenReader(tokenReader)
-	p.errorHandler = &errorHandler
+	p.errorHandler = newXMLParserErrorHandlerFromTokenReader(tokenReader)
 	return p
 }
 
@@ -50,9 +49,7 @@ func (p *xmlParser) reset(interpolationExprs []build.TransientNode) {
 	p.insertedToken = build.TransientNode{}
 	p.interpolationExprs = interpolationExprs
 	p.interpIdx = 0
-	handler := p.errorHandler.(*xmlParserErrorHandler)
-	handler.resetState()
-	handler.Self.(*xmlParserErrorHandler).resetState()
+	p.errorHandler.(*xmlParserErrorHandler).resetState()
 }
 
 func (p *xmlParser) Parse() build.TransientNode {

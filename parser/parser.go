@@ -325,8 +325,7 @@ func newBallerinaParserFromTokenReader(tokenReader *tokenReader) ballerinaParser
 		ctx:                  tokenReader.ctx,
 		location:             tokenReader.location,
 	}
-	errorHandler := newBallerinaParserErrorHandlerFromTokenReader(this.tokenReader)
-	this.errorHandler = &errorHandler
+	this.errorHandler = newBallerinaParserErrorHandlerFromTokenReader(this.tokenReader)
 	return this
 }
 

@@ -55,15 +55,13 @@ var (
 )
 
 type xmlParserErrorHandler struct {
-	abstractParserErrorHandlerBase
 	abstractParserErrorHandlerMethods
 }
 
-func newXMLParserErrorHandlerFromTokenReader(tokenReader *tokenReader) xmlParserErrorHandler {
-	p := xmlParserErrorHandler{
-		abstractParserErrorHandlerBase: *newAbstractParserErrorHandlerBase(tokenReader),
-	}
-	p.Self = &p
+func newXMLParserErrorHandlerFromTokenReader(tokenReader *tokenReader) *xmlParserErrorHandler {
+	p := &xmlParserErrorHandler{}
+	p.abstractParserErrorHandlerBase = newAbstractParserErrorHandlerBase(tokenReader)
+	p.Self = p
 	return p
 }
 
