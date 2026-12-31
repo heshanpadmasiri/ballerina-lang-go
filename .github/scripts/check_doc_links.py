@@ -254,8 +254,7 @@ def markdown_anchors(path: Path) -> set[str]:
 
 def markdown_text_anchors(text: str) -> set[str]:
     lines = markdown_text_lines(text)
-    anchors = set()
-    collect_html_anchors(text.expandtabs(4).splitlines(), anchors)
+    anchors = html_anchors_in_markdown(text)
     slug_counts: dict[str, int] = {}
     previous: tuple[int, str] | None = None
     for number, line in lines:
@@ -286,40 +285,100 @@ def attribute_values(attributes: str, names: tuple[str, ...], quoted_only: bool)
     return values - {""}
 
 
-def collect_html_anchors(lines: list[str], anchors: set[str]) -> bool:
-    """Add the lower-cased ids of the HTML elements in Markdown lines, and the names of the <a> elements, to anchors.
+def html_anchors_in_markdown(text: str) -> set[str]:
+    """Return the lower-cased ids of the HTML elements in Markdown text, and the names of its <a> elements."""
+    anchors = set()
+    for is_html_block, lines in markdown_blocks(text.expandtabs(4).splitlines()):
+        if is_html_block:
+            anchors |= html_block_anchors("\n".join(lines))
+        else:
+            for inline_text in inline_texts(lines):
+                anchors |= inline_html_anchors(inline_text)
+    return anchors
 
-    The lines are split into blocks as in the CommonMark specification. Return whether they end in a paragraph
-    that a following line can continue.
+
+def markdown_blocks(lines: list[str]) -> list[tuple[bool, list[str]]]:
+    """Return the HTML blocks (True) and the paragraphs and headings (False) in Markdown lines, without code blocks.
+
+    The lines are split into blocks as in the CommonMark specification, and lose the markers and the indentation of
+    the block quotes and list items around them.
     """
-    in_paragraph = False
-    index = 0
-    while index < len(lines):
-        start = index
-        line = lines[start]
-        index += 1
-        in_paragraph = False
-        if not line.strip() or line.startswith(CODE_INDENT):
+    blocks: list[tuple[bool, list[str]]] = []
+    # The open block quotes (None) and list items (the width of their indentation), outermost first.
+    containers: list[int | None] = []
+    in_empty_item = False
+    paragraph: list[str] | None = None
+    html_block: list[str] | None = None
+    html_block_end: re.Pattern[str] | None = None
+    fence: str | None = None
+    for line in lines:
+        depth, line = enter_containers(line, containers)
+        is_inside = depth == len(containers)
+        if in_empty_item and is_inside and not line:
+            containers.pop()
+            depth -= 1
+        in_empty_item = False
+        if fence and is_inside:
+            marker = FENCE_RE.match(line)
+            if marker and closes_fence(fence, marker):
+                fence = None
+            continue
+        if html_block is not None and is_inside and (line or html_block_end):
+            html_block.append(line)
+            if html_block_end and html_block_end.search(line):
+                html_block = None
+            continue
+        if paragraph is not None and is_inside and SETEXT_UNDERLINE_RE.match(line):
+            paragraph = None
+            continue
+        fence = html_block = None
+        while starts_block(line, in_paragraph=paragraph is not None and is_inside):
+            paragraph = None
+            del containers[depth:]
+            quote = BLOCK_QUOTE_RE.match(line)
+            item = None if THEMATIC_BREAK_RE.match(line) else LIST_ITEM_RE.match(line)
+            if not quote and not item:
+                break
+            containers.append(None if quote else item.end() if item["empty"] is None else len(line.rstrip()) + 1)
+            depth += 1
+            in_empty_item = item is not None and item["empty"] is not None
+            line = line[(quote or item).end():]
+        else:
+            # The line starts no other block: it is blank, indented code or part of a paragraph.
+            if not line.strip():
+                paragraph = None
+            if paragraph is not None:
+                paragraph.append(line)
+                continue
+            del containers[depth:]
+            if line.strip() and not line.startswith(CODE_INDENT):
+                paragraph = [line]
+                blocks.append((False, paragraph))
             continue
         fence = opening_fence(line)
-        html_block = html_block_start(line, HTML_BLOCKS)
-        if fence:
-            index = fenced_code_end(lines, index, fence)
-        elif html_block:
-            index = html_block_end(lines, start, html_block[1])
-            anchors |= html_block_anchors("\n".join(lines[start:index]))
+        html_start = html_block_start(line, HTML_BLOCKS)
+        if html_start:
+            html_block = [line]
+            html_block_end = html_start[1]
+            blocks.append((True, html_block))
+            if html_block_end and html_block_end.search(line):
+                html_block = None
         elif HEADING_RE.match(line):
-            anchors |= inline_html_anchors(line)
-        elif THEMATIC_BREAK_RE.match(line):
-            continue
-        elif BLOCK_QUOTE_RE.match(line) or LIST_ITEM_RE.match(line):
-            content, index = container_content(lines, start)
-            in_paragraph = collect_html_anchors(content, anchors)
+            blocks.append((False, [line]))
+    return blocks
+
+
+def enter_containers(line: str, containers: list[int | None]) -> tuple[int, str]:
+    """Return how many of the open containers a line is inside, and the line without their markers and indentation."""
+    for depth, width in enumerate(containers):
+        quote = BLOCK_QUOTE_RE.match(line)
+        if width is None and quote:
+            line = line[quote.end():]
+        elif width is not None and not line[:width].strip() and (len(line) > width or not line.strip()):
+            line = line[width:]
         else:
-            index, in_paragraph = paragraph_end(lines, index)
-            for text in inline_texts(lines[start:index]):
-                anchors |= inline_html_anchors(text)
-    return in_paragraph
+            return depth, line
+    return len(containers), line if line.strip() else ""
 
 
 def starts_block(line: str, in_paragraph: bool) -> bool:
@@ -346,71 +405,10 @@ def opening_fence(line: str) -> str | None:
     return marker.group(1)
 
 
-def fenced_code_end(lines: list[str], index: int, fence: str) -> int:
-    for end in range(index, len(lines)):
-        marker = FENCE_RE.match(lines[end])
-        if marker and closes_fence(fence, marker):
-            return end + 1
-    return len(lines)
-
-
 def html_block_start(
     line: str, blocks: tuple[tuple[re.Pattern[str], re.Pattern[str] | None], ...]
 ) -> tuple[re.Pattern[str], re.Pattern[str] | None] | None:
     return next((block for block in blocks if block[0].match(line)), None)
-
-
-def html_block_end(lines: list[str], start: int, end_re: re.Pattern[str] | None) -> int:
-    for index in range(start, len(lines)):
-        if end_re is None and not lines[index].strip():
-            return index
-        if end_re is not None and end_re.search(lines[index]):
-            return index + 1
-    return len(lines)
-
-
-def paragraph_end(lines: list[str], index: int) -> tuple[int, bool]:
-    """Return the end of the paragraph or setext heading before index, and whether a later line can continue it."""
-    while index < len(lines) and lines[index].strip():
-        if SETEXT_UNDERLINE_RE.match(lines[index]):
-            return index + 1, False
-        if starts_block(lines[index], in_paragraph=True):
-            break
-        index += 1
-    return index, True
-
-
-def container_content(lines: list[str], start: int) -> tuple[list[str], int]:
-    """Return the lines inside the block quote or list item at start, without its markers, and its end."""
-    quote = BLOCK_QUOTE_RE.match(lines[start])
-    item = LIST_ITEM_RE.match(lines[start])
-    width = 0
-    if quote is None:
-        width = item.end() if item["empty"] is None else len(lines[start].rstrip()) + 1
-    content = [lines[start][quote.end() if quote else width:]]
-    index = start + 1
-    if quote is None and item["empty"] is not None and index < len(lines) and not lines[index].strip():
-        return content, index
-    after_lazy_line = False
-    for line in lines[index:]:
-        marker = BLOCK_QUOTE_RE.match(line)
-        if quote and marker:
-            content.append(line[marker.end():])
-            after_lazy_line = False
-        elif quote is None and not line[:width].strip():
-            content.append(line[width:])
-            after_lazy_line = False
-        elif (
-            line.strip()
-            and not starts_block(line, in_paragraph=False)
-            and (after_lazy_line or collect_html_anchors(content, set()))
-        ):
-            content.append(line)
-            after_lazy_line = True
-        else:
-            break
-        index += 1
-    return content, index
 
 
 def inline_texts(lines: list[str]) -> list[str]:

@@ -155,6 +155,8 @@ class CheckDocLinksTest(unittest.TestCase):
             "- the ` char\n- use `<b id='fake'>` here\n": set(),
             "# The ` key\n<b id='api'>x</b> is ` too\n": {"api"},
             "> Run `go\nbuild` <b id='api'></b> or `go test`\n": {"api"},
+            "> - Text\n      <h2\n  id='api'>T</h2>\n": {"api"},
+            "> Use `go\n===\n<b id='fake'>` here\n": set(),
             "| ` | <b id='api'></b> |\n|---|---|\n| ` | `<b id='fake'>` |\n": {"api"},
             "Use <b title=\"x> here.\n\nThe \" id='fake'> foo\n": set(),
             "<span>\nA ` tick <b id='api'></b> and ` tick\n</span>\n": {"api"},
@@ -162,9 +164,11 @@ class CheckDocLinksTest(unittest.TestCase):
         }
         for text, anchors in cases.items():
             with self.subTest(text=text):
-                collected = set()
-                check_doc_links.collect_html_anchors(text.splitlines(), collected)
-                self.assertEqual(collected, anchors)
+                self.assertEqual(check_doc_links.html_anchors_in_markdown(text), anchors)
+
+    def test_deeply_nested_block_quotes_are_split_in_one_pass(self):
+        text = ("> " * 2000 + "x\n" + "y\n" * 30) + "\n<b id='api'></b>\n"
+        self.assertEqual(check_doc_links.html_anchors_in_markdown(text), {"api"})
 
     def test_tags_that_are_not_rendered_as_html_are_not_anchors(self):
         for text in (
