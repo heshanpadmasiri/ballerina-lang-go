@@ -1,0 +1,75 @@
+-- unclosed-byte-array-in-transaction-e.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+function f() {
+transaction {
+    @A {a: base16 `aa} v = a {}`; // @error
+    check commit; // @error
+}
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 23:1) f (position 17:10 17:11) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:14 23:1)
+      (bad-stmt transaction (position 18:1 22:1) (tokens ("transaction" 18:1 18:12) ("{" 18:13 18:14) ("@" 19:5 19:6) ("{" 19:8 19:9) (":" 19:10 19:11) ("base16" 19:12 19:18) ("`" 19:19 19:20) ("`" 19:32 19:33) ("check" 20:5 20:10) ("commit" 20:11 20:17) (";" 20:17 20:18) ("}" 21:1 21:2))))))
+-- stderr --
+error[SYNTAX_ERROR]: annotation not attached to a construct
+  --> unclosed-byte-array-in-transaction-e.bal:19:5
+   |
+19 |     @A {a: base16 `aa} v = a {}`; // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[SYNTAX_ERROR]: invalid base16 content in byte array literal
+  --> unclosed-byte-array-in-transaction-e.bal:19:20
+   |
+19 |     @A {a: base16 `aa} v = a {}`; // @error
+   |                    ^^^^^^^^^^^^
+
+error[SYNTAX_ERROR]: invalid expression statement
+  --> unclosed-byte-array-in-transaction-e.bal:19:5
+   |
+19 |     @A {a: base16 `aa} v = a {}`; // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |     check commit; // @error
+   |
+
+error[SYNTAX_ERROR]: invalid token
+  --> unclosed-byte-array-in-transaction-e.bal:19:33
+   |
+19 |     @A {a: base16 `aa} v = a {}`; // @error
+   |                                 ^
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> unclosed-byte-array-in-transaction-e.bal:19:33
+   |
+19 |     @A {a: base16 `aa} v = a {}`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing object constructor expression
+  --> unclosed-byte-array-in-transaction-e.bal:19:5
+   |
+19 |     @A {a: base16 `aa} v = a {}`; // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> unclosed-byte-array-in-transaction-e.bal:20:1
+   |
+20 |     check commit; // @error
+   |

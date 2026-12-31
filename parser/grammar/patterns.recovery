@@ -1,0 +1,42 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Binding patterns and match patterns.
+
+fragment after-binding-pattern($in-variable-declaration) =
+    when(
+        in FOREACH_STMT, QUERY_EXPRESSION, JOIN_CLAUSE:        => IN_KEYWORD
+      | in let-variable, ASSIGNMENT_STMT, GROUP_BY_CLAUSE:     => ASSIGN_OP
+      | in VAR_DECL_STMT, ASSIGNMENT_OR_VAR_DECL_STMT:         $in-variable-declaration
+      | in AMBIGUOUS_STMT:                                     <switch VAR_DECL_STMT> $in-variable-declaration
+      | in ON_FAIL_CLAUSE:                                     => BLOCK_STMT
+      | in LIST_BINDING_PATTERN, STMT_START_BRACKETED_LIST, BRACKETED_LIST: => LIST_BINDING_PATTERN_MEMBER_END
+      | in MAPPING_BINDING_PATTERN, MAPPING_BP_OR_MAPPING_CONSTRUCTOR: => MAPPING_BINDING_PATTERN_END
+      | in ERROR_BINDING_PATTERN:                              => ERROR_FIELD_BINDING_PATTERN_END
+      | else:                                                  after-match-pattern
+    ) ;
+
+fragment after-structured-binding-pattern =
+    after-binding-pattern( in-variable-declaration: => ASSIGN_OP ) ;
+
+fragment after-match-pattern =
+    when(
+        in MATCH_PATTERN:                                => MATCH_PATTERN_LIST_MEMBER_RHS
+      | in LIST_MATCH_PATTERN:                           => LIST_MATCH_PATTERN_MEMBER_RHS
+      | in MAPPING_MATCH_PATTERN:                        => FIELD_MATCH_PATTERN_MEMBER_RHS
+      | in ERROR_ARG_LIST_MATCH_PATTERN_FIRST_ARG:       <end> => ERROR_MESSAGE_MATCH_PATTERN_END
+      | in ERROR_MATCH_PATTERN, NAMED_ARG_MATCH_PATTERN: => ERROR_FIELD_MATCH_PATTERN_RHS
+      | else:                                            => OPTIONAL_MATCH_GUARD
+    ) ;
