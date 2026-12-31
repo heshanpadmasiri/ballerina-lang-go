@@ -285,6 +285,12 @@ type packageTypeResolver struct {
 	span context.TraceSpan
 
 	deferredTypeChecks []deferredTypeCheck
+	// definingTypes is set while the type and class definitions of the module are resolved. Definitions can
+	// refer to each other, so a symbol may not have all its members before it is cleared.
+	definingTypes bool
+	// includedRecordChecks has the checks of included record parameters met while definingTypes is set. They
+	// need the members of the records.
+	includedRecordChecks []func()
 }
 
 func (t *packageTypeResolver) deferAnnotationSite(site ast.BLangNode) bool {
@@ -1190,6 +1196,43 @@ func resolveFunctionBody(p *packageTypeResolver, fn common.FunctionDecl, private
 	return ft
 }
 
+// finishTypeDefinitions does the work that needs every type and class definition of the module to be resolved.
+func (t *packageTypeResolver) finishTypeDefinitions(pkg *ast.BLangPackage) {
+	t.definingTypes = false
+	// The members taken from another definition may date from before that one was complete. This only updates the
+	// members of type definitions. A record, object or class type that was built from an incomplete inclusion stays
+	// incomplete.
+	finished := make(map[model.SymbolRef]bool)
+	var finish func(ref model.SymbolRef)
+	finish = func(ref model.SymbolRef) {
+		defn, ok := t.typeDefnNodes[ref]
+		if !ok || finished[ref] || semtypes.IsZero(t.symbolType(ref)) {
+			return
+		}
+		finished[ref] = true
+		switch td := t.typeData(defn).TypeDescriptor.(type) {
+		case *ast.BLangRecordType:
+			for _, inclusion := range td.Inclusions {
+				finish(inclusion)
+			}
+		case *ast.BLangObjectType:
+			for _, inclusion := range td.Inclusions {
+				finish(inclusion)
+			}
+		case *ast.BLangUserDefinedType:
+			finish(td.Symbol())
+		}
+		setTypeSymbolMembers(t, defn)
+	}
+	for _, defn := range common.DeclaredNodes(pkg.TypeDefinitions) {
+		finish(defn.Symbol())
+	}
+	for _, check := range t.includedRecordChecks {
+		check()
+	}
+	t.includedRecordChecks = nil
+}
+
 func (t *packageTypeResolver) resolveTopLevelTypes(pkg *ast.BLangPackage) {
 	t.resolution.collectingModuleTypes = true
 	t.annotationSitesDeferred = true
@@ -1216,12 +1259,14 @@ func (t *packageTypeResolver) resolveTopLevelTypes(pkg *ast.BLangPackage) {
 
 	// A top-level node that fails to resolve has no type; the rest are still resolved so each reports its own
 	// diagnostics.
+	t.definingTypes = true
 	for _, defn := range common.DeclaredNodes(pkg.TypeDefinitions) {
 		t.ensureResolved(defn.Symbol())
 	}
 	for _, classDef := range common.DeclaredNodes(pkg.ClassDefinitions) {
 		t.ensureResolved(classDef.Symbol())
 	}
+	t.finishTypeDefinitions(pkg)
 	for _, annotation := range common.DeclaredNodes(pkg.Annotations) {
 		resolveAnnotationDeclaration(t, annotation)
 	}
@@ -2290,6 +2335,10 @@ func finalizeResolvedFunctionSignature(t typeResolver, fn ast.FunctionSignature)
 
 func finalizeFunctionSignature(t typeResolver, fn ast.FunctionSignature, sig model.UntypedFunctionSignature, ref model.FunctionSignatureRef, paramTypes []semtypes.SemType) bool {
 	setDefaultableParamFnSignatures(t, sig, paramTypes, fn.GetPosition())
+	if pkg := packageResolver(t); pkg != nil && pkg.definingTypes {
+		pkg.includedRecordChecks = append(pkg.includedRecordChecks, func() { validateIncludedRecordParams(pkg, fn, ref, sig) })
+		return true
+	}
 	return validateIncludedRecordParams(t, fn, ref, sig)
 }
 
@@ -2849,14 +2898,15 @@ func resolveTypeDefinition(t typeResolver, defn *ast.BLangTypeDefinition) bool {
 		typeData := t.typeData(defn)
 		typeData.Type = semType
 		t.setTypeData(defn, typeData)
-		addInclusionsToTypeSymbol(t, defn)
 		name := defn.GetName().GetValue()
 		pos := defn.GetPosition()
 		ensureNotEmpty(t, semType, func() {
 			t.semanticError(fmt.Sprintf("type definition %s is empty", name), pos)
 		})
-		return true
 	}
+	// If a member refers back to this type, resolving that member has already set the type of the symbol, but with
+	// incomplete members. Set them again now that all members are resolved.
+	setTypeSymbolMembers(t, defn)
 	return true
 }
 
@@ -2963,9 +3013,9 @@ func appendDistinctErrorAtoms(t typeResolver, semType semtypes.SemType, typeDef 
 	return intersectDistinctAtoms(semType, carrier.DistinctTypeIDs(), semtypes.ErrorDistinct)
 }
 
-// addInclusionsToTypeSymbol addes all the inclusions (both transitive and direct) to the type symbol
-// This should be called only after resolving the underlying type
-func addInclusionsToTypeSymbol(t typeResolver, defn *ast.BLangTypeDefinition) {
+// setTypeSymbolMembers sets the members of the type symbol to the ones that are known so far, both transitive
+// and direct. While module types are being defined some may be missing; see finishTypeDefinitions.
+func setTypeSymbolMembers(t typeResolver, defn *ast.BLangTypeDefinition) {
 	var members []model.InclusionMember
 	typeDesc := t.typeData(defn).TypeDescriptor
 	switch td := typeDesc.(type) {
@@ -2983,9 +3033,7 @@ func addInclusionsToTypeSymbol(t typeResolver, defn *ast.BLangTypeDefinition) {
 	if carrier == nil {
 		return
 	}
-	for _, m := range members {
-		carrier.AddMember(m)
-	}
+	carrier.SetMembers(members)
 }
 
 func copyAliasMembersToTypeSymbol(t typeResolver, aliasRef, targetRef model.SymbolRef) {
@@ -2997,9 +3045,7 @@ func copyAliasMembersToTypeSymbol(t typeResolver, aliasRef, targetRef model.Symb
 		return
 	}
 	targetCarrier := t.getSymbol(targetRef).(model.MemberCarrier)
-	for _, m := range targetCarrier.Members() {
-		aliasCarrier.AddMember(m)
-	}
+	aliasCarrier.SetMembers(targetCarrier.Members())
 }
 
 func addInclusionsToClassSymbol(t typeResolver, classDef *ast.BLangClassDefinition, resources []resourceMember) {
@@ -3007,9 +3053,7 @@ func addInclusionsToClassSymbol(t typeResolver, classDef *ast.BLangClassDefiniti
 	if carrier == nil {
 		return
 	}
-	for _, m := range classMembers(t, classDef, resources) {
-		carrier.AddMember(m)
-	}
+	carrier.SetMembers(classMembers(t, classDef, resources))
 }
 
 func getMemberCarrierFromDefn(t typeResolver, ref model.SymbolRef, pos diagnostics.Location) model.MemberCarrier {

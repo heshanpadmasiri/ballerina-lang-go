@@ -1285,7 +1285,7 @@ func annotationAttachPointBit(point string) (annotationAttachPointSet, bool) {
 // TypeSymbol does not implement this; only RecordSymbol, ClassSymbol, and ObjectTypeSymbol do.
 type MemberCarrier interface {
 	Members() []InclusionMember
-	AddMember(InclusionMember)
+	SetMembers([]InclusionMember)
 }
 
 type ObjectType interface {
@@ -1303,8 +1303,8 @@ type ClassSymbol interface {
 }
 
 func (m *memberHolderBase) Members() []InclusionMember { return m.members }
-func (m *memberHolderBase) AddMember(im InclusionMember) {
-	m.members = append(m.members, im)
+func (m *memberHolderBase) SetMembers(members []InclusionMember) {
+	m.members = members
 }
 
 func (d *distinctTypeBase) DistinctTypeIDs() []int {

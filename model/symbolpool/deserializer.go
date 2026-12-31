@@ -358,9 +358,7 @@ func (sr *symbolReader) readRecordSymbol(space *model.SymbolSpace) {
 	sym.SetType(ty)
 	annotations := sr.readAnnotationValues()
 	fieldAnnotations := sr.readFieldAnnotationValues()
-	for _, m := range sr.readInclusionMembers(space) {
-		sym.AddMember(m)
-	}
+	sym.SetMembers(sr.readInclusionMembers(space))
 	ref := addDeserializedSymbol(space, name, &sym)
 	sr.storeAnnotations(ref, annotations)
 	sr.storeRecordFieldAnnotations(ref, fieldAnnotations)
@@ -371,9 +369,7 @@ func (sr *symbolReader) readObjectTypeSymbol(space *model.SymbolSpace) {
 	sym := model.NewObjectTypeSymbol(name, isPublic, diagnostics.NewBuiltinLocation())
 	sym.SetType(ty)
 	annotations := sr.readAnnotationValues()
-	for _, m := range sr.readInclusionMembers(space) {
-		sym.AddMember(m)
-	}
+	sym.SetMembers(sr.readInclusionMembers(space))
 	ids := sr.readDistinctTypes(space)
 	sym.SetDistinctTypeIDs(ids)
 	sym.SetType(intersectDistinctAtoms(ty, ids, semtypes.ObjectDefinitionDistinct))
@@ -534,9 +530,7 @@ func (sr *symbolReader) readClassSymbol(space *model.SymbolSpace, isNetwork bool
 	}
 	sym.SetType(ty)
 	annotations := sr.readAnnotationValues()
-	for _, m := range sr.readInclusionMembers(space) {
-		sym.AddMember(m)
-	}
+	sym.SetMembers(sr.readInclusionMembers(space))
 	ids := sr.readDistinctTypes(space)
 	sym.SetDistinctTypeIDs(ids)
 	sym.SetType(intersectDistinctAtoms(ty, ids, semtypes.ObjectDefinitionDistinct))
