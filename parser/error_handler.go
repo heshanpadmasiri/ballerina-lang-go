@@ -20,7 +20,6 @@ import (
 	"fmt"
 	"runtime/debug"
 	"slices"
-	"strings"
 
 	debugcommon "github.com/ballerina-nutcracker/ballerina/common"
 	"github.com/ballerina-nutcracker/ballerina/cst"
@@ -33,93 +32,6 @@ func logRecoveredPanic(location string, recovered any) {
 		stackTrace := debug.Stack()
 		return fmt.Sprintf("[parser] recovered panic in %s: %v\n[parser] stack trace:\n%s", location, recovered, stackTrace)
 	})
-}
-
-// ============================================================================
-// String formatting helpers for error recovery tracing
-// ============================================================================
-
-func formatSTToken(builder *build.Builder, token build.TransientNode) string {
-	if !token.IsPresent() {
-		return "nil"
-	}
-	kindStr := token.Kind().StrValue()
-	if kindStr == "" {
-		// For tokens without StrValue (like IDENTIFIER_TOKEN), use a descriptive name
-		switch token.Kind() {
-		case cst.IDENTIFIER_TOKEN:
-			kindStr = "IDENTIFIER_TOKEN"
-		case cst.STRING_LITERAL_TOKEN:
-			kindStr = "STRING_LITERAL_TOKEN"
-		case cst.DECIMAL_INTEGER_LITERAL_TOKEN:
-			kindStr = "DECIMAL_INTEGER_LITERAL_TOKEN"
-		case cst.HEX_INTEGER_LITERAL_TOKEN:
-			kindStr = "HEX_INTEGER_LITERAL_TOKEN"
-		case cst.DECIMAL_FLOATING_POINT_LITERAL_TOKEN:
-			kindStr = "DECIMAL_FLOATING_POINT_LITERAL_TOKEN"
-		case cst.HEX_FLOATING_POINT_LITERAL_TOKEN:
-			kindStr = "HEX_FLOATING_POINT_LITERAL_TOKEN"
-		case cst.INVALID_TOKEN:
-			kindStr = "INVALID_TOKEN"
-		default:
-			kindStr = fmt.Sprintf("TOKEN_%d", token.Kind().Tag())
-		}
-	}
-	return fmt.Sprintf("%s:%s", kindStr, builder.Text(token))
-}
-
-func formatSolution(sol *solution) string {
-	if sol == nil {
-		return "nil"
-	}
-	actionStr := "UNKNOWN"
-	switch sol.Action {
-	case actionInsert:
-		actionStr = "INSERT"
-	case actionRemove:
-		actionStr = "REMOVE"
-	case actionKeep:
-		actionStr = "KEEP"
-	}
-	kindStr := sol.TokenKind.StrValue()
-	if kindStr == "" {
-		kindStr = fmt.Sprintf("KIND_%d", sol.TokenKind.Tag())
-	}
-	return fmt.Sprintf("%s:%s:%s", actionStr, sol.Ctx.String(), kindStr)
-}
-
-func formatContextStack(stack []common.ParserRuleContext) string {
-	if stack == nil {
-		return "nil"
-	}
-	if len(stack) == 0 {
-		return "[]"
-	}
-	parts := make([]string, len(stack))
-	for i, ctx := range stack {
-		parts[i] = ctx.String()
-	}
-	return fmt.Sprintf("[%s]", strings.Join(parts, " "))
-}
-
-func formatBool(b bool) string {
-	if b {
-		return "true"
-	}
-	return "false"
-}
-
-func formatResult(result *recoveryResult) string {
-	if result == nil {
-		return "nil"
-	}
-	solutionStr := formatSolution(result.solution)
-	return fmt.Sprintf("matches:%d removeFixes:%d fixes:%d solution:%s", result.matches, result.removeFixes, len(result.fixes), solutionStr)
-}
-
-func formatResultValue(result recoveryResult) string {
-	solutionStr := formatSolution(result.solution)
-	return fmt.Sprintf("matches:%d removeFixes:%d fixes:%d solution:%s", result.matches, result.removeFixes, len(result.fixes), solutionStr)
 }
 
 // ============================================================================
@@ -373,14 +285,7 @@ func abandonPath(reason string) {
 }
 
 func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) (result *solution) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(Recover start %s %s %s)", currentCtx.String(), formatSTToken(m.tokenReader.builder, nextToken), formatBool(isCompletion))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(Recover end (%s %s %s) %s)", currentCtx.String(), formatSTToken(m.tokenReader.builder, nextToken), formatBool(isCompletion), formatSolution(result))
-		})
-	}()
+	m.logStart("Recover", currentCtx, nextToken, isCompletion)
 
 	m.budget = searchBudget{}
 	currentTokenIndex := m.tokenReader.GetCurrentTokenIndex()
@@ -403,7 +308,9 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 	}
 	if fix != nil {
 		m.applyFix(fix)
-		return fix
+		result = fix
+		m.logEnd("Recover", result, currentCtx, nextToken, isCompletion)
+		return result
 	}
 	// Fail safe. This means we can't find a path to recover.
 	if isCompletion {
@@ -415,7 +322,9 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 			debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "fail safe reached" })
 		}
 	}
-	return m.getFailSafeSolution(currentCtx, nextToken)
+	result = m.getFailSafeSolution(currentCtx, nextToken)
+	m.logEnd("Recover", result, currentCtx, nextToken, isCompletion)
+	return result
 }
 
 // endOfFileFix returns a token to insert where the parser is about to remove the end of the file once more
@@ -435,9 +344,7 @@ func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.Parse
 }
 
 func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(getResolution start %s %s)", currentCtx.String(), formatSTToken(m.tokenReader.builder, nextToken))
-	})
+	m.logStart("getResolution", currentCtx, nextToken)
 	bestMatch := m.seekMatchStart(currentCtx)
 	m.validateSolution(bestMatch, currentCtx, nextToken)
 	var sol *solution
@@ -492,13 +399,10 @@ func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserR
 }
 
 func (m *abstractParserErrorHandlerMethods) ConsumeInvalidToken() (result build.TransientNode) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(ConsumeInvalidToken start)" })
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(ConsumeInvalidToken end %s)", formatSTToken(m.tokenReader.builder, result))
-		})
-	}()
-	return m.tokenReader.Read()
+	m.logStart("ConsumeInvalidToken")
+	result = m.tokenReader.Read()
+	m.logEnd("ConsumeInvalidToken", result)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) applyFix(fix *solution) {
@@ -526,12 +430,7 @@ func (m *abstractParserErrorHandlerMethods) getCtxStackSnapshot() []common.Parse
 }
 
 func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.ParserRuleContext) (bestMatch *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(seekMatchStart start %s)", currentCtx.String()) })
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(seekMatchStart end (%s) %s)", currentCtx.String(), formatResult(bestMatch))
-		})
-	}()
+	m.logStart("seekMatchStart", currentCtx)
 	tempCtxStack := m.ctxStack
 	func() {
 		defer func() {
@@ -545,63 +444,54 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 	}()
 	m.ctxStack = tempCtxStack
 
+	m.logEnd("seekMatchStart", bestMatch, currentCtx)
 	return bestMatch
 }
 
 func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) (result *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(seekMatchInSubTree start %s %d %d %s)", currentCtx.String(), lookahead, currentDepth, formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(seekMatchInSubTree end (%s %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, formatBool(isEntryPoint), formatResult(result))
-		})
-	}()
+	m.logStart("seekMatchInSubTree", currentCtx, lookahead, currentDepth, isEntryPoint)
 	tempCtxStack := m.ctxStack
 	m.ctxStack = m.getCtxStackSnapshot()
 	m.budget.enter()
 	result = m.Self.SeekMatch(currentCtx, lookahead, currentDepth, isEntryPoint)
 	m.budget.nesting--
 	m.ctxStack = tempCtxStack
+	m.logEnd("seekMatchInSubTree", result, currentCtx, lookahead, currentDepth, isEntryPoint)
 	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) StartContext(context common.ParserRuleContext) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(StartContext start %s)", context.String()) })
+	m.logStart("StartContext", context)
 	ctxStack := m.ctxStack
 	m.ctxStack = append(ctxStack, context)
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(StartContext end (%s))", context.String()) })
+	m.logEnd("StartContext", nil, context)
 }
 
 func (m *abstractParserErrorHandlerMethods) EndContext() {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(EndContext start)" })
+	m.logStart("EndContext")
 	ctxStack := m.ctxStack
 	m.ctxStack = ctxStack[:len(ctxStack)-1]
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(EndContext end)" })
+	m.logEnd("EndContext", nil)
 }
 
 func (m *abstractParserErrorHandlerMethods) SwitchContext(context common.ParserRuleContext) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(SwitchContext start %s)", context.String()) })
+	m.logStart("SwitchContext", context)
 	ctxStack := m.ctxStack
 	ctxStack = ctxStack[:len(ctxStack)-1]
 	m.ctxStack = append(ctxStack, context)
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(SwitchContext end)" })
+	m.logEnd("SwitchContext", nil)
 }
 
 func (m *abstractParserErrorHandlerMethods) GetParentContext() (result common.ParserRuleContext) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(GetParentContext start)" })
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(GetParentContext end %s)", result.String()) })
-	}()
+	m.logStart("GetParentContext")
 	ctxStack := m.ctxStack
-	return ctxStack[len(ctxStack)-1]
+	result = ctxStack[len(ctxStack)-1]
+	m.logEnd("GetParentContext", result)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) GetGrandParentContext() (result common.ParserRuleContext) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(GetGrandParentContext start)" })
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(GetGrandParentContext end %s)", result.String()) })
-	}()
+	m.logStart("GetGrandParentContext")
 	ctxStack := m.ctxStack
 	parent := ctxStack[len(ctxStack)-1]
 	ctxStack = ctxStack[:len(ctxStack)-1]
@@ -609,37 +499,28 @@ func (m *abstractParserErrorHandlerMethods) GetGrandParentContext() (result comm
 	grandParent := ctxStack[len(ctxStack)-1]
 
 	m.ctxStack = append(ctxStack, parent)
-	return grandParent
+	result = grandParent
+	m.logEnd("GetGrandParentContext", result)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) HasAncestorContext(context common.ParserRuleContext) (result bool) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(HasAncestorContext start %s)", context.String()) })
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(HasAncestorContext end (%s) %s)", context.String(), formatBool(result))
-		})
-	}()
+	m.logStart("HasAncestorContext", context)
 	ctxStack := m.ctxStack
-	return slices.Contains(ctxStack, context)
+	result = slices.Contains(ctxStack, context)
+	m.logEnd("HasAncestorContext", result, context)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) GetContextStack() (result []common.ParserRuleContext) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "(GetContextStack start)" })
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return fmt.Sprintf("(GetContextStack end %s)", formatContextStack(result)) })
-	}()
-	return m.ctxStack
+	m.logStart("GetContextStack")
+	result = m.ctxStack
+	m.logEnd("GetContextStack", result)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead int, currentDepth int, currentMatches int, alternativeRules []common.ParserRuleContext, isEntryPoint bool) (result *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(seekInAlternativesPaths start %d %d %d %s %s)", lookahead, currentDepth, currentMatches, formatContextStack(alternativeRules), formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(seekInAlternativesPaths end (%d %d %d %s %s) %s)", lookahead, currentDepth, currentMatches, formatContextStack(alternativeRules), formatBool(isEntryPoint), formatResult(result))
-		})
-	}()
+	m.logStart("seekInAlternativesPaths", lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
 	results := make([][]*recoveryResult, lookaheadLimit)
 	bestMatchIndex := 0
 	nesting := m.budget.nesting
@@ -665,7 +546,9 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 		}
 
 		if m.hasFoundBestAlternative(result) {
-			return m.getFinalResult(currentMatches, result)
+			result = m.getFinalResult(currentMatches, result)
+			m.logEnd("seekInAlternativesPaths", result, lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
+			return result
 		}
 		similarResults := results[result.matches]
 		if similarResults == nil {
@@ -697,7 +580,9 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 			bestMatch = currentMatch
 		}
 	}
-	return m.getFinalResult(currentMatches, bestMatch)
+	result = m.getFinalResult(currentMatches, bestMatch)
+	m.logEnd("seekInAlternativesPaths", result, lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) hasFoundBestAlternative(result *recoveryResult) bool {
@@ -711,45 +596,28 @@ func (m *abstractParserErrorHandlerMethods) hasFoundBestAlternative(result *reco
 }
 
 func (m *abstractParserErrorHandlerMethods) getFinalResult(currentMatches int, bestMatch *recoveryResult) (result *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(getFinalResult start %d %s)", currentMatches, formatResult(bestMatch))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(getFinalResult end (%d %s) %s)", currentMatches, formatResult(bestMatch), formatResult(result))
-		})
-	}()
+	m.logStart("getFinalResult", currentMatches, bestMatch)
 	bestMatch.matches += currentMatches
-	return bestMatch
+	result = bestMatch
+	m.logEnd("getFinalResult", result, currentMatches, bestMatch)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) fixAndContinue(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(fixAndContinue start %s %d %d %d %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(fixAndContinue end (%s %d %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint), formatResult(result))
-		})
-	}()
+	m.logStart("fixAndContinue", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	fixedPathResult := m.fixAndContinueCore(currentCtx, lookahead, currentDepth)
 	if isEntryPoint {
 		fixedPathResult.solution = fixedPathResult.peekFix()
 	} else {
 		fixedPathResult.solution = newSolutionWithDepth(actionKeep, currentCtx, m.Self.GetExpectedTokenKind(currentCtx), currentCtx.String(), -1)
 	}
-	return m.getFinalResult(matchingRulesCount, fixedPathResult)
+	result = m.getFinalResult(matchingRulesCount, fixedPathResult)
+	m.logEnd("fixAndContinue", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	return result
 }
 
 func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common.ParserRuleContext, lookahead int, currentDepth int) (fixedPathResult *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(fixAndContinueCore start %s %d %d)", currentCtx.String(), lookahead, currentDepth)
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(fixAndContinueCore end (%s %d %d) %s)", currentCtx.String(), lookahead, currentDepth, formatResult(fixedPathResult))
-		})
-	}()
+	m.logStart("fixAndContinueCore", currentCtx, lookahead, currentDepth)
 	deletionResult := m.seekMatchInSubTree(currentCtx, lookahead+1, currentDepth+1, false)
 	nextCtx := m.Self.GetNextRule(currentCtx, lookahead)
 	insertionResult := m.seekMatchInSubTree(nextCtx, lookahead, currentDepth+1, false)
@@ -780,6 +648,7 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common
 		deletionResult.pushFix(action)
 		fixedPathResult = deletionResult
 	}
+	m.logEnd("fixAndContinueCore", fixedPathResult, currentCtx, lookahead, currentDepth)
 	return fixedPathResult
 }
 
@@ -1067,14 +936,7 @@ func (b *ballerinaParserErrorHandler) isEndOfObjectTypeNode(nextLookahead int) b
 }
 
 func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) (result *recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(SeekMatch start %s %d %d %s)", currentCtx.String(), lookahead, currentDepth, formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(SeekMatch end (%s %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, formatBool(isEntryPoint), formatResult(result))
-		})
-	}()
+	b.logStart("SeekMatch", currentCtx, lookahead, currentDepth, isEntryPoint)
 	var hasMatch bool
 	var skipRule bool
 	matchingRulesCount := 0
@@ -1315,13 +1177,16 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 			if b.HasAlternativePaths(currentCtx) {
 				result := b.seekMatchInAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
 					isEntryPoint)
+				b.logEnd("SeekMatch", &result, currentCtx, lookahead, currentDepth, isEntryPoint)
 				return &result
 			}
 			skipRule = true
 			hasMatch = true
 		}
 		if !hasMatch {
-			return b.fixAndContinue(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+			result = b.fixAndContinue(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+			b.logEnd("SeekMatch", result, currentCtx, lookahead, currentDepth, isEntryPoint)
+			return result
 		}
 		if !skipRule {
 			currentDepth++
@@ -1333,6 +1198,7 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 	}
 	result = newResult(make([]*solution, 0), matchingRulesCount)
 	result.solution = newSolutionWithDepth(actionKeep, currentCtx, cst.NONE, currentCtx.String(), -1)
+	b.logEnd("SeekMatch", result, currentCtx, lookahead, currentDepth, isEntryPoint)
 	return result
 }
 
@@ -2150,14 +2016,7 @@ func (b *ballerinaParserErrorHandler) getShortestAlternative(currentCtx common.P
 }
 
 func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(seekMatchInAlternativePaths start %s %d %d %d %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(seekMatchInAlternativePaths end (%s %d %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint), formatResultValue(result))
-		})
-	}()
+	b.logStart("seekMatchInAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
 	case common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE:
@@ -2216,7 +2075,9 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
 		if !b.isInTypeDescContext() {
 			abandonPath("assertion failed")
-			return recoveryResult{}
+			result = recoveryResult{}
+			b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+			return result
 		}
 		alternativeRules = typeDescriptors
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_WITHOUT_ISOLATED:
@@ -2397,27 +2258,26 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 	case common.PARSER_RULE_CONTEXT_TUPLE_MEMBER:
 		alternativeRules = tupleMember
 	default:
-		return b.seekMatchInStmtRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
+		result = b.seekMatchInStmtRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
 			isEntryPoint)
+		b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	}
-	return *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	result = *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	b.logEnd("seekMatchInAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	return result
 }
 
 func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(seekMatchInStmtRelatedAlternativePaths start %s %d %d %d %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(seekMatchInStmtRelatedAlternativePaths end (%s %d %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint), formatResultValue(result))
-		})
-	}()
+	b.logStart("seekMatchInStmtRelatedAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
 	case common.PARSER_RULE_CONTEXT_VAR_DECL_STMT_RHS:
 		alternativeRules = varDeclRhs
 	case common.PARSER_RULE_CONTEXT_STATEMENT, common.PARSER_RULE_CONTEXT_STATEMENT_WITHOUT_ANNOTS:
-		return b.seekInStatements(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		result = b.seekInStatements(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	case common.PARSER_RULE_CONTEXT_TYPE_NAME_OR_VAR_NAME:
 		alternativeRules = typeOrVarName
 	case common.PARSER_RULE_CONTEXT_ELSE_BLOCK:
@@ -2439,7 +2299,9 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS:
 		if !b.isInTypeDescContext() {
 			abandonPath("assertion failed")
-			return recoveryResult{}
+			result = recoveryResult{}
+			b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+			return result
 		}
 		alternativeRules = typeDescRhs
 	case common.PARSER_RULE_CONTEXT_STREAM_TYPE_FIRST_PARAM_RHS:
@@ -2589,21 +2451,18 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT_RHS:
 		alternativeRules = assignmentStmtRhs
 	default:
-		return b.seekMatchInExprRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
+		result = b.seekMatchInExprRelatedAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
 			isEntryPoint)
+		b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	}
-	return *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	result = *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	b.logEnd("seekMatchInStmtRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	return result
 }
 
 func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, matchingRulesCount int, isEntryPoint bool) (result recoveryResult) {
-	debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-		return fmt.Sprintf("(seekMatchInExprRelatedAlternativePaths start %s %d %d %d %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint))
-	})
-	defer func() {
-		debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string {
-			return fmt.Sprintf("(seekMatchInExprRelatedAlternativePaths end (%s %d %d %d %s) %s)", currentCtx.String(), lookahead, currentDepth, matchingRulesCount, formatBool(isEntryPoint), formatResultValue(result))
-		})
-	}()
+	b.logStart("seekMatchInExprRelatedAlternativePaths", currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
 	var alternativeRules []common.ParserRuleContext
 	switch currentCtx {
 	case common.PARSER_RULE_CONTEXT_EXPRESSION, common.PARSER_RULE_CONTEXT_TERMINAL_EXPRESSION:
@@ -2617,7 +2476,9 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_ARG_END:
 		alternativeRules = argEnd
 	case common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION:
-		return b.seekInAccessExpression(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		result = b.seekInAccessExpression(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	case common.PARSER_RULE_CONTEXT_FIRST_MAPPING_FIELD:
 		alternativeRules = firstMappingFieldStart
 	case common.PARSER_RULE_CONTEXT_MAPPING_FIELD:
@@ -2702,9 +2563,13 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_RESULT_CLAUSE:
 		alternativeRules = resultClause
 	case common.PARSER_RULE_CONTEXT_EXPRESSION_RHS:
-		return b.seekMatchInExpressionRhs(lookahead, currentDepth, matchingRulesCount, isEntryPoint, false)
+		result = b.seekMatchInExpressionRhs(lookahead, currentDepth, matchingRulesCount, isEntryPoint, false)
+		b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	case common.PARSER_RULE_CONTEXT_VARIABLE_REF_RHS:
-		return b.seekMatchInExpressionRhs(lookahead, currentDepth, matchingRulesCount, isEntryPoint, true)
+		result = b.seekMatchInExpressionRhs(lookahead, currentDepth, matchingRulesCount, isEntryPoint, true)
+		b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	case common.PARSER_RULE_CONTEXT_ERROR_CONSTRUCTOR_RHS:
 		alternativeRules = errorConstructorRhs
 	case common.PARSER_RULE_CONTEXT_SINGLE_OR_ALTERNATE_WORKER_SEPARATOR:
@@ -2715,9 +2580,13 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 		alternativeRules = optionalParenthesizedArgList
 	default:
 		abandonPath("seekMatchInExprRelatedAlternativePaths found: " + currentCtx.String())
-		return recoveryResult{}
+		result = recoveryResult{}
+		b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+		return result
 	}
-	return *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	result = *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
+	b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
+	return result
 }
 
 func (b *ballerinaParserErrorHandler) seekInStatements(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) recoveryResult {
