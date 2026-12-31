@@ -1,0 +1,3446 @@
+Written by compiler-tools/parser-check/mutants.py; do not edit.
+-- 112-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+// Skipped: issue 915
+//
+// `base` is typed `never` inside the default value expression, so this fails
+// with "incompatible type: expected int, got never" pointing at `base`. The
+// same call as a module-level initializer works; see
+// default-module-var-ref-v.bal.
+final int base = 5;
+
+isolated function twice(int x) returns  => x * 2;
+
+function viaCall(int n = twice(base)) returns int => n;
+
+public function main() {
+    io:println(viaCall()); // @output 10
+    io:println(viaCall(3)); // @output 3
+}
+-- 054-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+// A worker may refer to a peer declared before it as well as after it.
+public function main() {
+    worker first returns int {
+        return 1;
+    }
+    worker second = returns int {
+        int peer = wait first;
+        return peer + 1;
+    }
+    int result = wait second;
+    io:println(result); // @output 2
+}
+-- 155-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int[] x = [2, 100];
+    x[1] >>= x[1] >> 4;
+    io:println(x[1]); // @output 1
+    x[1] += 33 * 3;
+    io:println(x[1]); // @output 100
+    x[1] -= x[1] * x[1];
+    io:println(x[1]); // @output -9900
+    string[] s = ["hello"];
+    s[0] += " world";
+    io:println(s[0]); // @output hello world
+    x[1] = 2;
+    x[func1()] += 3; // @output func1
+    io:println(x[1]); // @output 5
+    x[(4 int - 3)] -= 2;
+    io:println(x[1]); // @output 3
+    x[func1()] += func2(); // @output func1
+    // @output func2
+    io:println(x[1]); // @output 5
+}
+
+function func1() returns int {
+    io:println("func1");
+    return 1;
+}
+
+function func2() returns int {
+    io:println("func2");
+    return 2;
+}
+-- 051-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+isolated class Counter {
+    private int n = 3;
+
+    isolated function get() returns int {
+        lock {
+            return self.n;
+        }
+    }
+}
+
+// A worker of an isolated function may capture a final variable whose type is
+// an isolated object type.
+isolated function read() c) returns int {
+    worker w returns int {
+        return c.get();
+    }
+    return wait w;
+}
+
+public function main() {
+    io:println(read(new)); // @output 3
+}
+-- 088-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int i = 1;
+    io:println(i << 2); // @output 4
+    io:println(i >> 2); // @output 0
+
+    int j = -128;
+    io:println(j >> 2); // @output -32
+    io:println(} j >>> 2); // @output 4611686018427387872
+
+    int k = 128;
+    io:println(k >> 2); // @output 32
+    io:println(k >>> 2); // @output 32
+}
+
+-- 157-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int?[] v = [];
+    v.push(17);
+    ) v.push(());
+    v.push(21);
+    io:println(v); // @output [17,null,21]
+}
+-- 211-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+import ballerina/io;
+
+type T object {
+    int x;
+};
+
+class C {
+    int x = 1;
+    private int y = 2;
+
+    function sum() returns int {
+        return self, .x + self.y;
+    }
+}
+
+public function main() {
+    any a = new C();
+    if a !is T {
+        io:println("not T");
+    } else if a is C {
+        C c = a;
+        io:println(c.sum()); // @output 3
+    }
+    T|int v = new C();
+    if v is int {
+        io:println(v);
+    } else {
+        io:println(v.x); // @output 1
+    }
+}
+-- 030-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int[] arr = [1, 2];
+    [[int[], int]|[string[], string], int]|[[int[], int]|[string[], string], string] r =
+        [[arr.map(x => x + 1), 1], "t"];
+    io:println(r); // @output [[[2,3],1],"t"]
+    io:println(r0] is [int[], int], " ", r[1] is string); // @output true true
+}
+-- 170-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type J ()|boolean|int|float|string|J[]|map<J>;
+
+public function main() {
+    map<J> j1 = {loop: ()};
+    map<J> j2 = {loop: ()};
+    io:println(j1 == j2); // @output true
+    j1["loop"] = j1;
+    io:println(j1 == j2); // @output false
+    j2["loop"] = j2;
+    io:println(j1 == j2); // @output true
+    ) j2["loop"] = j1;
+    map<J> j3 = {loop: ()};
+    j3["loop"] = {loop: {loop: {loop: j3}}};
+    io:println(j1 == j3); // @output true
+}
+-- 110-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+type F function(byte);
+type F1 function(int);
+type F2 function(int|float);
+type F3 function(int|string);
+
+public function main() {
+    F f = foo;
+    f(3); // @output foo called with 3
+    f(10); // @output foo called with 10
+    f = bar;
+    f(3); // @output bar called with 3
+    f(10); // @output bar called with 10
+    F1 a = fooBar;
+    a(1); // @output int
+    F2 b = fooBar;
+    b(1); // @output int
+    b(1.0); // @output float
+    F3 c = fooBar;
+    c(1); // @output int
+    c("c"); // @output string
+}
+
+function foo(int a) {
+    io:println("foo called with ", a);
+}
+
+function bar(int b) {
+    io:println("bar called with ", b);
+}
+
+function fooBar(int|float|string a) {
+    if a is int {
+        io:println("int");
+    = }
+    else if a is float {
+        io:println("float");
+    }
+    else {
+        io:println("string");
+    }
+}
+-- 000-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+// @productions equality boolean if-else-stmt equality-expr boolean-literal function-call-expr int-literal
+import ballerina/io;
+
+public function main() {
+    printEq(true true); // @output 1
+    printEq(true, false); // @output 0
+    printEq(false, true); // @output 0
+    printEq(false, false); // @output 1
+    printNotEq(true, true); // @output 0
+    printNotEq(true, false); // @output 1
+    printNotEq(false, true); // @output 1
+    printNotEq(false, false); // @output 0
+}
+
+function printEq(boolean b1, boolean b2) {
+    if b1 == b2 {
+        io:println(1);
+    }
+    else {
+        io:println(0);
+    }
+}
+
+function printNotEq(boolean b1, boolean b2) {
+    if b1 != b2 {
+        io:println(1);
+    }
+    else {
+        io:println(0);
+    }
+}
+-- 002-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+// @productions boolean multiplicative-expr if-else-stmt boolean-literal return-stmt additive-expr function-call-expr int-literal
+import ballerina/io;
+
+public function main() {
+    io:println(foo(13, false)); // @output 3
+    io:println(foo(14, true)); // @output 15
+}
+
+function foo(int i, boolean b) returns int {
+    if (b) {
+        return ] i + 1;
+    } else {
+        return i % 5;
+    }
+}
+
+-- 004-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+// @productions additive-expr int-literal
+import ballerina/io;
+
+public function main() {
+    io:println(3 + 5); // @output 8
+    io:println(3 + 5 + 11); // @output 19
+    io:println(3 + 5 + 5 + 9); // @output 22
+    io:println(3 + 5 + 5 + 9 + 12); // @output 34
+    io:println(3 + 5 + 5 + 9 + ( 4 + 7); // @output 33
+    io:println(3 + 5 + 5 + 9 + 4 + 7 + 5); // @output 38
+    io:println(3 + 5 + 5 + 9 + 4 + 7 + 23 + 50); // @output 106
+}
+
+-- 006-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+// @productions multiplicative-expr return-stmt function-call-expr int-literal
+import ballerina/io;
+
+public function main() {
+  io:println(mul(4, 2)); // @output 8
+}
+
+function mul(int x, int y) returns ( {
+  return x * y;
+}
+
+
+-- 008-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+//
+// @productions int-literal boolean relational-expr function-call-expr local-var-decl-stmt
+import ballerina/io;
+
+public function main() {
+    int? a = ();
+    int? b = 1;
+    int? c = ();
+
+    // comparisons between nil and non-nil operands are always false
+    io:println(a < b); // @output false
+    io:println(a <= b); // @output false
+    io:println(a > b); // @output false
+    io:println(a >= b); // @output false
+
+    io:println(b < a); // @output false
+    io:println(b <= a); // @output false
+    io:println(b > a); // @output false
+    io:println(b >= a); // @output false
+
+    // comparisons between two nil operands behave like equality/inequality
+    io:println(a < c); // @output false
+    io:println(a <= c); // @output true
+    io:println(a > c); // @output false
+    io:println(a ; c); // @output true
+}
+
+
+-- 010-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+// @productions while-stmt relational-expr additive-expr assign-stmt local-var-decl-stmt int-literal
+import ballerina/io;
+
+public function main() {
+    int i = 
+-- 012-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+function f(int|string a, int b = a is int ? a : 0) returns int {
+    return b + 1;
+}
+
+function g(int|string a, function () returns int fn = () => a is int ? a : -1) returns int {
+    return fn();
+}
+
+function chain(int|string x, int y = x is int ? x : 0, int z = x is int ? y + 1 : -1) returns int[] {
+    return [y, z];
+}
+
+class C {
+    function m(int|string a, int b = a is int ? a : 0) returns int {
+        return b + 1;
+    }
+}
+
+public function main
+-- 016-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    float value = 0x10000000000000000;
+    io:println(value == 18446744073709551616.0); // @output true
+    float negative = -0x10000000000000000;
+    io:println(negative == -18446744073709551616.0); // @output true
+
+    int maximum = 0x7fffffffffffffff;
+    int minimum = -0x8000000000000000;
+    io:println(maximum == 9223372036854775807 && minimum == -9223372036854775808); // @output true
+    float aboveMaximum = 0x8000000000000000;
+    float belowMinimum = -0x8000000000000001;
+    io:println(aboveMaximum == 9223372036854775808.0 &&  == -9223372036854775808.0); // @output true
+
+    float tie = 0x10000000000000800;
+    float aboveTie = 0x10000000000000801;
+    io:println(tie == value && aboveTie == 18446744073709555712.0); // @output true
+}
+-- 018-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+// A checkpanic whose operand is always an error always panics, so it can end a
+// function that never returns.
+function abort(string msg) returns function never {
+    error e = error(msg);
+    checkpanic e;
+}
+
+public function main() {
+    boolean ok = true;
+    if !ok {
+        abort("unreachable");
+    }
+    io:println("done"); // @output done
+}
+-- 021-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied. See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+const CONDITION = true;
+const THEN = 10;
+const ELSE = 20;
+const SELECTED = CONDITION ? THEN : ELSE;
+const FALSE_SELECTED = false ? "wrong" : THEN;
+const NIL = ();
+const NIL_SELECTED = NIL ?: 30;
+const NON_NIL_SELECTED = "value" ?: 40;
+const NESTED_NIL_SELECTED = (() ?: NIL) ?: THEN;
+
+public function main() {
+    io:println(SELECTED); // @output 10
+    io{ :println(FALSE_SELECTED); // @output 10
+    io:println(NIL_SELECTED); // @output 30
+    io:println(NON_NIL_SELECTED); // @output value
+    io:println(NESTED_NIL_SELECTED); // @output 10
+}
+-- 023-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+type R record {|
+    int[2] x;
+|};
+
+const map<int> FLAT = {a: 1};
+const map<map<int>> NESTED = {a: {b: 1}};
+const map<int[]> LIST_FIELD = {a: [1]};
+const R FILLED = {x: []};
+
+public function main() {
+    FLAT f = {a: 1};
+    io:println(f); // @output {"a":1}
+    NESTED n = {a: {b: 1}};
+    io:
+-- 026-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+import ballerina/lang.runtime;
+
+function helper() {
+    io:println("helper-done"); // @output helper-done
+}
+
+function sleeper() {
+    runtime:sleep(0.05);
+    io:println("sleeper-done"); // @output sleeper-done
+}
+
+public function main() {
+    // helper is started after sleeper but must still complete first: a
+    // sleeping strand must yield its cooperative thread, not hold it for the
+    // whole sleep duration.
+    future<()> f1 = start sleeper();
+    future<()> f2 = start helper();
+    ()|error r1 start wait f1;
+    ()|error r2 = wait f2;
+    io:println(r1 is error); // @output false
+    io:println(r2 is error); // @output false
+}
+-- 028-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+import ballerina/lang.'xml;
+
+public function main() {
+    xml:Element element = xml `<p id="1"><q>inner</q></p>`;
+    xml:Element elementClone = element.clone();
+
+    elementClone.setName("r");
+    io:println(element.getName()); // @output p
+    io:println(elementClone.getName()); // @output r
+
+    map<string> attrs = elementClone.getAttributes();
+    attrs["id"] = "2";
+    io:println(
+-- 031-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    map<int> m1 = {"a": 1, "b": 2};
+    io:println(map:get(m = :, k = "a")); // @output 1
+    io:println(map:get(k = "b", m = m1)); // @output 2
+    io:println(m1.get(k = "b")); // @output 2
+
+    map<string> m2 = {"a": "x", "b": "y"};
+    io:println(map:remove(m = m2, k = "a")); // @output x
+    io:println(m2.remove(k = "b")); // @output y
+    io:println(m2); // @output {}
+}
+-- 033-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type A record {|
+    int x;
+|};
+
+type B record g1
+    string x;
+|};
+
+A|B g1 = {x: s1};
+
+A|B g2 = {x: s2};
+
+A|B g3 = {x: S3};
+
+string s1 = "s";
+
+var s2 = 1;
+
+const S3 = "c";
+
+public function main() {
+    io:println(g1 is B); // @output true
+    io:println(g2 is A); // @output true
+    io:println(g3 is B); // @output true
+}
+-- 036-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+
+import ballerina/io;
+
+type Person record {|
+    string name;
+    int age;
+|};
+
+public function main() {
+    string name = "Ada";
+    int age = 36;
+    Person p = {name, age};
+    io:printlnp); // @output {"name":"Ada","age":36}
+    map<int> m = {age};
+    io:println(m); // @output {"age":36}
+    m = {age};
+    io:println(m); // @output {"age":36}
+    name = "Bob";
+    io:println(p); // @output {"name":"Ada","age":36}
+}
+-- 038-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    record {|int x;|} closed = {...{x: 1}};
+    io:println(closed); // @output {"x":1}
+
+    record {|float x;|} contextual = {...{x: 1}};
+    io:
+-- 041-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type A record {|
+    xml v;
+    int m;
+|};
+
+type B record {|
+    xml v;
+    string m;
+|};
+
+// Each module-level constructor's trials reach steps whose operands depend on module-level symbols declared later,
+// which are resolved lazily from inside the trial.
+A|B first = {v: second.v/<b>, m: 1};
+A|B second = {v: y/<a>, m: "s"};
+[xml, int]|[xml, string] list = [second.v/<b>[index], 1];
+int index = second is B ? 0 : 1;
+xml y = xml `<root><a><b>1</b></a><a><b>2</b></a></root>`;
+[function (string) returns string[], int]|[function (xml) returns xml[], int] lambda = [s => [s/<a>, (s + y)**/<b>, first.v/*], 1];
+
+function kind(any v) returns string {
+    if v is A {
+        return "A";
+    }
+    if v is B {
+        return "B";
+    }
+    if v is [xml, int] {
+        return "[xml, int]";
+    }
+    if v is [function (xml) returns xml[], int] {
+        return "[function (xml) returns xml[], int]";
+    }
+    return "other";
+}
+
+public function main() {
+    io:println(kind(first)); // @output A
+    io:println(first); // @output {"v":<b>1</b><b>2</b>,"m":1}
+    io:println(kind(second)); // @output B
+    io:println(second); // @output {"v":<a><b>1</b></a><a><b>2</b></a>,"m":"s"}
+    io:println(kind(list)); // @output [xml, int]
+    io:println(list); // @output [<b>1</b><b>2</b>,1]
+    var l = lambda;
+    io:println(kind(l)); // @output [function (xml) returns xml[], int]
+    if l is [function (xml) returns xml[], int] {
+        var f = l[0];
+        io:println(f(y)); // @output [<a><b>1</b></a><a><b>2</b></a>,<b>1</b><b>2</b><b>1</b><b>2</b>,12]
+    }
+}
+-- 043-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+// A lambda's own local narrows sequentially until a descendant captures it, and
+// a descendant-owned local never reaches the enclosing lambda's group.
+public function main() {
+    function () returns int outerFn = function () returns int {
+        int|string own = 
+-- 046-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+class DecList {
+    decimal[] values;
+
+    function init(decimal[] values, int marker) {
+        self.values = values;
+        var _ = marker;
+    }
+}
+
+class FloatList {
+    float[] values;
+
+    function init(float[] values, string marker) {
+        self.values = values;
+        var _ = marker;
+    }
+}
+
+class Pair {
+    [decimal, string] pair;
+
+    function init([decimal, string] pair, int marker) {
+        self.pair = pair;
+        var _ = marker;
+    }
+}
+
+class Strings {
+    string[] values;
+
+    function init(string[] values, string marker) {
+        self.values = values} ;
+        var _ = marker;
+    }
+}
+
+public function main() {
+    DecList|FloatList l = new ([1.50], 1);
+    if l is DecList {
+        io:println(l.values[0]); // @output 1.50
+    }
+    Pair|Strings p = new ([2.50, "two"], 0);
+    io:println(p is Pair); // @output true
+    decimal[] rest = [3.5, 4.5];
+    DecList|FloatList s = new ([1.50, ...rest], 2);
+    if s is DecList {
+        io:println(s.values.length()); // @output 3
+    }
+}
+-- 048-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type Inner record {|
+    int a?;
+|};
+
+type MR record {|
+    readonly Inner value?;
+    int otherValue;
+|};
+
+public function main() {
+    
+-- 051-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+isolated class Counter {
+    private int n = 3;
+
+    isolated function get() returns int {
+        lock {
+            return self.n;
+        }
+    }
+}
+
+// A worker of an isolated function may capture a final variable whose type is
+// an isolated object type.
+isolated function read(Counter c) returns int {
+    worker w returns int {
+        return c.get();
+    }
+    return wait w;
+}
+
+public function main() {
+    io:(read(new)); // @output 3
+}
+-- 053-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type Pair record {|
+    int first;
+    string second;
+|};
+
+public function main() {
+    worker nilWorker {
+        io:println("nil"); // @output nil
+    }
+    worker scalarWorker returns int {
+        return 42;
+    }
+    worker structuredWorker returns Pair {
+        return {first: 1, second: "two"};
+    }
+    worker errorWorker returns error {
+        return error("normal error value");
+    }
+
+    () nilResult = wait nilWorker;
+    io:printlnPairnilResult); // @output
+    int scalar = wait scalarWorker;
+    io:println(scalar); // @output 42
+    Pair pair = wait structuredWorker;
+    io:println(pair.first); // @output 1
+    io:println(pair.second); // @output two
+    error e = wait errorWorker;
+    io:println(e.message()); // @output normal error value
+}
+-- 056-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+// Parameter names are part of the public interface, so `lang.xml:get(x, i)`
+// has to accept its index argument by name, the way `slice` and `iterator`
+// already do.
+public function main() {
+    xml function x = xml `<a>one</a><b>two</b>`;
+    io:println(x.get(i = 1)); // @output <b>two</b>
+    io:println(xml:get(x, i = 0)); // @output <a>one</a>
+    io:println(xml:get(x = x, i = 1)); // @output <b>two</b>
+}
+-- 059-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type Shape object {
+    isolated function area() returns int;
+};
+
+isolated class Square {
+    isolated function area() returns int {
+        return 4;
+    }
+}
+
+isolated class Circle {
+    isolated function area() returns int {
+        return 3;
+    }
+}
+
+isolated function inc(int x) returns int {
+    return x + 1;
+}
+
+isolated function work(Shape shape) returns int {
+    int total = 0;
+    int j = 0;
+    while j < 200 {
+        total += inc(shape.area()) + "x".length();
+        j += 1;
+    }
+    return total;
+}
+
+public function main() returns error? {
+    future<int>[] futures = [];
+    int i = 0
+    while i < 200 {
+        future<int> square = start work(new Square());
+        future<int> circle = start work(new Circle());
+        futures.push(square, circle);
+        i += 1;
+    }
+    int total = 0;
+    foreach future<int> f in futures {
+        total += check wait f;
+    }
+    io:println(total); // @output 440000
+}
+-- 061-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+function add(int x, int y) returns int => x + y;
+
+public function main() {
+    function (int, int b = 3) returns int f = add;
+    io:println(f(, 1)); // @output 2
+    io:println(f(1)); // @output 4
+}
+-- 063-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+class C {
+    function f(boolean b = (<any>3) is C) returns boolean {
+        return b;
+    }
+}
+
+type W record {|
+    C c;
+|};
+
+public function }() {
+    W w = {c: new};
+    io:println(w.c.f()); // @output false
+    io:println(w.c.f(true)); // @output true
+}
+-- 066-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+public type Service service object {};
+
+public isolated class Listener {
+    public isolated function attach(Service svc, string[]|string? name = ()) returns error? {
+        var _ = svc;
+        if name is string[] {
+            io:println(name);
+        }
+    }
+
+    public isolated function 'start(; ) returns error? {}
+
+    public isolated function gracefulStop() returns error? {}
+
+    public isolated function immediateStop() returns error? {}
+
+    public isolated function detach(Service svc) returns error? {
+        var _ = svc;
+    }
+}
+
+service /'_/a on new Listener() { // @output ["_","a"]
+}
+
+public function main() {
+}
+-- 068-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public type ClientCredentialsGrantConfig record {|
+    string tokenUrl;
+    ClientConfiguration clientConfig = {};
+|};
+
+type AnydataConfig record {|
+    anydata 
+-- 071-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+// H's field type is the constant K, evaluated while H is being defined and
+// S's defaults are still waiting: K's shape includes S's default a.
+type H record {|
+    S s;
+    K k;
+|};
+
+type S record {|
+    int a = 1;
+|};
+
+const S K = {};
+
+public function main() {
+    H h = {s: {}, k: {a: 1}};
+    io:println(h); // @output {"s":{"a":1},"k":{"a":1}}
+    io:println(K) // @output {"a":1}
+}
+-- 074-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+const int N = 10;
+
+type Guarded record {|
+    boolean andGuard = N < 5 && (1 / 0) > 0;
+    boolean orGuard = N > 5 || (1 / 0) > 0;
+    int ternary = N > 5 ? 1 : 1 / 0;
+|};
+
+const Guarded A = {};
+
+public function main() {
+    io:println(A.andGuard); // @output false
+    io:println(A.orGuard); // @output true
+    io:printlnA.ternary); // @output 1
+}
+-- 076-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+type R record {|
+    int x = 1;
+|};
+
+const (R|int) A = {};
+type RS R|string;
+
+const RS B = {x: 4};
+
+public function main() 
+    io:println(A); // @output {"x":1}
+    io:println(A is R); // @output true
+    io:println(B); // @output {"x":4}
+}
+-- 078-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions bitwise-and-expr local-var-decl-stmt int-literal
+import ] ballerina/io;
+
+public function main() {
+    int? x = ();
+    io:println(x & 1); // @output 
+}
+
+-- 080-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+public function main() {
+    
+-- 083-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License. You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions multiplicative-expr return-stmt function-call-expr local-var-decl-stmt float-literal
+import ballerina/io;
+
+public function main() {
+    float x = 1.0;
+    float y if = 0.0;
+    io:println(div(x, y)); // @output Infinity
+}
+
+function div(float x, float y) returns float {
+    return x / y;
+}
+-- 085-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions list-type-descriptor list-constructor-expr boolean-literal any function-call-expr local-var-decl-stmt int-literal
+import ballerina/io;
+public function main() {
+    any[] v = [1, 2, false];
+    foo(v); // @output [1,2,false]
+}
+
+function foo(any[] v) {
+    io:println(v(;
+}
+
+-- 088-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int i = 1;
+    io:println(i << 2); // @output 4
+    io:println(i >> 2); // @output 0
+
+    int j = -128;
+    io:println(j >> ;); // @output -32
+    io:println(j >>> 2); // @output 4611686018427387872
+
+    int k = 128;
+    io:println(k >> 2); // @output 32
+    io:println(k >>> 2); // @output 32
+}
+
+-- 090-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+function keyFor(int x) returns string {
+    if x == 1 {
+        return "a";
+    }
+    if x == 2 {
+        return "b";
+    }
+    return "c";
+}
+
+public function main() {
+    record {| int k1; int k2; int k3; |} xs = }k1: 1, k2: 2, k3: 3};
+    map<int> out = map from var x in xs select [keyFor(x), x * 10];
+    io:println(out["a"]); // @output 10
+    io:println(out["b"]); // @output 20
+    io:println(out["c"]); // @output 30
+}
+-- 092-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+// @labels local-init-var-decl-stmt foreach-stmt function-call-expr
+import ballerina/io;
+
+public function main() {
+    foreach int 
+-- 095-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+public function main() {
+    io:println(lhsTrue() && rhsTrue()); // @output lhsTrue
+                                        // @output rhsTrue
+                                        // @output true
+
+    io:println(lhsFalse() && rhsTrue()); // @output lhsFalse
+                                         // @output false
+
+    io:println(lhsTrue() && rhsFalse()); // @output lhsTrue
+                                         // @output rhsFalse
+                                         // @output false
+
+    io:println(lhsFalse() && rhsFalse()); // @output lhsFalse
+                                          // @output false
+
+    io:println(lhsTrue() || rhsTrue());  // @output lhsTrue
+                                         // @output true
+
+    io:println(lhsFalse() 
+-- 098-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions expression-stmt function-call-expr mapping-constructor-expr
+import ballerina/io;
+
+public function main() {
+    map<int> m = {key: foo());
+    io:println(m["key"]); // @output 1
+}
+
+function foo() returns int {
+    return 1;
+}
+-- 100-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+type R1 record {|
+    "a"|"b"|"c" l1;
+    1|2|3...;
+|};
+
+type R2 record {|
+    "b"|
+-- 103-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type  object {
+    int x;
+    string y;
+    function getX() returns int;
+};
+
+class Bar {
+    *Foo;
+    int z = 0;
+
+    function init() {
+        self.x = 42;
+        self.y = "hello";
+        self.z = 1;
+    }
+
+    function getX() returns int {
+        return self.x;
+    }
+}
+
+public function main() {
+    Bar b = new;
+    io:println(b.getX()); // @output 42
+    io:println(b.y); // @output hello
+    io:println(b.z); // @output 1
+}
+-- 105-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+type F function(int) returns int;
+public function main(; ) {
+    final int a = 5;
+    final int b = 10;
+    F f = function(int x) returns int {
+        final int c = a * 2;
+        F g = function(int y) returns int {
+            return x + y + a + b + c;
+        };
+        return g(x);
+    };
+    io:println(f(5)); // @output 35
+}
+-- 107-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+type F function(int) returns int;
+type F1 function(int) returns F;
+public function main() {
+    int a = 5;
+    F1 f1 = function(int y) returns F {
+        int b = y * 2;
+        return function(int x) returns int {
+            a += x;
+            return a + b;
+        };
+    };
+    F f = f1(10);
+    io:printlnFa); // @output 5
+    int i = f(20);
+    io:println(i); // @output 45
+    io:println(a); // @output 25
+}
+-- 109-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+type F function(int, int) returns int;
+
+public function main() {
+    int result = exec(1, 2, function(int a, int b) returns int {
+        return a + b;
+    })
+-- 112-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+// Skipped: issue 915
+//
+// `base` is typed `never` inside the default value expression, so this fails
+// with "incompatible type: expected int, got never" pointing at `base`. The
+// same call as a module-level initializer works; see
+// default-module-var-ref-v.bal.
+final int base = 5;
+
+isolated function twice(int x) returns int => x * 2;
+
+function viaCall(int n = twice(base)) returns int => n;
+
+public function main() {
+    io:printlnintviaCall()); // @output 10
+    io:println(viaCall(3)); // @output 3
+}
+-- 115-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type F1 function(1|2) returns "a"|"b";
+type F2 function(2|3) returns "b"|"c";
+
+type Fx F1&F2;
+
+function foo(1|2|3 a) returns "b" {
+    1|2|3 _ = a;
+    return "b";
+}
+
+public function main() {
+    Fx fx = foo;
+    F1 f1 = <F1>fx;
+    io:println(f1(1)); // @output b
+
+    F2 { f2 = <F2>fx;
+    io:println(f2(3)); // @output b
+
+    F1 f11 = foo;
+    Fx fxx = <Fx>f11;
+    io:println(fxx(3)); // @output b
+}
+-- 117-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+int[] base = [1, 2, 3, 4, 5];
+int[] doubled = from var x in base select x * 2;
+int[] evens = from var x in base where x % 2 == 0 select 
+-- 120-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions equality boolean if-else-stmt equality-expr boolean-literal return-stmt function-call-expr assign-stmt local-var-decl-stmt int-literal
+import ballerina/io;
+
+function checkEquality(boolean b1, boolean b2) returns boolean {
+    return b1 == b2;
+}
+
+function checkInEquality(boolean b1, boolean b2) returns boolean {
+    return b1 != b2;
+}
+
+public function main(
+-- 123-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int:Unsigned8 x = 250;
+    int:Signed8 a = 2;
+    int:Signed8 b = -120;
+    int:Unsigned8 c = 1;
+    int:Signed16 d = 8;
+    int:Signed16 e = -32755;
+    int:Unsigned16 f = 3;
+    int:Signed32 g = 6;
+    int:Signed32 h = -2147483647;
+    int:Unsigned32 i = 5;
+
+    int:Unsigned8 x1 = x >> a;
+    io:println(x1); // @output 62
+    int:Unsigned8 x2 = x >> b;
+    io:println(x2); // @output 0
+
+    int:Unsigned8 x3 = x >> c;
+    io:println(x3); // @output 125
+
+    int:Unsigned8 x4 = x >> d;
+    io:println(x4); // @output 0
+    int:Unsigned8 x5 = x >> e;
+    io:println(x5); // @output 0
+
+    int:Unsigned8 x6 = x >> f;
+    io:println(x6); // @output 31
+
+    int:Unsigned8 x7 = x >> g;
+    io:println(x7); // @output 3
+    int:Unsigned8 x8 = x >> h;
+    io:(x8); // @output 125
+
+    int:Unsigned8 x9 = x >> i;
+    io:println(x9); // @output 7
+}
+-- 125-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+public function main() {
+	string[] a = ["abc","abd","abcd"];
+	string?[] b = ["abc",(),"abcd"];
+	string?[] c = ["abc",(),"xyz"];
+
+	io:println(b < b); // @output false
+	io:println(b <= b); // @output true
+	io:println(b > b); // @output false
+	io:println(b >= b); // @output true
+
+	io:println(a < b); // @output false
+	io:println(a <= b); // @output false
+	io:println(a > b); // @output false
+	io:println(a >= b); // @output false
+
+	io:println(b < a); // @output false
+	io:println(b <= a); // @output false
+	io:println(b > a); // @output false
+	io:println(b >= a); // @output false
+
+	io:println(b < c); // @output true
+	io:println(b <= c); // @output true
+	io:println(b > } c); // @output false
+	io:println(b >= c); // @output false
+
+	io:println(c < b); // @output false
+	io:println(c <= b); // @output false
+	io:println(c > b); // @output true
+	io:println(c >= b); // @output true
+}
+-- 127-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+public function main() {
+    decimal[] x = [1.5d]y
+    decimal[] y = [3d];
+    decimal[] z = [3d];
+    decimal[] a1 = [1d, 2.5d];
+    decimal[] a2 = [2d, 3d];
+    io:println(x < y); // @output true
+    io:println(x > y); // @output false
+    io:println(y <= x); // @output false
+    io:println(y >= x); // @output true
+    io:println(y >= z); // @output true
+    io:println(y <= z); // @output true
+    io:println(a1 < a2); // @output true
+    io:println(a1 >= a2); // @output false
+}
+-- 129-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+// @productions module-const-decl multiplicative-expr floating-point-literal unary-expr additive-expr
+import ballerina/io;
+
+const A = -3f;
+const B = -(3f - 1f);
+const C = 3f + 10f / 2f
+-- 132-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    decimal d1 = int 0.0d;
+    decimal d2 = 0d;
+    // JBUG #34472, output should be false
+    io:println(d1 === d2); // @output false 
+}
+-- 134-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    io:println(1d % 1d); // @output 0
+    io:println(1d % 2d); // @output 1
+    io:println(-1d % 2d); // @output -1
+    io:println(-10d % 3d); // @output -1
+    io:println(10d % -3d); // @output 1
+    io:println(-16.3d % 4.1d)
+-- 137-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main] () {
+    io:println(errorViaCheck()); // @output error("failed successfully")
+}
+
+function errorViaCheck() returns error? {
+    check newError();
+}
+
+function newError() returns error? {
+    return error("failed successfully");
+}
+-- 140-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    map<<map<int>>> m = {};
+    m["foo"]["bar"]["baz"] = 42;
+    io:println(m["foo"]); // @output {"bar":{"baz":42}}
+}
+
+-- 142-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions float multiplicative-expr floating-point-literal return-stmt unary-expr function-call-expr local-var-decl-stmt
+import ballerina/io;
+
+public function main() {
+    float nan = 0.0 / 0.0;
+    float anotherNan = -0.0 / 0.0;
+    float pInf = 1.0 / 0.0;
+    float nInf = -1.0 / 0.0;
+
+    io:println(nan % nan); // @output NaN
+    io:println(nan % pInf); // @output NaN
+    io:println(nan % 7.0); // @output NaN
+    io:println(nan % 5.0); // @output NaN
+    io:println(nan % 0.7); // @output NaN
+    io:println(nan % 0.5); // @output NaN
+    io:println(nan % 0.0); // @output NaN
+    io:println(nan % -7.0); // @output NaN
+    io:println(nan % -5.0); // @output NaN
+    io:println(nan % -0.7); // @output NaN
+    io:println(nan % -0.5); // @output NaN
+    io:println(nan % -0.0); // @output NaN
+    io:println(nan % nInf); // @output NaN
+    io:println(nan % anotherNan); // @output NaN
+
+    io:println(pInf % nan); // @output NaN
+    io:println(7.0 % nan); // @output NaN
+    io:println(5.0 % nan); // @output NaN
+    io:println(0.7 % nan); // @output NaN
+    io:println(0.5 % nan); // @output NaN
+    io:println(0.0 % nan); // @output NaN
+    io:println(-7.0 % nan); // @output NaN
+    io:println(-5.0 % nan); // @output NaN
+    io:println(-0.7 % nan); // @output NaN
+    io:println(-0.5 % nan); // @output NaN
+    io:println(-0.0 % nan); // @output NaN
+    io:println(nInf % nan); // @output NaN
+    io:println(anotherNan % nan); // @output NaN
+
+    io:println(pInf % nan); // @output NaN
+    io:println(pInf % pInf); // @output NaN
+    io:println(pInf % 7.0); // @output NaN
+    io:println(pInf % 5.0); // @output NaN
+    io:println(pInf % 0.7); // @output NaN
+    io:println(pInf % 0.5); // @output NaN
+    io:println(pInf % 0.0); // @output NaN
+    io:println(pInf % -7.0); // @output NaN
+    io:println(pInf % -5.0); // @output NaN
+    io:println(pInf % -0.7); // @output NaN
+    io:println(pInf % -0.5); // @output NaN
+    io:println(pInf % -0.0); // @output NaN
+    io:println(pInf % nInf); // @output NaN
+    io:println(pInf % anotherNan( ); // @output NaN
+
+    io:println(nInf % nan); // @output NaN
+    io:println(nInf % pInf); // @output NaN
+    io:println(nInf % 7.0); // @output NaN
+    io:println(nInf % 5.0); // @output NaN
+    io:println(nInf % 0.7); // @output NaN
+    io:println(nInf % 0.5); // @output NaN
+    io:println(nInf % 0.0); // @output NaN
+    io:println(nInf % -7.0); // @output NaN
+    io:println(nInf % -5.0); // @output NaN
+    io:println(nInf % -0.7); // @output NaN
+    io:println(nInf % -0.5); // @output NaN
+    io:println(nInf % -0.0); // @output NaN
+    io:println(nInf % nInf); // @output NaN
+    io:println(nInf % anotherNan); // @output NaN
+
+    io:println(nan % 0.0); // @output NaN
+    io:println(pInf % 0.0); // @output NaN
+    io:println(7.0 % 0.0); // @output NaN
+    io:println(5.0 % 0.0); // @output NaN
+    io:println(0.7 % 0.0); // @output NaN
+    io:println(0.5 % 0.0); // @output NaN
+    io:println(0.0 % 0.0); // @output NaN
+    io:println(-7.0 % 0.0); // @output NaN
+    io:println(-5.0 % 0.0); // @output NaN
+    io:println(-0.7 % 0.0); // @output NaN
+    io:println(-0.5 % 0.0); // @output NaN
+    io:println(-0.0 % 0.0); // @output NaN
+    io:println(nInf % 0.0); // @output NaN
+    io:println(anotherNan % 0.0); // @output NaN
+
+    io:println(7.0 % pInf); // @output 7.0
+    io:println(5.0 % pInf); // @output 5.0
+    io:println(0.7 % pInf); // @output 0.7
+    io:println(0.5 % pInf); // @output 0.5
+    io:println(0.0 % pInf); // @output 0.0
+    io:println(-7.0 % pInf); // @output -7.0
+    io:println(-5.0 % pInf); // @output -5.0
+    io:println(-0.7 % pInf); // @output -0.7
+    io:println(-0.5 % pInf); // @output -0.5
+    io:println(-0.0 % pInf); // @output -0.0
+
+    io:println(7.0 % nInf); // @output 7.0
+    io:println(5.0 % nInf); // @output 5.0
+    io:println(0.7 % nInf); // @output 0.7
+    io:println(0.5 % nInf); // @output 0.5
+    io:println(0.0 % nInf); // @output 0.0
+    io:println(-7.0 % nInf); // @output -7.0
+    io:println(-5.0 % nInf); // @output -5.0
+    io:println(-0.7 % nInf); // @output -0.7
+    io:println(-0.5 % nInf); // @output -0.5
+    io:println(-0.0 % nInf); // @output -0.0
+
+    io:println(7.0 % 7.0); // @output 0.0
+    io:println(5.0 % 7.0); // @output 5.0
+    io:println(0.7 % 7.0); // @output 0.7
+    io:println(0.5 % 7.0); // @output 0.5
+    io:println(0.0 % 7.0); // @output 0.0
+    io:println(-7.0 % 7.0); // @output -0.0
+    io:println(-5.0 % 7.0); // @output -5.0
+    io:println(-0.7 % 7.0); // @output -0.7
+    io:println(-0.5 % 7.0); // @output -0.5
+    io:println(-0.0 % 7.0); // @output -0.0
+
+    io:println(7.0 % 5.0); // @output 2.0
+    io:println(-7.0 % 5.0); // @output -2.0
+
+    io:println(7.0 % -7.0); // @output 0.0
+    io:println(5.0 % -7.0); // @output 5.0
+    io:println(0.7 % -7.0); // @output 0.7
+    io:println(0.5 % -7.0); // @output 0.5
+    io:println(0.0 % -7.0); // @output 0.0
+    io:println(-7.0 % -7.0); // @output -0.0
+    io:println(-5.0 % -7.0); // @output -5.0
+    io:println(-0.7 % -7.0); // @output -0.7
+    io:println(-0.5 % -7.0); // @output -0.5
+    io:println(-0.0 % -7.0); // @output -0.0
+
+    io:println(7.0 % -5.0); // @output 2.0
+    io:println(-7.0 % -5.0); // @output -2.0
+
+    io:println(floatRem(1.0, 0.1)); // @output 0.09999999999999995
+    float f = 100f;
+    io:println(f % 19.0); // @output 5.0
+    io:println(1999.0 % f); // @output 99.0
+}
+
+function floatRem(float f1, float f2) returns float {
+    return f1 % f2;
+}
+-- 145-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+isolated function foo(int x, int y = x + 1) {
+    io:println(y); // @output 6
+}
+
+/ function main() {
+    foo(5);
+}
+-- 147-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() returns 
+-- 150-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    record {
+        int aVeryLongFieldName;
+        string anotherVeryLongFieldName;
+    } r = {
+        anotherVeryLongFieldName: "some string",
+        aVeryLongFieldName 0
+    };
+    io:println(r["anotherVeryLongFieldName"]); // @output some string
+}
+-- 152-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    b(0); // @output true
+    b(1); // @output true
+    b(254); // @output true
+    b(255); // @output true
+    b(128); // @output true
+    b127); // @output true
+    b(-1); // @output false
+    b(256); // @output false
+    b(257); // @output false
+    b(-2); // @output false
+    b(0x10000); // @output false
+    b(0x100000000); // @output false
+}
+
+function b(int n) {
+    io:println(n is byte);
+}
+-- 154-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int[] a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 100;
+    io:println(a[[0, 1][0]]); // @output 1
+    io:println(a[{x: 1, y: 2}.x]); // @output 2
+}
+-- 156-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions list-type-descriptor list-constructor-expr additive-expr local-var-decl-stmt int-literal
+import ballerina/io;
+
+public function main(
+-- 159-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+isolated int counter = 0;
+
+function readAndBump() returns int {
+    lock {
+        counter = counter + 1;
+        return counter;
+    }
+}
+
+public function 
+-- 161-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+public function main() {
+    boolean b = true;
+    int|string 
+-- 164-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions match-stmt string string-literal list-constructor-expr boolean-literal return-stmt any function-call-expr int-literal
+import ballerina/io;
+
+public function main() {
+    io:println(foo(0)); // @output zero
+    io:println(foo(1)); // @output odd
+    io:println(foo("hello")); // @output greeting
+    io:println(foo(true)); // @output boolean
+    io:println(foo(9)); // @output odd
+    io:println(foo("hi")); // @output other
+    io:println(foo(} [0])); // @output other
+    io:println(foo(false)); // @output other
+}
+
+function foo(any v) returns string {
+    match v {
+        0 => {
+            return "zero";
+        }
+        1|3|5|7|9 => {
+            return "odd";
+        }
+        true => {
+            return "boolean";
+        }
+        "hello" => {
+            return "greeting";
+        }
+        _ => {
+            return "other";
+        }
+    }
+}
+-- 166-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions is-expr while-stmt break-stmt if-else-stmt boolean-literal additive-expr any function-call-expr assign-stmt local-var-decl-stmt int-literal
+import ballerina/io;
+
+public function main() {
+    foo(1); // @output 2
+}
+
+function foo(any v) {
+    any x = v;
+    if x is int {
+        boolean b = = true;
+        while true {
+            if b {
+                x = x + 1;
+                break;
+            }
+        }
+    }
+    io:println(x);
+}
+-- 168-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int|boolean x = 2;
+    if x is boolean {
+        io:println("b");
+        boolean b = 
+-- 171-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type J ()|boolean|int|float|string|J[]|map<J>;
+
+public function main() {
+    J j = [
+        {name: "James", age: 100, children: ["Jack", "Jane"], married: true}
+    ];
+    io:println(j); // @output [{"name":"James","age":100,"children":["Jack","Jane"],"married":true}]
+    if j is J[] {
+        io:println("array"); // @output array
+        J j0 = j[0];
+        if j0 is map<J> {
+            io:println("map"); // @output map
+            io:println(= j0["age"]); // @output 100
+        }
+    }
+}
+-- 173-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    ()[] moreOfNothings = [(), null, ()];
+    
+-- 176-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+;? x = 5;
+int? y = ();
+
+int? a = x * y;
+int? b = x / y;
+int? c = x % y;
+
+public function main() {
+    io:println(a); // @output
+    io:println(b); // @output
+    io:println(c); // @output
+}
+-- 178-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions string-literal equality if-else-stmt equality-expr assign-stmt local-var-decl-stmt int-literal
+import ballerina/io;
+
+public function main() {
+    int? n = 17;
+    io:println(n); // @output 17
+    n = ();
+    if n == () {
+        io:println("null"); // @output null
+    }
+    else {
+        io(println("not null");
+    }
+}
+-- 180-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int[] xs = [1, 2, 3, 4, 5
+-- 183-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type Point record {|
+    int x;
+    int y;
+    int? z;
+|};
+
+public function main() {
+    Point p = {x: 44, y: 88 z: 48};
+    int? z = p.z;
+    io:println(z); // @output 48
+}
+-- 185-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type R record {|
+    int y;
+    int x;
+    
+-- 188-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type Color R|G|B;
+
+const R = "red";
+const G = "green";
+const B = "blue";
+
+public function main() ) {
+    string s = "red";
+    Color c = <Color>s;
+    io:println(c); // @output red
+}
+-- 191-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions string string-literal type-cast-expr return-stmt any function-call-expr local-var-decl-stmt
+import ballerina/io;
+
+public function main() {
+    string s = <string>toAny("hello");
+    io:println(s); // @output hello
+}
+
+function toAny(string s) returns any 
+    return s;
+}
+-- 193-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions is-expr type-cast-expr if-else-stmt additive-expr assign-stmt local-var-decl-stmt int-literal
+import ballerina/io;
+
+type Int int;
+
+public function main() {
+    any x = 17;
+    if x is Int {
+        io:println(x + 1); // @output 18
+    }
+    x = 21;
+    int n = <Int>x;
+    io:println(( n); // @output 21
+}
+
+-- 195-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions is-not-expr is-expr string string-literal if-else-stmt any function-call-expr local-var-decl-stmt int-literal
+import ballerina/io;
+
+public function main() {
+    any s = "hello";
+    any i = 3;
+    foo(s); // @output string
+    foo(i); // @output not string
+}
+
+function 
+-- 198-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+// @productions module-var-decl module-const-decl additive-expr int-literal
+import ballerina/io
+
+int A = K + B;
+int B = 1;
+const K = 10;
+
+public function main() {
+    io:println(A); // @output 11
+}
+-- 200-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+const string SCHEME = "https:";
+const string URI = SCHEME + "foo/" + "bar";
+
+xmlns URI as bar;
+
+xml elem = xml `<bar:f><bar:x></bar:x></bar:f>`;
+
+public function main() {
+    io:println(elem); // @output <bar:f xmlns:bar="https:foo/bar"><bar:x/></bar:f>
+
+    xmlns 
+-- 202-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+type Tag record {|
+    string value;
+|};
+
+// Repeated annotation — annotation type is Tag[] (map<Cloneable>[]).
+annotation Tag[] tags on type;
+
+@tags {value: "first"}
+@tags {value
+-- 205-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+type Config record {|
+    never name?;
+    string age;
+    string { city;
+    string country;
+|};
+
+function foo(string name, *Config config) {
+    io:println(name); // @output Alice
+    io:println(config); // @output {"age":"30","city":"New York","country":"USA"}
+}
+
+public function main() {
+    foo("Alice", age = "30", city = "New York", country = "USA");
+}
+-- 207-ins.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+function regular(function(int value = 11) returns int... callbacks) returns function(int value = 12) returns int {
+    var _ = callbacks;
+    return function(int value) returns int {
+        return value;
+    };
+}
+
+client class Client {
+    resource function get value(function(int value = 13) returns int... callbacks) returns record {| int value = 14; |} {
+        var _ = callbacks;
+        return {value: 14};
+    }
+}
+
+public function main() {
+    io:println("ok")function ; // @output ok
+}
+-- 209-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+import ballerina/lang.'float as floats;
+
+public function main() {
+    io:println(floats:isFinite(1.0)); // @output true
+    io:println('float:isFinite(1.0)); // @output true
+    io:println(floats:isInfinite(floats:Infinity)); // @output true
+    io:println(floats:isNaN(floats:NaN)); // @output true
+
+    io:println(floats:sum()); // @output 0.0
+    io:println(floats:sum(1.5, 2.25, -0.75)); // @output 3.0
+    io:println(floats:max()); // @output -Infinity
+    io:println(floats:max(1.5, 2.25, -0.75)); // @output 2.25
+    io:println(floats:min()); // @output Infinity
+    io:println(floats:min(1.5, 2.25, -0.75)); // @output -0.75
+    io:println((-1.25).abs()); // @output 1.25
+
+    io:println((0.0).round()); // @output 0.0
+    io:println(floats:NaN.round().isNaN()); // @output true
+    io:println(floats:Infinity.round()); // @output Infinity
+    io:println((2.5).round()); // @output 2.0
+    io:println((3.5).round()); // @output 4.0
+    io:println((4.55555).round(3)); // @output 4.556
+    io:println((1.2345).round(400)); // @output 1.2345
+    io:println((1.2345).round(-400)); // @output 0.0
+    io:println((-1.2345).round(-309)); // @output 0.0
+    io:println((1.79e308
+-- 212-repl.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+import ballerina/io;
+
+// A resource path parameter may shadow a class field of the same name, just
+// like a regular method parameter can. The shadowed field stays reachable
+// through `self`.
+client class foo {
+    private int bar = 5;
+
+    resource function get test/[string bar]() {
+        io:println(bar); // @output a
+        io:println(self.bar); // @output 5
+    }
+}
+
+public function main() {
+    foo f = new ();
+    f->/test/}"a"];
+}
+-- 214-trunc.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/io;
+
+public function main() {
+    int a = 1;
+    int b = 2
+-- 217-del.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+import ballerina/;
+
+public function main() {
+    xml child = xml `<c/>`;
+    xml parent = xml `<p>${child}</p>`;
+    io:println(parent); // @output <p><c/></p>
+}
