@@ -1,0 +1,296 @@
+[
+ {
+  "id": "r2-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id on an HTML tag in a list item's 4-column content or on an indented paragraph continuation line is dropped as indented code, so a valid link is reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"1.  Step\\n\\n    <b id='api'>T</b>\\n\"\nPAGE = '<ol type=\"1\">\\n<li><p>Step</p>\\n<p><b id=\\'user-content-api\\'>T</b></p></li>\\n</ol>\\n'  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "html_text (.github/scripts/check_doc_links.py:297) blanks every line indented 4+ columns unless it follows an HTML line. CommonMark 5.2 measures indentation from the list item's content, and 4.4 says indented code cannot interrupt a paragraph. I ran the list item, the `Text <img src='a'\\n     id='api'>` case and the `Para text\\n    <b id='api'>` case: all pass at base_sha and at edfa131b and fail at the result. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). The PR's known limitation about containers is about Markdown headings such as `> # Overview`, not ids on HTML tags. Smallest change: blank an indented line only when it is indented 4+ columns relative to the enclosing list item's content and does not continue a paragraph."
+ },
+ {
+  "id": "r2-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The indented closing fence of a nested code block is dropped as indented code, so the fence swallows later ids.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"- a\\n  - ```js\\n    code\\n    ```\\n\\n<h2 id='api'>T</h2>\\n\"\nPAGE = '<ul>\\n<li>a\\n<ul>\\n<li><div class=\"sourceCode\" id=\"user-content-cb1\"><pre\\nclass=\"sourceCode js\"><code class=\"sourceCode javascript\"><span id=\"user-content-cb1-1\"><a href=\"#cb1-1\" aria-hidden=\"true\" tabindex=\"-1\"></a>code</span></code></pre></div></li>\\n</ul></li>\\n</ul>\\n<h2 id=\\'user-content-api\\'>T</h2>\\n'  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "html_text (.github/scripts/check_doc_links.py:297) blanks the `    ```` closing line, so the fence alternative at line 84 finds no closer and runs over the top-level <h2>. By CommonMark 4.5 and 5.2 that line closes the fence inside the nested item. The `10. ```js` variant fails the same way; both pass at edfa131b. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). Smallest change: keep the closing fence line of a nested fence when blanking indented lines, for example by tracking the nested fence in html_text."
+ },
+ {
+  "id": "r2-1-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A code span pairs backticks across list items, headings and fences, so a tag shown as code counts as an anchor and real ids are lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"- the ` char\\n- use `<b id='fake'>` here\\n\"\nPAGE = \"<ul>\\n<li>the ` char</li>\\n<li>use <code>&lt;b id='fake'&gt;</code> here</li>\\n</ul>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'fake', 'broken'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p pin && git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > pin/check_doc_links.py && python3 case.py pin",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#fake: no heading or anchor 'fake' in g.md\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nFAIL"
+   }
+  },
+  "reason": "PARAGRAPH_CHARACTER (.github/scripts/check_doc_links.py:74) ends only at a blank line, but list items, headings and fences also end the paragraph (CommonMark 3.1, block structure takes precedence), so a code span pairs backticks from different blocks. In the program the tag is inside the second item's own code span, so there is no such anchor. The pushed version 337c76e9 correctly reports the link as broken and the result accepts it, so this is a regression introduced by the worker's fixups; the specification requires the pushed version's answer. Part (b), the lost id in `- the ` char\\n- use `foo`, <b id='api'></b> and `bar``, also reproduces: it passes at base_sha and fails at the result. Smallest change: make the code span alternative stop at a line that starts a list item, block quote or heading, after a heading line, and at REMOVED_FENCE."
+ },
+ {
+  "id": "r2-1-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A quoted attribute value may contain a blank line, so text of two paragraphs is joined into one tag.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = 'Write <b title=\"foo.\\n\\nThen \" id=\\'fake\\'> text\\n'\nPAGE = '<p>Write &lt;b title=\"foo.</p>\\n<p>Then \" id=\\'fake\\'&gt; text</p>\\n'  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'fake', 'broken'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p pin && git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > pin/check_doc_links.py && python3 case.py pin",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#fake: no heading or anchor 'fake' in g.md\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nFAIL"
+   }
+  },
+  "reason": "HTML_TAG_RE's quoted values (.github/scripts/check_doc_links.py:88) use \"[^\"]*\" and '[^']*', which cross blank lines, while inline HTML cannot leave its paragraph (CommonMark 6.6 within 4.8). The program has two paragraphs of plain text and no element. The pushed version 337c76e9 correctly reports the link as broken and the result accepts it, so this is a regression introduced by the worker's fixups; the specification requires the pushed version's answer. It is right at f4c11c3e and wrong from 05c17053. The reverse case, where the false tag swallows a real <h2 id='api'>, also reproduces: it passes at base_sha and fails at the result. Smallest change: exclude a blank line inside quoted values, as HTML_SPACE already does."
+ },
+ {
+  "id": "r2-1-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Content of an HTML block started by any other complete tag alone on its line is still parsed as Markdown, so ids between backticks or after a backslash are lost.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"<span>\\nA ` tick <b id='api'></b> and ` tick\\n</span>\\n\"\nPAGE = \"<span>\\nA ` tick <b id='user-content-api'></b> and ` tick\\n</span>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "HTML_BLOCK_RE (.github/scripts/check_doc_links.py:64) lists only the type 6 names plus pre, so the block <span> starts by CommonMark 4.6 start condition 7 keeps its backticks and the tag is skipped as a code span. The `<picture>` case with a backslash fails the same way. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). Smallest change: also treat a line holding only one complete open or closing tag, not continuing a paragraph, as an HTML block start."
+ },
+ {
+  "id": "r2-1-6",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An unclosed fence in a block quote hides ids after the quote ends.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"> ```\\n> x\\n\\n<h2 id='api'>T</h2>\\n\"\nPAGE = \"<blockquote>\\n<pre><code>x</code></pre>\\n</blockquote>\\n<h2 id='user-content-api'>T</h2>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "The fence alternative (.github/scripts/check_doc_links.py:84) runs to the next fence characters or the end of the document, but CommonMark 4.5 closes an unclosed fence at the end of its enclosing block quote or list item. The <h2> after the quote is therefore an element. It passes at edfa131b. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). Smallest change: end the nested fence where its container ends, here at the first line without the `>` marker."
+ },
+ {
+  "id": "r2-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id on an indented line that is list item content or a paragraph continuation is dropped, so a valid link is reported broken.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"- Step\\n\\n    <h3 id='api'>T</h3>\\n\"\nPAGE = \"<ul>\\n<li><p>Step</p>\\n  <h3 id='user-content-api'>T</h3>\\n</li>\\n</ul>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "html_text (.github/scripts/check_doc_links.py:297) blanks every line indented 4+ columns unless it follows an HTML line. CommonMark 5.2 measures indentation from the list item's content, and 4.4 says indented code cannot interrupt a paragraph. In the program the content of `- ` starts at column 2, so the <h3> is indented 2 and is an HTML block. The nested `    - <span id='api'>` item fails the same way; both pass at base_sha and edfa131b. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). The PR's known limitation about containers is about Markdown headings such as `> # Overview`, not ids on HTML tags. Smallest change: blank an indented line only when it is indented 4+ columns relative to the enclosing list item's content and does not continue a paragraph."
+ },
+ {
+  "id": "r2-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A code span is matched across block boundaries, so an id between literal backticks in different blocks is dropped.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"- Type ` to open\\n- <b id='api'>x</b>\\n- Type ` to close\\n\"\nPAGE = \"<ul>\\n<li>Type ` to open</li>\\n<li><b id='user-content-api'>x</b></li>\\n<li>Type ` to close</li>\\n</ul>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "PARAGRAPH_CHARACTER (.github/scripts/check_doc_links.py:74) ends only at a blank line, but list items, headings and fences also end the paragraph (CommonMark 3.1, block structure takes precedence), so a code span pairs backticks from different blocks. The three items each hold a single literal backtick or none, so <b id='api'> is inline HTML. The heading and removed-fence variants fail the same way; all pass at 05c17053. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). Smallest change: make the code span alternative stop at a line that starts a list item, block quote or heading, after a heading line, and at REMOVED_FENCE."
+ },
+ {
+  "id": "r2-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A nested fence does not end with its container, so an unclosed one hides every later id, and it closes at fence characters inside a code line.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"> ```\\n> code\\n\\n<h2 id='api'>x</h2>\\n\"\nPAGE = \"<blockquote>\\n<pre><code>code</code></pre>\\n</blockquote>\\n<h2 id='user-content-api'>x</h2>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'api', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#api: no heading or anchor 'api' in g.md\nFAIL"
+   }
+  },
+  "reason": "The fence alternative (.github/scripts/check_doc_links.py:84) runs to the next fence characters or the end of the document, but CommonMark 4.5 closes an unclosed fence at the end of its enclosing block quote or list item. The list item variant fails the same way; both pass at edfa131b. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). The converse also reproduces: for `- ```sh\\n  echo '```' && x\\n  <p id='fake'>\\n  ```` the pushed version reports #fake as broken (correct) and the result accepts it, because the closing fence is not required to be alone on its line (CommonMark 4.5). Smallest change: end the nested fence where its container ends, and accept a closing fence only on a line of its own."
+ },
+ {
+  "id": "r2-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A quoted attribute value matches across a blank line, so text of two paragraphs is read as one tag and a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = 'Use <b title=\"x> here.\\n\\nThe \" id=\\'fake\\'> foo\\n'\nPAGE = '<p>Use &lt;b title=\"x&gt; here.</p>\\n<p>The \" id=\\'fake\\'&gt; foo</p>\\n'  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'fake', 'broken'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p pin && git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > pin/check_doc_links.py && python3 case.py pin",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#fake: no heading or anchor 'fake' in g.md\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nFAIL"
+   }
+  },
+  "reason": "HTML_TAG_RE's quoted values (.github/scripts/check_doc_links.py:88) use \"[^\"]*\" and '[^']*', which cross blank lines, while inline HTML cannot leave its paragraph (CommonMark 6.6 within 4.8). The program has two paragraphs of plain text and no element. The pushed version 337c76e9 correctly reports the link as broken and the result accepts it, so this is a regression introduced by the worker's fixups; the specification requires the pushed version's answer. It is right at f4c11c3e and wrong from 05c17053. Smallest change: exclude a blank line inside quoted values, as HTML_SPACE already does."
+ },
+ {
+  "id": "r2-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Ids on non-<a> elements in list items and paragraph continuations indented 4+ columns are still reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = '# G\\n\\n1. Install:\\n\\n    <h2 id=\"setup\">Setup</h2>\\n\\n- Options\\n    - <span id=\"verbose\">verbose</span>\\n'\nPAGE = '<h1 id=\"user-content-g\">G</h1>\\n<ol type=\"1\">\\n<li><p>Install:</p>\\n <h2 id=\"user-content-setup\">Setup</h2>\\n</li>\\n</ol>\\n<ul>\\n<li>Options\\n<ul>\\n<li><span id=\"user-content-verbose\">verbose</span></li>\\n</ul></li>\\n</ul>\\n'  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'verbose', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#verbose: no heading or anchor 'verbose' in g.md\nFAIL"
+   }
+  },
+  "reason": "html_text (.github/scripts/check_doc_links.py:297) blanks every line indented 4+ columns unless it follows an HTML line. CommonMark 5.2 measures indentation from the list item's content, and 4.4 says indented code cannot interrupt a paragraph. In the program #verbose is in a nested list item and #setup in a list item's content; I ran both fragments, and each passes at base_sha and edfa131b and fails at the result. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). The PR's known limitation about containers is about Markdown headings such as `> # Overview`, not ids on HTML tags. Smallest change: blank an indented line only when it is indented 4+ columns relative to the enclosing list item's content and does not continue a paragraph."
+ },
+ {
+  "id": "r2-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A stray backtick in one list item or heading hides ids in the next block.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"- Use the ` key\\n- <b id='x'>q</b> and ` too\\n\"\nPAGE = \"<ul>\\n<li>Use the ` key</li>\\n<li><b id='user-content-x'>q</b> and ` too</li>\\n</ul>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'x', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nFAIL"
+   }
+  },
+  "reason": "PARAGRAPH_CHARACTER (.github/scripts/check_doc_links.py:74) ends only at a blank line, but list items, headings and fences also end the paragraph (CommonMark 3.1, block structure takes precedence), so a code span pairs backticks from different blocks. The `## The ` key` variant fails the same way; both pass at 05c17053. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). Smallest change: make the code span alternative stop at a line that starts a list item, block quote or heading, after a heading line, and at REMOVED_FENCE."
+ },
+ {
+  "id": "r2-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Tag text in link titles, image alt text, CDATA sections and processing instructions counts as an anchor, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = '[a](b \"<b id=\\'x\\'>\")\\n'\nPAGE = '<p><a href=\"b\" title=\"&lt;b id=&#39;x&#39;&gt;\">a</a></p>\\n'  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'x', 'broken'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p pin && git show 337c76e9fa052194998ca2a7ced6d4cf94a1da2c:.github/scripts/check_doc_links.py > pin/check_doc_links.py && python3 case.py pin",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nFAIL"
+   }
+  },
+  "reason": "HTML_TAG_RE (.github/scripts/check_doc_links.py:81) skips only escapes, code spans, fences and comments. A link title is plain text (CommonMark 6.3), image alt text renders as an attribute (6.4), and CDATA sections and processing instructions are single constructs whose content is not a tag (6.6). I ran all four inputs: each is correct at 337c76e9 and wrong at the result, from 2cce7160 on. The pushed version 337c76e9 correctly reports the link as broken and the result accepts it, so this is a regression introduced by the worker's fixups; the specification requires the pushed version's answer. Smallest change: add skip alternatives for `<![CDATA[...]]>`, `<?...?>`, link destinations with titles and image alt text before the tag alternative."
+ },
+ {
+  "id": "r2-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "HTML blocks of type 7, and <pre> blocks containing a blank line, are still parsed as Markdown, so backticks there hide ids.",
+  "basis": {
+   "kind": "regression",
+   "program": "# usage: python3 case.py <directory containing check_doc_links.py>\nimport contextlib, email.message, io, pathlib, sys, tempfile, urllib.request\nsys.path.insert(0, sys.argv[1])\nimport check_doc_links as c\n\nG = \"<span>\\nA ` tick <b id='x'>q</b> and ` tick\\n</span>\\n\"\nPAGE = \"<span>\\nA ` tick <b id='user-content-x'>q</b> and ` tick\\n</span>\\n\"  # G as github.com renders it (pandoc -f gfm, ids prefixed like GitHub's)\nFRAGMENT, EXPECTED = 'x', 'ok'\n\nclass Response(io.BytesIO):\n    headers = email.message.Message()\nResponse.headers[\"Content-Type\"] = \"text/html; charset=utf-8\"\ndef urlopen(request, timeout=None):\n    raw = \"raw.githubusercontent.com\" in request.full_url\n    return Response((G if raw else PAGE).encode())\nurllib.request.urlopen = urlopen\n\nroot = pathlib.Path(tempfile.mkdtemp()).resolve()\nc.REPO_ROOT = root\n(root / \"g.md\").write_text(G)\ndoc = root / \"doc.md\"\ndoc.write_text(f\"[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#{FRAGMENT})\\n\")\nsys.argv = [\"check_doc_links.py\", str(doc)]\nerr = io.StringIO()\nwith contextlib.redirect_stderr(err):\n    code = c.main()\nprint(err.getvalue().strip())\nprint(\"PASS\" if (\"ok\" if code == 0 else \"broken\") == EXPECTED else \"FAIL\")\n",
+   "base": {
+    "cmd": "mkdir -p base && git show 9459e3660c5c3df18c7e94acf2027e300b7c8a1c:.github/scripts/check_doc_links.py > base/check_doc_links.py && python3 case.py base",
+    "result": "pass",
+    "output": "Checked 1 links in 1 files: 0 broken\n\nPASS"
+   },
+   "head": {
+    "cmd": "mkdir -p head && git show 394ed7bb7bec504bf3c452652a16834ea8976d1c:.github/scripts/check_doc_links.py > head/check_doc_links.py && python3 case.py head",
+    "result": "fail",
+    "output": "Checked 1 links in 1 files: 1 broken\ndoc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#x: no heading or anchor 'x' in g.md\nFAIL"
+   }
+  },
+  "reason": "HTML_BLOCK_RE (.github/scripts/check_doc_links.py:64) lists only the type 6 names plus pre, and html_text ends every block at a blank line. By CommonMark 4.6 <span> alone on a line starts a type 7 block, and a <pre> block (type 1) ends at </pre>. The `<pre>` input with a blank line also passes at base_sha and fails at the result. A main-branch link used to be checked against the rendered github.com page, which has this id; this PR routes it to the local extractor, which misses it. That is the regression comment 1918-3 (ids on any element) reports, still unsettled for this input, so the fixup's comment gives the basis (base_sha passes; pinned 337c76e9 and the result both fail). Smallest change: also start a block at a line holding only one complete tag, and end a pre/script/style/textarea block at its closing tag instead of at a blank line."
+ }
+]

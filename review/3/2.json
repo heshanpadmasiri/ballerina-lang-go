@@ -1,0 +1,50 @@
+[
+ {
+  "id": "r3-2-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tags in link reference definition titles and in reference-style image descriptions count as anchors, so broken links to them now pass",
+  "location": ".github/scripts/check_doc_links.py:73",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "Method: load check_doc_links.py from each build, write the text to g.md and call check_local_links([Link(g.md, 1, '#<fragment>')]). Rendering checked with `pandoc -f gfm -t html` (3.1.3). Two texts, link #x: (1) \"See [r].\\n\\n[r]: /README.md \\\"<b id='x'>\\\"\\n\"; (2) \"![<b id='x'>q][r]\\n\\n[r]: /README.md\\n\". Pandoc renders (1) with the tag only inside title=\"&lt;b id=...\" and (2) as <img src=... alt=\"q\" />, so neither has an element with id x (CommonMark 4.7: a link reference definition is not rendered as content; 6.4: an image description becomes plain-text alt). Pinned 337c76e9: \"no heading or anchor\". Result 65003ed9: no error for either. The fixup says it skips tags inside link targets and images, but it matches only the inline `](...)` form; markdown_blocks also returns definitions as ordinary paragraphs. The inline forms [a](b \"<b id='x'>\") and ![<b id='x'>q](a) are skipped correctly."
+ },
+ {
+  "id": "r3-2-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tables are recognised without comparing column counts, and excess cells are kept, so ids that are never rendered count as anchors",
+  "location": ".github/scripts/check_doc_links.py:414",
+  "change": "621301cb56bd34f2c793180660864e40a6f96cae",
+  "evidence": "Method: load check_doc_links.py from each build, write the text to g.md and call check_local_links([Link(g.md, 1, '#<fragment>')]). Rendering checked with `pandoc -f gfm -t html` (3.1.3). GFM 4.10: \"The header row must match the delimiter row in the number of cells. If not, a table will not be recognized\", and for body rows \"If there are greater, the excess is ignored\". inline_texts checks neither. Link #x: (1) \"| a |\\n|---|\\n| 1 | <b id='x'></b> |\\n\": pandoc drops the second cell, no id. (2) \"| ` | b |\\n|---|\\n| <b id='x'> ` |\\n\": two header cells, one delimiter cell, so it is a paragraph and the tag is inside a code span; pandoc gives <code>| b | |---| | &lt;b id='x'&gt;</code>. Pinned 337c76e9: \"no heading or anchor\". Result 65003ed9: no error for either."
+ },
+ {
+  "id": "r3-2-3",
+  "pr": 1918,
+  "title": "[bug][P1] Character references in inline ids are not decoded, so a valid link to such an id on an inline element is reported broken",
+  "location": ".github/scripts/check_doc_links.py:279",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Method: load check_doc_links.py from each build, write the text to g.md and call check_local_links([Link(g.md, 1, '#<fragment>')]). Rendering checked with `pandoc -f gfm -t html` (3.1.3). \"See <b id='q&amp;a'>x</b>\\n\". HTML decodes character references in attribute values, so the id is `q&a`. Link #q&a: pinned reports it broken, and so does the result, although the fixup is meant to make ids on any element anchors. Link #q&amp;a (not an id on the page): pinned reports it broken, the result accepts it. The same id in an HTML block, \"<h2 id='q&amp;a'>x</h2>\\n\", works on the result because HTMLParser decodes it there; attribute_values, used for inline HTML, does not call html.unescape."
+ },
+ {
+  "id": "r3-2-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Autolinks are not matched as a unit, so a backtick in one starts a code span and inverts which later tags are anchors",
+  "location": ".github/scripts/check_doc_links.py:73",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "Method: load check_doc_links.py from each build, write the text to g.md and call check_local_links([Link(g.md, 1, '#<fragment>')]). Rendering checked with `pandoc -f gfm -t html` (3.1.3). CommonMark 6.1: code spans, HTML tags and autolinks have the same precedence (example `<https://foo.bar.`baz>`` is an autolink). Link #x: (1) \"<http://a.b/`c> <b id='x'>y</b> `z`\\n\" renders a real <b id='x'>, but the result still reports #x broken. (2) \"<http://a.b/`c> `<b id='x'>y</b>` z\\n\" renders <code>&lt;b id='x'&gt;y&lt;/b&gt;</code>, no id: pinned reports #x broken, the result accepts it. INLINE_HTML_RE has no autolink alternative before its code span alternative can match. Needs a backtick in an autolink, so rare."
+ },
+ {
+  "id": "r3-2-5",
+  "pr": 1918,
+  "title": "[bug][P1] A `](...)` that closes no link hides the real tags inside it",
+  "location": ".github/scripts/check_doc_links.py:73",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "Method: load check_doc_links.py from each build, write the text to g.md and call check_local_links([Link(g.md, 1, '#<fragment>')]). Rendering checked with `pandoc -f gfm -t html` (3.1.3). \"a](b \\\"<b id='x'>\\\")\\n\" has no opening bracket, so it is not a link (CommonMark 6.3), and pandoc renders <p>a](b \"<b id='x'>\")</p> with a real element. The result finds no anchor and reports #x broken. Same for an escaped opener, \"f\\\\[i](b '<b id=\\\"x\\\">')\". The alternative `\\]\\(LINK_TARGET\\)` never checks for an opening bracket. Pinned also reports #x broken (it ignored <b>), so this is a gap in \"ids on any element are anchors\" rather than a regression. Rare input."
+ },
+ {
+  "id": "r3-2-6",
+  "pr": 1918,
+  "title": "[performance][P2][regression] The link target pattern is quadratic on a long run of unclosed `](` without whitespace",
+  "location": ".github/scripts/check_doc_links.py:67",
+  "change": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+  "evidence": "Time of markdown_text_anchors on Python 3.13, pinned / result: '](a' * 1500: 0.00 s / 0.17 s; '](a' * 3000 (9 KB): 0.00 s / 0.65 s; '[a](b' * 1500: 0.00 s / 0.27 s; '[a](b' * 3000 (15 KB): 0.00 s / 1.08 s; '](a' * 20000 (60 KB): 0.00 s / 59 s (this one with another process running). Doubling the input takes four times as long: at every `](`, `[^\\s<]\\S*?` scans to the end of the run looking for `)`, trying the title and closing parenthesis at each character. The fixup made only long whitespace linear. The input is artificial, but this function also reads Markdown fetched from other repositories."
+ }
+]

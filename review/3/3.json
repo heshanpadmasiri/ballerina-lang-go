@@ -1,0 +1,26 @@
+[
+ {
+  "id": "r3-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] An id commented out inside an HTML block is accepted as an anchor when the comment contains a blank line",
+  "location": ".github/scripts/check_doc_links.py:288",
+  "change": "621301cb56bd34f2c793180660864e40a6f96cae",
+  "evidence": "comment.md:\n[x](#old)\n\n<details>\n<summary>Setup</summary>\n<!-- Superseded.\n\n<h2 id=\"old\">Old setup</h2>\n-->\n</details>\n\n`python3 check_doc_links.py --offline comment.md`:\npinned 337c76e9: \"comment.md:1: #old: no heading or anchor 'old'\", 1 broken (exit 1).\nedfa131b (before 621301cb): 1 broken.\nresult 65003ed9: \"Checked 1 links in 1 files: 0 broken\" (exit 0).\n\n`pandoc -f commonmark -t html` emits `<!-- Superseded.\\n\\n<h2 id=\"old\">Old setup</h2>\\n-->` unchanged, which is one HTML comment, so the page has no element with id \"old\" and the link is broken. CommonMark ends the <details> block (kind 6) at the blank line, but it copies both blocks raw, so by the HTML tokenizer the comment continues to `-->`. html_anchors_in_markdown feeds each HTML block to a new HtmlBlockAnchorCollector, so the open comment is forgotten at the block's end. A differential fuzz against pandoc also finds this mismatch when a comment is left open at the end of a list item. Commenting out part of a <details>, <table> or <div> is the ordinary way to hit it."
+ },
+ {
+  "id": "r3-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tags in link reference definitions and in reference-style image descriptions are accepted as anchors",
+  "location": ".github/scripts/check_doc_links.py:71",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "The fixup is meant to skip tags inside link targets and images, but INLINE_HTML_RE only knows the inline `](...)` form.\n\nrefdef.md:\n[x](#fake)\n\nSee [the guide][r].\n\n[r]: https://example.com \"Write <b id='fake'>\"\n\nrefimg.md (a.png exists):\n[x](#fake)\n\n![Use <b id='fake'> here][r]\n\n[r]: a.png\n\n`python3 check_doc_links.py --offline <file>` on each:\npinned 337c76e9: \"#fake: no heading or anchor 'fake'\", 1 broken.\nresult 65003ed9: \"Checked 2 links in 1 files: 0 broken\".\n\npandoc -f commonmark renders them as `<a href=\"https://example.com\" title=\"Write &lt;b id=&#39;fake&#39;&gt;\">` and `<img src=\"a.png\" alt=\"Use  here\" />`: neither has an element with id \"fake\" (CommonMark, link reference definitions: the title is not content; images: the description becomes plain-text alt). The equivalent inline forms `[a](b \"<b id='fake'>\")` and `![<b id='fake'>q](a)` are rejected correctly and are the only ones tested."
+ },
+ {
+  "id": "r3-3-3",
+  "pr": 1918,
+  "title": "[bug][P1] Character references in inline ids are not decoded, so a valid link is reported broken",
+  "location": ".github/scripts/check_doc_links.py:279",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "The fix makes ids on any element anchors, but attribute_values returns the raw source text of the value.\n\ncharref.md:\n[x](#q&a)\n\nText <span id=\"q&amp;a\">Q</span>.\n\n`python3 check_doc_links.py --offline charref.md`:\npinned 337c76e9: \"#q&a: no heading or anchor 'q&a'\", 1 broken.\nresult 65003ed9: the same error, 1 broken.\n\nThe HTML specification allows character references in attribute values, so the element's id is `q&a` and the link works; html.parser agrees. The result is also inconsistent with itself: `<h2 id=\"q&amp;a\">Q</h2>` on its own line is an HTML block, goes through HtmlBlockAnchorCollector, is decoded, and the same link passes (0 broken). Not a regression: the claim is only partly settled for inline tags."
+ }
+]

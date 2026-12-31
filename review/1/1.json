@@ -1,0 +1,50 @@
+[
+ {
+  "id": "r1-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A code span that wraps over a line end makes a later real anchor on that line disappear",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Program: \"Run `go\\nbuild` <a id='api'></a> then `go test`.\\n\\n[x](#api)\\n\". Pinned: exit 0. Result: exit 1, \"#api: no heading or anchor 'api'\". cmark-gfm renders `<code>go build</code> <a id='api'></a> then <code>go test</code>`, so the anchor is real. The code alternative uses `.+?`, which cannot cross a newline although CommonMark 6.1 converts line endings inside code spans to spaces. The closing backtick on line 2 is therefore taken as an opener and paired with the next backtick, and the tag between them is skipped. Reproduce: write the program to x.md, then run `python3 .github/scripts/check_doc_links.py --offline x.md` at 337c76e9 (pinned) and 2cce7160 (result). Rendering checked with cmark-gfm (unsafe HTML on)."
+ },
+ {
+  "id": "r1-1-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A bare `<x` in prose is taken as a tag and swallows following text across blank lines, hiding a real <a name> and inventing ids",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "HTML_TAG_RE never requires the closing `>`, its attribute names may contain `<`, and since the text is now joined, its `[\\s/]*` crosses blank lines. (1) \"Use it when i <n holds.\\n\\n<a name=\\\"api\\\"></a>\\n\\n[x](#api)\\n\": pinned exit 0; result exit 1, \"no heading or anchor 'api'\" (the match is tag `n` with attributes `holds.`, `<a`, `name=\"api\"`, and name is ignored on non-<a> tags). (2) \"Use it when a <b holds.\\n\\nThen set id=\\\"fake\\\" in the config.\\n\\n[x](#fake)\\n\": pinned exit 1 (link correctly broken); result exit 0. cmark-gfm renders `i &lt;n holds.` and a real `<a name=\"api\">` in (1), and only text in (2). CommonMark 6.6: an open tag ends with `>`, and an attribute name starts with an ASCII letter, `_` or `:`. Reproduce: write the program to x.md, then run `python3 .github/scripts/check_doc_links.py --offline x.md` at 337c76e9 (pinned) and 2cce7160 (result). Rendering checked with cmark-gfm (unsafe HTML on)."
+ },
+ {
+  "id": "r1-1-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] `<!--` that does not start a comment hides every anchor up to the next `-->`, across blocks",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Program: \"Open with:\\n\\n    <!--\\n\\n<a id='api'></a>\\n\\nClose with:\\n\\n    -->\\n\\n[x](#api)\\n\". Pinned: exit 0. Result: exit 1, \"no heading or anchor 'api'\". Same result for \"Open with <!-- here.\\n\\n<a id='api'></a>\\n\\nClose with --> here.\\n\\n[x](#api)\\n\". cmark-gfm renders `&lt;!--` as text (indented code, or a paragraph that ends before `-->`) and keeps `<a id='api'></a>`. The comment alternative `<!--(?s:.*?)-->` runs over the whole joined document. A comment spans blank lines only when it starts an HTML block (CommonMark 4.6, condition 2); an inline one cannot leave its paragraph. Reproduce: write the program to x.md, then run `python3 .github/scripts/check_doc_links.py --offline x.md` at 337c76e9 (pinned) and 2cce7160 (result). Rendering checked with cmark-gfm (unsafe HTML on)."
+ },
+ {
+  "id": "r1-1-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Backticks and backslashes inside an HTML block are treated as Markdown, hiding real anchors",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Program 1: \"<div>\\nA ` tick <a id='api'></a> and ` tick\\n</div>\\n\\n[x](#api)\\n\". Program 2: \"<div>\\nC:\\\\<a id='api'></a>\\n</div>\\n\\n[x](#api)\\n\" (one backslash before `<a`). Pinned: exit 0 for both. Result: exit 1 for both, \"no heading or anchor 'api'\". cmark-gfm outputs both blocks verbatim with the <a> tag intact: HTML block content is raw HTML (CommonMark 4.6), and backslash escapes do not work in raw HTML (2.4). The skip alternatives for escapes and code spans apply to every line regardless of block. Reproduce: write the program to x.md, then run `python3 .github/scripts/check_doc_links.py --offline x.md` at 337c76e9 (pinned) and 2cce7160 (result). Rendering checked with cmark-gfm (unsafe HTML on)."
+ },
+ {
+  "id": "r1-1-5",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Ids of non-<a> tags shown in an indented code block now count as anchors, so a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Program: \"Example:\\n\\n    <h2 id='fake'>x</h2>\\n\\n[x](#fake)\\n\". Pinned: exit 1, \"no heading or anchor 'fake'\" (correct). Result: exit 0, 0 broken. cmark-gfm renders `<pre><code>&lt;h2 id='fake'&gt;...`, so no such element exists (CommonMark 4.4). The fixup skips tags in code spans, comments and fences, but not in indented code, while widening matching from <a> to every tag. Reproduce: write the program to x.md, then run `python3 .github/scripts/check_doc_links.py --offline x.md` at 337c76e9 (pinned) and 2cce7160 (result). Rendering checked with cmark-gfm (unsafe HTML on)."
+ },
+ {
+  "id": "r1-1-6",
+  "pr": 1918,
+  "title": "[bug][P1] The id fix misses elements where an earlier quoted attribute value contains a line end",
+  "location": ".github/scripts/check_doc_links.py:60",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Cause 1918-3 asks for ids on any element to be recognised, and this fixup joins lines so that multi-line tags match. Program: \"<h2 title=\\\"a\\nb\\\" id='api'>T</h2>\\n\\n[x](#api)\\n\". Result: exit 1, \"no heading or anchor 'api'\" (pinned also exit 1, so the reported failure remains for this form; it is not a regression). `<a title=\"a\\nb\" id='api'></a>` fails too. cmark-gfm emits `<h2 title=\"a\\nb\" id='api'>`. HTML_ATTRIBUTE excludes `\\n` from quoted values, but CommonMark 6.6 defines a double-quoted value as zero or more characters not including `\"`, and HTML also allows newlines there. Reproduce: write the program to x.md, then run `python3 .github/scripts/check_doc_links.py --offline x.md` at 337c76e9 (pinned) and 2cce7160 (result). Rendering checked with cmark-gfm (unsafe HTML on)."
+ }
+]

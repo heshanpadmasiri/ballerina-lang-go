@@ -1,0 +1,338 @@
+[
+ {
+  "id": "r1-1-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A code span that wraps over a line end is not recognised, so a later real anchor is reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nRun `go\nbuild` <a id='api'></a> then `go test`.\n--- doc.md\n[l](guide.md#api)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "exit 1: doc.md:1: guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64, the code-span branch `.+?` cannot cross a newline although the lines are now joined. CommonMark 6.1 converts line endings in code spans to spaces, and cmark-gfm confirms the rendering. Smallest change: let the code-span branch cross line ends within a paragraph (not across a blank line). Same defect as r1-2-2 and r1-3-1; one change settles them."
+ },
+ {
+  "id": "r1-1-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A bare `<x` in prose is taken as a tag and swallows later text, hiding a real anchor or inventing an id.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nUse it when i <n holds.\n\n<a name=\"api\"></a>\n--- doc.md\n[l](guide.md#api)\n\n--- guide.md (link must be reported broken)\nUse it when a <b holds.\n\nThen set id=\"fake\" in the config.\n--- doc.md\n[l](guide.md#fake)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 1: doc.md:1: guide.md#fake: no heading or anchor 'fake' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:60 and :65, the tag never needs a closing `>`, attribute names accept almost anything (including `<a`), and `[\\s/]*` crosses blank lines. CommonMark 6.6 requires `>` and names starting with a letter, `_` or `:`; cmark-gfm renders `<` as text here. Smallest change: use the 6.6 attribute-name grammar with whitespace before each attribute, require `\\s*/?>`, and stop an inline tag at a blank line. Same defect as r1-2-1 and r1-3-6; one change settles them."
+ },
+ {
+  "id": "r1-1-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A `<!--` that does not start a comment hides every anchor up to the next `-->`, across blocks.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nOpen with:\n\n    <!--\n\n<a id='api'></a>\n\nClose with:\n\n    -->\n--- doc.md\n[l](guide.md#api)\n\n--- guide.md (link must be accepted)\nOpen with <!-- here.\n\n<a id='api'></a>\n\nClose with --> here.\n--- doc.md\n[l](guide.md#api)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64, `<!--(?s:.*?)-->` runs over the whole joined document. By CommonMark 4.6 (condition 2) only a line that starts with `<!--` after at most 3 spaces opens a comment block; elsewhere it is inline and stays in its paragraph (6.6). cmark-gfm renders `&lt;!--` and a real anchor. Smallest change: match multi-block comments only at such a line start, keep inline comments within a paragraph, and skip indented code. Same defect as r1-2-4; one change settles them."
+ },
+ {
+  "id": "r1-1-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Backticks and backslashes inside an HTML block are treated as Markdown, hiding real anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\n<div>\nA ` tick <a id='api'></a> and ` tick\n</div>\n--- doc.md\n[l](guide.md#api)\n\n--- guide.md (link must be accepted)\n<div>\nC:\\<a id='api'></a>\n</div>\n--- doc.md\n[l](guide.md#api)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64 applies backslash escapes and code spans inside HTML blocks. CommonMark 4.6 keeps HTML block content raw and 2.4 says escapes do not work in raw HTML; cmark-gfm emits the <a> tag verbatim. Smallest change: skip the escape and code-span branches for blocks that start as an HTML block. Same defect as r1-2-3 and r1-3-2; one change settles them."
+ },
+ {
+  "id": "r1-1-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "The id of a non-<a> tag shown in an indented code block counts as an anchor, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be reported broken)\nExample:\n\n    <h2 id='fake'>x</h2>\n--- doc.md\n[l](guide.md#fake)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#fake: no heading or anchor 'fake' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:215 passes indented code to html_tag_anchors, and :240 now collects ids of every tag. CommonMark 4.4 makes it literal code, and cmark-gfm renders `&lt;h2`. (For <a> tags the pinned version already had this gap.) Smallest change: skip indented code blocks when collecting HTML ids. Overlaps r1-3-3."
+ },
+ {
+  "id": "r1-1-6",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "An id after a quoted attribute value that contains a line end is not recognised.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\n<h2 title=\"a\nb\" id='api'>T</h2>\n--- doc.md\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api)\n\n--- guide.md (link must be accepted)\n<a title=\"a\nb\" id='api'></a>\n--- doc.md\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py doc.md  (script at 9459e366, urllib.request.urlopen mocked to return the cmark-gfm rendering with GitHub's user-content- id prefix)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py doc.md  (script at 2cce7160, urllib.request.urlopen mocked to return the cmark-gfm rendering with GitHub's user-content- id prefix)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#api: no heading or anchor 'api' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared the PR's base 9459e366 with result 2cce7160. An own-repo main link was fetched as GitHub HTML before the PR, where the external collector finds the id; the PR routes it to local extraction, which misses it. The pinned version fails too, but this is the claim of 1918-3 (preserve ids on any element), which the fixup was meant to settle, so it carries that comment's basis. Cause: check_doc_links.py:60 excludes `\\n` from quoted values although tags are matched across lines. CommonMark 6.6 excludes only the quote character, and cmark-gfm emits the id. Smallest change: drop `\\n` from the two quoted-value classes, bounded by the paragraph. Same defect as r1-3-5; one change settles them."
+ },
+ {
+  "id": "r1-2-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A literal `<word ` in prose is taken as a tag, so a real anchor is reported missing or prose counts as an anchor.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nLoop while i <n holds.\n\n<a name=\"loop\"></a>\n\nBody\n--- doc.md\n[l](guide.md#loop)\n\n--- guide.md (link must be accepted)\nIf i <n then see <a name=\"x\"></a> here.\n--- doc.md\n[l](guide.md#x)\n\n--- guide.md (link must be reported broken)\nCompare a <b first.\n\nThe attribute id=\"fake\" is set.\n--- doc.md\n[l](guide.md#fake)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken\ncase 3: exit 1: doc.md:1: guide.md#fake: no heading or anchor 'fake' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#loop: no heading or anchor 'loop' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 3: exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:60 and :65, the tag never needs a closing `>`, attribute names accept almost anything (including `<a`), and `[\\s/]*` crosses blank lines. CommonMark 6.6 requires `>` and names starting with a letter, `_` or `:`; cmark-gfm renders `<` as text here. Smallest change: use the 6.6 attribute-name grammar with whitespace before each attribute, require `\\s*/?>`, and stop an inline tag at a blank line. Same defect as r1-1-2 and r1-3-6; one change settles them."
+ },
+ {
+  "id": "r1-2-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A code span wrapped over two lines is not recognised, hiding a real anchor or accepting a tag that is code.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nRun `go\ntest` <a id=\"x\"></a> then `go vet`.\n--- doc.md\n[l](guide.md#x)\n\n--- guide.md (link must be reported broken)\nWrite `a\n<span id=\"x\">` here.\n--- doc.md\n[l](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64, the code-span branch `.+?` cannot cross a newline although the lines are now joined. CommonMark 6.1 converts line endings in code spans to spaces, and cmark-gfm confirms the rendering. Smallest change: let the code-span branch cross line ends within a paragraph (not across a blank line). Same defect as r1-1-1 and r1-3-1; one change settles them."
+ },
+ {
+  "id": "r1-2-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Backslashes and backticks inside raw HTML blocks are treated as escapes and code spans, hiding real anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\n<div>\nC:\\<a id=\"x\"></a>\n</div>\n--- doc.md\n[l](guide.md#x)\n\n--- guide.md (link must be accepted)\n<div>\n` <a id=\"x\"></a> `\n</div>\n--- doc.md\n[l](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64 applies backslash escapes and code spans inside HTML blocks. CommonMark 4.6 keeps HTML block content raw and 2.4 says escapes do not work in raw HTML; cmark-gfm emits the <a> tag verbatim. Smallest change: skip the escape and code-span branches for blocks that start as an HTML block. Same defect as r1-1-4 and r1-3-2; one change settles them."
+ },
+ {
+  "id": "r1-2-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A literal `<!--` in a paragraph hides every anchor up to the next `-->` in the file.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nFiles start with <!-- and a note.\n\n<a id=\"x\"></a>\n\n<!-- real comment -->\n--- doc.md\n[l](guide.md#x)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "exit 1: doc.md:1: guide.md#x: no heading or anchor 'x' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64, `<!--(?s:.*?)-->` runs over the whole joined document. By CommonMark 4.6 (condition 2) only a line that starts with `<!--` after at most 3 spaces opens a comment block; elsewhere it is inline and stays in its paragraph (6.6). cmark-gfm renders `&lt;!--` and a real anchor. Smallest change: match multi-block comments only at such a line start, keep inline comments within a paragraph, and skip indented code. Same defect as r1-1-3; one change settles them."
+ },
+ {
+  "id": "r1-3-1",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A code span that wraps onto the next line hides a real anchor after it, or lets a tag inside it count.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\nSee `foo\nbar` <a id=\"k\"></a> and `baz`.\n--- doc.md\n[l](guide.md#k)\n\n--- guide.md (link must be reported broken)\nWrite `foo\n<b id=\"k\">` here.\n--- doc.md\n[l](guide.md#k)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64, the code-span branch `.+?` cannot cross a newline although the lines are now joined. CommonMark 6.1 converts line endings in code spans to spaces, and cmark-gfm confirms the rendering. Smallest change: let the code-span branch cross line ends within a paragraph (not across a blank line). Same defect as r1-1-1 and r1-2-2; one change settles them."
+ },
+ {
+  "id": "r1-3-2",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Backticks and backslashes inside HTML blocks are treated as code spans and escapes, hiding real anchors.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\n<div>\n` <a id=\"k\"></a> `\n</div>\n--- doc.md\n[l](guide.md#k)\n\n--- guide.md (link must be accepted)\n<div>\nC:\\<a id=\"k\"></a>\n</div>\n--- doc.md\n[l](guide.md#k)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:64 applies backslash escapes and code spans inside HTML blocks. CommonMark 4.6 keeps HTML block content raw and 2.4 says escapes do not work in raw HTML; cmark-gfm emits the <a> tag verbatim. Smallest change: skip the escape and code-span branches for blocks that start as an HTML block. Same defect as r1-1-4 and r1-2-3; one change settles them."
+ },
+ {
+  "id": "r1-3-3",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Indented code and fences nested in list items are scanned as HTML, so a `<!--` there hides later anchors and ids there count.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\n1. Start a comment with:\n\n    ```html\n    <!--\n    ```\n\n<a id=\"k\"></a>\n\n<!-- note -->\n--- doc.md\n[l](guide.md#k)\n\n--- guide.md (link must be reported broken)\n1. Step\n\n    ```html\n    <p id=\"k\">\n    ```\n--- doc.md\n[l](guide.md#k)\n\n--- guide.md (link must be reported broken)\npara\n\n    <p id=\"k\">\n--- doc.md\n[l](guide.md#k)\n\n--- guide.md (link must be accepted)\npara\n\n    <!--\n\n<a id=\"k\"></a>\n\n<!-- x -->\n--- doc.md\n[l](guide.md#k)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 3: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 4: exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken\ncase 3: exit 0: Checked 1 links in 1 files: 0 broken\ncase 4: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: FENCE_RE (check_doc_links.py:43) drops only fences indented 0-3 spaces, and :215 now scans everything else as one text, for comments across lines and ids on every tag. cmark-gfm renders all four as code (CommonMark 4.4, 4.5, 5.2). The PR's known limitation covers headings in containers, not this. Smallest change: skip lines indented 4 or more columns after a blank line when collecting HTML ids, and stop comments that start there from crossing blocks. Overlaps r1-1-5 and r1-1-3."
+ },
+ {
+  "id": "r1-3-4",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Unquoted ids such as `<h2 id=k>` are still reported missing.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be accepted)\n<h2 id=k>T</h2>\n--- doc.md\n[l](https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#k)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py doc.md  (script at 9459e366, urllib.request.urlopen mocked to return the cmark-gfm rendering with GitHub's user-content- id prefix)",
+    "result": "pass",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py doc.md  (script at 2cce7160, urllib.request.urlopen mocked to return the cmark-gfm rendering with GitHub's user-content- id prefix)",
+    "result": "fail",
+    "output": "exit 1: doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   }
+  },
+  "reason": "Compared the PR's base 9459e366 with result 2cce7160. An own-repo main link was fetched as GitHub HTML before the PR, where the external collector finds the id; the PR routes it to local extraction, which misses it. The pinned version fails too, but this is the claim of 1918-3 (preserve ids on any element), which the fixup was meant to settle, so it carries that comment's basis. Cause: check_doc_links.py:242 discards values that do not start with a quote. Unquoted values are valid (CommonMark 6.6; HTML 13.1.2.3), and cmark-gfm emits the h2. Smallest change: accept unquoted values there, with the 6.6 character set at :60, and drop `quoted` from the docstring at :235."
+ },
+ {
+  "id": "r1-3-5",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "A quoted attribute value containing a line break ends the tag early: ids after it are missed and tags inside it are accepted.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be reported broken)\na <img alt=\"x\n<b id='k'>\"> b\n--- doc.md\n[l](guide.md#k)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:60 excludes `\\n` from quoted values although tags are matched across lines. CommonMark 6.6 excludes only the quote character, and cmark-gfm emits the id. Smallest change: drop `\\n` from the two quoted-value classes, bounded by the paragraph. The program shows the second half (text inside alt counts as an anchor, the defect of 1918-2#2). The first half also holds: `<h2 title=\"x\\ny\" id=\"k\">` linked through an own-repo main URL gives, at base 9459e366, \"exit 0: Checked 1 links in 1 files: 0 broken\" and at the result \"exit 1: doc.md:1: https://github.com/ballerina-nutcracker/ballerina/blob/main/guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\"; it is the part of 1918-3 left unsettled. Same defect as r1-1-6; one change settles them."
+ },
+ {
+  "id": "r1-3-6",
+  "status": "to-fix",
+  "priority": "P1",
+  "claim": "Text that is not a complete tag is accepted as an element with an id, so a broken link passes.",
+  "basis": {
+   "kind": "regression",
+   "program": "--- guide.md (link must be reported broken)\nif x <b id=\"k\" then\n--- doc.md\n[l](guide.md#k)\n\n--- guide.md (link must be reported broken)\nif x <b\n\nid=\"k\"\n--- doc.md\n[l](guide.md#k)\n",
+   "base": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 337c76e9)",
+    "result": "pass",
+    "output": "case 1: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken\ncase 2: exit 1: doc.md:1: guide.md#k: no heading or anchor 'k' in guide.md\nChecked 1 links in 1 files: 1 broken"
+   },
+   "head": {
+    "cmd": "python3 .github/scripts/check_doc_links.py --offline doc.md  (script at 2cce7160)",
+    "result": "fail",
+    "output": "case 1: exit 0: Checked 1 links in 1 files: 0 broken\ncase 2: exit 0: Checked 1 links in 1 files: 0 broken"
+   }
+  },
+  "reason": "Compared pinned 337c76e9 (base) with result 2cce7160 (head); it works on the pushed version and breaks on the result. Cause: check_doc_links.py:60 and :65, the tag never needs a closing `>`, attribute names accept almost anything (including `<a`), and `[\\s/]*` crosses blank lines. CommonMark 6.6 requires `>` and names starting with a letter, `_` or `:`; cmark-gfm renders `<` as text here. Smallest change: use the 6.6 attribute-name grammar with whitespace before each attribute, require `\\s*/?>`, and stop an inline tag at a blank line. Same defect as r1-1-2 and r1-2-1; one change settles them."
+ }
+]

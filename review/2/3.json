@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r2-3-1",
+  "pr": 1918,
+  "title": "[bug][P1] Ids on non-<a> elements in list items and paragraph continuations indented 4+ columns are still reported missing",
+  "location": ".github/scripts/check_doc_links.py:77",
+  "change": "44b26233798d08f162e229f3e6196d23d24d3b13",
+  "evidence": "html_text blanks every line matching INDENTED_LINE_RE unless it continues a line starting with an HTML tag, taking it for indented code. Four columns are measured from the container's content, not column 0 (CommonMark 5.2 list items, 4.4 indented code), and indented code cannot interrupt a paragraph (4.4). End to end: g.md in the checkout = '# G\\n\\n1. Install:\\n\\n    <h2 id=\"setup\">Setup</h2>\\n\\n- Options\\n    - <span id=\"verbose\">verbose</span>\\n'; doc.md links to https://github.com/ballerina-nutcracker/ballerina/blob/main/g.md#setup and #verbose; run with --offline. cmark-gfm renders both as real elements. Pinned 337c76e9: '2 broken' (no heading or anchor 'setup' / 'verbose'). edfa131b (the fixup just before 44b26233): '0 broken'. Result 394ed7bb: '2 broken'. So 44b26233 undoes comment 1918-3 (ids on any element are anchors) for these places. '- a\\n\\n    <p id=\\'x\\'>q</p>\\n' and 'Some text\\n    <span id=\\'x\\'>q</span>\\n' fail the same way (True at 2cce7160 and edfa131b, False at 394ed7bb). No file in this repository hits it today."
+ },
+ {
+  "id": "r2-3-2",
+  "pr": 1918,
+  "title": "[bug][P1] A stray backtick in one list item or heading hides ids in the next block",
+  "location": ".github/scripts/check_doc_links.py:74",
+  "change": "73e6f1121471e08710b4cb686779a88475b4fde8",
+  "evidence": "Checked with check_doc_links.markdown_text_anchors(text) from both SHAs; expected result from GitHub's cmark-gfm (cmarkgfm, unsafe HTML), collecting ids from its HTML output. The code-span alternative stops only at a blank line, but a heading or a new list item also ends the inline content (CommonMark: block structure takes precedence over inline structure, section 3.1). '- Use the ` key\\n- <b id=\\'x\\'>q</b> and ` too\\n' and '## The ` key\\n<b id=\\'x\\'>q</b> and ` too\\n': cmark-gfm renders <b id='x'> as an element in both. Before this fixup (2cce7160): x found. From 73e6f112 to the result 394ed7bb: x missing, so a valid #x link is reported broken. Pinned: also missing, so comment 1918-3 is not settled for these inputs."
+ },
+ {
+  "id": "r2-3-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tag text inside link titles, image alt text, CDATA sections and processing instructions now counts as an anchor",
+  "location": ".github/scripts/check_doc_links.py:81",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Checked with check_doc_links.markdown_text_anchors(text) from both SHAs; expected result from GitHub's cmark-gfm (cmarkgfm, unsafe HTML), collecting ids from its HTML output. HTML_TAG_RE skips only escapes, code spans, fences and comments. Inputs: '[a](b \"<b id=\\'x\\'>\")\\n', '![<b id=\\'x\\'>q](a)\\n', '<![CDATA[ <b id=\\'x\\'> ]]>\\n', '<?php\\n<b id=\\'x\\'>?>\\n'. cmark-gfm output has no element with id x for any of them (the text is a title/alt value, or a CDATA section/processing instruction, CommonMark 6.6). Pinned 337c76e9: x not an anchor, so a broken #x link is reported. Result 394ed7bb: x is an anchor for all four, so the broken link passes. Unusual input; no file in this repository hits it."
+ },
+ {
+  "id": "r2-3-4",
+  "pr": 1918,
+  "title": "[bug][P1] Raw HTML handling misses HTML blocks of types 1 and 7, so backticks there still hide ids",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "4bfe7e737b400ce0ac843eeb1444b0f750110115",
+  "evidence": "Checked with check_doc_links.markdown_text_anchors(text) from both SHAs; expected result from GitHub's cmark-gfm (cmarkgfm, unsafe HTML), collecting ids from its HTML output. The fixup says HTML block content is raw, but HTML_BLOCK_RE lists only the type 6 names plus pre, and html_text ends every block at a blank line. A complete tag of any other name alone on a line starts a type 7 block, and a <pre> block (type 1) ends at </pre>, not at a blank line (CommonMark 4.6). '<span>\\nA ` tick <b id=\\'x\\'>q</b> and ` tick\\n</span>\\n' and '<pre>\\n\\nA ` tick <b id=\\'x\\'>q</b> and ` tick\\n</pre>\\n': cmark-gfm passes <b id='x'> through as an element in both. Result 394ed7bb: x missing, so a valid #x link is reported broken (pinned: also missing). The same line inside <div> is found."
+ }
+]

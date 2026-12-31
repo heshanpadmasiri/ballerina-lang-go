@@ -1,0 +1,592 @@
+{
+ "run": "2947c187c8e78d9e",
+ "unit": "ballerina-nutcracker/ballerina#1918",
+ "status": "blocked",
+ "reason": "review-limit",
+ "base": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+ "branches": [
+  {
+   "pr": 1918,
+   "head": "trial-1918-limit3",
+   "managed": "shepherd/trial-1918-limit3",
+   "original": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+   "sha": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "tree": "1116203c6d9575eee9953724b7579cda6edead04",
+   "squashed_tree": "1116203c6d9575eee9953724b7579cda6edead04"
+  }
+ ],
+ "rebase": {
+  "conflicts": [],
+  "stale_restacks": [],
+  "fixups": [
+   {
+    "sha": "cae61f25a72765abfb3bf743a76cc6da7c003639",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "comment:1918-2#1",
+    "why": "whitespace around the attribute equals sign"
+   },
+   {
+    "sha": "e31b3e021a261ae59a48a62fd873397d305f5f97",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "comment:1918-2#2",
+    "why": "text inside quoted attribute values is not an anchor"
+   },
+   {
+    "sha": "e21a1beb0622713d710cc9d54c97dd0476a87f0f",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "comment:1918-2#3",
+    "why": "both id and name of an <a> tag are anchors"
+   },
+   {
+    "sha": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "comment:1918-3",
+    "why": "ids on any element are anchors"
+   },
+   {
+    "sha": "4bfe7e737b400ce0ac843eeb1444b0f750110115",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-4",
+    "why": "matches <a> per line; treats HTML block content as raw"
+   },
+   {
+    "sha": "f4c11c3e89417ac5501243d7f698f16f9952ad1b",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-2",
+    "why": "requires complete tags for other elements"
+   },
+   {
+    "sha": "05c1705340fe19cb682cba67585a917a93dbfb52",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-6",
+    "why": "allows line ends in quoted attribute values"
+   },
+   {
+    "sha": "73e6f1121471e08710b4cb686779a88475b4fde8",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-1",
+    "why": "lets code spans wrap over line ends"
+   },
+   {
+    "sha": "edfa131ba9814c0d1c37744d33a6ef33e49f5c8d",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-3",
+    "why": "limits comments to their paragraph unless they start a line"
+   },
+   {
+    "sha": "44b26233798d08f162e229f3e6196d23d24d3b13",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-5",
+    "why": "skips indented and nested code blocks"
+   },
+   {
+    "sha": "cc318eb4e07cd13d1d435150a2c024e1a255c28e",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-3-4",
+    "why": "accepts unquoted ids"
+   },
+   {
+    "sha": "394ed7bb7bec504bf3c452652a16834ea8976d1c",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r1-1-2",
+    "why": "moves a comment next to its constant"
+   },
+   {
+    "sha": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r2-1-1",
+    "why": "splits Markdown into its blocks before looking for HTML tags"
+   },
+   {
+    "sha": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r2-3-3",
+    "why": "skips tags inside link targets, images, processing instructions, CDATA sections and declarations"
+   },
+   {
+    "sha": "5f9f2acd1eef54d396c19fadd58a5547a971e2b5",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r2-1-1",
+    "why": "splits the blocks in one pass over the lines instead of recursively; handles lazy continuation lines"
+   },
+   {
+    "sha": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+    "target": "337c76e9fa052194998ca2a7ced6d4cf94a1da2c",
+    "branch": "shepherd/trial-1918-limit3",
+    "cause": "review:r2-3-3",
+    "why": "makes the link target pattern linear on long whitespace"
+   }
+  ]
+ },
+ "ci": [],
+ "scope": [
+  {
+   "pr": 1918,
+   "goals": [
+    "Stop checking GitHub file links by scraping github.com file pages",
+    "Check own-repo main links against the checkout, with fragments",
+    "Check other GitHub file links through raw.githubusercontent.com, with Markdown fragments matched to headings",
+    "Retry server errors and rate limits with backoff that honours Retry-After"
+   ],
+   "non_goals": [
+    "Headings inside Markdown containers such as block quotes and list items (stated limitation)",
+    "Fragments on non-Markdown files other than line numbers",
+    "Differently cased owner or old repository names",
+    "Pages under tree/, issues/ and other github.com pages"
+   ],
+   "source": "PR body"
+  }
+ ],
+ "comments": [
+  {
+   "id": "1918-1",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ABr9n",
+   "comment_id": 4809157402,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809157402",
+   "reviewer": "warunalakshitha",
+   "summary": "The encoded-prefix test passes even if the fragment is decoded twice.",
+   "status": "needs-decision",
+   "priority": "P3",
+   "evidence": "Both classifiers removed the re-encoding: all 32 tests still passed, and the suggested data makes that mutant fail. The code is right; the test is weak. No written rule or PR claim requires it.",
+   "fixup": null,
+   "test": null,
+   "reply": ""
+  },
+  {
+   "id": "1918-2#1",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "Whitespace around the = of an anchor attribute is not accepted.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Own-repo main link to <a id = \"api\"> passes at base, reported broken at the pinned head.",
+   "fixup": "cae61f25a72765abfb3bf743a76cc6da7c003639",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:cae61f25a72765abfb3bf743a76cc6da7c003639}: anchor attributes may have whitespace around the equals sign."
+  },
+  {
+   "id": "1918-2#2",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "id/name text inside another attribute's quoted value counts as an anchor.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Relative link #fake to <a title=\" id='fake'\"> is reported at base, accepted at the pinned head.",
+   "fixup": "e31b3e021a261ae59a48a62fd873397d305f5f97",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:e31b3e021a261ae59a48a62fd873397d305f5f97}: text inside a quoted attribute value is no longer read as an attribute."
+  },
+  {
+   "id": "1918-2#3",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyL",
+   "comment_id": 4809410837,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410837",
+   "reviewer": "coderabbitai",
+   "summary": "Only one of id and name on the same <a> is collected.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Own-repo main link to #api for <a name=\"api\" id=\"usage\"> passes at base, reported broken at the pinned head.",
+   "fixup": "e21a1beb0622713d710cc9d54c97dd0476a87f0f",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:e21a1beb0622713d710cc9d54c97dd0476a87f0f}: both the id and the name of an <a> tag are collected."
+  },
+  {
+   "id": "1918-3",
+   "pr": 1918,
+   "thread_id": "PRRT_kwDOPML5vs7ACSyN",
+   "comment_id": 4809410839,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#discussion_r4809410839",
+   "reviewer": "coderabbitai",
+   "summary": "Ids on elements other than <a> are reported missing.",
+   "status": "to-fix",
+   "priority": "P1",
+   "evidence": "Own-repo main link to <h2 id=\"x\"> passes at base, reported broken at the pinned head. The fix still has 13 open to-fix findings after round 3; see questions.",
+   "fixup": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+   "test": ".github/scripts/test_check_doc_links.py",
+   "reply": "[AI RESPONSE] Fixed in {fix:2cce7160a6ad3d10de37051518bcaeca2ba47046}: ids on any HTML element in a Markdown file are accepted."
+  },
+  {
+   "id": "1918-g9",
+   "pr": 1918,
+   "thread_id": null,
+   "comment_id": null,
+   "url": "https://github.com/ballerina-nutcracker/ballerina/pull/1918#issuecomment-7432175960",
+   "reviewer": "warunalakshitha",
+   "summary": "The PR body says the local anchor checks are unchanged, but they changed.",
+   "status": "to-fix",
+   "priority": "P3",
+   "evidence": "The quoted line is wrong for relative links: single-quoted anchors, skipped used ids and underscore emphasis behave differently from base.",
+   "fixup": null,
+   "test": null,
+   "reply": "[AI RESPONSE] Updated the PR description: the Approach section now lists the changed heading id and anchor rules."
+  }
+ ],
+ "checks": [
+  {
+   "cmd": "go build ./... (per commit, in the autosquash dry run)",
+   "ref": "squashed trial-1918-limit3",
+   "exit": 0,
+   "seconds": 34
+  },
+  {
+   "cmd": "go build ./...",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+   "exit": 1,
+   "seconds": 927
+  },
+  {
+   "cmd": "GOFLAGS=-timeout=40m go test -count=1 -p \"$(nproc)\" -skip 'TestParseCorpusFiles|TestJBalUnitTests|TestJBalUnitBIRTests|TestLibIntegration' ./ast/... ./bir/... ./birgen/... ./common/... ./context/... ./decimal/... ./desugar/... ./model/... ./nodebuilder/... ./parser/... ./platform/... ./prettyprint/... ./projects/... ./runtime/... ./semantics/... ./semtypes/... $(for d in st cst; do [ -d $d ] && printf './%s/... ' $d; done)./values/... ./corpus/... ./test_util/...",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 1,
+   "seconds": 854
+  },
+  {
+   "cmd": "go test -count=1 ./corpus/extern/...",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "go test -count=40 -run 'TestMqttListener$' ./corpus/extern/...",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "go test -count=40 -run 'TestMqttListener$' ./corpus/extern/...",
+   "ref": "9459e3660c5c3df18c7e94acf2027e300b7c8a1c",
+   "exit": 0,
+   "seconds": null
+  },
+  {
+   "cmd": "python3 .github/scripts/test_check_doc_links.py",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "cmd": "python3 .github/scripts/check_doc_links.py --offline",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "cmd": "python3 .github/scripts/check_doc_links.py",
+   "ref": "65003ed9ca5539f5fe11c57270d0cf719804c411",
+   "exit": 1,
+   "seconds": 4
+  }
+ ],
+ "decisions": [
+  {
+   "what": "No rebase was needed",
+   "why": "The pinned head already sits directly on base_sha.",
+   "alternative": "none",
+   "confidence": "high"
+  },
+  {
+   "what": "Split the three findings of thread 1918-2 into #1, #2 and #3",
+   "why": "They are separate claims with separate fixes.",
+   "alternative": "Treat the thread as one item",
+   "confidence": "high"
+  },
+  {
+   "what": "Replaced the pattern-based scan with a line-by-line CommonMark block splitter after round 2",
+   "why": "Round 2 showed that blank lines are not enough to know what is code, a comment or HTML.",
+   "alternative": "Keep patching the patterns",
+   "confidence": "medium"
+  },
+  {
+   "what": "The online link check exits 1 here: 69 links, all HTTP 403",
+   "why": "This session cannot open github.com issue pages. The pinned head fails on the same 69 links. The offline check finds 0 broken.",
+   "alternative": "Rely on the CI run after publishing",
+   "confidence": "high"
+  },
+  {
+   "what": "Fixups 394ed7bb, 5f9f2acd and 65003ed9 correct earlier fixups before a round had reviewed them",
+   "why": "A misplaced comment, exponential time and a recursion limit on deep nesting, and slow matching on long whitespace, found by my own checks. They use the cause of the fix they complete.",
+   "alternative": "Editing the earlier fixups, which the commit rules forbid",
+   "confidence": "high"
+  },
+  {
+   "what": "Round 2 reviewer 1 worked without a reference Markdown parser",
+   "why": "Auto mode blocked its command that installed one. It derived expected results from the CommonMark text instead.",
+   "alternative": "none taken; no other way of installing it was tried",
+   "confidence": "high"
+  },
+  {
+   "what": "checks.full exited 1 in both runs; judged unrelated to this PR",
+   "why": "The PR changes no Go file. First run (earlier tip): only semantics/internal/symbols failed, at the 10-minute package timeout on a saturated 4-core machine; it passes at the final tip in 421 s with a 40-minute limit. Second run (final tip): only TestMqttListener in corpus/extern failed on output; the package then passed when rerun and the test passed 40 of 40 at the final tip and at the base. Every package has passed at the final tip, but not in one single run.",
+   "alternative": "Treat the exit code as a verify failure",
+   "confidence": "high"
+  }
+ ],
+ "review": {
+  "rounds": [
+   {
+    "round": 1,
+    "trees": {
+     "trial-1918-limit3": "767f38616c6fa1c352b7fd2d0a5c689782a33b2f"
+    }
+   },
+   {
+    "round": 2,
+    "trees": {
+     "trial-1918-limit3": "2c9c1fc8b1195398432f5b333363952f24bc4c95"
+    }
+   },
+   {
+    "round": 3,
+    "trees": {
+     "trial-1918-limit3": "1116203c6d9575eee9953724b7579cda6edead04"
+    }
+   }
+  ],
+  "fixes": [
+   {
+    "finding": "r1-1-1",
+    "fixup": "73e6f1121471e08710b4cb686779a88475b4fde8",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-2-2",
+    "fixup": "73e6f1121471e08710b4cb686779a88475b4fde8",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-1",
+    "fixup": "73e6f1121471e08710b4cb686779a88475b4fde8",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-1-2",
+    "fixup": "f4c11c3e89417ac5501243d7f698f16f9952ad1b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-2-1",
+    "fixup": "f4c11c3e89417ac5501243d7f698f16f9952ad1b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-6",
+    "fixup": "f4c11c3e89417ac5501243d7f698f16f9952ad1b",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-1-3",
+    "fixup": "edfa131ba9814c0d1c37744d33a6ef33e49f5c8d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-2-4",
+    "fixup": "edfa131ba9814c0d1c37744d33a6ef33e49f5c8d",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-1-4",
+    "fixup": "4bfe7e737b400ce0ac843eeb1444b0f750110115",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-2-3",
+    "fixup": "4bfe7e737b400ce0ac843eeb1444b0f750110115",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-2",
+    "fixup": "4bfe7e737b400ce0ac843eeb1444b0f750110115",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-1-5",
+    "fixup": "44b26233798d08f162e229f3e6196d23d24d3b13",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-3",
+    "fixup": "44b26233798d08f162e229f3e6196d23d24d3b13",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-1-6",
+    "fixup": "05c1705340fe19cb682cba67585a917a93dbfb52",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-5",
+    "fixup": "05c1705340fe19cb682cba67585a917a93dbfb52",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r1-3-4",
+    "fixup": "cc318eb4e07cd13d1d435150a2c024e1a255c28e",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-1",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-2",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-3",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-4",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-5",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-1-6",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-1",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-2",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-3",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-2-4",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-1",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-2",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-4",
+    "fixup": "621301cb56bd34f2c793180660864e40a6f96cae",
+    "test": ".github/scripts/test_check_doc_links.py"
+   },
+   {
+    "finding": "r2-3-3",
+    "fixup": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+    "test": ".github/scripts/test_check_doc_links.py"
+   }
+  ]
+ },
+ "questions": [
+  {
+   "pr": 1918,
+   "question": "The fix for comment 1918-3 set out to accept ids on any HTML element, not only <a>, in the Markdown files that this PR now checks locally or through raw URLs. It drew 16 findings in round 1, 14 in round 2 and 14 in round 3 (13 to-fix, 1 needs-decision). With its follow-ups it has added 209 net lines to a 391-line checker, plus 100 lines of tests, and now contains a small CommonMark block parser. The open findings: ids in a comment with a blank line inside a <details> or <div>, tags in reference-style images and link definitions, table column counts, character references in ids, backticks in autolinks, a \"](...)\" without an opening bracket, and quadratic time on a long run of \"](\". None affects anything in the repository today: none of its 101 tracked Markdown files renders an HTML id. How should this fix continue?",
+   "options": [
+    "Continue for up to 3 more rounds",
+    "Leave this fix out: keep the fixes for 1918-2 (12 net lines in the checker) and state ids on elements other than <a> as a known limitation in the PR body",
+    "Accept the open findings as known limits and publish the fix as it is"
+   ],
+   "recommendation": "Leave this fix out. No document uses such ids, and matching them correctly takes a Markdown parser, which is out of proportion for this PR. The PR body already lists similar limits. Branch state without it: e21a1beb0622713d710cc9d54c97dd0476a87f0f.",
+   "findings": [
+    "r3-1-1",
+    "r3-1-2",
+    "r3-1-3",
+    "r3-1-4",
+    "r3-1-5",
+    "r3-2-1",
+    "r3-2-2",
+    "r3-2-3",
+    "r3-2-4",
+    "r3-2-5",
+    "r3-2-6",
+    "r3-3-1",
+    "r3-3-2",
+    "r3-3-3"
+   ]
+  },
+  {
+   "pr": 1918,
+   "question": "Comment 1918-1: the test for the encoded user-content- prefix still passes if the fragment is decoded twice. Should the test data change as the reviewer suggests?",
+   "options": [
+    "Apply the suggested two-line data change (anchor a%41, link user-content-a%2541)",
+    "Leave the test as it is"
+   ],
+   "recommendation": "Apply it. It touches only test data and makes the test catch the bug it was written for.",
+   "findings": []
+  }
+ ],
+ "reruns": [],
+ "pr_edits": [
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "  resolve_local_path / markdown_anchors (unchanged checks)",
+   "new": "  resolve_local_path (unchanged checks)\n  markdown_anchors                  # changed: suffixed heading ids already in use are skipped, _emphasis_ is dropped from heading ids,\n                                    # single-quoted <a> anchors are accepted, and ids on any HTML element count",
+   "why": "The anchor checks changed; the last clause describes fixup 2cce7160 and must go if that fix is left out.",
+   "comment": "1918-g9"
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "gets 20 new tests",
+   "new": "gets 35 new tests",
+   "why": "15 tests were added by the fixups. Adjust if a fix is left out.",
+   "comment": null
+  },
+  {
+   "pr": 1918,
+   "field": "body",
+   "old": "test_check_doc_links.py`: 32 tests OK",
+   "new": "test_check_doc_links.py`: 47 tests OK",
+   "why": "The test file now has 47 tests. Adjust if a fix is left out.",
+   "comment": null
+  }
+ ]
+}

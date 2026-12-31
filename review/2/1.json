@@ -1,0 +1,50 @@
+[
+ {
+  "id": "r2-1-1",
+  "pr": 1918,
+  "title": "[bug][P1] html_text treats every line indented by 4+ columns as an indented code block, so ids in list items and wrapped paragraph lines are lost",
+  "location": ".github/scripts/check_doc_links.py:297",
+  "change": "44b26233798d08f162e229f3e6196d23d24d3b13",
+  "evidence": "(a) \"1.  Step\\n\\n    <h2 id='api'>T</h2>\\n\\n[l](#api)\\n\": the item's content starts at column 4, so this is an HTML block in the list item, not code. (b) \"Text <img src='a'\\n     id='api'>\\n\\n[l](#api)\\n\" and \"Para text\\n    <b id='api'>x</b>\\n\": CommonMark 4.4 says 'An indented code block cannot interrupt a paragraph', so both are inline HTML. Result: `#api: no heading or anchor 'api'` for (a) and (b). The pushed version also fails (it knew only <a>), but the ids were found by fixups 2cce7160 through edfa131b and are lost from 44b26233 on, so the claim of comment 1918-3 (ids on any element) is no longer met here. Run: `python3 .github/scripts/check_doc_links.py --offline doc.md` at 337c76e9 and 394ed7bb, plus markdown_text_anchors() on the script at every fixup. Expected results were derived by hand from CommonMark 0.31, not from a reference parser."
+ },
+ {
+  "id": "r2-1-2",
+  "pr": 1918,
+  "title": "[bug][P1] The closing fence of a code block nested 4+ columns deep is dropped as indented code, so the fence swallows every later id in the file",
+  "location": ".github/scripts/check_doc_links.py:297",
+  "change": "44b26233798d08f162e229f3e6196d23d24d3b13",
+  "evidence": "\"- a\\n  - ```js\\n    code\\n    ```\\n\\n<h2 id='api'>T</h2>\\n\\n[l](#api)\\n\". html_text blanks the '    ```' line, and the fence alternative of HTML_TAG_RE then finds no closer and runs to the next fence or \\Z, over the top-level <h2>. Result: `#api: no heading or anchor 'api'`. Same for \"10. ```js\\n    code\\n    ```\\n\\n<h2 id='api'>T</h2>\\n\", and for a top-level \"<a\\n id='api'></a>\" or `<a name=api>` after such a fence. Expected: api is an anchor, since the fence closes on its own line. Found by fixups 2cce7160 through edfa131b, lost from 44b26233 on; the pushed version did not find it either. Differs from r2-1-1: the lost id is not on an indented line. Run: `python3 .github/scripts/check_doc_links.py --offline doc.md` at 337c76e9 and 394ed7bb, plus markdown_text_anchors() on the script at every fixup. Expected results were derived by hand from CommonMark 0.31, not from a reference parser."
+ },
+ {
+  "id": "r2-1-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Code spans pair backticks across list items, headings and fenced blocks, so a broken link passes and real ids are lost",
+  "location": ".github/scripts/check_doc_links.py:82",
+  "change": "73e6f1121471e08710b4cb686779a88475b4fde8",
+  "evidence": "PARAGRAPH_CHARACTER ends only at a blank line, but a list item, heading or fence also ends the paragraph (CommonMark 3.1: block structure takes precedence over inline structure). (a) \"- the ` char\\n- use `<b id='fake'>` here\\n\\n[l](#fake)\\n\": the stray backtick pairs with the opener in the next item, exposing the tag in the code span. Pushed version: `#fake: no heading or anchor 'fake'` (correct); result: no error, the broken link passes. (b) \"- the ` char\\n- use `foo`, <b id='api'></b> and `bar`\\n\\n[l](#api)\\n\": result reports api missing; also with \"# The ` char\\n\" or \"The ` char\\n```\\nx\\n```\\n\" as the first part. In (b) the pushed version fails too, but fixups 2cce7160 through 05c17053 found api; it is lost from 73e6f112 on. Run: `python3 .github/scripts/check_doc_links.py --offline doc.md` at 337c76e9 and 394ed7bb, plus markdown_text_anchors() on the script at every fixup. Expected results were derived by hand from CommonMark 0.31, not from a reference parser."
+ },
+ {
+  "id": "r2-1-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Quoted attribute values may contain blank lines, so an unclosed quote in one paragraph joins text of a later one into a tag",
+  "location": ".github/scripts/check_doc_links.py:87",
+  "change": "05c1705340fe19cb682cba67585a917a93dbfb52",
+  "evidence": "\"Write <b title=\\\"foo.\\n\\nThen \\\" id='fake'> text\\n\\n[l](#fake)\\n\": inline HTML cannot span paragraphs, so both parts are text and there is no fake anchor. Pushed version: `#fake: no heading or anchor 'fake'` (correct); result: no error, the broken link passes. HTML_SPACE excludes blank lines but \\\"[^\\\"]*\\\" and '[^']*' do not, contradicting the comment 'Whitespace inside a tag, which cannot contain a blank line'. The reverse also fails: \"Write <b title=\\\"foo.\\n\\n<h2 id='api'>T</h2>\\n\\nThen \\\"> text\\n\" loses api. Both are right at f4c11c3e and wrong from 05c17053 on. Run: `python3 .github/scripts/check_doc_links.py --offline doc.md` at 337c76e9 and 394ed7bb, plus markdown_text_anchors() on the script at every fixup. Expected results were derived by hand from CommonMark 0.31, not from a reference parser."
+ },
+ {
+  "id": "r2-1-5",
+  "pr": 1918,
+  "title": "[bug][P1] HTML blocks started by any other complete tag alone on its line are still parsed as Markdown, so ids in them are lost",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "4bfe7e737b400ce0ac843eeb1444b0f750110115",
+  "evidence": "\"<span>\\nA ` tick <b id='api'></b> and ` tick\\n</span>\\n\\n[l](#api)\\n\". CommonMark 4.6 start condition 7: a line beginning with a complete open or closing tag of any other name, followed only by whitespace, starts an HTML block, so the backticks are literal and api is an id. HTML_BLOCK_RE lists only condition 6 names (plus pre), so html_text keeps the backticks and HTML_TAG_RE skips the tag as a code span. Result: `#api: no heading or anchor 'api'`; the same text inside <div> passes, which is the case the fixup's test covers. \"<picture>\\nC:\\\\<b id='api'></b>\\n</picture>\" takes the same path with the backslash. No version of the script handles this: the fixup, meant to treat HTML block content as raw, leaves it out. Run: `python3 .github/scripts/check_doc_links.py --offline doc.md` at 337c76e9 and 394ed7bb, plus markdown_text_anchors() on the script at every fixup. Expected results were derived by hand from CommonMark 0.31, not from a reference parser."
+ },
+ {
+  "id": "r2-1-6",
+  "pr": 1918,
+  "title": "[bug][P1] An unclosed fence in a block quote hides ids after the quote ends",
+  "location": ".github/scripts/check_doc_links.py:84",
+  "change": "44b26233798d08f162e229f3e6196d23d24d3b13",
+  "evidence": "\"> ```\\n> x\\n\\n<h2 id='api'>T</h2>\\n\\n[l](#api)\\n\". CommonMark 4.5: an unclosed code block is closed by the end of the document 'or the enclosing block quote or list item'. The fence alternative instead runs to the next fence or \\Z. Result: `#api: no heading or anchor 'api'`. Found by fixups 2cce7160 through edfa131b, lost from 44b26233 on; the pushed version did not find it either. Run: `python3 .github/scripts/check_doc_links.py --offline doc.md` at 337c76e9 and 394ed7bb, plus markdown_text_anchors() on the script at every fixup. Expected results were derived by hand from CommonMark 0.31, not from a reference parser."
+ }
+]

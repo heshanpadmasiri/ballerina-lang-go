@@ -1,0 +1,42 @@
+[
+ {
+  "id": "r3-1-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Ids inside an HTML comment that contains a blank line within a <div>/<details> block are accepted as anchors",
+  "location": ".github/scripts/check_doc_links.py:288",
+  "change": "621301cb56bd34f2c793180660864e40a6f96cae",
+  "evidence": "The <div> starts a CommonMark type 6 HTML block, which ends at the blank line. Each HTML block is given to a fresh parser, so the still-open comment is forgotten and the next block's id is collected. The rendered HTML (pandoc -f commonmark) is `<div>\\n<!--\\n\\n<h2 id='fake'>T</h2>\\n\\n<p>--&gt;</p>\\n</div>`: by the HTML specification everything after `<!--` is comment text, so no element has this id. A link to it is broken; the pinned version reports it, the result accepts it. Runs of `check_doc_links.py --offline d.md`, with `[l](#<fragment>)` and a blank line before the text:\n\"<div>\\n<!--\\n\\n<h2 id='fake'>T</h2>\\n\\n-->\\n</div>\\n\", link #fake\n  pinned: exit 1: d.md:1: #fake: no heading or anchor 'fake' in d.md\n  result: exit 0: Checked 1 links in 1 files: 0 broken"
+ },
+ {
+  "id": "r3-1-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Tags in the description of an image are still taken as anchors when it holds a code span or the image is a reference image",
+  "location": ".github/scripts/check_doc_links.py:73",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "The change says it skips tags inside images. The image alternative excludes backticks from the description and requires `](`, so these two forms fall through to HTML_TAG. An image description is rendered only as the plain-text alt attribute (CommonMark, Images); pandoc gives `<img src=\"https://e.com/u\" alt=\"go \" />` and `<img src=\"https://e.com/u\" alt=\"\" />`, with no such id. The pinned version reports the broken link, the result accepts it. Runs of `check_doc_links.py --offline d.md`, with `[l](#<fragment>)` and a blank line before the text:\n\"![`go` <b id='fake'>](https://e.com/u)\\n\", link #fake\n  pinned: exit 1: d.md:1: #fake: no heading or anchor 'fake' in d.md\n  result: exit 0: Checked 2 links in 1 files: 0 broken\n\"![<b id='fake'>][r]\\n\\n[r]: https://e.com/u\\n\", link #fake\n  pinned: exit 1: d.md:1: #fake: no heading or anchor 'fake' in d.md\n  result: exit 0: Checked 2 links in 1 files: 0 broken"
+ },
+ {
+  "id": "r3-1-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A tag inside the title of a link reference definition is accepted as an anchor",
+  "location": ".github/scripts/check_doc_links.py:300",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "The change skips titles in inline links `[a](b \"...\")` but reads a reference definition as ordinary paragraph text. A definition is not rendered (CommonMark, Link reference definitions); pandoc gives `<p>See <a href=\"https://e.com/u\" title=\"&lt;b id=&#39;fake&#39;&gt;\">r</a>.</p>`, with no such id. The pinned version reports the broken link, the result accepts it. Runs of `check_doc_links.py --offline d.md`, with `[l](#<fragment>)` and a blank line before the text:\n'[r]: https://e.com/u \"<b id=\\'fake\\'>\"\\n\\nSee [r].\\n', link #fake\n  pinned: exit 1: d.md:1: #fake: no heading or anchor 'fake' in d.md\n  result: exit 0: Checked 2 links in 1 files: 0 broken"
+ },
+ {
+  "id": "r3-1-4",
+  "pr": 1918,
+  "title": "[bug][P1] Character references in ids of inline tags are not decoded, although those in HTML blocks are",
+  "location": ".github/scripts/check_doc_links.py:279",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "HTML specification: character references in attribute values are decoded, so the id is `a&b` in both files. HTMLParser decodes the second; attribute_values keeps `a&amp;b` for the first, so the valid link is reported broken. The pinned version rejects both, but the fix claims ids on any element are anchors. Runs of `check_doc_links.py --offline d.md`, with `[l](#<fragment>)` and a blank line before the text:\n\"T <b id='a&amp;b'></b>\\n\", link #a%26b\n  pinned: exit 1: d.md:1: #a%26b: no heading or anchor 'a%26b' in d.md\n  result: exit 1: d.md:1: #a%26b: no heading or anchor 'a%26b' in d.md\n\"<p id='a&amp;b'></p>\\n\", link #a%26b\n  pinned: exit 1: d.md:1: #a%26b: no heading or anchor 'a%26b' in d.md\n  result: exit 0: Checked 1 links in 1 files: 0 broken"
+ },
+ {
+  "id": "r3-1-5",
+  "pr": 1918,
+  "title": "[bug][P1] A backtick in an autolink hides the ids after it",
+  "location": ".github/scripts/check_doc_links.py:73",
+  "change": "14847a9c0a86adc0e26c4b9396ebe48e5cfd1a08",
+  "evidence": "Autolinks are missing from the constructs matched first. CommonMark, Code spans: code span backticks, HTML tags and autolinks have the same precedence, so the leftmost one, the autolink, wins. pandoc gives `<a href=\"https://x.y/`a\">...</a> and <b id='real'></b> `. The result starts a code span at the backtick in the URL and reports the valid link as broken. The pinned version also fails, but the fix claims ids on any element are anchors. Runs of `check_doc_links.py --offline d.md`, with `[l](#<fragment>)` and a blank line before the text:\n\"See <https://x.y/`a> and <b id='real'></b> `\\n\", link #real\n  pinned: exit 1: d.md:1: #real: no heading or anchor 'real' in d.md\n  result: exit 1: d.md:1: #real: no heading or anchor 'real' in d.md"
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "r1-3-1",
+  "pr": 1918,
+  "title": "[bug][P1][regression] A code span that wraps onto the next line makes a real <a id> after it disappear, so a valid link is reported broken",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Harness: guide.md holds the text shown, doc.md holds `[l](guide.md#k)`; ran check_local_links(extract_links(doc.md)) with the script at 337c76e9 (pushed) and at 2cce7160 (result). Rendering checked with cmark-gfm (cmarkgfm, unsafe HTML on). HTML_TAG_RE's code-span branch uses `.+?`, which cannot cross a newline, although the text is now scanned joined across lines. The closing backtick of a wrapped span is therefore taken as an opener. Program: 'See `foo\\nbar` <a id=\"k\"></a> and `baz`.\\n'. Pushed: ok. Result: BROKEN (no heading or anchor 'k'). cmark-gfm: <p>See <code>foo bar</code> <a id=\"k\"></a> and <code>baz</code>.</p>, so the anchor exists. CommonMark 6.1: line endings inside a code span are converted to spaces, so a span may cross lines. Opposite direction, same cause: 'Write `foo\\n<b id=\"k\">` here.\\n' is pushed BROKEN, result ok, though the tag is inside a code span and no such id is rendered."
+ },
+ {
+  "id": "r1-3-2",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Backticks and backslashes inside HTML blocks are treated as Markdown code spans and escapes, hiding real anchors",
+  "location": ".github/scripts/check_doc_links.py:64",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Harness: guide.md holds the text shown, doc.md holds `[l](guide.md#k)`; ran check_local_links(extract_links(doc.md)) with the script at 337c76e9 (pushed) and at 2cce7160 (result). Rendering checked with cmark-gfm (cmarkgfm, unsafe HTML on). Programs: (a) '<div>\\n` <a id=\"k\"></a> `\\n</div>\\n'; (b) '<div>\\nC:\\\\<a id=\"k\"></a>\\n</div>\\n' (one backslash before <a). Both: pushed ok, result BROKEN. cmark-gfm emits both blocks verbatim, including <a id=\"k\"></a>. CommonMark 4.6: an HTML block is treated as raw HTML; 2.4: backslash escapes do not work in raw HTML."
+ },
+ {
+  "id": "r1-3-3",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Indented code and fences nested in list items are scanned as HTML: a `<!--` in one swallows later anchors, and element ids in one count as anchors",
+  "location": ".github/scripts/check_doc_links.py:214",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Harness: guide.md holds the text shown, doc.md holds `[l](guide.md#k)`; ran check_local_links(extract_links(doc.md)) with the script at 337c76e9 (pushed) and at 2cce7160 (result). Rendering checked with cmark-gfm (cmarkgfm, unsafe HTML on). markdown_text_lines only drops fences indented by 0-3 spaces, and html_tag_anchors now scans everything else as one text, for comments across lines and for ids on every element. (a) '1. Start a comment with:\\n\\n    ```html\\n    <!--\\n    ```\\n\\n<a id=\"k\"></a>\\n\\n<!-- note -->\\n': pushed ok, result BROKEN; cmark-gfm renders <a id=\"k\"> as a real anchor. (b) '1. Step\\n\\n    ```html\\n    <p id=\"k\">\\n    ```\\n': pushed BROKEN, result ok; cmark-gfm renders it as escaped code, so there is no id k and a broken link passes. The same two outcomes occur with a plain 4-space indented code block ('para\\n\\n    <p id=\"k\">\\n' and 'para\\n\\n    <!--\\n\\n<a id=\"k\"></a>\\n\\n<!-- x -->\\n')."
+ },
+ {
+  "id": "r1-3-4",
+  "pr": 1918,
+  "title": "[bug][P1] Unquoted ids are still reported missing, so 1918-3 (ids on any element) is only partly fixed",
+  "location": ".github/scripts/check_doc_links.py:242",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Harness: guide.md holds the text shown, doc.md holds `[l](guide.md#k)`; ran check_local_links(extract_links(doc.md)) with the script at 337c76e9 (pushed) and at 2cce7160 (result). Rendering checked with cmark-gfm (cmarkgfm, unsafe HTML on). Program: '<h2 id=k>T</h2>\\n'. Pushed: BROKEN. Result: BROKEN. cmark-gfm: <h2 id=k>T</h2>. The unquoted attribute-value syntax is valid (HTML 13.1.2.3; CommonMark 6.6 'unquoted attribute value'). HTML_ATTRIBUTE already captures the value, then `value[:1] in (\"'\", '\"')` discards it. The comment asks local extraction to preserve ids that the external HTML collector recognizes; html_anchors('<h2 id=k>') returns {'k'}."
+ },
+ {
+  "id": "r1-3-5",
+  "pr": 1918,
+  "title": "[bug][P1] A quoted attribute value containing a line break ends the tag early: ids after it are missed, and tags inside it are accepted",
+  "location": ".github/scripts/check_doc_links.py:60",
+  "change": "e21a1beb0622713d710cc9d54c97dd0476a87f0f",
+  "evidence": "Harness: guide.md holds the text shown, doc.md holds `[l](guide.md#k)`; ran check_local_links(extract_links(doc.md)) with the script at 337c76e9 (pushed) and at 2cce7160 (result). Rendering checked with cmark-gfm (cmarkgfm, unsafe HTML on). HTML_ATTRIBUTE excludes \\n from quoted values (\"[^\\\"\\n]*\") although tags are now matched across lines. (a) '<h2 title=\"x\\ny\" id=\"k\">T</h2>\\n': pushed BROKEN, result BROKEN; cmark-gfm emits the h2 with id k, so 1918-3 is not settled for it. (b) 'a <img alt=\"x\\n<b id='k'>\"> b\\n': pushed BROKEN, result ok, though the id is only text inside alt, which is the defect 1918-2#2 describes. CommonMark 6.6: a double-quoted attribute value is '\"', zero or more characters not including '\"', and a final '\"', so line endings are allowed."
+ },
+ {
+  "id": "r1-3-6",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Text that is not a complete tag is accepted as an element with an id, so a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:65",
+  "change": "2cce7160a6ad3d10de37051518bcaeca2ba47046",
+  "evidence": "Harness: guide.md holds the text shown, doc.md holds `[l](guide.md#k)`; ran check_local_links(extract_links(doc.md)) with the script at 337c76e9 (pushed) and at 2cce7160 (result). Rendering checked with cmark-gfm (cmarkgfm, unsafe HTML on). HTML_TAG_RE never requires the closing '>', and `[\\s/]*` crosses blank lines. (a) 'if x <b id=\"k\" then\\n'; (b) 'if x <b\\n\\nid=\"k\"\\n'. Both: pushed BROKEN, result ok. cmark-gfm renders both as escaped text (<p>if x &lt;b id=&quot;k&quot; then</p>), so there is no id k. CommonMark 6.6: an open tag ends with '>', and inline content cannot cross a blank line. The pushed regex had the missing-'>' gap for <a> only; the change extends it to every tag name and across lines."
+ }
+]

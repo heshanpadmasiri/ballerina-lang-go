@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r2-2-1",
+  "pr": 1918,
+  "title": "[bug][P1] An id on an indented line that is not code (list item content, paragraph continuation) is dropped, so a valid link is reported broken",
+  "location": ".github/scripts/check_doc_links.py:297",
+  "change": "44b26233798d08f162e229f3e6196d23d24d3b13",
+  "evidence": "Run with `check_doc_links.py --offline doc.md`. Expected result cross-checked with pandoc's CommonMark/GFM reader. doc.md: \"[a](#api)\\n\\n- Step\\n\\n    <h3 id='api'>T</h3>\\n\". Result build: `doc.md:1: #api: no heading or anchor 'api'`, 1 broken. The pinned build also reports it, because it reads no non-<a> ids, so comment 1918-3 (ids on any element) stays unsettled here; the version just before 44b26233 returns {'api'}, so that fixup introduced it. CommonMark 5.2: content of `- ` starts at column 2, so the line is indented 2 within the item and is an HTML block (4.6), not code; pandoc emits a raw h3 with id api. The same happens for \"1. Step\\n\\n    <h3 id='api'>T</h3>\\n\", for a nested item \"- a\\n    - <span id='api'></span>b\\n\", and for \"Some text\\n    <b id='api'></b> more\\n\", where CommonMark 4.4 says an indented code block cannot interrupt a paragraph. All return set() on the result and {'api'} in pandoc. Cause: html_text blanks every line indented by 4 unless it follows an HTML line, without checking for a preceding paragraph line or an enclosing list item."
+ },
+ {
+  "id": "r2-2-2",
+  "pr": 1918,
+  "title": "[bug][P1] A code span is matched across block boundaries, so an id between two literal backticks in different blocks is dropped",
+  "location": ".github/scripts/check_doc_links.py:82",
+  "change": "73e6f1121471e08710b4cb686779a88475b4fde8",
+  "evidence": "Run with `check_doc_links.py --offline doc.md`. Expected result cross-checked with pandoc's CommonMark/GFM reader. doc.md: \"[a](#api)\\n\\n- Type ` to open\\n- <b id='api'>x</b>\\n- Type ` to close\\n\". Result build: `#api: no heading or anchor 'api'`, 1 broken. The pinned build also reports it (non-<a> ids unsupported); the version just before 73e6f112 returns {'api'}. CommonMark 3.1: block structure takes precedence over inline structure, so a code span cannot span list items; pandoc emits the b tag with id api. Also set() on the result and {'api'} in pandoc: \"# The ` key\\n<b id='api'>x</b> is ` too\\n\" (heading then paragraph) and \"Press `\\n```\\nx\\n```\\n<b id='api'>x</b> and `\\n\" (across a removed fenced block). Cause: PARAGRAPH_CHARACTER ends a paragraph only at a blank line, not at a list item, heading or REMOVED_FENCE."
+ },
+ {
+  "id": "r2-2-3",
+  "pr": 1918,
+  "title": "[bug][P1] A fence after a list or block quote marker does not end with its container, so an unclosed one hides every later id in the document, and it closes at a marker inside a code line",
+  "location": ".github/scripts/check_doc_links.py:84",
+  "change": "44b26233798d08f162e229f3e6196d23d24d3b13",
+  "evidence": "Run with `check_doc_links.py --offline doc.md`. Expected result cross-checked with pandoc's CommonMark/GFM reader. doc.md: \"[a](#api)\\n\\n> ```\\n> code\\n\\n<h2 id='api'>x</h2>\\n\". Result build: `#api: no heading or anchor 'api'`, 1 broken. The pinned build also reports it (non-<a> ids unsupported); the version just before 44b26233 returns {'api'}. CommonMark 4.5: an unclosed fenced block ends at the end of its containing block quote or list item; pandoc renders the h2 with id api. The same happens with \"- ```\\n  code\\n\\n<h2 id='api'>x</h2>\\n\". Conversely, \"- ```sh\\n  echo '```' && x\\n  <p id='fake'>\\n  ```\\n\" returns {'fake'}, so the nested code block is not skipped as the fixup claims: a closing fence must be alone on its line. Cause: the fence alternative ends at the first `(?P=fence)` anywhere, at REMOVED_FENCE or at \\Z."
+ },
+ {
+  "id": "r2-2-4",
+  "pr": 1918,
+  "title": "[bug][P1][regression] Quoted attribute values match across blank lines, so text from two paragraphs is read as one tag and a broken link passes",
+  "location": ".github/scripts/check_doc_links.py:88",
+  "change": "05c1705340fe19cb682cba67585a917a93dbfb52",
+  "evidence": "Run with `check_doc_links.py --offline doc.md`. Expected result cross-checked with pandoc's CommonMark/GFM reader. doc.md: \"[a](#fake)\\n\\nUse <b title=\\\"x> here.\\n\\nThe \\\" id='fake'> foo\\n\". Pinned build: `#fake: no heading or anchor 'fake'`, 1 broken (correct). Result build: 0 broken. The version just before 05c17053 is also correct (set()). CommonMark: a blank line ends the paragraph, so neither part is a tag; pandoc emits no element with id fake. The fixup allows line ends in values with `\\\"[^\\\"]*\\\"`, whereas HTML_SPACE, in the same pattern, does exclude blank lines."
+ }
+]
