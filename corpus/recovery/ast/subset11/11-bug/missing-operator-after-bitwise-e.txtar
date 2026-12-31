@@ -56,7 +56,7 @@ error[SYNTAX_ERROR]: missing bitwise and token
 21 |     int e1 = a & b c; // @error
    |
 
-error[SYNTAX_ERROR]: syntax error
+error[SYNTAX_ERROR]: missing bitwise xor token
   --> missing-operator-after-bitwise-e.bal:22:20
    |
 22 |     int e2 = a ^ b c; // @error
