@@ -101,6 +101,14 @@ make benchmark-corpus
 
 This runs each corpus benchmark once, as CI does on every PR. Time, memory, and HTTP revision comparisons run nightly on the default branch in the [Nightly Performance workflow](../../.github/workflows/nightly-performance.yml). See [statistical coordination and recovery](../../compiler-tools/benchmark-stats/README.md) for the comparison policy and manual recovery instructions.
 
+The parser has its own benchmarks, for valid code and for recovery from syntax errors:
+
+```bash
+go test -run='^$' -bench=. -benchmem ./parser
+```
+
+`BenchmarkMutants` parses valid files with one token deleted, inserted or replaced, or cut off early. They are a sample of what [`mutants.py`](../../compiler-tools/parser-check/mutants.py) generates.
+
 ### WASM
 
 The interpreter also builds and runs under `js/wasm`. Running the tests needs Node.js; the [WASM CI workflow](../../.github/workflows/wasm-ci.yml) pins a version because Node 24 can hang after the tests pass. To test one package:
