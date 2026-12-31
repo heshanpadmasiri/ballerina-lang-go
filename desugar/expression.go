@@ -1070,20 +1070,11 @@ func initFunctionSymbol(cx *functionContext, expr *ast.BLangNewExpression) (mode
 	if expr.ClassSymbol.IsEmpty() {
 		return model.UntypedFunctionSignature{}, false
 	}
-	atom := semtypes.ToObjectAtomicType(cx.typeCtx(), cx.symbolType(expr.ClassSymbol))
-	if atom == nil {
+	initRef, ok := cx.pkgCtx.compilerCtx.ClassInitMethod(cx.typeCtx(), cx.symbolType(expr.ClassSymbol))
+	if !ok || initRef.IsEmpty() {
 		return model.UntypedFunctionSignature{}, false
 	}
-	table, ok := cx.pkgCtx.compilerCtx.ObjectMethodTable(atom)
-	if !ok {
-		return model.UntypedFunctionSignature{}, false
-	}
-	initRef, ok := table.Methods["init"]
-	if !ok {
-		return model.UntypedFunctionSignature{}, false
-	}
-	untypedSig, ok := cx.pkgCtx.compilerCtx.GetFunctionSignature(initRef)
-	return untypedSig, ok
+	return cx.pkgCtx.compilerCtx.GetFunctionSignature(initRef)
 }
 
 func walkMappingConstructorExpr(cx *functionContext, expr *ast.BLangMappingConstructorExpr) desugaredNode[ast.BLangActionOrExpression] {

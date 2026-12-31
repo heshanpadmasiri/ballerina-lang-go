@@ -229,25 +229,36 @@ func (c *CompilerContext) ObjectMethodTable(mat *semtypes.MappingAtomicType) (mo
 
 // ClassInitFunctionType returns the type of the init method of the class that
 // defines objectTy: the declared init's type, or `function () returns ()` (not
-// isolated, see defaultInitFunctionType) when the class declares none. ok is false when objectTy has no sole
-// positive object atom (semtypes.ObjectPositiveAtom), when the atom has no method
-// table, or when the table's owner is not a model.ClassSymbol.
+// isolated, see defaultInitFunctionType) when the class declares none. ok is false
+// when ClassInitMethod reports that objectTy is not defined by a class.
 func (c *CompilerContext) ClassInitFunctionType(cx semtypes.Context, objectTy semtypes.SemType) (semtypes.SemType, bool) {
-	atom, ok := semtypes.ObjectPositiveAtom(cx, objectTy)
+	initRef, ok := c.ClassInitMethod(cx, objectTy)
 	if !ok {
 		return semtypes.SemType{}, false
 	}
+	if initRef.IsEmpty() {
+		return c.env.defaultInitFunctionType(), true
+	}
+	return c.SymbolType(initRef), true
+}
+
+// ClassInitMethod returns the init method of the class that defines objectTy, or an
+// empty symbol when the class declares none. ok is false when objectTy has no sole
+// positive object atom (semtypes.ObjectPositiveAtom), when the atom has no method
+// table, or when the table's owner is not a model.ClassSymbol.
+func (c *CompilerContext) ClassInitMethod(cx semtypes.Context, objectTy semtypes.SemType) (model.SymbolRef, bool) {
+	atom, ok := semtypes.ObjectPositiveAtom(cx, objectTy)
+	if !ok {
+		return model.SymbolRef{}, false
+	}
 	table, ok := c.ObjectMethodTable(atom)
 	if !ok || table.Owner.IsEmpty() {
-		return semtypes.SemType{}, false
+		return model.SymbolRef{}, false
 	}
 	if _, ok := c.GetSymbol(table.Owner).(model.ClassSymbol); !ok {
-		return semtypes.SemType{}, false
+		return model.SymbolRef{}, false
 	}
-	if initRef, ok := table.Methods["init"]; ok {
-		return c.SymbolType(initRef), true
-	}
-	return c.env.defaultInitFunctionType(), true
+	return table.Methods["init"], true
 }
 
 func (c *CompilerContext) DistinctTypeID(symbol model.SymbolRef) int {

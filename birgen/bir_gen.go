@@ -2172,7 +2172,7 @@ func generateResourceCall(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangCli
 		Member:   resourceMemberName(ctx.compilerContext(), expr.MethodSymbol()),
 		Path:     pathSegments,
 	}
-	return indirectInvocation(ctx, curBB, callee, expr)
+	return indirectInvocation(ctx, curBB, callee, expr.ResolvedSymbol(), expr.CallArgs(), pos)
 }
 
 func generateCall(ctx context, bb *bir.BIRBasicBlock, callable callable) (expressionEffect, bool) {
@@ -2212,11 +2212,11 @@ func generateCallSite(ctx context, bb *bir.BIRBasicBlock, invocable ast.Invocabl
 		if _, isRemote := callable.(*ast.BLangRemoteMethodCallAction); isRemote {
 			name = model.RemoteMethodName(name)
 		}
-		return indirectInvocation(ctx, receiver.block, &bir.Method{Receiver: *receiver.result, Name: name}, callable)
+		return indirectInvocation(ctx, receiver.block, &bir.Method{Receiver: *receiver.result, Name: name}, callable.ResolvedSymbol(), callable.CallArgs(), callable.GetPosition())
 	}
 	symRef := callable.ResolvedSymbol()
 	if ctx.getSymbol(symRef).Kind() != model.SymbolKindFunction {
-		return indirectInvocation(ctx, bb, &bir.FunctionValue{Fn: functionVariable(ctx, symRef)}, callable)
+		return indirectInvocation(ctx, bb, &bir.FunctionValue{Fn: functionVariable(ctx, symRef)}, symRef, callable.CallArgs(), callable.GetPosition())
 	}
 	args, curBB, ok := callArgs(ctx, bb, callable.CallArgs(), ctx.function().loc(callable.GetPosition()))
 	if !ok {
@@ -2261,19 +2261,20 @@ func callArg(ctx context, curBB *bir.BIRBasicBlock, arg ast.BLangExpression, pos
 	return snapshotIfNeeded(ctx, effect, pos), true
 }
 
-// indirectInvocation generates the arguments of a call to callee.
-func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee, call ast.Invocable) (callEffect, bool) {
-	pos := ctx.function().loc(call.GetPosition())
-	args := call.CallArgs()
+// indirectInvocation generates the arguments of a call to callee. function is the symbol with the static type of
+// callee.
+func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee, function model.SymbolRef, args []ast.BLangExpression, callPos diagnostics.Location) (callEffect, bool) {
+	pos := ctx.function().loc(callPos)
 	invocation := &bir.InvokeIndirect{Callee: callee, Args: make([]*bir.BIROperand, len(args))}
 	for i, arg := range args {
 		if defaultArg, ok := arg.(*ast.BLangDefaultArg); ok {
 			if invocation.Params == nil {
-				params, ok := calleeParams(ctx, call.ResolvedSymbol(), call.GetPosition())
+				sig, ok := ctx.compilerContext().GetFunctionSignature(function)
 				if !ok {
+					ctx.internalError("expected function signature to default expressions", callPos)
 					return callEffect{}, false
 				}
-				invocation.Params = params
+				invocation.Params = calleeParams(sig)
 			}
 			invocation.Params[i].Default = defaultRef(ctx, defaultArg.DefaultClosure)
 			continue
@@ -2284,20 +2285,15 @@ func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee
 		}
 		invocation.Args[i], curBB = effect.result, effect.block
 	}
-	return callEffect{invocation: invocation, block: curBB, pos: call.GetPosition()}, true
+	return callEffect{invocation: invocation, block: curBB, pos: callPos}, true
 }
 
-func calleeParams(ctx context, callee model.SymbolRef, pos diagnostics.Location) ([]bir.Param, bool) {
-	sig, ok := ctx.compilerContext().GetFunctionSignature(callee)
-	if !ok {
-		ctx.internalError("expected function signature to default expressions", pos)
-		return nil, false
-	}
+func calleeParams(sig model.UntypedFunctionSignature) []bir.Param {
 	params := make([]bir.Param, sig.FixedParamCount())
 	for i := range params {
 		params[i].Name = sig.ParamNames[i]
 	}
-	return params, true
+	return params
 }
 
 // defaultRef returns the reference to the function that produces a default. symRef is that function, or the local
@@ -2996,8 +2992,12 @@ func newExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangNewExpr
 	}
 	classSymbol := expr.ClassSymbol
 	class := qualifiedName(ctx.symbolPackage(classSymbol), ctx.symbolName(classSymbol))
-	objectTy := semtypes.Diff(expr.Type(), semtypes.Error)
-	return emitObjectInit(ctx, curBB, class, objectTy, expr.Type(), expr.ArgsExprs, expr.GetPosition())
+	object := newObject(ctx, curBB, class, expr.Type(), expr.GetPosition())
+	args, curBB, ok := callArgs(ctx, curBB, expr.ArgsExprs, ctx.function().loc(expr.GetPosition()))
+	if !ok {
+		return expressionEffect{}, false
+	}
+	return callInit(ctx, directInit(class, object, args, curBB, expr.GetPosition()), object, expr.Type()), true
 }
 
 func serviceInitExpression(ctx context, curBB *bir.BIRBasicBlock, expr *desugar.BLangServiceInit) (expressionEffect, bool) {
@@ -3007,27 +3007,29 @@ func serviceInitExpression(ctx context, curBB *bir.BIRBasicBlock, expr *desugar.
 		ctx.internalError("service class not registered", expr.GetPosition())
 		return expressionEffect{}, false
 	}
-	objectTy := semtypes.Diff(expr.Type(), semtypes.Error)
-	return emitObjectInit(ctx, curBB, class, objectTy, expr.Type(), nil, expr.GetPosition())
+	object := newObject(ctx, curBB, class, expr.Type(), expr.GetPosition())
+	return callInit(ctx, directInit(class, object, nil, curBB, expr.GetPosition()), object, expr.Type()), true
 }
 
-func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, class bir.QualifiedName, objectTy semtypes.SemType, resultTy semtypes.SemType, argExprs []ast.BLangExpression, pos diagnostics.Location) (expressionEffect, bool) {
-	object := ctx.addTempVar(objectTy)
-	newObj := bir.NewObjectConstructor(class.String(), object, ctx.function().loc(pos))
-	curBB.Instructions = append(curBB.Instructions, newObj)
+// newObject creates an object of class, without calling its init method. resultTy is the type of the object together
+// with the errors that init returns.
+func newObject(ctx context, curBB *bir.BIRBasicBlock, class bir.QualifiedName, resultTy semtypes.SemType, pos diagnostics.Location) *bir.BIROperand {
+	object := ctx.addTempVar(semtypes.Diff(resultTy, semtypes.Error))
+	curBB.Instructions = append(curBB.Instructions, bir.NewObjectConstructor(class.String(), object, ctx.function().loc(pos)))
+	return object
+}
 
-	args, curBB, ok := callArgs(ctx, curBB, argExprs, ctx.function().loc(pos))
-	if !ok {
-		return expressionEffect{}, false
-	}
-	args = slices.Insert(args, 0, *object)
+func directInit(class bir.QualifiedName, object *bir.BIROperand, args []bir.BIROperand, curBB *bir.BIRBasicBlock, pos diagnostics.Location) callEffect {
+	class.Name += ".init"
+	return callEffect{invocation: &bir.InvokeDirect{Function: class, Args: slices.Insert(args, 0, *object)}, block: curBB, pos: pos}
+}
 
+// callInit calls the init method of object. The result is the object, or the error that init returns.
+func callInit(ctx context, effect callEffect, object *bir.BIROperand, resultTy semtypes.SemType) expressionEffect {
+	pos := effect.pos
 	initResult := ctx.addTempVar(semtypes.Union(semtypes.Nil, semtypes.Error))
 	initDoneBB := ctx.function().addBB()
-	init := class
-	init.Name += ".init"
-	call := bir.NewCall(&bir.InvokeDirect{Function: init, Args: args}, initDoneBB, initResult, ctx.function().loc(pos))
-	curBB.Terminator = call
+	effect.block.Terminator = bir.NewCall(effect.invocation, initDoneBB, initResult, ctx.function().loc(pos))
 
 	result := ctx.addTempVar(resultTy)
 	isInitResultNil := ctx.addTempVar(semtypes.Boolean)
@@ -3048,7 +3050,7 @@ func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, class bir.QualifiedNa
 	return expressionEffect{
 		result: result,
 		block:  thenBB,
-	}, true
+	}
 }
 
 func streamMethodCall(ctx context, curBB *bir.BIRBasicBlock, callable callable) (expressionEffect, bool) {
