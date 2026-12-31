@@ -21,7 +21,6 @@ import (
 
 	"github.com/ballerina-nutcracker/ballerina/context"
 	"github.com/ballerina-nutcracker/ballerina/cst"
-	"github.com/ballerina-nutcracker/ballerina/cst/build"
 	"github.com/ballerina-nutcracker/ballerina/tools/text"
 )
 
@@ -29,9 +28,7 @@ import (
 // results of sub-searches. It calls onMismatch for each result that differs from the one it would have reused.
 func SyntaxTreeWithoutMemo(cx *context.CompilerContext, fileName, content string, onMismatch func()) *cst.Unit {
 	cx.DiagnosticEnv().RegisterFile(fileName, text.TextDocumentFromText(content))
-	builder := build.NewBuilder(fileName, content)
-	lexer := newLexer(cx, fileName, text.CharReaderFromText(content), builder)
-	parser := newBallerinaParserFromTokenReader(createTokenReader(cx, fileName, lexer, builder))
+	parser := newSourceParser(cx, fileName, content)
 	parser.createXMLParser()
 	for _, search := range []*abstractParserErrorHandlerMethods{
 		&parser.errorHandler.(*ballerinaParserErrorHandler).abstractParserErrorHandlerMethods,
@@ -44,19 +41,17 @@ func SyntaxTreeWithoutMemo(cx *context.CompilerContext, fileName, content string
 		}
 		search.maxSteps = math.MaxInt
 	}
-	return builder.Finish(parser.Parse())
+	return parser.builder.Finish(parser.Parse())
 }
 
 // SyntaxTreeOfFullSearch is GetSyntaxTree, but recovery follows each path to its end, also if it cannot be the best.
 func SyntaxTreeOfFullSearch(cx *context.CompilerContext, fileName, content string) *cst.Unit {
 	cx.DiagnosticEnv().RegisterFile(fileName, text.TextDocumentFromText(content))
-	builder := build.NewBuilder(fileName, content)
-	lexer := newLexer(cx, fileName, text.CharReaderFromText(content), builder)
-	parser := newBallerinaParserFromTokenReader(createTokenReader(cx, fileName, lexer, builder))
+	parser := newSourceParser(cx, fileName, content)
 	parser.createXMLParser()
 	parser.errorHandler.(*ballerinaParserErrorHandler).followAll = true
 	parser.xmlParser.errorHandler.(*xmlParserErrorHandler).followAll = true
-	return builder.Finish(parser.Parse())
+	return parser.builder.Finish(parser.Parse())
 }
 
 func sameResult(a, b *recoveryResult) bool {
