@@ -185,7 +185,7 @@ var endOfFileFixes = []struct {
 const maxEndOfFileRemovals = 2
 
 // These bound the recovery from one syntax error, so that a rule which leads back to itself cannot make it
-// endless. The corpus sources and mutants stay far below them: they need fewer than 5,000 steps and 21 open
+// endless. The corpus sources and mutants stay far below them: they need fewer than 5,000 steps and 19 open
 // sub-searches, and only nested query expressions are known to add to the latter. A search that exceeds a
 // limit takes the best path it has found, or removes the token if there is none.
 const (
@@ -1053,6 +1053,7 @@ func (b *ballerinaParserErrorHandler) handWrittenAccepts(ctx common.ParserRuleCo
 		common.PARSER_RULE_CONTEXT_IMPORT_ORG_OR_MODULE_NAME,
 		common.PARSER_RULE_CONTEXT_IMPORT_MODULE_NAME,
 		common.PARSER_RULE_CONTEXT_MAPPING_FIELD_NAME,
+		common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION,
 		common.PARSER_RULE_CONTEXT_QUALIFIED_IDENTIFIER_START_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_SIMPLE_TYPE_DESC_IDENTIFIER,
 		common.PARSER_RULE_CONTEXT_IDENTIFIER,
@@ -1367,7 +1368,6 @@ func (b *ballerinaParserErrorHandler) hasHandWrittenAlternatives(currentCtx comm
 		common.PARSER_RULE_CONTEXT_IMPORT_DECL_ORG_OR_MODULE_NAME_RHS,
 		common.PARSER_RULE_CONTEXT_AFTER_IMPORT_MODULE_NAME,
 		common.PARSER_RULE_CONTEXT_RETURN_STMT_RHS,
-		common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION,
 		common.PARSER_RULE_CONTEXT_FIRST_MAPPING_FIELD,
 		common.PARSER_RULE_CONTEXT_MAPPING_FIELD,
 		common.PARSER_RULE_CONTEXT_SPECIFIC_FIELD,
@@ -1635,8 +1635,6 @@ func (b *ballerinaParserErrorHandler) handWrittenShortestAlternative(currentCtx 
 	case common.PARSER_RULE_CONTEXT_AFTER_IMPORT_MODULE_NAME,
 		common.PARSER_RULE_CONTEXT_RETURN_STMT_RHS:
 		return common.PARSER_RULE_CONTEXT_SEMICOLON
-	case common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION:
-		return common.PARSER_RULE_CONTEXT_VARIABLE_REF
 	case common.PARSER_RULE_CONTEXT_FIRST_MAPPING_FIELD:
 		return common.PARSER_RULE_CONTEXT_CLOSE_BRACE
 	case common.PARSER_RULE_CONTEXT_MAPPING_FIELD:
@@ -2376,10 +2374,6 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 		alternativeRules = namedOrPositionalArgRhs
 	case common.PARSER_RULE_CONTEXT_ARG_END:
 		alternativeRules = argEnd
-	case common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION:
-		result = b.seekInAccessExpression(currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-		b.logEnd("seekMatchInExprRelatedAlternativePaths", result, currentCtx, lookahead, currentDepth, matchingRulesCount, isEntryPoint)
-		return result
 	case common.PARSER_RULE_CONTEXT_FIRST_MAPPING_FIELD:
 		alternativeRules = firstMappingFieldStart
 	case common.PARSER_RULE_CONTEXT_MAPPING_FIELD:
@@ -2499,32 +2493,6 @@ func (b *ballerinaParserErrorHandler) seekInStatements(currentCtx common.ParserR
 		return b.getFinalResult(currentMatches, result)
 	}
 	return b.seekInAlternativesPaths(lookahead, currentDepth, currentMatches, statements, isEntryPoint)
-}
-
-func (b *ballerinaParserErrorHandler) seekInAccessExpression(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, currentMatches int, isEntryPoint bool) *recoveryResult {
-	nextToken := b.tokenReader.PeekN(lookahead)
-	currentDepth++
-	if nextToken.Kind() != cst.IDENTIFIER_TOKEN {
-		return b.fixAndContinue(currentCtx, lookahead, currentDepth, currentMatches, isEntryPoint)
-	}
-	var nextContext common.ParserRuleContext
-	nextNextToken := b.tokenReader.PeekN(lookahead + 1)
-	switch nextNextToken.Kind() {
-	case cst.OPEN_PAREN_TOKEN:
-		nextContext = common.PARSER_RULE_CONTEXT_OPEN_PARENTHESIS
-	case cst.DOT_TOKEN:
-		nextContext = common.PARSER_RULE_CONTEXT_DOT
-	case cst.OPEN_BRACKET_TOKEN:
-		nextContext = common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR
-	default:
-		nextContext = b.getNextRuleForExpr()
-	}
-	currentMatches++
-	lookahead++
-	b.needed -= currentMatches
-	result := b.SeekMatch(nextContext, lookahead, currentDepth, isEntryPoint)
-	b.needed += currentMatches
-	return b.getFinalResult(currentMatches, result)
 }
 
 func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, currentDepth int, currentMatches int, isEntryPoint bool, allowFuncCall bool) *recoveryResult {
@@ -2791,7 +2759,16 @@ func (b *ballerinaParserErrorHandler) handWrittenNextRule(currentCtx common.Pars
 	case common.PARSER_RULE_CONTEXT_FAIL_STATEMENT:
 		return common.PARSER_RULE_CONTEXT_FAIL_KEYWORD
 	case common.PARSER_RULE_CONTEXT_ACCESS_EXPRESSION:
-		return common.PARSER_RULE_CONTEXT_VARIABLE_REF
+		switch b.tokenReader.PeekN(nextLookahead).Kind() {
+		case cst.OPEN_PAREN_TOKEN:
+			return common.PARSER_RULE_CONTEXT_OPEN_PARENTHESIS
+		case cst.DOT_TOKEN:
+			return common.PARSER_RULE_CONTEXT_DOT
+		case cst.OPEN_BRACKET_TOKEN:
+			return common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR
+		default:
+			return b.getNextRuleForExpr()
+		}
 	case common.PARSER_RULE_CONTEXT_MAPPING_FIELD_NAME:
 		return common.PARSER_RULE_CONTEXT_SPECIFIC_FIELD_RHS
 	case common.PARSER_RULE_CONTEXT_COLON:
