@@ -16,6 +16,8 @@
 
 package parser_test
 
+//go:generate python3 ../compiler-tools/parser-check/mutants.py sample
+
 import (
 	"io/fs"
 	"os"
