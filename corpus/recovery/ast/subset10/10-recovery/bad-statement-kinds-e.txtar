@@ -156,8 +156,8 @@ fatal[UNIMPLEMENTED_ERROR]: transformRollbackStatement unimplemented
 -- trace --
 20:5 "break" at EXPRESSION_RHS in AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
   2 matched: SEMICOLON
-  1 matched: 8 others
-  0 matched: CONDITIONAL_EXPRESSION, MEMBER_ACCESS_KEY_EXPR
+  1 matched: 9 others
+  0 matched: CONDITIONAL_EXPRESSION, MEMBER_ACCESS_KEY_EXPR, COMPOUND_BINARY_OPERATOR
   => insert SEMICOLON
 21:5 "continue" at SEMICOLON in BREAK_STATEMENT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
   2 matched: insert SEMICOLON
