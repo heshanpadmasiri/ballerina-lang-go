@@ -1,0 +1,24 @@
+(main
+  (bb0 () ()
+    (var-def (position 28:5 28:34)
+      (variable (position 28:5 28:34) r (position 28:7 28:8) (type
+        (user-defined-type (position 28:5 28:6) R (position 28:5 28:6))) (expr
+        (mapping-constructor-expr (position 28:11 28:33)
+          (key-value (position 28:12 28:18)
+            (key (position 28:12 28:13)
+              (literal (position 28:12 28:13) x))
+            (list-constructor-expr (position 28:15 28:18)
+              (literal (position 28:16 28:17) 1)))
+          (key-value (position 28:20 28:24)
+            (key (position 28:20 28:21)
+              (literal (position 28:20 28:21) y))
+            (literal (position 28:23 28:24) 2))
+          (key-value (position 28:26 28:32)
+            (key (position 28:26 28:27)
+              (literal (position 28:26 28:27) z))
+            (literal (position 28:29 28:32) z))))))
+    (expression-stmt (position 29:5 29:19)
+      (invocation (position 29:5 29:18) io (position 29:5 29:7) println (position 29:8 29:15) (
+        (simple-var-ref (position 29:16 29:17) r (position 29:16 29:17)))))
+  )
+)

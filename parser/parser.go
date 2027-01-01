@@ -3287,7 +3287,8 @@ func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, m
 	if nextToken.Kind() == cst.IDENTIFIER_TOKEN {
 		fieldNameOrTypeDesc := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_RECORD_FIELD_NAME_OR_TYPE_NAME)
 		if fieldNameOrTypeDesc.Kind() == cst.QUALIFIED_NAME_REFERENCE {
-			ty = fieldNameOrTypeDesc
+			ty = b.parseComplexTypeDescriptor(fieldNameOrTypeDesc,
+				common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD, false)
 		} else {
 			nextToken = b.peek()
 			isFieldName := nextToken.Kind() == cst.SEMICOLON_TOKEN || nextToken.Kind() == cst.EQUAL_TOKEN ||
