@@ -9250,9 +9250,17 @@ func (b *ballerinaParser) parseGroupingKey(isRhsExpr bool) build.TransientNode {
 	return b.parseGroupingKey(isRhsExpr)
 }
 
+// isPossibleGroupingKeyVarDeclaration tells if the next token, a name, starts the type of a variable and is not a key.
 func (b *ballerinaParser) isPossibleGroupingKeyVarDeclaration() bool {
-	nextNextTokenKind := b.getNextNextToken().Kind()
-	return ((nextNextTokenKind == cst.EQUAL_TOKEN) || ((nextNextTokenKind == cst.IDENTIFIER_TOKEN) && (b.peekN(3).Kind() == cst.EQUAL_TOKEN)))
+	switch b.getNextNextToken().Kind() {
+	case cst.EQUAL_TOKEN, cst.COLON_TOKEN, cst.QUESTION_MARK_TOKEN, cst.OPEN_BRACKET_TOKEN, cst.PIPE_TOKEN,
+		cst.BITWISE_AND_TOKEN:
+		return true
+	case cst.IDENTIFIER_TOKEN:
+		return b.peekN(3).Kind() == cst.EQUAL_TOKEN
+	default:
+		return false
+	}
 }
 
 func (b *ballerinaParser) parseOrderKey(isRhsExpr bool) build.TransientNode {
