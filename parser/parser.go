@@ -9772,6 +9772,10 @@ func (b *ballerinaParser) isEndOfWaitFutureExprList(nextTokenKind cst.SyntaxKind
 
 func (b *ballerinaParser) parseWaitFutureExpr() build.TransientNode {
 	waitFutureExpr := b.parseExpressionWithPrecedence(operatorPrecedenceBitwiseOr, true, true)
+	if b.peek().Kind() != cst.PIPE_TOKEN {
+		// An operator with a lower precedence than the `|` between the operands of wait, as in `wait c ? f : g`.
+		waitFutureExpr = b.parseExpressionRhsInner(operatorPrecedenceAnonFuncOrLet, waitFutureExpr, true, true, false)
+	}
 	if waitFutureExpr.Kind() == cst.MAPPING_CONSTRUCTOR {
 		waitFutureExpr = b.builder.AddDiagnostic(waitFutureExpr, &common.ERROR_MAPPING_CONSTRUCTOR_EXPR_AS_A_WAIT_EXPR)
 	} else if b.isAction(waitFutureExpr) {

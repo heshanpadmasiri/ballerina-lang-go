@@ -1,0 +1,107 @@
+module $anon.. v 0.0.0;
+s(int) -> int{
+  bb0 {
+    %0 = i;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = %1;
+    %3 = start s(%2) isolated=false -> bb1;
+  }
+  bb1 {
+    f1 = %3;
+    %5 = ConstantLoad 2
+    %6 = %5;
+    %7 = start s(%6) isolated=false -> bb2;
+  }
+  bb2 {
+    f2 = %7;
+    %9 = ConstantLoad <nil>
+    none = %9;
+    %11 = ConstantLoad false
+    t = %11;
+    t ? bb3 : bb4;
+  }
+  bb3 {
+    %13 = f1;
+    GOTO bb5;
+  }
+  bb4 {
+    %13 = f2;
+    GOTO bb5;
+  }
+  bb5 {
+    %15 = none is nil
+    %15 ? bb6 : bb7;
+  }
+  bb6 {
+    %14 = f1;
+    GOTO bb8;
+  }
+  bb7 {
+    %14 = none;
+    GOTO bb8;
+  }
+  bb8 {
+    %16 = wait {x: %13, y: %14} -> bb9;
+  }
+  bb9 {
+    r = %16;
+    %18 = println(r) -> bb10;
+  }
+  bb10 {
+    %19 = ConstantLoad 3
+    %20 = %19;
+    %21 = start s(%20) isolated=false -> bb11;
+  }
+  bb11 {
+    f3 = %21;
+    %23 = ConstantLoad 4
+    %24 = %23;
+    %25 = start s(%24) isolated=false -> bb12;
+  }
+  bb12 {
+    f4 = %25;
+    t ? bb13 : bb14;
+  }
+  bb13 {
+    %27 = f3;
+    GOTO bb15;
+  }
+  bb14 {
+    %27 = f4;
+    GOTO bb15;
+  }
+  bb15 {
+    %28 = wait %27 -> bb16;
+  }
+  bb16 {
+    a = %28;
+    %30 = println(a) -> bb17;
+  }
+  bb17 {
+    %32 = none is nil
+    %32 ? bb18 : bb19;
+  }
+  bb18 {
+    %31 = f3;
+    GOTO bb20;
+  }
+  bb19 {
+    %31 = none;
+    GOTO bb20;
+  }
+  bb20 {
+    %33 = wait %31 -> bb21;
+  }
+  bb21 {
+    b = %33;
+    %35 = println(b) -> bb22;
+  }
+  bb22 {
+    return;
+  }
+}
