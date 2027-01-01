@@ -12530,7 +12530,7 @@ func (b *ballerinaParser) parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr 
 		lhsTypeDesc = b.getArrayTypeDesc(openBracket, member, closeBracket, lhsTypeDesc)
 		return b.createCaptureBPWithMissingVarName(lhsTypeDesc, pipeOrAndToken, typedBindingPatternOrExpr)
 	}
-	keyExpr := b.getExpression(member)
+	keyExpr := b.getKeyExpr(b.getExpression(member))
 	containerExpr := b.getExpression(typeDescOrExpr)
 	lhsExpr := b.builder.CreateIndexedExpressionNode(containerExpr, openBracket, keyExpr, closeBracket)
 	return b.builder.CreateBinaryExpressionNode(cst.BINARY_EXPRESSION, lhsExpr, pipeOrAndToken,
