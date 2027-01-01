@@ -4555,6 +4555,9 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 	if currentPrecedenceLevel.isHigherThanOrEqual(nextOperatorPrecedence, allowActions) {
 		return lhsExpr
 	}
+	if nextOperatorPrecedence == operatorPrecedenceBinaryCompare && b.isRelationalExpr(lhsExpr) && !lhsExpr.HasDiagnostics() {
+		lhsExpr = b.builder.AddDiagnostic(lhsExpr, &common.ERROR_RELATIONAL_OPERATORS_CANNOT_BE_CHAINED)
+	}
 	var newLhsExpr build.TransientNode
 	var operator build.TransientNode
 	switch nextTokenKind {
@@ -4605,6 +4608,20 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 			rhsExpr)
 	}
 	return b.parseExpressionRhsInternal(currentPrecedenceLevel, newLhsExpr, isRhsExpr, allowActions, isInMatchGuard)
+}
+
+// isRelationalExpr tells if expr, without parentheses, is a comparison such as `a < b` or a type test. They are not
+// associative: `a < b < c` is an error.
+func (b *ballerinaParser) isRelationalExpr(expr build.TransientNode) bool {
+	switch expr.Kind() {
+	case cst.TYPE_TEST_EXPRESSION:
+		return true
+	case cst.BINARY_EXPRESSION:
+		operator := b.builder.BinaryExpressionOperator(expr).Kind()
+		return b.getOpPrecedence(operator) == operatorPrecedenceBinaryCompare
+	default:
+		return false
+	}
 }
 
 func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPrecedence, lhsExpr build.TransientNode, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.TransientNode {
