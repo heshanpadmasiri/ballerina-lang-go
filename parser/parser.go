@@ -3290,8 +3290,10 @@ func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, m
 			ty = fieldNameOrTypeDesc
 		} else {
 			nextToken = b.peek()
-			switch nextToken.Kind() {
-			case cst.SEMICOLON_TOKEN, cst.EQUAL_TOKEN:
+			isFieldName := nextToken.Kind() == cst.SEMICOLON_TOKEN || nextToken.Kind() == cst.EQUAL_TOKEN ||
+				nextToken.Kind() == cst.QUESTION_MARK_TOKEN && b.peekN(2).Kind() == cst.SEMICOLON_TOKEN
+			switch {
+			case isFieldName:
 				ty = b.createBuiltinSimpleNameReference(readOnlyQualifier)
 				readOnlyQualifier = build.TransientNode{}
 				nameNode, ok := fieldNameOrTypeDesc, cst.TypeOf(fieldNameOrTypeDesc.Kind()) == cst.TypeSimpleNameReferenceNode
