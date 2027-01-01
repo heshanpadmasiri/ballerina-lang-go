@@ -1,0 +1,142 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad a
+    %2 = ConstantLoad true
+    %3 = newMap {| a: boolean|int, never... |}{%1=%2}
+    y = %3;
+    %5 = y !is readonly&{| a: int|string, never... |}
+    %5 ? bb1 : bb3;
+  }
+  bb1 {
+    PushScopeFrame 7
+    r = (1, y);
+    %2 = ConstantLoad a
+    %1 = (1, y)[%2];
+    b = %1;
+    %4 = ConstantLoad  
+    %5 = b;
+    %6 = println(r,%4,%5) -> bb2;
+  }
+  bb2 {
+    PopScopeFrame
+    GOTO bb3;
+  }
+  bb3 {
+    PushScopeFrame 5
+    %0 = ConstantLoad false
+    %1 = ConstantLoad 1
+    %2 = newArray [boolean, never...][%1]{%0}
+    v = %2;
+    %4 = v !is [true, never...]
+    %4 ? bb4 : bb6;
+  }
+  bb4 {
+    PushScopeFrame 14
+    r = (1, v);
+    %2 = ConstantLoad 0
+    %1 = (1, v)[%2];
+    first = %1;
+    $bp$0 = (1, v);
+    %6 = ConstantLoad 0
+    %5 = $bp$0[%6];
+    bound = %5;
+    second = bound;
+    %9 = ConstantLoad  
+    %10 = first;
+    %11 = ConstantLoad  
+    %12 = second;
+    %13 = println(r,%9,%10,%11,%12) -> bb5;
+  }
+  bb5 {
+    PopScopeFrame
+    GOTO bb6;
+  }
+  bb6 {
+    PushScopeFrame 5
+    %0 = ConstantLoad false
+    %1 = ConstantLoad 1
+    %2 = newArray [false, never...][%1]{%0}
+    w = %2;
+    %4 = w !is [true, never...]
+    %4 ? bb7 : bb9;
+  }
+  bb7 {
+    PushScopeFrame 5
+    %1 = ConstantLoad 0
+    %0 = (1, w)[%1];
+    first = %0;
+    %3 = first;
+    %4 = println(%3) -> bb8;
+  }
+  bb8 {
+    PopScopeFrame
+    GOTO bb9;
+  }
+  bb9 {
+    PushScopeFrame 11
+    %0 = ConstantLoad 2
+    %1 = ConstantLoad 1
+    %2 = newArray [int...][%1]{%0}
+    %3 = mutableList(%2) -> bb10;
+  }
+  bb10 {
+    %4 = println(%3) -> bb11;
+  }
+  bb11 {
+    %5 = ConstantLoad 7
+    %6 = ConstantLoad 1
+    %7 = newArray [int...][%6]{%5}
+    immutable = %7;
+    %9 = mutableList(immutable) -> bb12;
+  }
+  bb12 {
+    %10 = println(%9) -> bb13;
+  }
+  bb13 {
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+}
+mutableList([int...]) -> string{
+  bb0 {
+    %2 = x is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 1
+    %0 = ConstantLoad readonly
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 13
+    %0 = ConstantLoad 1
+    %1 = %0;
+    %2 = push((1, x),%1) -> bb3;
+  }
+  bb3 {
+    %3 = ConstantLoad 0
+    %4 = %3;
+    %5 = remove((1, x),%4) -> bb4;
+  }
+  bb4 {
+    removed = %5;
+    %9 = toString((1, x)) -> bb5;
+  }
+  bb5 {
+    %10 = ConstantLoad  
+    %8 = + %9 %10;
+    %11 = removed;
+    %12 = toString(%11) -> bb6;
+  }
+  bb6 {
+    %7 = + %8 %12;
+    (1, %0) = %7;
+    PopScopeFrame
+    return;
+  }
+}

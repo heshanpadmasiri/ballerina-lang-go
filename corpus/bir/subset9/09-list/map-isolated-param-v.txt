@@ -389,14 +389,14 @@ $anonFunc$_2({| value: int, never... |}) -> int{
 }
 $anonFunc$_3(int) -> int{
   bb0 {
-    %3 = ConstantLoad 0
-    %4 = ConstantLoad 1
-    %5 = newArray [int, never...][%4]{value}
-    %6 = fp $anon/.:isolatedIncrement
-    %7 = map(%5,%6) -> bb1;
+    %3 = ConstantLoad 1
+    %4 = newArray [int, never...][%3]{value}
+    %5 = fp $anon/.:isolatedIncrement
+    %6 = map(%4,%5) -> bb1;
   }
   bb1 {
-    %2 = %7[%3];
+    %7 = ConstantLoad 0
+    %2 = %6[%7];
     %0 = %2;
     return;
   }

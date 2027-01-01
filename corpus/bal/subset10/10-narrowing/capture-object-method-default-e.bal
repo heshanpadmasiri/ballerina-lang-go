@@ -20,7 +20,8 @@ import ballerina/io;
 // A default in a method declaration of a local object type descriptor is
 // constructed when the object type descriptor is evaluated.
 public function main() {
-    int|string x = 1;
+    int|string x = 0;
+    x = 1;
     object { function m(int a = x is int ? 1 : 2) returns int; } o = new C();
     if x is int {
         int y = x; // @error x is captured by the default, so it is no longer narrowed to int

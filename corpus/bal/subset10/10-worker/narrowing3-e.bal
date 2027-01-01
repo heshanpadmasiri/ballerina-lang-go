@@ -17,10 +17,12 @@
 import ballerina/io;
 
 // Workers run concurrently with each other and with the rest of the default
-// worker, so a mutable variable any worker captures cannot be narrowed in any
-// worker body or in the default worker statements after the workers.
+// worker, so a variable that is assigned after its declaration and that any
+// worker captures cannot be narrowed in any worker body or in the default
+// worker statements after the workers.
 function narrowedInOwnBody(int|string arg) returns int {
-    int|string v = arg;
+    int|string v = 0;
+    v = arg;
     worker w returns int {
         if v is int {
             return v; // @error v is captured by this worker
@@ -45,7 +47,8 @@ function narrowedInSiblingBody(int|string arg) returns int {
 }
 
 function narrowedAfterWorkers(int|string arg) returns int {
-    int|string v = arg;
+    int|string v = 0;
+    v = arg;
     worker w {
         io:println(v);
     }

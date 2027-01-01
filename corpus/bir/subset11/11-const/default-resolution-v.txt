@@ -9,11 +9,11 @@ main() -> nil{
     %4 = println(%3) -> bb2;
   }
   bb2 {
-    %6 = ConstantLoad y
+    %7 = ConstantLoad {"nested":{"y":3}}
     %8 = ConstantLoad nested
-    %9 = ConstantLoad {"nested":{"y":3}}
-    %7 = %9[%8];
-    %5 = %7[%6];
+    %6 = %7[%8];
+    %9 = ConstantLoad y
+    %5 = %6[%9];
     %10 = %5;
     %11 = println(%10) -> bb3;
   }

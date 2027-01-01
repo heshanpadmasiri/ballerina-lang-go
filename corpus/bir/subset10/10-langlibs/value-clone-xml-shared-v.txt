@@ -86,11 +86,11 @@ itemsIdentical(xml) -> boolean{
 }
 firstItem(xml) -> xml{
   bb0 {
-    %3 = ConstantLoad 0
-    %4 = collectItems(sequence) -> bb1;
+    %3 = collectItems(sequence) -> bb1;
   }
   bb1 {
-    %2 = %4[%3];
+    %4 = ConstantLoad 0
+    %2 = %3[%4];
     %0 = %2;
     return;
   }

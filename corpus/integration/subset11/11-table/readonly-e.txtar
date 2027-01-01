@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected readonly&table<{| id: int, name: string, tags: [string...], never... |}> key(id), got table<{| id: int, name: string, tags: [string...], never... |}> key(id)
+  --> readonly-e.bal:25:12
+   |
+25 |     return m; // @error
+   |            ^

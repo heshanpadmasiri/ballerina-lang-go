@@ -3,10 +3,10 @@ main() -> nil{
   bb0 {
     %1 = newMap {| k: int, r: {| f: isolated function() returns nil|..., never... |}, never... |}{} defaults{r=$anon/.:$default$1, k=$anon/.:$default$2}
     s = %1;
-    %4 = ConstantLoad f
-    %6 = ConstantLoad r
-    %5 = s[%6];
-    %3 = %5[%4];
+    %5 = ConstantLoad r
+    %4 = s[%5];
+    %6 = ConstantLoad f
+    %3 = %4[%6];
     g = %3;
     %8 = g() -> bb1;
   }

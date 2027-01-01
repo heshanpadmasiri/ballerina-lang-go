@@ -1,11 +1,11 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = newXMLElement("p:item", namespace="urn:items", ())
-    %2 = ConstantLoad xmlns:p
-    %3 = ConstantLoad urn:items
-    %4 = newMap {| string... |}{%2=%3}
-    %5 = newXMLElement("root", %1, (), %4)
+    %1 = ConstantLoad xmlns:p
+    %2 = ConstantLoad urn:items
+    %3 = newMap {| string... |}{%1=%2}
+    %4 = newXMLElement("p:item", namespace="urn:items", ())
+    %5 = newXMLElement("root", %4, (), %3)
     root = %5;
     %7 = ConstantLoad <nil>
     %8 = %7;

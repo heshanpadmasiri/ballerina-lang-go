@@ -540,7 +540,7 @@ func isValidBase16LiteralContent(content string) bool {
 			carriageReturn,
 			space:
 		default:
-			if isHexDigit(c) {
+			if isHexDigit(rune(c)) {
 				hexDigitCount++
 			} else {
 				return false
@@ -593,10 +593,10 @@ func isBase64Char(c byte) bool {
 	if (c == '+') || (c == '/') {
 		return true
 	}
-	return isDigit(c)
+	return isDigit(rune(c))
 }
 
-func isHexDigit(c byte) bool {
+func isHexDigit(c rune) bool {
 	if ('a' <= c) && (c <= 'f') {
 		return true
 	}
@@ -606,7 +606,7 @@ func isHexDigit(c byte) bool {
 	return isDigit(c)
 }
 
-func isDigit(c byte) bool {
+func isDigit(c rune) bool {
 	return (('0' <= c) && (c <= '9'))
 }
 
@@ -5180,6 +5180,11 @@ func (b *ballerinaParser) parseArgList(firstArg build.TransientNode) build.Trans
 				argsList = b.updateLastNodeInListWithInvalidNode(argsList, argEnd, nil)
 				argsList = b.updateLastNodeInListWithInvalidNode(argsList, curArg, errorCode)
 			}
+		} else if b.builder.LastToken(curArg).IsMissing() {
+			// The comma carries the diagnostic: in `f(...r,)` the argument after it is missing, and a missing
+			// argument has no token to carry it
+			argsList = b.updateLastNodeInListWithInvalidNode(argsList, argEnd, errorCode)
+			argsList = b.updateLastNodeInListWithInvalidNode(argsList, curArg, nil)
 		} else {
 			argsList = b.updateLastNodeInListWithInvalidNode(argsList, argEnd, nil)
 			argsList = b.updateLastNodeInListWithInvalidNode(argsList, curArg, errorCode)
@@ -8360,11 +8365,22 @@ func (b *ballerinaParser) createMissingTemplateExpressionNode(reKeyword build.Tr
 	return templateExpr
 }
 
-//nolint:unparam // regexp templates are unimplemented: the absent result stands for their content
+// parseTemplateContentAsRegExp reports the regexp grammar as unimplemented and returns the
+// template's items up to the closing backtick or EOF.
 func (b *ballerinaParser) parseTemplateContentAsRegExp() build.TransientNode {
-	b.tokenReader.StartMode(parserModeRegexp)
+	// The lexer's EndMode at the closing backtick pops regexp mode. An opening backtick in an
+	// interpolation's braced content starts no template mode, so there is nothing to replace.
+	// When error recovery has already read tokens after the opening backtick, the lexer is past the
+	// start of the content and its mode is right for the next token, so it is left alone.
+	if b.tokenReader.tokenBuffer.size == 0 {
+		if b.tokenReader.GetCurrentMode() == parserModeTemplate {
+			b.tokenReader.SwitchMode(parserModeRegexp)
+		} else {
+			b.tokenReader.StartMode(parserModeRegexp)
+		}
+	}
 	b.unimplemented("Regexp parser not implemented")
-	return build.TransientNode{}
+	return b.parseTemplateContent()
 }
 
 func (b *ballerinaParser) parseInterpolation() build.TransientNode {
@@ -12137,16 +12153,22 @@ func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsgAndCause(argListBind
 			return build.TransientNode{}
 		}
 		errorCode := b.validateErrorFieldBindingPatternOrder(lastValidArgKind, currentArg.Kind())
+		// The comma carries the diagnostic when the argument after it is missing, as in `error(m, ...r,)`, since a
+		// missing argument has no token to carry it
+		var argEndCode, currentArgCode diagnostics.DiagnosticCode = nil, errorCode
+		if b.builder.LastToken(currentArg).IsMissing() {
+			argEndCode, currentArgCode = errorCode, nil
+		}
 		if errorCode == nil {
 			argListBindingPatterns = append(argListBindingPatterns, argEnd)
 			argListBindingPatterns = append(argListBindingPatterns, currentArg)
 			lastValidArgKind = currentArg.Kind()
 		} else if len(argListBindingPatterns) == 0 {
-			b.addInvalidNodeToNextToken(argEnd, nil)
-			b.addInvalidNodeToNextToken(currentArg, errorCode)
+			b.addInvalidNodeToNextToken(argEnd, argEndCode)
+			b.addInvalidNodeToNextToken(currentArg, currentArgCode)
 		} else {
-			b.updateLastNodeInListWithInvalidNode(argListBindingPatterns, argEnd, nil)
-			b.updateLastNodeInListWithInvalidNode(argListBindingPatterns, currentArg, errorCode)
+			b.updateLastNodeInListWithInvalidNode(argListBindingPatterns, argEnd, argEndCode)
+			b.updateLastNodeInListWithInvalidNode(argListBindingPatterns, currentArg, currentArgCode)
 		}
 	}
 	return b.builder.List(argListBindingPatterns)
@@ -14067,13 +14089,9 @@ func (b *ballerinaParser) getBindingPattern(ambiguousNode build.TransientNode, i
 			b.builder.AmbiguousCollectionCollectionEndToken(ambiguousNode))
 	case cst.MAPPING_BP_OR_MAPPING_CONSTRUCTOR:
 		bindingPatterns := b.builder.Scratch()
-		i := 0
-		for ; i < b.builder.ListLen(b.builder.AmbiguousCollectionMembers(ambiguousNode)); i++ {
-			bp := b.getBindingPattern(b.builder.ListAt(b.builder.AmbiguousCollectionMembers(ambiguousNode), i), false)
-			bindingPatterns = append(bindingPatterns, bp)
-			if bp.Kind() == cst.REST_BINDING_PATTERN {
-				break
-			}
+		// Members after a rest binding pattern are kept, so that the node builder reports them
+		for i := 0; i < b.builder.ListLen(b.builder.AmbiguousCollectionMembers(ambiguousNode)); i++ {
+			bindingPatterns = append(bindingPatterns, b.getBindingPattern(b.builder.ListAt(b.builder.AmbiguousCollectionMembers(ambiguousNode), i), false))
 		}
 		memberBindingPatterns := b.builder.List(bindingPatterns)
 		b.builder.Release(bindingPatterns)

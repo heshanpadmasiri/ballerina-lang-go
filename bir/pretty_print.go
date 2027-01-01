@@ -218,6 +218,8 @@ func (p *PrettyPrinter) PrintInstruction(instruction BIRInstruction) string {
 		return p.PrintNewArray(instruction)
 	case *NewMap:
 		return p.PrintNewMap(instruction)
+	case *NewTable:
+		return p.PrintNewTable(instruction)
 	case *NewError:
 		return p.PrintNewError(instruction)
 	case *TypeCast:
@@ -250,6 +252,8 @@ func (p *PrettyPrinter) PrintInstruction(instruction BIRInstruction) string {
 		return p.PrintStreamClose(instruction)
 	case *FPLoad:
 		return p.PrintFPLoad(instruction)
+	case *MethodValueLoad:
+		return p.PrintMethodValueLoad(instruction)
 	case *PushScopeFrame:
 		return p.PrintPushScopeFrame(instruction)
 	case *PopScopeFrame:
@@ -281,6 +285,10 @@ func (p *PrettyPrinter) PrintFPLoad(fpLoad *FPLoad) string {
 	return fmt.Sprintf("%s = %s %s", p.PrintOperand(*fpLoad.LhsOp), kind, fpLoad.FunctionLookupKey)
 }
 
+func (p *PrettyPrinter) PrintMethodValueLoad(load *MethodValueLoad) string {
+	return fmt.Sprintf("%s = method_value %s.%s", p.PrintOperand(*load.LhsOp), p.PrintOperand(*load.ReceiverOp), load.Name)
+}
+
 func (p *PrettyPrinter) PrintPushScopeFrame(push *PushScopeFrame) string {
 	return fmt.Sprintf("PushScopeFrame %d", push.NumLocals)
 }
@@ -306,6 +314,14 @@ func (p *PrettyPrinter) PrintNewArray(array *NewArray) string {
 		values.WriteString(p.PrintOperand(*v))
 	}
 	return fmt.Sprintf("%s = newArray %s[%s]{%s}", p.PrintOperand(*array.LhsOp), p.PrintSemType(array.Type), p.PrintOperand(*array.SizeOp), values.String())
+}
+
+func (p *PrettyPrinter) PrintNewTable(t *NewTable) string {
+	rows := make([]string, len(t.Rows))
+	for i, row := range t.Rows {
+		rows[i] = p.PrintOperand(*row)
+	}
+	return fmt.Sprintf("%s = %s %s [%s]", p.PrintOperand(*t.LhsOp), p.PrintInstructionKind(t.Kind), p.PrintSemType(t.Type), strings.Join(rows, ", "))
 }
 
 func (p *PrettyPrinter) PrintNewMap(m *NewMap) string {
@@ -358,7 +374,7 @@ func (p *PrettyPrinter) PrintFieldAccess(access *FieldAccess) string {
 	switch access.Kind {
 	case InstructionKindMapStore, InstructionKindArrayStore, InstructionKindObjectStore:
 		return fmt.Sprintf("%s[%s] = %s;", p.PrintOperand(*access.LhsOp), p.PrintOperand(*access.KeyOp), p.PrintOperand(*access.RhsOp))
-	case InstructionKindMapLoad, InstructionKindArrayLoad, InstructionKindObjectLoad, InstructionKindStringLoad:
+	case InstructionKindMapLoad, InstructionKindArrayLoad, InstructionKindObjectLoad, InstructionKindStringLoad, InstructionKindXMLLoad, InstructionKindTableLoad:
 		return fmt.Sprintf("%s = %s[%s];", p.PrintOperand(*access.LhsOp), p.PrintOperand(*access.RhsOp), p.PrintOperand(*access.KeyOp))
 	case InstructionKindArrayFillingLoad, InstructionKindMapFillingLoad:
 		return fmt.Sprintf("%s = %s[%s] (fill);", p.PrintOperand(*access.LhsOp), p.PrintOperand(*access.RhsOp), p.PrintOperand(*access.KeyOp))
@@ -524,7 +540,7 @@ func (p *PrettyPrinter) printCallSite(call CallSite) string {
 	case CallKindMethod:
 		return fmt.Sprintf("%s.%s(%s)", p.PrintOperand(*call.Receiver), call.Name.Value(), p.printOperands(call.Args[1:]))
 	case CallKindResource:
-		return fmt.Sprintf("%s->[%s].%s(%s)", p.PrintOperand(*call.Receiver), p.printOperands(call.PathSegments), call.MethodName, p.printOperands(call.Args))
+		return fmt.Sprintf("%s->[%s].%s(%s)", p.PrintOperand(*call.Receiver), p.printOperands(call.PathSegments), call.MemberName, p.printOperands(call.Args))
 	default:
 		panic(fmt.Sprintf("unexpected call kind: %d", call.Kind))
 	}
@@ -683,6 +699,12 @@ func (p *PrettyPrinter) PrintInstructionKind(kind InstructionKind) string {
 		return "panic"
 	case InstructionKindFPLoad:
 		return "fpLoad"
+	case InstructionKindMethodValueLoad:
+		return "methodValueLoad"
+	case InstructionKindNewGenericTable:
+		return "newGenericTable"
+	case InstructionKindNewHashTable:
+		return "newHashTable"
 	case InstructionKindNewXMLElement:
 		return "newXMLElement"
 	case InstructionKindNewXMLText:
@@ -715,6 +737,10 @@ func (p *PrettyPrinter) PrintInstructionKind(kind InstructionKind) string {
 		return "xmlFilter"
 	case InstructionKindStringLoad:
 		return "stringLoad"
+	case InstructionKindXMLLoad:
+		return "xmlLoad"
+	case InstructionKindTableLoad:
+		return "tableLoad"
 	}
 	return "unknown"
 }

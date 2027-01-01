@@ -5,10 +5,10 @@ main() -> nil{
     %2 = newArray [{| x: int, never... |}...][%1]{}
     m = %2;
     %4 = ConstantLoad 42
-    %6 = ConstantLoad 1
-    %5 = m[%6] (fill);
-    %7 = ConstantLoad x
-    %5[%7] = %4;
+    %5 = ConstantLoad x
+    %7 = ConstantLoad 1
+    %6 = m[%7] (fill);
+    %6[%5] = %4;
     %9 = ConstantLoad 1
     %8 = m[%9];
     %10 = println(%8) -> bb1;

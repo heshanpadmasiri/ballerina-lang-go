@@ -67,6 +67,11 @@ func walkExpressionInner(cx *functionContext, node ast.BLangActionOrExpression) 
 		return walkListConstructorExpr(cx, expr)
 	case *ast.BLangMappingConstructorExpr:
 		return walkMappingConstructorExpr(cx, expr)
+	case *ast.BLangTableConstructorExpr:
+		for _, row := range expr.Rows {
+			walkMappingConstructorExpr(cx, row)
+		}
+		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
 	case *ast.BLangErrorConstructorExpr:
 		return walkErrorConstructorExpr(cx, expr)
 	case *ast.BLangCheckedExpr:
@@ -285,7 +290,9 @@ func walkFieldBaseAccess(cx *functionContext, expr *ast.BLangFieldBaseAccess) de
 		expr.Expr = result.(ast.BLangExpression)
 	}
 
-	if expr.IsOptionalAccess() {
+	// A member that may be a method evaluates to a function value bound to the
+	// receiver, not to a field read, so it stays a field access.
+	if expr.IsOptionalAccess() || IsMethodValueAccess(cx.typeCtx(), expr) {
 		return desugaredNode[ast.BLangActionOrExpression]{replacementNode: expr}
 	}
 
@@ -418,11 +425,80 @@ func createLangMapGetInvocation(cx *functionContext, mapExpr ast.BLangExpression
 	return inv
 }
 
+// createCloneReadOnlyInvocation builds a `value:cloneReadOnly(<value>)` call whose result has type ty.
+func createCloneReadOnlyInvocation(cx *functionContext, value ast.BLangExpression, ty semtypes.SemType, pos diagnostics.Location) *ast.BLangInvocation {
+	return createLangLibInvocation(cx, "value", "cloneReadOnly", []ast.BLangExpression{value}, ty, pos)
+}
+
+// createLangLibInvocation builds a call to the function name of the lang library lang.<module>, whose result has type
+// ty.
+func createLangLibInvocation(cx *functionContext, module string, name string, args []ast.BLangExpression, ty semtypes.SemType, pos diagnostics.Location) *ast.BLangInvocation {
+	pkgName := "lang." + module
+	space, ok := cx.getImportedSymbolSpace(pkgName)
+	if !ok {
+		cx.internalError(pkgName+" symbol space not found", pos)
+		return nil
+	}
+	symbolRef, ok := space.GetSymbol(name)
+	if !ok {
+		cx.internalError(pkgName+":"+name+" symbol not found", pos)
+		return nil
+	}
+	cx.addImplicitImport(pkgName, ast.BLangImportPackage{
+		OrgName:      newIdentifier("ballerina"),
+		PkgNameComps: []ast.BLangIdentifier{{Value: "lang"}, {Value: module}},
+		Alias:        newIdentifier(pkgName),
+	})
+	inv := &ast.BLangInvocation{PkgAlias: newIdentifier(pkgName)}
+	inv.Name = newIdentifier(name)
+	inv.ArgExprs = args
+	inv.SetSymbol(symbolRef)
+	inv.Ty = ty
+	setPositionIfMissing(inv, pos)
+	return inv
+}
+
+// mutableStructureType returns the type of a mutable list or mapping with the members of the read-only list or
+// mapping type ty, so that lang.value:cloneReadOnly copies a value of that type into a value of type ty.
+func mutableStructureType(cx *functionContext, ty semtypes.SemType, pos diagnostics.Location) semtypes.SemType {
+	if lat := semtypes.ToListAtomicType(cx.typeEnv(), ty); lat != nil {
+		members := lat.InitialMembers()
+		for i, cell := range members {
+			members[i] = semtypes.CellInnerVal(cell)
+		}
+		ld := semtypes.NewListDefinition()
+		return ld.Define(cx.typeEnv(), members, semtypes.ListFixedLength(lat.FixedLength()), semtypes.ListRest(lat.Rest()))
+	}
+	if mat := semtypes.ToMappingAtomicType(cx.typeCtx(), ty); mat != nil {
+		names := mat.FieldNames()
+		fields := make([]semtypes.Field, len(names))
+		for i, name := range names {
+			fields[i] = semtypes.FieldFrom(name, mat.FieldInnerVal(name), false, mat.IsOptional(cx.typeCtx(), name))
+		}
+		md := semtypes.NewMappingDefinition()
+		return md.Define(cx.typeEnv(), fields, mat.Rest())
+	}
+	cx.internalError("expected a list or mapping type with a single atom", pos)
+	return ty
+}
+
 func createNilLiteral(pos diagnostics.Location) *ast.BLangLiteral {
 	lit := &ast.BLangLiteral{Value: nil}
 	lit.Ty = semtypes.Nil
 	setPositionIfMissing(lit, pos)
 	return lit
+}
+
+// IsMethodValueAccess reports whether the receiver of the non-optional field
+// access expr is an object and the member it names is a method in at least one
+// object the receiver may hold.
+func IsMethodValueAccess(tyCtx semtypes.Context, expr *ast.BLangFieldBaseAccess) bool {
+	containerTy := expr.Expr.Type()
+	if !semtypes.IsSubtype(tyCtx, containerTy, semtypes.Object) {
+		return false
+	}
+	kind := semtypes.ObjectMemberKind(tyCtx, semtypes.StringConst(expr.Field.GetValue()), containerTy)
+	return !semtypes.IsEmpty(tyCtx, semtypes.Intersect(kind, semtypes.StringConst("method")))
 }
 
 func createFieldIndexAccess(expr ast.BLangExpression, fieldName string, ty semtypes.SemType, pos diagnostics.Location) *ast.BLangIndexBasedAccess {
@@ -729,6 +805,11 @@ func desugarListConstructorWithSpread(
 	emptyList := &ast.BLangListConstructorExpr{Exprs: []ast.BLangExpression{}}
 	emptyList.Ty = expr.Type()
 	emptyList.AtomicType = semtypes.ListAtomicInner
+	isReadonly := semtypes.IsSubtype(cx.typeCtx(), expr.Type(), semtypes.ValReadonly)
+	if isReadonly {
+		// Members are pushed one at a time, so the list is built mutable and copied into a read-only one at the end.
+		emptyList.Ty = mutableStructureType(cx, expr.Type(), pos)
+	}
 	setPositionIfMissing(emptyList, pos)
 
 	resultDef, resultRef := assignToLocal(cx, emptyList, pos)
@@ -748,6 +829,12 @@ func desugarListConstructorWithSpread(
 		initStmts = appendSpreadListPushStmts(cx, initStmts, resultRef, memberExpr, pos)
 	}
 
+	if isReadonly {
+		return desugaredNode[ast.BLangActionOrExpression]{
+			initStmts:       initStmts,
+			replacementNode: createCloneReadOnlyInvocation(cx, resultRef, expr.Type(), pos),
+		}
+	}
 	resultRef.Ty = expr.Type()
 	return desugaredNode[ast.BLangActionOrExpression]{
 		initStmts:       initStmts,
@@ -771,7 +858,7 @@ func appendSpreadListPushStmts(
 	}
 	counterRef := createQueryCounterRef(cx, &initStmts, pos)
 	tyCtx := semtypes.ContextFrom(cx.typeEnv())
-	elemTy := semtypes.ListProj(tyCtx, spreadExpr.Type(), semtypes.Int)
+	elemTy := semtypes.ListMemberTypeInnerVal(tyCtx, spreadExpr.Type(), semtypes.Int)
 	spreadAccess := &ast.BLangIndexBasedAccess{
 		IndexExpr: counterRef,
 	}

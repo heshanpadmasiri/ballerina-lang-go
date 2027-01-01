@@ -278,6 +278,7 @@ func (br *birReader) readClassDef(classDef *bir.BIRClassDef) {
 		entryCount := br.readLength()
 		entries := make([]bir.BIRResourceMethod, entryCount)
 		for j := 0; j < int(entryCount); j++ {
+			memberName := br.readStringCPEntry()
 			segCount := br.readLength()
 			segs := make([]bir.ResourcePathSegmentDef, segCount)
 			for k := 0; k < int(segCount); k++ {
@@ -289,6 +290,7 @@ func (br *birReader) readClassDef(classDef *bir.BIRClassDef) {
 			}
 			fn := br.readFunction()
 			entries[j] = bir.BIRResourceMethod{
+				MemberName:    memberName.Value(),
 				PathSegments:  segs,
 				RestSegmentTy: restTy,
 				Fn:            fn,
@@ -581,7 +583,7 @@ func (br *birReader) readInstruction(varMap map[int32]*bir.BIRLocalVariableDcl) 
 		bir.InstructionKindArrayFillingLoad,
 		bir.InstructionKindMapFillingLoad,
 		bir.InstructionKindObjectStore, bir.InstructionKindObjectLoad,
-		bir.InstructionKindStringLoad:
+		bir.InstructionKindStringLoad, bir.InstructionKindXMLLoad, bir.InstructionKindTableLoad:
 		lhsOp := br.readOperand(varMap)
 		keyOp := br.readOperand(varMap)
 		rhsOp := br.readOperand(varMap)
@@ -676,6 +678,20 @@ func (br *birReader) readInstruction(varMap map[int32]*bir.BIRLocalVariableDcl) 
 			Defaults:   defaults,
 			IsReadonly: isReadonly,
 		}
+	case bir.InstructionKindNewGenericTable, bir.InstructionKindNewHashTable:
+		ty := br.readType()
+		lhsOp := br.readOperand(varMap)
+		keySequence := make([]string, br.readLength())
+		for k := range keySequence {
+			keySequence[k] = string(br.readStringCPEntry())
+		}
+		rows := make([]*bir.BIROperand, br.readLength())
+		for k := range rows {
+			rows[k] = br.readOperand(varMap)
+		}
+		var isReadonly bool
+		br.read(&isReadonly)
+		return bir.NewNewTable(instructionKind, lhsOp, ty, keySequence, rows, isReadonly, pos)
 	case bir.InstructionKindNewError:
 		ty := br.readType()
 		lhsOp := br.readOperand(varMap)
@@ -732,6 +748,11 @@ func (br *birReader) readInstruction(varMap map[int32]*bir.BIRLocalVariableDcl) 
 		fpLoad := bir.NewFPLoad(string(functionLookupKey), ty, lhsOp, pos)
 		fpLoad.IsClosure = isClosure
 		return fpLoad
+	case bir.InstructionKindMethodValueLoad:
+		name := br.readStringCPEntry()
+		lhsOp := br.readOperand(varMap)
+		receiverOp := br.readOperand(varMap)
+		return bir.NewMethodValueLoad(string(name), lhsOp, receiverOp, pos)
 	case bir.InstructionKindPushScope:
 		var numLocals int32
 		br.read(&numLocals)
@@ -967,6 +988,7 @@ func (br *birReader) readCallSite(varMap map[int32]*bir.BIRLocalVariableDcl) bir
 	case bir.CallKindResource:
 		receiver := br.readOperand(varMap)
 		methodName := br.readStringCPEntry()
+		memberName := br.readStringCPEntry()
 		segCount := br.readLength()
 		segments := make([]bir.BIROperand, segCount)
 		for i := range segments {
@@ -977,6 +999,7 @@ func (br *birReader) readCallSite(varMap map[int32]*bir.BIRLocalVariableDcl) bir
 			Args:         args,
 			Receiver:     receiver,
 			MethodName:   methodName.Value(),
+			MemberName:   memberName.Value(),
 			PathSegments: segments,
 		}
 	default:

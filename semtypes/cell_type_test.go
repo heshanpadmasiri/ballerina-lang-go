@@ -8,7 +8,8 @@
 // http://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing,
-// software distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
 // KIND, either express or implied.  See the License for the
 // specific language governing permissions and limitations
 // under the License.
@@ -46,7 +47,7 @@ func TestTypeCellDisparity(t *testing.T) {
 		{
 			name:     "Int vs cell(Int, UNLIMITED)",
 			t1:       Int,
-			t2:       testCell(env, Int, cellMutabilityUnlimited),
+			t2:       testCell(env, Int, CellMutabilityUnlimited),
 			relation: relationNoRelation,
 		},
 	}
@@ -107,7 +108,7 @@ func TestBasicCellSubtyping(t *testing.T) {
 			mutabilities := []CellMutability{
 				CellMutabilityNone,
 				CellMutabilityLimited,
-				cellMutabilityUnlimited,
+				CellMutabilityUnlimited,
 			}
 
 			for i, mut := range mutabilities {
@@ -149,8 +150,8 @@ func TestCellSubtyping1(t *testing.T) {
 		},
 		{
 			name:     "cell(Int,UNLIMITED)|cell(Boolean,UNLIMITED) vs cell(Int|Boolean,UNLIMITED)",
-			t1:       Union(testCell(env, Int, cellMutabilityUnlimited), testCell(env, Boolean, cellMutabilityUnlimited)),
-			t2:       testCell(env, Union(Int, Boolean), cellMutabilityUnlimited),
+			t1:       Union(testCell(env, Int, CellMutabilityUnlimited), testCell(env, Boolean, CellMutabilityUnlimited)),
+			t2:       testCell(env, Union(Int, Boolean), CellMutabilityUnlimited),
 			relation: relationEqual,
 		},
 		// Set 2
@@ -168,8 +169,8 @@ func TestCellSubtyping1(t *testing.T) {
 		},
 		{
 			name:     "cell(Int,UNLIMITED)|cell(Boolean,UNLIMITED)|cell(String,UNLIMITED) vs cell(Int|Boolean|String,UNLIMITED)",
-			t1:       Union(Union(testCell(env, Int, cellMutabilityUnlimited), testCell(env, Boolean, cellMutabilityUnlimited)), testCell(env, String, cellMutabilityUnlimited)),
-			t2:       testCell(env, Union(Union(Int, Boolean), String), cellMutabilityUnlimited),
+			t1:       Union(Union(testCell(env, Int, CellMutabilityUnlimited), testCell(env, Boolean, CellMutabilityUnlimited)), testCell(env, String, CellMutabilityUnlimited)),
+			t2:       testCell(env, Union(Union(Int, Boolean), String), CellMutabilityUnlimited),
 			relation: relationEqual,
 		},
 		// Set 3
@@ -187,8 +188,8 @@ func TestCellSubtyping1(t *testing.T) {
 		},
 		{
 			name:     "cell(tuple(Int),UNLIMITED)|cell(tuple(Boolean),UNLIMITED) vs cell(tuple(Int|Boolean),UNLIMITED)",
-			t1:       Union(testCell(env, testTuple(env, Int), cellMutabilityUnlimited), testCell(env, testTuple(env, Boolean), cellMutabilityUnlimited)),
-			t2:       testCell(env, testTuple(env, Union(Int, Boolean)), cellMutabilityUnlimited),
+			t1:       Union(testCell(env, testTuple(env, Int), CellMutabilityUnlimited), testCell(env, testTuple(env, Boolean), CellMutabilityUnlimited)),
+			t2:       testCell(env, testTuple(env, Union(Int, Boolean)), CellMutabilityUnlimited),
 			relation: relationSubtype,
 		},
 	}
@@ -215,49 +216,49 @@ func TestCellSubtyping2(t *testing.T) {
 		// test 1
 		{
 			name:     "cell(Int,NONE)|cell(Boolean,UNLIMITED)|cell(String,LIMITED) vs cell(Int|Boolean|String,UNLIMITED)",
-			t1:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Boolean, cellMutabilityUnlimited)), testCell(env, String, CellMutabilityLimited)),
-			t2:       testCell(env, Union(Union(Int, Boolean), String), cellMutabilityUnlimited),
+			t1:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Boolean, CellMutabilityUnlimited)), testCell(env, String, CellMutabilityLimited)),
+			t2:       testCell(env, Union(Union(Int, Boolean), String), CellMutabilityUnlimited),
 			relation: relationSubtype,
 		},
 		// test 2
 		{
 			name:     "cell(Int|Boolean|String,NONE) vs cell(Int,NONE)|cell(Boolean,UNLIMITED)|cell(String,LIMITED)",
 			t1:       testCell(env, Union(Union(Int, Boolean), String), CellMutabilityNone),
-			t2:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Boolean, cellMutabilityUnlimited)), testCell(env, String, CellMutabilityLimited)),
+			t2:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Boolean, CellMutabilityUnlimited)), testCell(env, String, CellMutabilityLimited)),
 			relation: relationSubtype,
 		},
 		// test 3
 		{
 			name:     "cell(Int,NONE)|cell(Boolean,UNLIMITED)|cell(String,LIMITED) vs cell(Int|Boolean|String,LIMITED)",
-			t1:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Boolean, cellMutabilityUnlimited)), testCell(env, String, CellMutabilityLimited)),
+			t1:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Boolean, CellMutabilityUnlimited)), testCell(env, String, CellMutabilityLimited)),
 			t2:       testCell(env, Union(Union(Int, Boolean), String), CellMutabilityLimited),
 			relation: relationNoRelation,
 		},
 		// test 4
 		{
 			name:     "cell(Int,NONE)|cell(Int,LIMITED)|cell(Int,UNLIMITED) vs cell(Int,UNLIMITED)",
-			t1:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, cellMutabilityUnlimited)),
-			t2:       testCell(env, Int, cellMutabilityUnlimited),
+			t1:       Union(Union(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, CellMutabilityUnlimited)),
+			t2:       testCell(env, Int, CellMutabilityUnlimited),
 			relation: relationEqual,
 		},
 		// test 5
 		{
 			name:     "cell(Int,NONE)∩cell(Int,LIMITED)∩cell(Int,UNLIMITED) vs cell(Int,UNLIMITED)",
-			t1:       Intersect(Intersect(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, cellMutabilityUnlimited)),
-			t2:       testCell(env, Int, cellMutabilityUnlimited),
+			t1:       Intersect(Intersect(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, CellMutabilityUnlimited)),
+			t2:       testCell(env, Int, CellMutabilityUnlimited),
 			relation: relationSubtype,
 		},
 		// test 6
 		{
 			name:     "cell(Int,NONE)∩cell(Int,LIMITED)∩cell(Int,UNLIMITED) vs cell(Int,LIMITED)",
-			t1:       Intersect(Intersect(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, cellMutabilityUnlimited)),
+			t1:       Intersect(Intersect(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, CellMutabilityUnlimited)),
 			t2:       testCell(env, Int, CellMutabilityLimited),
 			relation: relationSubtype,
 		},
 		// test 7
 		{
 			name:     "cell(Int,NONE)∩cell(Int,LIMITED)∩cell(Int,UNLIMITED) vs cell(Int,NONE)",
-			t1:       Intersect(Intersect(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, cellMutabilityUnlimited)),
+			t1:       Intersect(Intersect(testCell(env, Int, CellMutabilityNone), testCell(env, Int, CellMutabilityLimited)), testCell(env, Int, CellMutabilityUnlimited)),
 			t2:       testCell(env, Int, CellMutabilityNone),
 			relation: relationEqual,
 		},

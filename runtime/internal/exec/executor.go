@@ -189,6 +189,15 @@ func execInstruction(ctx *extern.Context, inst bir.BIRNonTerminator, frame *Fram
 		execNewArray(ctx, v, frame)
 	case *bir.NewMap:
 		execNewMap(ctx, v, frame)
+	case *bir.NewTable:
+		switch v.Kind {
+		case bir.InstructionKindNewGenericTable:
+			execNewGenericTable(ctx, v, frame)
+		case bir.InstructionKindNewHashTable:
+			execNewHashTable(ctx, v, frame)
+		default:
+			panic(fmt.Sprintf("unexpected table instruction kind %d", v.Kind))
+		}
 	case *bir.NewError:
 		execNewError(ctx, v, frame)
 	case *bir.NewObject:
@@ -219,6 +228,10 @@ func execInstruction(ctx *extern.Context, inst bir.BIRNonTerminator, frame *Fram
 			execObjectLoad(ctx, v, frame)
 		case bir.InstructionKindStringLoad:
 			execStringLoad(ctx, v, frame)
+		case bir.InstructionKindXMLLoad:
+			execXMLLoad(ctx, v, frame)
+		case bir.InstructionKindTableLoad:
+			execTableLoad(ctx, v, frame)
 		default:
 			fmt.Printf("UNKNOWN_FIELD_ACCESS_KIND(%d)\n", v.GetKind())
 		}
@@ -288,6 +301,8 @@ func execInstruction(ctx *extern.Context, inst bir.BIRNonTerminator, frame *Fram
 		execTypeTest(ctx, v, frame)
 	case *bir.FPLoad:
 		execFPLoad(ctx, v, frame)
+	case *bir.MethodValueLoad:
+		execMethodValueLoad(ctx, v, frame)
 	case *bir.NewXMLElement:
 		execNewXMLElement(ctx, v, frame)
 	case *bir.NewXMLPI:

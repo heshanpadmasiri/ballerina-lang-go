@@ -17,7 +17,7 @@
 package langinternalruntime
 
 import (
-	"errors"
+	"fmt"
 	"github.com/ballerina-nutcracker/ballerina/decimal"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -116,6 +116,26 @@ func initInternalModule(rt *runtime.Runtime) {
 	registry := &listenerRegistry{registered: make(map[values.BalValue]struct{})}
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "registerListener", registry.register)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "configurableValue", configurableValue)
+	runtime.RegisterExternFunction(rt, orgName, moduleName, "listRest", listRest)
+	runtime.RegisterExternFunction(rt, orgName, moduleName, "mappingRest", mappingRest)
+	runtime.RegisterExternFunction(rt, orgName, moduleName, "errorDetail", errorDetail)
+}
+
+// listRest returns a new list holding the members of a list from an index on, with the inherent type of a
+// typedesc. The compiler passes a typedesc whose type is atomic and contains every member it is given.
+func listRest(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
+	list := args[0].(*values.List)
+	from := int(args[1].(int64))
+	ty := args[2].(*values.TypeDesc).Constraint()
+	atomic := semtypes.ToListAtomicType(ctx.TypeEnv(), ty)
+	members := make([]values.BalValue, list.Len()-from)
+	for i := range members {
+		members[i] = list.Get(from + i)
+	}
+	filler, _ := values.FillerFactoryFor(ctx.TypeCtx(), atomic.Rest())
+	// A rest variable of a readonly type, such as `readonly r` in `[a, ...r] = l;`, gets a list it cannot mutate
+	isReadonly := semtypes.IsSubtype(ctx.TypeCtx(), ty, semtypes.ValReadonly)
+	return values.NewList(ty, atomic, isReadonly, filler, 0, members), nil
 }
 
 // listenerRegistry records every listener object registered with any module
@@ -144,10 +164,54 @@ func (r *listenerRegistry) register(ctx *extern.Context, args []values.BalValue)
 	return nil, nil
 }
 
-// configurableValue returns the value of a configurable module variable. Reading
-// configuration is not supported yet, so it always fails.
-func configurableValue(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) {
-	return nil, errors.New("configurable variables are not supported yet")
+// mappingRest returns a new mapping holding the fields of a mapping whose keys are not in a list, in the mapping's
+// order, with the inherent type of a typedesc. The compiler passes a typedesc whose type is atomic and contains
+// every field it is given.
+func mappingRest(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
+	m := args[0].(*values.Map)
+	keys := args[1].(*values.List)
+	ty := args[2].(*values.TypeDesc).Constraint()
+	excluded := make(map[string]bool, keys.Len())
+	for i := range keys.Len() {
+		excluded[keys.Get(i).(string)] = true
+	}
+	var entries []values.MapEntry
+	for _, key := range m.Keys() {
+		if !excluded[key] {
+			value, _ := m.Get(key)
+			entries = append(entries, values.MapEntry{Key: key, Value: value})
+		}
+	}
+	return values.NewMap(ty, semtypes.ToMappingAtomicType(ctx.TypeCtx(), ty), false, entries), nil
+}
+
+// errorDetail returns the detail record of an error.
+func errorDetail(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {
+	return args[0].(*values.Error).Detail, nil
+}
+
+// configurableValue returns the value configured through the platform for a configurable
+// module variable, or the result of its default supplier when none is configured. A required
+// variable with no configured value, and a configured value that cannot be used, are errors.
+func configurableValue(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
+	org := args[0].(string)
+	pkg := args[1].(string)
+	module := args[2].(string)
+	name := args[3].(string)
+	defaultSupplier, hasDefault := args[4].(*values.Function)
+	td := args[5].(*values.TypeDesc)
+	ty := semtypes.Intersect(td.Constraint(), semtypes.ValReadonly)
+	value, found, err := ctx.Env.Platform.Config.Get(ctx.TypeCtx(), ty, org, pkg, module, name)
+	if err != nil {
+		return nil, err
+	}
+	if found {
+		return value, nil
+	}
+	if !hasDefault {
+		return nil, fmt.Errorf("value not provided for required configurable variable '%s'", name)
+	}
+	return ctx.InvokeFunctionValue(defaultSupplier, nil)
 }
 
 // latch is a one-shot barrier: strands that wait on it are held until it is
@@ -264,6 +328,8 @@ func writeQueryGroupValueSignature(b *strings.Builder, v values.BalValue, visite
 		writeQueryGroupListSignature(b, typedValue, visited)
 	case *values.Map:
 		writeQueryGroupMapSignature(b, typedValue, visited)
+	case values.Table:
+		writeQueryGroupTableSignature(b, typedValue, visited)
 	default:
 		b.WriteString("unknown:")
 		b.WriteString(reflect.TypeOf(typedValue).String())
@@ -307,6 +373,33 @@ func writeQueryGroupListSignature(b *strings.Builder, list *values.List, visited
 	b.WriteByte('[')
 	for i := 0; i < list.Len(); i++ {
 		writeQueryGroupValueSignature(b, list.Get(i), visited)
+	}
+	b.WriteByte(']')
+}
+
+// writeQueryGroupTableSignature writes the key sequence and the members in order, so two tables get the same
+// signature exactly when they are DeepEquals (spec 5.4.3).
+func writeQueryGroupTableSignature(b *strings.Builder, table values.Table, visited map[uintptr]bool) {
+	ptr := reflect.ValueOf(table).Pointer()
+	if visited[ptr] {
+		b.WriteString("table:cycle;")
+		return
+	}
+	visited[ptr] = true
+	defer delete(visited, ptr)
+
+	keySequence := table.KeySequence()
+	b.WriteString("table:")
+	b.WriteString(strconv.Itoa(len(keySequence)))
+	b.WriteByte('(')
+	for _, field := range keySequence {
+		writeQueryGroupStringSignature(b, "key", field)
+	}
+	b.WriteByte(')')
+	b.WriteString(strconv.Itoa(table.Len()))
+	b.WriteByte('[')
+	for i := 0; i < table.Len(); i++ {
+		writeQueryGroupMapSignature(b, table.Member(i), visited)
 	}
 	b.WriteByte(']')
 }

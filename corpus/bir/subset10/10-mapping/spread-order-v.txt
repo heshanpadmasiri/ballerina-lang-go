@@ -115,10 +115,10 @@ main() -> nil{
     %47 = ConstantLoad 2
     %48 = ConstantLoad v
     shared[%48] = %47;
-    %50 = ConstantLoad v
-    %52 = ConstantLoad inner
-    %51 = copied[%52];
-    %49 = %51[%50];
+    %51 = ConstantLoad inner
+    %50 = copied[%51];
+    %52 = ConstantLoad v
+    %49 = %50[%52];
     %53 = %49;
     %54 = println(%53) -> bb13;
   }

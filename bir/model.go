@@ -89,6 +89,8 @@ type (
 	}
 
 	BIRResourceMethod struct {
+		// MemberName is the resource method's object member name (semtypes.ResourceMemberName).
+		MemberName    string
 		PathSegments  []ResourcePathSegmentDef
 		RestSegmentTy semtypes.SemType
 		Fn            *BIRFunction
@@ -307,6 +309,16 @@ const (
 	InstructionKindWaitAll
 	InstructionKindXMLFilter
 	InstructionKindStringLoad
+	InstructionKindMethodValueLoad
+	InstructionKindXMLLoad
+	// InstructionKindNewGenericTable builds a table whose key lookup scans the members in order. Each table
+	// implementation has its own NewTable kind, which birgen chooses.
+	InstructionKindNewGenericTable
+	// InstructionKindTableLoad is a FieldAccess that looks up the member of table RhsOp with key KeyOp, or nil.
+	InstructionKindTableLoad
+	// InstructionKindNewHashTable builds a table that indexes its members by the value of its single key field (see
+	// values.NewHashTable).
+	InstructionKindNewHashTable
 )
 
 func BB(number int) BIRBasicBlock {

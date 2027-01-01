@@ -81,6 +81,17 @@ func DeclaredNodes[N ast.NodeWithSymbol](nodes []N) []N {
 	return slices.DeleteFunc(slices.Clone(nodes), func(node N) bool { return !ast.SymbolIsSet(node) })
 }
 
+// DeclaredVariables returns the variables of the definitions that declare a symbol.
+func DeclaredVariables(defs []*ast.BLangVariableDef) []*ast.BLangVariable {
+	vars := make([]*ast.BLangVariable, 0, len(defs))
+	for _, def := range defs {
+		if ast.SymbolIsSet(def.Var) {
+			vars = append(vars, def.Var)
+		}
+	}
+	return vars
+}
+
 type NamedClassMethod struct {
 	Name   string
 	Method *ast.BLangFunction
@@ -93,6 +104,45 @@ func MethodsInResolutionOrder(methods map[string]*ast.BLangFunction) []NamedClas
 		result[i] = NamedClassMethod{Name: name, Method: methods[name]}
 	}
 	return result
+}
+
+// TableMemberKeyType is the type K a member access key must have on a table of static type containerTy: the key
+// constraint, which is never for a keyless table, limited to plain data (spec §5.4.3, §6.11).
+func TableMemberKeyType(ctx semtypes.Context, containerTy semtypes.SemType) semtypes.SemType {
+	keyTy := nonEmptyRowKeyType(ctx, containerTy)
+	// Intersecting a K that is already anydata gives the same type, but one that prints as an intersection.
+	if anydata := semtypes.CreateAnydata(ctx); !semtypes.IsSubtype(ctx, keyTy, anydata) {
+		return semtypes.Intersect(keyTy, anydata)
+	}
+	return keyTy
+}
+
+// nonEmptyRowKeyType is the key constraint of containerTy without the key field types that only empty members of its
+// row type have. The table type itself keeps them, since it is built before emptiness can be checked.
+func nonEmptyRowKeyType(ctx semtypes.Context, containerTy semtypes.SemType) semtypes.SemType {
+	keyTy := semtypes.TableKeyConstraint(ctx, containerTy)
+	keyFields, ok := semtypes.TableKeySequence(ctx, containerTy)
+	if !ok {
+		return keyTy
+	}
+	members := semtypes.MappingAlternatives(ctx, semtypes.TableRowType(ctx, containerTy))
+	rowTy := semtypes.Never
+	pruned := false
+	for _, member := range members {
+		if semtypes.IsEmpty(ctx, member.Type()) {
+			pruned = true
+			continue
+		}
+		rowTy = semtypes.Union(rowTy, member.Type())
+	}
+	if !pruned || semtypes.IsNever(rowTy) {
+		return keyTy
+	}
+	rowKeyTy := semtypes.TableKeyConstraint(ctx, semtypes.TableContainingKeySpecifier(ctx, rowTy, keyFields))
+	if semtypes.IsSubtype(ctx, rowKeyTy, keyTy) {
+		return rowKeyTy
+	}
+	return semtypes.Intersect(keyTy, rowKeyTy)
 }
 
 //shallow:allow shared semantic predicate keeps the definition of numeric types consistent across stages
@@ -142,7 +192,7 @@ func mapQuerySelectExpectedTypeFromQueryExpectedType(ctx semtypes.Context, env s
 	if semtypes.IsEmpty(ctx, mappingTy) {
 		return semtypes.SemType{}
 	}
-	valueTy := semtypes.MappingMemberTypeInnerValProj(ctx, mappingTy, semtypes.String)
+	valueTy := semtypes.MappingMemberTypeInnerVal(ctx, mappingTy, semtypes.String)
 	if semtypes.IsSubtype(ctx, semtypes.CreateAnydata(ctx), valueTy) {
 		return semtypes.SemType{}
 	}
@@ -192,7 +242,7 @@ func ComputedMappingFieldType(cx semtypes.Context, inherentType, keyTy semtypes.
 	if !semtypes.IsSubtype(cx, keyTy, semtypes.String) {
 		keyTy = semtypes.String
 	}
-	return semtypes.MappingMemberTypeInnerValProj(cx, inherentType, keyTy)
+	return semtypes.MappingMemberTypeInnerVal(cx, inherentType, keyTy)
 }
 
 func FormatIncompatibleTypeMessage(ctx semtypes.Context, expectedType, actualType semtypes.SemType) string {

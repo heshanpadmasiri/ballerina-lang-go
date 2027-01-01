@@ -254,10 +254,11 @@ func (p *predefinedTypeEnv) atomCellInnerMapping() *typeAtom {
 	return p._atomCellInnerMapping
 }
 
-// cellAtomicInnerMappingRO returns the cellAtomicType for union(mappingRo, Undef) with limited mutability
+// cellAtomicInnerMappingRO returns the cellAtomicType for union(mappingRo, Undef) with no mutability: the member
+// cell of the row array of a readonly table, whose members cannot be replaced.
 func (p *predefinedTypeEnv) cellAtomicInnerMappingRO() *cellAtomicType {
 	if p._cellAtomicInnerMappingRO == nil {
-		val := cellAtomicTypeFrom(Union(mappingRo, Undef), CellMutabilityLimited)
+		val := cellAtomicTypeFrom(Union(mappingRo, Undef), CellMutabilityNone)
 		p._cellAtomicInnerMappingRO = &val
 		p.addInitializedCellAtom(&val)
 	}
@@ -523,7 +524,7 @@ func (p *predefinedTypeEnv) atomMappingObjectMember() *typeAtom {
 // cellAtomicObjectMember returns the cellAtomicType for object member
 func (p *predefinedTypeEnv) cellAtomicObjectMember() *cellAtomicType {
 	if p._cellAtomicObjectMember == nil {
-		val := cellAtomicTypeFrom(mappingSemtypeObjectMember, cellMutabilityUnlimited)
+		val := cellAtomicTypeFrom(mappingSemtypeObjectMember, CellMutabilityUnlimited)
 		p._cellAtomicObjectMember = &val
 		p.addInitializedCellAtom(&val)
 	}

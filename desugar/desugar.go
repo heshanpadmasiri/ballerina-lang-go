@@ -52,15 +52,19 @@ type packageContext struct {
 	desugarSymbolCounter   int
 	typeContext            semtypes.Context
 	xmlIteratorTypes       *semtypes.SemTypeCache
+	// packageName is the name of the package the module belongs to; pkg.PackageID.PkgName is
+	// the module name.
+	packageName string
 }
 
 var _ desugarContext = &packageContext{}
 
-func newPackageContext(compilerCtx *context.CompilerContext, pkg *ast.BLangPackage, importedSymbols map[string]model.ExportedSymbolSpace) *packageContext {
+func newPackageContext(compilerCtx *context.CompilerContext, pkg *ast.BLangPackage, importedSymbols map[string]model.ExportedSymbolSpace, packageName string) *packageContext {
 	return &packageContext{
 		compilerCtx:          compilerCtx,
 		pkg:                  pkg,
 		importedSymbols:      importedSymbols,
+		packageName:          packageName,
 		addedImplicitImports: make(map[string]bool),
 		defaultClosureOwners: make(map[model.SymbolRef]struct{}),
 		typeContext:          semtypes.ContextFrom(compilerCtx.GetTypeEnv()),
@@ -139,6 +143,7 @@ func inferredLambda(expr ast.BLangActionOrExpression) *ast.BLangLambdaFunction {
 		*ast.BLangListConstructorExpr,
 		*ast.BLangLiteral,
 		*ast.BLangMappingConstructorExpr,
+		*ast.BLangTableConstructorExpr,
 		*ast.BLangMultipleWaitAction,
 		*ast.BLangNamedArgsExpression,
 		*ast.BLangNewExpression,
@@ -468,6 +473,8 @@ type moduleInitNode struct {
 	sym  model.SymbolRef
 	expr ast.BLangExpression // nil if the declaration has no initializer
 	name ast.IdentifierNode
+	// pattern is the binding pattern whose variables are bound from the variable, or nil
+	pattern ast.BindingPatternNode
 }
 
 // collectModuleInitNodes gathers module-level global variables for the synthetic
@@ -477,24 +484,44 @@ type moduleInitNode struct {
 func collectModuleInitNodes(pkg *ast.BLangPackage) []moduleInitNode {
 	nodes := make([]moduleInitNode, 0, len(pkg.GlobalVars))
 	for i := range pkg.GlobalVars {
-		gv := pkg.GlobalVars[i]
+		gv := pkg.GlobalVars[i].Var
 		var expr ast.BLangExpression
 		if gv.Expr != nil {
 			expr = gv.Expr.(ast.BLangExpression)
 		}
 		nodes = append(nodes, moduleInitNode{
-			sym:  gv.Symbol(),
-			expr: expr,
-			name: gv.Name,
+			sym:     gv.Symbol(),
+			expr:    expr,
+			name:    gv.Name,
+			pattern: pkg.GlobalVars[i].Pattern,
 		})
 	}
 	return nodes
 }
 
+// declareModulePatternVariables replaces each module variable definition with a binding pattern by the definition of
+// its root, without the pattern, followed by a definition without initializer of each variable of the pattern.
+func declareModulePatternVariables(pkg *ast.BLangPackage) {
+	globals := make([]*ast.BLangVariableDef, 0, len(pkg.GlobalVars))
+	for _, def := range pkg.GlobalVars {
+		globals = append(globals, def)
+		if def.Pattern == nil {
+			continue
+		}
+		for _, v := range ast.BindingPatternVariables(def.Pattern) {
+			varDef := &ast.BLangVariableDef{Var: v}
+			varDef.SetPosition(v.GetPosition())
+			globals = append(globals, varDef)
+		}
+		def.Pattern = nil
+	}
+	pkg.GlobalVars = globals
+}
+
 // We desugar module initializers into the init function, so they should no longer be there.
 func clearModuleInitExprs(pkg *ast.BLangPackage) {
 	for i := range pkg.GlobalVars {
-		pkg.GlobalVars[i].Expr = nil
+		pkg.GlobalVars[i].Var.Expr = nil
 	}
 }
 
@@ -552,6 +579,12 @@ func toplogicallySortInits(compilerCtx *context.CompilerContext, nodes []moduleI
 	runtimeGlobals := make(map[string]model.SymbolRef, len(nodes))
 	for i, n := range nodes {
 		nodeSet[n.sym] = i
+		if n.pattern != nil {
+			// The node also initializes the variables of its pattern
+			for _, v := range ast.BindingPatternVariables(n.pattern) {
+				nodeSet[v.Symbol()] = i
+			}
+		}
 		ref := n.sym
 		pkg := compilerCtx.SymbolPackage(ref)
 		runtimeGlobals[pkg.Organization+"/"+pkg.Package+":"+n.name.GetValue()] = ref
@@ -633,7 +666,7 @@ func buildInitAssignment(compilerCtx *context.CompilerContext, node moduleInitNo
 
 // createConfigurableValueInvocation builds the call that initializes a configurable variable:
 //
-//	lang.__internal:configurableValue("<org>", "<module>", "<name>", <default>, <typedesc of R>)
+//	lang.__internal:configurableValue("<org>", "<package>", "<module>", "<name>", <default>, <typedesc of R>)
 //
 // where R is the variable's type and <default> is `()` for a required variable (`?`), or a
 // closure returning the default value otherwise.
@@ -658,6 +691,7 @@ func createConfigurableValueInvocation(pkgCtx *packageContext, pkgID *model.Pack
 	typedesc.SetPosition(pos)
 	args := []ast.BLangExpression{
 		createStringLiteral(pkgID.OrgName.Value(), pos),
+		createStringLiteral(pkgCtx.packageName, pos),
 		createStringLiteral(pkgID.PkgName.Value(), pos),
 		createStringLiteral(node.name.GetValue(), pos),
 		defaultValue,
@@ -711,6 +745,7 @@ func desugarInitFn(
 	span := parent.StartChild("Module Init", "")
 	defer span.End()
 	nodes := collectModuleInitNodes(pkg)
+	declareModulePatternVariables(pkg)
 	order, ok := toplogicallySortInits(compilerCtx, nodes)
 	if !ok {
 		pkgCtx.internalError("module init dependency ordering failed", pkg.GetPosition())
@@ -742,6 +777,10 @@ func desugarInitFn(
 	hasListeners := len(pkg.Services) > 0 || hasModuleListenerVar(compilerCtx, nodes)
 
 	widenInitReturnTypeToErrorOptional(compilerCtx, pkg.InitFunction)
+	initSpan := span.StartChild("Function", pkg.InitFunction.Name.GetValue())
+	defer initSpan.End()
+	cx := newFunctionContext(pkgCtx, "", pkg.InitFunction, initSpan)
+	cx.pushScope(pkg.InitFunction.Scope())
 
 	var initStmts []ast.StatementNode
 	var moduleListenersRef *ast.BLangVarRef
@@ -765,7 +804,14 @@ func desugarInitFn(
 			node.expr = createConfigurableValueInvocation(pkgCtx, pkg.PackageID, node)
 		}
 		initStmts = append(initStmts, buildInitAssignment(compilerCtx, node))
+		if node.pattern != nil {
+			// Bind the variables of the pattern from the root, in the init function's context
+			rootRef := createVarRef(node.name, node.sym, node.pattern.Type())
+			setPositionIfMissing(rootRef, node.pattern.GetPosition())
+			initStmts = append(initStmts, expandPattern(cx, node.pattern, rootRef, assignPattern)...)
+		}
 	}
+	cx.popScope()
 	clearModuleInitExprs(pkg)
 
 	for i := range pkg.Services {
@@ -778,8 +824,8 @@ func desugarInitFn(
 	// started between the two regions and may read module state.
 	body.InitStmts = append(initStmts, body.InitStmts...)
 
-	initFn, generatedFunctions := desugarFunction(pkgCtx, "", pkg.InitFunction, span)
-	*pkg.InitFunction = *initFn
+	*pkg.InitFunction = *desugarFunctionWithContext(cx, pkg.InitFunction)
+	generatedFunctions := cx.generatedFunctions
 
 	if hasListeners {
 		createLifeCycleHooks(pkgCtx, pkg, moduleListenersRef, initPos)
@@ -1029,7 +1075,9 @@ func addModuleListenersGlobal(pkgCtx *packageContext, pkg *ast.BLangPackage, pos
 	global.SetName(newIdentifier(moduleListenersGlobalName))
 	global.SetSymbol(symRef)
 	global.SetPosition(pos)
-	pkg.AddGlobalVariable(global)
+	globalDef := &ast.BLangVariableDef{Var: global}
+	globalDef.SetPosition(pos)
+	pkg.AddGlobalVariable(globalDef)
 
 	ref := &ast.BLangVarRef{VariableName: newIdentifier(moduleListenersGlobalName)}
 	ref.VariableName.SetPosition(pos)
@@ -1380,6 +1428,15 @@ func desugarTypeDesc(ctx desugarContext, typeDesc ast.BType, parentScope model.S
 		if constraint, ok := td.Constraint.TypeDescriptor.(ast.BType); ok {
 			return desugarTypeDesc(ctx, constraint, parentScope)
 		}
+	case *ast.BLangTableType:
+		var result desugaredTypeDescResult
+		if row, ok := td.Row.TypeDescriptor.(ast.BType); ok {
+			result.append(desugarTypeDesc(ctx, row, parentScope))
+		}
+		if key, ok := td.KeyConstraint.TypeDescriptor.(ast.BType); ok {
+			result.append(desugarTypeDesc(ctx, key, parentScope))
+		}
+		return result
 	case *ast.BLangErrorTypeNode:
 		if detail, ok := td.DetailType.TypeDescriptor.(ast.BType); ok {
 			return desugarTypeDesc(ctx, detail, parentScope)
@@ -1639,7 +1696,7 @@ func desugarFunctionTypeParamDefaults(ctx desugarContext, fnType *ast.BLangFunct
 
 func desugarGlobalVars(pkgCtx *packageContext, pkg *ast.BLangPackage) {
 	for i := range pkg.GlobalVars {
-		gv := pkg.GlobalVars[i]
+		gv := pkg.GlobalVars[i].Var
 		if typeNode := gv.TypeNode(); typeNode != nil {
 			result := desugarTypeDesc(pkgCtx, typeNode, nil)
 			pkg.Functions = append(pkg.Functions, result.functions...)
@@ -1718,14 +1775,15 @@ func runPreludeStep(parent context.TraceSpan, operation string, step func()) {
 	step()
 }
 
-// DesugarPackage returns a desugared package (may be new or same instance)
-func DesugarPackage(compilerCtx *context.CompilerContext, pkg *ast.BLangPackage, importedSymbols map[string]model.ExportedSymbolSpace) *ast.BLangPackage {
+// DesugarPackage returns a desugared package (may be new or same instance). packageName is the
+// name of the package the module belongs to.
+func DesugarPackage(compilerCtx *context.CompilerContext, pkg *ast.BLangPackage, importedSymbols map[string]model.ExportedSymbolSpace, packageName string) *ast.BLangPackage {
 	span := compilerCtx.StartPackageSpan("Desugaring", pkg.PackageID)
 	defer span.End()
 	if importedSymbols == nil {
 		importedSymbols = make(map[string]model.ExportedSymbolSpace)
 	}
-	pkgCtx := newPackageContext(compilerCtx, pkg, importedSymbols)
+	pkgCtx := newPackageContext(compilerCtx, pkg, importedSymbols, packageName)
 
 	var wg sync.WaitGroup
 
@@ -1961,14 +2019,19 @@ func desugarFunction(
 ) (*ast.BLangFunction, []*ast.BLangFunction) {
 	span := parent.StartChild("Function", fn.Name.GetValue())
 	defer span.End()
-	cx := &functionContext{
+	cx := newFunctionContext(pkgCtx, parentPrefix, fn, span)
+	return desugarFunctionWithContext(cx, fn), cx.generatedFunctions
+}
+
+// newFunctionContext returns the context to desugar the top-level function fn in, traced under span.
+func newFunctionContext(pkgCtx *packageContext, parentPrefix string, fn *ast.BLangFunction, span context.TraceSpan) *functionContext {
+	return &functionContext{
 		pkgCtx:           pkgCtx,
 		owner:            fn.Symbol(),
 		uniqueNamePrefix: uniqueName(pkgCtx, parentPrefix, fn.Symbol()),
 		isIsolated:       fn.IsIsolated(),
 		span:             span,
 	}
-	return desugarFunctionWithContext(cx, fn), cx.generatedFunctions
 }
 
 func uniqueName(pkgCtx *packageContext, parentPrefix string, owner model.SymbolRef) string {

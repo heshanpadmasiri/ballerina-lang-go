@@ -100,6 +100,8 @@ type CompilerEnvironment struct {
 	anonCountMu                sync.Mutex // guards anonTypeCount and anonFuncCount only
 	anonTypeCount              map[*model.PackageID]int
 	anonFuncCount              map[*model.PackageID]int
+	bindingPatternCountMu      sync.Mutex // guards bindingPatternCount only
+	bindingPatternCount        map[*model.PackageID]int
 	packageInterner            *model.PackageIDInterner
 	symbolSpaces               []*model.SymbolSpace
 	symbolSpacesMu             sync.RWMutex // we need this because desugaring add new init functions concurrently we shouldn't need this if the spaces are scoped to the module, may be we should do that?
@@ -425,6 +427,12 @@ type ValueSymbolMetadata struct {
 	Configurable bool
 	Isolated     bool
 	TopLevel     bool
+	Reassigned   bool
+}
+
+// Assignable reports whether a statement can assign the variable after its declaration.
+func (m ValueSymbolMetadata) Assignable() bool {
+	return !m.Final && !m.Parameter && (m.TopLevel || m.Reassigned)
 }
 
 func (c *CompilerEnvironment) ValueSymbolMetadata(symbol model.SymbolRef) (ValueSymbolMetadata, bool) {
@@ -439,6 +447,7 @@ func (c *CompilerEnvironment) ValueSymbolMetadata(symbol model.SymbolRef) (Value
 		Configurable: valueSymbol.IsConfigurable(),
 		Isolated:     valueSymbol.IsIsolated(),
 		TopLevel:     valueSymbol.IsTopLevel(),
+		Reassigned:   valueSymbol.IsReassigned(),
 	}, true
 }
 
@@ -499,6 +508,7 @@ func NewCompilerEnvironment(typeEnv semtypes.Env, traceMode TraceMode) *Compiler
 	return &CompilerEnvironment{
 		anonTypeCount:              make(map[*model.PackageID]int),
 		anonFuncCount:              make(map[*model.PackageID]int),
+		bindingPatternCount:        make(map[*model.PackageID]int),
 		packageInterner:            model.DefaultPackageIDInterner,
 		functionSignatures:         functionsignatures.NewStore(),
 		captureGroups:              capturegroups.NewStore(),
@@ -544,6 +554,16 @@ func (c *CompilerEnvironment) GetNextAnonymousFunctionKey(packageID *model.Packa
 	c.anonFuncCount[packageID] = nextValue + 1
 	c.anonCountMu.Unlock()
 	return constants.AnonFunctionPrefix + "_" + strconv.Itoa(nextValue)
+}
+
+// GetNextBindingPatternRootName returns a fresh name, unique within the package, for the variable that holds the
+// value a structured binding pattern is matched against.
+func (c *CompilerEnvironment) GetNextBindingPatternRootName(packageID *model.PackageID) string {
+	c.bindingPatternCountMu.Lock()
+	nextValue := c.bindingPatternCount[packageID]
+	c.bindingPatternCount[packageID] = nextValue + 1
+	c.bindingPatternCountMu.Unlock()
+	return "$bp$" + strconv.Itoa(nextValue)
 }
 
 func (c *CompilerEnvironment) GetNextAnonymousTypeKey(packageID *model.PackageID) string {

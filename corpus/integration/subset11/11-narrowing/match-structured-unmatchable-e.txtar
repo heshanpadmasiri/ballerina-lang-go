@@ -1,0 +1,17 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: unmatchable match clause
+  --> match-structured-unmatchable-e.bal:28:9
+   |
+28 |         L => { // @error every list with the members of L matched the previous clause
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 |         }
+   |         ^
+
+error[SEMANTIC_ERROR]: unmatchable match clause
+  --> match-structured-unmatchable-e.bal:33:9
+   |
+33 |         N => { // @error a list of two members never equals N
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+34 |         }
+   |         ^

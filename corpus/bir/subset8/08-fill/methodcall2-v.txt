@@ -10,25 +10,25 @@ main() -> nil{
     %7 = newMap {| x: {| x: [int...], never... |}, never... |}{%2=%6}
     %8 = newMap {| x: {| x: {| x: [int...], never... |}, never... |}, never... |}{%1=%7}
     r = %8;
-    %11 = ConstantLoad x
     %13 = ConstantLoad x
+    %12 = r[%13];
+    %14 = ConstantLoad x
+    %11 = %12[%14];
     %15 = ConstantLoad x
-    %14 = r[%15];
-    %12 = %14[%13];
-    %10 = %12[%11];
+    %10 = %11[%15];
     %16 = ConstantLoad 11
     %17 = %16;
     %18 = push(%10,%17) -> bb1;
   }
   bb1 {
-    %20 = ConstantLoad 0
-    %22 = ConstantLoad x
+    %23 = ConstantLoad x
+    %22 = r[%23];
     %24 = ConstantLoad x
-    %26 = ConstantLoad x
-    %25 = r[%26];
-    %23 = %25[%24];
-    %21 = %23[%22];
-    %19 = %21[%20];
+    %21 = %22[%24];
+    %25 = ConstantLoad x
+    %20 = %21[%25];
+    %26 = ConstantLoad 0
+    %19 = %20[%26];
     %27 = %19;
     %28 = println(%27) -> bb2;
   }

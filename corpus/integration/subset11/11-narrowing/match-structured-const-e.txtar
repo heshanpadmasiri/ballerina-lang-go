@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected [1, 2, never...], got readonly&[1, 2, never...]&[int...]|[int...]&¬readonly
+  --> match-structured-const-e.bal:27:24
+   |
+27 |             [1, 2] x = v; // @error v can be a mutable list, which does not have the type of L
+   |                        ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected {| a: 1, never... |}, got readonly&{| a: 1, never... |}&{| int... |}|{| int... |}&¬readonly
+  --> match-structured-const-e.bal:36:35
+   |
+36 |             record {| 1 a; |} x = w; // @error w can be a mutable mapping
+   |                                   ^

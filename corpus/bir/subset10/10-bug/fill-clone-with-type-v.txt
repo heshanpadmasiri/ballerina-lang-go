@@ -21,10 +21,10 @@ main() -> nil|error{
   bb4 {
     m = %3;
     %8 = ConstantLoad 1
-    %10 = ConstantLoad a
-    %9 = m[%10] (fill);
-    %11 = ConstantLoad b
-    %9[%11] = %8;
+    %9 = ConstantLoad b
+    %11 = ConstantLoad a
+    %10 = m[%11] (fill);
+    %10[%9] = %8;
     %12 = println(m) -> bb5;
   }
   bb5 {
@@ -46,10 +46,10 @@ main() -> nil|error{
   bb9 {
     r = %13;
     %18 = ConstantLoad 1
-    %20 = ConstantLoad m
-    %19 = r[%20] (fill);
-    %21 = ConstantLoad k
-    %19[%21] = %18;
+    %19 = ConstantLoad k
+    %21 = ConstantLoad m
+    %20 = r[%21] (fill);
+    %20[%19] = %18;
     %22 = println(r) -> bb10;
   }
   bb10 {
@@ -75,12 +75,12 @@ main() -> nil|error{
   bb14 {
     mm = %27;
     %32 = ConstantLoad 1
-    %34 = ConstantLoad b
-    %36 = ConstantLoad a
-    %35 = mm[%36] (fill);
-    %33 = %35[%34] (fill);
-    %37 = ConstantLoad c
-    %33[%37] = %32;
+    %33 = ConstantLoad c
+    %35 = ConstantLoad b
+    %37 = ConstantLoad a
+    %36 = mm[%37] (fill);
+    %34 = %36[%35] (fill);
+    %34[%33] = %32;
     %38 = println(mm) -> bb15;
   }
   bb15 {

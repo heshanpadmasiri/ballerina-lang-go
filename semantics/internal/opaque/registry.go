@@ -55,7 +55,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 			semanticError("expect first argument to be a subtype of map<any|error>", pos)
 			return model.SymbolRef{}, false
 		}
-		memberType := semtypes.MappingMemberTypeInnerValProj(cx, containerTy, semtypes.String)
+		memberType := semtypes.MappingMemberTypeInnerVal(cx, containerTy, semtypes.String)
 		ref, ok := materialize(model.TypedFunctionSignature{
 			ParamTypes:    []semtypes.SemType{containerTy, semtypes.String},
 			RestParamType: semtypes.Never,
@@ -102,7 +102,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 					}
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy},
-						RestParamType: semtypes.ListProj(cx, containerTy, semtypes.Int),
+						RestParamType: semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int),
 						ReturnType:    semtypes.Nil,
 						Flags:         model.FuncSymbolFlagIsolated,
 					})
@@ -137,7 +137,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 						semanticError("expect first argument to be a list subtype", containerExpr.GetPosition())
 						return model.SymbolRef{}, false
 					}
-					memberTy := semtypes.ListProj(cx, containerTy, semtypes.Int)
+					memberTy := semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int)
 
 					if len(args) < 2 {
 						semanticError("missing callback argument", pos)
@@ -147,7 +147,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 					callbackReturnTy := semtypes.Val
 					if !semtypes.IsZero(expected) && !semtypes.IsNever(expected) &&
 						semtypes.IsSubtype(cx, expected, semtypes.List) {
-						callbackReturnTy = semtypes.ListProj(cx, expected, semtypes.Int)
+						callbackReturnTy = semtypes.ListMemberTypeInnerVal(cx, expected, semtypes.Int)
 					}
 					callbackFlags := model.FuncSymbolFlags(0)
 					if isolated {
@@ -229,7 +229,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 						semanticError("expect first argument to be a subtype of anydata[]", pos)
 						return model.SymbolRef{}, false
 					}
-					valType := semtypes.ListProj(cx, containerTy, semtypes.Int)
+					valType := semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int)
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy, valType, semtypes.Int},
 						RestParamType: semtypes.Never,
@@ -259,7 +259,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy, semtypes.Int},
 						RestParamType: semtypes.Never,
-						ReturnType:    semtypes.ListProj(ctx.typeContext(), containerTy, semtypes.Int),
+						ReturnType:    semtypes.ListMemberTypeInnerVal(ctx.typeContext(), containerTy, semtypes.Int),
 						Flags:         model.FuncSymbolFlagIsolated,
 					})
 					if !ok {
@@ -318,7 +318,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 						semanticError("expect first argument to be a list subtype", containerExpr.GetPosition())
 						return model.SymbolRef{}, false
 					}
-					memberTy := semtypes.ListProj(cx, containerTy, semtypes.Int)
+					memberTy := semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int)
 					streamDef := semtypes.NewStreamDefinition()
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy},
@@ -334,11 +334,56 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 				},
 			},
 		},
+		{org: "ballerina", pkg: "lang.table"}: {
+			model.OpaqueFnTableToArray: {
+				name:   "toArray",
+				params: []model.Param{{Name: "t"}},
+				// A call on a table<R> returns R[].
+				monomorphize: func(ctx *Context, owner cacheOwner, resolve Resolve, materialize Materialize,
+					semanticError SemanticError, _ bool, args []ast.BLangExpression,
+					_ semtypes.SemType, pos diagnostics.Location) (model.SymbolRef, bool) {
+					if len(args) == 0 {
+						semanticError("missing container argument", pos)
+						return model.SymbolRef{}, false
+					}
+					containerTy, ok := resolve(args[0], semtypes.SemType{})
+					if !ok {
+						return model.SymbolRef{}, false
+					}
+					if ref, found := ctx.lookupMono(owner, containerTy); found {
+						return ref, true
+					}
+					cx := ctx.typeContext()
+					if !semtypes.IsSubtype(cx, containerTy, semtypes.Table) {
+						semanticError("expect first argument to be a subtype of table<map<any|error>>", pos)
+						return model.SymbolRef{}, false
+					}
+					ld := semtypes.NewListDefinition()
+					membersTy := ld.Define(ctx.typeEnv(), nil, semtypes.ListRest(semtypes.TableRowType(cx, containerTy)))
+					ref, ok := materialize(model.TypedFunctionSignature{
+						ParamTypes:    []semtypes.SemType{containerTy},
+						RestParamType: semtypes.Never,
+						ReturnType:    membersTy,
+						Flags:         model.FuncSymbolFlagIsolated,
+					})
+					if !ok {
+						return model.SymbolRef{}, false
+					}
+					ctx.storeMono(owner, ref, containerTy)
+					return ref, true
+				},
+			},
+		},
 		{org: "ballerina", pkg: "lang.value"}: {
 			model.OpaqueFnValueClone: {
 				name:         "clone",
 				params:       []model.Param{{Name: "v"}},
 				monomorphize: cloneMonomorphizer,
+			},
+			model.OpaqueFnValueCloneReadOnly: {
+				name:         "cloneReadOnly",
+				params:       []model.Param{{Name: "v"}},
+				monomorphize: cloneReadOnlyMonomorphizer,
 			},
 		},
 		{org: "ballerina", pkg: "lang.map"}: {
@@ -604,6 +649,27 @@ func xmlCallbackMonomorphizer(returnConstraint semtypes.SemType,
 func cloneMonomorphizer(ctx *Context, owner cacheOwner, resolve Resolve, materialize Materialize,
 	semanticError SemanticError, _ bool, args []ast.BLangExpression,
 	_ semtypes.SemType, pos diagnostics.Location) (model.SymbolRef, bool) {
+	return monomorphizeClone(ctx, owner, resolve, materialize, semanticError, args, pos,
+		func(valueTy semtypes.SemType) semtypes.SemType { return valueTy })
+}
+
+// cloneReadOnlyMonomorphizer monomorphizes value:cloneReadOnly. Its result is a
+// read-only copy of the value, so the signature is
+// `isolated function (T) returns T & readonly` for the argument's static type T.
+func cloneReadOnlyMonomorphizer(ctx *Context, owner cacheOwner, resolve Resolve, materialize Materialize,
+	semanticError SemanticError, _ bool, args []ast.BLangExpression,
+	_ semtypes.SemType, pos diagnostics.Location) (model.SymbolRef, bool) {
+	return monomorphizeClone(ctx, owner, resolve, materialize, semanticError, args, pos,
+		func(valueTy semtypes.SemType) semtypes.SemType {
+			return semtypes.Intersect(valueTy, semtypes.ValReadonly)
+		})
+}
+
+// monomorphizeClone materializes `isolated function (T) returns returnType(T)`
+// for the argument's static type T, rejecting a T that is not Cloneable.
+func monomorphizeClone(ctx *Context, owner cacheOwner, resolve Resolve, materialize Materialize,
+	semanticError SemanticError, args []ast.BLangExpression, pos diagnostics.Location,
+	returnType func(valueTy semtypes.SemType) semtypes.SemType) (model.SymbolRef, bool) {
 	valueTy, ok := resolve(args[0], semtypes.SemType{})
 	if !ok {
 		return model.SymbolRef{}, false
@@ -619,7 +685,7 @@ func cloneMonomorphizer(ctx *Context, owner cacheOwner, resolve Resolve, materia
 	ref, ok := materialize(model.TypedFunctionSignature{
 		ParamTypes:    []semtypes.SemType{valueTy},
 		RestParamType: semtypes.Never,
-		ReturnType:    valueTy,
+		ReturnType:    returnType(valueTy),
 		Flags:         model.FuncSymbolFlagIsolated,
 	})
 	if !ok {

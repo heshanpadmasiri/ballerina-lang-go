@@ -1,0 +1,29 @@
+module $anon.. v 0.0.0;
+$bp$0  [int, int, never...];
+a  int;
+b  int;
+calls  int;
+total  int;
+main() -> nil{
+  bb0 {
+    %1 = println(total) -> bb1;
+  }
+  bb1 {
+    %2 = println(calls) -> bb2;
+  }
+  bb2 {
+    return;
+  }
+}
+$anonFunc$_0(int) -> int{
+  bb0 {
+    %3 = ConstantLoad 1
+    %4 = %3;
+    %2 = + calls %4;
+    calls = %2;
+    %6 = i;
+    %5 = + calls %6;
+    %0 = %5;
+    return;
+  }
+}

@@ -4,10 +4,10 @@ main() -> nil{
   bb0 {
     %1 = newMap {| f: {| x: boolean, never... |}|{| x: string, never... |}, never... |}{} defaults{f=$anon/.:$default$0}
     r = %1;
-    %4 = ConstantLoad x
-    %6 = ConstantLoad f
-    %5 = r[%6];
-    %3 = %5[%4];
+    %5 = ConstantLoad f
+    %4 = r[%5];
+    %6 = ConstantLoad x
+    %3 = %4[%6];
     %7 = println(%3) -> bb1;
   }
   bb1 {

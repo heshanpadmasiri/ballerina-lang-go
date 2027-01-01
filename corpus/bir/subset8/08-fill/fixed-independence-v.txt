@@ -30,10 +30,10 @@ main() -> nil{
   }
   bb2 {
     %8 = ConstantLoad 9
-    %10 = ConstantLoad 0
-    %9 = a[%10] (fill);
+    %9 = ConstantLoad 0
     %11 = ConstantLoad 0
-    %9[%11] = %8;
+    %10 = a[%11] (fill);
+    %10[%9] = %8;
     %12 = println(a) -> bb3;
   }
   bb3 {

@@ -144,6 +144,7 @@ func (bw *birWriter) writeClassDef(buf *bytes.Buffer, classDef *bir.BIRClassDef)
 		bw.writeLength(buf, len(entries))
 		for i := range entries {
 			entry := &entries[i]
+			bw.writeStringCPEntry(buf, entry.MemberName)
 			bw.writeLength(buf, len(entry.PathSegments))
 			for _, seg := range entry.PathSegments {
 				bw.writeType(buf, seg.Ty)
@@ -314,6 +315,18 @@ func (bw *birWriter) writeInstruction(buf *bytes.Buffer, instr bir.BIRInstructio
 		bw.writeOperand(buf, instr.LhsOp)
 		bw.writeType(buf, instr.Type)
 		write(buf, instr.IsNegation)
+	case *bir.NewTable:
+		bw.writeType(buf, instr.Type)
+		bw.writeOperand(buf, instr.LhsOp)
+		bw.writeLength(buf, len(instr.KeySequence))
+		for _, field := range instr.KeySequence {
+			bw.writeStringCPEntry(buf, field)
+		}
+		bw.writeLength(buf, len(instr.Rows))
+		for _, row := range instr.Rows {
+			bw.writeOperand(buf, row)
+		}
+		write(buf, instr.IsReadonly)
 	case *bir.NewMap:
 		bw.writeType(buf, instr.Type)
 		bw.writeOperand(buf, instr.LhsOp)
@@ -366,6 +379,10 @@ func (bw *birWriter) writeInstruction(buf *bytes.Buffer, instr bir.BIRInstructio
 		bw.writeType(buf, instr.Type)
 		bw.writeOperand(buf, instr.LhsOp)
 		write(buf, instr.IsClosure)
+	case *bir.MethodValueLoad:
+		bw.writeStringCPEntry(buf, instr.Name)
+		bw.writeOperand(buf, instr.LhsOp)
+		bw.writeOperand(buf, instr.ReceiverOp)
 	case *bir.PushScopeFrame:
 		write(buf, int32(instr.NumLocals))
 	case *bir.PopScopeFrame:
@@ -503,6 +520,7 @@ func (bw *birWriter) writeCallSite(buf *bytes.Buffer, call bir.CallSite) {
 	case bir.CallKindResource:
 		bw.writeOperand(buf, call.Receiver)
 		bw.writeStringCPEntry(buf, call.MethodName)
+		bw.writeStringCPEntry(buf, call.MemberName)
 		bw.writeLength(buf, len(call.PathSegments))
 		for i := range call.PathSegments {
 			bw.writeOperand(buf, &call.PathSegments[i])

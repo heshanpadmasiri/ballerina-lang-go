@@ -33,10 +33,10 @@ main() -> nil{
     %14 = println(%12) -> bb5;
   }
   bb5 {
-    %16 = ConstantLoad 1
-    %18 = ConstantLoad numbers
-    %17 = (1, value)[%18];
-    %15 = %17[%16];
+    %17 = ConstantLoad numbers
+    %16 = (1, value)[%17];
+    %18 = ConstantLoad 1
+    %15 = %16[%18];
     %19 = %15;
     %20 = println(%19) -> bb6;
   }

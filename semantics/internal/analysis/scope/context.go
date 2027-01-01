@@ -124,6 +124,9 @@ type (
 		// workerRefs maps each named worker declared in the function's body to
 		// the one value reference already seen for it, nil until one is.
 		workerRefs map[model.SymbolRef]*ast.BLangVarRef
+		// patternImplied holds the constructors SetPatternImplied set for the destructuring assignment being
+		// validated, nil outside one.
+		patternImplied map[*ast.BLangMappingConstructorExpr]struct{}
 	}
 
 	lockContext struct {
@@ -213,11 +216,18 @@ func (c *packageContext) UnimplementedErr(msg string, loc diagnostics.Location) 
 // to build their metadata, and reports nothing.
 func NewPackage(ctx *context.CompilerContext, tyCtx semtypes.Context, pkg *ast.BLangPackage, imported map[string]model.ExportedSymbolSpace) Context {
 	moduleVars := make(map[model.SymbolRef]VarDecl)
-	for _, v := range semcommon.DeclaredNodes(pkg.GlobalVars) {
-		moduleVars[v.Symbol()] = newVarDecl(ctx.SymbolType(v.Symbol()), v.IsFinal(), v.IsConfigurable(),
-			v.Flags().Has(model.FlagIsolated), v.Expr == nil)
+	for _, def := range pkg.GlobalVars {
+		if !ast.SymbolIsSet(def.Var) {
+			continue
+		}
+		// The variables of a binding pattern are initialized with their root
+		noInit := def.Var.Expr == nil
+		for _, v := range def.Variables() {
+			moduleVars[v.Symbol()] = newVarDecl(ctx.SymbolType(v.Symbol()), v.IsFinal(), v.IsConfigurable(),
+				v.Flags().Has(model.FlagIsolated), noInit)
+		}
 	}
-	for _, c := range semcommon.DeclaredNodes(pkg.Constants) {
+	for _, c := range semcommon.DeclaredVariables(pkg.Constants) {
 		moduleVars[c.Symbol()] = newVarDecl(ctx.SymbolType(c.Symbol()), true, c.IsConfigurable(),
 			c.Flags().Has(model.FlagIsolated), false)
 	}

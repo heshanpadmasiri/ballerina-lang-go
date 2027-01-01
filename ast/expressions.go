@@ -150,13 +150,6 @@ func NewBLangNumericLiteral(pos diagnostics.Location, kind LiteralKind, value an
 	}
 }
 
-func NewBLangTypedescExpr(pos diagnostics.Location, typeDescriptor TypeDescriptor) *BLangTypedescExpr {
-	return &BLangTypedescExpr{
-		pos:            pos,
-		typeDescriptor: typeDescriptor,
-	}
-}
-
 func NewBLangNamedArgsExpression(pos diagnostics.Location, name IdentifierNode, expr BLangExpression) *BLangNamedArgsExpression {
 	return &BLangNamedArgsExpression{
 		pos:  pos,
@@ -302,6 +295,9 @@ type (
 		captureOwnerBase
 		QueryClauseList    []BLangNode
 		QueryConstructType TypeKind
+		// ConstructsReadonly is set by type resolution when the select clause constructs a read-only list or mapping.
+		// Type() cannot tell: a list type with no members is a subtype of readonly even if the list is mutable.
+		ConstructsReadonly bool
 	}
 
 	BLangCheckedExpr struct {
@@ -451,7 +447,6 @@ type (
 
 	BLangTypedescExpr struct {
 		bLangExpressionBase
-		typeDescriptor TypeDescriptor
 		// Constraint is the semtype of the type this typedesc denotes — the T in
 		// typedesc<T>. BIR lowers the expression to a TypeDesc{Type: Constraint}
 		// constant.
@@ -545,6 +540,16 @@ type (
 		ReadonlyFields     []string
 		SelectedAtomicType semtypes.MappingAtomicType
 		FieldDefaults      []model.FieldDefault
+	}
+
+	// BLangTableConstructorExpr is `table [key(KeySpecifier...)] [Rows...]`.
+	BLangTableConstructorExpr struct {
+		bLangExpressionBase
+		HasKeySpecifier bool
+		KeySpecifier    []string
+		Rows            []*BLangMappingConstructorExpr
+		// KeySequence is the key sequence of the inherent type, set by the type resolver.
+		KeySequence []string
 	}
 
 	BLangNamedArgsExpression struct {
@@ -691,7 +696,6 @@ var (
 	_ BLangAction                 = &BLangMultipleWaitAction{}
 	_ BLangExpression             = &BLangQueryExpr{}
 	_ GroupExpressionNode         = &BLangGroupExpr{}
-	_ TypedescExpressionNode      = &BLangTypedescExpr{}
 	_ LiteralNode                 = &BLangNumericLiteral{}
 	_ BLangExpression             = &BLangTypeConversionExpr{}
 	_ BLangExpression             = &BLangErrorConstructorExpr{}
@@ -753,6 +757,8 @@ var (
 	_ BLangNode       = &BLangListConstructorExpr{}
 	_ BLangNode       = &BLangTypeConversionExpr{}
 	_ BLangNode       = &BLangMappingConstructorExpr{}
+	_ BLangNode       = &BLangTableConstructorExpr{}
+	_ BLangExpression = &BLangTableConstructorExpr{}
 	_ BLangNode       = &BLangMappingKeyValueField{}
 	_ BLangNode       = &BLangMappingSpreadField{}
 	_ BLangNode       = &BLangTrapExpr{}
@@ -831,10 +837,6 @@ func (n *BLangClientResourceAccessAction) SetMethodSymbol(symbolRef model.Symbol
 
 func (b *BLangGroupExpr) GetExpression() BLangExpression {
 	return b.Expression
-}
-
-func (b *BLangTypedescExpr) GetTypeDescriptor() TypeDescriptor {
-	return b.typeDescriptor
 }
 
 func (b *BLangLiteral) GetLiteralKind() LiteralKind {
@@ -1066,6 +1068,10 @@ func (b *bLangWorkerSendExprBase) GetExpr() BLangExpression {
 
 func (b *bLangWorkerSendExprBase) GetWorkerName() *BLangIdentifier {
 	return b.WorkerIdentifier
+}
+
+func (b *bLangInvocationBase) GetRawSymbol() model.Symbol {
+	return b.RawSymbol
 }
 
 func (b *bLangInvocationBase) SetRawSymbol(symbol model.Symbol) {

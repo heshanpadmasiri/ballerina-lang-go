@@ -27,9 +27,7 @@ annotation marker on record field;
 // runtime even though it is attached to a record field.
 const annotation Meta sourceOnlyMeta on source record field;
 
-function runtimeName() returns string {
-    return "computed";
-}
+string runtimeName = "computed";
 
 type Person record {|
     @fieldMeta {name: "person-name"}
@@ -39,12 +37,14 @@ type Person record {|
     int age;
     @marker
     boolean active?;
-    @fieldMeta {name: runtimeName()}
+    @fieldMeta {name: runtimeName}
     string dynamic;
     @sourceOnlyMeta {name: "compile-time-only"}
     string sourceAnnotated;
     string plain;
 |};
+
+type Int int;
 
 type Plain record {|
     int x;
@@ -53,7 +53,7 @@ type Plain record {|
 public function main() {
     io:println(annotatedFields(Person)); //@output active,age,dynamic,name
     io:println(annotatedFields(Plain)); //@output
-    io:println(annotatedFields(int)); //@output
+    io:println(annotatedFields(Int)); //@output
     io:println(fieldMetaName(Person, "name")); //@output person-name
     io:println(fieldMetaName(Person, "age")); //@output person-age
     io:println(fieldMetaName(Person, "dynamic")); //@output computed

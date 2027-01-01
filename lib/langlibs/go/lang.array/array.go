@@ -80,7 +80,7 @@ func arrayPush(ctx *extern.Context, args []values.BalValue) (values.BalValue, er
 func arrayMap(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 	source := args[0].(*values.List)
 	callback := args[1].(*values.Function)
-	memberTy := semtypes.ListProj(ctx.TypeCtx(), source.Type, semtypes.Int)
+	memberTy := semtypes.ListMemberTypeInnerVal(ctx.TypeCtx(), source.Type, semtypes.Int)
 	argListDef := semtypes.NewListDefinition()
 	argListTy := argListDef.Define(ctx.TypeEnv(), []semtypes.SemType{memberTy},
 		semtypes.ListMutability(semtypes.CellMutabilityNone))
@@ -148,7 +148,7 @@ func arrayRemoveAll(_ *extern.Context, args []values.BalValue) (values.BalValue,
 
 func arrayToStream(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 	source := args[0].(*values.List)
-	memberTy := semtypes.ListProj(ctx.TypeCtx(), source.Type, semtypes.Int)
+	memberTy := semtypes.ListMemberTypeInnerVal(ctx.TypeCtx(), source.Type, semtypes.Int)
 	streamDef := semtypes.NewStreamDefinition()
 	streamTy := streamDef.Define(ctx.TypeEnv(), memberTy, semtypes.Nil)
 	nextRecordDef := semtypes.NewMappingDefinition()

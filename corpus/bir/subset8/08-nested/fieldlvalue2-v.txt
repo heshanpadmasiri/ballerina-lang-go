@@ -7,28 +7,28 @@ main() -> nil{
     %4 = newMap {| i: int, never... |}{%2=%3}
     %5 = newMap {| b: {| i: int, never... |}, never... |}{%1=%4}
     a = %5;
-    %8 = ConstantLoad b
-    %7 = a[%8] (fill);
-    %9 = ConstantLoad i
-    %10 = %7[%9];
+    %7 = ConstantLoad i
+    %9 = ConstantLoad b
+    %8 = a[%9] (fill);
+    %10 = %8[%7];
     %11 = %10;
     %12 = ConstantLoad 4
     %13 = %12;
     %14 = + %11 %13;
-    %7[%9] = %14;
-    %16 = ConstantLoad b
-    %15 = a[%16] (fill);
-    %17 = ConstantLoad i
-    %18 = %15[%17];
+    %8[%7] = %14;
+    %15 = ConstantLoad i
+    %17 = ConstantLoad b
+    %16 = a[%17] (fill);
+    %18 = %16[%15];
     %19 = %18;
     %20 = ConstantLoad 2
     %21 = %20;
     %22 = - %19 %21;
-    %15[%17] = %22;
-    %24 = ConstantLoad i
-    %26 = ConstantLoad b
-    %25 = a[%26];
-    %23 = %25[%24];
+    %16[%15] = %22;
+    %25 = ConstantLoad b
+    %24 = a[%25];
+    %26 = ConstantLoad i
+    %23 = %24[%26];
     %27 = %23;
     %28 = println(%27) -> bb1;
   }

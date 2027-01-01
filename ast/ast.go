@@ -233,8 +233,8 @@ type (
 		bLangNodeBase
 		Imports          []*BLangImportPackage
 		XmlnsList        []*BLangXMLNS
-		Constants        []*BLangVariable
-		GlobalVars       []*BLangVariable
+		Constants        []*BLangVariableDef
+		GlobalVars       []*BLangVariableDef
 		Services         []*BLangService
 		Functions        []*BLangFunction
 		TypeDefinitions  []*BLangTypeDefinition
@@ -244,6 +244,12 @@ type (
 		BadTopLevelNodes []*BLangBadTopLevelNode
 		PackageID        *model.PackageID
 		Scope            model.Scope
+		// AnnotationValueVars holds the variables among GlobalVars that the type resolver adds, one for each annotation
+		// value that is evaluated while the module is initialized.
+		AnnotationValueVars []model.SymbolRef
+		// UnkeptAnnotationValues holds the annotation values that are not constant and that the type resolver does not keep,
+		// so they are never evaluated.
+		UnkeptAnnotationValues []BLangExpression
 	}
 	BLangXMLNS struct {
 		bLangNodeBase
@@ -572,7 +578,7 @@ var (
 func (*BLangImportPackage) isTopLevel()   {}
 func (*BLangXMLNS) isTopLevel()           {}
 func (*BLangAnnotation) isTopLevel()      {}
-func (*BLangVariable) isTopLevel()        {}
+func (*BLangVariableDef) isTopLevel()     {}
 func (*BLangFunction) isTopLevel()        {}
 func (*BLangClassDefinition) isTopLevel() {}
 func (*BLangService) isTopLevel()         {}
@@ -1187,6 +1193,10 @@ func (b *BLangTypeDefinition) GetAnnotationAttachments() []BLangAnnotationAttach
 	return b.annAttachments
 }
 
+func (b *BLangTypeDefinition) SetAnnotationAttachments(attachments []BLangAnnotationAttachment) {
+	b.annAttachments = attachments
+}
+
 func (b *BLangTypeDefinition) AddAnnotationAttachment(annAttachment BLangAnnotationAttachment) {
 	b.annAttachments = append(b.annAttachments, annAttachment)
 }
@@ -1260,15 +1270,15 @@ func (b *BLangPackage) AddNamespaceDeclaration(xmlnsDecl *BLangXMLNS) {
 	b.XmlnsList = append(b.XmlnsList, xmlnsDecl)
 }
 
-func (b *BLangPackage) GetConstants() []*BLangVariable {
+func (b *BLangPackage) GetConstants() []*BLangVariableDef {
 	return b.Constants
 }
 
-func (b *BLangPackage) GetGlobalVariables() []*BLangVariable {
+func (b *BLangPackage) GetGlobalVariables() []*BLangVariableDef {
 	return b.GlobalVars
 }
 
-func (b *BLangPackage) AddGlobalVariable(globalVar *BLangVariable) {
+func (b *BLangPackage) AddGlobalVariable(globalVar *BLangVariableDef) {
 	b.GlobalVars = append(b.GlobalVars, globalVar)
 }
 

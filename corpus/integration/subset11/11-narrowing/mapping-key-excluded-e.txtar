@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected nil, got nil|int|string
+  --> mapping-key-excluded-e.bal:29:16
+   |
+29 |         () n = r[key]; // @error
+   |                ^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type: expected nil|int, got nil|int|string
+  --> mapping-key-excluded-e.bal:25:18
+   |
+25 |         int? n = r[key]; // @error key can be b
+   |                  ^^^^^^
+
+error[SEMANTIC_ERROR]: incompatible type: expected nil|int, got nil|string
+  --> mapping-key-excluded-e.bal:33:18
+   |
+33 |         int? n = r[key]; // @error
+   |                  ^^^^^^

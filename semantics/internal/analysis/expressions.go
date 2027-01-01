@@ -79,6 +79,8 @@ func validateActionOrExprInner(cx scope.Context, e ast.BLangActionOrExpression, 
 		return validateListConstructor(cx, e, expected)
 	case *ast.BLangMappingConstructorExpr:
 		return validateMappingConstructor(cx, e, expected)
+	case *ast.BLangTableConstructorExpr:
+		return validateTableConstructor(cx, e, expected)
 	case *ast.BLangErrorConstructorExpr:
 		return validateErrorConstructor(cx, e, expected)
 	case *ast.BLangGroupExpr:
@@ -166,7 +168,7 @@ func validateLeafExpr(cx scope.Context, e ast.BLangActionOrExpression, expected 
 
 func validateVarRef(cx scope.Context, ref *ast.BLangVarRef, expected semtypes.SemType) (scope.Facts, bool) {
 	f := scope.FactsOfType(cx, ref)
-	scope.ApplyVarRef(cx, ref)
+	scope.ApplyVarRef(cx, ref, true)
 	if !scope.ReferenceWorker(cx, ref) || !validateResolvedType(cx, ref, expected) {
 		return f, false
 	}
@@ -192,7 +194,18 @@ func validateIndexBasedAccess(cx scope.Context, access *ast.BLangIndexBasedAcces
 	if !validateIndexContainer(cx, access) {
 		return scope.NoFacts, false
 	}
-	if _, ok := validateActionOrExpr(cx, access.IndexExpr, indexKeyType(cx.TyCtx(), access.Expr.Type())); !ok {
+	tyCtx := cx.TyCtx()
+	containerTy := access.Expr.Type()
+	key := access.IndexExpr
+	expectedKeyTy := indexKeyType(tyCtx, containerTy)
+	if _, ok := validateActionOrExpr(cx, key, expectedKeyTy); !ok {
+		return scope.NoFacts, false
+	}
+	// A multi-key read is represented by a list constructor. An uninhabited
+	// list can pass the subtype check against int, but is still invalid syntax.
+	if _, isList := key.(*ast.BLangListConstructorExpr); isList &&
+		semtypes.ContainsBasicType(containerTy, semtypes.XML) && semtypes.IsSubtype(tyCtx, containerTy, semtypes.XML) {
+		cx.SemanticErr(semcommon.FormatIncompatibleTypeMessage(tyCtx, expectedKeyTy, key.Type()), key.GetPosition())
 		return scope.NoFacts, false
 	}
 	f := scope.FactsOfType(cx, access)
@@ -209,10 +222,8 @@ func validateIndexContainer(cx scope.Context, access *ast.BLangIndexBasedAccess)
 	switch {
 	case isIntIndexed(tyCtx, containerTy):
 		return true
-	case semtypes.IsSubtype(tyCtx, containerTy, semtypes.Table):
-		cx.UnimplementedErr("table not supported", access.GetPosition())
-		return false
-	case semtypes.IsSubtype(tyCtx, containerTy, semtypes.Union(semtypes.Nil, semtypes.Mapping)):
+	case semtypes.IsSubtype(tyCtx, containerTy, semtypes.Union(semtypes.Nil, semtypes.Mapping)),
+		semtypes.IsSubtype(tyCtx, containerTy, semtypes.Table):
 		return true
 	default:
 		cx.SemanticErr("incompatible type for index based access", access.GetPosition())
@@ -230,6 +241,9 @@ func isIntIndexed(tyCtx semtypes.Context, containerTy semtypes.SemType) bool {
 func indexKeyType(tyCtx semtypes.Context, containerTy semtypes.SemType) semtypes.SemType {
 	if isIntIndexed(tyCtx, containerTy) {
 		return semtypes.Int
+	}
+	if semtypes.IsSubtype(tyCtx, containerTy, semtypes.Table) {
+		return semcommon.TableMemberKeyType(tyCtx, containerTy)
 	}
 	return semtypes.String
 }
@@ -491,11 +505,6 @@ func validateLambdaFunction(cx scope.Context, e *ast.BLangLambdaFunction, expect
 }
 
 func validateTypedescExpr(cx scope.Context, e *ast.BLangTypedescExpr, expected semtypes.SemType) (scope.Facts, bool) {
-	if td := e.GetTypeDescriptor(); td != nil {
-		if !dispatchTypeDesc(cx, td) {
-			return scope.NoFacts, false
-		}
-	}
 	f := scope.FactsOfType(cx, e)
 	if !validateResolvedType(cx, e, expected) {
 		return f, false

@@ -1,0 +1,14 @@
+module $anon.. v 0.0.0;
+$bp$0  [string, int, never...];
+endpoint  [string, int, never...];
+host  string;
+port  int;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad :
+    %2 = println(host,%1,port) -> bb1;
+  }
+  bb1 {
+    return;
+  }
+}

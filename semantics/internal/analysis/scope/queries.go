@@ -107,7 +107,19 @@ func (d LocalDef) Node() *ast.BLangVariableDef { return d.def }
 func DefineLocal(cx Context, def *ast.BLangVariableDef) LocalDef {
 	v := def.Var
 	defineLocal(cx, v.Symbol(), localVarDecl(cx, v, v.Expr == nil))
+	definePatternLocals(cx, def, func(pv *ast.BLangVariable) VarDecl { return localVarDecl(cx, pv, false) })
 	return LocalDef{def: def}
+}
+
+// definePatternLocals records the variables of def's binding pattern, if it has one, as locals declared by decl.
+// The pattern binds each of them from the root.
+func definePatternLocals(cx Context, def *ast.BLangVariableDef, decl func(*ast.BLangVariable) VarDecl) {
+	if def.Pattern == nil {
+		return
+	}
+	for _, pv := range ast.BindingPatternVariables(def.Pattern) {
+		defineLocal(cx, pv.Symbol(), decl(pv))
+	}
 }
 
 // DefineBoundLocal is DefineLocal for a variable initialized by its binding
@@ -115,6 +127,7 @@ func DefineLocal(cx Context, def *ast.BLangVariableDef) LocalDef {
 func DefineBoundLocal(cx Context, def *ast.BLangVariableDef) LocalDef {
 	v := def.Var
 	defineLocal(cx, v.Symbol(), localVarDecl(cx, v, false))
+	definePatternLocals(cx, def, func(pv *ast.BLangVariable) VarDecl { return localVarDecl(cx, pv, false) })
 	return LocalDef{def: def}
 }
 
@@ -122,8 +135,11 @@ func DefineBoundLocal(cx Context, def *ast.BLangVariableDef) LocalDef {
 // (from, join, let, group-by key), which is implicitly final. Its type is the
 // symbol's, since type resolution does not set the variable node's type.
 func DefineQueryLocal(cx Context, def *ast.BLangVariableDef) LocalDef {
-	sym := def.Var.Symbol()
-	defineLocal(cx, sym, newVarDecl(cx.CompilerCtx().SymbolType(sym), true, false, false, false))
+	queryVarDecl := func(v *ast.BLangVariable) VarDecl {
+		return newVarDecl(cx.CompilerCtx().SymbolType(v.Symbol()), true, false, false, false)
+	}
+	defineLocal(cx, def.Var.Symbol(), queryVarDecl(def.Var))
+	definePatternLocals(cx, def, queryVarDecl)
 	return LocalDef{def: def}
 }
 
@@ -242,4 +258,27 @@ func restrictedModuleVar(cx Context, sym model.SymbolRef) (model.SymbolRef, bool
 	sym = cx.CompilerCtx().UnnarrowedSymbol(sym)
 	md, ok := cx.ModuleVar(sym)
 	return sym, ok && md.IsIsolated()
+}
+
+// SetPatternImplied sets the mapping constructors of the right-hand side of the destructuring assignment being
+// validated whose inherent type is the type a mapping pattern implies, which no record type descriptor declares. The
+// assignment sets them before it validates its right-hand side and clears them, with nil, after.
+func SetPatternImplied(cx Context, stmt *ast.BLangDestructuringAssignment, constructors map[*ast.BLangMappingConstructorExpr]struct{}) {
+	fc, ok := innermostFunction(cx)
+	if !ok {
+		// Sanity check: a destructuring assignment is a statement, so a function context encloses it.
+		cx.InternalErr("destructuring assignment outside a function", stmt.GetPosition())
+		return
+	}
+	fc.patternImplied = constructors
+}
+
+// PatternImplied reports whether e is one of the constructors SetPatternImplied set.
+func PatternImplied(cx Context, e *ast.BLangMappingConstructorExpr) bool {
+	fc, ok := innermostFunction(cx)
+	if !ok {
+		return false
+	}
+	_, marked := fc.patternImplied[e]
+	return marked
 }

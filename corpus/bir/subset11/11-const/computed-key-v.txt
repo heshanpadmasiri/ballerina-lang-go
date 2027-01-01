@@ -13,9 +13,9 @@ main() -> nil{
     %6 = println(%5) -> bb3;
   }
   bb3 {
-    %8 = ConstantLoad a
-    %9 = ConstantLoad {"a":1}
-    %7 = %9[%8];
+    %8 = ConstantLoad {"a":1}
+    %9 = ConstantLoad a
+    %7 = %8[%9];
     a = %7;
     %11 = a;
     %12 = println(%11) -> bb4;

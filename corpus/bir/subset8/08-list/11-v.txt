@@ -9,11 +9,11 @@ main() -> nil{
   }
   bb1 {
     %6 = ConstantLoad 1
-    %7 = ConstantLoad 1
+    %7 = ConstantLoad 2
     %8 = ConstantLoad 2
-    %9 = ConstantLoad 2
-    %10 = newArray [int, int, never...][%9]{%7, %8}
-    %5 = %10[%6];
+    %9 = newArray [int, int, never...][%8]{%6, %7}
+    %10 = ConstantLoad 1
+    %5 = %9[%10];
     %11 = ConstantLoad 2
     %12 = == %5 %11;
     %12 ? bb5 : bb6;
@@ -29,11 +29,11 @@ main() -> nil{
   }
   bb4 {
     %14 = ConstantLoad 1
-    %15 = ConstantLoad 1
-    %16 = ConstantLoad a
-    %17 = ConstantLoad 2
-    %18 = newArray [int, string, never...][%17]{%15, %16}
-    %13 = %18[%14];
+    %15 = ConstantLoad a
+    %16 = ConstantLoad 2
+    %17 = newArray [int, string, never...][%16]{%14, %15}
+    %18 = ConstantLoad 1
+    %13 = %17[%18];
     %19 = ConstantLoad b
     %20 = == %13 %19;
     %20 ? bb9 : bb10;

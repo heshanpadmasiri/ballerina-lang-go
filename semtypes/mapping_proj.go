@@ -16,85 +16,92 @@
 
 package semtypes
 
-func MappingMemberTypeInnerValProj(cx Context, t SemType, k SemType) SemType {
-	return Diff(mappingMemberTypeInner(cx, t, k), Undef)
-}
-
-// This computes the spec operation called "member type of K in T",
-// for when T is a subtype of mapping, and K is either `string` or a singleton string.
-// This is what Castagna calls projection.
-func mappingMemberTypeInner(cx Context, t SemType, k SemType) SemType {
-	if t.some() == 0 {
-		if (t.all() & Mapping.all()) != 0 {
-			return Val
-		}
-		return Undef
-	}
-	keyData := getStringSubtype(k)
-	if isNothingSubtype(keyData) {
-		return Undef
-	}
-	return bddMappingMemberTypeInner(cx, getComplexSubtypeData(t, btMapping).(bdd), keyData, Inner)
-}
-
-func bddMappingMemberTypeInner(cx Context, b bdd, key subtypeData, accum SemType) SemType {
+// bddMappingMemberTypeInner returns the union over the paths of b of the type at key. accum is the type for the positive
+// atoms in pos. Distinct atoms have no members, so they are left out.
+func bddMappingMemberTypeInner(cx Context, b bdd, key subtypeData, pos, neg conjunctionHandle, accum SemType) SemType {
 	if allOrNothing, ok := b.(*bddAllOrNothing); ok {
-		if allOrNothing.IsAll() {
-			return accum
-		} else {
+		switch {
+		case !allOrNothing.IsAll():
 			return Never
+		case neg == conjunctionNil && (pos == conjunctionNil || cx.conjunctionNext(pos) == conjunctionNil):
+			// Only atoms taken together can leave no value.
+			return accum
+		default:
+			return mappingProjPathInner(cx, key, pos, neg)
 		}
-	} else {
-		bn := b.(bddNode)
-		if !isPositiveAtom(bn.atom()) {
-			return Union(
-				bddMappingMemberTypeInner(cx, bn.left(), key, accum),
-				Union(bddMappingMemberTypeInner(cx, bn.middle(), key, accum),
-					bddMappingMemberTypeInner(cx, bn.right(), key, accum)))
-		}
-		return Union(
-			bddMappingMemberTypeInner(cx, bn.left(), key,
-				Intersect(mappingAtomicMemberTypeInnerProj(cx.MappingAtomType(bn.atom()), key), accum)),
-			Union(bddMappingMemberTypeInner(cx, bn.middle(), key, accum),
-				bddMappingMemberTypeInner(cx, bn.right(), key, accum)))
 	}
+	bn := b.(bddNode)
+	saved := cx.conjunctionStackDepth()
+	leftPos, rightNeg, leftAccum := andIfPositive(cx, bn.atom(), pos), andIfPositive(cx, bn.atom(), neg), accum
+	if isPositiveAtom(bn.atom()) {
+		leftAccum = Intersect(mappingAtomicMemberTypeInner(cx, cx.MappingAtomType(bn.atom()), key), accum)
+	}
+	result := Union(
+		bddMappingMemberTypeInner(cx, bn.left(), key, leftPos, neg, leftAccum),
+		Union(bddMappingMemberTypeInner(cx, bn.middle(), key, pos, neg, accum),
+			bddMappingMemberTypeInner(cx, bn.right(), key, pos, rightNeg, accum)))
+	cx.resetConjunctionStack(saved)
+	return result
 }
 
-func mappingAtomicMemberTypeInnerProj(atomic *MappingAtomicType, key subtypeData) SemType {
-	var memberType SemType
-	for _, ty := range mappingAtomicApplicableMemberTypesInnerProj(atomic, key) {
-		if IsZero(memberType) {
-			memberType = ty
-		} else {
-			memberType = Union(memberType, ty)
-		}
+// mappingProjPathInner returns what the members at key can hold over the mappings that belong to every atom of pos and to
+// no atom of neg.
+func mappingProjPathInner(cx Context, key subtypeData, pos conjunctionHandle, neg conjunctionHandle) SemType {
+	combined, ok := mappingIntersectAtoms(cx, pos)
+	if !ok {
+		return Never
 	}
-	if IsZero(memberType) {
-		return Undef
-	} else {
+	return mappingProjExcludeInner(cx, key, combined, neg, Never)
+}
+
+// mappingProjExcludeInner follows mappingInhabited. A mapping is outside an excluded atom because of one member, so the
+// atom is taken out of one member at a time, cell from cell. When the rest cells differ, a name no atom declares can be
+// that member, and then the atom restricts no other.
+//
+// The result includes found, the type found so far. Ways to avoid the atoms that cannot add to it are not followed. Their
+// number is exponential in the number of atoms.
+func mappingProjExcludeInner(cx Context, key subtypeData, pos *MappingAtomicType, negList conjunctionHandle, found SemType) SemType {
+	widest := mappingAtomicMemberTypeInner(cx, pos, key)
+	if negList == conjunctionNil {
+		return Union(found, widest)
+	}
+	if IsSubtype(cx, widest, found) {
+		return found
+	}
+	neg := cx.MappingAtomType(cx.conjunctionAtom(negList))
+	negNext := cx.conjunctionNext(negList)
+	if !IsEmpty(cx, Diff(pos.rest, neg.rest)) {
+		return mappingProjExcludeInner(cx, key, pos, negNext, found)
+	}
+	for pair := range newFieldPairs(pos, neg) {
+		if IsEmpty(cx, Intersect(pair.Type1, pair.Type2)) {
+			return mappingProjExcludeInner(cx, key, pos, negNext, found)
+		}
+		d := Diff(pair.Type1, pair.Type2)
+		if IsEmpty(cx, d) {
+			continue
+		}
+		mt := mappingWithField(pos, pair, d)
+		found = mappingProjExcludeInner(cx, key, &mt, negNext, found)
+	}
+	return found
+}
+
+func mappingAtomicMemberTypeInner(cx Context, atomic *MappingAtomicType, key subtypeData) SemType {
+	if isAllSubtype(key) {
+		memberType := cellHeldType(cx, atomic.rest)
+		for _, cell := range atomic.types {
+			memberType = Union(memberType, cellHeldType(cx, cell))
+		}
 		return memberType
 	}
-}
-
-func mappingAtomicApplicableMemberTypesInnerProj(atomic *MappingAtomicType, key subtypeData) []SemType {
-	types := make([]SemType, len(atomic.types))
-	for i := range atomic.types {
-		types[i] = cellInner(atomic.types[i])
+	coverage := getStringSubtypeListCoverage(key.(stringSubtype), atomic.names)
+	memberType := Never
+	for _, index := range coverage.Indices {
+		memberType = Union(memberType, cellHeldType(cx, atomic.types[index]))
 	}
-
-	var memberTypes []SemType
-	rest := cellInner(atomic.rest)
-	if isAllSubtype(key) {
-		memberTypes = append(memberTypes, types...)
-		memberTypes = append(memberTypes, rest)
-	} else {
-		coverage := getStringSubtypeListCoverage(key.(stringSubtype), atomic.names)
-		for _, index := range coverage.Indices {
-			memberTypes = append(memberTypes, types[index])
-		}
-		if !coverage.IsSubtype {
-			memberTypes = append(memberTypes, rest)
-		}
+	if !coverage.IsSubtype {
+		memberType = Union(memberType, cellHeldType(cx, atomic.rest))
 	}
-	return memberTypes
+	return memberType
 }

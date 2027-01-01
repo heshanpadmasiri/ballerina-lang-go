@@ -15,23 +15,23 @@ main() -> nil{
     %12 = newArray [int...][%11]{%1, %2, %3, %4, %5, %6, %7, %8, %9, %10}
     a = %12;
     %16 = ConstantLoad 0
-    %17 = ConstantLoad 0
-    %18 = ConstantLoad 1
-    %19 = ConstantLoad 2
-    %20 = newArray [int, int, never...][%19]{%17, %18}
-    %15 = %20[%16];
+    %17 = ConstantLoad 1
+    %18 = ConstantLoad 2
+    %19 = newArray [int, int, never...][%18]{%16, %17}
+    %20 = ConstantLoad 0
+    %15 = %19[%20];
     %14 = a[%15];
     %21 = %14;
     %22 = println(%21) -> bb1;
   }
   bb1 {
     %25 = ConstantLoad x
-    %26 = ConstantLoad x
-    %27 = ConstantLoad 1
-    %28 = ConstantLoad y
-    %29 = ConstantLoad 2
-    %30 = newMap {| x: int, y: int, never... |}{%26=%27, %28=%29}
-    %24 = %30[%25];
+    %26 = ConstantLoad 1
+    %27 = ConstantLoad y
+    %28 = ConstantLoad 2
+    %29 = newMap {| x: int, y: int, never... |}{%25=%26, %27=%28}
+    %30 = ConstantLoad x
+    %24 = %29[%30];
     %23 = a[%24];
     %31 = %23;
     %32 = println(%31) -> bb2;

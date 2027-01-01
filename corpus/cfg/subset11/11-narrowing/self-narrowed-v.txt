@@ -1,0 +1,34 @@
+(Box
+  (next
+    (bb0 () (bb1 bb2)
+      (type-test-expr !is (position 28:16 28:30)
+        (simple-var-ref (position 28:16 28:20) self (position 28:16 28:20))
+        (user-defined-type (position 28:25 28:30) Named (position 28:25 28:30)))
+    )
+    (bb1 (bb0) ()
+      (compound-assignment (position 29:17 29:29) +
+        (field-based-access (position 29:17 29:23) n (position 29:22 29:23)
+          (simple-var-ref (position 29:17 29:21) self (position 29:17 29:21)))
+        (literal (position 29:27 29:28) 1))
+      (return (position 30:17 30:31)
+        (field-based-access (position 30:24 30:30) n (position 30:29 30:30)
+          (simple-var-ref (position 30:24 30:28) self (position 30:24 30:28))))
+    )
+    (bb2 (bb0) ()
+      (return (position 33:9 33:18)
+        (literal (position 33:16 33:17) 0))
+    )
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 38:5 38:17)
+      (variable (position 38:5 38:17) b (position 38:9 38:10) (type
+        (user-defined-type (position 38:5 38:8) Box (position 38:5 38:8))) (expr
+        (new (position 38:13 38:16) ()))))
+    (expression-stmt (position 39:5 39:26)
+      (invocation (position 39:5 39:25) io (position 39:5 39:7) println (position 39:8 39:15) (
+        (invocation (position 39:16 39:24) next (position 39:18 39:22) expr:
+          (simple-var-ref (position 39:16 39:17) b (position 39:16 39:17)) ()))))
+  )
+)

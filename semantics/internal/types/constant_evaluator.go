@@ -59,7 +59,7 @@ func (q *constantEligibility) expression(expr ast.BLangExpression) (ast.BLangExp
 		// model.ValueSymbol.IsConst also covers final variables and parameters,
 		// which are immutable bindings without a compile-time value. Only a
 		// constant symbol can be folded, and evaluateConstantReference agrees.
-		if _, ok := q.t.getSymbol(q.t.unnarrowedSymbol(e.Symbol())).(*model.ConstantValueSymbol); ok {
+		if _, ok := q.t.getSymbol(q.t.unnarrowedSymbol(q.t.nodeSymbol(e))).(*model.ConstantValueSymbol); ok {
 			return nil, true
 		}
 		return expr, false
@@ -128,6 +128,13 @@ func (q *constantEligibility) expression(expr ast.BLangExpression) (ast.BLangExp
 			return e, false
 		}
 		return nil, true
+	case *ast.BLangTableConstructorExpr:
+		for _, row := range e.Rows {
+			if offender, ok := q.expression(row); !ok {
+				return offender, false
+			}
+		}
+		return nil, true
 	case *ast.BLangTemplateExpr:
 		for _, insertion := range e.Insertions {
 			if offender, ok := q.expression(insertion); !ok {
@@ -174,7 +181,7 @@ func (q *constantEligibility) mappingDefaults(expr *ast.BLangMappingConstructorE
 			return true
 		}
 	}
-	for _, field := range expr.FieldDefaults {
+	for _, field := range q.t.mappingConstructorFieldDefaults(expr) {
 		if supplied[field.FieldName] {
 			continue
 		}
@@ -216,7 +223,7 @@ func (q *constantEligibility) mappingDefaults(expr *ast.BLangMappingConstructorE
 // spreadFieldPossibleNames lists the names the static type of a spread operand allows it to supply.
 // It reports false when the operand may also supply names it does not list.
 func spreadFieldPossibleNames(t typeResolver, field *ast.BLangMappingSpreadField) ([]string, bool) {
-	fields, rest, ok := semtypes.AllPossibleMappingFields(t.typeContext(), field.Expr.Type())
+	fields, rest, ok := semtypes.AllPossibleMappingFields(t.typeContext(), t.nodeType(field.Expr))
 	if !ok || mappingTypeInhabited(t, rest) {
 		return nil, false
 	}
@@ -329,19 +336,30 @@ func (e *constantExpressionEvaluator) internalFailure(message string, loc ast.Lo
 func (e *constantExpressionEvaluator) evaluate(chain *binding, expr ast.BLangExpression) (values.BalValue, bool) {
 	switch expr := expr.(type) {
 	case *ast.BLangLiteral:
-		return expr.Value, true
+		value := e.resolver.literalValue(expr)
+		if expr.GetLiteralKind() == ast.LiteralKindByteArray {
+			bytes := value.([]byte)
+			members := make([]values.BalValue, len(bytes))
+			for i, b := range bytes {
+				members[i] = int64(b)
+			}
+			return e.readonlyListValue(members, expr.GetPosition())
+		}
+		return value, true
 	case *ast.BLangNumericLiteral:
-		return expr.Value, true
+		return e.resolver.literalValue(&expr.BLangLiteral), true
 	case *ast.BLangGroupExpr:
 		return e.evaluate(chain, expr.Expression)
 	case *ast.BLangVarRef:
-		return e.evaluateConstantReference(expr.Symbol(), expr.GetPosition())
+		return e.evaluateConstantReference(e.resolver.nodeSymbol(expr), expr.GetPosition())
 	case *ast.BLangConstRef:
-		return e.evaluateConstantReference(expr.Symbol(), expr.GetPosition())
+		return e.evaluateConstantReference(e.resolver.nodeSymbol(expr), expr.GetPosition())
 	case *ast.BLangMappingConstructorExpr:
 		return e.evaluateMappingConstructor(chain, expr)
 	case *ast.BLangListConstructorExpr:
 		return e.evaluateListConstructor(chain, expr)
+	case *ast.BLangTableConstructorExpr:
+		return e.unsupportedFailure("constant table constructor not implemented", expr.GetPosition())
 	case *ast.BLangUnaryExpr:
 		return e.evaluateUnaryExpression(chain, expr)
 	case *ast.BLangTernaryExpr:
@@ -373,7 +391,8 @@ func (e *constantExpressionEvaluator) evaluateConstantReference(ref model.Symbol
 }
 
 func (e *constantExpressionEvaluator) evaluateMappingConstructor(chain *binding, expr *ast.BLangMappingConstructorExpr) (values.BalValue, bool) {
-	entries := make([]values.MapEntry, 0, len(expr.Fields)+len(expr.FieldDefaults))
+	fieldDefaults := e.resolver.mappingConstructorFieldDefaults(expr)
+	entries := make([]values.MapEntry, 0, len(expr.Fields)+len(fieldDefaults))
 	supplied := make(map[string]bool, len(expr.Fields))
 	for _, field := range expr.Fields {
 		if spread, ok := field.(*ast.BLangMappingSpreadField); ok {
@@ -408,6 +427,7 @@ func (e *constantExpressionEvaluator) evaluateMappingConstructor(chain *binding,
 		supplied[key] = true
 	}
 
+	atom := e.resolver.mappingConstructorInherentType(expr)
 	// Computed fields come after the spread and specific fields, in source
 	// order, and before the defaults of the fields they do not supply. A
 	// computed key that names a field already supplied is a duplicate key, as in
@@ -440,7 +460,7 @@ func (e *constantExpressionEvaluator) evaluateMappingConstructor(chain *binding,
 			continue
 		}
 		// The key's static type may admit other fields with different member types.
-		expectedType := expr.SelectedAtomicType.FieldInnerVal(key)
+		expectedType := atom.FieldInnerVal(key)
 		valueType := values.SemTypeForValue(value)
 		cx := e.resolver.typeContext()
 		if !semtypes.IsSubtype(cx, valueType, expectedType) {
@@ -450,7 +470,7 @@ func (e *constantExpressionEvaluator) evaluateMappingConstructor(chain *binding,
 		supplied[key] = true
 	}
 
-	for _, fieldDefault := range expr.FieldDefaults {
+	for _, fieldDefault := range fieldDefaults {
 		if supplied[fieldDefault.FieldName] {
 			continue
 		}
@@ -527,7 +547,7 @@ func (e *constantExpressionEvaluator) specificConstantMappingKey(field *ast.BLan
 		return "", false
 	}
 	if lit, ok := key.Expr.(*ast.BLangLiteral); ok {
-		if value, ok := lit.Value.(string); ok {
+		if value, ok := e.resolver.literalValue(lit).(string); ok {
 			return value, true
 		}
 	}
@@ -545,7 +565,7 @@ func (e *constantExpressionEvaluator) computedConstantMappingKey(chain *binding,
 	}
 	name, ok := value.(string)
 	if !ok {
-		e.semanticFailure(common.FormatIncompatibleTypeMessage(e.resolver.typeContext(), semtypes.String, keyExpr.Type()),
+		e.semanticFailure(common.FormatIncompatibleTypeMessage(e.resolver.typeContext(), semtypes.String, e.resolver.nodeType(keyExpr)),
 			keyExpr.GetPosition())
 		return "", false
 	}
@@ -553,13 +573,15 @@ func (e *constantExpressionEvaluator) computedConstantMappingKey(chain *binding,
 }
 
 func (e *constantExpressionEvaluator) evaluateListConstructor(chain *binding, expr *ast.BLangListConstructorExpr) (values.BalValue, bool) {
-	initial := make([]values.BalValue, 0, max(len(expr.Exprs), expr.AtomicType.FixedLength()))
+	atom := e.resolver.listConstructorInherentType(expr)
+	spreads := e.resolver.listConstructorSpreadMembers(expr)
+	initial := make([]values.BalValue, 0, max(len(expr.Exprs), atom.FixedLength()))
 	for i, member := range expr.Exprs {
 		value, ok := e.evaluate(chain, member)
 		if !ok {
 			return nil, false
 		}
-		if expr.IsSpreadMember(i) {
+		if i < len(spreads) && spreads[i] {
 			list, ok := value.(*values.List)
 			if !ok {
 				return e.semanticFailure("constant list spread member must be a list", member.GetPosition())
@@ -571,8 +593,8 @@ func (e *constantExpressionEvaluator) evaluateListConstructor(chain *binding, ex
 		}
 		initial = append(initial, value)
 	}
-	for i := len(initial); i < expr.AtomicType.FixedLength(); i++ {
-		filler, ok := e.constantFillerValue(expr.AtomicType.MemberAtInnerVal(i), i, expr.GetPosition())
+	for i := len(initial); i < atom.FixedLength(); i++ {
+		filler, ok := e.constantFillerValue(atom.MemberAtInnerVal(i), i, expr.GetPosition())
 		if !ok {
 			return nil, false
 		}
@@ -1011,7 +1033,7 @@ func (e *constantExpressionEvaluator) evaluateTypeConversion(chain *binding, exp
 	if !ok {
 		return nil, false
 	}
-	targetType := expr.TypeDescriptor.Type()
+	targetType := e.resolver.typeData(expr.TypeDescriptor).Type
 	converted, err := values.CastValue(e.resolver.typeContext(), value, targetType)
 	if err != nil {
 		return e.semanticFailure(constantCastDiagnostic(value, targetType, err).Error(), expr.GetPosition())
@@ -1024,7 +1046,7 @@ func (e *constantExpressionEvaluator) evaluateTypeTest(chain *binding, expr *ast
 	if !ok {
 		return nil, false
 	}
-	matches := semtypes.IsSubtype(e.resolver.typeContext(), values.SemTypeForValue(value), expr.TestedType.Type)
+	matches := values.BelongsTo(e.resolver.typeContext(), value, e.resolver.typeDataType(&expr.TestedType))
 	return matches != expr.IsNegation(), true
 }
 

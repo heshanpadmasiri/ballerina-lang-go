@@ -17,12 +17,12 @@ main() -> nil{
     %14 = a[%15] (fill);
     %12 = %14[%13] (fill);
     %12[m] = %11;
-    %17 = ConstantLoad i
-    %19 = ConstantLoad c
-    %21 = ConstantLoad b
-    %20 = a[%21];
-    %18 = %20[%19];
-    %16 = %18[%17];
+    %19 = ConstantLoad b
+    %18 = a[%19];
+    %20 = ConstantLoad c
+    %17 = %18[%20];
+    %21 = ConstantLoad i
+    %16 = %17[%21];
     %22 = %16;
     %23 = println(%22) -> bb1;
   }

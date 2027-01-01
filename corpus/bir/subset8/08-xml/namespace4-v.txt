@@ -12,11 +12,11 @@ main() -> nil{
 }
 foo() -> nil{
   bb0 {
-    %1 = newXMLElement("bar:x", namespace="https:foo/bar", ())
-    %2 = ConstantLoad xmlns:bar
-    %3 = ConstantLoad https:foo/bar
-    %4 = newMap {| string... |}{%2=%3}
-    %5 = newXMLElement("bar:f", namespace="https:foo/bar", %1, (), %4)
+    %1 = ConstantLoad xmlns:bar
+    %2 = ConstantLoad https:foo/bar
+    %3 = newMap {| string... |}{%1=%2}
+    %4 = newXMLElement("bar:x", namespace="https:foo/bar", ())
+    %5 = newXMLElement("bar:f", namespace="https:foo/bar", %4, (), %3)
     elem = %5;
     %7 = println(elem) -> bb1;
   }
@@ -26,11 +26,11 @@ foo() -> nil{
 }
 baz() -> nil{
   bb0 {
-    %1 = newXMLElement("bar:x", namespace="https:foo/baz", ())
-    %2 = ConstantLoad xmlns:bar
-    %3 = ConstantLoad https:foo/baz
-    %4 = newMap {| string... |}{%2=%3}
-    %5 = newXMLElement("bar:f", namespace="https:foo/baz", %1, (), %4)
+    %1 = ConstantLoad xmlns:bar
+    %2 = ConstantLoad https:foo/baz
+    %3 = newMap {| string... |}{%1=%2}
+    %4 = newXMLElement("bar:x", namespace="https:foo/baz", ())
+    %5 = newXMLElement("bar:f", namespace="https:foo/baz", %4, (), %3)
     elem = %5;
     %7 = println(elem) -> bb1;
   }

@@ -7,10 +7,10 @@ class Counter {
 
   add(int) -> nil{
     bb0 {
-      %4 = ConstantLoad values
-      %3 = self[%4];
-      %5 = ConstantLoad 0
-      %3[%5] = v;
+      %3 = ConstantLoad 0
+      %5 = ConstantLoad values
+      %4 = self[%5];
+      %4[%3] = v;
       %7 = ConstantLoad values
       %6 = self[%7];
       %8 = v;

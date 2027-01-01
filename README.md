@@ -31,7 +31,7 @@
 
 ## Architecture
 
-![Ballerina Nutcracker architecture: the bal CLI (new, run, pack, build, push, version) is the entry point. parser/ produces st/; nodebuilder/ produces ast/. semantics/ resolves types; desugar/ and birgen/ lower to BIR. The runtime interprets BIR. Native stdlib uses extern calls; pure-Ballerina modules run as BIR. PAL is platform/pal; palnative is on the host OS and pal_wasm.go on the browser. The central cache is the on-disk default for dependency resolution; bal push writes the local repository.](doc/img/architecture.png)
+![Ballerina Nutcracker architecture: the bal CLI (new, add, run, test, build, pack, push, clean, version, start-language-server) is the entry point. parser/ produces cst/; nodebuilder/ produces ast/. semantics/ resolves symbols and types and analyzes the program; semtypes/, the type system, is shared by the compiler and the runtime; compiler plugins run next; desugar/ and birgen/ lower to BIR. The runtime interprets BIR. Native library functions use extern calls; pure-Ballerina modules run as BIR. PAL is platform/pal, with IO, FS, OS, Time, HTTP, Net, Signals and Config; palnative implements it on the host OS and pal_wasm.go in the browser. Dependencies resolve from the on-disk central cache or the local repository, which bal push writes.](doc/img/architecture.svg)
 
 Almost everything that ships in the `bal` binary is a Go package. The central cache, the local repository, the host OS, and the browser sit outside it. See [ARCHITECTURE.md](doc/guides/ARCHITECTURE.md) for how the diagram maps onto source directories.
 
@@ -94,9 +94,9 @@ Development is organized by **subsets** of the Ballerina language; each mileston
 
 ## Lang library coverage
 
-**47%** of jBallerina lang library functions are supported across 19 modules: 109 supported, 0 partially supported, 121 not yet supported. Functions handled directly by the compiler count as supported. See [Lang library support](doc/langlib/README.md) for per-module coverage.
+**48%** of jBallerina lang library functions are supported across 19 modules: 111 supported, 0 partially supported, 119 not yet supported. Functions handled directly by the compiler count as supported. See [Lang library support](doc/langlib/README.md) for per-module coverage.
 
-**Supported modules:** [lang.array](lib/langlibs/ballerina/lang.array/0.0.1/any/README.md), [lang.boolean](lib/langlibs/ballerina/lang.boolean/0.0.1/any/README.md), [lang.decimal](lib/langlibs/ballerina/lang.decimal/0.0.1/any/README.md), [lang.error](lib/langlibs/ballerina/lang.error/0.0.1/any/README.md), [lang.float](lib/langlibs/ballerina/lang.float/0.0.1/any/README.md), [lang.int](lib/langlibs/ballerina/lang.int/0.0.1/any/README.md), [lang.map](lib/langlibs/ballerina/lang.map/0.0.1/any/README.md), [lang.runtime](lib/langlibs/ballerina/lang.runtime/0.0.1/any/README.md), [lang.string](lib/langlibs/ballerina/lang.string/0.0.1/any/README.md), [lang.value](lib/langlibs/ballerina/lang.value/0.0.1/any/README.md), [lang.xml](lib/langlibs/ballerina/lang.xml/0.0.1/any/README.md)
+**Supported modules:** [lang.array](lib/langlibs/ballerina/lang.array/0.0.1/any/README.md), [lang.boolean](lib/langlibs/ballerina/lang.boolean/0.0.1/any/README.md), [lang.decimal](lib/langlibs/ballerina/lang.decimal/0.0.1/any/README.md), [lang.error](lib/langlibs/ballerina/lang.error/0.0.1/any/README.md), [lang.float](lib/langlibs/ballerina/lang.float/0.0.1/any/README.md), [lang.int](lib/langlibs/ballerina/lang.int/0.0.1/any/README.md), [lang.map](lib/langlibs/ballerina/lang.map/0.0.1/any/README.md), [lang.runtime](lib/langlibs/ballerina/lang.runtime/0.0.1/any/README.md), [lang.string](lib/langlibs/ballerina/lang.string/0.0.1/any/README.md), [lang.table](lib/langlibs/ballerina/lang.table/0.0.1/any/README.md), [lang.value](lib/langlibs/ballerina/lang.value/0.0.1/any/README.md), [lang.xml](lib/langlibs/ballerina/lang.xml/0.0.1/any/README.md)
 
 ## Contributing
 

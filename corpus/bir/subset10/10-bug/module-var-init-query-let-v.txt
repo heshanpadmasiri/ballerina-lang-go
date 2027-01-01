@@ -14,13 +14,6 @@ ro  readonly&[int...];
 s8  int:Signed8;
 tup  [int, string, never...];
 widened  int|string;
-intOrErr() -> int|error{
-  bb0 {
-    %1 = ConstantLoad 5
-    %0 = %1;
-    return;
-  }
-}
 main() -> nil{
   bb0 {
     %1 = println(doubled) -> bb1;
@@ -43,15 +36,18 @@ main() -> nil{
     %10 = println(ro,%8,mi,%9,r) -> bb5;
   }
   bb5 {
+    %19 = ie;
     %11 = ConstantLoad  
+    %18 = ns;
     %12 = ConstantLoad  
+    %17 = checked;
     %13 = ConstantLoad  
     %14 = fn() -> bb6;
   }
   bb6 {
     %15 = %14;
     %16 = ConstantLoad  
-    %17 = println(ie,%11,ns,%12,checked,%13,%15,%16,tup) -> bb7;
+    %20 = println(%19,%11,%18,%12,%17,%13,%15,%16,tup) -> bb7;
   }
   bb7 {
     return;

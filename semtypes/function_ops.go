@@ -122,7 +122,7 @@ func FunctionParamListType(cx Context, fnTy SemType) SemType {
 	if fnTy.some() == 0 {
 		return Never
 	}
-	bdd := getComplexSubtypeData(fnTy, btFunction).(bdd)
+	bdd := getComplexSubtypeData(withoutEmptyPaths(cx, fnTy, btFunction), btFunction).(bdd)
 	return functionParamListTypeInner(cx, Never, bdd)
 }
 
@@ -149,7 +149,7 @@ func FunctionReturnType(cx Context, fnTy SemType, argList SemType) SemType {
 	if fnTy.some() == 0 {
 		return Val
 	}
-	bdd := getComplexSubtypeData(fnTy, btFunction).(bdd)
+	bdd := getComplexSubtypeData(withoutEmptyPaths(cx, fnTy, btFunction), btFunction).(bdd)
 	return functionReturnTypeInner(cx, argList, Val, bdd)
 }
 

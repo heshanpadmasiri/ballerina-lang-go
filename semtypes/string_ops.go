@@ -16,6 +16,11 @@
 
 package semtypes
 
+import (
+	"slices"
+	"unicode/utf8"
+)
+
 type stringOps struct {
 }
 
@@ -75,64 +80,22 @@ func (s *stringOps) IsEmpty(cx Context, t subtypeData) bool {
 	return notIsEmpty(cx, t)
 }
 
+// getStringSubtypeListCoverage returns the indices of the values that belong to subtype, and whether subtype has no other
+// string. A subtype with an excluded list has infinitely many, so it always has others.
 func getStringSubtypeListCoverage(subtype stringSubtype, values []string) stringSubtypeListCoverage {
-	var indices []int
 	ch := subtype.GetChar()
 	nonChar := subtype.GetNonChar()
-	stringConsts := 0
-	if ch.Allowed() {
-		stringListIntersect(values, toStringArray(ch.Values()), &indices)
-		stringConsts = len(ch.Values())
-	} else if len(ch.Values()) == 0 {
-		for i := range values {
-			if len(values[i]) == 1 {
-				indices = append(indices, i)
-			}
+	var indices []int
+	for i, value := range values {
+		part := nonChar
+		if utf8.RuneCountInString(value) == 1 {
+			part = ch
+		}
+		listed := slices.ContainsFunc(part.Values(), func(v enumerableType[string]) bool { return v.Value() == value })
+		if listed == part.Allowed() {
+			indices = append(indices, i)
 		}
 	}
-	if nonChar.Allowed() {
-		stringListIntersect(values, toStringArray(nonChar.Values()), &indices)
-		stringConsts += len(nonChar.Values())
-	} else if len(nonChar.Values()) == 0 {
-		for i := range values {
-			if len(values[i]) != 1 {
-				indices = append(indices, i)
-			}
-		}
-	}
-	return stringSubtypeListCoverageFrom(stringConsts == len(indices), indices)
-}
-
-func toStringArray(ar []enumerableType[string]) []string {
-	strings := make([]string, len(ar))
-	for i, value := range ar {
-		strings[i] = value.Value()
-	}
-	return strings
-}
-
-func stringListIntersect(values []string, target []string, indices *[]int) {
-	i1 := 0
-	i2 := 0
-	len1 := len(values)
-	len2 := len(target)
-	for {
-		if i1 >= len1 || i2 >= len2 {
-			break
-		} else {
-			comp := compareEnumerable(enumerableStringFrom(values[i1]), enumerableStringFrom(target[i2]))
-			switch comp {
-			case eq:
-				*indices = append(*indices, i1)
-				i1 = i1 + 1
-				i2 = i2 + 1
-			case lt:
-				i1 = i1 + 1
-			case gt:
-				i2 = i2 + 1
-			default:
-				panic("Invalid comparison value!")
-			}
-		}
-	}
+	isSubtype := ch.Allowed() && nonChar.Allowed() && len(indices) == len(ch.Values())+len(nonChar.Values())
+	return stringSubtypeListCoverageFrom(isSubtype, indices)
 }

@@ -87,13 +87,32 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
 	}
 	for _, entry := range computedEntries {
-		if !semtypes.IsSubtype(ctx.TypeCtx(), values.SemTypeForValue(entry.Value), atomic.FieldInnerVal(entry.Key)) {
+		if !values.BelongsTo(ctx.TypeCtx(), entry.Value, atomic.FieldInnerVal(entry.Key)) {
 			panic(values.NewError(semtypes.Error, "inherent type violation", nil, "", nil))
 		}
 		entries = append(entries, entry)
 	}
 	m := values.NewMap(newMap.Type, atomic, newMap.IsReadonly, entries)
 	setOperandValue(ctx, newMap.GetLhsOperand(), frame, m)
+}
+
+func execNewGenericTable(ctx *extern.Context, newTable *bir.NewTable, frame *Frame) {
+	rows := make([]*values.Map, len(newTable.Rows))
+	for i, row := range newTable.Rows {
+		rows[i] = getOperandValue(ctx, row, frame).(*values.Map)
+	}
+	table := values.NewGenericTable(newTable.Type, newTable.KeySequence, newTable.IsReadonly, rows)
+	setOperandValue(ctx, newTable.GetLhsOperand(), frame, table)
+}
+
+// execNewHashTable builds a hash table; KeySequence has exactly one field.
+func execNewHashTable(ctx *extern.Context, newTable *bir.NewTable, frame *Frame) {
+	rows := make([]*values.Map, len(newTable.Rows))
+	for i, row := range newTable.Rows {
+		rows[i] = getOperandValue(ctx, row, frame).(*values.Map)
+	}
+	table := values.NewHashTable(newTable.Type, newTable.KeySequence[0], newTable.IsReadonly, rows)
+	setOperandValue(ctx, newTable.GetLhsOperand(), frame, table)
 }
 
 func execNewError(ctx *extern.Context, newError *bir.NewError, frame *Frame) {
@@ -107,7 +126,8 @@ func execNewError(ctx *extern.Context, newError *bir.NewError, frame *Frame) {
 
 	var detailMap *values.Map
 	if newError.DetailOp != nil {
-		detailMap = getOperandValue(ctx, newError.DetailOp, frame).(*values.Map)
+		// The members of an error detail are immutable (spec 6.17).
+		detailMap = values.CloneReadOnly(getOperandValue(ctx, newError.DetailOp, frame)).(*values.Map)
 	}
 	errVal := values.NewError(newError.Type, message, cause, newError.TypeName, detailMap)
 	setOperandValue(ctx, newError.GetLhsOperand(), frame, errVal)
@@ -234,6 +254,22 @@ func execStringLoad(ctx *extern.Context, access *bir.FieldAccess, frame *Frame) 
 	setOperandValue(ctx, access.LhsOp, frame, char)
 }
 
+func execXMLLoad(ctx *extern.Context, access *bir.FieldAccess, frame *Frame) {
+	receiver := getOperandValue(ctx, access.RhsOp, frame).(values.XMLValue)
+	index := getOperandValue(ctx, access.KeyOp, frame).(int64)
+	setOperandValue(ctx, access.LhsOp, frame, values.XMLItemAt(receiver, index))
+}
+
+func execTableLoad(ctx *extern.Context, access *bir.FieldAccess, frame *Frame) {
+	table := getOperandValue(ctx, access.RhsOp, frame).(values.Table)
+	key := getOperandValue(ctx, access.KeyOp, frame)
+	if member, ok := table.Get(key); ok {
+		setOperandValue(ctx, access.LhsOp, frame, member)
+		return
+	}
+	setOperandValue(ctx, access.LhsOp, frame, nil)
+}
+
 func codePointAt(s string, idx int64) (string, bool) {
 	if idx < 0 || idx >= int64(len(s)) {
 		return "", false
@@ -266,11 +302,27 @@ func execFPLoad(ctx *extern.Context, fpLoad *bir.FPLoad, frame *Frame) {
 	setOperandValue(ctx, fpLoad.LhsOp, frame, fn)
 }
 
+func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *Frame) {
+	obj := getOperandValue(ctx, load.ReceiverOp, frame).(*values.Object)
+	lookupKey, isMethod := obj.MethodLookupKey(load.Name)
+	if !isMethod {
+		// The receiver's static type is a union of objects in which the member
+		// is a method of some and a field of others; this object has the field.
+		value, _ := obj.Get(load.Name)
+		setOperandValue(ctx, load.LhsOp, frame, value)
+		return
+	}
+	fn := &values.Function{
+		Type:      semtypes.MethodValueType(ctx.TypeCtx(), obj.Type, load.Name),
+		LookupKey: lookupKey,
+		Receiver:  obj,
+	}
+	setOperandValue(ctx, load.LhsOp, frame, fn)
+}
+
 func execTypeTest(ctx *extern.Context, typeTest *bir.TypeTest, frame *Frame) {
 	sourceValue := getOperandValue(ctx, typeTest.RhsOp, frame)
-	valueType := values.SemTypeForValue(sourceValue)
-	typeCtx := ctx.TypeCtx()
-	matches := semtypes.IsSubtype(typeCtx, valueType, typeTest.Type) != typeTest.IsNegation
+	matches := values.BelongsTo(ctx.TypeCtx(), sourceValue, typeTest.Type) != typeTest.IsNegation
 	setOperandValue(ctx, typeTest.LhsOp, frame, matches)
 }
 
@@ -349,7 +401,7 @@ func execEvalTemplateExpr(ctx *extern.Context, instr *bir.EvalTemplateExpr, fram
 	case bir.TemplateKindString:
 		setOperandValue(ctx, instr.LhsOp, frame, result)
 	case bir.TemplateKindXML:
-		xmlValue, err := values.ParseAsXMLValue(ctx.TypeCtx(), result, values.XMLTemplateMode)
+		xmlValue, err := values.ParseAsXMLValue(ctx.TypeCtx(), result, values.XMLTemplateMode, true)
 		if err != nil {
 			panic(err)
 		}

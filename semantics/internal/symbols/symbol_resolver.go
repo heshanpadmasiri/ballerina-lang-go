@@ -155,11 +155,11 @@ type (
 		// inFunction is true for function and default-expression resolvers and for
 		// every resolver nested inside one.
 		inFunction bool
-		// methodOf is the class or service scope of a method's function resolver. The method's
-		// signature is resolved outside that scope; only its body binds `self`.
-		methodOf model.BlockLevelScope
-		// classScope is the class or service scope whose `self` a method body resolver binds.
-		classScope model.BlockLevelScope
+		// methodOf is the class or service resolver of a method's function resolver. The method's
+		// signature is resolved outside that resolver's scope; only its body binds `self`.
+		methodOf *blockSymbolResolver
+		// classResolver is the class or service resolver whose `self` a method body resolver binds.
+		classResolver *blockSymbolResolver
 	}
 )
 
@@ -299,7 +299,7 @@ func newCompilationUnitSymbolResolver(moduleResolver *moduleSymbolResolver, scop
 // fields (spec 6.8.1.2); its body binds `self` (see newBodyResolver).
 func newMethodResolver(classResolver *blockSymbolResolver, node ast.CaptureGroupOwner) *blockSymbolResolver {
 	resolver := newFunctionResolver(classResolver.parent, node)
-	resolver.methodOf = classResolver.scope
+	resolver.methodOf = classResolver
 	return resolver
 }
 
@@ -777,11 +777,13 @@ func (ms *compilationUnitSymbolResolver) allocateTopLevelSymbols(cu *ast.BLangCo
 			ms.allocateTypeSymbol(n, make(map[string]struct{}))
 		case *ast.BLangFunction:
 			ms.allocateFunctionSymbol(n)
-		case *ast.BLangVariable:
-			if n.IsConstant() {
-				ms.allocateConstantSymbol(n)
-			} else {
-				ms.allocateGlobalVarSymbol(n)
+		case *ast.BLangVariableDef:
+			if n.Var.IsConstant() {
+				ms.allocateConstantSymbol(n.Var)
+				continue
+			}
+			for _, v := range n.Variables() {
+				ms.allocateGlobalVarSymbol(v)
 			}
 		case *ast.BLangClassDefinition:
 			ms.allocateClassSymbol(n)
@@ -1288,9 +1290,9 @@ func newBodyResolver(functionResolver *blockSymbolResolver) *blockSymbolResolver
 		return functionResolver
 	}
 	bodyResolver := newBlockSymbolResolverWithBlockScope(functionResolver, functionResolver.node)
-	selfRef, _ := functionResolver.methodOf.GetSymbol("self")
+	selfRef, _ := functionResolver.methodOf.scope.GetSymbol("self")
 	bodyResolver.scope.MainSpace().AddAlias("self", selfRef)
-	bodyResolver.classScope = functionResolver.methodOf
+	bodyResolver.classResolver = functionResolver.methodOf
 	return bodyResolver
 }
 
@@ -1842,6 +1844,12 @@ func resolveForeach(bs *blockSymbolResolver, n *ast.BLangForeach) bool {
 		variable := n.VariableDef.GetVariable()
 		ok = defineVariable(resolver, variable, true, iterativeUse) && ok
 		ok = resolveVariableChildren(resolver, variable, variable.Symbol()) && ok
+		if n.VariableDef.Pattern != nil {
+			ok = resolvePatternTypeRefs(resolver, n.VariableDef.Pattern) && ok
+			for _, v := range ast.BindingPatternVariables(n.VariableDef.Pattern) {
+				ok = defineVariable(resolver, v, true, iterativeUse) && ok
+			}
+		}
 	}
 	ok = resolveBlockStmt(resolver, &n.Body) && ok
 	if n.OnFailClause != nil {
@@ -2145,7 +2153,7 @@ func finishResolveClassDefinition(ms *compilationUnitSymbolResolver, blockRes *b
 	}
 
 	for _, m := range includedFields {
-		if _, exists := blockRes.GetSymbol(m.name); exists {
+		if lookup, exists := blockRes.GetSymbol(m.name); exists && lookup.kind == blockScopeKind {
 			continue
 		}
 		symbol := model.NewVariableSymbol(m.name, m.isPublic, false, false, diagnostics.NewBuiltinLocation())
@@ -2216,9 +2224,8 @@ func allocateObjectResourceMethodSymbols(ms *compilationUnitSymbolResolver, bloc
 			continue
 		}
 		mangledName := className + "." + model.ResourceMethodName(rm.Name.GetValue(), idx)
-		symRef, symbolOk := ms.allocateResourceMethodSymbol(ms.scope, rm, mangledName, classDef.IsPublic() && rm.IsPublic())
+		symbolOk := ms.allocateResourceMethodSymbol(ms.scope, rm, mangledName, classDef.IsPublic() && rm.IsPublic())
 		ok = symbolOk && ok
-		networkClassSym.AddResourceMethod(symRef)
 	}
 	return ok
 }
@@ -2227,13 +2234,13 @@ func allocateServiceResourceMethodSymbols(ms *compilationUnitSymbolResolver, blo
 	ok := true
 	for idx, rm := range resourceMethods {
 		key := model.ResourceMethodName(rm.Name.GetValue(), idx)
-		_, symbolOk := ms.allocateResourceMethodSymbol(blockRes.scope, rm, key, rm.IsPublic())
+		symbolOk := ms.allocateResourceMethodSymbol(blockRes.scope, rm, key, rm.IsPublic())
 		ok = symbolOk && ok
 	}
 	return ok
 }
 
-func (ms *compilationUnitSymbolResolver) allocateResourceMethodSymbol(targetScope methodSymbolTargetScope, rm *ast.BLangResourceMethod, symbolName string, isPublic bool) (model.SymbolRef, bool) {
+func (ms *compilationUnitSymbolResolver) allocateResourceMethodSymbol(targetScope methodSymbolTargetScope, rm *ast.BLangResourceMethod, symbolName string, isPublic bool) bool {
 	var symbol model.ResourceMethodSymbol
 	ok := true
 	if ms.isDependentlyTyped(rm) {
@@ -2252,7 +2259,7 @@ func (ms *compilationUnitSymbolResolver) allocateResourceMethodSymbol(targetScop
 	targetScope.AddSymbol(symbolName, symbol)
 	symRef, _ := targetScope.MainSpace().GetSymbol(symbolName)
 	rm.SetSymbol(symRef)
-	return symRef, ok
+	return ok
 }
 
 func resolveResourceMethod(functionResolver *blockSymbolResolver, rm *ast.BLangResourceMethod) bool {
@@ -2276,29 +2283,48 @@ func resolveResourceMethod(functionResolver *blockSymbolResolver, rm *ast.BLangR
 	return resolveFunctionInner(functionResolver, rm.GetParameters(), rm.RestParam, rm, rm.Body) && ok
 }
 
-func getEnclosingClassBodyScope(resolver symbolResolver) (model.BlockLevelScope, bool) {
+// getEnclosingClassResolver returns the resolver of the class or service whose body encloses resolver.
+func getEnclosingClassResolver(resolver symbolResolver) (*blockSymbolResolver, bool) {
 	for {
 		bs, ok := resolver.(*blockSymbolResolver)
 		if !ok {
 			return nil, false
 		}
-		if bs.classScope != nil {
-			return bs.classScope, true
+		if bs.classResolver != nil {
+			return bs.classResolver, true
 		}
 		switch bs.node.(type) {
 		case *ast.BLangClassDefinition, *ast.BLangService:
-			return bs.scope, true
+			return bs, true
 		}
 		resolver = bs.parent
 	}
 }
 
-func resolveSelfFieldAccess(resolver symbolResolver, n *ast.BLangFieldBaseAccess, classScope model.BlockLevelScope) bool {
+// classMethods returns the methods, other than init, that the class or service node defines. Remote methods are
+// keyed by their mangled names, so a plain member name never names one.
+func classMethods(node ast.BLangNode) map[string]*ast.BLangFunction {
+	switch n := node.(type) {
+	case *ast.BLangClassDefinition:
+		return n.Methods
+	case *ast.BLangService:
+		return n.Methods
+	default:
+		return nil
+	}
+}
+
+// resolveSelfFieldAccess checks that `self.name` names a field or a method of the class or service resolved by
+// classResolver. The class scope holds the fields, including included ones; a class defines every method of its
+// object type itself.
+func resolveSelfFieldAccess(resolver symbolResolver, n *ast.BLangFieldBaseAccess, classResolver *blockSymbolResolver) bool {
 	varRef := n.Expr.(*ast.BLangVarRef)
 	ok := referSimpleVariableReference(resolver, varRef)
-	fieldName := n.Field.GetValue()
-	if _, found := classScope.MainSpace().GetSymbol(fieldName); !found {
-		resolver.GetCtx().SemanticError("undefined member '"+fieldName+"'", n.Field.GetPosition())
+	memberName := n.Field.GetValue()
+	_, isField := classResolver.scope.MainSpace().GetSymbol(memberName)
+	_, isMethod := classMethods(classResolver.node)[memberName]
+	if !isField && !isMethod {
+		resolver.GetCtx().SemanticError("undefined member '"+memberName+"'", n.Field.GetPosition())
 		ok = false
 	}
 	return ok
@@ -2329,8 +2355,12 @@ func resolveTopLevelNode(r *compilationUnitSymbolResolver, node ast.TopLevelNode
 		return resolveExpr(r, uri)
 	case *ast.BLangFunction:
 		return resolveModuleFunction(r, n)
-	case *ast.BLangVariable:
-		return resolveModuleVariable(r, n)
+	case *ast.BLangVariableDef:
+		ok := resolveModuleVariable(r, n.Var)
+		if n.Pattern != nil {
+			ok = resolvePatternTypeRefs(r, n.Pattern) && ok
+		}
+		return ok
 	case *ast.BLangTypeDefinition:
 		return resolveTypeDefinition(r, n)
 	case *ast.BLangAnnotation:
@@ -2361,6 +2391,11 @@ func resolveTypeDefinition(r *compilationUnitSymbolResolver, n *ast.BLangTypeDef
 	if typeDescriptor != nil {
 		ok = resolveTypeDesc(r, typeDescriptor) && ok
 	}
+	if n.IsEnum() {
+		n.SetAnnotationAttachments(slices.DeleteFunc(n.GetAnnotationAttachments(), func(a ast.BLangAnnotationAttachment) bool {
+			return isUndefinedPredeclaredTag(r, &a)
+		}))
+	}
 	attachments := n.GetAnnotationAttachments()
 	for i := range attachments {
 		ok = resolveAnnotationAttachment(r, &attachments[i]) && ok
@@ -2369,6 +2404,22 @@ func resolveTypeDefinition(r *compilationUnitSymbolResolver, n *ast.BLangTypeDef
 		ok = associateFunctionSignatureFromTypeDescriptor(r, n.Symbol(), typeDescriptor, n.GetPosition()) && ok
 	}
 	return ok
+}
+
+// isUndefinedPredeclaredTag reports whether a refers to a tag that Ballerina platforms predeclare but this
+// compiler does not define yet, and that the module does not declare itself.
+// TODO: remove when ballerina-nutcracker/ballerina#1291 defines the predeclared tags.
+func isUndefinedPredeclaredTag(r *compilationUnitSymbolResolver, a *ast.BLangAnnotationAttachment) bool {
+	if a.GetPackageAlias() != nil && a.GetPackageAlias().GetValue() != "" {
+		return false
+	}
+	switch name := a.GetAnnotationName().GetValue(); name {
+	case "deprecated", "display":
+		_, defined := r.GetAnnotationSymbol("", name)
+		return !defined
+	default:
+		return false
+	}
 }
 
 func resolveAnnotation(r *compilationUnitSymbolResolver, n *ast.BLangAnnotation) bool {
@@ -2429,6 +2480,8 @@ func resolveStmt(r *blockSymbolResolver, stmt ast.StatementNode) bool {
 		return resolveBlockStmt(r, n)
 	case *ast.BLangAssignment:
 		return resolveAssignment(r, n)
+	case *ast.BLangDestructuringAssignment:
+		return resolveDestructuringAssignment(r, n)
 	case *ast.BLangCompoundAssignment:
 		return resolveCompoundAssignment(r, n)
 	case *ast.BLangExpressionStmt:
@@ -2495,71 +2548,45 @@ func resolveCompoundAssignment(r *blockSymbolResolver, n *ast.BLangCompoundAssig
 }
 
 func resolveLExpr(r *blockSymbolResolver, lexpr ast.LExpr) bool {
-	if bp, isBindingPattern := lexpr.(ast.BindingPatternNode); isBindingPattern {
-		return resolveBindingPattern(r, bp)
+	if _, isWildcard := lexpr.(*ast.BLangWildCardBindingPattern); isWildcard {
+		return true
 	}
-	return resolveExpr(r, lexpr)
+	if !resolveExpr(r, lexpr) {
+		return false
+	}
+	if varRef, isVarRef := lexpr.(*ast.BLangVarRef); isVarRef {
+		markReassigned(r, varRef.Symbol())
+	}
+	return true
 }
 
-func resolveBindingPattern(r *blockSymbolResolver, bp ast.BindingPatternNode) bool {
-	switch n := bp.(type) {
-	case *ast.BLangCaptureBindingPattern, *ast.BLangWildCardBindingPattern, *ast.BLangRestBindingPattern:
-		return true
-	case *ast.BLangSimpleBindingPattern:
-		ok := true
-		if n.CaptureBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.CaptureBindingPattern) && ok
-		}
-		if n.WildCardBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.WildCardBindingPattern) && ok
-		}
-		return ok
-	case *ast.BLangErrorBindingPattern:
-		ok := true
-		if n.ErrorTypeReference != nil {
-			ok = resolveUserDefinedType(r, n.ErrorTypeReference) && ok
-		}
-		if n.ErrorMessageBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.ErrorMessageBindingPattern) && ok
-		}
-		if n.ErrorCauseBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.ErrorCauseBindingPattern) && ok
-		}
-		if n.ErrorFieldBindingPatterns != nil {
-			ok = resolveBindingPattern(r, n.ErrorFieldBindingPatterns) && ok
-		}
-		return ok
-	case *ast.BLangErrorMessageBindingPattern:
-		if n.SimpleBindingPattern == nil {
-			return true
-		}
-		return resolveBindingPattern(r, n.SimpleBindingPattern)
-	case *ast.BLangErrorCauseBindingPattern:
-		ok := true
-		if n.SimpleBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.SimpleBindingPattern) && ok
-		}
-		if n.ErrorBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.ErrorBindingPattern) && ok
-		}
-		return ok
-	case *ast.BLangErrorFieldBindingPatterns:
-		ok := true
-		for i := range n.NamedArgBindingPatterns {
-			ok = resolveBindingPattern(r, &n.NamedArgBindingPatterns[i]) && ok
-		}
-		if n.RestBindingPattern != nil {
-			ok = resolveBindingPattern(r, n.RestBindingPattern) && ok
-		}
-		return ok
-	case *ast.BLangNamedArgBindingPattern:
-		if n.BindingPattern == nil {
-			return true
-		}
-		return resolveBindingPattern(r, n.BindingPattern)
-	default:
-		return reportUnexpectedNode(r, bp)
+// markReassigned records that a statement assigns the local variable ref. A top-level variable is not recorded:
+// functions of a module are resolved concurrently and any of them can assign it.
+func markReassigned(r *blockSymbolResolver, ref model.SymbolRef) {
+	if symbol, ok := r.GetCtx().GetSymbol(ref).(*model.VariableSymbol); ok && !symbol.IsTopLevel() {
+		symbol.SetReassigned()
 	}
+}
+
+// resolveDestructuringAssignment resolves the right-hand side, then each variable the pattern assigns, which must
+// be distinct.
+func resolveDestructuringAssignment(r *blockSymbolResolver, n *ast.BLangDestructuringAssignment) bool {
+	ok := resolveExpr(r, n.Expr)
+	ok = resolvePatternTypeRefs(r, n.Pattern) && ok
+	assigned := make(map[model.SymbolRef]bool)
+	for _, ref := range ast.BindingPatternRefs(n.Pattern) {
+		if !resolveExpr(r, ref) {
+			ok = false
+			continue
+		}
+		if assigned[ref.Symbol()] {
+			r.GetCtx().SemanticError("Variable already defined: "+ref.VariableName.GetValue(), ref.GetPosition())
+			ok = false
+		}
+		assigned[ref.Symbol()] = true
+		markReassigned(r, ref.Symbol())
+	}
+	return ok
 }
 
 func resolveIf(r *blockSymbolResolver, n *ast.BLangIf) bool {
@@ -2651,7 +2678,23 @@ func resolveMatchPattern(r *blockSymbolResolver, mp ast.MatchPatternNode) bool {
 func resolveVariableDef(r *blockSymbolResolver, n *ast.BLangVariableDef, use bindingUse) bool {
 	variable := n.GetVariable()
 	ok := defineVariable(r, variable, variable.IsFinal(), use)
-	return resolveVariableChildren(r, variable, variable.Symbol()) && ok
+	ok = resolveVariableChildren(r, variable, variable.Symbol()) && ok
+	if n.Pattern != nil {
+		ok = resolvePatternTypeRefs(r, n.Pattern) && ok
+		for _, v := range ast.BindingPatternVariables(n.Pattern) {
+			ok = defineVariable(r, v, v.IsFinal(), use) && ok
+		}
+	}
+	return ok
+}
+
+// resolvePatternTypeRefs resolves the type references of the error patterns in p.
+func resolvePatternTypeRefs(r symbolResolver, p ast.BindingPatternNode) bool {
+	ok := true
+	for _, typeRef := range ast.BindingPatternTypeRefs(p) {
+		ok = resolveUserDefinedType(r, typeRef) && ok
+	}
+	return ok
 }
 
 func resolveQueryClause(r *blockSymbolResolver, clause ast.BLangNode) bool {
@@ -2795,6 +2838,12 @@ func resolveExpr(r symbolResolver, expr ast.BLangActionOrExpression) bool {
 		return resolveExprs(r, n.Exprs)
 	case *ast.BLangMappingConstructorExpr:
 		return resolveMappingConstructorExpr(r, n)
+	case *ast.BLangTableConstructorExpr:
+		ok := true
+		for _, row := range n.Rows {
+			ok = resolveMappingConstructorExpr(r, row) && ok
+		}
+		return ok
 	case *ast.BLangErrorConstructorExpr:
 		return resolveErrorConstructorExpr(r, n)
 	case *ast.BLangInvocation:
@@ -2804,12 +2853,7 @@ func resolveExpr(r symbolResolver, expr ast.BLangActionOrExpression) bool {
 	case *ast.BLangAnnotAccessExpr:
 		ok := resolveAnnotationReference(r, n.PkgAlias, n.AnnotationName, n.GetPosition(), n)
 		return resolveOptionalExpr(r, n.Expr) && ok
-	case *ast.BLangTypedescExpr:
-		if typeDescriptor := n.GetTypeDescriptor(); typeDescriptor != nil {
-			return resolveTypeDesc(r, typeDescriptor)
-		}
-		return true
-	case *ast.BLangInferredTypedescDefault, *ast.BLangDefaultArg, *ast.BLangRequiredDefaultValueExpr:
+	case *ast.BLangTypedescExpr, *ast.BLangInferredTypedescDefault, *ast.BLangDefaultArg, *ast.BLangRequiredDefaultValueExpr:
 		return true
 	case *ast.BLangConfigurableDefaultExpr:
 		n.FnRef, n.FnScope = allocateDefaultClosure(r, r.recordDefaultScope(), n.GetPosition())
@@ -2944,8 +2988,8 @@ func resolveFieldBaseAccess(r symbolResolver, n *ast.BLangFieldBaseAccess) bool 
 		r.markPrefixUsed(n.PkgAlias.GetValue())
 	}
 	if common.IsSelfFieldAccess(n) {
-		if classScope, ok := getEnclosingClassBodyScope(r); ok {
-			return resolveSelfFieldAccess(r, n, classScope)
+		if classResolver, ok := getEnclosingClassResolver(r); ok {
+			return resolveSelfFieldAccess(r, n, classResolver)
 		}
 	}
 	return resolveOptionalExpr(r, n.Expr)
@@ -3062,6 +3106,9 @@ func resolveTypeDesc(r symbolResolver, td ast.TypeDescriptor) bool {
 	case *ast.BLangStreamType:
 		ok := resolveTypeData(r, &n.ValueType)
 		return resolveTypeData(r, &n.CompletionType) && ok
+	case *ast.BLangTableType:
+		ok := resolveTypeData(r, &n.Row)
+		return resolveTypeData(r, &n.KeyConstraint) && ok
 	case *ast.BLangTupleTypeNode:
 		return resolveTupleType(r, n)
 	case *ast.BLangRecordType:

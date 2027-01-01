@@ -39,6 +39,7 @@ const (
 type ruleSet struct {
 	kind           ruleKind
 	varRef         func(cx Context, ref *ast.BLangVarRef)
+	readVarRef     func(cx Context, ref *ast.BLangVarRef) // not applied to a variable an assignment only writes
 	fieldAccess    func(cx Context, access *ast.BLangFieldBaseAccess, receiver model.SymbolRef)
 	invocation     func(cx Context, inv *ast.BLangInvocation, f Facts)
 	remoteCall     func(cx Context, call *ast.BLangRemoteMethodCallAction, f Facts)
@@ -46,6 +47,7 @@ type ruleSet struct {
 	startAction    func(cx Context, start *ast.BLangStartAction, f Facts)
 	newExpr        func(cx Context, n *ast.BLangNewExpression)
 	assignment     func(cx Context, a ast.AssignmentNode, lhs LValue, rhs Facts)
+	destructuring  func(cx Context, stmt *ast.BLangDestructuringAssignment, targets []LValue)
 	returnStmt     func(cx Context, ret *ast.BLangReturn, f Facts, hasExpr bool)
 }
 
@@ -70,7 +72,13 @@ func lockCandidateRules() ruleSet {
 }
 
 func lockTransferRules() ruleSet {
-	return ruleSet{kind: lockTransfer, varRef: lockTransferVarRef, assignment: lockAssignment, returnStmt: lockReturn}
+	return ruleSet{
+		kind:          lockTransfer,
+		readVarRef:    lockTransferVarRef,
+		assignment:    lockAssignment,
+		destructuring: lockDestructuring,
+		returnStmt:    lockReturn,
+	}
 }
 
 func lockCallRules() ruleSet {
@@ -82,9 +90,12 @@ func lockCallRules() ruleSet {
 	}
 }
 
-func (r ruleSet) applyVarRef(cx Context, ref *ast.BLangVarRef) {
+func (r ruleSet) applyVarRef(cx Context, ref *ast.BLangVarRef, read bool) {
 	if r.varRef != nil {
 		r.varRef(cx, ref)
+	}
+	if read && r.readVarRef != nil {
+		r.readVarRef(cx, ref)
 	}
 }
 
@@ -130,6 +141,12 @@ func (r ruleSet) applyAssignment(cx Context, a ast.AssignmentNode, lhs LValue, r
 	}
 }
 
+func (r ruleSet) applyDestructuring(cx Context, stmt *ast.BLangDestructuringAssignment, targets []LValue) {
+	if r.destructuring != nil {
+		r.destructuring(cx, stmt, targets)
+	}
+}
+
 func (r ruleSet) applyReturnStmt(cx Context, ret *ast.BLangReturn, f Facts, hasExpr bool) {
 	if r.returnStmt != nil {
 		r.returnStmt(cx, ret, f, hasExpr)
@@ -137,12 +154,14 @@ func (r ruleSet) applyReturnStmt(cx Context, ret *ast.BLangReturn, f Facts, hasE
 }
 
 // ApplyVarRef runs the active rules for a variable reference, innermost set
-// first.
-func ApplyVarRef(cx Context, ref *ast.BLangVarRef) {
+// first. read is false for a variable an assignment only writes: the whole
+// left-hand side of `=` or a variable of a destructuring pattern, to which
+// rules on values read from the variable do not apply.
+func ApplyVarRef(cx Context, ref *ast.BLangVarRef, read bool) {
 	rules := cx.rules()
 	common.Assert(func() bool { return activationConsistent(cx, rules) })
 	for _, rule := range slices.Backward(rules) {
-		rule.applyVarRef(cx, ref)
+		rule.applyVarRef(cx, ref, read)
 	}
 }
 
@@ -210,6 +229,16 @@ func ApplyAssignment(cx Context, a ast.AssignmentNode, lhs LValue, rhs Facts) {
 	common.Assert(func() bool { return activationConsistent(cx, rules) })
 	for _, rule := range slices.Backward(rules) {
 		rule.applyAssignment(cx, a, lhs, rhs)
+	}
+}
+
+// ApplyDestructuring runs the active rules for a destructuring assignment,
+// whose pattern assigns targets, after both sides are validated.
+func ApplyDestructuring(cx Context, stmt *ast.BLangDestructuringAssignment, targets []LValue) {
+	rules := cx.rules()
+	common.Assert(func() bool { return activationConsistent(cx, rules) })
+	for _, rule := range slices.Backward(rules) {
+		rule.applyDestructuring(cx, stmt, targets)
 	}
 }
 

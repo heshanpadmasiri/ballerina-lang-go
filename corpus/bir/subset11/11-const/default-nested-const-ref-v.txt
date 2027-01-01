@@ -18,9 +18,9 @@ $default$0() -> {| port: int, never... |}{
 }
 $default$1() -> int{
   bb0 {
-    %2 = ConstantLoad port
-    %3 = ConstantLoad {"port":8080}
-    %1 = %3[%2];
+    %2 = ConstantLoad {"port":8080}
+    %3 = ConstantLoad port
+    %1 = %2[%3];
     %0 = %1;
     return;
   }

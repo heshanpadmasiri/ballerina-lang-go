@@ -27,77 +27,76 @@ import (
 type symbolDepCollector struct {
 	t       typeResolver
 	nodeSet map[model.SymbolRef]int
-	deps    map[int]struct{}
+	deps    map[int]model.SymbolRef
+}
+
+// symbolDep is a dependency on the node at index node, through the first reference to ref.
+type symbolDep struct {
+	node int
+	ref  model.SymbolRef
 }
 
 func (c *symbolDepCollector) depends(ref model.SymbolRef) {
 	unnarrowed := c.t.unnarrowedSymbol(ref)
 	if idx, ok := c.nodeSet[unnarrowed]; ok {
-		c.deps[idx] = struct{}{}
+		if _, seen := c.deps[idx]; !seen {
+			c.deps[idx] = unnarrowed
+		}
 	}
 }
 
 func (c *symbolDepCollector) Visit(node ast.BLangNode) ast.Visitor {
 	switch n := node.(type) {
 	case *ast.BLangVarRef:
-		c.depends(n.Symbol())
+		c.depends(c.t.nodeSymbol(n))
 	case *ast.BLangConstRef:
-		c.depends(n.Symbol())
+		c.depends(c.t.nodeSymbol(n))
 	}
 	return c
 }
 
 func (c *symbolDepCollector) VisitTypeData(_ *ast.TypeData) ast.Visitor { return c }
 
-// symbolDeps returns the sorted indices in nodeSet of the symbols expr refers to.
-func symbolDeps(t typeResolver, nodeSet map[model.SymbolRef]int, expr ast.BLangNode) []int {
-	c := &symbolDepCollector{t: t, nodeSet: nodeSet, deps: make(map[int]struct{})}
+// symbolDeps returns the dependencies of expr on the nodes in nodeSet of the symbols it refers to, sorted by node;
+// several symbols may share a node, and each dependency is through the first symbol expr refers to of its node.
+func symbolDeps(t typeResolver, nodeSet map[model.SymbolRef]int, expr ast.BLangNode) []symbolDep {
+	c := &symbolDepCollector{t: t, nodeSet: nodeSet, deps: make(map[int]model.SymbolRef)}
 	ast.Walk(c, expr)
-	var deps []int
-	for d := range c.deps {
-		deps = append(deps, d)
+	nodes := make([]int, 0, len(c.deps))
+	for node := range c.deps {
+		nodes = append(nodes, node)
 	}
-	sort.Ints(deps)
+	sort.Ints(nodes)
+	deps := make([]symbolDep, len(nodes))
+	for i, node := range nodes {
+		deps[i] = symbolDep{node: node, ref: c.deps[node]}
+	}
 	return deps
 }
 
-type trialDependencyRefCollector struct {
-	refs []model.SymbolRef
+// captureOwnerCollector collects the nodes whose evaluation makes a capture group effective.
+type captureOwnerCollector struct {
+	owners []ast.CaptureGroupOwner
 }
 
-func (c *trialDependencyRefCollector) Visit(node ast.BLangNode) ast.Visitor {
-	if node == nil {
-		return nil
-	}
-	switch ref := node.(type) {
-	case *ast.BLangVarRef, *ast.BLangConstRef, *ast.BLangUserDefinedType:
-		if symbol := ref.(ast.BNodeWithSymbol).Symbol(); !symbol.IsEmpty() {
-			c.refs = append(c.refs, symbol)
-		}
-	case *ast.BLangInvocation:
-		// A method call still carries a deferred method symbol; its receiver's type is reached through other refs.
-		if symbol, ok := ref.RawSymbol.(*model.SymbolRef); ok && symbol != nil && !symbol.IsEmpty() {
-			c.refs = append(c.refs, *symbol)
-		}
-	case *ast.BLangObjectType:
-		// Object type inclusions are held as symbols, not as walked type descriptor nodes.
-		c.refs = append(c.refs, ref.Inclusions...)
+func (c *captureOwnerCollector) Visit(node ast.BLangNode) ast.Visitor {
+	if owner, ok := node.(ast.CaptureGroupOwner); ok {
+		c.owners = append(c.owners, owner)
 	}
 	return c
 }
 
-func (c *trialDependencyRefCollector) VisitTypeData(_ *ast.TypeData) ast.Visitor { return c }
+func (c *captureOwnerCollector) VisitTypeData(_ *ast.TypeData) ast.Visitor { return c }
 
-// collectTrialDependencyRefs returns the symbols roots refer to or call, in pre-order, keeping duplicates.
-func collectTrialDependencyRefs(roots []ast.BLangExpression) []model.SymbolRef {
-	c := &trialDependencyRefCollector{}
-	for _, root := range roots {
-		ast.Walk(c, root)
-	}
-	return c.refs
+// captureOwners returns the nodes of operand whose evaluation makes a capture group effective.
+func captureOwners(operand ast.BLangNode) []ast.CaptureGroupOwner {
+	c := &captureOwnerCollector{}
+	ast.Walk(c, operand)
+	return c.owners
 }
 
 type compileTimeDependencyValidator struct {
+	t       typeResolver
 	p       *packageTypeResolver
 	root    model.SymbolRef
 	visited map[model.SymbolRef]bool
@@ -139,7 +138,7 @@ func (v *compileTimeDependencyValidator) reference(ref model.SymbolRef) {
 	}
 	v.visited[ref] = true
 	if definition, found := p.typeDefnNodes[ref]; found {
-		v.typeDescriptor(definition.GetTypeData().TypeDescriptor.(ast.BType))
+		v.typeDescriptor(v.t.typeData(definition).TypeDescriptor.(ast.BType))
 	}
 	if class, found := p.classDefnNodes[ref]; found {
 		for _, inclusion := range class.Inclusions {
@@ -261,9 +260,9 @@ func (v *compileTimeDependencyValidator) expression(expr ast.BLangExpression) {
 	}
 	switch expr := expr.(type) {
 	case *ast.BLangVarRef:
-		v.reference(expr.Symbol())
+		v.reference(v.t.nodeSymbol(expr))
 	case *ast.BLangConstRef:
-		v.reference(expr.Symbol())
+		v.reference(v.t.nodeSymbol(expr))
 	case *ast.BLangUnaryExpr:
 		v.expression(expr.Expr)
 	case *ast.BLangTypeConversionExpr:

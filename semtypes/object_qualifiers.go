@@ -58,11 +58,11 @@ func IsIsolatedObject(ctx Context, ty SemType) bool {
 	if IsZero(objectTy) {
 		return false
 	}
-	qualifiersMap := mappingMemberTypeInner(ctx, objectTy, StringConst("$qualifiers"))
+	qualifiersMap := MappingMemberTypeInner(ctx, objectTy, StringConst("$qualifiers"))
 	if IsZero(qualifiersMap) {
 		return false
 	}
-	isolatedTy := mappingMemberTypeInner(ctx, qualifiersMap, StringConst("isolated"))
+	isolatedTy := MappingMemberTypeInner(ctx, qualifiersMap, StringConst("isolated"))
 	if IsZero(isolatedTy) {
 		return false
 	}
@@ -79,11 +79,11 @@ func objectHasNetworkQualifier(ctx Context, ty SemType, qualifierTag SemType) bo
 	if IsZero(objectTy) {
 		return false
 	}
-	qualifiersMap := mappingMemberTypeInner(ctx, objectTy, StringConst("$qualifiers"))
+	qualifiersMap := MappingMemberTypeInner(ctx, objectTy, StringConst("$qualifiers"))
 	if IsZero(qualifiersMap) {
 		return false
 	}
-	networkTy := mappingMemberTypeInner(ctx, qualifiersMap, StringConst("network"))
+	networkTy := MappingMemberTypeInner(ctx, qualifiersMap, StringConst("network"))
 	if IsZero(networkTy) {
 		return false
 	}

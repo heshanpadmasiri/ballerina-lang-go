@@ -18,6 +18,8 @@
 package nodebuilder
 
 import (
+	"encoding/base64"
+	"encoding/hex"
 	"fmt"
 	"iter"
 	"slices"
@@ -68,24 +70,29 @@ func (n *nodeBuilder) internalError(message string, node cst.Node) {
 
 func (n *nodeBuilder) unimplemented(message string, node cst.Node) {
 	if node.IsPresent() && node.HasDiagnostics() {
-		found := false
-		for site := range n.unit.DiagnosticSites(node) {
-			found = true
-			for _, diagnostic := range site.Diagnostics {
-				textRange := site.Range
-				if diagnostic.HasRange() {
-					textRange = diagnostic.Range()
-				}
-				location := diagnostics.NewLocation(n.de(), n.unit.FileName(), textRange.StartOffset, textRange.EndOffset)
-				n.cx.SyntaxError(diagnosticMessage(diagnostic), location)
-			}
-		}
-		if !found {
-			n.internalError("unsupported node has diagnostics but none were found", node)
-		}
+		n.reportDiagnosticSites(node)
 		return
 	}
 	n.cx.Unimplemented(message, n.position(node))
+}
+
+// reportDiagnosticSites reports each diagnostic in node, which has some, at its own site.
+func (n *nodeBuilder) reportDiagnosticSites(node cst.Node) {
+	found := false
+	for site := range n.unit.DiagnosticSites(node) {
+		found = true
+		for _, diagnostic := range site.Diagnostics {
+			textRange := site.Range
+			if diagnostic.HasRange() {
+				textRange = diagnostic.Range()
+			}
+			location := diagnostics.NewLocation(n.de(), n.unit.FileName(), textRange.StartOffset, textRange.EndOffset)
+			n.cx.SyntaxError(diagnosticMessage(diagnostic), location)
+		}
+	}
+	if !found {
+		n.internalError("node has diagnostics but none were found", node)
+	}
 }
 
 func newNodeBuilder(cx *context.CompilerContext, pkgID *model.PackageID, unit *cst.Unit, withMinutiae bool) *nodeBuilder {
@@ -380,7 +387,10 @@ func (n *nodeBuilder) transformExprKind(node cst.Node) (ast.BLangExpression, boo
 	case kind == cst.SIMPLE_NAME_REFERENCE || kind == cst.QUALIFIED_NAME_REFERENCE || kind == cst.IDENTIFIER_TOKEN:
 		return n.createVarRef(node)
 	case isType(kind):
-		return n.createTypedescExpr(node)
+		// Only a variable-reference naming a module type definition evaluates to a typedesc
+		// (spec 6.9); a type descriptor such as the builtin type keyword int is not an expression.
+		n.cx.SyntaxError("type descriptor is not an expression", n.getPosition(node))
+		return nil, false
 	}
 	switch cst.TypeOf(node.Kind()) {
 	case cst.TypeBracedExpressionNode:
@@ -910,6 +920,13 @@ func createIdentifier(pos diagnostics.Location, value, originalValue *string) as
 	return ast.NewBLangIdentifier(pos, identifierValue, *originalValue)
 }
 
+// resourceNameValue returns the name a resource accessor or path segment identifier denotes, without its
+// quote and escapes, so that `'foo`, `\u{66}oo` and `foo` are the same name.
+func resourceNameValue(text string) string {
+	value, _ := normalizedIdentifierValue(text)
+	return unescapeIdentifier(value)
+}
+
 func normalizedIdentifierValue(value string) (string, bool) {
 	const IDENTIFIER_LITERAL_PREFIX = "'"
 	if len(value) > 0 && value[0:1] == IDENTIFIER_LITERAL_PREFIX {
@@ -1131,10 +1148,6 @@ func (n *nodeBuilder) createVarRef(node cst.Node) (*ast.BLangVarRef, bool) {
 	bLVarRef.PkgAlias = pkgAlias
 	bLVarRef.VariableName = name
 	return bLVarRef, true
-}
-
-func (n *nodeBuilder) createTypedescExpr(node cst.Node) (*ast.BLangTypedescExpr, bool) {
-	return ast.NewBLangTypedescExpr(n.getPosition(node), n.transformType(node)), true
 }
 
 // transformArguments transforms a separated list of call arguments.
@@ -1410,10 +1423,6 @@ func (n *nodeBuilder) createSimpleLiteralFromText(literal cst.Node, textValue st
 	} else if kind == cst.NULL_LITERAL {
 		originalValue = new("null")
 		literalKind = ast.LiteralKindNil
-	} else if kind == cst.BINARY_EXPRESSION { // Should be base16 and base64
-		literalKind = ast.LiteralKindByteArray
-		value = textValue
-		originalValue = &textValue
 	} else {
 		n.internalError(fmt.Sprintf("unexpected simple literal kind: %v", kind), literal)
 		return nil, false
@@ -1711,7 +1720,7 @@ func publicFlag(visibilityQualifier cst.Node) model.Flag {
 	return 0
 }
 
-func (n *nodeBuilder) transformListenerDeclaration(listenerDeclarationNode cst.Node) (*ast.BLangVariable, bool) {
+func (n *nodeBuilder) transformListenerDeclaration(listenerDeclarationNode cst.Node) (*ast.BLangVariableDef, bool) {
 	if !n.expectNode(listenerDeclarationNode) {
 		return nil, false
 	}
@@ -1754,7 +1763,7 @@ func (n *nodeBuilder) transformListenerDeclaration(listenerDeclarationNode cst.N
 	bLSimpleVar := ast.NewBLangVariable(pos, identifier, typeNode, expr, isDeclaredWithVar, flags)
 	bLSimpleVar.SetPosition(pos)
 	bLSimpleVar.MarkdownDocumentationAttachment = metadata.documentation
-	return bLSimpleVar, true
+	return newModuleVariableDef(bLSimpleVar), true
 }
 
 func isAllowedDistinctTypeDescriptor(kind cst.SyntaxKind) bool {
@@ -2039,7 +2048,7 @@ func (n *nodeBuilder) addCollectedMethod(members *classDefnMembers, funcDef cst.
 	return true
 }
 
-func (n *nodeBuilder) transformConstantDeclaration(constantDeclarationNode cst.Node) (*ast.BLangVariable, bool) {
+func (n *nodeBuilder) transformConstantDeclaration(constantDeclarationNode cst.Node) (*ast.BLangVariableDef, bool) {
 	if !n.expectNode(constantDeclarationNode) {
 		return nil, false
 	}
@@ -2073,7 +2082,7 @@ func (n *nodeBuilder) transformConstantDeclaration(constantDeclarationNode cst.N
 	)
 	constantNode.SetPosition(n.getPositionWithoutMetadata(constantDeclarationNode))
 	applyMetadata(metadata, constantNode)
-	return constantNode, true
+	return newModuleVariableDef(constantNode), true
 }
 
 type paramParts struct {
@@ -2165,7 +2174,7 @@ func (n *nodeBuilder) createParameter(paramNode cst.Node, parts paramParts) (*as
 	return simpleVar, true
 }
 
-func (n *nodeBuilder) transformModuleVariableDeclaration(moduleVariableDeclarationNode cst.Node) (*ast.BLangVariable, bool) {
+func (n *nodeBuilder) transformModuleVariableDeclaration(moduleVariableDeclarationNode cst.Node) (*ast.BLangVariableDef, bool) {
 	if !n.expectNode(moduleVariableDeclarationNode) {
 		return nil, false
 	}
@@ -2193,9 +2202,21 @@ func (n *nodeBuilder) transformModuleVariableDeclaration(moduleVariableDeclarati
 	if flags.Has(model.FlagConfigurable) && !n.checkConfigurableTypedBindingPattern(typedBindingPattern, isDeclaredWithVar) {
 		return nil, false
 	}
-	nameNode, ok := n.getBLangVariableNode(cst.GetTypedBindingPatternBindingPattern(n.unit, typedBindingPattern), pos)
+	bindingPattern := cst.GetTypedBindingPatternBindingPattern(n.unit, typedBindingPattern)
+	if flags.Has(model.FlagIsolated) && cst.TypeOf(bindingPattern.Kind()) != cst.TypeCaptureBindingPatternNode {
+		if n.expectNode(bindingPattern) {
+			n.cx.SyntaxError("isolated variable must be declared with a variable name", n.getPosition(bindingPattern))
+		}
+		return nil, false
+	}
+	// The variables of a binding pattern take the declaration's qualifiers
+	name, pattern, ok := n.transformDeclaredBindingPattern(bindingPattern, pos, flags)
 	if !ok || !n.expectOptionalToken(cst.GetModuleVariableDeclarationEqualsToken(n.unit, moduleVariableDeclarationNode)) {
 		return nil, false
+	}
+	if pattern != nil {
+		// The root holds the initializer's value: nothing may assign it, and no other module may refer to it
+		flags = flags&^model.FlagPublic | model.FlagFinal
 	}
 	var expr ast.BLangActionOrExpression
 	if initializer := cst.GetModuleVariableDeclarationInitializer(n.unit, moduleVariableDeclarationNode); initializer.IsPresent() {
@@ -2208,15 +2229,24 @@ func (n *nodeBuilder) transformModuleVariableDeclaration(moduleVariableDeclarati
 	if !n.expectToken(cst.GetModuleVariableDeclarationSemicolonToken(n.unit, moduleVariableDeclarationNode)) {
 		return nil, false
 	}
-	simpleVar := ast.NewBLangVariable(pos, nameNode.Name, typeNode, expr, isDeclaredWithVar, flags)
+	simpleVar := ast.NewBLangVariable(pos, name, typeNode, expr, isDeclaredWithVar, flags)
 	simpleVar.SetPosition(pos)
+	def := newModuleVariableDef(simpleVar)
+	def.Pattern = pattern
 
 	if simpleVar.IsDeclaredWithVar && simpleVar.TypeNode() == nil && simpleVar.Expr == nil {
 		n.cx.SyntaxError("var-declared module variable must have an initializer expression for type inference", pos)
-		return simpleVar, true
+		return def, true
 	}
 	applyMetadata(metadata, simpleVar)
-	return simpleVar, true
+	return def, true
+}
+
+// newModuleVariableDef wraps a module variable or constant in the definition the module holds it as.
+func newModuleVariableDef(variable *ast.BLangVariable) *ast.BLangVariableDef {
+	def := &ast.BLangVariableDef{Var: variable}
+	def.SetPosition(variable.GetPosition())
+	return def
 }
 
 // configurableInitializer returns the initializer of a configurable variable: `?` as it is,
@@ -2482,7 +2512,7 @@ func (n *nodeBuilder) transformEnumDeclaration(enumDeclarationNode cst.Node) (*a
 		return nil, false
 	}
 	for _, constantNode := range constants {
-		n.currentCompUnit.AddTopLevelNode(constantNode)
+		n.currentCompUnit.AddTopLevelNode(newModuleVariableDef(constantNode))
 	}
 
 	flags := model.FlagEnum
@@ -2509,6 +2539,7 @@ func (n *nodeBuilder) transformEnumDeclaration(enumDeclarationNode cst.Node) (*a
 		n.cx.SyntaxError("missing enum member", typeDef.Name.GetPosition())
 	}
 
+	addAnnotationAttachments(metadata.annotations, typeDef)
 	return typeDef, true
 }
 
@@ -2724,7 +2755,7 @@ func (n *nodeBuilder) createResourceMethodNode(funcDef cst.Node) (*ast.BLangReso
 	if !ok || !n.expectToken(cst.GetFunctionDefinitionFunctionKeyword(n.unit, funcDef)) {
 		return nil, false
 	}
-	name := n.transformIdentifier(cst.GetFunctionDefinitionFunctionName(n.unit, funcDef))
+	name := n.transformIdentifierWith(cst.GetFunctionDefinitionFunctionName(n.unit, funcDef), unescapeIdentifier, underscoreKeywordMessage)
 	segments, ok := n.createResourcePathSegments(cst.GetFunctionDefinitionRelativeResourcePath(n.unit, funcDef))
 	if !ok {
 		return nil, false
@@ -2762,7 +2793,7 @@ func (n *nodeBuilder) createResourcePathSegments(pathNodes cst.Node) ([]ast.BLan
 			switch node.Kind() {
 			case cst.SLASH_TOKEN, cst.DOT_TOKEN:
 			case cst.IDENTIFIER_TOKEN:
-				seg := ast.BLangResourcePathSegment{Kind: ast.ResourcePathSegmentName, Name: n.unit.Text(node)}
+				seg := ast.BLangResourcePathSegment{Kind: ast.ResourcePathSegmentName, Name: resourceNameValue(n.unit.Text(node))}
 				seg.SetPosition(n.getPosition(node))
 				segments = append(segments, seg)
 			default:
@@ -2806,31 +2837,40 @@ func (n *nodeBuilder) getBLangVariableNode(bindingPattern cst.Node, varPos diagn
 	}
 }
 
-func (n *nodeBuilder) transformAssignmentStatement(assignmentStatementNode cst.Node) (*ast.BLangAssignment, bool) {
+func (n *nodeBuilder) transformAssignmentStatement(assignmentStatementNode cst.Node) (ast.StatementNode, bool) {
 	if !n.expectNode(assignmentStatementNode) {
 		return nil, false
 	}
 	varRef := cst.GetAssignmentStatementVarRef(n.unit, assignmentStatementNode)
+	var pattern ast.BindingPatternNode
+	var lhsExpr ast.LExpr
 	if kind := varRef.Kind(); kind == cst.LIST_BINDING_PATTERN || kind == cst.MAPPING_BINDING_PATTERN || kind == cst.ERROR_BINDING_PATTERN {
-		if (varRef.IsPresent() && !varRef.IsToken()) && !n.expectNode(varRef) {
+		var ok bool
+		if pattern, ok = n.transformBindingPattern(varRef, patternMode{assign: true}); !ok {
 			return nil, false
 		}
-		if !n.expectSignificantToken(cst.GetAssignmentStatementEqualsToken(n.unit, assignmentStatementNode)) {
-			return nil, false
-		}
-		n.unimplemented("binding-pattern assignment is not implemented", varRef)
-		return nil, false
+	} else {
+		lhsExpr = n.transformExpr(varRef).(ast.LExpr)
 	}
-
-	lhsExpr := n.transformExpr(varRef).(ast.LExpr)
-	if !n.expectToken(cst.GetAssignmentStatementEqualsToken(n.unit, assignmentStatementNode)) {
+	expectEquals := n.expectToken
+	if pattern != nil {
+		// The parser takes `error();` as a destructuring assignment with no `=` and no right-hand side
+		expectEquals = n.expectSignificantToken
+	}
+	if !expectEquals(cst.GetAssignmentStatementEqualsToken(n.unit, assignmentStatementNode)) {
 		return nil, false
 	}
 	rhsExpr := n.transformActionOrExpr(cst.GetAssignmentStatementExpression(n.unit, assignmentStatementNode))
 	if !n.expectToken(cst.GetAssignmentStatementSemicolonToken(n.unit, assignmentStatementNode)) {
 		return nil, false
 	}
-	return ast.NewBLangAssignment(n.getPosition(assignmentStatementNode), lhsExpr, rhsExpr), true
+	pos := n.getPosition(assignmentStatementNode)
+	if pattern != nil {
+		destructuring := &ast.BLangDestructuringAssignment{Pattern: pattern, Expr: rhsExpr}
+		destructuring.SetPosition(pos)
+		return destructuring, true
+	}
+	return ast.NewBLangAssignment(pos, lhsExpr, rhsExpr), true
 }
 
 func (n *nodeBuilder) transformCompoundAssignmentStatement(compoundAssignmentStmtNode cst.Node) (*ast.BLangCompoundAssignment, bool) {
@@ -2913,7 +2953,11 @@ func (n *nodeBuilder) createBLangVarDef(location diagnostics.Location, typedBind
 	} else if !n.transformVarTypeKeyword(typeDesc) {
 		return nil, false
 	}
-	variable, ok := n.getBLangVariableNode(cst.GetTypedBindingPatternBindingPattern(n.unit, typedBindingPattern), location)
+	var flags model.Flag
+	if finalKeyword.IsPresent() {
+		flags |= model.FlagFinal
+	}
+	name, pattern, ok := n.transformDeclaredBindingPattern(cst.GetTypedBindingPatternBindingPattern(n.unit, typedBindingPattern), location, flags)
 	if !ok {
 		return nil, false
 	}
@@ -2921,15 +2965,308 @@ func (n *nodeBuilder) createBLangVarDef(location diagnostics.Location, typedBind
 	if !ok {
 		return nil, false
 	}
-	var flags model.Flag
-	if finalKeyword.IsPresent() {
-		flags |= model.FlagFinal
-	}
-	variable = ast.NewBLangVariable(location, variable.Name, typeNode, expr, declaredWithVar, flags)
+	variable := ast.NewBLangVariable(location, name, typeNode, expr, declaredWithVar, flags)
 	variable.SetPosition(location)
-	bLVarDef := &ast.BLangVariableDef{Var: variable}
+	bLVarDef := &ast.BLangVariableDef{Var: variable, Pattern: pattern}
 	bLVarDef.SetPosition(location)
 	return bLVarDef, true
+}
+
+// transformDeclaredBindingPattern returns the name of the variable a declaration defines and the pattern it binds:
+// for a capture or wildcard binding pattern, the declared name and no pattern; for any other binding pattern, a new
+// `$bp$N` root and the pattern, whose variables get flags.
+func (n *nodeBuilder) transformDeclaredBindingPattern(bindingPattern cst.Node, location diagnostics.Location, flags model.Flag) (ast.IdentifierNode, ast.BindingPatternNode, bool) {
+	if kind := cst.TypeOf(bindingPattern.Kind()); kind == cst.TypeCaptureBindingPatternNode || kind == cst.TypeWildcardBindingPatternNode {
+		variable, ok := n.getBLangVariableNode(bindingPattern, location)
+		if !ok {
+			return nil, nil, false
+		}
+		return variable.Name, nil, true
+	}
+	pattern, ok := n.transformBindingPattern(bindingPattern, patternMode{flags: flags})
+	if !ok {
+		return nil, nil, false
+	}
+	rootName := n.cx.GetNextBindingPatternRootName(n.PackageID)
+	rootIdent := ast.NewBLangIdentifier(n.getPosition(bindingPattern), rootName, rootName)
+	return &rootIdent, pattern, true
+}
+
+// patternMode says what the captures and rests of a binding pattern bind.
+type patternMode struct {
+	// assign is set for a destructuring assignment, whose captures and rests refer to existing variables;
+	// otherwise each declares a new variable.
+	assign bool
+	// flags are the flags of each variable a declaration's pattern declares.
+	flags model.Flag
+}
+
+// transformBindingPattern builds the binding pattern of a declaration or a destructuring assignment, as mode says.
+func (n *nodeBuilder) transformBindingPattern(bindingPattern cst.Node, mode patternMode) (ast.BindingPatternNode, bool) {
+	if !n.expectNode(bindingPattern) {
+		return nil, false
+	}
+	pos := n.getPosition(bindingPattern)
+	switch cst.TypeOf(bindingPattern.Kind()) {
+	case cst.TypeWildcardBindingPatternNode:
+		return n.transformWildcardBindingPattern(bindingPattern)
+	case cst.TypeCaptureBindingPatternNode:
+		nameToken := cst.GetCaptureBindingPatternVariableName(n.unit, bindingPattern)
+		capture := &ast.BLangCaptureBindingPattern{}
+		capture.SetPosition(pos)
+		if !mode.assign {
+			capture.Var = ast.NewBLangVariable(pos, n.transformIdentifier(nameToken), nil, nil, false, mode.flags)
+			return capture, true
+		}
+		ref, ok := n.createVarRef(nameToken)
+		capture.Ref = ref
+		return capture, ok
+	case cst.TypeListBindingPatternNode:
+		if !n.expectToken(cst.GetListBindingPatternOpenBracket(n.unit, bindingPattern)) {
+			return nil, false
+		}
+		list := &ast.BLangListBindingPattern{}
+		list.SetPosition(pos)
+		members := cst.GetListBindingPatternBindingPatterns(n.unit, bindingPattern)
+		var ok bool
+		list.Members, list.Rest, ok = transformPatternMembers(n, members, mode, n.transformBindingPattern)
+		if !ok || !n.expectToken(cst.GetListBindingPatternCloseBracket(n.unit, bindingPattern)) {
+			return nil, false
+		}
+		return list, true
+	case cst.TypeMappingBindingPatternNode:
+		return n.transformMappingBindingPattern(bindingPattern, mode)
+	case cst.TypeErrorBindingPatternNode:
+		return n.transformErrorBindingPattern(bindingPattern, mode)
+	case cst.TypeRestBindingPatternNode:
+		n.unimplemented("binding pattern is not implemented", bindingPattern)
+		return nil, false
+	default:
+		n.internalError("syntax kind is not a valid binding pattern", bindingPattern)
+		return nil, false
+	}
+}
+
+// transformErrorBindingPattern builds the error binding pattern of a declaration or a destructuring assignment, as
+// mode says.
+func (n *nodeBuilder) transformErrorBindingPattern(bindingPattern cst.Node, mode patternMode) (*ast.BLangErrorBindingPattern, bool) {
+	if bindingPattern.HasDiagnostics() {
+		// The parser hangs an argument out of place on the token before it; report it where it is
+		n.reportDiagnosticSites(bindingPattern)
+		return nil, false
+	}
+	if !n.expectToken(cst.GetErrorBindingPatternErrorKeyword(n.unit, bindingPattern)) {
+		return nil, false
+	}
+	pos := n.getPosition(bindingPattern)
+	errorPattern := &ast.BLangErrorBindingPattern{}
+	errorPattern.SetPosition(pos)
+	if typeRef := cst.GetErrorBindingPatternTypeReference(n.unit, bindingPattern); typeRef.IsPresent() {
+		var ok bool
+		if errorPattern.TypeRef, ok = n.transformTypeReferenceName(typeRef); !ok {
+			return nil, false
+		}
+	}
+	if !n.expectToken(cst.GetErrorBindingPatternOpenParenthesis(n.unit, bindingPattern)) {
+		return nil, false
+	}
+	args := cst.GetErrorBindingPatternArgListBindingPatterns(n.unit, bindingPattern)
+	positional := 0
+	for arg, separator := range n.unit.Separated(args) {
+		if !n.expectOptionalToken(separator) {
+			return nil, false
+		}
+		if errorPattern.Rest != nil {
+			n.rejectNode(arg, "binding pattern after a rest binding pattern")
+			return nil, false
+		}
+		kind := cst.TypeOf(arg.Kind())
+		if kind == cst.TypeNamedArgBindingPatternNode {
+			field, ok := n.transformNamedArgBindingPattern(arg, mode)
+			if !ok {
+				return nil, false
+			}
+			errorPattern.Fields = append(errorPattern.Fields, field)
+			continue
+		}
+		if kind == cst.TypeRestBindingPatternNode {
+			var ok bool
+			errorPattern.Rest, ok = n.transformRestBindingPattern(arg, mode)
+			if !ok {
+				return nil, false
+			}
+			continue
+		}
+		simple := kind == cst.TypeCaptureBindingPatternNode || kind == cst.TypeWildcardBindingPatternNode
+		// The parser converts an error constructor nested in a destructuring pattern without checking its
+		// arguments, as in `[error(m, c, x)] = l;` or `[error(error(m))] = l;`
+		if len(errorPattern.Fields) > 0 || positional > 1 || !simple && (positional == 0 || kind != cst.TypeErrorBindingPatternNode) {
+			if n.expectNode(arg) {
+				n.cx.SyntaxError("binding pattern not allowed", n.getPosition(arg))
+			}
+			return nil, false
+		}
+		argPattern, ok := n.transformBindingPattern(arg, mode)
+		if !ok {
+			return nil, false
+		}
+		if positional == 0 {
+			errorPattern.Message = argPattern
+		} else {
+			errorPattern.Cause = argPattern
+		}
+		positional++
+	}
+	if !n.expectToken(cst.GetErrorBindingPatternCloseParenthesis(n.unit, bindingPattern)) {
+		return nil, false
+	}
+	if errorPattern.Message == nil {
+		// `error(f = p)` matches any message
+		wildcard := &ast.BLangWildCardBindingPattern{}
+		wildcard.SetPosition(pos)
+		errorPattern.Message = wildcard
+	}
+	return errorPattern, true
+}
+
+// transformNamedArgBindingPattern builds a detail field of an error binding pattern: `name = pattern`.
+func (n *nodeBuilder) transformNamedArgBindingPattern(arg cst.Node, mode patternMode) (*ast.BLangNamedArgBindingPattern, bool) {
+	if !n.expectNode(arg) || !n.expectToken(cst.GetNamedArgBindingPatternEqualsToken(n.unit, arg)) {
+		return nil, false
+	}
+	name, ok := n.createBLangIdentifier(cst.GetNamedArgBindingPatternArgName(n.unit, arg))
+	if !ok {
+		return nil, false
+	}
+	field := &ast.BLangNamedArgBindingPattern{ArgName: &name}
+	field.SetPosition(n.getPosition(arg))
+	field.BindingPattern, ok = n.transformBindingPattern(cst.GetNamedArgBindingPatternBindingPattern(n.unit, arg), mode)
+	return field, ok
+}
+
+// transformMappingBindingPattern builds the mapping binding pattern of a declaration or a destructuring assignment,
+// as mode says.
+func (n *nodeBuilder) transformMappingBindingPattern(bindingPattern cst.Node, mode patternMode) (*ast.BLangMappingBindingPattern, bool) {
+	if !n.expectToken(cst.GetMappingBindingPatternOpenBrace(n.unit, bindingPattern)) {
+		return nil, false
+	}
+	mapping := &ast.BLangMappingBindingPattern{}
+	mapping.SetPosition(n.getPosition(bindingPattern))
+	fields := cst.GetMappingBindingPatternFieldBindingPatterns(n.unit, bindingPattern)
+	var ok bool
+	mapping.Fields, mapping.Rest, ok = transformPatternMembers(n, fields, mode, n.transformFieldBindingPattern)
+	if !ok || !n.expectToken(cst.GetMappingBindingPatternCloseBrace(n.unit, bindingPattern)) {
+		return nil, false
+	}
+	return mapping, true
+}
+
+// transformFieldBindingPattern builds a field of a mapping binding pattern: `name: pattern`, or `name`, which binds
+// the field to the variable of the same name.
+func (n *nodeBuilder) transformFieldBindingPattern(field cst.Node, mode patternMode) (*ast.BLangFieldBindingPattern, bool) {
+	if !n.expectNode(field) {
+		return nil, false
+	}
+	nameRef := cst.GetFieldBindingPatternFullVariableName(n.unit, field)
+	if cst.TypeOf(nameRef.Kind()) != cst.TypeSimpleNameReferenceNode {
+		n.rejectNode(nameRef, "field binding pattern name is not a name")
+		return nil, false
+	}
+	nameToken := cst.GetSimpleNameReferenceName(n.unit, nameRef)
+	if nameToken.Kind() != cst.IDENTIFIER_TOKEN {
+		// The parser takes `{"a": x}` in a destructuring assignment as a binding pattern
+		if n.expectToken(nameToken) {
+			n.cx.SyntaxError("field binding pattern name must be an identifier", n.getPosition(nameToken))
+		}
+		return nil, false
+	}
+	fieldName, ok := n.createBLangIdentifier(nameToken)
+	if !ok {
+		return nil, false
+	}
+	fieldPattern := &ast.BLangFieldBindingPattern{FieldName: fieldName}
+	fieldPattern.SetPosition(n.getPosition(field))
+	if valuePattern := cst.GetFieldBindingPatternFullBindingPattern(n.unit, field); valuePattern.IsPresent() {
+		if !n.expectToken(cst.GetFieldBindingPatternFullColon(n.unit, field)) {
+			return nil, false
+		}
+		fieldPattern.Pattern, ok = n.transformBindingPattern(valuePattern, mode)
+		return fieldPattern, ok
+	}
+	// The varname form `{x}` means `{x: x}`
+	capture := &ast.BLangCaptureBindingPattern{}
+	pos := n.getPosition(nameRef)
+	capture.SetPosition(pos)
+	if mode.assign {
+		capture.Ref, ok = n.createVarRef(nameRef)
+	} else {
+		name := fieldName
+		capture.Var = ast.NewBLangVariable(pos, &name, nil, nil, false, mode.flags)
+	}
+	fieldPattern.Pattern = capture
+	return fieldPattern, ok
+}
+
+// transformRestBindingPattern builds the rest binding pattern of a declaration or a destructuring assignment, as
+// mode says.
+func (n *nodeBuilder) transformRestBindingPattern(restBindingPattern cst.Node, mode patternMode) (*ast.BLangRestBindingPattern, bool) {
+	if !n.expectNode(restBindingPattern) || !n.expectToken(cst.GetRestBindingPatternEllipsisToken(n.unit, restBindingPattern)) {
+		return nil, false
+	}
+	nameRef := cst.GetRestBindingPatternVariableName(n.unit, restBindingPattern)
+	if cst.TypeOf(nameRef.Kind()) != cst.TypeSimpleNameReferenceNode {
+		n.rejectNode(nameRef, "rest binding pattern variable is not a name")
+		return nil, false
+	}
+	rest := &ast.BLangRestBindingPattern{}
+	rest.SetPosition(n.getPosition(restBindingPattern))
+	if mode.assign {
+		ref, ok := n.createVarRef(nameRef)
+		rest.Ref = ref
+		return rest, ok
+	}
+	if !n.expectNode(nameRef) {
+		return nil, false
+	}
+	name := n.transformIdentifier(cst.GetSimpleNameReferenceName(n.unit, nameRef))
+	rest.Var = ast.NewBLangVariable(n.getPosition(nameRef), name, nil, nil, false, mode.flags)
+	return rest, true
+}
+
+// transformPatternMembers builds the members of a list or mapping binding pattern with transform, and the rest
+// binding pattern that may end them.
+func transformPatternMembers[T any](n *nodeBuilder, members cst.Node, mode patternMode,
+	transform func(cst.Node, patternMode) (T, bool),
+) ([]T, *ast.BLangRestBindingPattern, bool) {
+	var patterns []T
+	var rest *ast.BLangRestBindingPattern
+	for member, separator := range n.unit.Separated(members) {
+		if rest != nil {
+			// The parser accepts `[...r, a] = l;` and `{...r, a} = m;`, which the grammar does not allow
+			if n.expectNode(member) {
+				n.cx.SyntaxError("rest binding pattern must be the last binding pattern", n.getPosition(member))
+			}
+			return nil, nil, false
+		}
+		var ok bool
+		if cst.TypeOf(member.Kind()) == cst.TypeRestBindingPatternNode {
+			rest, ok = n.transformRestBindingPattern(member, mode)
+		} else {
+			var pattern T
+			pattern, ok = transform(member, mode)
+			patterns = append(patterns, pattern)
+		}
+		if !ok || !n.expectOptionalToken(separator) {
+			return nil, nil, false
+		}
+	}
+	if count := n.unit.Len(members); count%2 == 0 && count > 0 {
+		// The parser accepts a trailing comma in a destructuring assignment, as in `[a, b,] = l;`, which the
+		// grammar does not allow
+		n.cx.SyntaxError("missing identifier", n.getPosition(n.unit.At(members, count-1)))
+		return nil, nil, false
+	}
+	return patterns, rest, true
 }
 
 func (n *nodeBuilder) transformBlockStatement(blockStatementNode cst.Node) (*ast.BLangBlockStmt, bool) {
@@ -4030,11 +4367,57 @@ func (n *nodeBuilder) transformTypeCastExpression(typeCastExpression cst.Node) (
 }
 
 func (n *nodeBuilder) transformTableConstructorExpression(tableConstructorExpression cst.Node) (ast.BLangExpression, bool) {
-	if !n.expectNode(tableConstructorExpression) {
+	if !n.expectNode(tableConstructorExpression) || !n.expectToken(cst.GetTableConstructorExpressionTableKeyword(n.unit, tableConstructorExpression)) {
 		return nil, false
 	}
-	n.unimplemented("transformTableConstructorExpression unimplemented", tableConstructorExpression)
-	return nil, false
+	tableConstructor := &ast.BLangTableConstructorExpr{}
+	if keySpecifier := cst.GetTableConstructorExpressionKeySpecifier(n.unit, tableConstructorExpression); keySpecifier.IsPresent() {
+		fields, ok := n.transformKeySpecifier(keySpecifier)
+		if !ok {
+			return nil, false
+		}
+		tableConstructor.HasKeySpecifier = true
+		tableConstructor.KeySpecifier = fields
+	}
+	addRow := func(row cst.Node) bool {
+		if cst.TypeOf(row.Kind()) != cst.TypeMappingConstructorExpressionNode {
+			n.rejectNode(row, fmt.Sprintf("unexpected table row kind: %v", row.Kind()))
+			return false
+		}
+		mappingConstructor, ok := n.transformMappingConstructorExpression(row)
+		if !ok {
+			return false
+		}
+		tableConstructor.Rows = append(tableConstructor.Rows, mappingConstructor)
+		return true
+	}
+	if !n.buildDelimitedSeparatedList(tableConstructor, tableConstructorExpression,
+		cst.GetTableConstructorExpressionOpenBracket(n.unit, tableConstructorExpression),
+		cst.GetTableConstructorExpressionRows(n.unit, tableConstructorExpression),
+		cst.GetTableConstructorExpressionCloseBracket(n.unit, tableConstructorExpression), addRow) {
+		return nil, false
+	}
+	return tableConstructor, true
+}
+
+// transformKeySpecifier returns the field names of a `key(a, b)` key specifier, in order.
+func (n *nodeBuilder) transformKeySpecifier(keySpecifier cst.Node) ([]string, bool) {
+	if !n.expectNode(keySpecifier) || !n.expectToken(cst.GetKeySpecifierKeyKeyword(n.unit, keySpecifier)) ||
+		!n.expectToken(cst.GetKeySpecifierOpenParenToken(n.unit, keySpecifier)) {
+		return nil, false
+	}
+	fields := []string{}
+	for fieldName, separator := range n.unit.Separated(cst.GetKeySpecifierFieldNames(n.unit, keySpecifier)) {
+		identifier, ok := n.createBLangIdentifier(fieldName)
+		if !ok || !n.expectOptionalToken(separator) {
+			return nil, false
+		}
+		fields = append(fields, identifier.Value)
+	}
+	if !n.expectToken(cst.GetKeySpecifierCloseParenToken(n.unit, keySpecifier)) {
+		return nil, false
+	}
+	return fields, true
 }
 
 func (n *nodeBuilder) transformLetExpression(letExpression cst.Node) (ast.BLangExpression, bool) {
@@ -4375,6 +4758,8 @@ func (n *nodeBuilder) yieldXMLTemplateText(token cst.Node, yield xmlTemplateYiel
 	if !n.expectSignificantToken(token) {
 		return yield(xmlTemplateToken{}, xmlTemplateFailure)
 	}
+	// The runtime XML parser expands the references; this only reports the ones that are not well-formed.
+	_ = n.decodeXMLReferences(token)
 	return yield(newXMLTemplateTextToken(n.unit.Text(token)), nil)
 }
 
@@ -5029,7 +5414,7 @@ func (n *nodeBuilder) transformXMLText(xMLTextNode cst.Node) (*ast.BLangXMLTextL
 	if !n.expectSignificantToken(content) {
 		return nil, false
 	}
-	text.Body = n.unit.Text(content)
+	text.Body = n.decodeXMLReferences(content)
 	return text, true
 }
 
@@ -5072,7 +5457,7 @@ func (n *nodeBuilder) transformXMLAttributeValue(xMLAttributeValue cst.Node) (*a
 		if !n.expectSignificantToken(tok) {
 			return nil, false
 		}
-		b.WriteString(n.unit.Text(tok))
+		b.WriteString(n.decodeXMLReferences(tok))
 	}
 	if !n.expectToken(cst.GetXMLAttributeValueEndQuote(n.unit, xMLAttributeValue)) {
 		return nil, false
@@ -5892,8 +6277,31 @@ func (n *nodeBuilder) transformByteArrayLiteral(byteArrayLiteralNode cst.Node) (
 	if !n.expectNode(byteArrayLiteralNode) {
 		return nil, false
 	}
-	n.unimplemented("transformByteArrayLiteral unimplemented", byteArrayLiteralNode)
-	return nil, false
+	// Invalid content is moved into the start backtick's minutiae, so expectNode does not see its diagnostic.
+	if byteArrayLiteralNode.HasDiagnostics() {
+		n.reportDiagnosticSites(byteArrayLiteralNode)
+		return nil, false
+	}
+	content := strings.Map(func(r rune) rune {
+		switch r {
+		case '\t', '\n', '\r', ' ':
+			return -1
+		}
+		return r
+	}, n.unit.Text(cst.GetByteArrayLiteralContent(n.unit, byteArrayLiteralNode)))
+	var bytes []byte
+	var err error
+	if cst.GetByteArrayLiteralType(n.unit, byteArrayLiteralNode).Kind() == cst.BASE16_KEYWORD {
+		bytes, err = hex.DecodeString(content)
+	} else {
+		bytes, err = base64.StdEncoding.DecodeString(content)
+	}
+	if err != nil {
+		n.internalError(fmt.Sprintf("invalid byte array literal content: %v", err), byteArrayLiteralNode)
+		return nil, false
+	}
+	return ast.NewBLangLiteral(n.getPosition(byteArrayLiteralNode), ast.LiteralKindByteArray, bytes,
+		n.unit.SourceText(byteArrayLiteralNode), false), true
 }
 
 func (n *nodeBuilder) transformRequiredExpression(requiredExpression cst.Node) (ast.BLangExpression, bool) {
@@ -6203,7 +6611,7 @@ func (n *nodeBuilder) transformClientResourceAccessAction(node cst.Node) (*ast.B
 		if !n.expectNode(methodName) || !n.expectToken(nameTok) {
 			return nil, false
 		}
-		action.MethodName = n.unit.Text(nameTok)
+		action.MethodName = resourceNameValue(n.unit.Text(nameTok))
 	}
 	nameID := &ast.BLangIdentifier{Value: action.MethodName}
 	nameID.SetPosition(action.GetPosition())
@@ -6252,7 +6660,7 @@ func (n *nodeBuilder) createResourceAccessSegment(node cst.Node) (ast.BLangResou
 			n.cx.InternalError(fmt.Sprintf("unexpected resource access segment kind: %v", node.Kind()), n.getPosition(node))
 			return ast.BLangResourceAccessSegment{}, false
 		}
-		seg := ast.BLangResourceAccessSegment{Kind: ast.ResourceAccessSegmentName, Name: n.unit.Text(node)}
+		seg := ast.BLangResourceAccessSegment{Kind: ast.ResourceAccessSegmentName, Name: resourceNameValue(n.unit.Text(node))}
 		seg.SetPosition(n.getPosition(node))
 		return seg, true
 	default:
@@ -6441,7 +6849,7 @@ func (n *nodeBuilder) addObjectTypeMethod(objectType *ast.BLangObjectType, metho
 	case ast.ObjectMemberKindRemoteMethod:
 		methodName = model.RemoteMethodName(methodName)
 	case ast.ObjectMemberKindResourceMethod:
-		accessor = methodName
+		accessor = unescapeIdentifier(methodName)
 		methodName = model.ResourceMethodName(accessor, resourceIndex)
 	case ast.ObjectMemberKindField, ast.ObjectMemberKindMethod:
 		// Ordinary methods keep their source name.
@@ -6801,11 +7209,40 @@ func (n *nodeBuilder) transformStreamTypeDescriptor(streamTypeDescriptorNode cst
 }
 
 func (n *nodeBuilder) transformTableTypeDescriptor(tableTypeDescriptorNode cst.Node) (ast.BType, bool) {
-	if !n.expectNode(tableTypeDescriptorNode) {
+	if !n.expectNode(tableTypeDescriptorNode) || !n.expectToken(cst.GetTableTypeDescriptorTableKeywordToken(n.unit, tableTypeDescriptorNode)) {
 		return nil, false
 	}
-	n.unimplemented("transformTableTypeDescriptor unimplemented", tableTypeDescriptorNode)
-	return nil, false
+	row, ok := n.transformTypeParameter(cst.GetTableTypeDescriptorRowTypeParameterNode(n.unit, tableTypeDescriptorNode))
+	if !ok {
+		return nil, false
+	}
+	tableType := &ast.BLangTableType{Row: ast.TypeData{TypeDescriptor: row}}
+	if keyConstraint := cst.GetTableTypeDescriptorKeyConstraintNode(n.unit, tableTypeDescriptorNode); keyConstraint.IsPresent() {
+		switch cst.TypeOf(keyConstraint.Kind()) {
+		case cst.TypeKeySpecifierNode:
+			fields, ok := n.transformKeySpecifier(keyConstraint)
+			if !ok {
+				return nil, false
+			}
+			tableType.SetKeySpecifier()
+			tableType.KeySpecifier = fields
+		case cst.TypeKeyTypeConstraintNode:
+			if !n.expectNode(keyConstraint) || !n.expectToken(cst.GetKeyTypeConstraintKeyKeywordToken(n.unit, keyConstraint)) {
+				return nil, false
+			}
+			key, ok := n.transformTypeParameter(cst.GetKeyTypeConstraintTypeParameterNode(n.unit, keyConstraint))
+			if !ok {
+				return nil, false
+			}
+			tableType.SetKeyConstraint()
+			tableType.KeyConstraint = ast.TypeData{TypeDescriptor: key}
+		default:
+			n.rejectNode(keyConstraint, fmt.Sprintf("unexpected table key constraint kind: %v", keyConstraint.Kind()))
+			return nil, false
+		}
+	}
+	tableType.SetPosition(n.getPosition(tableTypeDescriptorNode))
+	return tableType, true
 }
 
 func (n *nodeBuilder) transformFunctionTypeDescriptor(functionTypeDescriptorNode cst.Node) (*ast.BLangFunctionType, bool) {

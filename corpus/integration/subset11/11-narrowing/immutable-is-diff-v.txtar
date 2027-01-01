@@ -1,0 +1,5 @@
+-- stdout --
+int a
+int b
+int error("m",code="c")
+-- stderr --

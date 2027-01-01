@@ -10,12 +10,12 @@ main() -> nil{
   bb1 {
     %6 = newMap {| f: {| a: {| b: nil|..., xs: [int...], never... |}, never... |}|{| a: {| b: nil|..., xs: [int...], never... |}, s: string, never... |}, never... |}{} defaults{f=$anon/.:$default$2}
     b = %6;
-    %9 = ConstantLoad xs
-    %11 = ConstantLoad a
-    %13 = ConstantLoad f
-    %12 = b[%13];
-    %10 = %12[%11];
-    %8 = %10[%9];
+    %11 = ConstantLoad f
+    %10 = b[%11];
+    %12 = ConstantLoad a
+    %9 = %10[%12];
+    %13 = ConstantLoad xs
+    %8 = %9[%13];
     %14 = println(%8) -> bb2;
   }
   bb2 {

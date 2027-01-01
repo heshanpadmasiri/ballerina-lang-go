@@ -27,7 +27,7 @@ import (
 )
 
 // validateListConstructor validates members against the inherent list type
-// type resolution selected, and that unfilled fixed members have fillers.
+// type resolution selected.
 func validateListConstructor(cx scope.Context, e *ast.BLangListConstructorExpr, expected semtypes.SemType) (scope.Facts, bool) {
 	lat := e.AtomicType
 	members := scope.AllFacts
@@ -56,72 +56,40 @@ func validateListConstructor(cx scope.Context, e *ast.BLangListConstructorExpr, 
 		}
 	}
 	f := scope.Either(scope.FactsOfType(cx, e), members)
-	tyCtx := cx.TyCtx()
-	for i := memberIndex; i < lat.FixedLength(); i++ {
-		memberTy := lat.MemberAtInnerVal(i)
-		filler, ok := semtypes.FillerValue(tyCtx, memberTy)
-		if !ok || !fillerAvailable(cx, filler) {
-			cx.SemanticErr(semcommon.FormatMissingFillerMessage(tyCtx, i, memberTy), e.GetPosition())
-			return f, false
-		}
-	}
 	if !validateResolvedType(cx, e, expected) {
 		return f, false
 	}
 	return f, true
 }
 
-// fillerAvailable reports whether every object filler within f can be built by
-// `new T()` (§5.9.1): ClassInitFunctionType is ok, its parameter list accepts the
-// empty argument list, and its return type for that list contains no error.
-// It recurses through ListFiller.Members; other fillers are available.
-func fillerAvailable(cx scope.Context, f semtypes.Filler) bool {
-	switch f := f.(type) {
-	case semtypes.ObjectFiller:
-		tyCtx := cx.TyCtx()
-		initFnTy, ok := cx.CompilerCtx().ClassInitFunctionType(tyCtx, f.Type)
-		return ok && initAcceptsNoArgs(tyCtx, cx.CompilerCtx().GetTypeEnv(), initFnTy)
-	case semtypes.ListFiller:
-		for _, member := range f.Members {
-			if !fillerAvailable(cx, member) {
-				return false
-			}
+// validateTableConstructor validates each row against the row type of the inherent table type type resolution
+// selected. A table constructor is isolated only if all its rows are (spec 6.2.6).
+func validateTableConstructor(cx scope.Context, e *ast.BLangTableConstructorExpr, expected semtypes.SemType) (scope.Facts, bool) {
+	rowTy := semtypes.TableRowType(cx.TyCtx(), e.Type())
+	rows := scope.AllFacts
+	for _, row := range e.Rows {
+		rowFacts, ok := validateMappingConstructor(cx, row, rowTy)
+		if !ok {
+			return scope.NoFacts, false
 		}
-		return true
-	default:
-		return true
+		rows = scope.Meet(rows, rowFacts)
 	}
-}
-
-// initAcceptsNoArgs reports whether an init method of type initFnTy accepts the
-// empty argument list and its return type for that list contains no error.
-func initAcceptsNoArgs(tyCtx semtypes.Context, env semtypes.Env, initFnTy semtypes.SemType) bool {
-	ld := semtypes.NewListDefinition()
-	emptyArgList := ld.Define(env, nil)
-	paramListTy := semtypes.FunctionParamListType(tyCtx, initFnTy)
-	if semtypes.IsZero(paramListTy) || !semtypes.IsSubtype(tyCtx, emptyArgList, paramListTy) {
-		return false
+	f := scope.Either(scope.FactsOfType(cx, e), rows)
+	if !validateResolvedType(cx, e, expected) {
+		return f, false
 	}
-	retTy := semtypes.FunctionReturnType(tyCtx, initFnTy, emptyArgList)
-	if semtypes.IsZero(retTy) {
-		return false
-	}
-	return !semtypes.ContainsBasicType(retTy, semtypes.Error)
+	return f, true
 }
 
 // validateMappingConstructor validates field values against the inherent
-// mapping type type resolution selected: keys are unique, identifier keys
-// name a field of a record type, and required fields are present.
+// mapping type type resolution selected: keys are unique and identifier keys
+// name a field of a record type.
 func validateMappingConstructor(cx scope.Context, e *ast.BLangMappingConstructorExpr, expected semtypes.SemType) (scope.Facts, bool) {
 	mat := e.SelectedAtomicType
 	fieldNames := mat.FieldNames()
 	declared := make(map[string]struct{}, len(fieldNames))
 	for _, name := range fieldNames {
 		declared[name] = struct{}{}
-	}
-	present := make(map[string]struct{}, len(e.Fields)+len(e.FieldDefaults))
-	for _, fd := range e.FieldDefaults {
-		present[fd.FieldName] = struct{}{}
 	}
 	seen := make(map[string]struct{}, len(e.Fields))
 	values := scope.AllFacts
@@ -131,7 +99,7 @@ func validateMappingConstructor(cx scope.Context, e *ast.BLangMappingConstructor
 		case *ast.BLangMappingKeyValueField:
 			kv = field
 		case *ast.BLangMappingSpreadField:
-			operandFacts, ok := validateMappingSpreadField(cx, field, present)
+			operandFacts, ok := validateActionOrExpr(cx, field.Expr, field.Expr.Type())
 			if !ok {
 				return scope.NoFacts, false
 			}
@@ -158,11 +126,10 @@ func validateMappingConstructor(cx scope.Context, e *ast.BLangMappingConstructor
 			}
 			seen[keyName] = struct{}{}
 			_, isDeclared := declared[keyName]
-			if kv.Key.Kind == ast.MappingKeyIdentifier && len(fieldNames) > 0 && !isDeclared {
+			if kv.Key.Kind == ast.MappingKeyIdentifier && len(fieldNames) > 0 && !isDeclared && !scope.PatternImplied(cx, e) {
 				cx.SemanticErr(strings.Join([]string{"identifier '", keyName, "' cannot be used as a key for a rest field; use a string literal instead"}, ""), kv.Key.GetPosition())
 				return scope.NoFacts, false
 			}
-			present[keyName] = struct{}{}
 			valueExpected = mat.FieldInnerVal(keyName)
 			if e.IsReadonly(keyName) {
 				valueExpected = semtypes.Intersect(valueExpected, semtypes.ValReadonly)
@@ -175,37 +142,10 @@ func validateMappingConstructor(cx scope.Context, e *ast.BLangMappingConstructor
 		values = scope.Meet(values, valueFacts)
 	}
 	f := scope.Either(scope.FactsOfType(cx, e), values)
-	for _, name := range fieldNames {
-		if _, exists := present[name]; !exists && !mat.IsOptional(cx.TyCtx(), name) {
-			cx.SemanticErr(strings.Join([]string{"missing non-defaultable required record field '", name, "'"}, ""), e.GetPosition())
-			return f, false
-		}
-	}
 	if !validateResolvedType(cx, e, expected) {
 		return f, false
 	}
 	return f, true
-}
-
-// validateMappingSpreadField validates a spread operand and records the keys it is guaranteed to
-// supply in present. Type resolution has already checked what the operand can supply against the
-// inherent type.
-func validateMappingSpreadField(cx scope.Context, field *ast.BLangMappingSpreadField, present map[string]struct{}) (scope.Facts, bool) {
-	operandFacts, ok := validateActionOrExpr(cx, field.Expr, field.Expr.Type())
-	if !ok {
-		return scope.NoFacts, false
-	}
-	fields, _, ok := semtypes.AllPossibleMappingFields(cx.TyCtx(), field.Expr.Type())
-	if !ok {
-		cx.InternalErr("spread field operand is not a single mapping atom", field.Expr.GetPosition())
-		return scope.NoFacts, false
-	}
-	for _, f := range fields {
-		if !f.IsOptional {
-			present[f.Name] = struct{}{}
-		}
-	}
-	return operandFacts, true
 }
 
 // validateErrorConstructor validates the positional and named arguments of
@@ -247,7 +187,7 @@ func validateErrorConstructor(cx scope.Context, e *ast.BLangErrorConstructorExpr
 			return scope.NoFacts, false
 		}
 		seen = append(seen, name)
-		fieldTy := semtypes.MappingMemberTypeInnerValProj(tyCtx, detailTy, semtypes.StringConst(name))
+		fieldTy := semtypes.MappingMemberTypeInnerVal(tyCtx, detailTy, semtypes.StringConst(name))
 		if _, ok := validateActionOrExpr(cx, e.NamedArgs[i].Expr, fieldTy); !ok {
 			return scope.NoFacts, false
 		}
@@ -259,7 +199,7 @@ func validateErrorConstructor(cx scope.Context, e *ast.BLangErrorConstructorExpr
 		provided = append(provided, semtypes.FieldFrom(name, argTy, false, false))
 	}
 	for _, fd := range e.FieldDefaults {
-		fieldTy := semtypes.MappingMemberTypeInnerValProj(tyCtx, detailTy, semtypes.StringConst(fd.FieldName))
+		fieldTy := semtypes.MappingMemberTypeInnerVal(tyCtx, detailTy, semtypes.StringConst(fd.FieldName))
 		provided = append(provided, semtypes.FieldFrom(fd.FieldName, fieldTy, false, false))
 	}
 	providedDefn := semtypes.NewMappingDefinition()

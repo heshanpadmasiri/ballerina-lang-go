@@ -39,11 +39,13 @@ func validateStmt(cx scope.Context, stmt ast.StatementNode) {
 		// The AST builder already reported the failed statement.
 		return
 	case *ast.BLangVariableDef:
-		if ast.SymbolIsSet(stmt.Var) {
-			validateVariableDef(cx, scope.DefineLocal(cx, stmt))
+		if ast.SymbolIsSet(stmt.Var) && validateVariableDef(cx, scope.DefineLocal(cx, stmt)) {
+			validateInitializedNotNever(cx, stmt.Var)
 		}
 	case *ast.BLangAssignment:
 		validateAssignment(cx, stmt)
+	case *ast.BLangDestructuringAssignment:
+		validateDestructuringAssignment(cx, stmt)
 	case *ast.BLangCompoundAssignment:
 		validateAssignment(cx, stmt)
 	case *ast.BLangExpressionStmt:
@@ -153,7 +155,7 @@ func validateForeachVariableType(cx scope.Context, stmt *ast.BLangForeach) bool 
 }
 
 // validateForeachValueType checks the loop variable's type against the values
-// a list, mapping, XML or Iterable collection yields.
+// a list, mapping, table, XML or Iterable collection yields.
 func validateForeachValueType(cx scope.Context, stmt *ast.BLangForeach, variableType semtypes.SemType) bool {
 	tyCtx := cx.TyCtx()
 	collection := stmt.Collection
@@ -167,6 +169,8 @@ func validateForeachValueType(cx scope.Context, stmt *ast.BLangForeach, variable
 		}
 	case semtypes.IsSubtype(tyCtx, collectionType, semtypes.Mapping):
 		valueType = semtypes.MappingMemberTypeInnerVal(tyCtx, collectionType, semtypes.String)
+	case semtypes.IsSubtype(tyCtx, collectionType, semtypes.Table):
+		valueType = semtypes.TableRowType(tyCtx, collectionType)
 	case semtypes.IsSubtype(tyCtx, collectionType, semtypes.XML):
 		valueType = semtypes.XMLItemType(collectionType)
 	case semtypes.IsSubtype(tyCtx, collectionType, semtypes.String):
@@ -310,7 +314,7 @@ func validateAssignment(cx scope.Context, a ast.AssignmentNode) {
 			isolatedField = true
 		}
 	}
-	lhs, ok := dispatchTarget(cx, a.GetVariable())
+	lhs, ok := dispatchTarget(cx, a.GetVariable(), !compound)
 	if !ok {
 		return
 	}
@@ -322,30 +326,124 @@ func validateAssignment(cx scope.Context, a ast.AssignmentNode) {
 		cx.SemanticErr("value assigned to a field of an isolated object must be an isolated expression", a.GetExpression().GetPosition())
 		return
 	}
-	if ref, isVar := a.GetVariable().(*ast.BLangVarRef); isVar {
-		sym := ref.Symbol()
-		if sym.IsEmpty() {
-			cx.InternalErr("unexpected nil symbol", ref.GetPosition())
-			return
-		}
-		ctx := cx.CompilerCtx()
-		if meta, isValue := ctx.ValueSymbolMetadata(sym); isValue && meta.Final {
-			fn, inFunction := scope.EnclosingFunction(cx)
-			md, moduleVar := cx.ModuleVar(sym)
-			deferredModuleInit := !compound && inFunction && fn.IsModuleInit() && moduleVar && md.HasNoInitializer()
-			local, owner, isLocal := scope.LookupLocal(cx, sym)
-			deferredLocal := !compound && inFunction && isLocal && owner == fn.ID && local.HasNoInitializer()
-			if !deferredModuleInit && !deferredLocal {
-				cx.SemanticErr(strings.Join([]string{"cannot assign a value to final variable '", ctx.SymbolName(sym), "'"}, ""), ref.GetPosition())
-				return
-			}
-		}
-		if msg, notAssignable := common.AssignmentTargetError(ctx.SymbolKind(sym)); notAssignable {
-			cx.SemanticErr(msg, ref.GetPosition())
-			return
-		}
+	if ref, isVar := a.GetVariable().(*ast.BLangVarRef); isVar && !validateAssignedVar(cx, ref, compound) {
+		return
 	}
 	scope.ApplyAssignment(cx, a, lhs, rhs)
+}
+
+// validateAssignedVar checks that the variable ref refers to may be assigned: it is not final, unless this is its
+// one deferred initialization, and it is a variable.
+func validateAssignedVar(cx scope.Context, ref *ast.BLangVarRef, compound bool) bool {
+	sym := ref.Symbol()
+	if sym.IsEmpty() {
+		cx.InternalErr("unexpected nil symbol", ref.GetPosition())
+		return false
+	}
+	ctx := cx.CompilerCtx()
+	if meta, isValue := ctx.ValueSymbolMetadata(sym); isValue && meta.Final {
+		fn, inFunction := scope.EnclosingFunction(cx)
+		md, moduleVar := cx.ModuleVar(sym)
+		deferredModuleInit := !compound && inFunction && fn.IsModuleInit() && moduleVar && md.HasNoInitializer()
+		local, owner, isLocal := scope.LookupLocal(cx, sym)
+		deferredLocal := !compound && inFunction && isLocal && owner == fn.ID && local.HasNoInitializer()
+		if !deferredModuleInit && !deferredLocal {
+			cx.SemanticErr(strings.Join([]string{"cannot assign a value to final variable '", ctx.SymbolName(sym), "'"}, ""), ref.GetPosition())
+			return false
+		}
+	}
+	if msg, notAssignable := common.AssignmentTargetError(ctx.SymbolKind(sym)); notAssignable {
+		cx.SemanticErr(msg, ref.GetPosition())
+		return false
+	}
+	return true
+}
+
+// validateDestructuringAssignment validates each variable the pattern assigns as an assignment target, which must
+// not be an isolated module variable, and the right-hand side against the type the variables imply, then applies
+// the destructuring rules to the variables.
+func validateDestructuringAssignment(cx scope.Context, stmt *ast.BLangDestructuringAssignment) {
+	refs := ast.BindingPatternRefs(stmt.Pattern)
+	targets := make([]scope.LValue, len(refs))
+	for i, ref := range refs {
+		lhs, ok := validateTargetVar(cx, ref, true)
+		if !ok {
+			return
+		}
+		if md, moduleVar := cx.ModuleVar(ref.Symbol()); moduleVar && md.IsIsolated() {
+			cx.SemanticErr(strings.Join([]string{"destructuring assignment must not refer to isolated variable '", cx.CompilerCtx().SymbolName(ref.Symbol()), "'"}, ""), ref.GetPosition())
+			return
+		}
+		if !validateAssignedVar(cx, ref, false) {
+			return
+		}
+		targets[i] = lhs
+	}
+	implied, failed := common.ImpliedType(cx.TyCtx(), stmt.Pattern)
+	if failed != nil {
+		// Type resolution stops at a pattern whose type cannot be implied
+		cx.InternalErr("destructuring pattern implies no type", failed.GetPosition())
+		return
+	}
+	if expr, ok := stmt.Expr.(ast.BLangExpression); ok {
+		// validateMappingConstructor queries them while the right-hand side is validated
+		constructors := make(map[*ast.BLangMappingConstructorExpr]struct{})
+		patternImpliedConstructors(stmt.Pattern, expr, constructors)
+		scope.SetPatternImplied(cx, stmt, constructors)
+	}
+	_, ok := validateActionOrExpr(cx, stmt.Expr, implied)
+	scope.SetPatternImplied(cx, stmt, nil)
+	if !ok {
+		return
+	}
+	scope.ApplyDestructuring(cx, stmt, targets)
+}
+
+// patternImpliedConstructors adds to constructors each mapping constructor in expr, the value p matches, whose
+// inherent type is the type p implies: expr itself, through parentheses and conditional expressions,
+// when p is a mapping pattern, and, when p is a list or mapping pattern, a member or field of a constructor that a
+// member or field of p matches.
+func patternImpliedConstructors(p ast.BindingPatternNode, expr ast.BLangExpression, constructors map[*ast.BLangMappingConstructorExpr]struct{}) {
+	switch expr := expr.(type) {
+	case *ast.BLangGroupExpr:
+		patternImpliedConstructors(p, expr.Expression, constructors)
+	case *ast.BLangTernaryExpr:
+		patternImpliedConstructors(p, expr.ThenExpr, constructors)
+		patternImpliedConstructors(p, expr.ElseExpr, constructors)
+	case *ast.BLangListConstructorExpr:
+		list, ok := p.(*ast.BLangListBindingPattern)
+		if !ok {
+			return
+		}
+		for i, member := range list.Members {
+			if i >= len(expr.Exprs) || (i < len(expr.SpreadMembers) && expr.SpreadMembers[i]) {
+				// The members after a spread member do not match the pattern's members by position
+				return
+			}
+			patternImpliedConstructors(member, expr.Exprs[i], constructors)
+		}
+	case *ast.BLangMappingConstructorExpr:
+		mapping, ok := p.(*ast.BLangMappingBindingPattern)
+		if !ok {
+			return
+		}
+		constructors[expr] = struct{}{}
+		for _, f := range expr.Fields {
+			kv, ok := f.(*ast.BLangMappingKeyValueField)
+			if !ok {
+				continue
+			}
+			name, ok := common.StaticMappingKeyName(kv.Key)
+			if !ok {
+				continue
+			}
+			for _, field := range mapping.Fields {
+				if field.FieldName.GetValue() == name {
+					patternImpliedConstructors(field.Pattern, kv.ValueExpr, constructors)
+				}
+			}
+		}
+	}
 }
 
 // assignmentExpectedType is the target's type for `=`; a compound
@@ -359,10 +457,13 @@ func assignmentExpectedType(compound bool, targetType semtypes.SemType) semtypes
 
 // dispatchTarget validates an assignment target top-down and builds its
 // LValue; a receiver that is not itself a target is an ordinary expression.
-func dispatchTarget(cx scope.Context, e ast.BLangExpression) (scope.LValue, bool) {
+// assigned is true when e is a variable the assignment only writes: the whole
+// left-hand side of `=`, but not of a compound assignment, which reads it, nor
+// the container of a field or member target, which is read to be mutated.
+func dispatchTarget(cx scope.Context, e ast.BLangExpression, assigned bool) (scope.LValue, bool) {
 	switch e := e.(type) {
 	case *ast.BLangVarRef:
-		return validateTargetVar(cx, e)
+		return validateTargetVar(cx, e, assigned)
 	case *ast.BLangWildCardBindingPattern:
 		return validateTargetWildcard(cx, e)
 	case *ast.BLangFieldBaseAccess:
@@ -378,8 +479,8 @@ func dispatchTarget(cx scope.Context, e ast.BLangExpression) (scope.LValue, bool
 	}
 }
 
-func validateTargetVar(cx scope.Context, ref *ast.BLangVarRef) (scope.LValue, bool) {
-	scope.ApplyVarRef(cx, ref)
+func validateTargetVar(cx scope.Context, ref *ast.BLangVarRef, assigned bool) (scope.LValue, bool) {
+	scope.ApplyVarRef(cx, ref, !assigned)
 	lv := scope.TargetVar(ref)
 	if !validateResolvedType(cx, ref, semtypes.SemType{}) {
 		return lv, false
@@ -396,7 +497,7 @@ func validateTargetWildcard(cx scope.Context, p *ast.BLangWildCardBindingPattern
 }
 
 func validateTargetField(cx scope.Context, access *ast.BLangFieldBaseAccess) (scope.LValue, bool) {
-	inner, ok := dispatchTarget(cx, access.Expr)
+	inner, ok := dispatchTarget(cx, access.Expr, false)
 	if !ok {
 		return inner, false
 	}
@@ -413,7 +514,7 @@ func validateTargetField(cx scope.Context, access *ast.BLangFieldBaseAccess) (sc
 }
 
 func validateTargetIndex(cx scope.Context, access *ast.BLangIndexBasedAccess) (scope.LValue, bool) {
-	inner, ok := dispatchTarget(cx, access.Expr)
+	inner, ok := dispatchTarget(cx, access.Expr, false)
 	if !ok {
 		return inner, false
 	}

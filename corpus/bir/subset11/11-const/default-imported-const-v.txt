@@ -5,9 +5,9 @@ main() -> nil{
     %2 = println(%1) -> bb1;
   }
   bb1 {
-    %5 = ConstantLoad c
-    %6 = ConstantLoad {"c":"GREEN","pi":3.141592653589793}
-    %4 = %6[%5];
+    %5 = ConstantLoad {"c":"GREEN","pi":3.141592653589793}
+    %6 = ConstantLoad c
+    %4 = %5[%6];
     %7 = ConstantLoad GREEN
     %3 = == %4 %7;
     %8 = %3;

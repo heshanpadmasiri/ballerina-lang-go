@@ -6,10 +6,10 @@ main() -> nil{
     %3 = newMap {| m: {| int... |}, never... |}{%1=%2}
     r = %3;
     %5 = ConstantLoad 32
-    %7 = ConstantLoad m
-    %6 = r[%7] (fill);
-    %8 = ConstantLoad x
-    %6[%8] = %5;
+    %6 = ConstantLoad x
+    %8 = ConstantLoad m
+    %7 = r[%8] (fill);
+    %7[%6] = %5;
     %9 = println(r) -> bb1;
   }
   bb1 {

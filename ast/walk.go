@@ -326,6 +326,13 @@ func Walk(v Visitor, node BLangNode) {
 		if node.Var != nil {
 			Walk(v, node.Var)
 		}
+		if node.Pattern != nil {
+			Walk(v, node.Pattern.(BLangNode))
+		}
+
+	case *BLangDestructuringAssignment:
+		Walk(v, node.Pattern.(BLangNode))
+		Walk(v, node.Expr.(BLangNode))
 
 	case *BLangReturn:
 		if node.Expr != nil {
@@ -418,6 +425,10 @@ func Walk(v Visitor, node BLangNode) {
 		for _, expr := range node.Exprs {
 			Walk(v, expr.(BLangNode))
 		}
+	case *BLangTableConstructorExpr:
+		for _, row := range node.Rows {
+			Walk(v, row)
+		}
 	case *BLangMappingConstructorExpr:
 		for _, f := range node.Fields {
 			switch field := f.(type) {
@@ -483,7 +494,7 @@ func Walk(v Visitor, node BLangNode) {
 		}
 
 	case *BLangTypedescExpr:
-		walkTypeDescriptor(v, node.typeDescriptor)
+		// leaf — no children
 
 	case *BLangInferredTypedescDefault:
 		// leaf — no children
@@ -657,6 +668,9 @@ func Walk(v Visitor, node BLangNode) {
 	case *BLangStreamType:
 		walkTypeData(v, &node.ValueType)
 		walkTypeData(v, &node.CompletionType)
+	case *BLangTableType:
+		walkTypeData(v, &node.Row)
+		walkTypeData(v, &node.KeyConstraint)
 	case *BLangTupleTypeNode:
 		for i := range node.Members {
 			for j := range node.Members[i].AnnAttachments {
@@ -726,66 +740,52 @@ func Walk(v Visitor, node BLangNode) {
 
 	// Section 9: Binding Patterns
 	case *BLangCaptureBindingPattern:
-		Walk(v, &node.Identifier)
+		walkPatternTarget(v, node.Var, node.Ref)
+
+	case *BLangListBindingPattern:
+		for _, member := range node.Members {
+			Walk(v, member.(BLangNode))
+		}
+		if node.Rest != nil {
+			Walk(v, node.Rest)
+		}
+
+	case *BLangMappingBindingPattern:
+		for _, field := range node.Fields {
+			Walk(v, field)
+		}
+		if node.Rest != nil {
+			Walk(v, node.Rest)
+		}
+
+	case *BLangFieldBindingPattern:
+		Walk(v, &node.FieldName)
+		Walk(v, node.Pattern.(BLangNode))
 
 	case *BLangWildCardBindingPattern:
 		// Leaf node
 
-	case *BLangSimpleBindingPattern:
-		if node.CaptureBindingPattern != nil {
-			Walk(v, node.CaptureBindingPattern)
-		}
-		if node.WildCardBindingPattern != nil {
-			Walk(v, node.WildCardBindingPattern)
-		}
-
 	case *BLangErrorBindingPattern:
-		if node.ErrorTypeReference != nil {
-			Walk(v, node.ErrorTypeReference)
+		if node.TypeRef != nil {
+			Walk(v, node.TypeRef)
 		}
-		if node.ErrorMessageBindingPattern != nil {
-			Walk(v, node.ErrorMessageBindingPattern)
+		Walk(v, node.Message.(BLangNode))
+		if node.Cause != nil {
+			Walk(v, node.Cause.(BLangNode))
 		}
-		if node.ErrorCauseBindingPattern != nil {
-			Walk(v, node.ErrorCauseBindingPattern)
+		for _, field := range node.Fields {
+			Walk(v, field)
 		}
-		if node.ErrorFieldBindingPatterns != nil {
-			Walk(v, node.ErrorFieldBindingPatterns)
-		}
-
-	case *BLangErrorMessageBindingPattern:
-		if node.SimpleBindingPattern != nil {
-			Walk(v, node.SimpleBindingPattern)
-		}
-
-	case *BLangErrorCauseBindingPattern:
-		if node.SimpleBindingPattern != nil {
-			Walk(v, node.SimpleBindingPattern)
-		}
-		if node.ErrorBindingPattern != nil {
-			Walk(v, node.ErrorBindingPattern)
-		}
-
-	case *BLangErrorFieldBindingPatterns:
-		for i := range node.NamedArgBindingPatterns {
-			Walk(v, &node.NamedArgBindingPatterns[i])
-		}
-		if node.RestBindingPattern != nil {
-			Walk(v, node.RestBindingPattern)
+		if node.Rest != nil {
+			Walk(v, node.Rest)
 		}
 
 	case *BLangNamedArgBindingPattern:
-		if node.ArgName != nil {
-			Walk(v, node.ArgName)
-		}
-		if node.BindingPattern != nil {
-			Walk(v, node.BindingPattern.(BLangNode))
-		}
+		Walk(v, node.ArgName)
+		Walk(v, node.BindingPattern.(BLangNode))
 
 	case *BLangRestBindingPattern:
-		if node.VariableName != nil {
-			Walk(v, node.VariableName)
-		}
+		walkPatternTarget(v, node.Var, node.Ref)
 
 	// Section 10: Clauses
 	case *BLangFromClause:
@@ -1061,5 +1061,14 @@ func walkTypeDescriptor(v Visitor, td TypeDescriptor) {
 	}
 	if tdNode, ok := td.(BLangNode); ok {
 		Walk(v, tdNode)
+	}
+}
+
+// walkPatternTarget walks the variable a capture or rest binding pattern declares, or the reference it assigns.
+func walkPatternTarget(v Visitor, variable *BLangVariable, ref *BLangVarRef) {
+	if variable != nil {
+		Walk(v, variable)
+	} else {
+		Walk(v, ref)
 	}
 }

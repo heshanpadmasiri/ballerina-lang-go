@@ -69,7 +69,7 @@ func listFormulaIsEmpty(cx Context, pos conjunctionHandle, neg conjunctionHandle
 			return true
 		}
 	}
-	indices := listSamples(cx, members, neg)
+	indices := listSamples(cx, members, neg, 0)
 	memberTypes, nRequired := listSampleTypes(cx, members, rest, indices)
 	memberTypesArray := make([]SemType, len(memberTypes))
 	copy(memberTypesArray, memberTypes)
@@ -156,7 +156,10 @@ func listSampleTypes(cx Context, members fixedLengthArray, rest SemType, indices
 	return memberTypes, nRequired
 }
 
-func listSamples(cx Context, members fixedLengthArray, neg conjunctionHandle) []int {
+// listSamples returns the indices that stand for all indices when looking for a list that has members and belongs to no
+// atom of neg: enough of each run of indices no atom tells apart to avoid every atom of neg at a different one, and
+// spares more.
+func listSamples(cx Context, members fixedLengthArray, neg conjunctionHandle, spares int) []int {
 	maxInitialLength := len(members.initial)
 	var fixedLengths []int
 	fixedLengths = append(fixedLengths, members.FixedLength)
@@ -192,6 +195,8 @@ func listSamples(cx Context, members fixedLengthArray, neg conjunctionHandle) []
 	lastBoundary := 0
 	if nNeg == 0 {
 		nNeg = 1
+	} else {
+		nNeg += spares
 	}
 	for _, b := range boundaries {
 		segmentLength := b - lastBoundary
@@ -334,16 +339,28 @@ func listAtomicMemberTypeAtInner(fixedArray fixedLengthArray, rest SemType, key 
 	return m
 }
 
-func bddListMemberTypeInnerVal(cx Context, b bdd, key subtypeData, accum SemType) SemType {
+// bddListMemberTypeInnerVal returns the union over the paths of b of the type at key. accum is the type for the positive
+// atoms in pos.
+func bddListMemberTypeInnerVal(cx Context, b bdd, key subtypeData, pos, neg conjunctionHandle, accum SemType) SemType {
 	if allOrNothing, ok := b.(*bddAllOrNothing); ok {
-		if allOrNothing.IsAll() {
+		switch {
+		case !allOrNothing.IsAll():
+			return Never
+		case neg == conjunctionNil && (pos == conjunctionNil || cx.conjunctionNext(pos) == conjunctionNil):
+			// Only atoms taken together can leave no value.
 			return accum
+		default:
+			return listProjPathInnerVal(cx, key, pos, neg)
 		}
-		return Never
-	} else {
-		bn := b.(bddNode)
-		return Union(bddListMemberTypeInnerVal(cx, bn.left(), key, Intersect(listAtomicMemberTypeInnerVal(*cx.ListAtomType(bn.atom()), key), accum)), Union(bddListMemberTypeInnerVal(cx, bn.middle(), key, accum), bddListMemberTypeInnerVal(cx, bn.right(), key, accum)))
 	}
+	bn := b.(bddNode)
+	saved := cx.conjunctionStackDepth()
+	left := bddListMemberTypeInnerVal(cx, bn.left(), key, cx.pushConjunction(bn.atom(), pos), neg,
+		Intersect(listAtomicMemberTypeInnerVal(*cx.ListAtomType(bn.atom()), key), accum))
+	middle := bddListMemberTypeInnerVal(cx, bn.middle(), key, pos, neg, accum)
+	right := bddListMemberTypeInnerVal(cx, bn.right(), key, pos, cx.pushConjunction(bn.atom(), neg), accum)
+	cx.resetConjunctionStack(saved)
+	return Union(left, Union(middle, right))
 }
 
 func (l *listOps) Union(d1 subtypeData, d2 subtypeData) subtypeData {

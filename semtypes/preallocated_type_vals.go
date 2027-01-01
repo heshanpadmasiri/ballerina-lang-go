@@ -59,7 +59,7 @@ func newPreallocatedTypeVals(env Env) preallocatedTypeVals {
 	p := preallocatedTypeVals{
 		none:      newBasicCellTypeVals(env, CellMutabilityNone),
 		limited:   newBasicCellTypeVals(env, CellMutabilityLimited),
-		unlimited: newBasicCellTypeVals(env, cellMutabilityUnlimited),
+		unlimited: newBasicCellTypeVals(env, CellMutabilityUnlimited),
 	}
 	env.preallocatedTypeVals = p
 	p.json = buildJSON(env)
@@ -81,7 +81,7 @@ func buildJSON(env Env) SemType {
 func buildAnydata(env Env) SemType {
 	listDef := &ListDefinition{}
 	mapDef := &MappingDefinition{}
-	tableTy := tableContainingDefault(env, mapDef.GetSemType(env))
+	tableTy := TableContaining(env, mapDef.GetSemType(env))
 	ad := Union(Union(SimpleOrString, Union(XML, Union(Regexp, tableTy))),
 		Union(listDef.GetSemType(env), mapDef.GetSemType(env)))
 	listDef.Define(env, nil, ListRest(ad))
@@ -92,7 +92,7 @@ func buildAnydata(env Env) SemType {
 func buildCloneable(env Env) SemType {
 	listDef := &ListDefinition{}
 	mapDef := &MappingDefinition{}
-	tableTy := tableContainingDefault(env, mapDef.GetSemType(env))
+	tableTy := TableContaining(env, mapDef.GetSemType(env))
 	c := Union(ValReadonly, Union(XML, Union(listDef.GetSemType(env), Union(tableTy,
 		mapDef.GetSemType(env)))))
 	listDef.Define(env, nil, ListRest(c))
@@ -151,7 +151,7 @@ func (p *preallocatedTypeVals) basicTypeCell(ty basicTypeBitSet, mut CellMutabil
 		return p.none.basicTypeCell(ty)
 	case CellMutabilityLimited:
 		return p.limited.basicTypeCell(ty)
-	case cellMutabilityUnlimited:
+	case CellMutabilityUnlimited:
 		return p.unlimited.basicTypeCell(ty)
 	default:
 		return SemType{}, false

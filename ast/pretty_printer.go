@@ -22,6 +22,7 @@ import (
 	"maps"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/ballerina-nutcracker/ballerina/model"
@@ -159,6 +160,22 @@ func (p *PrettyPrinter) PrintInner(node BLangNode) {
 		p.printIndexBasedAccess(t)
 	case *BLangWildCardBindingPattern:
 		p.printWildCardBindingPattern()
+	case *BLangCaptureBindingPattern:
+		p.printCaptureBindingPattern(t)
+	case *BLangListBindingPattern:
+		p.printListBindingPattern(t)
+	case *BLangMappingBindingPattern:
+		p.printMappingBindingPattern(t)
+	case *BLangFieldBindingPattern:
+		p.printFieldBindingPattern(t)
+	case *BLangErrorBindingPattern:
+		p.printErrorBindingPattern(t)
+	case *BLangNamedArgBindingPattern:
+		p.printNamedArgBindingPattern(t)
+	case *BLangRestBindingPattern:
+		p.printRestBindingPattern(t)
+	case *BLangDestructuringAssignment:
+		p.printDestructuringAssignment(t)
 	case *BLangCompoundAssignment:
 		p.printCompoundAssignment(t)
 	case *BLangUnionTypeNode:
@@ -171,6 +188,8 @@ func (p *PrettyPrinter) PrintInner(node BLangNode) {
 		p.printConstrainedType(t)
 	case *BLangStreamType:
 		p.printStreamType(t)
+	case *BLangTableType:
+		p.printTableType(t)
 	case *BLangTypeDefinition:
 		p.printTypeDefinition(t)
 	case *BLangUserDefinedType:
@@ -181,6 +200,8 @@ func (p *PrettyPrinter) PrintInner(node BLangNode) {
 		p.printListConstructorExpr(t)
 	case *BLangMappingConstructorExpr:
 		p.printMappingConstructor(t)
+	case *BLangTableConstructorExpr:
+		p.printTableConstructor(t)
 	case *BLangMappingKeyValueField:
 		p.printMappingKeyValueField(t)
 	case *BLangMappingSpreadField:
@@ -192,7 +213,7 @@ func (p *PrettyPrinter) PrintInner(node BLangNode) {
 	case *BLangAnnotAccessExpr:
 		p.printAnnotAccessExpr(t)
 	case *BLangTypedescExpr:
-		p.printTypedescExpr(t)
+		p.printTypedescExpr()
 	case *BLangTypeConversionExpr:
 		p.printTypeConversionExpr(t)
 	case *BLangTypeTestExpr:
@@ -825,9 +846,15 @@ func (p *PrettyPrinter) printLiteral(node *BLangLiteral) {
 }
 
 func literalValueString(value any) string {
-	switch value.(type) {
+	switch value := value.(type) {
 	case *values.Map, *values.List, *values.TypeDesc:
 		return values.String(value, make(map[uintptr]bool))
+	case []byte:
+		members := make([]string, len(value))
+		for i, b := range value {
+			members[i] = strconv.Itoa(int(b))
+		}
+		return "[" + strings.Join(members, ",") + "]"
 	default:
 		return fmt.Sprintf("%v", value)
 	}
@@ -872,14 +899,9 @@ func (p *PrettyPrinter) printAnnotationReference(label string, pkgAlias, annotat
 	p.EndNode()
 }
 
-func (p *PrettyPrinter) printTypedescExpr(node *BLangTypedescExpr) {
+func (p *PrettyPrinter) printTypedescExpr() {
 	p.StartNode()
 	p.PrintString("typedesc-expr")
-	p.indentLevel++
-	if node.typeDescriptor != nil {
-		p.PrintInner(node.typeDescriptor.(BLangNode))
-	}
-	p.indentLevel--
 	p.EndNode()
 }
 
@@ -1312,6 +1334,9 @@ func (p *PrettyPrinter) printVariableDef(node *BLangVariableDef) {
 	p.PrintString("var-def")
 	p.indentLevel++
 	p.PrintInner(node.Var)
+	if node.Pattern != nil {
+		p.PrintInner(node.Pattern.(BLangNode))
+	}
 	p.indentLevel--
 	p.EndNode()
 }
@@ -1815,6 +1840,112 @@ func (p *PrettyPrinter) printWildCardBindingPattern() {
 	p.EndNode()
 }
 
+func (p *PrettyPrinter) printCaptureBindingPattern(node *BLangCaptureBindingPattern) {
+	p.StartNode()
+	p.PrintString("capture-binding-pattern")
+	p.indentLevel++
+	p.printPatternTarget(node.Var, node.Ref)
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printListBindingPattern(node *BLangListBindingPattern) {
+	p.StartNode()
+	p.PrintString("list-binding-pattern")
+	p.indentLevel++
+	for _, member := range node.Members {
+		p.PrintInner(member.(BLangNode))
+	}
+	if node.Rest != nil {
+		p.PrintInner(node.Rest)
+	}
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printMappingBindingPattern(node *BLangMappingBindingPattern) {
+	p.StartNode()
+	p.PrintString("mapping-binding-pattern")
+	p.indentLevel++
+	for _, field := range node.Fields {
+		p.PrintInner(field)
+	}
+	if node.Rest != nil {
+		p.PrintInner(node.Rest)
+	}
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printFieldBindingPattern(node *BLangFieldBindingPattern) {
+	p.StartNode()
+	p.PrintString("field-binding-pattern")
+	p.printIdentifier(&node.FieldName)
+	p.indentLevel++
+	p.PrintInner(node.Pattern.(BLangNode))
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printErrorBindingPattern(node *BLangErrorBindingPattern) {
+	p.StartNode()
+	p.PrintString("error-binding-pattern")
+	p.indentLevel++
+	if node.TypeRef != nil {
+		p.PrintInner(node.TypeRef)
+	}
+	p.PrintInner(node.Message.(BLangNode))
+	if node.Cause != nil {
+		p.PrintInner(node.Cause.(BLangNode))
+	}
+	for _, field := range node.Fields {
+		p.PrintInner(field)
+	}
+	if node.Rest != nil {
+		p.PrintInner(node.Rest)
+	}
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printNamedArgBindingPattern(node *BLangNamedArgBindingPattern) {
+	p.StartNode()
+	p.PrintString("named-arg-binding-pattern")
+	p.printIdentifier(node.ArgName)
+	p.indentLevel++
+	p.PrintInner(node.BindingPattern.(BLangNode))
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printRestBindingPattern(node *BLangRestBindingPattern) {
+	p.StartNode()
+	p.PrintString("rest-binding-pattern")
+	p.indentLevel++
+	p.printPatternTarget(node.Var, node.Ref)
+	p.indentLevel--
+	p.EndNode()
+}
+
+// printPatternTarget prints the variable a capture or rest binding pattern declares, or the reference it assigns.
+func (p *PrettyPrinter) printPatternTarget(variable *BLangVariable, ref *BLangVarRef) {
+	if variable != nil {
+		p.PrintInner(variable)
+	} else {
+		p.PrintInner(ref)
+	}
+}
+
+func (p *PrettyPrinter) printDestructuringAssignment(node *BLangDestructuringAssignment) {
+	p.StartNode()
+	p.PrintString("destructuring-assignment")
+	p.indentLevel++
+	p.PrintInner(node.Pattern.(BLangNode))
+	p.PrintInner(node.Expr.(BLangNode))
+	p.indentLevel--
+	p.EndNode()
+}
+
 // Finite type node printer
 func (p *PrettyPrinter) printFiniteTypeNode(node *BLangFiniteTypeNode) {
 	p.StartNode()
@@ -2132,6 +2263,51 @@ func (p *PrettyPrinter) printStreamType(node *BLangStreamType) {
 	}
 	if node.CompletionType.TypeDescriptor != nil {
 		p.PrintInner(node.CompletionType.TypeDescriptor.(BLangNode))
+	}
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printTableType(node *BLangTableType) {
+	p.StartNode()
+	p.PrintString("table-type")
+	p.indentLevel++
+	if node.Row.TypeDescriptor != nil {
+		p.PrintInner(node.Row.TypeDescriptor.(BLangNode))
+	}
+	if node.HasKeySpecifier() {
+		p.printKeySpecifier(node.KeySpecifier)
+	}
+	if node.HasKeyConstraint() && node.KeyConstraint.TypeDescriptor != nil {
+		p.StartNode()
+		p.PrintString("key-constraint")
+		p.indentLevel++
+		p.PrintInner(node.KeyConstraint.TypeDescriptor.(BLangNode))
+		p.indentLevel--
+		p.EndNode()
+	}
+	p.indentLevel--
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printKeySpecifier(names []string) {
+	p.StartNode()
+	p.PrintString("key-specifier")
+	for _, name := range names {
+		p.PrintString(name)
+	}
+	p.EndNode()
+}
+
+func (p *PrettyPrinter) printTableConstructor(node *BLangTableConstructorExpr) {
+	p.StartNode()
+	p.PrintString("table-constructor-expr")
+	p.indentLevel++
+	if node.HasKeySpecifier {
+		p.printKeySpecifier(node.KeySpecifier)
+	}
+	for _, row := range node.Rows {
+		p.PrintInner(row)
 	}
 	p.indentLevel--
 	p.EndNode()

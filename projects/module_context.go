@@ -350,7 +350,7 @@ func resolveSymbolsAndTypes(moduleCtx *moduleContext) {
 	semantics.ResolvePublicNodeTypes(compilerCtx, pkgNode, moduleCtx.importedSymbols)
 }
 
-// analyzeAndCreateCFG performs local type resolution, semantic analysis, and CFG analysis.
+// analyzeAndCreateCFG performs local type resolution, semantic analysis, definite assignment analysis, and CFG analysis.
 func analyzeAndCreateCFG(moduleCtx *moduleContext) {
 	if moduleCtx.bLangPkg == nil || moduleCtx.compilerCtx == nil {
 		return
@@ -371,6 +371,11 @@ func analyzeAndCreateCFG(moduleCtx *moduleContext) {
 	}
 
 	semantics.AnalyzeSemantics(moduleCtx.compilerCtx, pkgNode, moduleCtx.importedSymbols)
+	if compilerCtx.HasErrors() {
+		return
+	}
+
+	semantics.AnalyzeDefiniteAssignment(compilerCtx, pkgNode)
 	if compilerCtx.HasErrors() {
 		return
 	}
@@ -407,7 +412,7 @@ func desugarModule(moduleCtx *moduleContext) {
 	}
 	compilerCtx := moduleCtx.compilerCtx
 	// Desugar package "lowering" AST to an AST that BIR gen can handle.
-	moduleCtx.bLangPkg = desugar.DesugarPackage(moduleCtx.compilerCtx, moduleCtx.bLangPkg, moduleCtx.importedSymbols)
+	moduleCtx.bLangPkg = desugar.DesugarPackage(moduleCtx.compilerCtx, moduleCtx.bLangPkg, moduleCtx.importedSymbols, moduleCtx.moduleDescriptor.PackageName().Value())
 	if compilerCtx.HasErrors() {
 		return
 	}
@@ -551,7 +556,7 @@ func buildCompilationUnits(cx *context.CompilerContext, pkgID *model.PackageID, 
 // their langlib key, so they are usable without an import statement. No-op
 // until the lib has been compiled (e.g. while compiling the lib itself).
 func seedMigratedLangLibs(implicitImports map[string]model.ExportedSymbolSpace, publicSymbols map[semantics.PackageIdentifier]model.ExportedSymbolSpace) {
-	for _, name := range []string{"lang.__internal", "lang.int", "lang.boolean", "lang.decimal", "lang.error", "lang.string", "lang.value", "lang.xml", "lang.float", "lang.array", "lang.map", "lang.object"} {
+	for _, name := range []string{"lang.__internal", "lang.int", "lang.boolean", "lang.decimal", "lang.error", "lang.string", "lang.value", "lang.xml", "lang.float", "lang.array", "lang.map", "lang.object", "lang.table"} {
 		if space, ok := publicSymbols[semantics.PackageIdentifier{OrgName: "ballerina", ModuleName: name}]; ok {
 			implicitImports[name] = space
 		}

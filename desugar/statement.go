@@ -30,6 +30,8 @@ func walkStatement(cx *functionContext, node ast.StatementNode) desugaredNode[as
 		return walkBlockStmt(cx, stmt)
 	case *ast.BLangAssignment:
 		return walkAssignment(cx, stmt)
+	case *ast.BLangDestructuringAssignment:
+		return walkDestructuringAssignment(cx, stmt)
 	case *ast.BLangCompoundAssignment:
 		return walkCompoundAssignment(cx, stmt)
 	case *ast.BLangExpressionStmt:
@@ -248,6 +250,9 @@ func walkSimpleVariableDef(cx *functionContext, stmt *ast.BLangVariableDef) desu
 			stmt.Var.Expr = result.replacementNode
 		}
 	}
+	if stmt.Pattern != nil {
+		return walkPatternVariableDef(cx, stmt, initStmts)
+	}
 
 	return desugaredNode[ast.StatementNode]{
 		initStmts:       initStmts,
@@ -331,6 +336,8 @@ func walkContinue(cx *functionContext, stmt *ast.BLangContinue) desugaredNode[as
 func visitForEach(cx *functionContext, stmt *ast.BLangForeach) desugaredNode[ast.StatementNode] {
 	cx.pushScope(stmt.Scope())
 	defer cx.popScope()
+	// Each lowering puts the loop variable definition first in the new body and walks the body, so a binding pattern
+	// on the loop variable is bound right after it in every iteration.
 	if isRangeExpr(stmt.Collection) {
 		rangeExpr := stmt.Collection.(*ast.BLangBinaryExpr)
 		return desugarForEachOnRange(cx, rangeExpr, stmt.VariableDef, &stmt.Body, stmt.Scope())
@@ -345,6 +352,9 @@ func visitForEach(cx *functionContext, stmt *ast.BLangForeach) desugaredNode[ast
 	}
 	if semtypes.IsSubtype(tyCtx, collectionTy, semtypes.Mapping) {
 		return desugarForEachOnMap(cx, stmt.Collection, stmt.VariableDef, &stmt.Body, stmt.Scope())
+	}
+	if semtypes.IsSubtype(tyCtx, collectionTy, semtypes.Table) {
+		return desugarForEachOnTable(cx, stmt.Collection, stmt.VariableDef, &stmt.Body, stmt.Scope())
 	}
 	return desugarForEachOnIterable(cx, stmt.Collection, stmt.VariableDef, &stmt.Body, stmt.Scope())
 }
@@ -656,6 +666,39 @@ func createKeysInvocation(cx *functionContext, collection ast.BLangExpression) *
 	inv.SetSymbol(symbolRef)
 	inv.Ty = returnType
 	return inv
+}
+
+// desugarForEachOnTable iterates over the members of a table in order (spec 5.4.3), by index over
+// lang.table:toArray(collection). The members are the table's own rows, so updating a row in the body updates the
+// table.
+func desugarForEachOnTable(cx *functionContext, collection ast.BLangActionOrExpression, loopVarDef *ast.BLangVariableDef, body *ast.BLangBlockStmt, foreachScope model.Scope) desugaredNode[ast.StatementNode] {
+	basePos := collection.GetPosition()
+	tableTy := collection.Type()
+
+	// The collection may be an action, which cannot be an argument, so evaluate it into a temp variable first.
+	tableName, tableSymbol := cx.addDesugardSymbol(tableTy, model.SymbolKindVariable, basePos)
+	tableVar := &ast.BLangVariable{Name: newIdentifier(tableName)}
+	tableVar.SetInitialExpression(walkExpression(cx, collection))
+	tableVar.SetSymbol(tableSymbol)
+	tableVarDef := &ast.BLangVariableDef{Var: tableVar}
+	setPositionIfMissing(tableVarDef, basePos)
+
+	tableVarRef := &ast.BLangVarRef{VariableName: newIdentifier(tableName)}
+	tableVarRef.SetSymbol(tableSymbol)
+	tableVarRef.Ty = tableTy
+
+	ld := semtypes.NewListDefinition()
+	membersTy := ld.Define(cx.typeEnv(), nil, semtypes.ListRest(semtypes.TableRowType(cx.typeCtx(), tableTy)))
+	members := createTableToArrayInvocation(cx, tableVarRef, membersTy, basePos)
+
+	result := desugarForEachByIndex(cx, "array", members, loopVarDef, body, foreachScope)
+	result.initStmts = append([]ast.StatementNode{tableVarDef}, result.initStmts...)
+	return result
+}
+
+// createTableToArrayInvocation builds `lang.table:toArray(<tableExpr>)`, typed membersTy.
+func createTableToArrayInvocation(cx *functionContext, tableExpr ast.BLangExpression, membersTy semtypes.SemType, pos diagnostics.Location) *ast.BLangInvocation {
+	return createLangLibInvocation(cx, "table", "toArray", []ast.BLangExpression{tableExpr}, membersTy, pos)
 }
 
 func desugarForEachOnRange(cx *functionContext, rangeExpr *ast.BLangBinaryExpr, loopVarDef *ast.BLangVariableDef, body *ast.BLangBlockStmt, foreachScope model.Scope) desugaredNode[ast.StatementNode] {

@@ -55,6 +55,8 @@ const (
 	// lang.map
 	OpaqueFnMapRemove = 0
 	OpaqueFnMapGet    = 1
+	// lang.table
+	OpaqueFnTableToArray = 0
 	// lang.xml
 	OpaqueFnXMLIterator  = 4
 	OpaqueFnXMLGet       = 5
@@ -64,7 +66,8 @@ const (
 	OpaqueFnXMLFilter    = 9
 	OpaqueFnXMLStepIndex = 10
 	// lang.value
-	OpaqueFnValueClone = 0
+	OpaqueFnValueClone         = 0
+	OpaqueFnValueCloneReadOnly = 1
 )
 
 func newOpaqueFunctionSymbolWithVisibility(name string, id int, public bool) *OpaqueFunctionSymbol {
@@ -146,8 +149,13 @@ func OpaqueSymbols(pkg PackageIdentifier) []Symbol {
 			newOpaqueFunctionSymbolWithVisibility("remove", OpaqueFnMapRemove, true),
 			newOpaqueFunctionSymbolWithVisibility("get", OpaqueFnMapGet, true),
 		}
+	case "lang.table":
+		return []Symbol{newOpaqueFunctionSymbolWithVisibility("toArray", OpaqueFnTableToArray, true)}
 	case "lang.value":
-		return []Symbol{newOpaqueFunctionSymbolWithVisibility("clone", OpaqueFnValueClone, true)}
+		return []Symbol{
+			newOpaqueFunctionSymbolWithVisibility("clone", OpaqueFnValueClone, true),
+			newOpaqueFunctionSymbolWithVisibility("cloneReadOnly", OpaqueFnValueCloneReadOnly, true),
+		}
 	default:
 		return nil
 	}

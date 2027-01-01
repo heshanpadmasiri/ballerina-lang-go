@@ -81,12 +81,13 @@ func ObjectMemberKind(ctx Context, name, ty SemType) SemType {
 	if IsZero(objectTy) {
 		return SemType{}
 	}
-	memberMap := mappingMemberTypeInner(ctx, objectTy, name)
-	return mappingMemberTypeInner(ctx, memberMap, StringConst("kind"))
+	memberMap := MappingMemberTypeInner(ctx, objectTy, name)
+	return MappingMemberTypeInner(ctx, memberMap, StringConst("kind"))
 }
 
 // ObjectMemberVisibility returns the type of the member's visibility region string
 func ObjectMemberVisibility(ctx Context, name, ty SemType) SemType {
+	ty = objectWithoutEmptyPaths(ctx, ty)
 	// Reading the member off the sole object atom is much cheaper than projecting the object type.
 	if shape := SingleShape(name); shape.IsPresent() {
 		if memberName, ok := shape.Get().Value.(string); ok {
@@ -99,8 +100,29 @@ func ObjectMemberVisibility(ctx Context, name, ty SemType) SemType {
 	if IsZero(objectTy) {
 		return SemType{}
 	}
-	memberMap := mappingMemberTypeInner(ctx, objectTy, name)
-	return mappingMemberTypeInner(ctx, memberMap, StringConst("visibility"))
+	memberMap := MappingMemberTypeInner(ctx, objectTy, name)
+	return MappingMemberTypeInner(ctx, memberMap, StringConst("visibility"))
+}
+
+// ObjectHasMember reports whether every object in ty has a member (field or method) named name. It is false when
+// ty contains no object or is the top object type.
+func ObjectHasMember(ctx Context, name string, ty SemType) bool {
+	ty = objectWithoutEmptyPaths(ctx, ty)
+	mappingTy := convertObjectToMappingTy(ctx, ty)
+	if mappingTy.some() == 0 {
+		return false
+	}
+	return bddEveryPositive(ctx, getComplexSubtypeData(mappingTy, btMapping).(bdd), conjunctionNil, conjunctionNil,
+		func(cx Context, pos conjunctionHandle, _ conjunctionHandle) bool {
+			// A path is an intersection, so one declaring positive atom suffices. Empty paths were dropped above, and
+			// distinct atoms declare no members.
+			for h := pos; h != conjunctionNil; h = cx.conjunctionNext(h) {
+				if mappingAtomHasFieldByName(cx.MappingAtomType(cx.conjunctionAtom(h)), name) {
+					return true
+				}
+			}
+			return false
+		})
 }
 
 // ObjectMemberType returns the type of the member
@@ -109,18 +131,22 @@ func ObjectMemberType(ctx Context, name, ty SemType) SemType {
 	if IsZero(objectTy) {
 		return SemType{}
 	}
-	memberMap := mappingMemberTypeInner(ctx, objectTy, name)
-	return mappingMemberTypeInner(ctx, memberMap, StringConst("value"))
+	memberMap := MappingMemberTypeInner(ctx, objectTy, name)
+	return MappingMemberTypeInner(ctx, memberMap, StringConst("value"))
 }
 
 // ObjectMemberIsImmutable reports whether the member selected by name is an immutable cell in
-// every alternative of the object type ty. Members of a readonly object are immutable cells.
+// every object of ty. Members of a readonly object are immutable cells.
 func ObjectMemberIsImmutable(ctx Context, name string, ty SemType) bool {
 	mappingTy := convertObjectToMappingTy(ctx, ty)
-	if IsZero(mappingTy) {
-		return false
-	}
-	alts := MappingAlternatives(ctx, mappingTy)
+	return !IsZero(mappingTy) && MappingFieldIsImmutable(ctx, name, mappingTy)
+}
+
+// MappingFieldIsImmutable reports whether the field name is an immutable cell in every mapping of ty. Excluded atoms do
+// not make a mutable cell immutable, so the positive atoms of each path that is not empty decide. A cell that cannot hold
+// a value is not an immutable field but a field the mapping does not have.
+func MappingFieldIsImmutable(ctx Context, name string, ty SemType) bool {
+	alts := MappingAlternatives(ctx, withoutEmptyPaths(ctx, Intersect(ty, Mapping), btMapping))
 	if len(alts) == 0 {
 		return false
 	}
@@ -129,11 +155,49 @@ func ObjectMemberIsImmutable(ctx Context, name string, ty SemType) bool {
 		if atomic == nil {
 			return false
 		}
-		if CellMut(atomic.FieldCell(name)) != CellMutabilityNone {
+		cell := atomic.FieldCell(name)
+		if IsNever(CellInnerVal(cell)) || CellMut(cell) != CellMutabilityNone {
 			return false
 		}
 	}
 	return true
+}
+
+// objectWithoutEmptyPaths returns the object part of ty without its empty paths.
+func objectWithoutEmptyPaths(cx Context, ty SemType) SemType {
+	return withoutEmptyPaths(cx, Intersect(ty, Object), btObject)
+}
+
+// withoutEmptyPaths returns ty, whose only basic type is code, without the BDD paths whose atoms make them empty, such as
+// the A&C path of (A|B)&C when A and C disagree on a field type, or the A-A path a type test leaves of (A|B)-A.
+// Functions that read only the positive atoms of a path need it, because an empty path would otherwise contribute
+// to the result.
+func withoutEmptyPaths(cx Context, ty SemType, code basicTypeCode) SemType {
+	if ty.some() == 0 {
+		return ty
+	}
+	var paths []bddPath
+	bddPaths(getComplexSubtypeData(ty, code).(bdd), &paths, bddPathFrom())
+	if len(paths) < 2 {
+		return ty
+	}
+	var kept bdd
+	pruned := false
+	for _, path := range paths {
+		if IsEmpty(cx, createBasicSemType(code, path.bdd)) {
+			pruned = true
+			continue
+		}
+		if kept == nil {
+			kept = path.bdd
+		} else {
+			kept = bddUnion(kept, path.bdd)
+		}
+	}
+	if !pruned || kept == nil {
+		return ty
+	}
+	return createBasicSemType(code, kept)
 }
 
 // convertObjectToMappingTy structurally reinterprets the object component as a mapping type.
@@ -153,4 +217,90 @@ func convertMappingToObjectTy(_ Context, ty SemType) SemType {
 		return SemType{}
 	}
 	return createBasicSemType(btObject, bdd)
+}
+
+// MethodValueType returns the type of `obj.name`, where obj has type objectTy and name may be a method of it.
+// For each object type in objectTy, a field contributes its type unchanged and a method contributes the type of the
+// function value bound to it, whose isolated bit is set only when both the object and the method are isolated.
+func MethodValueType(cx Context, objectTy SemType, name string) SemType {
+	objectTy = objectWithoutEmptyPaths(cx, objectTy)
+	nameTy := StringConst(name)
+	covered := Never
+	result := Never
+	for _, alt := range ObjectAlternatives(cx, objectTy) {
+		covered = Union(covered, alt)
+		result = Union(result, methodValueTypeOfAlternative(cx, alt, nameTy))
+	}
+	if !IsSubtype(cx, objectTy, covered) {
+		// ObjectAlternatives leaves out the alternatives that have negative atoms.
+		return methodValueTypeOfPaths(cx, objectTy, nameTy)
+	}
+	return result
+}
+
+// methodValueTypeOfPaths returns the union of methodValueTypeOfAlternative over the BDD paths of objectTy, which keep
+// their negative atoms.
+func methodValueTypeOfPaths(cx Context, objectTy, nameTy SemType) SemType {
+	var paths []bddPath
+	bddPaths(subtypeDataAt(objectTy, btObject).(bdd), &paths, bddPathFrom())
+	result := Never
+	for _, path := range paths {
+		result = Union(result, methodValueTypeOfAlternative(cx, createBasicSemType(btObject, path.bdd), nameTy))
+	}
+	return result
+}
+
+func methodValueTypeOfAlternative(cx Context, objectTy, nameTy SemType) SemType {
+	memberTy := ObjectMemberType(cx, nameTy, objectTy)
+	kind := ObjectMemberKind(cx, nameTy, objectTy)
+	if IsIsolatedObject(cx, objectTy) || IsEmpty(cx, Intersect(kind, StringConst("method"))) {
+		return memberTy
+	}
+	return nonIsolatedFunctionType(cx, memberTy)
+}
+
+// nonIsolatedFunctionType returns ty with its function component widened to non-isolated functions of the same
+// signatures: each positive function atom is widened and generic atoms are kept. When the function component has a
+// negative atom, it is replaced by the non-isolated function type whose parameters and return type are those of the
+// whole component.
+func nonIsolatedFunctionType(cx Context, ty SemType) SemType {
+	fnTy := Intersect(ty, Function)
+	if fnTy.some() == 0 {
+		return ty
+	}
+	env := cx.Env()
+	result := Never
+	valid := bddEveryPositive(cx, getComplexSubtypeData(fnTy, btFunction).(bdd), conjunctionNil, conjunctionNil,
+		func(cx Context, pos conjunctionHandle, neg conjunctionHandle) bool {
+			if neg != conjunctionNil || pos == conjunctionNil {
+				return false
+			}
+			path := Function
+			for ; pos != conjunctionNil; pos = cx.conjunctionNext(pos) {
+				path = Intersect(path, nonIsolatedFunctionAtom(cx, env, cx.FunctionAtomType(cx.conjunctionAtom(pos))))
+			}
+			result = Union(result, path)
+			return true
+		})
+	if !valid {
+		params := FunctionParamListType(cx, fnTy)
+		result = defineNonIsolatedFunction(env, params, FunctionReturnType(cx, fnTy, params), BooleanConst(false))
+	}
+	return Union(Diff(ty, Function), result)
+}
+
+func nonIsolatedFunctionAtom(cx Context, env Env, atomTy *functionAtomicType) SemType {
+	if atomTy.IsGeneric {
+		fd := NewFunctionDefinition()
+		return fd.DefineGeneric(env, atomTy.ParamType, atomTy.RetType, newFunctionQualifiersFromSemType(atomTy.Qualifiers))
+	}
+	transactional := ListMemberTypeInnerVal(cx, atomTy.Qualifiers, IntConst(1))
+	return defineNonIsolatedFunction(env, atomTy.ParamType, atomTy.RetType, transactional)
+}
+
+func defineNonIsolatedFunction(env Env, params, ret, transactional SemType) SemType {
+	ld := NewListDefinition()
+	qualifiers := newFunctionQualifiersFromSemType(ld.Define(env, []SemType{Boolean, transactional}))
+	fd := NewFunctionDefinition()
+	return fd.Define(env, params, ret, qualifiers)
 }

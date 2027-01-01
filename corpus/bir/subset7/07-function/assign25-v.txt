@@ -42,9 +42,9 @@ foo({| x: int, anydata... |},[{| x: int, anydata... |}...]...) -> int{
     PushScopeFrame 11
     i = (1, $desugar$0);
     %2 = (1, a);
-    %4 = ConstantLoad x
-    %5 = (1, rest)[i];
-    %3 = %5[%4];
+    %4 = (1, rest)[i];
+    %5 = ConstantLoad x
+    %3 = %4[%5];
     %6 = %3;
     %1 = + %2 %6;
     (1, a) = %1;

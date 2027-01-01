@@ -20,7 +20,8 @@ import ballerina/io;
 // A lambda parameter default is a closure nested in the lambda, so constructing
 // the lambda captures the local the default refers to.
 public function main() {
-    int|string x = 1;
+    int|string x = 0;
+    x = 1;
     function (int) returns int f = function (int a = x is int ? 1 : 2) returns int {
         return a;
     };

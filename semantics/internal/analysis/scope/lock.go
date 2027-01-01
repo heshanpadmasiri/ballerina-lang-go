@@ -17,6 +17,8 @@
 package scope
 
 import (
+	"slices"
+
 	"github.com/ballerina-nutcracker/ballerina/ast"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
@@ -38,7 +40,7 @@ func lockCandidateVarRef(cx Context, ref *ast.BLangVarRef) {
 // isolated object, accessed through self, as the lock's restricted variable.
 func lockCandidateFieldAccess(cx Context, access *ast.BLangFieldBaseAccess, receiver model.SymbolRef) {
 	fn, ok := EnclosingFunction(cx)
-	if !ok || !fn.isSelf(receiver) || !fn.class.IsIsolated() {
+	if !ok || !fn.isSelf(cx, receiver) || !fn.class.IsIsolated() {
 		return
 	}
 	field, ok := fn.class.field(access.Field.GetValue())
@@ -71,7 +73,7 @@ func registerRestricted(cx Context, sym model.SymbolRef, key string, pos diagnos
 // by its own type; inside an isolated expression this rule is not active.
 func lockTransferVarRef(cx Context, ref *ast.BLangVarRef) {
 	sym := ref.Symbol()
-	if fn, ok := EnclosingFunction(cx); ok && fn.isSelf(sym) {
+	if fn, ok := EnclosingFunction(cx); ok && fn.isSelf(cx, sym) {
 		return
 	}
 	if inLockLocals(cx, sym) || isRestrictedCandidate(cx, sym) {
@@ -83,20 +85,37 @@ func lockTransferVarRef(cx Context, ref *ast.BLangVarRef) {
 	}
 }
 
+const lockLHSShapeMsg = "assignment in a lock statement to a target defined outside the lock must use a plain variable name on the left-hand side"
+
 // lockAssignment: an assignment to a target declared outside the lock, other
 // than a restricted candidate, needs a plain variable name on the left-hand
 // side and an isolated expression on the right-hand side.
 func lockAssignment(cx Context, a ast.AssignmentNode, lhs LValue, rhs Facts) {
-	if lhs.kind == lvWildcard || isRestrictedCandidate(cx, lhs.root) || inLockLocals(cx, lhs.root) {
+	if !assignsOutsideLock(cx, lhs) {
 		return
 	}
 	if lhs.kind != lvPlain {
-		cx.SemanticErr("assignment in a lock statement to a target defined outside the lock must use a plain variable name on the left-hand side", a.GetPosition())
+		cx.SemanticErr(lockLHSShapeMsg, a.GetPosition())
 		return
 	}
 	if !rhs.IsolatedTransferred() {
 		cx.SemanticErr("access of mutable variable", a.GetExpression().GetPosition())
 	}
+}
+
+// lockDestructuring: a destructuring assignment's left-hand side is a binding
+// pattern, never a plain variable name, so none of its targets may be declared
+// outside the lock, other than a restricted candidate.
+func lockDestructuring(cx Context, stmt *ast.BLangDestructuringAssignment, targets []LValue) {
+	if slices.ContainsFunc(targets, func(lhs LValue) bool { return assignsOutsideLock(cx, lhs) }) {
+		cx.SemanticErr(lockLHSShapeMsg, stmt.GetPosition())
+	}
+}
+
+// assignsOutsideLock reports whether lhs is a target declared outside the
+// lock, other than a restricted candidate.
+func assignsOutsideLock(cx Context, lhs LValue) bool {
+	return lhs.kind != lvWildcard && !isRestrictedCandidate(cx, lhs.root) && !inLockLocals(cx, lhs.root)
 }
 
 // lockReturn: the value returned from inside a lock must be an isolated

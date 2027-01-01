@@ -86,6 +86,16 @@ type (
 		FunctionLookupKey string
 	}
 
+	// NewTable constructs a table with the members Rows in order. Kind selects the table implementation.
+	NewTable struct {
+		birInstructionBase
+		Kind        InstructionKind
+		Type        semtypes.SemType // inherent type
+		KeySequence []string
+		Rows        []*BIROperand
+		IsReadonly  bool
+	}
+
 	NewError struct {
 		birInstructionBase
 		Type      semtypes.SemType
@@ -136,6 +146,17 @@ type (
 		FunctionLookupKey string
 		Type              semtypes.SemType
 		IsClosure         bool
+	}
+
+	// MethodValueLoad evaluates `obj.name` where the member may be a method of
+	// the object ReceiverOp evaluates to. If the object has a method with that
+	// name, the result is a function value that calls the method with self
+	// bound to the object; otherwise it is the value of the field with that
+	// name.
+	MethodValueLoad struct {
+		birInstructionBase
+		ReceiverOp *BIROperand
+		Name       string
 	}
 
 	PushScopeFrame struct {
@@ -240,12 +261,14 @@ var (
 	_ BIRInstruction          = &TypeCast{}
 	_ BIRAssignInstruction    = &TypeTest{}
 	_ BIRInstruction          = &NewMap{}
+	_ BIRAssignInstruction    = &NewTable{}
 	_ BIRAssignInstruction    = &NewError{}
 	_ BIRAssignInstruction    = &NewObject{}
 	_ BIRAssignInstruction    = &NewStream{}
 	_ BIRAssignInstruction    = &StreamNext{}
 	_ BIRAssignInstruction    = &StreamClose{}
 	_ BIRAssignInstruction    = &FPLoad{}
+	_ BIRAssignInstruction    = &MethodValueLoad{}
 	_ BIRInstruction          = &PushScopeFrame{}
 	_ BIRInstruction          = &PopScopeFrame{}
 	_ BIRAssignInstruction    = &NewXMLElement{}
@@ -406,6 +429,14 @@ func (f *FPLoad) GetKind() InstructionKind {
 	return InstructionKindFPLoad
 }
 
+func (m *MethodValueLoad) GetLhsOperand() *BIROperand {
+	return m.LhsOp
+}
+
+func (m *MethodValueLoad) GetKind() InstructionKind {
+	return InstructionKindMethodValueLoad
+}
+
 func (n *NewMap) GetKind() InstructionKind {
 	return InstructionKindNewStructure
 }
@@ -418,6 +449,26 @@ func NewMapConstructor(typ semtypes.SemType, lhsOp *BIROperand, values []Mapping
 		Values:     values,
 		Defaults:   defaults,
 		IsReadonly: isReadonly,
+	}
+}
+
+func (n *NewTable) GetKind() InstructionKind {
+	return n.Kind
+}
+
+func (n *NewTable) GetLhsOperand() *BIROperand {
+	return n.LhsOp
+}
+
+func NewNewTable(kind InstructionKind, lhsOp *BIROperand, ty semtypes.SemType, keySequence []string, rows []*BIROperand, isReadonly bool, pos Location) *NewTable {
+	return &NewTable{
+		Pos:         pos,
+		LhsOp:       lhsOp,
+		Kind:        kind,
+		Type:        ty,
+		KeySequence: keySequence,
+		Rows:        rows,
+		IsReadonly:  isReadonly,
 	}
 }
 
@@ -532,6 +583,15 @@ func NewFPLoad(functionLookupKey string, typ semtypes.SemType, lhsOp *BIROperand
 		LhsOp:             lhsOp,
 		FunctionLookupKey: functionLookupKey,
 		Type:              typ,
+	}
+}
+
+func NewMethodValueLoad(name string, lhsOp, receiverOp *BIROperand, pos Location) *MethodValueLoad {
+	return &MethodValueLoad{
+		Pos:        pos,
+		LhsOp:      lhsOp,
+		ReceiverOp: receiverOp,
+		Name:       name,
 	}
 }
 
