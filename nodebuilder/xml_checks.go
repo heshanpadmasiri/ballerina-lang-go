@@ -19,14 +19,15 @@ package nodebuilder
 import (
 	"fmt"
 	"maps"
+	"strings"
 
 	"github.com/ballerina-nutcracker/ballerina/cst"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
 
 // checkXMLContent reports where the content of an xml template is not well-formed XML, although it has the right
-// tokens: an end tag that does not match its start tag, an attribute that a tag has twice, and a namespace declaration
-// that is not allowed. namespaces has the namespace of each prefix that an element around the content declares.
+// tokens: an end tag that does not match its start tag, an attribute that a tag has twice, a namespace declaration that
+// is not allowed, and a reserved processing instruction. namespaces has the namespace of each prefix that an element around the content declares.
 func (n *nodeBuilder) checkXMLContent(content cst.Node, namespaces map[string]string) {
 	for item := range n.unit.Elements(content) {
 		switch cst.TypeOf(item.Kind()) {
@@ -37,6 +38,11 @@ func (n *nodeBuilder) checkXMLContent(content cst.Node, namespaces map[string]st
 			n.checkXMLEndTag(cst.GetXMLStartTagName(n.unit, start), cst.GetXMLElementEndTag(n.unit, item))
 		case cst.TypeXMLEmptyElementNode:
 			n.checkXMLAttributes(cst.GetXMLEmptyElementAttributes(n.unit, item), namespaces)
+		case cst.TypeXMLProcessingInstruction:
+			target := cst.GetXMLProcessingInstructionTarget(n.unit, item)
+			if strings.EqualFold(n.xmlNameText(target), "xml") {
+				n.cx.SyntaxError("reserved xml processing instruction target", n.getPosition(target))
+			}
 		default:
 		}
 	}
