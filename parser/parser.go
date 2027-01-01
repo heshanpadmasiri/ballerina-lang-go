@@ -6373,7 +6373,13 @@ func (b *ballerinaParser) parseConstantOrListenerDeclWithOptionalType(metadata b
 }
 
 func (b *ballerinaParser) parseConstantOrListenerDeclRhs(metadata build.TransientNode, qualifier build.TransientNode, keyword build.TransientNode, typeOrVarName build.TransientNode, isListener bool) build.TransientNode {
-	if typeOrVarName.Kind() == cst.QUALIFIED_NAME_REFERENCE {
+	// The `[` in `const X ["a", "b"];` is not that of an array type, the `=` is missing.
+	isList := b.peek().Kind() == cst.OPEN_BRACKET_TOKEN &&
+		!isDimension(b.builder.Source(), b.builder.TextRange(b.peek()).EndOffset)
+	if !isList && b.isValidTypeContinuationToken(b.peek()) {
+		typeOrVarName = b.parseComplexTypeDescriptor(typeOrVarName, common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER, false)
+	}
+	if typeOrVarName.Kind() != cst.SIMPLE_NAME_REFERENCE {
 		ty := typeOrVarName
 		variableName := b.parseVariableName()
 		return b.parseListenerOrConstRhs(metadata, qualifier, keyword, isListener, ty, variableName)
@@ -6385,12 +6391,7 @@ func (b *ballerinaParser) parseConstantOrListenerDeclRhs(metadata build.Transien
 		ty = typeOrVarName
 		variableName = b.parseVariableName()
 	case cst.EQUAL_TOKEN:
-		simpleNameNode, ok := typeOrVarName, cst.TypeOf(typeOrVarName.Kind()) == cst.TypeSimpleNameReferenceNode
-		if !ok {
-			b.internalError("parseConstantOrListenerDeclRhs: expected STSimpleNameReferenceNode")
-			return build.TransientNode{}
-		}
-		variableName = b.builder.SimpleNameReferenceName(simpleNameNode)
+		variableName = b.builder.SimpleNameReferenceName(typeOrVarName)
 		ty = build.TransientNode{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_CONST_DECL_RHS)

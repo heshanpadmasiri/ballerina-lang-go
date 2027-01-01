@@ -1,0 +1,312 @@
+-- const-user-type-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+listener T[] l = x;
+listener T|error l = x;
+listener m:T? l = x;
+const T[] = [1]; // @error
+const T? = 1; // @error
+const T| X = 1; // @error
+const T[ X = 1; // @error
+const T[] X; // @error
+listener T[] = 1; // @error
+listener T[] l = ; // @error
+const X ["a", "b"]; // @error
+const X [1, 2]; // @error
+const T
+const T[] // @error
+ // @error
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (var-def (position 1:1 18:1)
+    (variable (position 1:1 18:1) l (position 17:14 17:16) (type
+      (array-type (position 17:10 17:14)
+        (user-defined-type (position 17:10 17:11) T (position 17:10 17:11)) dimensions: 1 ([]))) (expr
+      (simple-var-ref (position 17:18 17:19) x (position 17:18 17:19)))))
+  (var-def (position 18:1 19:1)
+    (variable (position 18:1 19:1) l (position 18:18 18:20) (type
+      (union-type (position 18:10 18:18)
+        (user-defined-type (position 18:10 18:11) T (position 18:10 18:11))
+        (error-type (position 18:12 18:18)))) (expr
+      (simple-var-ref (position 18:22 18:23) x (position 18:22 18:23)))))
+  (var-def (position 19:1 20:1)
+    (variable (position 19:1 20:1) l (position 19:15 19:17) (type
+      (union-type (position 19:10 19:15)
+        (user-defined-type (position 19:10 19:13) m (position 19:10 19:11) T (position 19:12 19:13))
+        (value-type (position 19:13 19:15) null))) (expr
+      (simple-var-ref (position 19:19 19:20) x (position 19:19 19:20)))))
+  (var-def (position 20:1 21:1)
+    (const (position 20:1 21:1) (bad-identifier) (position 20:11 20:11) (
+      (array-type (position 20:7 20:11)
+        (user-defined-type (position 20:7 20:8) T (position 20:7 20:8)) dimensions: 1 ([]))) (
+      (list-constructor-expr (position 20:13 20:16)
+        (literal (position 20:14 20:15) 1)))))
+  (var-def (position 21:1 22:1)
+    (const (position 21:1 22:1) (bad-identifier) (position 21:10 21:10) (
+      (union-type (position 21:7 21:10)
+        (user-defined-type (position 21:7 21:8) T (position 21:7 21:8))
+        (value-type (position 21:8 21:10) null))) (
+      (literal (position 21:12 21:13) 1))))
+  (var-def (position 22:1 23:1)
+    (const (position 22:1 23:1) (bad-identifier) (position 22:12 22:12) (
+      (union-type (position 22:7 22:12)
+        (user-defined-type (position 22:7 22:8) T (position 22:7 22:8))
+        (user-defined-type (position 22:10 22:12) X (position 22:10 22:12)))) (
+      (literal (position 22:14 22:15) 1))))
+  (var-def (position 23:1 24:1)
+    (const (position 23:1 24:1) (bad-identifier) (position 23:8 23:12) (
+      (user-defined-type (position 23:7 23:8) T (position 23:7 23:8))) (
+      (literal (position 23:14 23:15) 1))))
+  (var-def (position 24:1 25:1)
+    (const (position 24:1 25:1) X (position 24:11 24:12) (
+      (array-type (position 24:7 24:11)
+        (user-defined-type (position 24:7 24:8) T (position 24:7 24:8)) dimensions: 1 ([]))) (
+      (simple-var-ref (position 24:12 24:12) (bad-identifier) (position 24:12 24:12)))))
+  (var-def (position 25:1 26:1)
+    (variable (position 25:1 26:1) (bad-identifier) (position 25:14 25:14) (type
+      (array-type (position 25:10 25:14)
+        (user-defined-type (position 25:10 25:11) T (position 25:10 25:11)) dimensions: 1 ([]))) (expr
+      (literal (position 25:16 25:17) 1))))
+  (var-def (position 26:1 27:1)
+    (variable (position 26:1 27:1) l (position 26:14 26:16) (type
+      (array-type (position 26:10 26:14)
+        (user-defined-type (position 26:10 26:11) T (position 26:10 26:11)) dimensions: 1 ([]))) (expr
+      (simple-var-ref (position 26:18 26:18) (bad-identifier) (position 26:18 26:18)))))
+  (var-def (position 27:1 28:1)
+    (const (position 27:1 28:1) X (position 27:7 27:9) () (
+      (list-constructor-expr (position 27:18 27:19)))))
+  (bad-top-level constant (position 28:1 29:1) (tokens ("const" 28:1 28:6) (";" 28:15 28:16)))
+  (var-def (position 29:1 31:1)
+    (const (position 29:1 31:1) (bad-identifier) (position 30:1 30:8) (
+      (user-defined-type (position 29:7 30:1) T (position 29:7 30:1))) (
+      (list-constructor-expr (position 30:8 31:1))))))
+-- stderr --
+error[SYNTAX_ERROR]: invalid token
+  --> const-user-type-e.bal:23:8
+   |
+23 | const T[ X = 1; // @error
+   |        ^^^^
+
+error[SYNTAX_ERROR]: invalid token
+  --> const-user-type-e.bal:27:9
+   |
+27 | const X ["a", "b"]; // @error
+   |         ^^^^^^^^^
+
+error[SYNTAX_ERROR]: invalid token
+  --> const-user-type-e.bal:28:14
+   |
+28 | const X [1, 2]; // @error
+   |              ^^^^^^^^^^^^
+29 | const T
+   |
+
+error[SYNTAX_ERROR]: invalid token
+  --> const-user-type-e.bal:28:9
+   |
+28 | const X [1, 2]; // @error
+   |         ^^^^
+
+error[SYNTAX_ERROR]: invalid token
+  --> const-user-type-e.bal:30:1
+   |
+30 | const T[] // @error
+   | ^^^^^^^
+
+error[SYNTAX_ERROR]: missing equal token
+  --> const-user-type-e.bal:24:12
+   |
+24 | const T[] X; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> const-user-type-e.bal:28:13
+   |
+28 | const X [1, 2]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> const-user-type-e.bal:30:8
+   |
+30 | const T[] // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> const-user-type-e.bal:20:11
+   |
+20 | const T[] = [1]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> const-user-type-e.bal:21:10
+   |
+21 | const T? = 1; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> const-user-type-e.bal:22:12
+   |
+22 | const T| X = 1; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> const-user-type-e.bal:24:12
+   |
+24 | const T[] X; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> const-user-type-e.bal:25:14
+   |
+25 | listener T[] = 1; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> const-user-type-e.bal:26:18
+   |
+26 | listener T[] l = ; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open bracket token
+  --> const-user-type-e.bal:27:18
+   |
+27 | const X ["a", "b"]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> const-user-type-e.bal:31:1
+   |
+31 |  // @error
+   |
+-- trace --
+20:11 "=" at VARIABLE_NAME in CONSTANT_DECL < COMP_UNIT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+21:10 "=" at VARIABLE_NAME in CONSTANT_DECL < COMP_UNIT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+22:12 "=" at VARIABLE_NAME in CONSTANT_DECL < COMP_UNIT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+23:8 "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  3 matched, 1 removed: TYPE_NAME_OR_VAR_NAME
+  2 matched: ASSIGN_OP
+  => remove for TYPE_NAME_OR_VAR_NAME
+24:12 ";" at ASSIGN_OP in CONSTANT_DECL < COMP_UNIT
+  2 matched: insert ASSIGN_OP
+  1 matched, 2 removed: remove
+  => insert ASSIGN_OP
+24:12 ";" at TERMINAL_EXPRESSION in CONSTANT_DECL < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+25:14 "=" at VARIABLE_NAME in LISTENER_DECL < COMP_UNIT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+26:18 ";" at TERMINAL_EXPRESSION in LISTENER_DECL < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+27:9 "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  4 matched: TYPE_NAME_OR_VAR_NAME
+  => keep for TYPE_NAME_OR_VAR_NAME (7 times)
+27:9 "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+27:10 "\"a\"" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  3 matched: TYPE_NAME_OR_VAR_NAME
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME
+27:10 "\"a\"" after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  3 matched: TYPE_NAME_OR_VAR_NAME
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME (6 times)
+27:10 "\"a\"" after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+27:13 "," at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME
+  1 matched: ASSIGN_OP
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME
+27:13 "," after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME
+  1 matched: ASSIGN_OP
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME (6 times)
+27:13 "," after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+27:15 "\"b\"" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME, ASSIGN_OP
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME
+27:15 "\"b\"" after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME, ASSIGN_OP
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME (6 times)
+27:15 "\"b\"" after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+27:18 "]" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: ASSIGN_OP
+  2 matched, 1 removed: TYPE_NAME_OR_VAR_NAME
+  => insert ASSIGN_OP
+27:18 "]" at TERMINAL_EXPRESSION in CONSTANT_DECL < COMP_UNIT
+  3 matched: LIST_CONSTRUCTOR
+  2 matched: TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION
+  2 matched, 1 removed: BASIC_LITERAL, VARIABLE_REF, ACCESS_EXPRESSION
+  1 matched: TYPE_CAST, BRACED_EXPRESSION
+  1 matched, 1 removed: NIL_LITERAL
+  => insert OPEN_BRACKET for LIST_CONSTRUCTOR
+28:9 "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  4 matched: TYPE_NAME_OR_VAR_NAME
+  => keep for TYPE_NAME_OR_VAR_NAME (7 times)
+28:9 "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+28:10 "1" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  3 matched: TYPE_NAME_OR_VAR_NAME
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME
+28:10 "1" after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  3 matched: TYPE_NAME_OR_VAR_NAME
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME (6 times)
+28:10 "1" after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+28:11 "," at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME
+  1 matched: ASSIGN_OP
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME
+28:11 "," after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME
+  1 matched: ASSIGN_OP
+  => insert TUPLE_TYPE_DESC_START for TYPE_NAME_OR_VAR_NAME (6 times)
+28:11 "," after inserted "[" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  => remove (too many tries)
+28:13 "2" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  2 matched: TYPE_NAME_OR_VAR_NAME, ASSIGN_OP
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER for TYPE_NAME_OR_VAR_NAME
+28:13 "2" at ASSIGN_OP in CONSTANT_DECL < COMP_UNIT
+  2 matched: insert ASSIGN_OP
+  1 matched, 1 removed: remove
+  => insert ASSIGN_OP
+28:14 "]" at SEMICOLON in CONSTANT_DECL < COMP_UNIT
+  3 matched, 1 removed: remove
+  1 matched: insert SEMICOLON
+  => remove
+30:1 "const" at CONST_DECL_RHS in CONSTANT_DECL < COMP_UNIT
+  3 matched, 1 removed: TYPE_NAME_OR_VAR_NAME
+  2 matched, 1 removed: ASSIGN_OP
+  => remove for TYPE_NAME_OR_VAR_NAME
+30:8 "[" at ASSIGN_OP in CONSTANT_DECL < COMP_UNIT
+  2 matched: insert ASSIGN_OP
+  1 matched, 1 removed: remove
+  => insert ASSIGN_OP
+32:1 end of file at SEMICOLON in CONSTANT_DECL < COMP_UNIT
+  => insert SEMICOLON (not searched)

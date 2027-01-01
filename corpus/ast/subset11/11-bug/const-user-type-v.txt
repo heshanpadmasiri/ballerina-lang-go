@@ -1,0 +1,70 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (import-package (position 18:1 18:36) ballerina (position 18:8 18:18) lang (position 18:18 18:22) int (position 18:23 18:27) (as ints (position 18:31 18:35)))
+  (type-definition (position 20:1 20:12) T (position 20:6 20:7)
+    (value-type (position 20:8 20:11) int))
+  (var-def (position 22:1 22:22)
+    (const (position 22:1 22:22) A (position 22:11 22:12) (
+      (array-type (position 22:7 22:10)
+        (user-defined-type (position 22:7 22:8) T (position 22:7 22:8)) dimensions: 1 ([]))) (
+      (list-constructor-expr (position 22:15 22:21)
+        (literal (position 22:16 22:17) 1)
+        (literal (position 22:19 22:20) 2)))))
+  (var-def (position 23:1 23:16)
+    (const (position 23:1 23:16) B (position 23:10 23:11) (
+      (union-type (position 23:7 23:9)
+        (user-defined-type (position 23:7 23:8) T (position 23:7 23:8))
+        (value-type (position 23:8 23:9) null))) (
+      (literal (position 23:14 23:15) 3))))
+  (var-def (position 24:1 24:24)
+    (const (position 24:1 24:24) C (position 24:16 24:17) (
+      (union-type (position 24:7 24:15)
+        (user-defined-type (position 24:7 24:8) T (position 24:7 24:8))
+        (value-type (position 24:9 24:15) string))) (
+      (literal (position 24:20 24:23) c))))
+  (var-def (position 25:1 25:26)
+    (const (position 25:1 25:26) D (position 25:20 25:21) (
+      (intersection-type (position 25:7 25:19)
+        (user-defined-type (position 25:7 25:8) T (position 25:7 25:8))
+        (value-type (position 25:11 25:19) readonly))) (
+      (literal (position 25:24 25:25) 4))))
+  (var-def (position 26:1 26:30)
+    (const (position 26:1 26:30) E (position 26:19 26:20) (
+      (union-type (position 26:7 26:18)
+        (array-type (position 26:7 26:11)
+          (user-defined-type (position 26:7 26:8) T (position 26:7 26:8)) dimensions: 1 ([
+          (literal (position 26:9 26:10) 2)]))
+        (value-type (position 26:12 26:18) string))) (
+      (list-constructor-expr (position 26:23 26:29)
+        (literal (position 26:24 26:25) 5)
+        (literal (position 26:27 26:28) 6)))))
+  (var-def (position 27:1 27:31)
+    (const (position 27:1 27:31) F (position 27:23 27:24) (
+      (array-type (position 27:7 27:22)
+        (user-defined-type (position 27:7 27:20) ints (position 27:7 27:11) Signed32 (position 27:12 27:20)) dimensions: 1 ([]))) (
+      (list-constructor-expr (position 27:27 27:30)
+        (literal (position 27:28 27:29) 7)))))
+  (var-def (position 28:1 28:28)
+    (const (position 28:1 28:28) G (position 28:22 28:23) (
+      (union-type (position 28:7 28:21)
+        (user-defined-type (position 28:7 28:20) ints (position 28:7 28:11) Signed32 (position 28:12 28:20))
+        (value-type (position 28:20 28:21) null))) (
+      (literal (position 28:26 28:27) 8))))
+  (function (position 30:1 33:2) main (position 30:17 30:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 30:24 33:2)
+      (expression-stmt (position 31:5 31:33)
+        (invocation (position 31:5 31:32) io (position 31:5 31:7) println (position 31:8 31:15) (
+          (list-constructor-expr (position 31:16 31:31)
+            (simple-var-ref (position 31:17 31:18) A (position 31:17 31:18))
+            (simple-var-ref (position 31:20 31:21) B (position 31:20 31:21))
+            (simple-var-ref (position 31:23 31:24) C (position 31:23 31:24))
+            (simple-var-ref (position 31:26 31:27) D (position 31:26 31:27))
+            (simple-var-ref (position 31:29 31:30) E (position 31:29 31:30))))))
+      (expression-stmt (position 32:5 32:24)
+        (invocation (position 32:5 32:23) io (position 32:5 32:7) println (position 32:8 32:15) (
+          (list-constructor-expr (position 32:16 32:22)
+            (simple-var-ref (position 32:17 32:18) F (position 32:17 32:18))
+            (simple-var-ref (position 32:20 32:21) G (position 32:20 32:21)))))))))

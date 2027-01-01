@@ -1,0 +1,22 @@
+(package (position unknown)
+  (import-package (position 18:1 18:36) ballerina (position 18:8 18:18) lang (position 18:18 18:22) int (position 18:23 18:27) (as ints (position 18:31 18:35)))
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (type-definition (position 20:1 20:12) T (position 20:6 20:7)
+    (value-type (position 20:8 20:11) int))
+  (function (position 30:1 33:2) main (position 30:17 30:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 30:24 33:2)
+      (expression-stmt (position 31:5 31:33)
+        (invocation (position 31:5 31:32) io (position 31:5 31:7) println (position 31:8 31:15) (
+          (list-constructor-expr (position 31:16 31:31)
+            (literal (position 31:17 31:18) [1,2])
+            (numeric-literal (position 31:20 31:21) 3)
+            (literal (position 31:23 31:24) c)
+            (numeric-literal (position 31:26 31:27) 4)
+            (literal (position 31:29 31:30) [5,6])))))
+      (expression-stmt (position 32:5 32:24)
+        (invocation (position 32:5 32:23) io (position 32:5 32:7) println (position 32:8 32:15) (
+          (list-constructor-expr (position 32:16 32:22)
+            (literal (position 32:17 32:18) [7])
+            (numeric-literal (position 32:20 32:21) 8))))))))
