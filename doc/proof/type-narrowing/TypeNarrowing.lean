@@ -9,3 +9,5 @@ import TypeNarrowing.Loop
 import TypeNarrowing.Capture
 import TypeNarrowing.Failure
 import TypeNarrowing.Issues
+import TypeNarrowing.Found
+import TypeNarrowing.Xml

@@ -29,16 +29,16 @@ open St
 
 variable {V Val : Type} [DecidableEq V]
 
-/-- `foreach v in coll { body }`: the collection is evaluated once, then the body runs any number of times.
-Whether there is a next member is not known, so the condition is `other`. -/
-def foreachStmt (caps : V → Prop) (coll body : C V Val) : C V Val :=
-  .seq coll (.whileStmt caps .other body)
+/-- `foreach v in coll { body }`: the collection is evaluated once, then the body runs any number of times, each
+time with a new variable `v`. Whether there is a next member is not known, so the condition is `other`. -/
+def foreachStmt (caps : V → Prop) (v : V) (coll body : C V Val) : C V Val :=
+  .seq coll (.whileStmt caps .other (.seq (.declare v .other) body))
 
-/-- `from var r in coll where w row limit/collect fin`. The clauses `row` after the `where` run once for each row that
-passes it. `fin`, the expression of a `limit` or a `collect`, runs once after all rows are filtered: also when there
-is no row, and when none passed. -/
-def queryStmt (caps : V → Prop) (coll w row fin : C V Val) : C V Val :=
-  .seq coll (.seq (.whileStmt caps .other (.ifElse w row .continueStmt)) fin)
+/-- `from var r in coll where w row limit/collect fin`. Each row has a new variable `r`. The clauses `row` after the
+`where` run once for each row that passes it. `fin`, the expression of a `limit` or a `collect`, runs once after all
+rows are filtered: also when there is no row, and when none passed. -/
+def queryStmt (caps : V → Prop) (r : V) (coll w row fin : C V Val) : C V Val :=
+  .seq coll (.seq (.whileStmt caps .other (.seq (.declare r .other) (.ifElse w row .continueStmt))) fin)
 
 /-- The clauses of a `match`, each a pattern, a guard and a body, tried in order, then `rest`. A clause with no
 guard has the guard `true`.
@@ -121,24 +121,46 @@ theorem narrowF_le (κ : Decl V Val) (x : V) (P : Ty Val) (S : St V Val) : le κ
     · exact Or.inl (by simpa [narrowF, upd_other _ _ hy] using h)
   · exact Or.inr h
 
+omit [DecidableEq V] in
+theorem bot_join (S : St V Val) : bot ⊔ S = S := by
+  cases S
+  simp [join, bot]
+
+/-- After a declaration that completes, the variable has its declared type. -/
+theorem normal_declare (κ : Decl V Val) (x : V) (R : St V Val) :
+    normal (Nx κ (.declare x .other) R) = setD κ x R := by
+  have h : valueN (fun t => valAt R t) = R := by
+    cases R
+    simp [valueN, valAt, join]
+  simp [normal, Nx, abr, Exit.abrupt, h, join_bot, bot_join]
+
 /-- After a `foreach` that completes, the static state has the state before the loop, for the run with no
 iteration. -/
-theorem foreach_keeps_entry {κ : Decl V Val} {caps : V → Prop} {coll body : C V Val} {S : St V Val} :
-    le κ (addCaps caps (normal (Nx κ coll S))) (Nx κ (foreachStmt caps coll body) S .done) := by
+theorem foreach_keeps_entry {κ : Decl V Val} {caps : V → Prop} {v : V} {coll body : C V Val} {S : St V Val} :
+    le κ (addCaps caps (normal (Nx κ coll S))) (Nx κ (foreachStmt caps v coll body) S .done) := by
   simp only [foreachStmt, Nx, valAt]
   exact le_trans (le_trans (le_join_left κ _ _) (le_join_left κ _ _)) (le_join_right κ _ _)
 
+/-- The body of a `foreach` is checked with the loop variable at its declared type, in every iteration. -/
+theorem foreach_body_declared {κ : Decl V Val} {caps : V → Prop} {v : V} {coll body : C V Val} {S : St V Val}
+    (h : Checked κ (foreachStmt caps v coll body) S) :
+    Checked κ body (setD κ v (clearAsg (addCaps caps (normal (Nx κ coll S))))) := by
+  have h' : Checked κ body (normal (Nx κ (.declare v .other) (clearAsg (addCaps caps (normal (Nx κ coll S)))))) :=
+    h.2.2.1.2
+  rwa [normal_declare] at h'
+
 /-- The clauses after a `where` are checked from its true outcome. -/
-theorem query_row_narrowed {κ : Decl V Val} {caps : V → Prop} {coll w row fin : C V Val} {S : St V Val}
-    (h : Checked κ (queryStmt caps coll w row fin) S) :
-    Checked κ row (Nx κ w (clearAsg (addCaps caps (normal (Nx κ coll S)))) .tt) := by
-  have h' := h.2.1.2.1.2.1
-  simpa [Nx, valAt] using h'
+theorem query_row_narrowed {κ : Decl V Val} {caps : V → Prop} {r : V} {coll w row fin : C V Val} {S : St V Val}
+    (h : Checked κ (queryStmt caps r coll w row fin) S) :
+    Checked κ row (Nx κ w (setD κ r (clearAsg (addCaps caps (normal (Nx κ coll S))))) .tt) := by
+  have h' : Checked κ row (Nx κ w (normal (Nx κ (.declare r .other)
+      (clearAsg (addCaps caps (normal (Nx κ coll S)))))) .tt) := h.2.1.2.1.2.2.1
+  rwa [normal_declare] at h'
 
 /-- The expression of a `limit` or `collect` is checked from a state at least as wide as the one before the rows, so
 the `where` narrows nothing there. -/
-theorem query_fin_not_narrowed {κ : Decl V Val} {caps : V → Prop} {coll w row fin : C V Val} {S : St V Val}
-    (h : Checked κ (queryStmt caps coll w row fin) S) :
+theorem query_fin_not_narrowed {κ : Decl V Val} {caps : V → Prop} {r : V} {coll w row fin : C V Val} {S : St V Val}
+    (h : Checked κ (queryStmt caps r coll w row fin) S) :
     ∃ R, le κ (addCaps caps (normal (Nx κ coll S))) R ∧ Checked κ fin R := by
   refine ⟨_, ?_, h.2.2⟩
   simp only [Nx, valAt]
