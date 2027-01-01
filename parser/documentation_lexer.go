@@ -554,6 +554,10 @@ func (dl *documentationLexer) processReferenceType() build.TransientNode {
 
 func (dl *documentationLexer) readSingleBacktickContentToken() build.TransientNode {
 	dl.reader.Mark()
+	if dl.reader.IsEOF() {
+		return dl.getDocSyntaxToken(cst.EOF_TOKEN)
+	}
+
 	nextChar := dl.peek()
 	if nextChar == backslash {
 		dl.processIdentifierEnd()
