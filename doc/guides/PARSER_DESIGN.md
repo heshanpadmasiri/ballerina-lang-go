@@ -8,7 +8,7 @@ The design rests on three ideas:
 2. **The tree is one array.** In a finished tree, the children of a node are next to each other. The array contains no pointers, so the garbage collector never scans it.
 3. **A node is an entry from the moment it is created.** The builder writes a token, node or list to its own array at once and returns an 8-byte handle, `build.Ref`. A parent names its children in a child table. At the end, `Finish` copies what the root reaches into the array of the tree.
 
-[The last section](#how-a-node-is-represented) covers how an entry encodes a node, and how a reader goes from a node to its children, text and position.
+[A later section](#how-the-parser-reads-ambiguous-code) covers code with more than one reading, and [another one](#recovery-from-syntax-errors) what happens at a syntax error. [The last section](#how-a-node-is-represented) covers how an entry encodes a node, and how a reader goes from a node to its children, text and position.
 
 ## Prior art
 
@@ -62,7 +62,30 @@ Measured by lexing three corpus inputs (`corpus/bal/subset8/08-nested/bdd1-v.bal
 | `lang-xml-api-v.bal` | 2,314 | 3.94 | 0 (1 for the file) |
 | `xml-step-expression-v.bal` | 7,415 | 3.69 | 0 (1 for the file) |
 
-The old lexer allocated each token, its leading and trailing minutiae lists, and each minutia. Setting up the builder, lexer and reader costs 4 allocations per file in both versions. The measurement lexes in the default mode only.
+The old lexer allocated each token, its leading and trailing minutiae lists, and each minutia. Setting up the builder, lexer and reader costs 6 allocations per file, and cost 4 with the old lexer. The measurement lexes in the default mode only.
+
+## How the parser reads ambiguous code
+
+The parser is a recursive descent parser. Most of the time the next one or two tokens tell what a construct is. In the cases below they do not, and the token that tells can be any number of tokens away. One file has the decision for each case:
+
+| Code | Readings | Decided in |
+| --- | --- | --- |
+| A statement that starts with a bracket, with a signed literal, or with a name or a literal and then a bracket, `\|` or `&`, such as `T[n] x = v;` and `xs[i] = v;` | Declaration, assignment, destructuring assignment, expression or block | `statement_start.go` |
+| `?` after the type of a type test, and `:` after a name in a conditional expression | Optional type, qualified name or conditional expression | `conditional.go` |
+| `a /<b> c` | XML step, or division by a type cast | `xml_step.go` |
+| A word such as `limit` or `order` in a query | Keyword of a clause, or name | `clause_keywords.go` |
+
+The functions there read the source text ahead of the parser, for example from a bracket to the one that closes it (`source_scan.go`). This makes no tokens, so it allocates nothing and does not fill the ring. A scan that finds no answer, such as one for a bracket that is never closed, leaves the code to the parse functions and to recovery.
+
+The comment at the start of each file has the cases and the rules.
+
+## Recovery from syntax errors
+
+If the next token does not fit, the parse function asks the error handler (`error_handler.go`) what to do. At the end of the file, and before a `}` that closes a block around the construct, it makes up the missing tokens. Elsewhere the handler searches for the cheapest way to go on: it follows the grammar over the next few tokens and tries to remove a token, or to insert one. It answers with one such action, and the parser asks again if that is not enough.
+
+- **The rules are data.** What can follow a context is in `parser/grammar/*.recovery`, and a generator makes the code that the search calls from it. Only the few rules for XML templates are written by hand, in `xml_error_handler.go`. The [README of the generator](../../compiler-tools/recovery-gen/README.md) describes the format, and `parser/grammar/listing.txt` lists what recovery tries for each construct.
+- **The search is bounded.** It remembers the results of searches from the same state (`recovery_memo.go`), leaves a path once the best one so far has a score that the path cannot beat, and ends after a fixed number of steps. Then it takes the best way found so far, or removes the next token if there is none.
+- **The decisions are recorded.** Each fixture in `corpus/recovery/ast` has a `trace` section with the decisions that led to its tree. The parser records them only in debug builds.
 
 ## The arrays of the builder
 
