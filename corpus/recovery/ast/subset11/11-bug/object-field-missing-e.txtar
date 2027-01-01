@@ -1,0 +1,153 @@
+-- object-field-missing-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+type A object {
+    remote
+}; // @error
+
+class B {
+    remote
+} // @error
+
+class C {
+    public function f() {
+    }
+    isolated } // @error
+ // @error
+b remote // @error
+ // @error
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (type-definition (position 1:1 20:1) A (position 17:6 17:8)
+    (object-type (position 17:8 19:2)
+      (bad-top-level field (position 18:1 19:1))))
+  (class-definition (position 20:1 24:1) B (position 21:7 21:9)
+    (variable (position 22:1 23:1) (bad-identifier) (position 23:1 23:1) (type
+      (bad-type simple-reference (position 22:1 23:1)))))
+  (class-definition (position 24:1 29:1) C (position 25:7 25:9)
+    (variable (position 28:1 28:14) (bad-identifier) (position 28:14 28:14) (type
+      (bad-type simple-reference (position 28:1 28:14))))
+    (function (position 26:1 28:1) f (position 26:21 26:22) () (
+      (return-type-desc (position <built-in>)
+        (value-type (position <built-in>) null)))
+      (block-function-body (position 26:25 28:1))))
+  (class-definition (position 29:1 31:1) b (position 29:1 30:3)
+    (variable (position 30:3 31:1) (bad-identifier) (position 31:1 31:1) (type
+      (bad-type simple-reference (position 30:3 31:1))))))
+-- stderr --
+error[SYNTAX_ERROR]: missing class keyword
+  --> object-field-missing-e.bal:29:1
+   |
+29 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> object-field-missing-e.bal:31:1
+   |
+31 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing field name
+  --> object-field-missing-e.bal:19:1
+   |
+19 | }; // @error
+   |
+
+error[SYNTAX_ERROR]: missing field name
+  --> object-field-missing-e.bal:23:1
+   |
+23 | } // @error
+   |
+
+error[SYNTAX_ERROR]: missing field name
+  --> object-field-missing-e.bal:28:14
+   |
+28 |     isolated } // @error
+   |
+
+error[SYNTAX_ERROR]: missing field name
+  --> object-field-missing-e.bal:31:1
+   |
+31 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing open brace token
+  --> object-field-missing-e.bal:30:3
+   |
+30 | b remote // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> object-field-missing-e.bal:23:1
+   |
+23 | } // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> object-field-missing-e.bal:28:14
+   |
+28 |     isolated } // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> object-field-missing-e.bal:31:1
+   |
+31 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> object-field-missing-e.bal:18:1
+   |
+18 |     remote
+   |     ^^^^^^
+19 | }; // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> object-field-missing-e.bal:22:1
+   |
+22 |     remote
+   |     ^^^^^^
+23 | } // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> object-field-missing-e.bal:28:1
+   |
+28 |     isolated } // @error
+   |     ^^^^^^^^^
+
+error[SYNTAX_ERROR]: missing type desc
+  --> object-field-missing-e.bal:30:3
+   |
+30 | b remote // @error
+   |   ^^^^^^^^^^^^^^^^
+31 |  // @error
+   |
+-- trace --
+30:1 "b" at TOP_LEVEL_NODE in COMP_UNIT
+  2 matched: TOP_LEVEL_NODE_WITHOUT_METADATA
+  2 matched, 1 removed: DOC_STRING, ANNOTATIONS
+  2 matched, 2 removed: EOF
+  => insert CLASS_KEYWORD for TOP_LEVEL_NODE_WITHOUT_METADATA
+30:3 "remote" at OPEN_BRACE in MODULE_CLASS_DEFINITION < COMP_UNIT
+  1 matched: insert OPEN_BRACE
+  1 matched, 1 removed: remove
+  => insert OPEN_BRACE
+32:1 end of file at CLOSE_BRACE in MODULE_CLASS_DEFINITION < COMP_UNIT
+  => insert CLOSE_BRACE (not searched)

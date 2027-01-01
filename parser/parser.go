@@ -3932,13 +3932,8 @@ func (b *ballerinaParser) createMissingSimpleObjectFieldInner(metadata build.Tra
 	objectFieldQualifiers, qualifiers := b.extractObjectFieldQualifiers(qualifiers, isObjectTypeDesc)
 	objectFieldQualNodeList := b.builder.List(objectFieldQualifiers)
 	simpleNameRef = b.modifyNodeWithInvalidTokenList(qualifiers, simpleNameRef)
-	metadataNode, ok := metadata, cst.TypeOf(metadata.Kind()) == cst.TypeMetadataNode
-	if !ok {
-		b.internalError("expected STMetadataNode")
-		return build.TransientNode{}, nil
-	}
 	if metadata.IsPresent() {
-		metadata = b.addMetadataNotAttachedDiagnostic(metadataNode)
+		metadata = b.addMetadataNotAttachedDiagnostic(metadata)
 	}
 	return b.builder.CreateObjectFieldNode(metadata, emptyNode, objectFieldQualNodeList,
 		simpleNameRef, identifier, emptyNode, emptyNode, semicolon), qualifiers
