@@ -6584,7 +6584,9 @@ func (n *nodeBuilder) transformErrorConstructorExpression(errorConstructorExpres
 			}
 			namedArgs = append(namedArgs, *namedArg)
 		case cst.TypeRestArgumentNode:
-			n.cx.InternalError("rest arguments not supported in error constructor", n.getPosition(arg))
+			if n.expectNode(arg) { // else the parser has reported it
+				n.cx.InternalError("rest arguments not supported in error constructor", n.getPosition(arg))
+			}
 			return nil, false
 		default:
 			n.cx.InternalError(fmt.Sprintf("unexpected argument kind: %v", arg.Kind()), n.getPosition(arg))
