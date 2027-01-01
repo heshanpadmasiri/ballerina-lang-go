@@ -4205,7 +4205,7 @@ func (b *ballerinaParser) parseTerminalExpressionInner(annots build.TransientNod
 	case cst.TRANSACTION_KEYWORD:
 		return b.parseQualifiedIdentWithTransactionPrefix(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
 	case cst.IDENTIFIER_TOKEN:
-		if b.isNaturalKeyword(nextToken) && (b.getNextNextToken().Kind() == cst.OPEN_BRACE_TOKEN) {
+		if b.isNaturalKeyword(nextToken) && b.isPromptStart(b.peekN(2)) {
 			return b.parseNaturalExpression()
 		}
 		return b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
@@ -4234,6 +4234,18 @@ func (b *ballerinaParser) parseNaturalExpression() build.TransientNode {
 	naturalKeyword := b.parseNaturalKeyword()
 	optionalParenthesizedArgList := b.parseOptionalParenthesizedArgList()
 	return b.parseNaturalExprBody(optionalConstKeyword, naturalKeyword, optionalParenthesizedArgList)
+}
+
+// isPromptStart tells if token, after the word natural and its arguments, is the `{` of a prompt. In the condition of a
+// statement it can also be that of the body: then natural is a name.
+func (b *ballerinaParser) isPromptStart(token build.TransientNode) bool {
+	if token.Kind() != cst.OPEN_BRACE_TOKEN {
+		return false
+	}
+	if !b.isInStatementHead() {
+		return true
+	}
+	return !isBodyAfterNatural(b.builder.Source(), b.builder.TextRange(token).StartOffset)
 }
 
 func (b *ballerinaParser) parseNaturalExprBody(optionalConstKeyword build.TransientNode, naturalKeyword build.TransientNode, optionalParenthesizedArgList build.TransientNode) build.TransientNode {
@@ -4890,7 +4902,7 @@ func (b *ballerinaParser) parseFuncCallOrNaturalExpr(identifier build.TransientN
 	openParen := b.parseArgListOpenParenthesis()
 	args := b.parseArgsList()
 	closeParen := b.parseArgListCloseParenthesis()
-	if (b.peek().Kind() == cst.OPEN_BRACE_TOKEN) && b.isNaturalKeyword(identifier) {
+	if b.isNaturalKeyword(identifier) && b.isPromptStart(b.peek()) {
 		nameRef, ok := identifier, cst.TypeOf(identifier.Kind()) == cst.TypeSimpleNameReferenceNode
 		if !ok {
 			b.internalError("expected STSimpleNameReferenceNode")
