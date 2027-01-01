@@ -12455,6 +12455,9 @@ func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccessRhs(typeDescOrEx
 		}
 		return b.createTypedBindingPattern(typeDescOrExpr, openBracket, member, closeBracket)
 	case cst.CLOSE_BRACE_TOKEN, cst.COMMA_TOKEN:
+		if isTypedBindingPattern {
+			break
+		}
 		if context == common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT {
 			keyExpr := b.getKeyExpr(member)
 			return b.builder.CreateIndexedExpressionNode(typeDescOrExpr, openBracket, keyExpr,
