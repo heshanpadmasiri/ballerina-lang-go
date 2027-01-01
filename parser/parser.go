@@ -2018,6 +2018,15 @@ func (b *ballerinaParser) parseParamList(isParamNameOptional bool) build.Transie
 			break
 		}
 		b.endContext()
+		next := b.peek().Kind()
+		if prevParamKind != cst.REQUIRED_PARAM && (next == cst.COMMA_TOKEN || b.isEndOfParametersList(next)) {
+			// After a defaultable or rest parameter, a missing parameter would be one in the wrong place, and an
+			// error of a skipped missing node gets lost. An included record parameter is handled the same way.
+			b.startContext(common.PARSER_RULE_CONTEXT_REQUIRED_PARAM)
+			b.updateLastNodeInListWithInvalidNode(paramsList, paramEnd, &common.ERROR_INVALID_TOKEN)
+			token = b.peek()
+			continue
+		}
 		if prevParamKind == cst.DEFAULTABLE_PARAM {
 			b.startContext(common.PARSER_RULE_CONTEXT_DEFAULTABLE_PARAM)
 		} else {
