@@ -155,3 +155,40 @@ func TestXMLStepBefore(t *testing.T) {
 		}
 	}
 }
+
+// TestXMLStepPrecedence checks that a step is a part of the operand of an operator before it.
+func TestXMLStepPrecedence(t *testing.T) {
+	t.Parallel()
+	for _, operator := range []string{"<T>", "check ", "-", "typeof ", "b * "} {
+		for _, step := range []string{"/<a>", "/*", "/**/<a>"} {
+			expression := operator + "x" + step
+			unit := parseInput(t, parserInput{expression, "function f() {\nvar r = " + expression + ";\n}\n"})
+			if hasSyntaxError(unit) {
+				t.Errorf("%s: syntax error", expression)
+			}
+			if got := stepOperand(unit, unit.Root()); got != "x" {
+				t.Errorf("%s: the operand of the step is %q, not x", expression, got)
+			}
+		}
+	}
+}
+
+// stepOperand returns the text before the first step in node.
+func stepOperand(unit *cst.Unit, node cst.Node) string {
+	if !node.IsPresent() || node.IsToken() {
+		return ""
+	}
+	children := unit.Slots
+	if node.IsList() {
+		children = unit.Elements
+	}
+	for child := range children(node) {
+		if node.Kind() == cst.XML_STEP_EXPRESSION {
+			return unit.SourceText(child)
+		}
+		if operand := stepOperand(unit, child); operand != "" {
+			return operand
+		}
+	}
+	return ""
+}

@@ -4519,6 +4519,8 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 		} else {
 			nextTokenKind = cst.DOUBLE_GT_TOKEN
 		}
+	} else if nextTokenKind == cst.SLASH_TOKEN && b.isXMLChildrenStep() {
+		nextTokenKind = cst.SLASH_LT_TOKEN
 	}
 	nextOperatorPrecedence := b.getOpPrecedence(nextTokenKind)
 	if currentPrecedenceLevel.isHigherThanOrEqual(nextOperatorPrecedence, allowActions) {
@@ -4556,10 +4558,6 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 		cst.SLASH_ASTERISK_TOKEN:
 		newLhsExpr = b.parseXMLStepExpression(lhsExpr)
 	default:
-		if nextTokenKind == cst.SLASH_TOKEN && b.isXMLChildrenStep() {
-			newLhsExpr = b.createXMLStepExpression(lhsExpr)
-			break
-		}
 		switch nextTokenKind {
 		case cst.DOUBLE_GT_TOKEN:
 			operator = b.parseSignedRightShiftToken()
@@ -4591,25 +4589,6 @@ func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPr
 		b.insertToken(b.missingBinaryOperator(currentPrecedenceLevel))
 	}
 	return b.parseExpressionRhsInternal(currentPrecedenceLevel, lhsExpr, isRhsExpr, allowActions, isInMatchGuard)
-}
-
-func (b *ballerinaParser) createXMLStepExpression(lhsExpr build.TransientNode) build.TransientNode {
-	var newLhsExpr build.TransientNode
-	slashToken := b.parseSlashToken()
-	ltToken := b.parseLTToken()
-	var slashLT build.TransientNode
-	if b.hasMinutiaeBetween(slashToken, ltToken) {
-		slashLT = b.builder.AddDiagnostic(b.builder.MissingToken(cst.SLASH_LT_TOKEN),
-			&common.ERROR_INVALID_WHITESPACE_IN_SLASH_LT_TOKEN)
-		slashLT = b.builder.WithLeadingSkipped(slashLT, slashToken, nil)
-		slashLT = b.builder.WithLeadingSkipped(slashLT, ltToken, nil)
-	} else {
-		slashLT = b.builder.Merge(cst.SLASH_LT_TOKEN, slashToken, ltToken)
-	}
-	namePattern := b.parseXMLNamePatternChain(slashLT)
-	xmlStepExtends := b.parseXMLStepExtends()
-	newLhsExpr = b.builder.CreateXMLStepExpressionNode(lhsExpr, namePattern, xmlStepExtends)
-	return newLhsExpr
 }
 
 // hasTrailingNewLine reports whether the trailing minutiae of token contain an end of line.
@@ -10557,8 +10536,8 @@ func (b *ballerinaParser) parseXMLStepStart() build.TransientNode {
 		return b.consume()
 	case cst.DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN:
 		startToken = b.parseDoubleSlashDoubleAsteriskLTToken()
-	case cst.SLASH_LT_TOKEN:
-		startToken = b.consume()
+	case cst.SLASH_TOKEN:
+		startToken = b.parseSlashAndLTToken()
 	default:
 		startToken = b.parseSlashLTToken()
 	}

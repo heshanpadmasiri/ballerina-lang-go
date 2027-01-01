@@ -181,3 +181,16 @@ func isTypeWithParameters(keyword cst.SyntaxKind) bool {
 func (b *ballerinaParser) hasMinutiaeBetween(token, next build.TransientNode) bool {
 	return b.hasTrailingMinutiae(token) || b.hasLeadingMinutiae(next)
 }
+
+// parseSlashAndLTToken joins the `/` and the `<` of a children step into one token.
+func (b *ballerinaParser) parseSlashAndLTToken() build.TransientNode {
+	slash := b.consume()
+	lt := b.consume()
+	if !b.hasMinutiaeBetween(slash, lt) {
+		return b.builder.Merge(cst.SLASH_LT_TOKEN, slash, lt)
+	}
+	token := b.builder.AddDiagnostic(b.builder.MissingToken(cst.SLASH_LT_TOKEN),
+		&common.ERROR_INVALID_WHITESPACE_IN_SLASH_LT_TOKEN)
+	token = b.builder.WithLeadingSkipped(token, slash, nil)
+	return b.builder.WithLeadingSkipped(token, lt, nil)
+}

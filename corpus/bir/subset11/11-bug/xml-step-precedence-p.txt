@@ -1,0 +1,62 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = newXMLElement("a", ())
+    %2 = newXMLElement("b", ())
+    %3 = newXMLSequence{%1, %2}
+    %4 = newXMLElement("r", %3)
+    x = %4;
+    %6 = ConstantLoad <nil>
+    %7 = %6;
+    %8 = elements(x,%7) -> bb1;
+  }
+  bb1 {
+    %9 = fp $anon/.:$xmlStep$main$0
+    %10 = map(%8,%9) -> bb2;
+  }
+  bb2 {
+    %11 = <xml:Element>(%10)
+    %12 = println(%11) -> bb3;
+  }
+  bb3 {
+    %13 = newXMLElement("a", ())
+    %14 = newXMLElement("a", ())
+    %15 = newXMLSequence{%13, %14}
+    %16 = newXMLElement("r", %15)
+    y = %16;
+    %18 = ConstantLoad <nil>
+    %19 = %18;
+    %20 = elements(y,%19) -> bb4;
+  }
+  bb4 {
+    %21 = fp $anon/.:$xmlStep$main$1
+    %22 = map(%20,%21) -> bb5;
+  }
+  bb5 {
+    %23 = <xml:Element>(%22)
+    %24 = println(%23) -> bb6;
+  }
+  bb6 {
+    return;
+  }
+}
+$xmlStep$main$0(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"", "a"}])
+    %0 = %3;
+    return;
+  }
+}
+$xmlStep$main$1(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"", "a"}])
+    %0 = %3;
+    return;
+  }
+}
