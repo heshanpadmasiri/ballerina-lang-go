@@ -97,6 +97,7 @@ func (n *nodeBuilder) checkXMLAttributes(attributes cst.Node, namespaces map[str
 		}
 		declared[local] = uri
 	}
+	n.checkXMLAttributeSpacing(attributes)
 	seen := make(map[string]struct{}, n.unit.Len(attributes))
 	for attribute := range n.unit.Elements(attributes) {
 		name := n.xmlNameText(cst.GetXMLAttributeAttributeName(n.unit, attribute))
@@ -114,6 +115,17 @@ func (n *nodeBuilder) checkXMLAttributes(attributes cst.Node, namespaces map[str
 		seen[name] = struct{}{}
 	}
 	return declared
+}
+
+func (n *nodeBuilder) checkXMLAttributeSpacing(attributes cst.Node) {
+	end := -1
+	for attribute := range n.unit.Elements(attributes) {
+		textRange := n.unit.TextRange(attribute)
+		if textRange.StartOffset == end && !attribute.HasDiagnostics() {
+			n.cx.SyntaxError("missing whitespace before xml attribute", n.getPosition(attribute))
+		}
+		end = textRange.EndOffset
+	}
 }
 
 // xmlNamespaceURI returns the value of an attribute that declares a namespace. ok is false if it has a syntax error or

@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing whitespace before xml attribute
+  --> xml-attribute-spacing-e.bal:18:26
+   |
+18 |     xml _ = xml `<a b="1"c="2"/>`; // @error
+   |                          ^^^^^
+
+error[SYNTAX_ERROR]: missing whitespace before xml attribute
+  --> xml-attribute-spacing-e.bal:19:29
+   |
+19 |     xml _ = xml `<a b="${1}"c='2'></a>`; // @error
+   |                             ^^^^^
