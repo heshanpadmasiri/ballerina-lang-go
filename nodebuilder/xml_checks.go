@@ -27,7 +27,8 @@ import (
 
 // checkXMLContent reports where the content of an xml template is not well-formed XML, although it has the right
 // tokens: an end tag that does not match its start tag, an attribute that a tag has twice, a namespace declaration that
-// is not allowed, and a reserved processing instruction. namespaces has the namespace of each prefix that an element around the content declares.
+// is not allowed, a reserved processing instruction, and a `]]>` in a text. namespaces has the namespace of each prefix
+// that an element around the content declares.
 func (n *nodeBuilder) checkXMLContent(content cst.Node, namespaces map[string]string) {
 	for item := range n.unit.Elements(content) {
 		switch cst.TypeOf(item.Kind()) {
@@ -42,6 +43,12 @@ func (n *nodeBuilder) checkXMLContent(content cst.Node, namespaces map[string]st
 			target := cst.GetXMLProcessingInstructionTarget(n.unit, item)
 			if strings.EqualFold(n.xmlNameText(target), "xml") {
 				n.cx.SyntaxError("reserved xml processing instruction target", n.getPosition(target))
+			}
+		case cst.TypeXMLTextNode:
+			text := cst.GetXMLTextContent(n.unit, item)
+			if i := strings.Index(n.unit.Text(text), "]]>"); i >= 0 {
+				start := n.unit.TextRange(text).StartOffset + i
+				n.cx.SyntaxError("']]>' is not allowed in xml text", n.locationOf(cst.TextRange{StartOffset: start, EndOffset: start + len("]]>")}))
 			}
 		default:
 		}
