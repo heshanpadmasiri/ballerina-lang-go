@@ -1906,7 +1906,7 @@ func (b *ballerinaParser) getUpdatedParamList(parameters build.TransientNode, in
 	newIndex := 0
 	newParams := b.builder.Scratch()
 	for ; newIndex < index; newIndex++ {
-		newParams = append(newParams, b.builder.ListAt(parameters, index))
+		newParams = append(newParams, b.builder.ListAt(parameters, newIndex))
 	}
 	for ; newIndex < paramCount; newIndex++ {
 		param := b.builder.ListAt(parameters, newIndex)
