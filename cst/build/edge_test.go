@@ -64,7 +64,7 @@ func TestMinutiaeWidthsBeyondTheirFieldsAreKept(t *testing.T) {
 	b := NewBuilder("wide.bal", source)
 	a := b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, spaces+1)
 	binary := b.CreateBinaryExpressionNode(cst.BINARY_EXPRESSION, a, b.MissingToken(cst.PLUS_TOKEN), tok(b, spaces+2, spaces+3))
-	if got := b.BinaryExpressionLhsExpr(binary).TrailingWidth(); got != spaces+1 {
+	if got := b.TrailingWidth(b.BinaryExpressionLhsExpr(binary)); got != spaces+1 {
 		t.Errorf("held token: trailing width %d, want %d", got, spaces+1)
 	}
 	u := finish(b, binary)
@@ -220,7 +220,7 @@ func TestWithLeadingOfGivesAMissingTokenAPosition(t *testing.T) {
 	b := NewBuilder("seed.bal", "  `")
 	from := b.Token(cst.BACKTICK_TOKEN, 2, 3, 2, 0)
 	token := b.WithLeadingOf(b.MissingToken(cst.IDENTIFIER_TOKEN), from)
-	if got := token.LeadingWidth(); got != 2 {
+	if got := b.LeadingWidth(token); got != 2 {
 		t.Errorf("LeadingWidth = %d, want 2", got)
 	}
 	u := finish(b, token)

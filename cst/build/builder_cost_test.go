@@ -21,7 +21,6 @@ import (
 	"testing"
 
 	"github.com/ballerina-nutcracker/ballerina/cst"
-	"github.com/ballerina-nutcracker/ballerina/cst/internal/raw"
 )
 
 // The tests in this file bound the work of Builder edits the parser repeats on one node, by the
@@ -133,10 +132,10 @@ func TestReadingAStoredNodeDoesNotDescendToItsTokens(t *testing.T) {
 	const depth = 50
 	b := NewBuilder("spine.bal", strings.Repeat("a ", depth+1))
 	root := leftSpine(b, depth)
-	lhs := b.BinaryExpressionLhsExpr(root)
+	lhs := b.load(b.BinaryExpressionLhsExpr(root))
 	first := b.firstToken(root)
-	b.entries[first.id-1].A = 7 << raw.TrailingBits
-	if got := b.BinaryExpressionLhsExpr(root); got.fullStart != lhs.fullStart {
+	b.entries[first.ref()-1].fullStart = 7
+	if got := b.load(b.BinaryExpressionLhsExpr(root)); got.fullStart != lhs.fullStart {
 		t.Errorf("a read of the stored left operand descended to its first token: full start %d, want %d",
 			got.fullStart, lhs.fullStart)
 	}
@@ -155,9 +154,9 @@ func TestReplaceDeepInASpineUpdatesEveryHolder(t *testing.T) {
 	}
 	first := b.firstToken(n)
 	n = b.Replace(n, first, b.Token(cst.IDENTIFIER_TOKEN, 2, 3, 2, 0))
-	for held := n; held.kind == cst.BINARY_EXPRESSION; held = b.BinaryExpressionLhsExpr(held) {
-		if held.fullStart != 0 || held.start != 2 {
-			t.Fatalf("holder at depth: full start %d and start %d, want 0 and 2", held.fullStart, held.start)
+	for held := n; held.Kind() == cst.BINARY_EXPRESSION; held = b.BinaryExpressionLhsExpr(held) {
+		if v := b.load(held); v.fullStart != 0 || v.start != 2 {
+			t.Fatalf("holder at depth: full start %d and start %d, want 0 and 2", v.fullStart, v.start)
 		}
 	}
 	u := finish(b, n)

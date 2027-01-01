@@ -4,9 +4,9 @@ The parser builds a flat concrete syntax tree (package `cst`): one array of 16-b
 
 The design rests on three ideas:
 
-1. **Tokens are values.** The lexer returns a token as a fixed-size struct, and lookahead keeps tokens in a fixed ring inside the token reader. Lexing allocates nothing per token.
-2. **One post-order array is the only long-lived structure.** A node's children are written before the node, so nothing is moved once written. Entries are overwritten in place only to position zero-width nodes and when the parser [changes its mind](#when-the-parser-changes-its-mind). The array contains no pointers, so the garbage collector never scans it.
-3. **Unfinished subtrees are held as transient values.** While the parser builds a subtree, it holds the roots of the finished parts as `build.TransientNode` values in its local variables. They are written to the array only when their parent is created.
+1. **Tokens are not objects.** The lexer writes a token to the array of the builder and returns a handle of 8 bytes. Lookahead keeps the handles in a fixed ring inside the token reader. Lexing allocates nothing per token.
+2. **The tree is one array.** In a finished tree, the children of a node are next to each other. The array contains no pointers, so the garbage collector never scans it.
+3. **A node is an entry from the moment it is created.** The builder writes a token, node or list to its own array at once and returns an 8-byte handle, `build.TransientNode`. A parent names its children in a child table. At the end, `Finish` copies what the root reaches into the array of the tree.
 
 [The last section](#how-a-node-is-represented) covers how an entry encodes a node, and how a reader goes from a node to its children, text and position.
 
@@ -16,43 +16,43 @@ The design rests on three ideas:
 - **The post-order array: Carbon.** The Carbon toolchain [stores its parse tree in post-order](https://github.com/carbon-language/carbon-lang/blob/trunk/toolchain/docs/parse.md) in one array. Its parser drives an explicit state stack and appends nodes to the array as it goes. A state records where its subtree starts, and placeholder nodes are overwritten in place when the parser learns what a construct is. Our design differs in three ways:
   - tokens are entries in the same array rather than indices into a separately lexed token buffer;
   - a node records where its children start, so any child slot is reached directly ([Finding a child](#finding-a-child));
-  - the parser holds unfinished parts as transient values outside the array instead of appending them early. Carbon has no equivalent of the transient node. It is our deviation, and [Open questions](#open-questions) discusses removing it.
+  - the parser does not append nodes in their final order, so there is a copy at the end. Carbon has no equivalent of it. It is our deviation, and [Open questions](#open-questions) discusses removing it.
 
 ## The path of a file
 
 ```mermaid
 flowchart LR
     src["source<br/>(one Go string)"] --> lexer
-    lexer -- "TransientNode<br/>(token value)" --> ring["token ring<br/>20 slots"]
+    lexer -- "TransientNode<br/>(handle of a token)" --> ring["token ring<br/>20 slots"]
     ring -- "Read / Peek" --> parser
-    parser -- "children<br/>(TransientNode values)" --> builder["build.Builder"]
-    builder -- "parent<br/>(TransientNode value)" --> parser
+    parser -- "children<br/>(handles)" --> builder["build.Builder"]
+    builder -- "parent<br/>(handle)" --> parser
     builder -- "Finish" --> unit["cst.Unit<br/>(immutable)"]
     unit -- "cst.Node handles" --> nb["nodebuilder"]
 ```
 
-Only the builder writes memory that outlives the parse. The lexer, the ring and the parser pass values around. The builder appends children to its entry array, returns the parent as a value, and at `Finish` hands its tables to an immutable `Unit`.
+Only the builder writes memory that outlives the parse. The lexer, the ring and the parser pass handles around. At `Finish` the builder hands the finished tables to an immutable `Unit`.
 
 Only the parser builds a `Unit`. The builder is package `cst/build`, and a depguard rule in every lint configuration denies that import to every package except the parser and `cst/build` itself. The storage format it writes (`raw.Entry`, its bits and the side tables, collected in `raw.Tables`) is in `cst/internal/raw`, which Go's `internal` rule lets only packages under `cst/` import. `Finish` passes the tables to `cst.NewUnit`, the one constructor of package `cst`; no other package can fill them. Every other package reads a finished `Unit` through package `cst`.
 
-A token or node exists in up to three forms:
+The parser, the storage and the readers each have their own form of a token or node:
 
 | | `build.TransientNode` | `raw.Entry` (internal) | `cst.Node` |
 | --- | --- | --- | --- |
-| Size | 48 bytes | 16 bytes | 12 bytes |
+| Size | 8 bytes | 16 bytes | 12 bytes |
 | Used by | Lexer, token reader, parser | Nobody directly; it is the storage | Node builder and other readers |
 | Lives in | Local variables and the token ring | The entry array of the `Unit` | Local variables |
-| Holds | Kind, flags, index of its first stored child, element count, text range, range with minutiae, minutiae widths, pending diagnostics and skipped tokens, and which entry it was read from | Kind, flags, one payload word `A`, `Start`, `End` | Entry index, plus a copy of the entry's kind, flags and `A` |
-| Ends when | Its parent is created and it is written as an entry | Never changes after `Finish` | The reader drops it |
+| Holds | Index of an entry of the builder, plus a copy of that entry's kind and flags | Kind, flags, one payload word `A`, `Start`, `End` | Entry index, plus a copy of the entry's kind, flags and `A` |
+| Ends when | `Finish` is called | Never changes | The reader drops it |
 
-## Tokens are values
+## Tokens are not objects
 
 The parser reads tokens through `tokenReader` (`parser/tokenizer.go`):
 
 - `Read()` takes the oldest token parked in the ring, or lexes one directly when the ring is empty.
 - `Peek()` and `PeekN(n)` lex ahead and park the tokens in `tokens [20]build.TransientNode`, an array inside the reader. `PeekN(n)` with `n` of 20 or more is an internal error.
 
-A token is a 48-byte `TransientNode`. Its text and minutiae are offsets into the source, so buffering a token copies a value into the array and allocates nothing. A parked token was lexed in the lexer mode active when it was peeked. The lexer itself switches mode at a template's backticks and interpolations. Where only the parser knows the mode (import declarations, `natural` expression prompts and regexp templates), it switches before peeking at the content. The XML and documentation sub-parsers each have their own `tokenReader`, created the first time the file needs it and reset between uses.
+A token is an entry of the builder, and the ring holds its handle. Its text and minutiae are offsets into the source, so lexing a token allocates nothing unless the entry array grows. A parked token was lexed in the lexer mode active when it was peeked. The lexer itself switches mode at a template's backticks and interpolations. Where only the parser knows the mode (import declarations, `natural` expression prompts and regexp templates), it switches before peeking at the content. The XML and documentation sub-parsers each have their own `tokenReader`, created the first time the file needs it and reset between uses.
 
 Measured by lexing three corpus inputs (`corpus/bal/subset8/08-nested/bdd1-v.bal`, and `lang-xml-api-v.bal` and `xml-step-expression-v.bal` in `corpus/bal/subset10/10-xml-navigation`) through a `tokenReader` (`PeekN(2)`, then `Read()`, until end of file):
 
@@ -64,21 +64,17 @@ Measured by lexing three corpus inputs (`corpus/bal/subset8/08-nested/bdd1-v.bal
 
 The old lexer allocated each token, its leading and trailing minutiae lists, and each minutia. Setting up the builder, lexer and reader costs 4 allocations per file in both versions. The measurement lexes in the default mode only.
 
-## One post-order array
+## The arrays of the builder
 
-`NewBuilder` sizes the entry array from the length of the source, so for most files it does not grow. The builder appends entries in the order the parser creates nodes. When the parser calls a `Create*` method with a node's children, the builder:
+The builder appends to two arrays. An entry of the builder has 24 bytes: kind, flags, a payload word, the text range and the range with minutiae. The child table has the indexes of the children. `NewBuilder` sizes both from the length of the source, so for most files they do not grow. When the parser calls a `Create*` method with the handles of a node's children, the builder:
 
-1. appends the present children next to each other, in slot order;
-2. computes the parent's range and flags from them;
-3. returns the parent as a `TransientNode` whose `a` is the index of its first child.
+1. appends the indexes of the present children to the child table, in slot order;
+2. computes the node's range and flags from them;
+3. appends the node's entry, with the place of its children in the table, and returns its handle.
 
-The parent itself is written when *its* parent is created, and the root when `Finish` is called. This gives three invariants:
+An entry is never moved, and a child is not copied into its parent. Two values have no entry until they get a parent: a missing token and an empty list. Their handle says all there is to say, and the parser creates many that it then drops.
 
-- every child precedes its parent, except where `Replace` overwrote an entry with a node built later ([below](#when-the-parser-changes-its-mind)), and the root is always the last entry;
-- the present children of a node, and the elements of a list, are adjacent;
-- a subtree is not one contiguous range. Its children are adjacent, but their own subtrees were written earlier, wherever the parser happened to be.
-
-Nothing is moved after it is written. This is why the array is in post-order: it is the order that results from building bottom-up without moving anything. It was not chosen for traversal speed. An earlier probe replayed the node builder's child reads against several layouts of the same tree. Post-order touched about as many cache lines as pre-order (179,863 for both) but made the most jumps (484,871 against 235,159).
+A token or node that covers no source byte has the position of the text next to it, so it gets its position with its parent.
 
 ### What the garbage collector sees
 
@@ -96,62 +92,29 @@ Both counts include the test's own objects and the source strings. The old tree 
 
 ### Finish
 
-`Builder.Finish(root)`:
+`Builder.Finish(root)` copies the entries that the root reaches into the array of the `Unit`. It starts with the root and fills the array from its end, which gives the invariants that the readers rely on:
 
-- writes the root as the last entry, so `Unit.Root()` is `entries[len-1]`;
-- copies the entry array and the skipped-token table into slices of exactly their length, and `cst.NewUnit` copies the diagnostic table into one, so the slack left by `append` growth is not retained;
-- lays the diagnostics of each entry out as one contiguous run, so reading them returns a sub-slice;
-- resets the builder.
+- the root is always the last entry, so `Unit.Root()` is `entries[len-1]`;
+- the present children of a node, and the elements of a list, are adjacent;
+- nothing in the array is unreachable from the root.
+
+Children come before their parent, except where an edit made two nodes share children: then they may come after one of the two.
+
+It also lays the diagnostics of each entry out as one contiguous run, so reading them returns a sub-slice, and resets the builder. Each table has exactly its length, except that the entry array keeps up to 1/32 of unused room, which is cheaper than a second copy.
 
 The `Unit` is immutable from then on and safe for concurrent readers.
-
-## Transient nodes hold the unfinished subtrees
-
-Building bottom-up means the parser must hold every finished part of an unfinished construct until the construct is created. It holds them as `TransientNode` values in local variables of the recursive-descent functions. That is why a `TransientNode` is three times the size of an entry. It carries what its future parent needs to compute its own range without reading back stored entries (the range with minutiae and the minutiae widths). It also carries what has not yet been written to a side table (pending diagnostics and skipped tokens).
-
-The animation below is a recording of the real parser on this file:
-
-```ballerina
-function add(int a, int b) returns int {
-    int sum = a + b;
-    return sum;
-}
-
-function main() {
-    int n = add(1, 2);
-    n = n + 1;
-}
-```
-
-Each frame is one event: the lexer produced a token, the parser read one, or the builder created a node or list. The source panel shows how far each token has got. The ring shows tokens lexed but not yet read. "Held by the parser" lists the `TransientNode` values in the parser's local variables. The entry array is the future `Unit`, in creation order. A red outline marks what changed in that frame.
-
-![The parser building the flat syntax tree of a two-function file, one event per frame, 160 frames](../img/syntax-tree-build.gif)
-
-<details>
-<summary>What to look for, by step</summary>
-
-| Step | Event | What it shows |
-| --- | --- | --- |
-| 2, 4 | `function` and `add` are read | They are held as values from here on. |
-| 35 | The first signature is built | The parameters of `add` are entries 0–10, written long before anything that contains them. |
-| 46–47 | `sum` is written twice | The parser wraps `sum` in a name reference (writing the token as entry 20). It then decides `sum` is a variable being declared. It reads the token back from the name reference and builds a binding pattern, which writes the token again as entry 21. Entry 20 is left in the array, unreachable from the root. Steps 101–102 do the same for `n` (entries 53 and 54). |
-| 79 | The first function definition is created | Its six children are written as entries 43–48, including `function` (44) and `add` (45), which the parser had held since steps 2 and 4. The definition itself stays a value. |
-| 120 | The most values held at once | 16 values. At no step does the ring hold more than 2 tokens. |
-| 158 | The module's member list is created | Both function definitions are written, as entries 95 and 96, almost 80 steps after the first was created. |
-| 160 | `Finish` | The root (`MODULE_PART`) is written as entry 100, the last. |
-
-Fourteen values are created and dropped without ever being written (dashed in the animation). Most are empty lists the parser builds speculatively. They cost nothing in the array.
-
-</details>
 
 ### When the parser changes its mind
 
 The parser was ported from the Java parser, which rewrites nodes it has already built. The builder supports the same operations:
 
-- **Reading back.** Builder getters such as `b.builder.BinaryExpressionLhsExpr(x)` rebuild a `TransientNode` from a stored entry. The value remembers which entry it came from until it is modified.
-- **Editing a held value.** `AddDiagnostic`, `Rekind`, `WithoutDiagnostics` and the like change only the value in hand. Nothing in the array moves.
-- **Editing a stored descendant.** `Replace`, and attaching skipped tokens to a stored node, overwrite one stored descendant. They then recompute the ranges and flags of every entry above it. A replacement node takes over the index of the entry it overwrites, so its own children can come after it in the array.
-- **Abandoned work.** When the parser builds a node and then converts it into another, the old entries stay in the array, unreachable from the root. On `corpus/bal` that is 1.6% of entries (11,642 of 726,663).
+- **Reading back.** Builder getters such as `b.builder.BinaryExpressionLhsExpr(x)` return the handle of the child.
+- **Editing a node.** `AddDiagnostic`, `Rekind`, `WithoutDiagnostics` and the like write a changed copy of the entry and return its handle. The old handle still reads the old entry. The copy of a node shares the children of the original.
+- **Editing a descendant.** `Replace`, and attaching skipped tokens to a node, put another entry in the place of one descendant. They then recompute the ranges and flags of every entry above it, in place.
+- **Using a node twice.** A node that gets a second parent is copied, so that each entry has at most one parent and `Replace` knows which place a handle means.
+- **Abandoned work.** When the parser builds a node and then converts it into another, the old entries stay in the array of the builder. `Finish` leaves them behind.
+
+An edit in place changes what an older handle reads. In a build with the `handlecheck` tag each handle also carries the full value that it stood for, and a read that differs ends the process. Run `go test -tags handlecheck ./cst/... ./parser/...` after a change to the edit methods.
 
 ## How a node is represented
 
@@ -253,5 +216,4 @@ Measured on an Apple M3 Pro with Go 1.27.1. "Old" is the pointer-based tree, on 
 
 ## Open questions
 
-- **Removing transient nodes.** Carbon's parser appends each node as soon as it is complete and never holds a subtree aside. We could do the same by writing tokens and nodes in post-order as they complete, which would remove the 48-byte values and the second copies of abandoned work. The obstacle is the parser's habit of building a node and then rewriting it: the `sum` example above, `Replace`, and the getters that read stored nodes back. We have not yet worked out how to restructure those code paths.
-- **Abandoned entries.** They cost 1.6% of entries on `corpus/bal` and would disappear with the above, or with fewer rewrites.
+- **Removing the copy in `Finish`.** Carbon's parser appends each node as soon as it is complete, in the final order. We could do the same by writing tokens and nodes in post-order as they complete. The obstacle is the parser's habit of building a node and then rewriting it: `Replace`, and the getters that read nodes back. We have not yet worked out how to restructure those code paths.
