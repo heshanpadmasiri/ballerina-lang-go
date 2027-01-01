@@ -20,15 +20,22 @@ import (
 	"fmt"
 
 	"github.com/ballerina-nutcracker/ballerina/cst"
+	"github.com/ballerina-nutcracker/ballerina/values"
 )
 
 // checkXMLContent reports where the content of an xml template is not well-formed XML, although it has the right
-// tokens: an end tag that does not match its start tag.
+// tokens: an end tag that does not match its start tag, and a namespace declaration that is not allowed.
 func (n *nodeBuilder) checkXMLContent(content cst.Node) {
 	for item := range n.unit.Elements(content) {
-		if cst.TypeOf(item.Kind()) == cst.TypeXMLElementNode {
+		switch cst.TypeOf(item.Kind()) {
+		case cst.TypeXMLElementNode:
+			start := cst.GetXMLElementStartTag(n.unit, item)
+			n.checkXMLNamespaces(cst.GetXMLStartTagAttributes(n.unit, start))
 			n.checkXMLContent(cst.GetXMLElementContent(n.unit, item))
-			n.checkXMLEndTag(cst.GetXMLStartTagName(n.unit, cst.GetXMLElementStartTag(n.unit, item)), cst.GetXMLElementEndTag(n.unit, item))
+			n.checkXMLEndTag(cst.GetXMLStartTagName(n.unit, start), cst.GetXMLElementEndTag(n.unit, item))
+		case cst.TypeXMLEmptyElementNode:
+			n.checkXMLNamespaces(cst.GetXMLEmptyElementAttributes(n.unit, item))
+		default:
 		}
 	}
 }
@@ -39,4 +46,44 @@ func (n *nodeBuilder) checkXMLEndTag(startName, endTag cst.Node) {
 	if start != "" && end != "" && start != end { // a missing name already has an error
 		n.cx.SyntaxError(fmt.Sprintf("xml end tag '%s' does not match start tag '%s'", end, start), n.getPosition(endName))
 	}
+}
+
+// checkXMLNamespaces checks the attributes of one tag that declare a namespace.
+func (n *nodeBuilder) checkXMLNamespaces(attributes cst.Node) {
+	for attribute := range n.unit.Elements(attributes) {
+		name := n.xmlNameText(cst.GetXMLAttributeAttributeName(n.unit, attribute))
+		if !isXMLTemplateXMLNSName(name) {
+			continue
+		}
+		uri, ok := n.xmlNamespaceURI(cst.GetXMLAttributeValue(n.unit, attribute))
+		if !ok {
+			continue
+		}
+		prefix, local := splitXMLTemplateName(name)
+		if prefix == "" {
+			local = ""
+		}
+		if local != "" && uri == "" {
+			n.cx.SemanticError("XML namespace URI cannot be empty", n.getPosition(attribute))
+			continue
+		}
+		if err := values.ValidateNamespaceBinding(local, uri); err != nil {
+			n.cx.SemanticError(err.Error(), n.getPosition(attribute))
+		}
+	}
+}
+
+// xmlNamespaceURI returns the value of an attribute that declares a namespace. ok is false if it has a syntax error or
+// an interpolation, which is an error there. Both are reported elsewhere, as are invalid references.
+func (n *nodeBuilder) xmlNamespaceURI(value cst.Node) (uri string, ok bool) {
+	if value.HasDiagnostics() {
+		return "", false
+	}
+	for item := range n.unit.Elements(cst.GetXMLAttributeValueValue(n.unit, value)) {
+		if !item.IsToken() {
+			return "", false
+		}
+		uri += expandXMLReferences(n.unit.Text(item), func(int, int) {})
+	}
+	return uri, true
 }
