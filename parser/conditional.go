@@ -43,7 +43,7 @@ import (
 
 // isConditionalColon tells if the next token is the `:` of a conditional expression and not of a qualified name that
 // starts with prefix, the token before it.
-func (b *ballerinaParser) isConditionalColon(prefix build.TransientNode) bool {
+func (b *ballerinaParser) isConditionalColon(prefix build.Ref) bool {
 	colon := b.peek()
 	if colon.Kind() != cst.COLON_TOKEN || len(b.openConditionals) == 0 {
 		return false

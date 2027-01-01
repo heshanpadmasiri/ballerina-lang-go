@@ -26,7 +26,7 @@ import (
 
 // grammarAccepts reports whether token can stand for ctx. isToken is false if ctx does not stand for a
 // token, or is not in the grammar.
-func (b *ballerinaParserErrorHandler) grammarAccepts(ctx common.ParserRuleContext, token build.TransientNode) (accepts bool, isToken bool) {
+func (b *ballerinaParserErrorHandler) grammarAccepts(ctx common.ParserRuleContext, token build.Ref) (accepts bool, isToken bool) {
 	switch ctx {
 	case common.PARSER_RULE_CONTEXT_ABSOLUTE_PATH_SINGLE_SLASH,
 		common.PARSER_RULE_CONTEXT_RESOURCE_METHOD_CALL_SLASH_TOKEN,

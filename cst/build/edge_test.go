@@ -29,12 +29,12 @@ import (
 // Ballerina program pins: a defect would show up, if at all, as an unrelated position difference.
 
 // tok returns an identifier token for the word of source at [start, end), with no minutiae.
-func tok(b *Builder, start, end int) TransientNode {
+func tok(b *Builder, start, end int) Ref {
 	return b.Token(cst.IDENTIFIER_TOKEN, start, end, 0, 0)
 }
 
 // finish wraps members in a module part with a missing EOF token and finishes the unit.
-func finish(b *Builder, members ...TransientNode) *cst.Unit {
+func finish(b *Builder, members ...Ref) *cst.Unit {
 	return b.Finish(b.CreateModulePartNode(b.EmptyList(), b.List(members), b.MissingToken(cst.EOF_TOKEN)))
 }
 
@@ -77,15 +77,15 @@ func TestMinutiaeWidthsBeyondTheirFieldsAreKept(t *testing.T) {
 	}
 }
 
-// TestReadsOfAbsentNodesAreEmpty checks that every read of the zero Node or TransientNode returns the
+// TestReadsOfAbsentNodesAreEmpty checks that every read of the zero Node or Ref returns the
 // zero value: an absent child reads as nothing, not as entry 0.
 func TestReadsOfAbsentNodesAreEmpty(t *testing.T) {
 	t.Parallel()
 	b := NewBuilder("absent.bal", "a")
-	if got := b.Text(TransientNode{}); got != "" {
+	if got := b.Text(Ref{}); got != "" {
 		t.Errorf("Builder.Text = %q", got)
 	}
-	if got := b.SourceText(TransientNode{}); got != "" {
+	if got := b.SourceText(Ref{}); got != "" {
 		t.Errorf("Builder.SourceText = %q", got)
 	}
 	u := finish(b, tok(b, 0, 1))

@@ -31,17 +31,17 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/cst/internal/raw"
 )
 
-// TransientNode is a handle to a token, node or list that the lexer and parser hold while they
+// Ref is a handle to a token, node or list that the lexer and parser hold while they
 // build the tree. It is one machine word: the index of an entry of the builder, plus a copy of the
 // entry's kind and flag bits as they were when the handle was made, so that Kind, IsPresent,
 // IsToken, IsMissing and HasDiagnostics read nothing but the handle. Everything else is read
-// through the Builder. The zero TransientNode is an absent slot.
+// through the Builder. The zero Ref is an absent slot.
 //
 // A token, node or list is written to the builder's entry array when it is created, and is never
 // moved. A parent names its children in a block of the child table. Two values need no entry
 // until they are placed in a parent: a missing token and an empty list are fully described by
 // their handle.
-type TransientNode struct {
+type Ref struct {
 	// check is empty unless the package is built with the handlecheck tag.
 	check checkData
 	// v packs, from the low bits: the 16 flag bits of raw.Entry (bit 14 is handleStored), the
@@ -65,17 +65,17 @@ const (
 	emptyBlock uint32 = 1
 )
 
-func makeHandle(ref uint32, kind, bits uint16) TransientNode {
-	return TransientNode{v: uint64(ref)<<32 | uint64(kind)<<16 | uint64(bits)}
+func makeHandle(ref uint32, kind, bits uint16) Ref {
+	return Ref{v: uint64(ref)<<32 | uint64(kind)<<16 | uint64(bits)}
 }
 
-func (n TransientNode) rawKind() cst.SyntaxKind { return cst.SyntaxKind(uint16(n.v >> 16)) } //nolint:gosec // the kind field
-func (n TransientNode) flags() uint16           { return uint16(n.v) }                       //nolint:gosec // the flag field
-func (n TransientNode) ref() uint32             { return uint32(n.v >> 32) }                 //nolint:gosec // the reference field
-func (n TransientNode) isStored() bool          { return n.flags()&handleStored != 0 }
+func (n Ref) rawKind() cst.SyntaxKind { return cst.SyntaxKind(uint16(n.v >> 16)) } //nolint:gosec // the kind field
+func (n Ref) flags() uint16           { return uint16(n.v) }                       //nolint:gosec // the flag field
+func (n Ref) ref() uint32             { return uint32(n.v >> 32) }                 //nolint:gosec // the reference field
+func (n Ref) isStored() bool          { return n.flags()&handleStored != 0 }
 
-// Kind returns the kind of a transient node, or NONE for the zero TransientNode.
-func (n TransientNode) Kind() cst.SyntaxKind {
+// Kind returns the kind of a transient node, or NONE for the zero Ref.
+func (n Ref) Kind() cst.SyntaxKind {
 	if !n.IsPresent() {
 		return cst.NONE
 	}
@@ -83,38 +83,38 @@ func (n TransientNode) Kind() cst.SyntaxKind {
 }
 
 // IsPresent reports whether n is a node rather than an absent slot.
-func (n TransientNode) IsPresent() bool {
+func (n Ref) IsPresent() bool {
 	return n.flags()&raw.BitValid != 0
 }
 
 // IsToken reports whether n is a token.
-func (n TransientNode) IsToken() bool {
+func (n Ref) IsToken() bool {
 	return n.IsPresent() && raw.IsTokenKind(n.rawKind())
 }
 
 // IsMissing reports whether n is a token the parser inserted.
-func (n TransientNode) IsMissing() bool {
+func (n Ref) IsMissing() bool {
 	return n.IsToken() && n.flags()&raw.BitMissing != 0
 }
 
 // HasDiagnostics reports whether n or a descendant, skipped tokens included, has a diagnostic.
-func (n TransientNode) HasDiagnostics() bool {
+func (n Ref) HasDiagnostics() bool {
 	return n.flags()&raw.BitSubtreeDiag != 0
 }
 
-func (n TransientNode) isZeroFull() bool {
+func (n Ref) isZeroFull() bool {
 	return n.flags()&raw.BitZeroFull != 0
 }
 
 // LeadingWidth returns, for a token, the bytes of its leading minutiae, skipped tokens included.
-func (b *Builder) LeadingWidth(n TransientNode) int {
+func (b *Builder) LeadingWidth(n Ref) int {
 	v := b.load(n)
 	return int(v.leading)
 }
 
 // TrailingWidth returns, for a token, the bytes of its trailing minutiae, skipped tokens
 // included.
-func (b *Builder) TrailingWidth(n TransientNode) int {
+func (b *Builder) TrailingWidth(n Ref) int {
 	v := b.load(n)
 	return int(v.trailing)
 }
@@ -220,7 +220,7 @@ type Builder struct {
 	diagRows []storedRow
 
 	// free holds the slices returned by Release, for Scratch to hand out again.
-	free [][]TransientNode
+	free [][]Ref
 }
 
 // storedRow is a side row of an entry.
@@ -253,7 +253,7 @@ func NewBuilder(fileName, source string) *Builder {
 }
 
 // Token returns a token whose text range is [start, end), with the given minutiae widths.
-func (b *Builder) Token(kind cst.SyntaxKind, start, end, leadingWidth, trailingWidth int) TransientNode {
+func (b *Builder) Token(kind cst.SyntaxKind, start, end, leadingWidth, trailingWidth int) Ref {
 	e := entry{
 		kind:      uint16(kind),
 		bits:      raw.BitValid,
@@ -269,19 +269,19 @@ func (b *Builder) Token(kind cst.SyntaxKind, start, end, leadingWidth, trailingW
 }
 
 // appendEntry stores e and returns the handle of the value it holds.
-func (b *Builder) appendEntry(e entry) TransientNode {
+func (b *Builder) appendEntry(e entry) Ref {
 	b.entries = append(b.entries, e)
 	return b.stamp(makeHandle(raw.TableIndex(len(b.entries)), e.kind, e.bits), 0)
 }
 
 // MissingToken returns a token the parser inserted. It covers no source byte, and has no entry
 // until it is placed.
-func (b *Builder) MissingToken(kind cst.SyntaxKind) TransientNode {
+func (b *Builder) MissingToken(kind cst.SyntaxKind) Ref {
 	return b.stamp(makeHandle(0, uint16(kind), raw.BitValid|raw.BitMissing|raw.BitZeroFull), 0)
 }
 
 // List returns a list of elements. It copies them; the caller may reuse the slice.
-func (b *Builder) List(elements []TransientNode) TransientNode {
+func (b *Builder) List(elements []Ref) Ref {
 	b.kids = append(b.kids, raw.TableIndex(len(elements)))
 	e := entry{kind: uint16(cst.LIST), bits: raw.BitValid, a: raw.TableIndex(len(b.kids))}
 	b.storeBlock(&e, elements, true)
@@ -289,12 +289,12 @@ func (b *Builder) List(elements []TransientNode) TransientNode {
 }
 
 // EmptyList returns a list with no elements. It has no entry until it is placed.
-func (b *Builder) EmptyList() TransientNode {
+func (b *Builder) EmptyList() Ref {
 	return b.stamp(makeHandle(0, uint16(cst.LIST), raw.BitValid|raw.BitZeroFull), 0)
 }
 
 // node returns a node of kind with the given slots; slots past the end are absent.
-func (b *Builder) node(kind cst.SyntaxKind, typ cst.NodeType, slots ...TransientNode) TransientNode {
+func (b *Builder) node(kind cst.SyntaxKind, typ cst.NodeType, slots ...Ref) Ref {
 	assertKind(kind, typ)
 	e := entry{kind: uint16(kind), bits: raw.BitValid, a: raw.TableIndex(len(b.kids))}
 	b.storeBlock(&e, slots, false)
@@ -305,7 +305,7 @@ func (b *Builder) node(kind cst.SyntaxKind, typ cst.NodeType, slots ...Transient
 // positions the zero-full ones, and derives the ranges and flags of parent from them. An absent
 // member takes a word of a list block and none of a node block; a present member of a node block
 // sets its bit of the slot mask.
-func (b *Builder) storeBlock(parent *entry, block []TransientNode, list bool) {
+func (b *Builder) storeBlock(parent *entry, block []Ref, list bool) {
 	base := len(b.kids)
 	if cap(b.kids)-base < len(block) {
 		b.kids = slices.Grow(b.kids, len(block))
@@ -374,7 +374,7 @@ func (b *Builder) storeBlock(parent *entry, block []TransientNode, list bool) {
 
 // place returns the reference of the entry that a slot names for member, which is present: the
 // entry of member, a new one when member has none, or a copy when the entry is in a slot already.
-func (b *Builder) place(member TransientNode) uint32 {
+func (b *Builder) place(member Ref) uint32 {
 	ref := member.ref()
 	if ref == 0 {
 		e := entry{kind: uint16(member.rawKind()), bits: member.flags() | entryPlaced}
@@ -418,12 +418,12 @@ func (b *Builder) childCountOf(e *entry) uint32 {
 }
 
 // load returns the value a handle stands for.
-func (b *Builder) load(n TransientNode) value {
+func (b *Builder) load(n Ref) value {
 	b.verify(n)
 	return b.view(n)
 }
 
-func (b *Builder) view(n TransientNode) value {
+func (b *Builder) view(n Ref) value {
 	if !n.IsPresent() {
 		return value{bits: n.flags() &^ handleStored}
 	}
@@ -465,9 +465,9 @@ func (b *Builder) view(n TransientNode) value {
 
 // put stores v as a new entry and returns its handle. The entry v was loaded from is unchanged;
 // a node or list shares its block with it.
-func (b *Builder) put(v value) TransientNode {
+func (b *Builder) put(v value) Ref {
 	if !v.IsPresent() {
-		return TransientNode{v: uint64(v.bits)}
+		return Ref{v: uint64(v.bits)}
 	}
 	e := entry{kind: uint16(v.kind), bits: v.bits, start: v.start, end: v.end, fullStart: v.fullStart, fullEnd: v.fullEnd}
 	if v.isZeroFull() {
@@ -488,7 +488,7 @@ func (b *Builder) put(v value) TransientNode {
 }
 
 // Finish returns the unit of the tree under root. The builder must not be used afterwards.
-func (b *Builder) Finish(root TransientNode) *cst.Unit {
+func (b *Builder) Finish(root Ref) *cst.Unit {
 	t := b.finishTables(root)
 	return cst.NewUnit(&t)
 }
@@ -497,7 +497,7 @@ func (b *Builder) Finish(root TransientNode) *cst.Unit {
 // array in which the present children of a node, and the elements of a list, are adjacent,
 // and root is last. Entries the parser abandoned are left behind. It resets
 // the builder.
-func (b *Builder) finishTables(root TransientNode) raw.Tables {
+func (b *Builder) finishTables(root Ref) raw.Tables {
 	t := raw.Tables{FileName: b.fileName, Source: b.source}
 	if !root.IsPresent() {
 		t.Entries = []raw.Entry{{}}

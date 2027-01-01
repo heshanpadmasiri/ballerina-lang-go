@@ -120,7 +120,7 @@ class GoWriter:
             "",
             "// grammarAccepts reports whether token can stand for ctx. isToken is false if ctx does not stand for a",
             "// token, or is not in the grammar.",
-            "func (b *ballerinaParserErrorHandler) grammarAccepts(ctx common.ParserRuleContext, token build.TransientNode)"
+            "func (b *ballerinaParserErrorHandler) grammarAccepts(ctx common.ParserRuleContext, token build.Ref)"
             " (accepts bool, isToken bool) {",
         ]
 

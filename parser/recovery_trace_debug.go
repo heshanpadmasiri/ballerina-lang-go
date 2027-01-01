@@ -68,7 +68,7 @@ type searchTrace struct {
 	to *recoveryTrace
 }
 
-func (s searchTrace) start(reader *tokenReader, ctx common.ParserRuleContext, token build.TransientNode, ctxStack []common.ParserRuleContext) {
+func (s searchTrace) start(reader *tokenReader, ctx common.ParserRuleContext, token build.Ref, ctxStack []common.ParserRuleContext) {
 	if s.to != nil {
 		s.to.start(reader, ctx, token, ctxStack)
 	}
@@ -215,7 +215,7 @@ func (t *recoveryTrace) add(name string, result *recoveryResult) {
 }
 
 // start begins a decision about token, which does not fit ctx.
-func (t *recoveryTrace) start(reader *tokenReader, ctx common.ParserRuleContext, token build.TransientNode, ctxStack []common.ParserRuleContext) {
+func (t *recoveryTrace) start(reader *tokenReader, ctx common.ParserRuleContext, token build.Ref, ctxStack []common.ParserRuleContext) {
 	t.tried, t.won, t.note = t.tried[:0], "", ""
 	// The parser may ask about a token that recovery has just inserted. It is not in the source, and the search
 	// starts at the token after it.
@@ -309,7 +309,7 @@ func compareBool(a, b bool) int {
 	}
 }
 
-func tokenName(reader *tokenReader, token build.TransientNode) string {
+func tokenName(reader *tokenReader, token build.Ref) string {
 	if token.Kind() == cst.EOF_TOKEN {
 		if _, ok := reader.lexer.(*xmlLexer); ok {
 			return "end of template"

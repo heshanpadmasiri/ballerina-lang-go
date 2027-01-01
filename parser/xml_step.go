@@ -178,12 +178,12 @@ func isTypeWithParameters(keyword cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) hasMinutiaeBetween(token, next build.TransientNode) bool {
+func (b *ballerinaParser) hasMinutiaeBetween(token, next build.Ref) bool {
 	return b.hasTrailingMinutiae(token) || b.hasLeadingMinutiae(next)
 }
 
 // parseSlashAndLTToken joins the `/` and the `<` of a children step into one token.
-func (b *ballerinaParser) parseSlashAndLTToken() build.TransientNode {
+func (b *ballerinaParser) parseSlashAndLTToken() build.Ref {
 	slash := b.consume()
 	lt := b.consume()
 	if !b.hasMinutiaeBetween(slash, lt) {

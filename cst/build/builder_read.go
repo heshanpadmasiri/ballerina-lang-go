@@ -27,7 +27,7 @@ import (
 
 // Scratch returns an empty slice with reusable capacity, for accumulating the elements of a
 // list. Return it with Release once the list is built.
-func (b *Builder) Scratch() []TransientNode {
+func (b *Builder) Scratch() []Ref {
 	if len(b.free) == 0 {
 		return nil
 	}
@@ -38,7 +38,7 @@ func (b *Builder) Scratch() []TransientNode {
 
 // Release returns a slice obtained from Scratch, so that a later Scratch can reuse its capacity.
 // The caller must not use s afterwards.
-func (b *Builder) Release(s []TransientNode) {
+func (b *Builder) Release(s []Ref) {
 	if cap(s) == 0 {
 		return
 	}
@@ -46,7 +46,7 @@ func (b *Builder) Release(s []TransientNode) {
 }
 
 // ListLen returns the number of elements of a transient list, separators included.
-func (b *Builder) ListLen(list TransientNode) int {
+func (b *Builder) ListLen(list Ref) int {
 	_, count := b.blockOf(list)
 	if list.rawKind() != cst.LIST {
 		return 0
@@ -55,26 +55,26 @@ func (b *Builder) ListLen(list TransientNode) int {
 }
 
 // ListAt returns element i of a transient list.
-func (b *Builder) ListAt(list TransientNode, i int) TransientNode {
+func (b *Builder) ListAt(list Ref, i int) Ref {
 	first, _ := b.blockOf(list)
 	return b.slotHandle(first + raw.TableIndex(i))
 }
 
 // child returns slot i of a transient node.
-func (b *Builder) child(n TransientNode, i int) TransientNode {
+func (b *Builder) child(n Ref, i int) Ref {
 	bit := uint16(1) << i
 	if n.flags()&bit == 0 || n.ref() == 0 {
-		return TransientNode{}
+		return Ref{}
 	}
 	b.verify(n)
 	return b.slotHandle(b.entries[n.ref()-1].block() + raw.SlotCount(n.flags()&(bit-1)))
 }
 
 // slotHandle returns the handle of the entry that word slot of kids names.
-func (b *Builder) slotHandle(slot uint32) TransientNode {
+func (b *Builder) slotHandle(slot uint32) Ref {
 	ref := b.kids[slot]
 	if ref == 0 {
-		return TransientNode{}
+		return Ref{}
 	}
 	e := &b.entries[ref-1]
 	return b.stamp(makeHandle(ref, e.kind, e.bits|handleStored), slot+1)
@@ -82,7 +82,7 @@ func (b *Builder) slotHandle(slot uint32) TransientNode {
 
 // blockOf returns the block of a transient node or list: no members for a token or an absent
 // node.
-func (b *Builder) blockOf(n TransientNode) (first, count uint32) {
+func (b *Builder) blockOf(n Ref) (first, count uint32) {
 	if !n.IsPresent() || raw.IsTokenKind(n.rawKind()) {
 		return 0, 0
 	}
@@ -112,7 +112,7 @@ func (b *Builder) Source() string {
 
 // Text returns the text of a transient token: its kind's fixed text for a keyword, a punctuation token,
 // a merged token or a missing token, otherwise its text in the source.
-func (b *Builder) Text(token TransientNode) string {
+func (b *Builder) Text(token Ref) string {
 	if !token.IsPresent() {
 		return ""
 	}
@@ -129,7 +129,7 @@ func (b *Builder) Text(token TransientNode) string {
 
 // TextRange returns the range of a transient node without its surrounding minutiae. A node that covers
 // no source byte has an empty range at its position, or at 0 while it is not yet positioned.
-func (b *Builder) TextRange(n TransientNode) cst.TextRange {
+func (b *Builder) TextRange(n Ref) cst.TextRange {
 	v := b.load(n)
 	if !v.IsPresent() || v.isZeroFull() {
 		return cst.TextRange{StartOffset: int(v.start), EndOffset: int(v.start)}
@@ -139,13 +139,13 @@ func (b *Builder) TextRange(n TransientNode) cst.TextRange {
 
 // SourceText returns the leading minutiae, text and trailing minutiae of every token under a
 // transient node, as cst.Unit.SourceText does.
-func (b *Builder) SourceText(n TransientNode) string {
+func (b *Builder) SourceText(n Ref) string {
 	var sb strings.Builder
 	b.writeSource(n, &sb)
 	return sb.String()
 }
 
-func (b *Builder) writeSource(n TransientNode, sb *strings.Builder) {
+func (b *Builder) writeSource(n Ref, sb *strings.Builder) {
 	if !n.IsPresent() {
 		return
 	}
@@ -168,17 +168,17 @@ func (b *Builder) writeSource(n TransientNode, sb *strings.Builder) {
 
 // firstToken returns the first token of a transient node, or the node itself when it is a token:
 // absent slots and empty lists are passed over, a missing token is not.
-func (b *Builder) firstToken(n TransientNode) TransientNode {
+func (b *Builder) firstToken(n Ref) Ref {
 	return b.edgeToken(n, false)
 }
 
 // LastToken returns the last token of a transient node, or the node itself when it is a token, as
 // firstToken does from the end.
-func (b *Builder) LastToken(n TransientNode) TransientNode {
+func (b *Builder) LastToken(n Ref) Ref {
 	return b.edgeToken(n, true)
 }
 
-func (b *Builder) edgeToken(n TransientNode, fromEnd bool) TransientNode {
+func (b *Builder) edgeToken(n Ref, fromEnd bool) Ref {
 	if !n.IsPresent() || raw.IsTokenKind(n.rawKind()) {
 		return n
 	}
@@ -200,9 +200,9 @@ func (b *Builder) edgeToken(n TransientNode, fromEnd bool) TransientNode {
 }
 
 // Slots yields every child slot of a transient node that is not a list, in slot order, absent slots
-// as the zero TransientNode.
-func (b *Builder) Slots(n TransientNode) iter.Seq[TransientNode] {
-	return func(yield func(TransientNode) bool) {
+// as the zero Ref.
+func (b *Builder) Slots(n Ref) iter.Seq[Ref] {
+	return func(yield func(Ref) bool) {
 		if !n.IsPresent() || raw.IsTokenKind(n.rawKind()) || n.rawKind() == cst.LIST {
 			return
 		}

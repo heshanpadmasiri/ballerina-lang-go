@@ -38,7 +38,7 @@ func TestFinishTrimsTablesToTheirLengths(t *testing.T) {
 	t.Parallel()
 	source := "a b c d e f g h i"
 	b := NewBuilder("trim.bal", source)
-	var members []TransientNode
+	var members []Ref
 	for i := 0; i < len(source); i += 2 {
 		token := b.Token(cst.IDENTIFIER_TOKEN, i, i+1, 0, min(1, len(source)-i-1))
 		token = b.AddDiagnostic(token, testCode{})

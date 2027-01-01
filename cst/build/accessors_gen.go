@@ -295,5828 +295,5828 @@ var slotCounts = [cst.NONE + 1]uint8{
 }
 
 // CreateModulePartNode creates a ModulePart.
-func (b *Builder) CreateModulePartNode(imports, members, eofToken TransientNode) TransientNode {
+func (b *Builder) CreateModulePartNode(imports, members, eofToken Ref) Ref {
 	return b.node(cst.MODULE_PART, cst.TypeModulePart, imports, members, eofToken)
 }
 
 // CreateFunctionDefinitionNode creates a FunctionDefinition.
-func (b *Builder) CreateFunctionDefinitionNode(kind cst.SyntaxKind, metadata, qualifierList, functionKeyword, functionName, relativeResourcePath, functionSignature, functionBody TransientNode) TransientNode {
+func (b *Builder) CreateFunctionDefinitionNode(kind cst.SyntaxKind, metadata, qualifierList, functionKeyword, functionName, relativeResourcePath, functionSignature, functionBody Ref) Ref {
 	return b.node(kind, cst.TypeFunctionDefinition, metadata, qualifierList, functionKeyword, functionName, relativeResourcePath, functionSignature, functionBody)
 }
 
 // CreateImportDeclarationNode creates a ImportDeclarationNode.
-func (b *Builder) CreateImportDeclarationNode(importKeyword, orgName, moduleName, prefix, semicolon TransientNode) TransientNode {
+func (b *Builder) CreateImportDeclarationNode(importKeyword, orgName, moduleName, prefix, semicolon Ref) Ref {
 	return b.node(cst.IMPORT_DECLARATION, cst.TypeImportDeclarationNode, importKeyword, orgName, moduleName, prefix, semicolon)
 }
 
 // CreateListenerDeclarationNode creates a ListenerDeclarationNode.
-func (b *Builder) CreateListenerDeclarationNode(metadata, visibilityQualifier, listenerKeyword, typeDescriptor, variableName, equalsToken, initializer, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateListenerDeclarationNode(metadata, visibilityQualifier, listenerKeyword, typeDescriptor, variableName, equalsToken, initializer, semicolonToken Ref) Ref {
 	return b.node(cst.LISTENER_DECLARATION, cst.TypeListenerDeclarationNode, metadata, visibilityQualifier, listenerKeyword, typeDescriptor, variableName, equalsToken, initializer, semicolonToken)
 }
 
 // CreateTypeDefinitionNode creates a TypeDefinitionNode.
-func (b *Builder) CreateTypeDefinitionNode(metadata, visibilityQualifier, typeKeyword, typeName, typeDescriptor, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateTypeDefinitionNode(metadata, visibilityQualifier, typeKeyword, typeName, typeDescriptor, semicolonToken Ref) Ref {
 	return b.node(cst.TYPE_DEFINITION, cst.TypeTypeDefinitionNode, metadata, visibilityQualifier, typeKeyword, typeName, typeDescriptor, semicolonToken)
 }
 
 // CreateServiceDeclarationNode creates a ServiceDeclarationNode.
-func (b *Builder) CreateServiceDeclarationNode(metadata, qualifiers, serviceKeyword, typeDescriptor, absoluteResourcePath, onKeyword, expressions, openBraceToken, members, closeBraceToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateServiceDeclarationNode(metadata, qualifiers, serviceKeyword, typeDescriptor, absoluteResourcePath, onKeyword, expressions, openBraceToken, members, closeBraceToken, semicolonToken Ref) Ref {
 	return b.node(cst.SERVICE_DECLARATION, cst.TypeServiceDeclarationNode, metadata, qualifiers, serviceKeyword, typeDescriptor, absoluteResourcePath, onKeyword, expressions, openBraceToken, members, closeBraceToken, semicolonToken)
 }
 
 // CreateAssignmentStatementNode creates a AssignmentStatementNode.
-func (b *Builder) CreateAssignmentStatementNode(varRef, equalsToken, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateAssignmentStatementNode(varRef, equalsToken, expression, semicolonToken Ref) Ref {
 	return b.node(cst.ASSIGNMENT_STATEMENT, cst.TypeAssignmentStatementNode, varRef, equalsToken, expression, semicolonToken)
 }
 
 // CreateCompoundAssignmentStatementNode creates a CompoundAssignmentStatementNode.
-func (b *Builder) CreateCompoundAssignmentStatementNode(lhsExpression, binaryOperator, equalsToken, rhsExpression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateCompoundAssignmentStatementNode(lhsExpression, binaryOperator, equalsToken, rhsExpression, semicolonToken Ref) Ref {
 	return b.node(cst.COMPOUND_ASSIGNMENT_STATEMENT, cst.TypeCompoundAssignmentStatementNode, lhsExpression, binaryOperator, equalsToken, rhsExpression, semicolonToken)
 }
 
 // CreateVariableDeclarationNode creates a VariableDeclarationNode.
-func (b *Builder) CreateVariableDeclarationNode(annotations, finalKeyword, typedBindingPattern, equalsToken, initializer, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateVariableDeclarationNode(annotations, finalKeyword, typedBindingPattern, equalsToken, initializer, semicolonToken Ref) Ref {
 	return b.node(cst.LOCAL_VAR_DECL, cst.TypeVariableDeclarationNode, annotations, finalKeyword, typedBindingPattern, equalsToken, initializer, semicolonToken)
 }
 
 // CreateBlockStatementNode creates a BlockStatementNode.
-func (b *Builder) CreateBlockStatementNode(openBraceToken, statements, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateBlockStatementNode(openBraceToken, statements, closeBraceToken Ref) Ref {
 	return b.node(cst.BLOCK_STATEMENT, cst.TypeBlockStatementNode, openBraceToken, statements, closeBraceToken)
 }
 
 // CreateBreakStatementNode creates a BreakStatementNode.
-func (b *Builder) CreateBreakStatementNode(breakToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateBreakStatementNode(breakToken, semicolonToken Ref) Ref {
 	return b.node(cst.BREAK_STATEMENT, cst.TypeBreakStatementNode, breakToken, semicolonToken)
 }
 
 // CreateFailStatementNode creates a FailStatementNode.
-func (b *Builder) CreateFailStatementNode(failKeyword, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateFailStatementNode(failKeyword, expression, semicolonToken Ref) Ref {
 	return b.node(cst.FAIL_STATEMENT, cst.TypeFailStatementNode, failKeyword, expression, semicolonToken)
 }
 
 // CreateExpressionStatementNode creates a ExpressionStatementNode.
-func (b *Builder) CreateExpressionStatementNode(kind cst.SyntaxKind, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateExpressionStatementNode(kind cst.SyntaxKind, expression, semicolonToken Ref) Ref {
 	return b.node(kind, cst.TypeExpressionStatementNode, expression, semicolonToken)
 }
 
 // CreateContinueStatementNode creates a ContinueStatementNode.
-func (b *Builder) CreateContinueStatementNode(continueToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateContinueStatementNode(continueToken, semicolonToken Ref) Ref {
 	return b.node(cst.CONTINUE_STATEMENT, cst.TypeContinueStatementNode, continueToken, semicolonToken)
 }
 
 // CreateExternalFunctionBodyNode creates a ExternalFunctionBodyNode.
-func (b *Builder) CreateExternalFunctionBodyNode(equalsToken, annotations, externalKeyword, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateExternalFunctionBodyNode(equalsToken, annotations, externalKeyword, semicolonToken Ref) Ref {
 	return b.node(cst.EXTERNAL_FUNCTION_BODY, cst.TypeExternalFunctionBodyNode, equalsToken, annotations, externalKeyword, semicolonToken)
 }
 
 // CreateIfElseStatementNode creates a IfElseStatementNode.
-func (b *Builder) CreateIfElseStatementNode(ifKeyword, condition, ifBody, elseBody TransientNode) TransientNode {
+func (b *Builder) CreateIfElseStatementNode(ifKeyword, condition, ifBody, elseBody Ref) Ref {
 	return b.node(cst.IF_ELSE_STATEMENT, cst.TypeIfElseStatementNode, ifKeyword, condition, ifBody, elseBody)
 }
 
 // CreateElseBlockNode creates a ElseBlockNode.
-func (b *Builder) CreateElseBlockNode(elseKeyword, elseBody TransientNode) TransientNode {
+func (b *Builder) CreateElseBlockNode(elseKeyword, elseBody Ref) Ref {
 	return b.node(cst.ELSE_BLOCK, cst.TypeElseBlockNode, elseKeyword, elseBody)
 }
 
 // CreateWhileStatementNode creates a WhileStatementNode.
-func (b *Builder) CreateWhileStatementNode(whileKeyword, condition, whileBody, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateWhileStatementNode(whileKeyword, condition, whileBody, onFailClause Ref) Ref {
 	return b.node(cst.WHILE_STATEMENT, cst.TypeWhileStatementNode, whileKeyword, condition, whileBody, onFailClause)
 }
 
 // CreatePanicStatementNode creates a PanicStatementNode.
-func (b *Builder) CreatePanicStatementNode(panicKeyword, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreatePanicStatementNode(panicKeyword, expression, semicolonToken Ref) Ref {
 	return b.node(cst.PANIC_STATEMENT, cst.TypePanicStatementNode, panicKeyword, expression, semicolonToken)
 }
 
 // CreateReturnStatementNode creates a ReturnStatementNode.
-func (b *Builder) CreateReturnStatementNode(returnKeyword, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateReturnStatementNode(returnKeyword, expression, semicolonToken Ref) Ref {
 	return b.node(cst.RETURN_STATEMENT, cst.TypeReturnStatementNode, returnKeyword, expression, semicolonToken)
 }
 
 // CreateLocalTypeDefinitionStatementNode creates a LocalTypeDefinitionStatementNode.
-func (b *Builder) CreateLocalTypeDefinitionStatementNode(annotations, typeKeyword, typeName, typeDescriptor, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateLocalTypeDefinitionStatementNode(annotations, typeKeyword, typeName, typeDescriptor, semicolonToken Ref) Ref {
 	return b.node(cst.LOCAL_TYPE_DEFINITION_STATEMENT, cst.TypeLocalTypeDefinitionStatementNode, annotations, typeKeyword, typeName, typeDescriptor, semicolonToken)
 }
 
 // CreateLockStatementNode creates a LockStatementNode.
-func (b *Builder) CreateLockStatementNode(lockKeyword, blockStatement, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateLockStatementNode(lockKeyword, blockStatement, onFailClause Ref) Ref {
 	return b.node(cst.LOCK_STATEMENT, cst.TypeLockStatementNode, lockKeyword, blockStatement, onFailClause)
 }
 
 // CreateForkStatementNode creates a ForkStatementNode.
-func (b *Builder) CreateForkStatementNode(forkKeyword, openBraceToken, namedWorkerDeclarations, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateForkStatementNode(forkKeyword, openBraceToken, namedWorkerDeclarations, closeBraceToken Ref) Ref {
 	return b.node(cst.FORK_STATEMENT, cst.TypeForkStatementNode, forkKeyword, openBraceToken, namedWorkerDeclarations, closeBraceToken)
 }
 
 // CreateForEachStatementNode creates a ForEachStatementNode.
-func (b *Builder) CreateForEachStatementNode(forEachKeyword, typedBindingPattern, inKeyword, actionOrExpressionNode, blockStatement, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateForEachStatementNode(forEachKeyword, typedBindingPattern, inKeyword, actionOrExpressionNode, blockStatement, onFailClause Ref) Ref {
 	return b.node(cst.FOREACH_STATEMENT, cst.TypeForEachStatementNode, forEachKeyword, typedBindingPattern, inKeyword, actionOrExpressionNode, blockStatement, onFailClause)
 }
 
 // CreateBinaryExpressionNode creates a BinaryExpressionNode.
-func (b *Builder) CreateBinaryExpressionNode(kind cst.SyntaxKind, lhsExpr, operator, rhsExpr TransientNode) TransientNode {
+func (b *Builder) CreateBinaryExpressionNode(kind cst.SyntaxKind, lhsExpr, operator, rhsExpr Ref) Ref {
 	return b.node(kind, cst.TypeBinaryExpressionNode, lhsExpr, operator, rhsExpr)
 }
 
 // CreateBracedExpressionNode creates a BracedExpressionNode.
-func (b *Builder) CreateBracedExpressionNode(kind cst.SyntaxKind, openParen, expression, closeParen TransientNode) TransientNode {
+func (b *Builder) CreateBracedExpressionNode(kind cst.SyntaxKind, openParen, expression, closeParen Ref) Ref {
 	return b.node(kind, cst.TypeBracedExpressionNode, openParen, expression, closeParen)
 }
 
 // CreateCheckExpressionNode creates a CheckExpressionNode.
-func (b *Builder) CreateCheckExpressionNode(kind cst.SyntaxKind, checkKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateCheckExpressionNode(kind cst.SyntaxKind, checkKeyword, expression Ref) Ref {
 	return b.node(kind, cst.TypeCheckExpressionNode, checkKeyword, expression)
 }
 
 // CreateFieldAccessExpressionNode creates a FieldAccessExpressionNode.
-func (b *Builder) CreateFieldAccessExpressionNode(expression, dotToken, fieldName TransientNode) TransientNode {
+func (b *Builder) CreateFieldAccessExpressionNode(expression, dotToken, fieldName Ref) Ref {
 	return b.node(cst.FIELD_ACCESS, cst.TypeFieldAccessExpressionNode, expression, dotToken, fieldName)
 }
 
 // CreateFunctionCallExpressionNode creates a FunctionCallExpressionNode.
-func (b *Builder) CreateFunctionCallExpressionNode(functionName, openParenToken, arguments, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateFunctionCallExpressionNode(functionName, openParenToken, arguments, closeParenToken Ref) Ref {
 	return b.node(cst.FUNCTION_CALL, cst.TypeFunctionCallExpressionNode, functionName, openParenToken, arguments, closeParenToken)
 }
 
 // CreateMethodCallExpressionNode creates a MethodCallExpressionNode.
-func (b *Builder) CreateMethodCallExpressionNode(expression, dotToken, methodName, openParenToken, arguments, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateMethodCallExpressionNode(expression, dotToken, methodName, openParenToken, arguments, closeParenToken Ref) Ref {
 	return b.node(cst.METHOD_CALL, cst.TypeMethodCallExpressionNode, expression, dotToken, methodName, openParenToken, arguments, closeParenToken)
 }
 
 // CreateMappingConstructorExpressionNode creates a MappingConstructorExpressionNode.
-func (b *Builder) CreateMappingConstructorExpressionNode(openBrace, fields, closeBrace TransientNode) TransientNode {
+func (b *Builder) CreateMappingConstructorExpressionNode(openBrace, fields, closeBrace Ref) Ref {
 	return b.node(cst.MAPPING_CONSTRUCTOR, cst.TypeMappingConstructorExpressionNode, openBrace, fields, closeBrace)
 }
 
 // CreateIndexedExpressionNode creates a IndexedExpressionNode.
-func (b *Builder) CreateIndexedExpressionNode(containerExpression, openBracket, keyExpression, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateIndexedExpressionNode(containerExpression, openBracket, keyExpression, closeBracket Ref) Ref {
 	return b.node(cst.INDEXED_EXPRESSION, cst.TypeIndexedExpressionNode, containerExpression, openBracket, keyExpression, closeBracket)
 }
 
 // CreateTypeofExpressionNode creates a TypeofExpressionNode.
-func (b *Builder) CreateTypeofExpressionNode(typeofKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateTypeofExpressionNode(typeofKeyword, expression Ref) Ref {
 	return b.node(cst.TYPEOF_EXPRESSION, cst.TypeTypeofExpressionNode, typeofKeyword, expression)
 }
 
 // CreateUnaryExpressionNode creates a UnaryExpressionNode.
-func (b *Builder) CreateUnaryExpressionNode(unaryOperator, expression TransientNode) TransientNode {
+func (b *Builder) CreateUnaryExpressionNode(unaryOperator, expression Ref) Ref {
 	return b.node(cst.UNARY_EXPRESSION, cst.TypeUnaryExpressionNode, unaryOperator, expression)
 }
 
 // CreateComputedNameFieldNode creates a ComputedNameFieldNode.
-func (b *Builder) CreateComputedNameFieldNode(openBracket, fieldNameExpr, closeBracket, colonToken, valueExpr TransientNode) TransientNode {
+func (b *Builder) CreateComputedNameFieldNode(openBracket, fieldNameExpr, closeBracket, colonToken, valueExpr Ref) Ref {
 	return b.node(cst.COMPUTED_NAME_FIELD, cst.TypeComputedNameFieldNode, openBracket, fieldNameExpr, closeBracket, colonToken, valueExpr)
 }
 
 // CreateConstantDeclarationNode creates a ConstantDeclarationNode.
-func (b *Builder) CreateConstantDeclarationNode(metadata, visibilityQualifier, constKeyword, typeDescriptor, variableName, equalsToken, initializer, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateConstantDeclarationNode(metadata, visibilityQualifier, constKeyword, typeDescriptor, variableName, equalsToken, initializer, semicolonToken Ref) Ref {
 	return b.node(cst.CONST_DECLARATION, cst.TypeConstantDeclarationNode, metadata, visibilityQualifier, constKeyword, typeDescriptor, variableName, equalsToken, initializer, semicolonToken)
 }
 
 // CreateDefaultableParameterNode creates a DefaultableParameterNode.
-func (b *Builder) CreateDefaultableParameterNode(annotations, typeName, paramName, equalsToken, expression TransientNode) TransientNode {
+func (b *Builder) CreateDefaultableParameterNode(annotations, typeName, paramName, equalsToken, expression Ref) Ref {
 	return b.node(cst.DEFAULTABLE_PARAM, cst.TypeDefaultableParameterNode, annotations, typeName, paramName, equalsToken, expression)
 }
 
 // CreateRequiredParameterNode creates a RequiredParameterNode.
-func (b *Builder) CreateRequiredParameterNode(annotations, typeName, paramName TransientNode) TransientNode {
+func (b *Builder) CreateRequiredParameterNode(annotations, typeName, paramName Ref) Ref {
 	return b.node(cst.REQUIRED_PARAM, cst.TypeRequiredParameterNode, annotations, typeName, paramName)
 }
 
 // CreateIncludedRecordParameterNode creates a IncludedRecordParameterNode.
-func (b *Builder) CreateIncludedRecordParameterNode(annotations, asteriskToken, typeName, paramName TransientNode) TransientNode {
+func (b *Builder) CreateIncludedRecordParameterNode(annotations, asteriskToken, typeName, paramName Ref) Ref {
 	return b.node(cst.INCLUDED_RECORD_PARAM, cst.TypeIncludedRecordParameterNode, annotations, asteriskToken, typeName, paramName)
 }
 
 // CreateRestParameterNode creates a RestParameterNode.
-func (b *Builder) CreateRestParameterNode(annotations, typeName, ellipsisToken, paramName TransientNode) TransientNode {
+func (b *Builder) CreateRestParameterNode(annotations, typeName, ellipsisToken, paramName Ref) Ref {
 	return b.node(cst.REST_PARAM, cst.TypeRestParameterNode, annotations, typeName, ellipsisToken, paramName)
 }
 
 // CreateImportOrgNameNode creates a ImportOrgNameNode.
-func (b *Builder) CreateImportOrgNameNode(orgName, slashToken TransientNode) TransientNode {
+func (b *Builder) CreateImportOrgNameNode(orgName, slashToken Ref) Ref {
 	return b.node(cst.IMPORT_ORG_NAME, cst.TypeImportOrgNameNode, orgName, slashToken)
 }
 
 // CreateImportPrefixNode creates a ImportPrefixNode.
-func (b *Builder) CreateImportPrefixNode(asKeyword, prefix TransientNode) TransientNode {
+func (b *Builder) CreateImportPrefixNode(asKeyword, prefix Ref) Ref {
 	return b.node(cst.IMPORT_PREFIX, cst.TypeImportPrefixNode, asKeyword, prefix)
 }
 
 // CreateSpecificFieldNode creates a SpecificFieldNode.
-func (b *Builder) CreateSpecificFieldNode(readonlyKeyword, fieldName, colon, valueExpr TransientNode) TransientNode {
+func (b *Builder) CreateSpecificFieldNode(readonlyKeyword, fieldName, colon, valueExpr Ref) Ref {
 	return b.node(cst.SPECIFIC_FIELD, cst.TypeSpecificFieldNode, readonlyKeyword, fieldName, colon, valueExpr)
 }
 
 // CreateSpreadFieldNode creates a SpreadFieldNode.
-func (b *Builder) CreateSpreadFieldNode(ellipsis, valueExpr TransientNode) TransientNode {
+func (b *Builder) CreateSpreadFieldNode(ellipsis, valueExpr Ref) Ref {
 	return b.node(cst.SPREAD_FIELD, cst.TypeSpreadFieldNode, ellipsis, valueExpr)
 }
 
 // CreateNamedArgumentNode creates a NamedArgumentNode.
-func (b *Builder) CreateNamedArgumentNode(argumentName, equalsToken, expression TransientNode) TransientNode {
+func (b *Builder) CreateNamedArgumentNode(argumentName, equalsToken, expression Ref) Ref {
 	return b.node(cst.NAMED_ARG, cst.TypeNamedArgumentNode, argumentName, equalsToken, expression)
 }
 
 // CreatePositionalArgumentNode creates a PositionalArgumentNode.
-func (b *Builder) CreatePositionalArgumentNode(expression TransientNode) TransientNode {
+func (b *Builder) CreatePositionalArgumentNode(expression Ref) Ref {
 	return b.node(cst.POSITIONAL_ARG, cst.TypePositionalArgumentNode, expression)
 }
 
 // CreateRestArgumentNode creates a RestArgumentNode.
-func (b *Builder) CreateRestArgumentNode(ellipsis, expression TransientNode) TransientNode {
+func (b *Builder) CreateRestArgumentNode(ellipsis, expression Ref) Ref {
 	return b.node(cst.REST_ARG, cst.TypeRestArgumentNode, ellipsis, expression)
 }
 
 // CreateInferredTypedescDefaultNode creates a InferredTypedescDefaultNode.
-func (b *Builder) CreateInferredTypedescDefaultNode(ltToken, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateInferredTypedescDefaultNode(ltToken, gtToken Ref) Ref {
 	return b.node(cst.INFERRED_TYPEDESC_DEFAULT, cst.TypeInferredTypedescDefaultNode, ltToken, gtToken)
 }
 
 // CreateObjectTypeDescriptorNode creates a ObjectTypeDescriptorNode.
-func (b *Builder) CreateObjectTypeDescriptorNode(objectTypeQualifiers, objectKeyword, openBrace, members, closeBrace TransientNode) TransientNode {
+func (b *Builder) CreateObjectTypeDescriptorNode(objectTypeQualifiers, objectKeyword, openBrace, members, closeBrace Ref) Ref {
 	return b.node(cst.OBJECT_TYPE_DESC, cst.TypeObjectTypeDescriptorNode, objectTypeQualifiers, objectKeyword, openBrace, members, closeBrace)
 }
 
 // CreateObjectConstructorExpressionNode creates a ObjectConstructorExpressionNode.
-func (b *Builder) CreateObjectConstructorExpressionNode(annotations, objectTypeQualifiers, objectKeyword, typeReference, openBraceToken, members, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateObjectConstructorExpressionNode(annotations, objectTypeQualifiers, objectKeyword, typeReference, openBraceToken, members, closeBraceToken Ref) Ref {
 	return b.node(cst.OBJECT_CONSTRUCTOR, cst.TypeObjectConstructorExpressionNode, annotations, objectTypeQualifiers, objectKeyword, typeReference, openBraceToken, members, closeBraceToken)
 }
 
 // CreateRecordTypeDescriptorNode creates a RecordTypeDescriptorNode.
-func (b *Builder) CreateRecordTypeDescriptorNode(recordKeyword, bodyStartDelimiter, fields, recordRestDescriptor, bodyEndDelimiter TransientNode) TransientNode {
+func (b *Builder) CreateRecordTypeDescriptorNode(recordKeyword, bodyStartDelimiter, fields, recordRestDescriptor, bodyEndDelimiter Ref) Ref {
 	return b.node(cst.RECORD_TYPE_DESC, cst.TypeRecordTypeDescriptorNode, recordKeyword, bodyStartDelimiter, fields, recordRestDescriptor, bodyEndDelimiter)
 }
 
 // CreateReturnTypeDescriptorNode creates a ReturnTypeDescriptorNode.
-func (b *Builder) CreateReturnTypeDescriptorNode(returnsKeyword, annotations, typeNode TransientNode) TransientNode {
+func (b *Builder) CreateReturnTypeDescriptorNode(returnsKeyword, annotations, typeNode Ref) Ref {
 	return b.node(cst.RETURN_TYPE_DESCRIPTOR, cst.TypeReturnTypeDescriptorNode, returnsKeyword, annotations, typeNode)
 }
 
 // CreateNilTypeDescriptorNode creates a NilTypeDescriptorNode.
-func (b *Builder) CreateNilTypeDescriptorNode(openParenToken, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateNilTypeDescriptorNode(openParenToken, closeParenToken Ref) Ref {
 	return b.node(cst.NIL_TYPE_DESC, cst.TypeNilTypeDescriptorNode, openParenToken, closeParenToken)
 }
 
 // CreateOptionalTypeDescriptorNode creates a OptionalTypeDescriptorNode.
-func (b *Builder) CreateOptionalTypeDescriptorNode(typeDescriptor, questionMarkToken TransientNode) TransientNode {
+func (b *Builder) CreateOptionalTypeDescriptorNode(typeDescriptor, questionMarkToken Ref) Ref {
 	return b.node(cst.OPTIONAL_TYPE_DESC, cst.TypeOptionalTypeDescriptorNode, typeDescriptor, questionMarkToken)
 }
 
 // CreateObjectFieldNode creates a ObjectFieldNode.
-func (b *Builder) CreateObjectFieldNode(metadata, visibilityQualifier, qualifierList, typeName, fieldName, equalsToken, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateObjectFieldNode(metadata, visibilityQualifier, qualifierList, typeName, fieldName, equalsToken, expression, semicolonToken Ref) Ref {
 	return b.node(cst.OBJECT_FIELD, cst.TypeObjectFieldNode, metadata, visibilityQualifier, qualifierList, typeName, fieldName, equalsToken, expression, semicolonToken)
 }
 
 // CreateRecordFieldNode creates a RecordFieldNode.
-func (b *Builder) CreateRecordFieldNode(metadata, readonlyKeyword, typeName, fieldName, questionMarkToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateRecordFieldNode(metadata, readonlyKeyword, typeName, fieldName, questionMarkToken, semicolonToken Ref) Ref {
 	return b.node(cst.RECORD_FIELD, cst.TypeRecordFieldNode, metadata, readonlyKeyword, typeName, fieldName, questionMarkToken, semicolonToken)
 }
 
 // CreateRecordFieldWithDefaultValueNode creates a RecordFieldWithDefaultValueNode.
-func (b *Builder) CreateRecordFieldWithDefaultValueNode(metadata, readonlyKeyword, typeName, fieldName, equalsToken, expression, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateRecordFieldWithDefaultValueNode(metadata, readonlyKeyword, typeName, fieldName, equalsToken, expression, semicolonToken Ref) Ref {
 	return b.node(cst.RECORD_FIELD_WITH_DEFAULT_VALUE, cst.TypeRecordFieldWithDefaultValueNode, metadata, readonlyKeyword, typeName, fieldName, equalsToken, expression, semicolonToken)
 }
 
 // CreateRecordRestDescriptorNode creates a RecordRestDescriptorNode.
-func (b *Builder) CreateRecordRestDescriptorNode(typeName, ellipsisToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateRecordRestDescriptorNode(typeName, ellipsisToken, semicolonToken Ref) Ref {
 	return b.node(cst.RECORD_REST_TYPE, cst.TypeRecordRestDescriptorNode, typeName, ellipsisToken, semicolonToken)
 }
 
 // CreateTypeReferenceNode creates a TypeReferenceNode.
-func (b *Builder) CreateTypeReferenceNode(asteriskToken, typeName, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateTypeReferenceNode(asteriskToken, typeName, semicolonToken Ref) Ref {
 	return b.node(cst.TYPE_REFERENCE, cst.TypeTypeReferenceNode, asteriskToken, typeName, semicolonToken)
 }
 
 // CreateAnnotationNode creates a AnnotationNode.
-func (b *Builder) CreateAnnotationNode(atToken, annotReference, annotValue TransientNode) TransientNode {
+func (b *Builder) CreateAnnotationNode(atToken, annotReference, annotValue Ref) Ref {
 	return b.node(cst.ANNOTATION, cst.TypeAnnotationNode, atToken, annotReference, annotValue)
 }
 
 // CreateMetadataNode creates a MetadataNode.
-func (b *Builder) CreateMetadataNode(documentationString, annotations TransientNode) TransientNode {
+func (b *Builder) CreateMetadataNode(documentationString, annotations Ref) Ref {
 	return b.node(cst.METADATA, cst.TypeMetadataNode, documentationString, annotations)
 }
 
 // CreateModuleVariableDeclarationNode creates a ModuleVariableDeclarationNode.
-func (b *Builder) CreateModuleVariableDeclarationNode(metadata, visibilityQualifier, qualifiers, typedBindingPattern, equalsToken, initializer, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateModuleVariableDeclarationNode(metadata, visibilityQualifier, qualifiers, typedBindingPattern, equalsToken, initializer, semicolonToken Ref) Ref {
 	return b.node(cst.MODULE_VAR_DECL, cst.TypeModuleVariableDeclarationNode, metadata, visibilityQualifier, qualifiers, typedBindingPattern, equalsToken, initializer, semicolonToken)
 }
 
 // CreateTypeTestExpressionNode creates a TypeTestExpressionNode.
-func (b *Builder) CreateTypeTestExpressionNode(expression, isKeyword, typeDescriptor TransientNode) TransientNode {
+func (b *Builder) CreateTypeTestExpressionNode(expression, isKeyword, typeDescriptor Ref) Ref {
 	return b.node(cst.TYPE_TEST_EXPRESSION, cst.TypeTypeTestExpressionNode, expression, isKeyword, typeDescriptor)
 }
 
 // CreateRemoteMethodCallActionNode creates a RemoteMethodCallActionNode.
-func (b *Builder) CreateRemoteMethodCallActionNode(expression, rightArrowToken, methodName, openParenToken, arguments, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateRemoteMethodCallActionNode(expression, rightArrowToken, methodName, openParenToken, arguments, closeParenToken Ref) Ref {
 	return b.node(cst.REMOTE_METHOD_CALL_ACTION, cst.TypeRemoteMethodCallActionNode, expression, rightArrowToken, methodName, openParenToken, arguments, closeParenToken)
 }
 
 // CreateMapTypeDescriptorNode creates a MapTypeDescriptorNode.
-func (b *Builder) CreateMapTypeDescriptorNode(mapKeywordToken, mapTypeParamsNode TransientNode) TransientNode {
+func (b *Builder) CreateMapTypeDescriptorNode(mapKeywordToken, mapTypeParamsNode Ref) Ref {
 	return b.node(cst.MAP_TYPE_DESC, cst.TypeMapTypeDescriptorNode, mapKeywordToken, mapTypeParamsNode)
 }
 
 // CreateNilLiteralNode creates a NilLiteralNode.
-func (b *Builder) CreateNilLiteralNode(openParenToken, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateNilLiteralNode(openParenToken, closeParenToken Ref) Ref {
 	return b.node(cst.NIL_LITERAL, cst.TypeNilLiteralNode, openParenToken, closeParenToken)
 }
 
 // CreateAnnotationDeclarationNode creates a AnnotationDeclarationNode.
-func (b *Builder) CreateAnnotationDeclarationNode(metadata, visibilityQualifier, constKeyword, annotationKeyword, typeDescriptor, annotationTag, onKeyword, attachPoints, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateAnnotationDeclarationNode(metadata, visibilityQualifier, constKeyword, annotationKeyword, typeDescriptor, annotationTag, onKeyword, attachPoints, semicolonToken Ref) Ref {
 	return b.node(cst.ANNOTATION_DECLARATION, cst.TypeAnnotationDeclarationNode, metadata, visibilityQualifier, constKeyword, annotationKeyword, typeDescriptor, annotationTag, onKeyword, attachPoints, semicolonToken)
 }
 
 // CreateAnnotationAttachPointNode creates a AnnotationAttachPointNode.
-func (b *Builder) CreateAnnotationAttachPointNode(sourceKeyword, identifiers TransientNode) TransientNode {
+func (b *Builder) CreateAnnotationAttachPointNode(sourceKeyword, identifiers Ref) Ref {
 	return b.node(cst.ANNOTATION_ATTACH_POINT, cst.TypeAnnotationAttachPointNode, sourceKeyword, identifiers)
 }
 
 // CreateXMLNamespaceDeclarationNode creates a XMLNamespaceDeclarationNode.
-func (b *Builder) CreateXMLNamespaceDeclarationNode(xmlnsKeyword, namespaceuri, asKeyword, namespacePrefix, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateXMLNamespaceDeclarationNode(xmlnsKeyword, namespaceuri, asKeyword, namespacePrefix, semicolonToken Ref) Ref {
 	return b.node(cst.XML_NAMESPACE_DECLARATION, cst.TypeXMLNamespaceDeclarationNode, xmlnsKeyword, namespaceuri, asKeyword, namespacePrefix, semicolonToken)
 }
 
 // CreateModuleXMLNamespaceDeclarationNode creates a ModuleXMLNamespaceDeclarationNode.
-func (b *Builder) CreateModuleXMLNamespaceDeclarationNode(xmlnsKeyword, namespaceuri, asKeyword, namespacePrefix, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateModuleXMLNamespaceDeclarationNode(xmlnsKeyword, namespaceuri, asKeyword, namespacePrefix, semicolonToken Ref) Ref {
 	return b.node(cst.MODULE_XML_NAMESPACE_DECLARATION, cst.TypeModuleXMLNamespaceDeclarationNode, xmlnsKeyword, namespaceuri, asKeyword, namespacePrefix, semicolonToken)
 }
 
 // CreateFunctionBodyBlockNode creates a FunctionBodyBlockNode.
-func (b *Builder) CreateFunctionBodyBlockNode(openBraceToken, namedWorkerDeclarator, statements, closeBraceToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateFunctionBodyBlockNode(openBraceToken, namedWorkerDeclarator, statements, closeBraceToken, semicolonToken Ref) Ref {
 	return b.node(cst.FUNCTION_BODY_BLOCK, cst.TypeFunctionBodyBlockNode, openBraceToken, namedWorkerDeclarator, statements, closeBraceToken, semicolonToken)
 }
 
 // CreateNamedWorkerDeclarationNode creates a NamedWorkerDeclarationNode.
-func (b *Builder) CreateNamedWorkerDeclarationNode(annotations, transactionalKeyword, workerKeyword, workerName, returnTypeDesc, workerBody, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateNamedWorkerDeclarationNode(annotations, transactionalKeyword, workerKeyword, workerName, returnTypeDesc, workerBody, onFailClause Ref) Ref {
 	return b.node(cst.NAMED_WORKER_DECLARATION, cst.TypeNamedWorkerDeclarationNode, annotations, transactionalKeyword, workerKeyword, workerName, returnTypeDesc, workerBody, onFailClause)
 }
 
 // CreateNamedWorkerDeclarator creates a NamedWorkerDeclarator.
-func (b *Builder) CreateNamedWorkerDeclarator(workerInitStatements, namedWorkerDeclarations TransientNode) TransientNode {
+func (b *Builder) CreateNamedWorkerDeclarator(workerInitStatements, namedWorkerDeclarations Ref) Ref {
 	return b.node(cst.NAMED_WORKER_DECLARATOR, cst.TypeNamedWorkerDeclarator, workerInitStatements, namedWorkerDeclarations)
 }
 
 // CreateBasicLiteralNode creates a BasicLiteralNode.
-func (b *Builder) CreateBasicLiteralNode(kind cst.SyntaxKind, literalToken TransientNode) TransientNode {
+func (b *Builder) CreateBasicLiteralNode(kind cst.SyntaxKind, literalToken Ref) Ref {
 	return b.node(kind, cst.TypeBasicLiteralNode, literalToken)
 }
 
 // CreateSimpleNameReferenceNode creates a SimpleNameReferenceNode.
-func (b *Builder) CreateSimpleNameReferenceNode(name TransientNode) TransientNode {
+func (b *Builder) CreateSimpleNameReferenceNode(name Ref) Ref {
 	return b.node(cst.SIMPLE_NAME_REFERENCE, cst.TypeSimpleNameReferenceNode, name)
 }
 
 // CreateQualifiedNameReferenceNode creates a QualifiedNameReferenceNode.
-func (b *Builder) CreateQualifiedNameReferenceNode(modulePrefix, colon, identifier TransientNode) TransientNode {
+func (b *Builder) CreateQualifiedNameReferenceNode(modulePrefix, colon, identifier Ref) Ref {
 	return b.node(cst.QUALIFIED_NAME_REFERENCE, cst.TypeQualifiedNameReferenceNode, modulePrefix, colon, identifier)
 }
 
 // CreateBuiltinSimpleNameReferenceNode creates a BuiltinSimpleNameReferenceNode.
-func (b *Builder) CreateBuiltinSimpleNameReferenceNode(kind cst.SyntaxKind, name TransientNode) TransientNode {
+func (b *Builder) CreateBuiltinSimpleNameReferenceNode(kind cst.SyntaxKind, name Ref) Ref {
 	return b.node(kind, cst.TypeBuiltinSimpleNameReferenceNode, name)
 }
 
 // CreateTrapExpressionNode creates a TrapExpressionNode.
-func (b *Builder) CreateTrapExpressionNode(kind cst.SyntaxKind, trapKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateTrapExpressionNode(kind cst.SyntaxKind, trapKeyword, expression Ref) Ref {
 	return b.node(kind, cst.TypeTrapExpressionNode, trapKeyword, expression)
 }
 
 // CreateListConstructorExpressionNode creates a ListConstructorExpressionNode.
-func (b *Builder) CreateListConstructorExpressionNode(openBracket, expressions, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateListConstructorExpressionNode(openBracket, expressions, closeBracket Ref) Ref {
 	return b.node(cst.LIST_CONSTRUCTOR, cst.TypeListConstructorExpressionNode, openBracket, expressions, closeBracket)
 }
 
 // CreateTypeCastExpressionNode creates a TypeCastExpressionNode.
-func (b *Builder) CreateTypeCastExpressionNode(ltToken, typeCastParam, gtToken, expression TransientNode) TransientNode {
+func (b *Builder) CreateTypeCastExpressionNode(ltToken, typeCastParam, gtToken, expression Ref) Ref {
 	return b.node(cst.TYPE_CAST_EXPRESSION, cst.TypeTypeCastExpressionNode, ltToken, typeCastParam, gtToken, expression)
 }
 
 // CreateTypeCastParamNode creates a TypeCastParamNode.
-func (b *Builder) CreateTypeCastParamNode(annotations, typeNode TransientNode) TransientNode {
+func (b *Builder) CreateTypeCastParamNode(annotations, typeNode Ref) Ref {
 	return b.node(cst.TYPE_CAST_PARAM, cst.TypeTypeCastParamNode, annotations, typeNode)
 }
 
 // CreateUnionTypeDescriptorNode creates a UnionTypeDescriptorNode.
-func (b *Builder) CreateUnionTypeDescriptorNode(leftTypeDesc, pipeToken, rightTypeDesc TransientNode) TransientNode {
+func (b *Builder) CreateUnionTypeDescriptorNode(leftTypeDesc, pipeToken, rightTypeDesc Ref) Ref {
 	return b.node(cst.UNION_TYPE_DESC, cst.TypeUnionTypeDescriptorNode, leftTypeDesc, pipeToken, rightTypeDesc)
 }
 
 // CreateTableConstructorExpressionNode creates a TableConstructorExpressionNode.
-func (b *Builder) CreateTableConstructorExpressionNode(tableKeyword, keySpecifier, openBracket, rows, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateTableConstructorExpressionNode(tableKeyword, keySpecifier, openBracket, rows, closeBracket Ref) Ref {
 	return b.node(cst.TABLE_CONSTRUCTOR, cst.TypeTableConstructorExpressionNode, tableKeyword, keySpecifier, openBracket, rows, closeBracket)
 }
 
 // CreateKeySpecifierNode creates a KeySpecifierNode.
-func (b *Builder) CreateKeySpecifierNode(keyKeyword, openParenToken, fieldNames, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateKeySpecifierNode(keyKeyword, openParenToken, fieldNames, closeParenToken Ref) Ref {
 	return b.node(cst.KEY_SPECIFIER, cst.TypeKeySpecifierNode, keyKeyword, openParenToken, fieldNames, closeParenToken)
 }
 
 // CreateStreamTypeDescriptorNode creates a StreamTypeDescriptorNode.
-func (b *Builder) CreateStreamTypeDescriptorNode(streamKeywordToken, streamTypeParamsNode TransientNode) TransientNode {
+func (b *Builder) CreateStreamTypeDescriptorNode(streamKeywordToken, streamTypeParamsNode Ref) Ref {
 	return b.node(cst.STREAM_TYPE_DESC, cst.TypeStreamTypeDescriptorNode, streamKeywordToken, streamTypeParamsNode)
 }
 
 // CreateStreamTypeParamsNode creates a StreamTypeParamsNode.
-func (b *Builder) CreateStreamTypeParamsNode(ltToken, leftTypeDescNode, commaToken, rightTypeDescNode, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateStreamTypeParamsNode(ltToken, leftTypeDescNode, commaToken, rightTypeDescNode, gtToken Ref) Ref {
 	return b.node(cst.STREAM_TYPE_PARAMS, cst.TypeStreamTypeParamsNode, ltToken, leftTypeDescNode, commaToken, rightTypeDescNode, gtToken)
 }
 
 // CreateLetExpressionNode creates a LetExpressionNode.
-func (b *Builder) CreateLetExpressionNode(letKeyword, letVarDeclarations, inKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateLetExpressionNode(letKeyword, letVarDeclarations, inKeyword, expression Ref) Ref {
 	return b.node(cst.LET_EXPRESSION, cst.TypeLetExpressionNode, letKeyword, letVarDeclarations, inKeyword, expression)
 }
 
 // CreateLetVariableDeclarationNode creates a LetVariableDeclarationNode.
-func (b *Builder) CreateLetVariableDeclarationNode(annotations, typedBindingPattern, equalsToken, expression TransientNode) TransientNode {
+func (b *Builder) CreateLetVariableDeclarationNode(annotations, typedBindingPattern, equalsToken, expression Ref) Ref {
 	return b.node(cst.LET_VAR_DECL, cst.TypeLetVariableDeclarationNode, annotations, typedBindingPattern, equalsToken, expression)
 }
 
 // CreateTemplateExpressionNode creates a TemplateExpressionNode.
-func (b *Builder) CreateTemplateExpressionNode(kind cst.SyntaxKind, typeNode, startBacktick, content, endBacktick TransientNode) TransientNode {
+func (b *Builder) CreateTemplateExpressionNode(kind cst.SyntaxKind, typeNode, startBacktick, content, endBacktick Ref) Ref {
 	return b.node(kind, cst.TypeTemplateExpressionNode, typeNode, startBacktick, content, endBacktick)
 }
 
 // CreateXMLElementNode creates a XMLElementNode.
-func (b *Builder) CreateXMLElementNode(startTag, content, endTag TransientNode) TransientNode {
+func (b *Builder) CreateXMLElementNode(startTag, content, endTag Ref) Ref {
 	return b.node(cst.XML_ELEMENT, cst.TypeXMLElementNode, startTag, content, endTag)
 }
 
 // CreateXMLStartTagNode creates a XMLStartTagNode.
-func (b *Builder) CreateXMLStartTagNode(ltToken, name, attributes, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateXMLStartTagNode(ltToken, name, attributes, gtToken Ref) Ref {
 	return b.node(cst.XML_ELEMENT_START_TAG, cst.TypeXMLStartTagNode, ltToken, name, attributes, gtToken)
 }
 
 // CreateXMLEndTagNode creates a XMLEndTagNode.
-func (b *Builder) CreateXMLEndTagNode(ltToken, slashToken, name, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateXMLEndTagNode(ltToken, slashToken, name, gtToken Ref) Ref {
 	return b.node(cst.XML_ELEMENT_END_TAG, cst.TypeXMLEndTagNode, ltToken, slashToken, name, gtToken)
 }
 
 // CreateXMLSimpleNameNode creates a XMLSimpleNameNode.
-func (b *Builder) CreateXMLSimpleNameNode(name TransientNode) TransientNode {
+func (b *Builder) CreateXMLSimpleNameNode(name Ref) Ref {
 	return b.node(cst.XML_SIMPLE_NAME, cst.TypeXMLSimpleNameNode, name)
 }
 
 // CreateXMLQualifiedNameNode creates a XMLQualifiedNameNode.
-func (b *Builder) CreateXMLQualifiedNameNode(prefix, colon, name TransientNode) TransientNode {
+func (b *Builder) CreateXMLQualifiedNameNode(prefix, colon, name Ref) Ref {
 	return b.node(cst.XML_QUALIFIED_NAME, cst.TypeXMLQualifiedNameNode, prefix, colon, name)
 }
 
 // CreateXMLEmptyElementNode creates a XMLEmptyElementNode.
-func (b *Builder) CreateXMLEmptyElementNode(ltToken, name, attributes, slashToken, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateXMLEmptyElementNode(ltToken, name, attributes, slashToken, gtToken Ref) Ref {
 	return b.node(cst.XML_EMPTY_ELEMENT, cst.TypeXMLEmptyElementNode, ltToken, name, attributes, slashToken, gtToken)
 }
 
 // CreateInterpolationNode creates a InterpolationNode.
-func (b *Builder) CreateInterpolationNode(interpolationStartToken, expression, interpolationEndToken TransientNode) TransientNode {
+func (b *Builder) CreateInterpolationNode(interpolationStartToken, expression, interpolationEndToken Ref) Ref {
 	return b.node(cst.INTERPOLATION, cst.TypeInterpolationNode, interpolationStartToken, expression, interpolationEndToken)
 }
 
 // CreateXMLTextNode creates a XMLTextNode.
-func (b *Builder) CreateXMLTextNode(content TransientNode) TransientNode {
+func (b *Builder) CreateXMLTextNode(content Ref) Ref {
 	return b.node(cst.XML_TEXT, cst.TypeXMLTextNode, content)
 }
 
 // CreateXMLAttributeNode creates a XMLAttributeNode.
-func (b *Builder) CreateXMLAttributeNode(attributeName, equalToken, value TransientNode) TransientNode {
+func (b *Builder) CreateXMLAttributeNode(attributeName, equalToken, value Ref) Ref {
 	return b.node(cst.XML_ATTRIBUTE, cst.TypeXMLAttributeNode, attributeName, equalToken, value)
 }
 
 // CreateXMLAttributeValue creates a XMLAttributeValue.
-func (b *Builder) CreateXMLAttributeValue(startQuote, value, endQuote TransientNode) TransientNode {
+func (b *Builder) CreateXMLAttributeValue(startQuote, value, endQuote Ref) Ref {
 	return b.node(cst.XML_ATTRIBUTE_VALUE, cst.TypeXMLAttributeValue, startQuote, value, endQuote)
 }
 
 // CreateXMLComment creates a XMLComment.
-func (b *Builder) CreateXMLComment(commentStart, content, commentEnd TransientNode) TransientNode {
+func (b *Builder) CreateXMLComment(commentStart, content, commentEnd Ref) Ref {
 	return b.node(cst.XML_COMMENT, cst.TypeXMLComment, commentStart, content, commentEnd)
 }
 
 // CreateXMLCDATANode creates a XMLCDATANode.
-func (b *Builder) CreateXMLCDATANode(cdataStart, content, cdataEnd TransientNode) TransientNode {
+func (b *Builder) CreateXMLCDATANode(cdataStart, content, cdataEnd Ref) Ref {
 	return b.node(cst.XML_CDATA, cst.TypeXMLCDATANode, cdataStart, content, cdataEnd)
 }
 
 // CreateXMLProcessingInstruction creates a XMLProcessingInstruction.
-func (b *Builder) CreateXMLProcessingInstruction(piStart, target, data, piEnd TransientNode) TransientNode {
+func (b *Builder) CreateXMLProcessingInstruction(piStart, target, data, piEnd Ref) Ref {
 	return b.node(cst.XML_PI, cst.TypeXMLProcessingInstruction, piStart, target, data, piEnd)
 }
 
 // CreateTableTypeDescriptorNode creates a TableTypeDescriptorNode.
-func (b *Builder) CreateTableTypeDescriptorNode(tableKeywordToken, rowTypeParameterNode, keyConstraintNode TransientNode) TransientNode {
+func (b *Builder) CreateTableTypeDescriptorNode(tableKeywordToken, rowTypeParameterNode, keyConstraintNode Ref) Ref {
 	return b.node(cst.TABLE_TYPE_DESC, cst.TypeTableTypeDescriptorNode, tableKeywordToken, rowTypeParameterNode, keyConstraintNode)
 }
 
 // CreateTypeParameterNode creates a TypeParameterNode.
-func (b *Builder) CreateTypeParameterNode(ltToken, typeNode, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateTypeParameterNode(ltToken, typeNode, gtToken Ref) Ref {
 	return b.node(cst.TYPE_PARAMETER, cst.TypeTypeParameterNode, ltToken, typeNode, gtToken)
 }
 
 // CreateKeyTypeConstraintNode creates a KeyTypeConstraintNode.
-func (b *Builder) CreateKeyTypeConstraintNode(keyKeywordToken, typeParameterNode TransientNode) TransientNode {
+func (b *Builder) CreateKeyTypeConstraintNode(keyKeywordToken, typeParameterNode Ref) Ref {
 	return b.node(cst.KEY_TYPE_CONSTRAINT, cst.TypeKeyTypeConstraintNode, keyKeywordToken, typeParameterNode)
 }
 
 // CreateFunctionTypeDescriptorNode creates a FunctionTypeDescriptorNode.
-func (b *Builder) CreateFunctionTypeDescriptorNode(qualifierList, functionKeyword, functionSignature TransientNode) TransientNode {
+func (b *Builder) CreateFunctionTypeDescriptorNode(qualifierList, functionKeyword, functionSignature Ref) Ref {
 	return b.node(cst.FUNCTION_TYPE_DESC, cst.TypeFunctionTypeDescriptorNode, qualifierList, functionKeyword, functionSignature)
 }
 
 // CreateFunctionSignatureNode creates a FunctionSignatureNode.
-func (b *Builder) CreateFunctionSignatureNode(openParenToken, parameters, closeParenToken, returnTypeDesc TransientNode) TransientNode {
+func (b *Builder) CreateFunctionSignatureNode(openParenToken, parameters, closeParenToken, returnTypeDesc Ref) Ref {
 	return b.node(cst.FUNCTION_SIGNATURE, cst.TypeFunctionSignatureNode, openParenToken, parameters, closeParenToken, returnTypeDesc)
 }
 
 // CreateExplicitAnonymousFunctionExpressionNode creates a ExplicitAnonymousFunctionExpressionNode.
-func (b *Builder) CreateExplicitAnonymousFunctionExpressionNode(annotations, qualifierList, functionKeyword, functionSignature, functionBody TransientNode) TransientNode {
+func (b *Builder) CreateExplicitAnonymousFunctionExpressionNode(annotations, qualifierList, functionKeyword, functionSignature, functionBody Ref) Ref {
 	return b.node(cst.EXPLICIT_ANONYMOUS_FUNCTION_EXPRESSION, cst.TypeExplicitAnonymousFunctionExpressionNode, annotations, qualifierList, functionKeyword, functionSignature, functionBody)
 }
 
 // CreateExpressionFunctionBodyNode creates a ExpressionFunctionBodyNode.
-func (b *Builder) CreateExpressionFunctionBodyNode(rightDoubleArrow, expression, semicolon TransientNode) TransientNode {
+func (b *Builder) CreateExpressionFunctionBodyNode(rightDoubleArrow, expression, semicolon Ref) Ref {
 	return b.node(cst.EXPRESSION_FUNCTION_BODY, cst.TypeExpressionFunctionBodyNode, rightDoubleArrow, expression, semicolon)
 }
 
 // CreateTupleTypeDescriptorNode creates a TupleTypeDescriptorNode.
-func (b *Builder) CreateTupleTypeDescriptorNode(openBracketToken, memberTypeDesc, closeBracketToken TransientNode) TransientNode {
+func (b *Builder) CreateTupleTypeDescriptorNode(openBracketToken, memberTypeDesc, closeBracketToken Ref) Ref {
 	return b.node(cst.TUPLE_TYPE_DESC, cst.TypeTupleTypeDescriptorNode, openBracketToken, memberTypeDesc, closeBracketToken)
 }
 
 // CreateParenthesisedTypeDescriptorNode creates a ParenthesisedTypeDescriptorNode.
-func (b *Builder) CreateParenthesisedTypeDescriptorNode(openParenToken, typedesc, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateParenthesisedTypeDescriptorNode(openParenToken, typedesc, closeParenToken Ref) Ref {
 	return b.node(cst.PARENTHESISED_TYPE_DESC, cst.TypeParenthesisedTypeDescriptorNode, openParenToken, typedesc, closeParenToken)
 }
 
 // CreateExplicitNewExpressionNode creates a ExplicitNewExpressionNode.
-func (b *Builder) CreateExplicitNewExpressionNode(newKeyword, typeDescriptor, parenthesizedArgList TransientNode) TransientNode {
+func (b *Builder) CreateExplicitNewExpressionNode(newKeyword, typeDescriptor, parenthesizedArgList Ref) Ref {
 	return b.node(cst.EXPLICIT_NEW_EXPRESSION, cst.TypeExplicitNewExpressionNode, newKeyword, typeDescriptor, parenthesizedArgList)
 }
 
 // CreateImplicitNewExpressionNode creates a ImplicitNewExpressionNode.
-func (b *Builder) CreateImplicitNewExpressionNode(newKeyword, parenthesizedArgList TransientNode) TransientNode {
+func (b *Builder) CreateImplicitNewExpressionNode(newKeyword, parenthesizedArgList Ref) Ref {
 	return b.node(cst.IMPLICIT_NEW_EXPRESSION, cst.TypeImplicitNewExpressionNode, newKeyword, parenthesizedArgList)
 }
 
 // CreateParenthesizedArgList creates a ParenthesizedArgList.
-func (b *Builder) CreateParenthesizedArgList(openParenToken, arguments, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateParenthesizedArgList(openParenToken, arguments, closeParenToken Ref) Ref {
 	return b.node(cst.PARENTHESIZED_ARG_LIST, cst.TypeParenthesizedArgList, openParenToken, arguments, closeParenToken)
 }
 
 // CreateQueryConstructTypeNode creates a QueryConstructTypeNode.
-func (b *Builder) CreateQueryConstructTypeNode(keyword, keySpecifier TransientNode) TransientNode {
+func (b *Builder) CreateQueryConstructTypeNode(keyword, keySpecifier Ref) Ref {
 	return b.node(cst.QUERY_CONSTRUCT_TYPE, cst.TypeQueryConstructTypeNode, keyword, keySpecifier)
 }
 
 // CreateFromClauseNode creates a FromClauseNode.
-func (b *Builder) CreateFromClauseNode(fromKeyword, typedBindingPattern, inKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateFromClauseNode(fromKeyword, typedBindingPattern, inKeyword, expression Ref) Ref {
 	return b.node(cst.FROM_CLAUSE, cst.TypeFromClauseNode, fromKeyword, typedBindingPattern, inKeyword, expression)
 }
 
 // CreateWhereClauseNode creates a WhereClauseNode.
-func (b *Builder) CreateWhereClauseNode(whereKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateWhereClauseNode(whereKeyword, expression Ref) Ref {
 	return b.node(cst.WHERE_CLAUSE, cst.TypeWhereClauseNode, whereKeyword, expression)
 }
 
 // CreateLetClauseNode creates a LetClauseNode.
-func (b *Builder) CreateLetClauseNode(letKeyword, letVarDeclarations TransientNode) TransientNode {
+func (b *Builder) CreateLetClauseNode(letKeyword, letVarDeclarations Ref) Ref {
 	return b.node(cst.LET_CLAUSE, cst.TypeLetClauseNode, letKeyword, letVarDeclarations)
 }
 
 // CreateJoinClauseNode creates a JoinClauseNode.
-func (b *Builder) CreateJoinClauseNode(outerKeyword, joinKeyword, typedBindingPattern, inKeyword, expression, joinOnCondition TransientNode) TransientNode {
+func (b *Builder) CreateJoinClauseNode(outerKeyword, joinKeyword, typedBindingPattern, inKeyword, expression, joinOnCondition Ref) Ref {
 	return b.node(cst.JOIN_CLAUSE, cst.TypeJoinClauseNode, outerKeyword, joinKeyword, typedBindingPattern, inKeyword, expression, joinOnCondition)
 }
 
 // CreateOnClauseNode creates a OnClauseNode.
-func (b *Builder) CreateOnClauseNode(onKeyword, onExpression, equalsKeyword, equalsExpression TransientNode) TransientNode {
+func (b *Builder) CreateOnClauseNode(onKeyword, onExpression, equalsKeyword, equalsExpression Ref) Ref {
 	return b.node(cst.ON_CLAUSE, cst.TypeOnClauseNode, onKeyword, onExpression, equalsKeyword, equalsExpression)
 }
 
 // CreateLimitClauseNode creates a LimitClauseNode.
-func (b *Builder) CreateLimitClauseNode(limitKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateLimitClauseNode(limitKeyword, expression Ref) Ref {
 	return b.node(cst.LIMIT_CLAUSE, cst.TypeLimitClauseNode, limitKeyword, expression)
 }
 
 // CreateOnConflictClauseNode creates a OnConflictClauseNode.
-func (b *Builder) CreateOnConflictClauseNode(onKeyword, conflictKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateOnConflictClauseNode(onKeyword, conflictKeyword, expression Ref) Ref {
 	return b.node(cst.ON_CONFLICT_CLAUSE, cst.TypeOnConflictClauseNode, onKeyword, conflictKeyword, expression)
 }
 
 // CreateQueryPipelineNode creates a QueryPipelineNode.
-func (b *Builder) CreateQueryPipelineNode(fromClause, intermediateClauses TransientNode) TransientNode {
+func (b *Builder) CreateQueryPipelineNode(fromClause, intermediateClauses Ref) Ref {
 	return b.node(cst.QUERY_PIPELINE, cst.TypeQueryPipelineNode, fromClause, intermediateClauses)
 }
 
 // CreateSelectClauseNode creates a SelectClauseNode.
-func (b *Builder) CreateSelectClauseNode(selectKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateSelectClauseNode(selectKeyword, expression Ref) Ref {
 	return b.node(cst.SELECT_CLAUSE, cst.TypeSelectClauseNode, selectKeyword, expression)
 }
 
 // CreateCollectClauseNode creates a CollectClauseNode.
-func (b *Builder) CreateCollectClauseNode(collectKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateCollectClauseNode(collectKeyword, expression Ref) Ref {
 	return b.node(cst.COLLECT_CLAUSE, cst.TypeCollectClauseNode, collectKeyword, expression)
 }
 
 // CreateQueryExpressionNode creates a QueryExpressionNode.
-func (b *Builder) CreateQueryExpressionNode(queryConstructType, queryPipeline, resultClause, onConflictClause TransientNode) TransientNode {
+func (b *Builder) CreateQueryExpressionNode(queryConstructType, queryPipeline, resultClause, onConflictClause Ref) Ref {
 	return b.node(cst.QUERY_EXPRESSION, cst.TypeQueryExpressionNode, queryConstructType, queryPipeline, resultClause, onConflictClause)
 }
 
 // CreateQueryActionNode creates a QueryActionNode.
-func (b *Builder) CreateQueryActionNode(queryPipeline, doKeyword, blockStatement TransientNode) TransientNode {
+func (b *Builder) CreateQueryActionNode(queryPipeline, doKeyword, blockStatement Ref) Ref {
 	return b.node(cst.QUERY_ACTION, cst.TypeQueryActionNode, queryPipeline, doKeyword, blockStatement)
 }
 
 // CreateIntersectionTypeDescriptorNode creates a IntersectionTypeDescriptorNode.
-func (b *Builder) CreateIntersectionTypeDescriptorNode(leftTypeDesc, bitwiseAndToken, rightTypeDesc TransientNode) TransientNode {
+func (b *Builder) CreateIntersectionTypeDescriptorNode(leftTypeDesc, bitwiseAndToken, rightTypeDesc Ref) Ref {
 	return b.node(cst.INTERSECTION_TYPE_DESC, cst.TypeIntersectionTypeDescriptorNode, leftTypeDesc, bitwiseAndToken, rightTypeDesc)
 }
 
 // CreateImplicitAnonymousFunctionParameters creates a ImplicitAnonymousFunctionParameters.
-func (b *Builder) CreateImplicitAnonymousFunctionParameters(openParenToken, parameters, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateImplicitAnonymousFunctionParameters(openParenToken, parameters, closeParenToken Ref) Ref {
 	return b.node(cst.INFER_PARAM_LIST, cst.TypeImplicitAnonymousFunctionParameters, openParenToken, parameters, closeParenToken)
 }
 
 // CreateImplicitAnonymousFunctionExpressionNode creates a ImplicitAnonymousFunctionExpressionNode.
-func (b *Builder) CreateImplicitAnonymousFunctionExpressionNode(params, rightDoubleArrow, expression TransientNode) TransientNode {
+func (b *Builder) CreateImplicitAnonymousFunctionExpressionNode(params, rightDoubleArrow, expression Ref) Ref {
 	return b.node(cst.IMPLICIT_ANONYMOUS_FUNCTION_EXPRESSION, cst.TypeImplicitAnonymousFunctionExpressionNode, params, rightDoubleArrow, expression)
 }
 
 // CreateStartActionNode creates a StartActionNode.
-func (b *Builder) CreateStartActionNode(annotations, startKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateStartActionNode(annotations, startKeyword, expression Ref) Ref {
 	return b.node(cst.START_ACTION, cst.TypeStartActionNode, annotations, startKeyword, expression)
 }
 
 // CreateFlushActionNode creates a FlushActionNode.
-func (b *Builder) CreateFlushActionNode(flushKeyword, peerWorker TransientNode) TransientNode {
+func (b *Builder) CreateFlushActionNode(flushKeyword, peerWorker Ref) Ref {
 	return b.node(cst.FLUSH_ACTION, cst.TypeFlushActionNode, flushKeyword, peerWorker)
 }
 
 // CreateSingletonTypeDescriptorNode creates a SingletonTypeDescriptorNode.
-func (b *Builder) CreateSingletonTypeDescriptorNode(simpleContExprNode TransientNode) TransientNode {
+func (b *Builder) CreateSingletonTypeDescriptorNode(simpleContExprNode Ref) Ref {
 	return b.node(cst.SINGLETON_TYPE_DESC, cst.TypeSingletonTypeDescriptorNode, simpleContExprNode)
 }
 
 // CreateMethodDeclarationNode creates a MethodDeclarationNode.
-func (b *Builder) CreateMethodDeclarationNode(kind cst.SyntaxKind, metadata, qualifierList, functionKeyword, methodName, relativeResourcePath, methodSignature, semicolon TransientNode) TransientNode {
+func (b *Builder) CreateMethodDeclarationNode(kind cst.SyntaxKind, metadata, qualifierList, functionKeyword, methodName, relativeResourcePath, methodSignature, semicolon Ref) Ref {
 	return b.node(kind, cst.TypeMethodDeclarationNode, metadata, qualifierList, functionKeyword, methodName, relativeResourcePath, methodSignature, semicolon)
 }
 
 // CreateTypedBindingPatternNode creates a TypedBindingPatternNode.
-func (b *Builder) CreateTypedBindingPatternNode(typeDescriptor, bindingPattern TransientNode) TransientNode {
+func (b *Builder) CreateTypedBindingPatternNode(typeDescriptor, bindingPattern Ref) Ref {
 	return b.node(cst.TYPED_BINDING_PATTERN, cst.TypeTypedBindingPatternNode, typeDescriptor, bindingPattern)
 }
 
 // CreateCaptureBindingPatternNode creates a CaptureBindingPatternNode.
-func (b *Builder) CreateCaptureBindingPatternNode(variableName TransientNode) TransientNode {
+func (b *Builder) CreateCaptureBindingPatternNode(variableName Ref) Ref {
 	return b.node(cst.CAPTURE_BINDING_PATTERN, cst.TypeCaptureBindingPatternNode, variableName)
 }
 
 // CreateWildcardBindingPatternNode creates a WildcardBindingPatternNode.
-func (b *Builder) CreateWildcardBindingPatternNode(underscoreToken TransientNode) TransientNode {
+func (b *Builder) CreateWildcardBindingPatternNode(underscoreToken Ref) Ref {
 	return b.node(cst.WILDCARD_BINDING_PATTERN, cst.TypeWildcardBindingPatternNode, underscoreToken)
 }
 
 // CreateListBindingPatternNode creates a ListBindingPatternNode.
-func (b *Builder) CreateListBindingPatternNode(openBracket, bindingPatterns, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateListBindingPatternNode(openBracket, bindingPatterns, closeBracket Ref) Ref {
 	return b.node(cst.LIST_BINDING_PATTERN, cst.TypeListBindingPatternNode, openBracket, bindingPatterns, closeBracket)
 }
 
 // CreateMappingBindingPatternNode creates a MappingBindingPatternNode.
-func (b *Builder) CreateMappingBindingPatternNode(openBrace, fieldBindingPatterns, closeBrace TransientNode) TransientNode {
+func (b *Builder) CreateMappingBindingPatternNode(openBrace, fieldBindingPatterns, closeBrace Ref) Ref {
 	return b.node(cst.MAPPING_BINDING_PATTERN, cst.TypeMappingBindingPatternNode, openBrace, fieldBindingPatterns, closeBrace)
 }
 
 // CreateFieldBindingPatternFullNode creates a FieldBindingPatternFullNode.
-func (b *Builder) CreateFieldBindingPatternFullNode(variableName, colon, bindingPattern TransientNode) TransientNode {
+func (b *Builder) CreateFieldBindingPatternFullNode(variableName, colon, bindingPattern Ref) Ref {
 	return b.node(cst.FIELD_BINDING_PATTERN, cst.TypeFieldBindingPatternFullNode, variableName, colon, bindingPattern)
 }
 
 // CreateFieldBindingPatternVarnameNode creates a FieldBindingPatternVarnameNode.
-func (b *Builder) CreateFieldBindingPatternVarnameNode(variableName TransientNode) TransientNode {
+func (b *Builder) CreateFieldBindingPatternVarnameNode(variableName Ref) Ref {
 	return b.node(cst.FIELD_BINDING_PATTERN, cst.TypeFieldBindingPatternFullNode, variableName)
 }
 
 // CreateRestBindingPatternNode creates a RestBindingPatternNode.
-func (b *Builder) CreateRestBindingPatternNode(ellipsisToken, variableName TransientNode) TransientNode {
+func (b *Builder) CreateRestBindingPatternNode(ellipsisToken, variableName Ref) Ref {
 	return b.node(cst.REST_BINDING_PATTERN, cst.TypeRestBindingPatternNode, ellipsisToken, variableName)
 }
 
 // CreateErrorBindingPatternNode creates a ErrorBindingPatternNode.
-func (b *Builder) CreateErrorBindingPatternNode(errorKeyword, typeReference, openParenthesis, argListBindingPatterns, closeParenthesis TransientNode) TransientNode {
+func (b *Builder) CreateErrorBindingPatternNode(errorKeyword, typeReference, openParenthesis, argListBindingPatterns, closeParenthesis Ref) Ref {
 	return b.node(cst.ERROR_BINDING_PATTERN, cst.TypeErrorBindingPatternNode, errorKeyword, typeReference, openParenthesis, argListBindingPatterns, closeParenthesis)
 }
 
 // CreateNamedArgBindingPatternNode creates a NamedArgBindingPatternNode.
-func (b *Builder) CreateNamedArgBindingPatternNode(argName, equalsToken, bindingPattern TransientNode) TransientNode {
+func (b *Builder) CreateNamedArgBindingPatternNode(argName, equalsToken, bindingPattern Ref) Ref {
 	return b.node(cst.NAMED_ARG_BINDING_PATTERN, cst.TypeNamedArgBindingPatternNode, argName, equalsToken, bindingPattern)
 }
 
 // CreateAsyncSendActionNode creates a AsyncSendActionNode.
-func (b *Builder) CreateAsyncSendActionNode(expression, rightArrowToken, peerWorker TransientNode) TransientNode {
+func (b *Builder) CreateAsyncSendActionNode(expression, rightArrowToken, peerWorker Ref) Ref {
 	return b.node(cst.ASYNC_SEND_ACTION, cst.TypeAsyncSendActionNode, expression, rightArrowToken, peerWorker)
 }
 
 // CreateSyncSendActionNode creates a SyncSendActionNode.
-func (b *Builder) CreateSyncSendActionNode(expression, syncSendToken, peerWorker TransientNode) TransientNode {
+func (b *Builder) CreateSyncSendActionNode(expression, syncSendToken, peerWorker Ref) Ref {
 	return b.node(cst.SYNC_SEND_ACTION, cst.TypeSyncSendActionNode, expression, syncSendToken, peerWorker)
 }
 
 // CreateReceiveActionNode creates a ReceiveActionNode.
-func (b *Builder) CreateReceiveActionNode(leftArrow, receiveWorkers TransientNode) TransientNode {
+func (b *Builder) CreateReceiveActionNode(leftArrow, receiveWorkers Ref) Ref {
 	return b.node(cst.RECEIVE_ACTION, cst.TypeReceiveActionNode, leftArrow, receiveWorkers)
 }
 
 // CreateReceiveFieldsNode creates a ReceiveFieldsNode.
-func (b *Builder) CreateReceiveFieldsNode(openBrace, receiveFields, closeBrace TransientNode) TransientNode {
+func (b *Builder) CreateReceiveFieldsNode(openBrace, receiveFields, closeBrace Ref) Ref {
 	return b.node(cst.RECEIVE_FIELDS, cst.TypeReceiveFieldsNode, openBrace, receiveFields, closeBrace)
 }
 
 // CreateAlternateReceiveNode creates a AlternateReceiveNode.
-func (b *Builder) CreateAlternateReceiveNode(workers TransientNode) TransientNode {
+func (b *Builder) CreateAlternateReceiveNode(workers Ref) Ref {
 	return b.node(cst.ALTERNATE_RECEIVE, cst.TypeAlternateReceiveNode, workers)
 }
 
 // CreateRestDescriptorNode creates a RestDescriptorNode.
-func (b *Builder) CreateRestDescriptorNode(typeDescriptor, ellipsisToken TransientNode) TransientNode {
+func (b *Builder) CreateRestDescriptorNode(typeDescriptor, ellipsisToken Ref) Ref {
 	return b.node(cst.REST_TYPE, cst.TypeRestDescriptorNode, typeDescriptor, ellipsisToken)
 }
 
 // CreateDoubleGTTokenNode creates a DoubleGTTokenNode.
-func (b *Builder) CreateDoubleGTTokenNode(openGTToken, endGTToken TransientNode) TransientNode {
+func (b *Builder) CreateDoubleGTTokenNode(openGTToken, endGTToken Ref) Ref {
 	return b.node(cst.DOUBLE_GT_TOKEN, cst.TypeDoubleGTTokenNode, openGTToken, endGTToken)
 }
 
 // CreateTrippleGTTokenNode creates a TrippleGTTokenNode.
-func (b *Builder) CreateTrippleGTTokenNode(openGTToken, middleGTToken, endGTToken TransientNode) TransientNode {
+func (b *Builder) CreateTrippleGTTokenNode(openGTToken, middleGTToken, endGTToken Ref) Ref {
 	return b.node(cst.TRIPPLE_GT_TOKEN, cst.TypeTrippleGTTokenNode, openGTToken, middleGTToken, endGTToken)
 }
 
 // CreateWaitActionNode creates a WaitActionNode.
-func (b *Builder) CreateWaitActionNode(waitKeyword, waitFutureExpr TransientNode) TransientNode {
+func (b *Builder) CreateWaitActionNode(waitKeyword, waitFutureExpr Ref) Ref {
 	return b.node(cst.WAIT_ACTION, cst.TypeWaitActionNode, waitKeyword, waitFutureExpr)
 }
 
 // CreateWaitFieldsListNode creates a WaitFieldsListNode.
-func (b *Builder) CreateWaitFieldsListNode(openBrace, waitFields, closeBrace TransientNode) TransientNode {
+func (b *Builder) CreateWaitFieldsListNode(openBrace, waitFields, closeBrace Ref) Ref {
 	return b.node(cst.WAIT_FIELDS_LIST, cst.TypeWaitFieldsListNode, openBrace, waitFields, closeBrace)
 }
 
 // CreateWaitFieldNode creates a WaitFieldNode.
-func (b *Builder) CreateWaitFieldNode(fieldName, colon, waitFutureExpr TransientNode) TransientNode {
+func (b *Builder) CreateWaitFieldNode(fieldName, colon, waitFutureExpr Ref) Ref {
 	return b.node(cst.WAIT_FIELD, cst.TypeWaitFieldNode, fieldName, colon, waitFutureExpr)
 }
 
 // CreateAnnotAccessExpressionNode creates a AnnotAccessExpressionNode.
-func (b *Builder) CreateAnnotAccessExpressionNode(expression, annotChainingToken, annotTagReference TransientNode) TransientNode {
+func (b *Builder) CreateAnnotAccessExpressionNode(expression, annotChainingToken, annotTagReference Ref) Ref {
 	return b.node(cst.ANNOT_ACCESS, cst.TypeAnnotAccessExpressionNode, expression, annotChainingToken, annotTagReference)
 }
 
 // CreateOptionalFieldAccessExpressionNode creates a OptionalFieldAccessExpressionNode.
-func (b *Builder) CreateOptionalFieldAccessExpressionNode(expression, optionalChainingToken, fieldName TransientNode) TransientNode {
+func (b *Builder) CreateOptionalFieldAccessExpressionNode(expression, optionalChainingToken, fieldName Ref) Ref {
 	return b.node(cst.OPTIONAL_FIELD_ACCESS, cst.TypeOptionalFieldAccessExpressionNode, expression, optionalChainingToken, fieldName)
 }
 
 // CreateConditionalExpressionNode creates a ConditionalExpressionNode.
-func (b *Builder) CreateConditionalExpressionNode(lhsExpression, questionMarkToken, middleExpression, colonToken, endExpression TransientNode) TransientNode {
+func (b *Builder) CreateConditionalExpressionNode(lhsExpression, questionMarkToken, middleExpression, colonToken, endExpression Ref) Ref {
 	return b.node(cst.CONDITIONAL_EXPRESSION, cst.TypeConditionalExpressionNode, lhsExpression, questionMarkToken, middleExpression, colonToken, endExpression)
 }
 
 // CreateEnumDeclarationNode creates a EnumDeclarationNode.
-func (b *Builder) CreateEnumDeclarationNode(metadata, qualifier, enumKeywordToken, identifier, openBraceToken, enumMemberList, closeBraceToken, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateEnumDeclarationNode(metadata, qualifier, enumKeywordToken, identifier, openBraceToken, enumMemberList, closeBraceToken, semicolonToken Ref) Ref {
 	return b.node(cst.ENUM_DECLARATION, cst.TypeEnumDeclarationNode, metadata, qualifier, enumKeywordToken, identifier, openBraceToken, enumMemberList, closeBraceToken, semicolonToken)
 }
 
 // CreateEnumMemberNode creates a EnumMemberNode.
-func (b *Builder) CreateEnumMemberNode(metadata, identifier, equalToken, constExprNode TransientNode) TransientNode {
+func (b *Builder) CreateEnumMemberNode(metadata, identifier, equalToken, constExprNode Ref) Ref {
 	return b.node(cst.ENUM_MEMBER, cst.TypeEnumMemberNode, metadata, identifier, equalToken, constExprNode)
 }
 
 // CreateArrayTypeDescriptorNode creates a ArrayTypeDescriptorNode.
-func (b *Builder) CreateArrayTypeDescriptorNode(memberTypeDesc, dimensions TransientNode) TransientNode {
+func (b *Builder) CreateArrayTypeDescriptorNode(memberTypeDesc, dimensions Ref) Ref {
 	return b.node(cst.ARRAY_TYPE_DESC, cst.TypeArrayTypeDescriptorNode, memberTypeDesc, dimensions)
 }
 
 // CreateArrayDimensionNode creates a ArrayDimensionNode.
-func (b *Builder) CreateArrayDimensionNode(openBracket, arrayLength, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateArrayDimensionNode(openBracket, arrayLength, closeBracket Ref) Ref {
 	return b.node(cst.ARRAY_DIMENSION, cst.TypeArrayDimensionNode, openBracket, arrayLength, closeBracket)
 }
 
 // CreateTransactionStatementNode creates a TransactionStatementNode.
-func (b *Builder) CreateTransactionStatementNode(transactionKeyword, blockStatement, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateTransactionStatementNode(transactionKeyword, blockStatement, onFailClause Ref) Ref {
 	return b.node(cst.TRANSACTION_STATEMENT, cst.TypeTransactionStatementNode, transactionKeyword, blockStatement, onFailClause)
 }
 
 // CreateRollbackStatementNode creates a RollbackStatementNode.
-func (b *Builder) CreateRollbackStatementNode(rollbackKeyword, expression, semicolon TransientNode) TransientNode {
+func (b *Builder) CreateRollbackStatementNode(rollbackKeyword, expression, semicolon Ref) Ref {
 	return b.node(cst.ROLLBACK_STATEMENT, cst.TypeRollbackStatementNode, rollbackKeyword, expression, semicolon)
 }
 
 // CreateRetryStatementNode creates a RetryStatementNode.
-func (b *Builder) CreateRetryStatementNode(retryKeyword, typeParameter, arguments, retryBody, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateRetryStatementNode(retryKeyword, typeParameter, arguments, retryBody, onFailClause Ref) Ref {
 	return b.node(cst.RETRY_STATEMENT, cst.TypeRetryStatementNode, retryKeyword, typeParameter, arguments, retryBody, onFailClause)
 }
 
 // CreateCommitActionNode creates a CommitActionNode.
-func (b *Builder) CreateCommitActionNode(commitKeyword TransientNode) TransientNode {
+func (b *Builder) CreateCommitActionNode(commitKeyword Ref) Ref {
 	return b.node(cst.COMMIT_ACTION, cst.TypeCommitActionNode, commitKeyword)
 }
 
 // CreateTransactionalExpressionNode creates a TransactionalExpressionNode.
-func (b *Builder) CreateTransactionalExpressionNode(transactionalKeyword TransientNode) TransientNode {
+func (b *Builder) CreateTransactionalExpressionNode(transactionalKeyword Ref) Ref {
 	return b.node(cst.TRANSACTIONAL_EXPRESSION, cst.TypeTransactionalExpressionNode, transactionalKeyword)
 }
 
 // CreateByteArrayLiteralNode creates a ByteArrayLiteralNode.
-func (b *Builder) CreateByteArrayLiteralNode(typeNode, startBacktick, content, endBacktick TransientNode) TransientNode {
+func (b *Builder) CreateByteArrayLiteralNode(typeNode, startBacktick, content, endBacktick Ref) Ref {
 	return b.node(cst.BYTE_ARRAY_LITERAL, cst.TypeByteArrayLiteralNode, typeNode, startBacktick, content, endBacktick)
 }
 
 // CreateXMLFilterExpressionNode creates a XMLFilterExpressionNode.
-func (b *Builder) CreateXMLFilterExpressionNode(expression, xmlPatternChain TransientNode) TransientNode {
+func (b *Builder) CreateXMLFilterExpressionNode(expression, xmlPatternChain Ref) Ref {
 	return b.node(cst.XML_FILTER_EXPRESSION, cst.TypeXMLFilterExpressionNode, expression, xmlPatternChain)
 }
 
 // CreateXMLStepExpressionNode creates a XMLStepExpressionNode.
-func (b *Builder) CreateXMLStepExpressionNode(expression, xmlStepStart, xmlStepExtend TransientNode) TransientNode {
+func (b *Builder) CreateXMLStepExpressionNode(expression, xmlStepStart, xmlStepExtend Ref) Ref {
 	return b.node(cst.XML_STEP_EXPRESSION, cst.TypeXMLStepExpressionNode, expression, xmlStepStart, xmlStepExtend)
 }
 
 // CreateXMLNamePatternChainingNode creates a XMLNamePatternChainingNode.
-func (b *Builder) CreateXMLNamePatternChainingNode(startToken, xmlNamePattern, gtToken TransientNode) TransientNode {
+func (b *Builder) CreateXMLNamePatternChainingNode(startToken, xmlNamePattern, gtToken Ref) Ref {
 	return b.node(cst.XML_NAME_PATTERN_CHAIN, cst.TypeXMLNamePatternChainingNode, startToken, xmlNamePattern, gtToken)
 }
 
 // CreateXMLStepIndexedExtendNode creates a XMLStepIndexedExtendNode.
-func (b *Builder) CreateXMLStepIndexedExtendNode(openBracket, expression, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateXMLStepIndexedExtendNode(openBracket, expression, closeBracket Ref) Ref {
 	return b.node(cst.XML_STEP_INDEXED_EXTEND, cst.TypeXMLStepIndexedExtendNode, openBracket, expression, closeBracket)
 }
 
 // CreateXMLStepMethodCallExtendNode creates a XMLStepMethodCallExtendNode.
-func (b *Builder) CreateXMLStepMethodCallExtendNode(dotToken, methodName, parenthesizedArgList TransientNode) TransientNode {
+func (b *Builder) CreateXMLStepMethodCallExtendNode(dotToken, methodName, parenthesizedArgList Ref) Ref {
 	return b.node(cst.XML_STEP_METHOD_CALL_EXTEND, cst.TypeXMLStepMethodCallExtendNode, dotToken, methodName, parenthesizedArgList)
 }
 
 // CreateXMLAtomicNamePatternNode creates a XMLAtomicNamePatternNode.
-func (b *Builder) CreateXMLAtomicNamePatternNode(prefix, colon, name TransientNode) TransientNode {
+func (b *Builder) CreateXMLAtomicNamePatternNode(prefix, colon, name Ref) Ref {
 	return b.node(cst.XML_ATOMIC_NAME_PATTERN, cst.TypeXMLAtomicNamePatternNode, prefix, colon, name)
 }
 
 // CreateTypeReferenceTypeDescNode creates a TypeReferenceTypeDescNode.
-func (b *Builder) CreateTypeReferenceTypeDescNode(typeRef TransientNode) TransientNode {
+func (b *Builder) CreateTypeReferenceTypeDescNode(typeRef Ref) Ref {
 	return b.node(cst.TYPE_REFERENCE_TYPE_DESC, cst.TypeTypeReferenceTypeDescNode, typeRef)
 }
 
 // CreateMatchStatementNode creates a MatchStatementNode.
-func (b *Builder) CreateMatchStatementNode(matchKeyword, condition, openBrace, matchClauses, closeBrace, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateMatchStatementNode(matchKeyword, condition, openBrace, matchClauses, closeBrace, onFailClause Ref) Ref {
 	return b.node(cst.MATCH_STATEMENT, cst.TypeMatchStatementNode, matchKeyword, condition, openBrace, matchClauses, closeBrace, onFailClause)
 }
 
 // CreateMatchClauseNode creates a MatchClauseNode.
-func (b *Builder) CreateMatchClauseNode(matchPatterns, matchGuard, rightDoubleArrow, blockStatement TransientNode) TransientNode {
+func (b *Builder) CreateMatchClauseNode(matchPatterns, matchGuard, rightDoubleArrow, blockStatement Ref) Ref {
 	return b.node(cst.MATCH_CLAUSE, cst.TypeMatchClauseNode, matchPatterns, matchGuard, rightDoubleArrow, blockStatement)
 }
 
 // CreateMatchGuardNode creates a MatchGuardNode.
-func (b *Builder) CreateMatchGuardNode(ifKeyword, expression TransientNode) TransientNode {
+func (b *Builder) CreateMatchGuardNode(ifKeyword, expression Ref) Ref {
 	return b.node(cst.MATCH_GUARD, cst.TypeMatchGuardNode, ifKeyword, expression)
 }
 
 // CreateDistinctTypeDescriptorNode creates a DistinctTypeDescriptorNode.
-func (b *Builder) CreateDistinctTypeDescriptorNode(distinctKeyword, typeDescriptor TransientNode) TransientNode {
+func (b *Builder) CreateDistinctTypeDescriptorNode(distinctKeyword, typeDescriptor Ref) Ref {
 	return b.node(cst.DISTINCT_TYPE_DESC, cst.TypeDistinctTypeDescriptorNode, distinctKeyword, typeDescriptor)
 }
 
 // CreateListMatchPatternNode creates a ListMatchPatternNode.
-func (b *Builder) CreateListMatchPatternNode(openBracket, matchPatterns, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateListMatchPatternNode(openBracket, matchPatterns, closeBracket Ref) Ref {
 	return b.node(cst.LIST_MATCH_PATTERN, cst.TypeListMatchPatternNode, openBracket, matchPatterns, closeBracket)
 }
 
 // CreateRestMatchPatternNode creates a RestMatchPatternNode.
-func (b *Builder) CreateRestMatchPatternNode(ellipsisToken, varKeywordToken, variableName TransientNode) TransientNode {
+func (b *Builder) CreateRestMatchPatternNode(ellipsisToken, varKeywordToken, variableName Ref) Ref {
 	return b.node(cst.REST_MATCH_PATTERN, cst.TypeRestMatchPatternNode, ellipsisToken, varKeywordToken, variableName)
 }
 
 // CreateMappingMatchPatternNode creates a MappingMatchPatternNode.
-func (b *Builder) CreateMappingMatchPatternNode(openBraceToken, fieldMatchPatterns, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateMappingMatchPatternNode(openBraceToken, fieldMatchPatterns, closeBraceToken Ref) Ref {
 	return b.node(cst.MAPPING_MATCH_PATTERN, cst.TypeMappingMatchPatternNode, openBraceToken, fieldMatchPatterns, closeBraceToken)
 }
 
 // CreateFieldMatchPatternNode creates a FieldMatchPatternNode.
-func (b *Builder) CreateFieldMatchPatternNode(fieldNameNode, colonToken, matchPattern TransientNode) TransientNode {
+func (b *Builder) CreateFieldMatchPatternNode(fieldNameNode, colonToken, matchPattern Ref) Ref {
 	return b.node(cst.FIELD_MATCH_PATTERN, cst.TypeFieldMatchPatternNode, fieldNameNode, colonToken, matchPattern)
 }
 
 // CreateErrorMatchPatternNode creates a ErrorMatchPatternNode.
-func (b *Builder) CreateErrorMatchPatternNode(errorKeyword, typeReference, openParenthesisToken, argListMatchPatternNode, closeParenthesisToken TransientNode) TransientNode {
+func (b *Builder) CreateErrorMatchPatternNode(errorKeyword, typeReference, openParenthesisToken, argListMatchPatternNode, closeParenthesisToken Ref) Ref {
 	return b.node(cst.ERROR_MATCH_PATTERN, cst.TypeErrorMatchPatternNode, errorKeyword, typeReference, openParenthesisToken, argListMatchPatternNode, closeParenthesisToken)
 }
 
 // CreateNamedArgMatchPatternNode creates a NamedArgMatchPatternNode.
-func (b *Builder) CreateNamedArgMatchPatternNode(identifier, equalToken, matchPattern TransientNode) TransientNode {
+func (b *Builder) CreateNamedArgMatchPatternNode(identifier, equalToken, matchPattern Ref) Ref {
 	return b.node(cst.NAMED_ARG_MATCH_PATTERN, cst.TypeNamedArgMatchPatternNode, identifier, equalToken, matchPattern)
 }
 
 // CreateMarkdownDocumentationNode creates a MarkdownDocumentationNode.
-func (b *Builder) CreateMarkdownDocumentationNode(documentationLines TransientNode) TransientNode {
+func (b *Builder) CreateMarkdownDocumentationNode(documentationLines Ref) Ref {
 	return b.node(cst.MARKDOWN_DOCUMENTATION, cst.TypeMarkdownDocumentationNode, documentationLines)
 }
 
 // CreateMarkdownDocumentationLineNode creates a MarkdownDocumentationLineNode.
-func (b *Builder) CreateMarkdownDocumentationLineNode(kind cst.SyntaxKind, hashToken, documentElements TransientNode) TransientNode {
+func (b *Builder) CreateMarkdownDocumentationLineNode(kind cst.SyntaxKind, hashToken, documentElements Ref) Ref {
 	return b.node(kind, cst.TypeMarkdownDocumentationLineNode, hashToken, documentElements)
 }
 
 // CreateMarkdownParameterDocumentationLineNode creates a MarkdownParameterDocumentationLineNode.
-func (b *Builder) CreateMarkdownParameterDocumentationLineNode(kind cst.SyntaxKind, hashToken, plusToken, parameterName, minusToken, documentElements TransientNode) TransientNode {
+func (b *Builder) CreateMarkdownParameterDocumentationLineNode(kind cst.SyntaxKind, hashToken, plusToken, parameterName, minusToken, documentElements Ref) Ref {
 	return b.node(kind, cst.TypeMarkdownParameterDocumentationLineNode, hashToken, plusToken, parameterName, minusToken, documentElements)
 }
 
 // CreateBallerinaNameReferenceNode creates a BallerinaNameReferenceNode.
-func (b *Builder) CreateBallerinaNameReferenceNode(referenceType, startBacktick, nameReference, endBacktick TransientNode) TransientNode {
+func (b *Builder) CreateBallerinaNameReferenceNode(referenceType, startBacktick, nameReference, endBacktick Ref) Ref {
 	return b.node(cst.BALLERINA_NAME_REFERENCE, cst.TypeBallerinaNameReferenceNode, referenceType, startBacktick, nameReference, endBacktick)
 }
 
 // CreateInlineCodeReferenceNode creates a InlineCodeReferenceNode.
-func (b *Builder) CreateInlineCodeReferenceNode(startBacktick, codeReference, endBacktick TransientNode) TransientNode {
+func (b *Builder) CreateInlineCodeReferenceNode(startBacktick, codeReference, endBacktick Ref) Ref {
 	return b.node(cst.INLINE_CODE_REFERENCE, cst.TypeInlineCodeReferenceNode, startBacktick, codeReference, endBacktick)
 }
 
 // CreateMarkdownCodeBlockNode creates a MarkdownCodeBlockNode.
-func (b *Builder) CreateMarkdownCodeBlockNode(startLineHashToken, startBacktick, langAttribute, codeLines, endLineHashToken, endBacktick TransientNode) TransientNode {
+func (b *Builder) CreateMarkdownCodeBlockNode(startLineHashToken, startBacktick, langAttribute, codeLines, endLineHashToken, endBacktick Ref) Ref {
 	return b.node(cst.MARKDOWN_CODE_BLOCK, cst.TypeMarkdownCodeBlockNode, startLineHashToken, startBacktick, langAttribute, codeLines, endLineHashToken, endBacktick)
 }
 
 // CreateMarkdownCodeLineNode creates a MarkdownCodeLineNode.
-func (b *Builder) CreateMarkdownCodeLineNode(hashToken, codeDescription TransientNode) TransientNode {
+func (b *Builder) CreateMarkdownCodeLineNode(hashToken, codeDescription Ref) Ref {
 	return b.node(cst.MARKDOWN_CODE_LINE, cst.TypeMarkdownCodeLineNode, hashToken, codeDescription)
 }
 
 // CreateOrderByClauseNode creates a OrderByClauseNode.
-func (b *Builder) CreateOrderByClauseNode(orderKeyword, byKeyword, orderKey TransientNode) TransientNode {
+func (b *Builder) CreateOrderByClauseNode(orderKeyword, byKeyword, orderKey Ref) Ref {
 	return b.node(cst.ORDER_BY_CLAUSE, cst.TypeOrderByClauseNode, orderKeyword, byKeyword, orderKey)
 }
 
 // CreateOrderKeyNode creates a OrderKeyNode.
-func (b *Builder) CreateOrderKeyNode(expression, orderDirection TransientNode) TransientNode {
+func (b *Builder) CreateOrderKeyNode(expression, orderDirection Ref) Ref {
 	return b.node(cst.ORDER_KEY, cst.TypeOrderKeyNode, expression, orderDirection)
 }
 
 // CreateGroupByClauseNode creates a GroupByClauseNode.
-func (b *Builder) CreateGroupByClauseNode(groupKeyword, byKeyword, groupingKey TransientNode) TransientNode {
+func (b *Builder) CreateGroupByClauseNode(groupKeyword, byKeyword, groupingKey Ref) Ref {
 	return b.node(cst.GROUP_BY_CLAUSE, cst.TypeGroupByClauseNode, groupKeyword, byKeyword, groupingKey)
 }
 
 // CreateGroupingKeyVarDeclarationNode creates a GroupingKeyVarDeclarationNode.
-func (b *Builder) CreateGroupingKeyVarDeclarationNode(typeDescriptor, simpleBindingPattern, equalsToken, expression TransientNode) TransientNode {
+func (b *Builder) CreateGroupingKeyVarDeclarationNode(typeDescriptor, simpleBindingPattern, equalsToken, expression Ref) Ref {
 	return b.node(cst.GROUPING_KEY_VAR_DECLARATION, cst.TypeGroupingKeyVarDeclarationNode, typeDescriptor, simpleBindingPattern, equalsToken, expression)
 }
 
 // CreateOnFailClauseNode creates a OnFailClauseNode.
-func (b *Builder) CreateOnFailClauseNode(onKeyword, failKeyword, typedBindingPattern, blockStatement TransientNode) TransientNode {
+func (b *Builder) CreateOnFailClauseNode(onKeyword, failKeyword, typedBindingPattern, blockStatement Ref) Ref {
 	return b.node(cst.ON_FAIL_CLAUSE, cst.TypeOnFailClauseNode, onKeyword, failKeyword, typedBindingPattern, blockStatement)
 }
 
 // CreateDoStatementNode creates a DoStatementNode.
-func (b *Builder) CreateDoStatementNode(doKeyword, blockStatement, onFailClause TransientNode) TransientNode {
+func (b *Builder) CreateDoStatementNode(doKeyword, blockStatement, onFailClause Ref) Ref {
 	return b.node(cst.DO_STATEMENT, cst.TypeDoStatementNode, doKeyword, blockStatement, onFailClause)
 }
 
 // CreateClassDefinitionNode creates a ClassDefinitionNode.
-func (b *Builder) CreateClassDefinitionNode(metadata, visibilityQualifier, classTypeQualifiers, classKeyword, className, openBrace, members, closeBrace, semicolonToken TransientNode) TransientNode {
+func (b *Builder) CreateClassDefinitionNode(metadata, visibilityQualifier, classTypeQualifiers, classKeyword, className, openBrace, members, closeBrace, semicolonToken Ref) Ref {
 	return b.node(cst.CLASS_DEFINITION, cst.TypeClassDefinitionNode, metadata, visibilityQualifier, classTypeQualifiers, classKeyword, className, openBrace, members, closeBrace, semicolonToken)
 }
 
 // CreateResourcePathParameterNode creates a ResourcePathParameterNode.
-func (b *Builder) CreateResourcePathParameterNode(kind cst.SyntaxKind, openBracketToken, annotations, typeDescriptor, ellipsisToken, paramName, closeBracketToken TransientNode) TransientNode {
+func (b *Builder) CreateResourcePathParameterNode(kind cst.SyntaxKind, openBracketToken, annotations, typeDescriptor, ellipsisToken, paramName, closeBracketToken Ref) Ref {
 	return b.node(kind, cst.TypeResourcePathParameterNode, openBracketToken, annotations, typeDescriptor, ellipsisToken, paramName, closeBracketToken)
 }
 
 // CreateRequiredExpressionNode creates a RequiredExpressionNode.
-func (b *Builder) CreateRequiredExpressionNode(questionMarkToken TransientNode) TransientNode {
+func (b *Builder) CreateRequiredExpressionNode(questionMarkToken Ref) Ref {
 	return b.node(cst.REQUIRED_EXPRESSION, cst.TypeRequiredExpressionNode, questionMarkToken)
 }
 
 // CreateErrorConstructorExpressionNode creates a ErrorConstructorExpressionNode.
-func (b *Builder) CreateErrorConstructorExpressionNode(errorKeyword, typeReference, openParenToken, arguments, closeParenToken TransientNode) TransientNode {
+func (b *Builder) CreateErrorConstructorExpressionNode(errorKeyword, typeReference, openParenToken, arguments, closeParenToken Ref) Ref {
 	return b.node(cst.ERROR_CONSTRUCTOR, cst.TypeErrorConstructorExpressionNode, errorKeyword, typeReference, openParenToken, arguments, closeParenToken)
 }
 
 // CreateParameterizedTypeDescriptorNode creates a ParameterizedTypeDescriptorNode.
-func (b *Builder) CreateParameterizedTypeDescriptorNode(kind cst.SyntaxKind, keywordToken, typeParamNode TransientNode) TransientNode {
+func (b *Builder) CreateParameterizedTypeDescriptorNode(kind cst.SyntaxKind, keywordToken, typeParamNode Ref) Ref {
 	return b.node(kind, cst.TypeParameterizedTypeDescriptorNode, keywordToken, typeParamNode)
 }
 
 // CreateSpreadMemberNode creates a SpreadMemberNode.
-func (b *Builder) CreateSpreadMemberNode(ellipsis, expression TransientNode) TransientNode {
+func (b *Builder) CreateSpreadMemberNode(ellipsis, expression Ref) Ref {
 	return b.node(cst.SPREAD_MEMBER, cst.TypeSpreadMemberNode, ellipsis, expression)
 }
 
 // CreateClientResourceAccessActionNode creates a ClientResourceAccessActionNode.
-func (b *Builder) CreateClientResourceAccessActionNode(expression, rightArrowToken, slashToken, resourceAccessPath, dotToken, methodName, arguments TransientNode) TransientNode {
+func (b *Builder) CreateClientResourceAccessActionNode(expression, rightArrowToken, slashToken, resourceAccessPath, dotToken, methodName, arguments Ref) Ref {
 	return b.node(cst.CLIENT_RESOURCE_ACCESS_ACTION, cst.TypeClientResourceAccessActionNode, expression, rightArrowToken, slashToken, resourceAccessPath, dotToken, methodName, arguments)
 }
 
 // CreateComputedResourceAccessSegmentNode creates a ComputedResourceAccessSegmentNode.
-func (b *Builder) CreateComputedResourceAccessSegmentNode(openBracketToken, expression, closeBracketToken TransientNode) TransientNode {
+func (b *Builder) CreateComputedResourceAccessSegmentNode(openBracketToken, expression, closeBracketToken Ref) Ref {
 	return b.node(cst.COMPUTED_RESOURCE_ACCESS_SEGMENT, cst.TypeComputedResourceAccessSegmentNode, openBracketToken, expression, closeBracketToken)
 }
 
 // CreateResourceAccessRestSegmentNode creates a ResourceAccessRestSegmentNode.
-func (b *Builder) CreateResourceAccessRestSegmentNode(openBracketToken, ellipsisToken, expression, closeBracketToken TransientNode) TransientNode {
+func (b *Builder) CreateResourceAccessRestSegmentNode(openBracketToken, ellipsisToken, expression, closeBracketToken Ref) Ref {
 	return b.node(cst.RESOURCE_ACCESS_REST_SEGMENT, cst.TypeResourceAccessRestSegmentNode, openBracketToken, ellipsisToken, expression, closeBracketToken)
 }
 
 // CreateReSequenceNode creates a ReSequenceNode.
-func (b *Builder) CreateReSequenceNode(reTerm TransientNode) TransientNode {
+func (b *Builder) CreateReSequenceNode(reTerm Ref) Ref {
 	return b.node(cst.RE_SEQUENCE, cst.TypeReSequenceNode, reTerm)
 }
 
 // CreateReAtomQuantifierNode creates a ReAtomQuantifierNode.
-func (b *Builder) CreateReAtomQuantifierNode(reAtom, reQuantifier TransientNode) TransientNode {
+func (b *Builder) CreateReAtomQuantifierNode(reAtom, reQuantifier Ref) Ref {
 	return b.node(cst.RE_ATOM_QUANTIFIER, cst.TypeReAtomQuantifierNode, reAtom, reQuantifier)
 }
 
 // CreateReAtomCharOrEscapeNode creates a ReAtomCharOrEscapeNode.
-func (b *Builder) CreateReAtomCharOrEscapeNode(reAtomCharOrEscape TransientNode) TransientNode {
+func (b *Builder) CreateReAtomCharOrEscapeNode(reAtomCharOrEscape Ref) Ref {
 	return b.node(cst.RE_LITERAL_CHAR_DOT_OR_ESCAPE, cst.TypeReAtomCharOrEscapeNode, reAtomCharOrEscape)
 }
 
 // CreateReQuoteEscapeNode creates a ReQuoteEscapeNode.
-func (b *Builder) CreateReQuoteEscapeNode(slashToken, reSyntaxChar TransientNode) TransientNode {
+func (b *Builder) CreateReQuoteEscapeNode(slashToken, reSyntaxChar Ref) Ref {
 	return b.node(cst.RE_QUOTE_ESCAPE, cst.TypeReQuoteEscapeNode, slashToken, reSyntaxChar)
 }
 
 // CreateReSimpleCharClassEscapeNode creates a ReSimpleCharClassEscapeNode.
-func (b *Builder) CreateReSimpleCharClassEscapeNode(slashToken, reSimpleCharClassCode TransientNode) TransientNode {
+func (b *Builder) CreateReSimpleCharClassEscapeNode(slashToken, reSimpleCharClassCode Ref) Ref {
 	return b.node(cst.RE_SIMPLE_CHAR_CLASS_ESCAPE, cst.TypeReSimpleCharClassEscapeNode, slashToken, reSimpleCharClassCode)
 }
 
 // CreateReUnicodePropertyEscapeNode creates a ReUnicodePropertyEscapeNode.
-func (b *Builder) CreateReUnicodePropertyEscapeNode(slashToken, property, openBraceToken, reUnicodeProperty, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateReUnicodePropertyEscapeNode(slashToken, property, openBraceToken, reUnicodeProperty, closeBraceToken Ref) Ref {
 	return b.node(cst.RE_UNICODE_PROPERTY_ESCAPE, cst.TypeReUnicodePropertyEscapeNode, slashToken, property, openBraceToken, reUnicodeProperty, closeBraceToken)
 }
 
 // CreateReUnicodeScriptNode creates a ReUnicodeScriptNode.
-func (b *Builder) CreateReUnicodeScriptNode(scriptStart, reUnicodePropertyValue TransientNode) TransientNode {
+func (b *Builder) CreateReUnicodeScriptNode(scriptStart, reUnicodePropertyValue Ref) Ref {
 	return b.node(cst.RE_UNICODE_SCRIPT, cst.TypeReUnicodeScriptNode, scriptStart, reUnicodePropertyValue)
 }
 
 // CreateReUnicodeGeneralCategoryNode creates a ReUnicodeGeneralCategoryNode.
-func (b *Builder) CreateReUnicodeGeneralCategoryNode(categoryStart, reUnicodeGeneralCategoryName TransientNode) TransientNode {
+func (b *Builder) CreateReUnicodeGeneralCategoryNode(categoryStart, reUnicodeGeneralCategoryName Ref) Ref {
 	return b.node(cst.RE_UNICODE_GENERAL_CATEGORY, cst.TypeReUnicodeGeneralCategoryNode, categoryStart, reUnicodeGeneralCategoryName)
 }
 
 // CreateReCharacterClassNode creates a ReCharacterClassNode.
-func (b *Builder) CreateReCharacterClassNode(openBracket, negation, reCharSet, closeBracket TransientNode) TransientNode {
+func (b *Builder) CreateReCharacterClassNode(openBracket, negation, reCharSet, closeBracket Ref) Ref {
 	return b.node(cst.RE_CHARACTER_CLASS, cst.TypeReCharacterClassNode, openBracket, negation, reCharSet, closeBracket)
 }
 
 // CreateReCharSetRangeWithReCharSetNode creates a ReCharSetRangeWithReCharSetNode.
-func (b *Builder) CreateReCharSetRangeWithReCharSetNode(reCharSetRange, reCharSet TransientNode) TransientNode {
+func (b *Builder) CreateReCharSetRangeWithReCharSetNode(reCharSetRange, reCharSet Ref) Ref {
 	return b.node(cst.RE_CHAR_SET_RANGE_WITH_RE_CHAR_SET, cst.TypeReCharSetRangeWithReCharSetNode, reCharSetRange, reCharSet)
 }
 
 // CreateReCharSetRangeNode creates a ReCharSetRangeNode.
-func (b *Builder) CreateReCharSetRangeNode(lhsReCharSetAtom, minusToken, rhsReCharSetAtom TransientNode) TransientNode {
+func (b *Builder) CreateReCharSetRangeNode(lhsReCharSetAtom, minusToken, rhsReCharSetAtom Ref) Ref {
 	return b.node(cst.RE_CHAR_SET_RANGE, cst.TypeReCharSetRangeNode, lhsReCharSetAtom, minusToken, rhsReCharSetAtom)
 }
 
 // CreateReCharSetAtomWithReCharSetNoDashNode creates a ReCharSetAtomWithReCharSetNoDashNode.
-func (b *Builder) CreateReCharSetAtomWithReCharSetNoDashNode(reCharSetAtom, reCharSetNoDash TransientNode) TransientNode {
+func (b *Builder) CreateReCharSetAtomWithReCharSetNoDashNode(reCharSetAtom, reCharSetNoDash Ref) Ref {
 	return b.node(cst.RE_CHAR_SET_ATOM_WITH_RE_CHAR_SET_NO_DASH, cst.TypeReCharSetAtomWithReCharSetNoDashNode, reCharSetAtom, reCharSetNoDash)
 }
 
 // CreateReCharSetRangeNoDashWithReCharSetNode creates a ReCharSetRangeNoDashWithReCharSetNode.
-func (b *Builder) CreateReCharSetRangeNoDashWithReCharSetNode(reCharSetRangeNoDash, reCharSet TransientNode) TransientNode {
+func (b *Builder) CreateReCharSetRangeNoDashWithReCharSetNode(reCharSetRangeNoDash, reCharSet Ref) Ref {
 	return b.node(cst.RE_CHAR_SET_RANGE_NO_DASH_WITH_RE_CHAR_SET, cst.TypeReCharSetRangeNoDashWithReCharSetNode, reCharSetRangeNoDash, reCharSet)
 }
 
 // CreateReCharSetRangeNoDashNode creates a ReCharSetRangeNoDashNode.
-func (b *Builder) CreateReCharSetRangeNoDashNode(reCharSetAtomNoDash, minusToken, reCharSetAtom TransientNode) TransientNode {
+func (b *Builder) CreateReCharSetRangeNoDashNode(reCharSetAtomNoDash, minusToken, reCharSetAtom Ref) Ref {
 	return b.node(cst.RE_CHAR_SET_RANGE_NO_DASH, cst.TypeReCharSetRangeNoDashNode, reCharSetAtomNoDash, minusToken, reCharSetAtom)
 }
 
 // CreateReCharSetAtomNoDashWithReCharSetNoDashNode creates a ReCharSetAtomNoDashWithReCharSetNoDashNode.
-func (b *Builder) CreateReCharSetAtomNoDashWithReCharSetNoDashNode(reCharSetAtomNoDash, reCharSetNoDash TransientNode) TransientNode {
+func (b *Builder) CreateReCharSetAtomNoDashWithReCharSetNoDashNode(reCharSetAtomNoDash, reCharSetNoDash Ref) Ref {
 	return b.node(cst.RE_CHAR_SET_ATOM_NO_DASH_WITH_RE_CHAR_SET_NO_DASH, cst.TypeReCharSetAtomNoDashWithReCharSetNoDashNode, reCharSetAtomNoDash, reCharSetNoDash)
 }
 
 // CreateReCapturingGroupsNode creates a ReCapturingGroupsNode.
-func (b *Builder) CreateReCapturingGroupsNode(openParenthesis, reFlagExpression, reSequences, closeParenthesis TransientNode) TransientNode {
+func (b *Builder) CreateReCapturingGroupsNode(openParenthesis, reFlagExpression, reSequences, closeParenthesis Ref) Ref {
 	return b.node(cst.RE_CAPTURING_GROUP, cst.TypeReCapturingGroupsNode, openParenthesis, reFlagExpression, reSequences, closeParenthesis)
 }
 
 // CreateReFlagExpressionNode creates a ReFlagExpressionNode.
-func (b *Builder) CreateReFlagExpressionNode(questionMark, reFlagsOnOff, colon TransientNode) TransientNode {
+func (b *Builder) CreateReFlagExpressionNode(questionMark, reFlagsOnOff, colon Ref) Ref {
 	return b.node(cst.RE_FLAG_EXPR, cst.TypeReFlagExpressionNode, questionMark, reFlagsOnOff, colon)
 }
 
 // CreateReFlagsOnOffNode creates a ReFlagsOnOffNode.
-func (b *Builder) CreateReFlagsOnOffNode(lhsReFlags, minusToken, rhsReFlags TransientNode) TransientNode {
+func (b *Builder) CreateReFlagsOnOffNode(lhsReFlags, minusToken, rhsReFlags Ref) Ref {
 	return b.node(cst.RE_FLAGS_ON_OFF, cst.TypeReFlagsOnOffNode, lhsReFlags, minusToken, rhsReFlags)
 }
 
 // CreateReFlagsNode creates a ReFlagsNode.
-func (b *Builder) CreateReFlagsNode(reFlag TransientNode) TransientNode {
+func (b *Builder) CreateReFlagsNode(reFlag Ref) Ref {
 	return b.node(cst.RE_FLAGS, cst.TypeReFlagsNode, reFlag)
 }
 
 // CreateReAssertionNode creates a ReAssertionNode.
-func (b *Builder) CreateReAssertionNode(reAssertion TransientNode) TransientNode {
+func (b *Builder) CreateReAssertionNode(reAssertion Ref) Ref {
 	return b.node(cst.RE_ASSERTION, cst.TypeReAssertionNode, reAssertion)
 }
 
 // CreateReQuantifierNode creates a ReQuantifierNode.
-func (b *Builder) CreateReQuantifierNode(reBaseQuantifier, nonGreedyChar TransientNode) TransientNode {
+func (b *Builder) CreateReQuantifierNode(reBaseQuantifier, nonGreedyChar Ref) Ref {
 	return b.node(cst.RE_QUANTIFIER, cst.TypeReQuantifierNode, reBaseQuantifier, nonGreedyChar)
 }
 
 // CreateReBracedQuantifierNode creates a ReBracedQuantifierNode.
-func (b *Builder) CreateReBracedQuantifierNode(openBraceToken, leastTimesMatchedDigit, commaToken, mostTimesMatchedDigit, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateReBracedQuantifierNode(openBraceToken, leastTimesMatchedDigit, commaToken, mostTimesMatchedDigit, closeBraceToken Ref) Ref {
 	return b.node(cst.RE_BRACED_QUANTIFIER, cst.TypeReBracedQuantifierNode, openBraceToken, leastTimesMatchedDigit, commaToken, mostTimesMatchedDigit, closeBraceToken)
 }
 
 // CreateMemberTypeDescriptorNode creates a MemberTypeDescriptorNode.
-func (b *Builder) CreateMemberTypeDescriptorNode(annotations, typeDescriptor TransientNode) TransientNode {
+func (b *Builder) CreateMemberTypeDescriptorNode(annotations, typeDescriptor Ref) Ref {
 	return b.node(cst.MEMBER_TYPE_DESC, cst.TypeMemberTypeDescriptorNode, annotations, typeDescriptor)
 }
 
 // CreateReceiveFieldNode creates a ReceiveFieldNode.
-func (b *Builder) CreateReceiveFieldNode(fieldName, colon, peerWorker TransientNode) TransientNode {
+func (b *Builder) CreateReceiveFieldNode(fieldName, colon, peerWorker Ref) Ref {
 	return b.node(cst.RECEIVE_FIELD, cst.TypeReceiveFieldNode, fieldName, colon, peerWorker)
 }
 
 // CreateNaturalExpressionNode creates a NaturalExpressionNode.
-func (b *Builder) CreateNaturalExpressionNode(constKeyword, naturalKeyword, parenthesizedArgList, openBraceToken, prompt, closeBraceToken TransientNode) TransientNode {
+func (b *Builder) CreateNaturalExpressionNode(constKeyword, naturalKeyword, parenthesizedArgList, openBraceToken, prompt, closeBraceToken Ref) Ref {
 	return b.node(cst.NATURAL_EXPRESSION, cst.TypeNaturalExpressionNode, constKeyword, naturalKeyword, parenthesizedArgList, openBraceToken, prompt, closeBraceToken)
 }
 
 // CreateAmbiguousCollectionNode creates a AmbiguousCollectionNode.
-func (b *Builder) CreateAmbiguousCollectionNode(kind cst.SyntaxKind, collectionStartToken, members, collectionEndToken TransientNode) TransientNode {
+func (b *Builder) CreateAmbiguousCollectionNode(kind cst.SyntaxKind, collectionStartToken, members, collectionEndToken Ref) Ref {
 	return b.node(kind, cst.TypeAmbiguousCollectionNode, collectionStartToken, members, collectionEndToken)
 }
 
 // ModulePartImports returns slot 0 of a transient ModulePart.
-func (b *Builder) ModulePartImports(n TransientNode) TransientNode {
+func (b *Builder) ModulePartImports(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModulePart)
 	return b.child(n, 0)
 }
 
 // ModulePartMembers returns slot 1 of a transient ModulePart.
-func (b *Builder) ModulePartMembers(n TransientNode) TransientNode {
+func (b *Builder) ModulePartMembers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModulePart)
 	return b.child(n, 1)
 }
 
 // ModulePartEofToken returns slot 2 of a transient ModulePart.
-func (b *Builder) ModulePartEofToken(n TransientNode) TransientNode {
+func (b *Builder) ModulePartEofToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModulePart)
 	return b.child(n, 2)
 }
 
 // FunctionDefinitionMetadata returns slot 0 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionMetadata(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 0)
 }
 
 // FunctionDefinitionQualifierList returns slot 1 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionQualifierList(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionQualifierList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 1)
 }
 
 // FunctionDefinitionFunctionKeyword returns slot 2 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionFunctionKeyword(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionFunctionKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 2)
 }
 
 // FunctionDefinitionFunctionName returns slot 3 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionFunctionName(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionFunctionName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 3)
 }
 
 // FunctionDefinitionRelativeResourcePath returns slot 4 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionRelativeResourcePath(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionRelativeResourcePath(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 4)
 }
 
 // FunctionDefinitionFunctionSignature returns slot 5 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionFunctionSignature(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionFunctionSignature(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 5)
 }
 
 // FunctionDefinitionFunctionBody returns slot 6 of a transient FunctionDefinition.
-func (b *Builder) FunctionDefinitionFunctionBody(n TransientNode) TransientNode {
+func (b *Builder) FunctionDefinitionFunctionBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionDefinition)
 	return b.child(n, 6)
 }
 
 // ImportDeclarationImportKeyword returns slot 0 of a transient ImportDeclarationNode.
-func (b *Builder) ImportDeclarationImportKeyword(n TransientNode) TransientNode {
+func (b *Builder) ImportDeclarationImportKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportDeclarationNode)
 	return b.child(n, 0)
 }
 
 // ImportDeclarationOrgName returns slot 1 of a transient ImportDeclarationNode.
-func (b *Builder) ImportDeclarationOrgName(n TransientNode) TransientNode {
+func (b *Builder) ImportDeclarationOrgName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportDeclarationNode)
 	return b.child(n, 1)
 }
 
 // ImportDeclarationModuleName returns slot 2 of a transient ImportDeclarationNode.
-func (b *Builder) ImportDeclarationModuleName(n TransientNode) TransientNode {
+func (b *Builder) ImportDeclarationModuleName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportDeclarationNode)
 	return b.child(n, 2)
 }
 
 // ImportDeclarationPrefix returns slot 3 of a transient ImportDeclarationNode.
-func (b *Builder) ImportDeclarationPrefix(n TransientNode) TransientNode {
+func (b *Builder) ImportDeclarationPrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportDeclarationNode)
 	return b.child(n, 3)
 }
 
 // ImportDeclarationSemicolon returns slot 4 of a transient ImportDeclarationNode.
-func (b *Builder) ImportDeclarationSemicolon(n TransientNode) TransientNode {
+func (b *Builder) ImportDeclarationSemicolon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportDeclarationNode)
 	return b.child(n, 4)
 }
 
 // ListenerDeclarationMetadata returns slot 0 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 0)
 }
 
 // ListenerDeclarationVisibilityQualifier returns slot 1 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 1)
 }
 
 // ListenerDeclarationListenerKeyword returns slot 2 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationListenerKeyword(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationListenerKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 2)
 }
 
 // ListenerDeclarationTypeDescriptor returns slot 3 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 3)
 }
 
 // ListenerDeclarationVariableName returns slot 4 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationVariableName(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 4)
 }
 
 // ListenerDeclarationEqualsToken returns slot 5 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 5)
 }
 
 // ListenerDeclarationInitializer returns slot 6 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationInitializer(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationInitializer(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 6)
 }
 
 // ListenerDeclarationSemicolonToken returns slot 7 of a transient ListenerDeclarationNode.
-func (b *Builder) ListenerDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ListenerDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListenerDeclarationNode)
 	return b.child(n, 7)
 }
 
 // TypeDefinitionMetadata returns slot 0 of a transient TypeDefinitionNode.
-func (b *Builder) TypeDefinitionMetadata(n TransientNode) TransientNode {
+func (b *Builder) TypeDefinitionMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeDefinitionNode)
 	return b.child(n, 0)
 }
 
 // TypeDefinitionVisibilityQualifier returns slot 1 of a transient TypeDefinitionNode.
-func (b *Builder) TypeDefinitionVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) TypeDefinitionVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeDefinitionNode)
 	return b.child(n, 1)
 }
 
 // TypeDefinitionTypeKeyword returns slot 2 of a transient TypeDefinitionNode.
-func (b *Builder) TypeDefinitionTypeKeyword(n TransientNode) TransientNode {
+func (b *Builder) TypeDefinitionTypeKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeDefinitionNode)
 	return b.child(n, 2)
 }
 
 // TypeDefinitionTypeName returns slot 3 of a transient TypeDefinitionNode.
-func (b *Builder) TypeDefinitionTypeName(n TransientNode) TransientNode {
+func (b *Builder) TypeDefinitionTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeDefinitionNode)
 	return b.child(n, 3)
 }
 
 // TypeDefinitionTypeDescriptor returns slot 4 of a transient TypeDefinitionNode.
-func (b *Builder) TypeDefinitionTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) TypeDefinitionTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeDefinitionNode)
 	return b.child(n, 4)
 }
 
 // TypeDefinitionSemicolonToken returns slot 5 of a transient TypeDefinitionNode.
-func (b *Builder) TypeDefinitionSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) TypeDefinitionSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeDefinitionNode)
 	return b.child(n, 5)
 }
 
 // ServiceDeclarationMetadata returns slot 0 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 0)
 }
 
 // ServiceDeclarationQualifiers returns slot 1 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationQualifiers(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationQualifiers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 1)
 }
 
 // ServiceDeclarationServiceKeyword returns slot 2 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationServiceKeyword(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationServiceKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 2)
 }
 
 // ServiceDeclarationTypeDescriptor returns slot 3 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 3)
 }
 
 // ServiceDeclarationAbsoluteResourcePath returns slot 4 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationAbsoluteResourcePath(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationAbsoluteResourcePath(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 4)
 }
 
 // ServiceDeclarationOnKeyword returns slot 5 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationOnKeyword(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationOnKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 5)
 }
 
 // ServiceDeclarationExpressions returns slot 6 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationExpressions(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationExpressions(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 6)
 }
 
 // ServiceDeclarationOpenBraceToken returns slot 7 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 7)
 }
 
 // ServiceDeclarationMembers returns slot 8 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationMembers(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationMembers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 8)
 }
 
 // ServiceDeclarationCloseBraceToken returns slot 9 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 9)
 }
 
 // ServiceDeclarationSemicolonToken returns slot 10 of a transient ServiceDeclarationNode.
-func (b *Builder) ServiceDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ServiceDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeServiceDeclarationNode)
 	return b.child(n, 10)
 }
 
 // AssignmentStatementVarRef returns slot 0 of a transient AssignmentStatementNode.
-func (b *Builder) AssignmentStatementVarRef(n TransientNode) TransientNode {
+func (b *Builder) AssignmentStatementVarRef(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAssignmentStatementNode)
 	return b.child(n, 0)
 }
 
 // AssignmentStatementEqualsToken returns slot 1 of a transient AssignmentStatementNode.
-func (b *Builder) AssignmentStatementEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) AssignmentStatementEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAssignmentStatementNode)
 	return b.child(n, 1)
 }
 
 // AssignmentStatementExpression returns slot 2 of a transient AssignmentStatementNode.
-func (b *Builder) AssignmentStatementExpression(n TransientNode) TransientNode {
+func (b *Builder) AssignmentStatementExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAssignmentStatementNode)
 	return b.child(n, 2)
 }
 
 // AssignmentStatementSemicolonToken returns slot 3 of a transient AssignmentStatementNode.
-func (b *Builder) AssignmentStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) AssignmentStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAssignmentStatementNode)
 	return b.child(n, 3)
 }
 
 // CompoundAssignmentStatementLhsExpression returns slot 0 of a transient CompoundAssignmentStatementNode.
-func (b *Builder) CompoundAssignmentStatementLhsExpression(n TransientNode) TransientNode {
+func (b *Builder) CompoundAssignmentStatementLhsExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCompoundAssignmentStatementNode)
 	return b.child(n, 0)
 }
 
 // CompoundAssignmentStatementBinaryOperator returns slot 1 of a transient CompoundAssignmentStatementNode.
-func (b *Builder) CompoundAssignmentStatementBinaryOperator(n TransientNode) TransientNode {
+func (b *Builder) CompoundAssignmentStatementBinaryOperator(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCompoundAssignmentStatementNode)
 	return b.child(n, 1)
 }
 
 // CompoundAssignmentStatementEqualsToken returns slot 2 of a transient CompoundAssignmentStatementNode.
-func (b *Builder) CompoundAssignmentStatementEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) CompoundAssignmentStatementEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCompoundAssignmentStatementNode)
 	return b.child(n, 2)
 }
 
 // CompoundAssignmentStatementRhsExpression returns slot 3 of a transient CompoundAssignmentStatementNode.
-func (b *Builder) CompoundAssignmentStatementRhsExpression(n TransientNode) TransientNode {
+func (b *Builder) CompoundAssignmentStatementRhsExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCompoundAssignmentStatementNode)
 	return b.child(n, 3)
 }
 
 // CompoundAssignmentStatementSemicolonToken returns slot 4 of a transient CompoundAssignmentStatementNode.
-func (b *Builder) CompoundAssignmentStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) CompoundAssignmentStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCompoundAssignmentStatementNode)
 	return b.child(n, 4)
 }
 
 // VariableDeclarationAnnotations returns slot 0 of a transient VariableDeclarationNode.
-func (b *Builder) VariableDeclarationAnnotations(n TransientNode) TransientNode {
+func (b *Builder) VariableDeclarationAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeVariableDeclarationNode)
 	return b.child(n, 0)
 }
 
 // VariableDeclarationFinalKeyword returns slot 1 of a transient VariableDeclarationNode.
-func (b *Builder) VariableDeclarationFinalKeyword(n TransientNode) TransientNode {
+func (b *Builder) VariableDeclarationFinalKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeVariableDeclarationNode)
 	return b.child(n, 1)
 }
 
 // VariableDeclarationTypedBindingPattern returns slot 2 of a transient VariableDeclarationNode.
-func (b *Builder) VariableDeclarationTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) VariableDeclarationTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeVariableDeclarationNode)
 	return b.child(n, 2)
 }
 
 // VariableDeclarationEqualsToken returns slot 3 of a transient VariableDeclarationNode.
-func (b *Builder) VariableDeclarationEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) VariableDeclarationEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeVariableDeclarationNode)
 	return b.child(n, 3)
 }
 
 // VariableDeclarationInitializer returns slot 4 of a transient VariableDeclarationNode.
-func (b *Builder) VariableDeclarationInitializer(n TransientNode) TransientNode {
+func (b *Builder) VariableDeclarationInitializer(n Ref) Ref {
 	assertBuilderType(n, cst.TypeVariableDeclarationNode)
 	return b.child(n, 4)
 }
 
 // VariableDeclarationSemicolonToken returns slot 5 of a transient VariableDeclarationNode.
-func (b *Builder) VariableDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) VariableDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeVariableDeclarationNode)
 	return b.child(n, 5)
 }
 
 // BlockStatementOpenBraceToken returns slot 0 of a transient BlockStatementNode.
-func (b *Builder) BlockStatementOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) BlockStatementOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBlockStatementNode)
 	return b.child(n, 0)
 }
 
 // BlockStatementStatements returns slot 1 of a transient BlockStatementNode.
-func (b *Builder) BlockStatementStatements(n TransientNode) TransientNode {
+func (b *Builder) BlockStatementStatements(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBlockStatementNode)
 	return b.child(n, 1)
 }
 
 // BlockStatementCloseBraceToken returns slot 2 of a transient BlockStatementNode.
-func (b *Builder) BlockStatementCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) BlockStatementCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBlockStatementNode)
 	return b.child(n, 2)
 }
 
 // BreakStatementBreakToken returns slot 0 of a transient BreakStatementNode.
-func (b *Builder) BreakStatementBreakToken(n TransientNode) TransientNode {
+func (b *Builder) BreakStatementBreakToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBreakStatementNode)
 	return b.child(n, 0)
 }
 
 // BreakStatementSemicolonToken returns slot 1 of a transient BreakStatementNode.
-func (b *Builder) BreakStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) BreakStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBreakStatementNode)
 	return b.child(n, 1)
 }
 
 // FailStatementFailKeyword returns slot 0 of a transient FailStatementNode.
-func (b *Builder) FailStatementFailKeyword(n TransientNode) TransientNode {
+func (b *Builder) FailStatementFailKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFailStatementNode)
 	return b.child(n, 0)
 }
 
 // FailStatementExpression returns slot 1 of a transient FailStatementNode.
-func (b *Builder) FailStatementExpression(n TransientNode) TransientNode {
+func (b *Builder) FailStatementExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFailStatementNode)
 	return b.child(n, 1)
 }
 
 // FailStatementSemicolonToken returns slot 2 of a transient FailStatementNode.
-func (b *Builder) FailStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) FailStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFailStatementNode)
 	return b.child(n, 2)
 }
 
 // ExpressionStatementExpression returns slot 0 of a transient ExpressionStatementNode.
-func (b *Builder) ExpressionStatementExpression(n TransientNode) TransientNode {
+func (b *Builder) ExpressionStatementExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExpressionStatementNode)
 	return b.child(n, 0)
 }
 
 // ExpressionStatementSemicolonToken returns slot 1 of a transient ExpressionStatementNode.
-func (b *Builder) ExpressionStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ExpressionStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExpressionStatementNode)
 	return b.child(n, 1)
 }
 
 // ContinueStatementContinueToken returns slot 0 of a transient ContinueStatementNode.
-func (b *Builder) ContinueStatementContinueToken(n TransientNode) TransientNode {
+func (b *Builder) ContinueStatementContinueToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeContinueStatementNode)
 	return b.child(n, 0)
 }
 
 // ContinueStatementSemicolonToken returns slot 1 of a transient ContinueStatementNode.
-func (b *Builder) ContinueStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ContinueStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeContinueStatementNode)
 	return b.child(n, 1)
 }
 
 // ExternalFunctionBodyEqualsToken returns slot 0 of a transient ExternalFunctionBodyNode.
-func (b *Builder) ExternalFunctionBodyEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) ExternalFunctionBodyEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExternalFunctionBodyNode)
 	return b.child(n, 0)
 }
 
 // ExternalFunctionBodyAnnotations returns slot 1 of a transient ExternalFunctionBodyNode.
-func (b *Builder) ExternalFunctionBodyAnnotations(n TransientNode) TransientNode {
+func (b *Builder) ExternalFunctionBodyAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExternalFunctionBodyNode)
 	return b.child(n, 1)
 }
 
 // ExternalFunctionBodyExternalKeyword returns slot 2 of a transient ExternalFunctionBodyNode.
-func (b *Builder) ExternalFunctionBodyExternalKeyword(n TransientNode) TransientNode {
+func (b *Builder) ExternalFunctionBodyExternalKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExternalFunctionBodyNode)
 	return b.child(n, 2)
 }
 
 // ExternalFunctionBodySemicolonToken returns slot 3 of a transient ExternalFunctionBodyNode.
-func (b *Builder) ExternalFunctionBodySemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ExternalFunctionBodySemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExternalFunctionBodyNode)
 	return b.child(n, 3)
 }
 
 // IfElseStatementIfKeyword returns slot 0 of a transient IfElseStatementNode.
-func (b *Builder) IfElseStatementIfKeyword(n TransientNode) TransientNode {
+func (b *Builder) IfElseStatementIfKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIfElseStatementNode)
 	return b.child(n, 0)
 }
 
 // IfElseStatementCondition returns slot 1 of a transient IfElseStatementNode.
-func (b *Builder) IfElseStatementCondition(n TransientNode) TransientNode {
+func (b *Builder) IfElseStatementCondition(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIfElseStatementNode)
 	return b.child(n, 1)
 }
 
 // IfElseStatementIfBody returns slot 2 of a transient IfElseStatementNode.
-func (b *Builder) IfElseStatementIfBody(n TransientNode) TransientNode {
+func (b *Builder) IfElseStatementIfBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIfElseStatementNode)
 	return b.child(n, 2)
 }
 
 // IfElseStatementElseBody returns slot 3 of a transient IfElseStatementNode.
-func (b *Builder) IfElseStatementElseBody(n TransientNode) TransientNode {
+func (b *Builder) IfElseStatementElseBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIfElseStatementNode)
 	return b.child(n, 3)
 }
 
 // ElseBlockElseKeyword returns slot 0 of a transient ElseBlockNode.
-func (b *Builder) ElseBlockElseKeyword(n TransientNode) TransientNode {
+func (b *Builder) ElseBlockElseKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeElseBlockNode)
 	return b.child(n, 0)
 }
 
 // ElseBlockElseBody returns slot 1 of a transient ElseBlockNode.
-func (b *Builder) ElseBlockElseBody(n TransientNode) TransientNode {
+func (b *Builder) ElseBlockElseBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeElseBlockNode)
 	return b.child(n, 1)
 }
 
 // WhileStatementWhileKeyword returns slot 0 of a transient WhileStatementNode.
-func (b *Builder) WhileStatementWhileKeyword(n TransientNode) TransientNode {
+func (b *Builder) WhileStatementWhileKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWhileStatementNode)
 	return b.child(n, 0)
 }
 
 // WhileStatementCondition returns slot 1 of a transient WhileStatementNode.
-func (b *Builder) WhileStatementCondition(n TransientNode) TransientNode {
+func (b *Builder) WhileStatementCondition(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWhileStatementNode)
 	return b.child(n, 1)
 }
 
 // WhileStatementWhileBody returns slot 2 of a transient WhileStatementNode.
-func (b *Builder) WhileStatementWhileBody(n TransientNode) TransientNode {
+func (b *Builder) WhileStatementWhileBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWhileStatementNode)
 	return b.child(n, 2)
 }
 
 // WhileStatementOnFailClause returns slot 3 of a transient WhileStatementNode.
-func (b *Builder) WhileStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) WhileStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWhileStatementNode)
 	return b.child(n, 3)
 }
 
 // PanicStatementPanicKeyword returns slot 0 of a transient PanicStatementNode.
-func (b *Builder) PanicStatementPanicKeyword(n TransientNode) TransientNode {
+func (b *Builder) PanicStatementPanicKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypePanicStatementNode)
 	return b.child(n, 0)
 }
 
 // PanicStatementExpression returns slot 1 of a transient PanicStatementNode.
-func (b *Builder) PanicStatementExpression(n TransientNode) TransientNode {
+func (b *Builder) PanicStatementExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypePanicStatementNode)
 	return b.child(n, 1)
 }
 
 // PanicStatementSemicolonToken returns slot 2 of a transient PanicStatementNode.
-func (b *Builder) PanicStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) PanicStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypePanicStatementNode)
 	return b.child(n, 2)
 }
 
 // ReturnStatementReturnKeyword returns slot 0 of a transient ReturnStatementNode.
-func (b *Builder) ReturnStatementReturnKeyword(n TransientNode) TransientNode {
+func (b *Builder) ReturnStatementReturnKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReturnStatementNode)
 	return b.child(n, 0)
 }
 
 // ReturnStatementExpression returns slot 1 of a transient ReturnStatementNode.
-func (b *Builder) ReturnStatementExpression(n TransientNode) TransientNode {
+func (b *Builder) ReturnStatementExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReturnStatementNode)
 	return b.child(n, 1)
 }
 
 // ReturnStatementSemicolonToken returns slot 2 of a transient ReturnStatementNode.
-func (b *Builder) ReturnStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ReturnStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReturnStatementNode)
 	return b.child(n, 2)
 }
 
 // LocalTypeDefinitionStatementAnnotations returns slot 0 of a transient LocalTypeDefinitionStatementNode.
-func (b *Builder) LocalTypeDefinitionStatementAnnotations(n TransientNode) TransientNode {
+func (b *Builder) LocalTypeDefinitionStatementAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLocalTypeDefinitionStatementNode)
 	return b.child(n, 0)
 }
 
 // LocalTypeDefinitionStatementTypeKeyword returns slot 1 of a transient LocalTypeDefinitionStatementNode.
-func (b *Builder) LocalTypeDefinitionStatementTypeKeyword(n TransientNode) TransientNode {
+func (b *Builder) LocalTypeDefinitionStatementTypeKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLocalTypeDefinitionStatementNode)
 	return b.child(n, 1)
 }
 
 // LocalTypeDefinitionStatementTypeName returns slot 2 of a transient LocalTypeDefinitionStatementNode.
-func (b *Builder) LocalTypeDefinitionStatementTypeName(n TransientNode) TransientNode {
+func (b *Builder) LocalTypeDefinitionStatementTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLocalTypeDefinitionStatementNode)
 	return b.child(n, 2)
 }
 
 // LocalTypeDefinitionStatementTypeDescriptor returns slot 3 of a transient LocalTypeDefinitionStatementNode.
-func (b *Builder) LocalTypeDefinitionStatementTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) LocalTypeDefinitionStatementTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLocalTypeDefinitionStatementNode)
 	return b.child(n, 3)
 }
 
 // LocalTypeDefinitionStatementSemicolonToken returns slot 4 of a transient LocalTypeDefinitionStatementNode.
-func (b *Builder) LocalTypeDefinitionStatementSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) LocalTypeDefinitionStatementSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLocalTypeDefinitionStatementNode)
 	return b.child(n, 4)
 }
 
 // LockStatementLockKeyword returns slot 0 of a transient LockStatementNode.
-func (b *Builder) LockStatementLockKeyword(n TransientNode) TransientNode {
+func (b *Builder) LockStatementLockKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLockStatementNode)
 	return b.child(n, 0)
 }
 
 // LockStatementBlockStatement returns slot 1 of a transient LockStatementNode.
-func (b *Builder) LockStatementBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) LockStatementBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLockStatementNode)
 	return b.child(n, 1)
 }
 
 // LockStatementOnFailClause returns slot 2 of a transient LockStatementNode.
-func (b *Builder) LockStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) LockStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLockStatementNode)
 	return b.child(n, 2)
 }
 
 // ForkStatementForkKeyword returns slot 0 of a transient ForkStatementNode.
-func (b *Builder) ForkStatementForkKeyword(n TransientNode) TransientNode {
+func (b *Builder) ForkStatementForkKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForkStatementNode)
 	return b.child(n, 0)
 }
 
 // ForkStatementOpenBraceToken returns slot 1 of a transient ForkStatementNode.
-func (b *Builder) ForkStatementOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ForkStatementOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForkStatementNode)
 	return b.child(n, 1)
 }
 
 // ForkStatementNamedWorkerDeclarations returns slot 2 of a transient ForkStatementNode.
-func (b *Builder) ForkStatementNamedWorkerDeclarations(n TransientNode) TransientNode {
+func (b *Builder) ForkStatementNamedWorkerDeclarations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForkStatementNode)
 	return b.child(n, 2)
 }
 
 // ForkStatementCloseBraceToken returns slot 3 of a transient ForkStatementNode.
-func (b *Builder) ForkStatementCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ForkStatementCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForkStatementNode)
 	return b.child(n, 3)
 }
 
 // ForEachStatementForEachKeyword returns slot 0 of a transient ForEachStatementNode.
-func (b *Builder) ForEachStatementForEachKeyword(n TransientNode) TransientNode {
+func (b *Builder) ForEachStatementForEachKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForEachStatementNode)
 	return b.child(n, 0)
 }
 
 // ForEachStatementTypedBindingPattern returns slot 1 of a transient ForEachStatementNode.
-func (b *Builder) ForEachStatementTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) ForEachStatementTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForEachStatementNode)
 	return b.child(n, 1)
 }
 
 // ForEachStatementInKeyword returns slot 2 of a transient ForEachStatementNode.
-func (b *Builder) ForEachStatementInKeyword(n TransientNode) TransientNode {
+func (b *Builder) ForEachStatementInKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForEachStatementNode)
 	return b.child(n, 2)
 }
 
 // ForEachStatementActionOrExpressionNode returns slot 3 of a transient ForEachStatementNode.
-func (b *Builder) ForEachStatementActionOrExpressionNode(n TransientNode) TransientNode {
+func (b *Builder) ForEachStatementActionOrExpressionNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForEachStatementNode)
 	return b.child(n, 3)
 }
 
 // ForEachStatementBlockStatement returns slot 4 of a transient ForEachStatementNode.
-func (b *Builder) ForEachStatementBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) ForEachStatementBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForEachStatementNode)
 	return b.child(n, 4)
 }
 
 // ForEachStatementOnFailClause returns slot 5 of a transient ForEachStatementNode.
-func (b *Builder) ForEachStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) ForEachStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeForEachStatementNode)
 	return b.child(n, 5)
 }
 
 // BinaryExpressionLhsExpr returns slot 0 of a transient BinaryExpressionNode.
-func (b *Builder) BinaryExpressionLhsExpr(n TransientNode) TransientNode {
+func (b *Builder) BinaryExpressionLhsExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBinaryExpressionNode)
 	return b.child(n, 0)
 }
 
 // BinaryExpressionOperator returns slot 1 of a transient BinaryExpressionNode.
-func (b *Builder) BinaryExpressionOperator(n TransientNode) TransientNode {
+func (b *Builder) BinaryExpressionOperator(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBinaryExpressionNode)
 	return b.child(n, 1)
 }
 
 // BinaryExpressionRhsExpr returns slot 2 of a transient BinaryExpressionNode.
-func (b *Builder) BinaryExpressionRhsExpr(n TransientNode) TransientNode {
+func (b *Builder) BinaryExpressionRhsExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBinaryExpressionNode)
 	return b.child(n, 2)
 }
 
 // BracedExpressionOpenParen returns slot 0 of a transient BracedExpressionNode.
-func (b *Builder) BracedExpressionOpenParen(n TransientNode) TransientNode {
+func (b *Builder) BracedExpressionOpenParen(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBracedExpressionNode)
 	return b.child(n, 0)
 }
 
 // BracedExpressionExpression returns slot 1 of a transient BracedExpressionNode.
-func (b *Builder) BracedExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) BracedExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBracedExpressionNode)
 	return b.child(n, 1)
 }
 
 // BracedExpressionCloseParen returns slot 2 of a transient BracedExpressionNode.
-func (b *Builder) BracedExpressionCloseParen(n TransientNode) TransientNode {
+func (b *Builder) BracedExpressionCloseParen(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBracedExpressionNode)
 	return b.child(n, 2)
 }
 
 // CheckExpressionCheckKeyword returns slot 0 of a transient CheckExpressionNode.
-func (b *Builder) CheckExpressionCheckKeyword(n TransientNode) TransientNode {
+func (b *Builder) CheckExpressionCheckKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCheckExpressionNode)
 	return b.child(n, 0)
 }
 
 // CheckExpressionExpression returns slot 1 of a transient CheckExpressionNode.
-func (b *Builder) CheckExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) CheckExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCheckExpressionNode)
 	return b.child(n, 1)
 }
 
 // FieldAccessExpressionExpression returns slot 0 of a transient FieldAccessExpressionNode.
-func (b *Builder) FieldAccessExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) FieldAccessExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldAccessExpressionNode)
 	return b.child(n, 0)
 }
 
 // FieldAccessExpressionDotToken returns slot 1 of a transient FieldAccessExpressionNode.
-func (b *Builder) FieldAccessExpressionDotToken(n TransientNode) TransientNode {
+func (b *Builder) FieldAccessExpressionDotToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldAccessExpressionNode)
 	return b.child(n, 1)
 }
 
 // FieldAccessExpressionFieldName returns slot 2 of a transient FieldAccessExpressionNode.
-func (b *Builder) FieldAccessExpressionFieldName(n TransientNode) TransientNode {
+func (b *Builder) FieldAccessExpressionFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldAccessExpressionNode)
 	return b.child(n, 2)
 }
 
 // FunctionCallExpressionFunctionName returns slot 0 of a transient FunctionCallExpressionNode.
-func (b *Builder) FunctionCallExpressionFunctionName(n TransientNode) TransientNode {
+func (b *Builder) FunctionCallExpressionFunctionName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionCallExpressionNode)
 	return b.child(n, 0)
 }
 
 // FunctionCallExpressionOpenParenToken returns slot 1 of a transient FunctionCallExpressionNode.
-func (b *Builder) FunctionCallExpressionOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionCallExpressionOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionCallExpressionNode)
 	return b.child(n, 1)
 }
 
 // FunctionCallExpressionArguments returns slot 2 of a transient FunctionCallExpressionNode.
-func (b *Builder) FunctionCallExpressionArguments(n TransientNode) TransientNode {
+func (b *Builder) FunctionCallExpressionArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionCallExpressionNode)
 	return b.child(n, 2)
 }
 
 // FunctionCallExpressionCloseParenToken returns slot 3 of a transient FunctionCallExpressionNode.
-func (b *Builder) FunctionCallExpressionCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionCallExpressionCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionCallExpressionNode)
 	return b.child(n, 3)
 }
 
 // MethodCallExpressionExpression returns slot 0 of a transient MethodCallExpressionNode.
-func (b *Builder) MethodCallExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) MethodCallExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodCallExpressionNode)
 	return b.child(n, 0)
 }
 
 // MethodCallExpressionDotToken returns slot 1 of a transient MethodCallExpressionNode.
-func (b *Builder) MethodCallExpressionDotToken(n TransientNode) TransientNode {
+func (b *Builder) MethodCallExpressionDotToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodCallExpressionNode)
 	return b.child(n, 1)
 }
 
 // MethodCallExpressionMethodName returns slot 2 of a transient MethodCallExpressionNode.
-func (b *Builder) MethodCallExpressionMethodName(n TransientNode) TransientNode {
+func (b *Builder) MethodCallExpressionMethodName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodCallExpressionNode)
 	return b.child(n, 2)
 }
 
 // MethodCallExpressionOpenParenToken returns slot 3 of a transient MethodCallExpressionNode.
-func (b *Builder) MethodCallExpressionOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) MethodCallExpressionOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodCallExpressionNode)
 	return b.child(n, 3)
 }
 
 // MethodCallExpressionArguments returns slot 4 of a transient MethodCallExpressionNode.
-func (b *Builder) MethodCallExpressionArguments(n TransientNode) TransientNode {
+func (b *Builder) MethodCallExpressionArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodCallExpressionNode)
 	return b.child(n, 4)
 }
 
 // MethodCallExpressionCloseParenToken returns slot 5 of a transient MethodCallExpressionNode.
-func (b *Builder) MethodCallExpressionCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) MethodCallExpressionCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodCallExpressionNode)
 	return b.child(n, 5)
 }
 
 // MappingConstructorExpressionOpenBrace returns slot 0 of a transient MappingConstructorExpressionNode.
-func (b *Builder) MappingConstructorExpressionOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) MappingConstructorExpressionOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingConstructorExpressionNode)
 	return b.child(n, 0)
 }
 
 // MappingConstructorExpressionFields returns slot 1 of a transient MappingConstructorExpressionNode.
-func (b *Builder) MappingConstructorExpressionFields(n TransientNode) TransientNode {
+func (b *Builder) MappingConstructorExpressionFields(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingConstructorExpressionNode)
 	return b.child(n, 1)
 }
 
 // MappingConstructorExpressionCloseBrace returns slot 2 of a transient MappingConstructorExpressionNode.
-func (b *Builder) MappingConstructorExpressionCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) MappingConstructorExpressionCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingConstructorExpressionNode)
 	return b.child(n, 2)
 }
 
 // IndexedExpressionContainerExpression returns slot 0 of a transient IndexedExpressionNode.
-func (b *Builder) IndexedExpressionContainerExpression(n TransientNode) TransientNode {
+func (b *Builder) IndexedExpressionContainerExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIndexedExpressionNode)
 	return b.child(n, 0)
 }
 
 // IndexedExpressionOpenBracket returns slot 1 of a transient IndexedExpressionNode.
-func (b *Builder) IndexedExpressionOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) IndexedExpressionOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIndexedExpressionNode)
 	return b.child(n, 1)
 }
 
 // IndexedExpressionKeyExpression returns slot 2 of a transient IndexedExpressionNode.
-func (b *Builder) IndexedExpressionKeyExpression(n TransientNode) TransientNode {
+func (b *Builder) IndexedExpressionKeyExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIndexedExpressionNode)
 	return b.child(n, 2)
 }
 
 // IndexedExpressionCloseBracket returns slot 3 of a transient IndexedExpressionNode.
-func (b *Builder) IndexedExpressionCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) IndexedExpressionCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIndexedExpressionNode)
 	return b.child(n, 3)
 }
 
 // TypeofExpressionTypeofKeyword returns slot 0 of a transient TypeofExpressionNode.
-func (b *Builder) TypeofExpressionTypeofKeyword(n TransientNode) TransientNode {
+func (b *Builder) TypeofExpressionTypeofKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeofExpressionNode)
 	return b.child(n, 0)
 }
 
 // TypeofExpressionExpression returns slot 1 of a transient TypeofExpressionNode.
-func (b *Builder) TypeofExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) TypeofExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeofExpressionNode)
 	return b.child(n, 1)
 }
 
 // UnaryExpressionUnaryOperator returns slot 0 of a transient UnaryExpressionNode.
-func (b *Builder) UnaryExpressionUnaryOperator(n TransientNode) TransientNode {
+func (b *Builder) UnaryExpressionUnaryOperator(n Ref) Ref {
 	assertBuilderType(n, cst.TypeUnaryExpressionNode)
 	return b.child(n, 0)
 }
 
 // UnaryExpressionExpression returns slot 1 of a transient UnaryExpressionNode.
-func (b *Builder) UnaryExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) UnaryExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeUnaryExpressionNode)
 	return b.child(n, 1)
 }
 
 // ComputedNameFieldOpenBracket returns slot 0 of a transient ComputedNameFieldNode.
-func (b *Builder) ComputedNameFieldOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) ComputedNameFieldOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedNameFieldNode)
 	return b.child(n, 0)
 }
 
 // ComputedNameFieldFieldNameExpr returns slot 1 of a transient ComputedNameFieldNode.
-func (b *Builder) ComputedNameFieldFieldNameExpr(n TransientNode) TransientNode {
+func (b *Builder) ComputedNameFieldFieldNameExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedNameFieldNode)
 	return b.child(n, 1)
 }
 
 // ComputedNameFieldCloseBracket returns slot 2 of a transient ComputedNameFieldNode.
-func (b *Builder) ComputedNameFieldCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) ComputedNameFieldCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedNameFieldNode)
 	return b.child(n, 2)
 }
 
 // ComputedNameFieldColonToken returns slot 3 of a transient ComputedNameFieldNode.
-func (b *Builder) ComputedNameFieldColonToken(n TransientNode) TransientNode {
+func (b *Builder) ComputedNameFieldColonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedNameFieldNode)
 	return b.child(n, 3)
 }
 
 // ComputedNameFieldValueExpr returns slot 4 of a transient ComputedNameFieldNode.
-func (b *Builder) ComputedNameFieldValueExpr(n TransientNode) TransientNode {
+func (b *Builder) ComputedNameFieldValueExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedNameFieldNode)
 	return b.child(n, 4)
 }
 
 // ConstantDeclarationMetadata returns slot 0 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 0)
 }
 
 // ConstantDeclarationVisibilityQualifier returns slot 1 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 1)
 }
 
 // ConstantDeclarationConstKeyword returns slot 2 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationConstKeyword(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationConstKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 2)
 }
 
 // ConstantDeclarationTypeDescriptor returns slot 3 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 3)
 }
 
 // ConstantDeclarationVariableName returns slot 4 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationVariableName(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 4)
 }
 
 // ConstantDeclarationEqualsToken returns slot 5 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 5)
 }
 
 // ConstantDeclarationInitializer returns slot 6 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationInitializer(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationInitializer(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 6)
 }
 
 // ConstantDeclarationSemicolonToken returns slot 7 of a transient ConstantDeclarationNode.
-func (b *Builder) ConstantDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ConstantDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConstantDeclarationNode)
 	return b.child(n, 7)
 }
 
 // DefaultableParameterAnnotations returns slot 0 of a transient DefaultableParameterNode.
-func (b *Builder) DefaultableParameterAnnotations(n TransientNode) TransientNode {
+func (b *Builder) DefaultableParameterAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDefaultableParameterNode)
 	return b.child(n, 0)
 }
 
 // DefaultableParameterTypeName returns slot 1 of a transient DefaultableParameterNode.
-func (b *Builder) DefaultableParameterTypeName(n TransientNode) TransientNode {
+func (b *Builder) DefaultableParameterTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDefaultableParameterNode)
 	return b.child(n, 1)
 }
 
 // DefaultableParameterParamName returns slot 2 of a transient DefaultableParameterNode.
-func (b *Builder) DefaultableParameterParamName(n TransientNode) TransientNode {
+func (b *Builder) DefaultableParameterParamName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDefaultableParameterNode)
 	return b.child(n, 2)
 }
 
 // DefaultableParameterEqualsToken returns slot 3 of a transient DefaultableParameterNode.
-func (b *Builder) DefaultableParameterEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) DefaultableParameterEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDefaultableParameterNode)
 	return b.child(n, 3)
 }
 
 // DefaultableParameterExpression returns slot 4 of a transient DefaultableParameterNode.
-func (b *Builder) DefaultableParameterExpression(n TransientNode) TransientNode {
+func (b *Builder) DefaultableParameterExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDefaultableParameterNode)
 	return b.child(n, 4)
 }
 
 // RequiredParameterAnnotations returns slot 0 of a transient RequiredParameterNode.
-func (b *Builder) RequiredParameterAnnotations(n TransientNode) TransientNode {
+func (b *Builder) RequiredParameterAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRequiredParameterNode)
 	return b.child(n, 0)
 }
 
 // RequiredParameterTypeName returns slot 1 of a transient RequiredParameterNode.
-func (b *Builder) RequiredParameterTypeName(n TransientNode) TransientNode {
+func (b *Builder) RequiredParameterTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRequiredParameterNode)
 	return b.child(n, 1)
 }
 
 // RequiredParameterParamName returns slot 2 of a transient RequiredParameterNode.
-func (b *Builder) RequiredParameterParamName(n TransientNode) TransientNode {
+func (b *Builder) RequiredParameterParamName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRequiredParameterNode)
 	return b.child(n, 2)
 }
 
 // IncludedRecordParameterAnnotations returns slot 0 of a transient IncludedRecordParameterNode.
-func (b *Builder) IncludedRecordParameterAnnotations(n TransientNode) TransientNode {
+func (b *Builder) IncludedRecordParameterAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIncludedRecordParameterNode)
 	return b.child(n, 0)
 }
 
 // IncludedRecordParameterAsteriskToken returns slot 1 of a transient IncludedRecordParameterNode.
-func (b *Builder) IncludedRecordParameterAsteriskToken(n TransientNode) TransientNode {
+func (b *Builder) IncludedRecordParameterAsteriskToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIncludedRecordParameterNode)
 	return b.child(n, 1)
 }
 
 // IncludedRecordParameterTypeName returns slot 2 of a transient IncludedRecordParameterNode.
-func (b *Builder) IncludedRecordParameterTypeName(n TransientNode) TransientNode {
+func (b *Builder) IncludedRecordParameterTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIncludedRecordParameterNode)
 	return b.child(n, 2)
 }
 
 // IncludedRecordParameterParamName returns slot 3 of a transient IncludedRecordParameterNode.
-func (b *Builder) IncludedRecordParameterParamName(n TransientNode) TransientNode {
+func (b *Builder) IncludedRecordParameterParamName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIncludedRecordParameterNode)
 	return b.child(n, 3)
 }
 
 // RestParameterAnnotations returns slot 0 of a transient RestParameterNode.
-func (b *Builder) RestParameterAnnotations(n TransientNode) TransientNode {
+func (b *Builder) RestParameterAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestParameterNode)
 	return b.child(n, 0)
 }
 
 // RestParameterTypeName returns slot 1 of a transient RestParameterNode.
-func (b *Builder) RestParameterTypeName(n TransientNode) TransientNode {
+func (b *Builder) RestParameterTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestParameterNode)
 	return b.child(n, 1)
 }
 
 // RestParameterEllipsisToken returns slot 2 of a transient RestParameterNode.
-func (b *Builder) RestParameterEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) RestParameterEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestParameterNode)
 	return b.child(n, 2)
 }
 
 // RestParameterParamName returns slot 3 of a transient RestParameterNode.
-func (b *Builder) RestParameterParamName(n TransientNode) TransientNode {
+func (b *Builder) RestParameterParamName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestParameterNode)
 	return b.child(n, 3)
 }
 
 // ImportOrgNameOrgName returns slot 0 of a transient ImportOrgNameNode.
-func (b *Builder) ImportOrgNameOrgName(n TransientNode) TransientNode {
+func (b *Builder) ImportOrgNameOrgName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportOrgNameNode)
 	return b.child(n, 0)
 }
 
 // ImportOrgNameSlashToken returns slot 1 of a transient ImportOrgNameNode.
-func (b *Builder) ImportOrgNameSlashToken(n TransientNode) TransientNode {
+func (b *Builder) ImportOrgNameSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportOrgNameNode)
 	return b.child(n, 1)
 }
 
 // ImportPrefixAsKeyword returns slot 0 of a transient ImportPrefixNode.
-func (b *Builder) ImportPrefixAsKeyword(n TransientNode) TransientNode {
+func (b *Builder) ImportPrefixAsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportPrefixNode)
 	return b.child(n, 0)
 }
 
 // ImportPrefixPrefix returns slot 1 of a transient ImportPrefixNode.
-func (b *Builder) ImportPrefixPrefix(n TransientNode) TransientNode {
+func (b *Builder) ImportPrefixPrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImportPrefixNode)
 	return b.child(n, 1)
 }
 
 // SpecificFieldReadonlyKeyword returns slot 0 of a transient SpecificFieldNode.
-func (b *Builder) SpecificFieldReadonlyKeyword(n TransientNode) TransientNode {
+func (b *Builder) SpecificFieldReadonlyKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpecificFieldNode)
 	return b.child(n, 0)
 }
 
 // SpecificFieldFieldName returns slot 1 of a transient SpecificFieldNode.
-func (b *Builder) SpecificFieldFieldName(n TransientNode) TransientNode {
+func (b *Builder) SpecificFieldFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpecificFieldNode)
 	return b.child(n, 1)
 }
 
 // SpecificFieldColon returns slot 2 of a transient SpecificFieldNode.
-func (b *Builder) SpecificFieldColon(n TransientNode) TransientNode {
+func (b *Builder) SpecificFieldColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpecificFieldNode)
 	return b.child(n, 2)
 }
 
 // SpecificFieldValueExpr returns slot 3 of a transient SpecificFieldNode.
-func (b *Builder) SpecificFieldValueExpr(n TransientNode) TransientNode {
+func (b *Builder) SpecificFieldValueExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpecificFieldNode)
 	return b.child(n, 3)
 }
 
 // SpreadFieldEllipsis returns slot 0 of a transient SpreadFieldNode.
-func (b *Builder) SpreadFieldEllipsis(n TransientNode) TransientNode {
+func (b *Builder) SpreadFieldEllipsis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpreadFieldNode)
 	return b.child(n, 0)
 }
 
 // SpreadFieldValueExpr returns slot 1 of a transient SpreadFieldNode.
-func (b *Builder) SpreadFieldValueExpr(n TransientNode) TransientNode {
+func (b *Builder) SpreadFieldValueExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpreadFieldNode)
 	return b.child(n, 1)
 }
 
 // NamedArgumentArgumentName returns slot 0 of a transient NamedArgumentNode.
-func (b *Builder) NamedArgumentArgumentName(n TransientNode) TransientNode {
+func (b *Builder) NamedArgumentArgumentName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgumentNode)
 	return b.child(n, 0)
 }
 
 // NamedArgumentEqualsToken returns slot 1 of a transient NamedArgumentNode.
-func (b *Builder) NamedArgumentEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) NamedArgumentEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgumentNode)
 	return b.child(n, 1)
 }
 
 // NamedArgumentExpression returns slot 2 of a transient NamedArgumentNode.
-func (b *Builder) NamedArgumentExpression(n TransientNode) TransientNode {
+func (b *Builder) NamedArgumentExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgumentNode)
 	return b.child(n, 2)
 }
 
 // PositionalArgumentExpression returns slot 0 of a transient PositionalArgumentNode.
-func (b *Builder) PositionalArgumentExpression(n TransientNode) TransientNode {
+func (b *Builder) PositionalArgumentExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypePositionalArgumentNode)
 	return b.child(n, 0)
 }
 
 // RestArgumentEllipsis returns slot 0 of a transient RestArgumentNode.
-func (b *Builder) RestArgumentEllipsis(n TransientNode) TransientNode {
+func (b *Builder) RestArgumentEllipsis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestArgumentNode)
 	return b.child(n, 0)
 }
 
 // RestArgumentExpression returns slot 1 of a transient RestArgumentNode.
-func (b *Builder) RestArgumentExpression(n TransientNode) TransientNode {
+func (b *Builder) RestArgumentExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestArgumentNode)
 	return b.child(n, 1)
 }
 
 // InferredTypedescDefaultLtToken returns slot 0 of a transient InferredTypedescDefaultNode.
-func (b *Builder) InferredTypedescDefaultLtToken(n TransientNode) TransientNode {
+func (b *Builder) InferredTypedescDefaultLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInferredTypedescDefaultNode)
 	return b.child(n, 0)
 }
 
 // InferredTypedescDefaultGtToken returns slot 1 of a transient InferredTypedescDefaultNode.
-func (b *Builder) InferredTypedescDefaultGtToken(n TransientNode) TransientNode {
+func (b *Builder) InferredTypedescDefaultGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInferredTypedescDefaultNode)
 	return b.child(n, 1)
 }
 
 // ObjectTypeDescriptorObjectTypeQualifiers returns slot 0 of a transient ObjectTypeDescriptorNode.
-func (b *Builder) ObjectTypeDescriptorObjectTypeQualifiers(n TransientNode) TransientNode {
+func (b *Builder) ObjectTypeDescriptorObjectTypeQualifiers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // ObjectTypeDescriptorObjectKeyword returns slot 1 of a transient ObjectTypeDescriptorNode.
-func (b *Builder) ObjectTypeDescriptorObjectKeyword(n TransientNode) TransientNode {
+func (b *Builder) ObjectTypeDescriptorObjectKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ObjectTypeDescriptorOpenBrace returns slot 2 of a transient ObjectTypeDescriptorNode.
-func (b *Builder) ObjectTypeDescriptorOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) ObjectTypeDescriptorOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // ObjectTypeDescriptorMembers returns slot 3 of a transient ObjectTypeDescriptorNode.
-func (b *Builder) ObjectTypeDescriptorMembers(n TransientNode) TransientNode {
+func (b *Builder) ObjectTypeDescriptorMembers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectTypeDescriptorNode)
 	return b.child(n, 3)
 }
 
 // ObjectTypeDescriptorCloseBrace returns slot 4 of a transient ObjectTypeDescriptorNode.
-func (b *Builder) ObjectTypeDescriptorCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) ObjectTypeDescriptorCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectTypeDescriptorNode)
 	return b.child(n, 4)
 }
 
 // ObjectConstructorExpressionAnnotations returns slot 0 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionAnnotations(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 0)
 }
 
 // ObjectConstructorExpressionObjectTypeQualifiers returns slot 1 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionObjectTypeQualifiers(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionObjectTypeQualifiers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 1)
 }
 
 // ObjectConstructorExpressionObjectKeyword returns slot 2 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionObjectKeyword(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionObjectKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 2)
 }
 
 // ObjectConstructorExpressionTypeReference returns slot 3 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionTypeReference(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionTypeReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 3)
 }
 
 // ObjectConstructorExpressionOpenBraceToken returns slot 4 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 4)
 }
 
 // ObjectConstructorExpressionMembers returns slot 5 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionMembers(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionMembers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 5)
 }
 
 // ObjectConstructorExpressionCloseBraceToken returns slot 6 of a transient ObjectConstructorExpressionNode.
-func (b *Builder) ObjectConstructorExpressionCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ObjectConstructorExpressionCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectConstructorExpressionNode)
 	return b.child(n, 6)
 }
 
 // RecordTypeDescriptorRecordKeyword returns slot 0 of a transient RecordTypeDescriptorNode.
-func (b *Builder) RecordTypeDescriptorRecordKeyword(n TransientNode) TransientNode {
+func (b *Builder) RecordTypeDescriptorRecordKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // RecordTypeDescriptorBodyStartDelimiter returns slot 1 of a transient RecordTypeDescriptorNode.
-func (b *Builder) RecordTypeDescriptorBodyStartDelimiter(n TransientNode) TransientNode {
+func (b *Builder) RecordTypeDescriptorBodyStartDelimiter(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // RecordTypeDescriptorFields returns slot 2 of a transient RecordTypeDescriptorNode.
-func (b *Builder) RecordTypeDescriptorFields(n TransientNode) TransientNode {
+func (b *Builder) RecordTypeDescriptorFields(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // RecordTypeDescriptorRecordRestDescriptor returns slot 3 of a transient RecordTypeDescriptorNode.
-func (b *Builder) RecordTypeDescriptorRecordRestDescriptor(n TransientNode) TransientNode {
+func (b *Builder) RecordTypeDescriptorRecordRestDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordTypeDescriptorNode)
 	return b.child(n, 3)
 }
 
 // RecordTypeDescriptorBodyEndDelimiter returns slot 4 of a transient RecordTypeDescriptorNode.
-func (b *Builder) RecordTypeDescriptorBodyEndDelimiter(n TransientNode) TransientNode {
+func (b *Builder) RecordTypeDescriptorBodyEndDelimiter(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordTypeDescriptorNode)
 	return b.child(n, 4)
 }
 
 // ReturnTypeDescriptorReturnsKeyword returns slot 0 of a transient ReturnTypeDescriptorNode.
-func (b *Builder) ReturnTypeDescriptorReturnsKeyword(n TransientNode) TransientNode {
+func (b *Builder) ReturnTypeDescriptorReturnsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReturnTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // ReturnTypeDescriptorAnnotations returns slot 1 of a transient ReturnTypeDescriptorNode.
-func (b *Builder) ReturnTypeDescriptorAnnotations(n TransientNode) TransientNode {
+func (b *Builder) ReturnTypeDescriptorAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReturnTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ReturnTypeDescriptorType returns slot 2 of a transient ReturnTypeDescriptorNode.
-func (b *Builder) ReturnTypeDescriptorType(n TransientNode) TransientNode {
+func (b *Builder) ReturnTypeDescriptorType(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReturnTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // NilTypeDescriptorOpenParenToken returns slot 0 of a transient NilTypeDescriptorNode.
-func (b *Builder) NilTypeDescriptorOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) NilTypeDescriptorOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNilTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // NilTypeDescriptorCloseParenToken returns slot 1 of a transient NilTypeDescriptorNode.
-func (b *Builder) NilTypeDescriptorCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) NilTypeDescriptorCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNilTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // OptionalTypeDescriptorTypeDescriptor returns slot 0 of a transient OptionalTypeDescriptorNode.
-func (b *Builder) OptionalTypeDescriptorTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) OptionalTypeDescriptorTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOptionalTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // OptionalTypeDescriptorQuestionMarkToken returns slot 1 of a transient OptionalTypeDescriptorNode.
-func (b *Builder) OptionalTypeDescriptorQuestionMarkToken(n TransientNode) TransientNode {
+func (b *Builder) OptionalTypeDescriptorQuestionMarkToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOptionalTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ObjectFieldMetadata returns slot 0 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldMetadata(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 0)
 }
 
 // ObjectFieldVisibilityQualifier returns slot 1 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 1)
 }
 
 // ObjectFieldQualifierList returns slot 2 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldQualifierList(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldQualifierList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 2)
 }
 
 // ObjectFieldTypeName returns slot 3 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldTypeName(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 3)
 }
 
 // ObjectFieldFieldName returns slot 4 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldFieldName(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 4)
 }
 
 // ObjectFieldEqualsToken returns slot 5 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 5)
 }
 
 // ObjectFieldExpression returns slot 6 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldExpression(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 6)
 }
 
 // ObjectFieldSemicolonToken returns slot 7 of a transient ObjectFieldNode.
-func (b *Builder) ObjectFieldSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ObjectFieldSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeObjectFieldNode)
 	return b.child(n, 7)
 }
 
 // RecordFieldMetadata returns slot 0 of a transient RecordFieldNode.
-func (b *Builder) RecordFieldMetadata(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldNode)
 	return b.child(n, 0)
 }
 
 // RecordFieldReadonlyKeyword returns slot 1 of a transient RecordFieldNode.
-func (b *Builder) RecordFieldReadonlyKeyword(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldReadonlyKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldNode)
 	return b.child(n, 1)
 }
 
 // RecordFieldTypeName returns slot 2 of a transient RecordFieldNode.
-func (b *Builder) RecordFieldTypeName(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldNode)
 	return b.child(n, 2)
 }
 
 // RecordFieldFieldName returns slot 3 of a transient RecordFieldNode.
-func (b *Builder) RecordFieldFieldName(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldNode)
 	return b.child(n, 3)
 }
 
 // RecordFieldQuestionMarkToken returns slot 4 of a transient RecordFieldNode.
-func (b *Builder) RecordFieldQuestionMarkToken(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldQuestionMarkToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldNode)
 	return b.child(n, 4)
 }
 
 // RecordFieldSemicolonToken returns slot 5 of a transient RecordFieldNode.
-func (b *Builder) RecordFieldSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldNode)
 	return b.child(n, 5)
 }
 
 // RecordFieldWithDefaultValueMetadata returns slot 0 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueMetadata(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 0)
 }
 
 // RecordFieldWithDefaultValueReadonlyKeyword returns slot 1 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueReadonlyKeyword(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueReadonlyKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 1)
 }
 
 // RecordFieldWithDefaultValueTypeName returns slot 2 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueTypeName(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 2)
 }
 
 // RecordFieldWithDefaultValueFieldName returns slot 3 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueFieldName(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 3)
 }
 
 // RecordFieldWithDefaultValueEqualsToken returns slot 4 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 4)
 }
 
 // RecordFieldWithDefaultValueExpression returns slot 5 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueExpression(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 5)
 }
 
 // RecordFieldWithDefaultValueSemicolonToken returns slot 6 of a transient RecordFieldWithDefaultValueNode.
-func (b *Builder) RecordFieldWithDefaultValueSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) RecordFieldWithDefaultValueSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordFieldWithDefaultValueNode)
 	return b.child(n, 6)
 }
 
 // RecordRestDescriptorTypeName returns slot 0 of a transient RecordRestDescriptorNode.
-func (b *Builder) RecordRestDescriptorTypeName(n TransientNode) TransientNode {
+func (b *Builder) RecordRestDescriptorTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordRestDescriptorNode)
 	return b.child(n, 0)
 }
 
 // RecordRestDescriptorEllipsisToken returns slot 1 of a transient RecordRestDescriptorNode.
-func (b *Builder) RecordRestDescriptorEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) RecordRestDescriptorEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordRestDescriptorNode)
 	return b.child(n, 1)
 }
 
 // RecordRestDescriptorSemicolonToken returns slot 2 of a transient RecordRestDescriptorNode.
-func (b *Builder) RecordRestDescriptorSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) RecordRestDescriptorSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRecordRestDescriptorNode)
 	return b.child(n, 2)
 }
 
 // TypeReferenceAsteriskToken returns slot 0 of a transient TypeReferenceNode.
-func (b *Builder) TypeReferenceAsteriskToken(n TransientNode) TransientNode {
+func (b *Builder) TypeReferenceAsteriskToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeReferenceNode)
 	return b.child(n, 0)
 }
 
 // TypeReferenceTypeName returns slot 1 of a transient TypeReferenceNode.
-func (b *Builder) TypeReferenceTypeName(n TransientNode) TransientNode {
+func (b *Builder) TypeReferenceTypeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeReferenceNode)
 	return b.child(n, 1)
 }
 
 // TypeReferenceSemicolonToken returns slot 2 of a transient TypeReferenceNode.
-func (b *Builder) TypeReferenceSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) TypeReferenceSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeReferenceNode)
 	return b.child(n, 2)
 }
 
 // AnnotationAtToken returns slot 0 of a transient AnnotationNode.
-func (b *Builder) AnnotationAtToken(n TransientNode) TransientNode {
+func (b *Builder) AnnotationAtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationNode)
 	return b.child(n, 0)
 }
 
 // AnnotationAnnotReference returns slot 1 of a transient AnnotationNode.
-func (b *Builder) AnnotationAnnotReference(n TransientNode) TransientNode {
+func (b *Builder) AnnotationAnnotReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationNode)
 	return b.child(n, 1)
 }
 
 // AnnotationAnnotValue returns slot 2 of a transient AnnotationNode.
-func (b *Builder) AnnotationAnnotValue(n TransientNode) TransientNode {
+func (b *Builder) AnnotationAnnotValue(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationNode)
 	return b.child(n, 2)
 }
 
 // MetadataDocumentationString returns slot 0 of a transient MetadataNode.
-func (b *Builder) MetadataDocumentationString(n TransientNode) TransientNode {
+func (b *Builder) MetadataDocumentationString(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMetadataNode)
 	return b.child(n, 0)
 }
 
 // MetadataAnnotations returns slot 1 of a transient MetadataNode.
-func (b *Builder) MetadataAnnotations(n TransientNode) TransientNode {
+func (b *Builder) MetadataAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMetadataNode)
 	return b.child(n, 1)
 }
 
 // ModuleVariableDeclarationMetadata returns slot 0 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 0)
 }
 
 // ModuleVariableDeclarationVisibilityQualifier returns slot 1 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 1)
 }
 
 // ModuleVariableDeclarationQualifiers returns slot 2 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationQualifiers(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationQualifiers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 2)
 }
 
 // ModuleVariableDeclarationTypedBindingPattern returns slot 3 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 3)
 }
 
 // ModuleVariableDeclarationEqualsToken returns slot 4 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 4)
 }
 
 // ModuleVariableDeclarationInitializer returns slot 5 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationInitializer(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationInitializer(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 5)
 }
 
 // ModuleVariableDeclarationSemicolonToken returns slot 6 of a transient ModuleVariableDeclarationNode.
-func (b *Builder) ModuleVariableDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ModuleVariableDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleVariableDeclarationNode)
 	return b.child(n, 6)
 }
 
 // TypeTestExpressionExpression returns slot 0 of a transient TypeTestExpressionNode.
-func (b *Builder) TypeTestExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) TypeTestExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeTestExpressionNode)
 	return b.child(n, 0)
 }
 
 // TypeTestExpressionIsKeyword returns slot 1 of a transient TypeTestExpressionNode.
-func (b *Builder) TypeTestExpressionIsKeyword(n TransientNode) TransientNode {
+func (b *Builder) TypeTestExpressionIsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeTestExpressionNode)
 	return b.child(n, 1)
 }
 
 // TypeTestExpressionTypeDescriptor returns slot 2 of a transient TypeTestExpressionNode.
-func (b *Builder) TypeTestExpressionTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) TypeTestExpressionTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeTestExpressionNode)
 	return b.child(n, 2)
 }
 
 // RemoteMethodCallActionExpression returns slot 0 of a transient RemoteMethodCallActionNode.
-func (b *Builder) RemoteMethodCallActionExpression(n TransientNode) TransientNode {
+func (b *Builder) RemoteMethodCallActionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRemoteMethodCallActionNode)
 	return b.child(n, 0)
 }
 
 // RemoteMethodCallActionRightArrowToken returns slot 1 of a transient RemoteMethodCallActionNode.
-func (b *Builder) RemoteMethodCallActionRightArrowToken(n TransientNode) TransientNode {
+func (b *Builder) RemoteMethodCallActionRightArrowToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRemoteMethodCallActionNode)
 	return b.child(n, 1)
 }
 
 // RemoteMethodCallActionMethodName returns slot 2 of a transient RemoteMethodCallActionNode.
-func (b *Builder) RemoteMethodCallActionMethodName(n TransientNode) TransientNode {
+func (b *Builder) RemoteMethodCallActionMethodName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRemoteMethodCallActionNode)
 	return b.child(n, 2)
 }
 
 // RemoteMethodCallActionOpenParenToken returns slot 3 of a transient RemoteMethodCallActionNode.
-func (b *Builder) RemoteMethodCallActionOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) RemoteMethodCallActionOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRemoteMethodCallActionNode)
 	return b.child(n, 3)
 }
 
 // RemoteMethodCallActionArguments returns slot 4 of a transient RemoteMethodCallActionNode.
-func (b *Builder) RemoteMethodCallActionArguments(n TransientNode) TransientNode {
+func (b *Builder) RemoteMethodCallActionArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRemoteMethodCallActionNode)
 	return b.child(n, 4)
 }
 
 // RemoteMethodCallActionCloseParenToken returns slot 5 of a transient RemoteMethodCallActionNode.
-func (b *Builder) RemoteMethodCallActionCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) RemoteMethodCallActionCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRemoteMethodCallActionNode)
 	return b.child(n, 5)
 }
 
 // MapTypeDescriptorMapKeywordToken returns slot 0 of a transient MapTypeDescriptorNode.
-func (b *Builder) MapTypeDescriptorMapKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) MapTypeDescriptorMapKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMapTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // MapTypeDescriptorMapTypeParamsNode returns slot 1 of a transient MapTypeDescriptorNode.
-func (b *Builder) MapTypeDescriptorMapTypeParamsNode(n TransientNode) TransientNode {
+func (b *Builder) MapTypeDescriptorMapTypeParamsNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMapTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // NilLiteralOpenParenToken returns slot 0 of a transient NilLiteralNode.
-func (b *Builder) NilLiteralOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) NilLiteralOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNilLiteralNode)
 	return b.child(n, 0)
 }
 
 // NilLiteralCloseParenToken returns slot 1 of a transient NilLiteralNode.
-func (b *Builder) NilLiteralCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) NilLiteralCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNilLiteralNode)
 	return b.child(n, 1)
 }
 
 // AnnotationDeclarationMetadata returns slot 0 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 0)
 }
 
 // AnnotationDeclarationVisibilityQualifier returns slot 1 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 1)
 }
 
 // AnnotationDeclarationConstKeyword returns slot 2 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationConstKeyword(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationConstKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 2)
 }
 
 // AnnotationDeclarationAnnotationKeyword returns slot 3 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationAnnotationKeyword(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationAnnotationKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 3)
 }
 
 // AnnotationDeclarationTypeDescriptor returns slot 4 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 4)
 }
 
 // AnnotationDeclarationAnnotationTag returns slot 5 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationAnnotationTag(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationAnnotationTag(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 5)
 }
 
 // AnnotationDeclarationOnKeyword returns slot 6 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationOnKeyword(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationOnKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 6)
 }
 
 // AnnotationDeclarationAttachPoints returns slot 7 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationAttachPoints(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationAttachPoints(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 7)
 }
 
 // AnnotationDeclarationSemicolonToken returns slot 8 of a transient AnnotationDeclarationNode.
-func (b *Builder) AnnotationDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) AnnotationDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationDeclarationNode)
 	return b.child(n, 8)
 }
 
 // AnnotationAttachPointSourceKeyword returns slot 0 of a transient AnnotationAttachPointNode.
-func (b *Builder) AnnotationAttachPointSourceKeyword(n TransientNode) TransientNode {
+func (b *Builder) AnnotationAttachPointSourceKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationAttachPointNode)
 	return b.child(n, 0)
 }
 
 // AnnotationAttachPointIdentifiers returns slot 1 of a transient AnnotationAttachPointNode.
-func (b *Builder) AnnotationAttachPointIdentifiers(n TransientNode) TransientNode {
+func (b *Builder) AnnotationAttachPointIdentifiers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotationAttachPointNode)
 	return b.child(n, 1)
 }
 
 // XMLNamespaceDeclarationXmlnsKeyword returns slot 0 of a transient XMLNamespaceDeclarationNode.
-func (b *Builder) XMLNamespaceDeclarationXmlnsKeyword(n TransientNode) TransientNode {
+func (b *Builder) XMLNamespaceDeclarationXmlnsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamespaceDeclarationNode)
 	return b.child(n, 0)
 }
 
 // XMLNamespaceDeclarationNamespaceuri returns slot 1 of a transient XMLNamespaceDeclarationNode.
-func (b *Builder) XMLNamespaceDeclarationNamespaceuri(n TransientNode) TransientNode {
+func (b *Builder) XMLNamespaceDeclarationNamespaceuri(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamespaceDeclarationNode)
 	return b.child(n, 1)
 }
 
 // XMLNamespaceDeclarationAsKeyword returns slot 2 of a transient XMLNamespaceDeclarationNode.
-func (b *Builder) XMLNamespaceDeclarationAsKeyword(n TransientNode) TransientNode {
+func (b *Builder) XMLNamespaceDeclarationAsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamespaceDeclarationNode)
 	return b.child(n, 2)
 }
 
 // XMLNamespaceDeclarationNamespacePrefix returns slot 3 of a transient XMLNamespaceDeclarationNode.
-func (b *Builder) XMLNamespaceDeclarationNamespacePrefix(n TransientNode) TransientNode {
+func (b *Builder) XMLNamespaceDeclarationNamespacePrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamespaceDeclarationNode)
 	return b.child(n, 3)
 }
 
 // XMLNamespaceDeclarationSemicolonToken returns slot 4 of a transient XMLNamespaceDeclarationNode.
-func (b *Builder) XMLNamespaceDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) XMLNamespaceDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamespaceDeclarationNode)
 	return b.child(n, 4)
 }
 
 // ModuleXMLNamespaceDeclarationXmlnsKeyword returns slot 0 of a transient ModuleXMLNamespaceDeclarationNode.
-func (b *Builder) ModuleXMLNamespaceDeclarationXmlnsKeyword(n TransientNode) TransientNode {
+func (b *Builder) ModuleXMLNamespaceDeclarationXmlnsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleXMLNamespaceDeclarationNode)
 	return b.child(n, 0)
 }
 
 // ModuleXMLNamespaceDeclarationNamespaceuri returns slot 1 of a transient ModuleXMLNamespaceDeclarationNode.
-func (b *Builder) ModuleXMLNamespaceDeclarationNamespaceuri(n TransientNode) TransientNode {
+func (b *Builder) ModuleXMLNamespaceDeclarationNamespaceuri(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleXMLNamespaceDeclarationNode)
 	return b.child(n, 1)
 }
 
 // ModuleXMLNamespaceDeclarationAsKeyword returns slot 2 of a transient ModuleXMLNamespaceDeclarationNode.
-func (b *Builder) ModuleXMLNamespaceDeclarationAsKeyword(n TransientNode) TransientNode {
+func (b *Builder) ModuleXMLNamespaceDeclarationAsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleXMLNamespaceDeclarationNode)
 	return b.child(n, 2)
 }
 
 // ModuleXMLNamespaceDeclarationNamespacePrefix returns slot 3 of a transient ModuleXMLNamespaceDeclarationNode.
-func (b *Builder) ModuleXMLNamespaceDeclarationNamespacePrefix(n TransientNode) TransientNode {
+func (b *Builder) ModuleXMLNamespaceDeclarationNamespacePrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleXMLNamespaceDeclarationNode)
 	return b.child(n, 3)
 }
 
 // ModuleXMLNamespaceDeclarationSemicolonToken returns slot 4 of a transient ModuleXMLNamespaceDeclarationNode.
-func (b *Builder) ModuleXMLNamespaceDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ModuleXMLNamespaceDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeModuleXMLNamespaceDeclarationNode)
 	return b.child(n, 4)
 }
 
 // FunctionBodyBlockOpenBraceToken returns slot 0 of a transient FunctionBodyBlockNode.
-func (b *Builder) FunctionBodyBlockOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionBodyBlockOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionBodyBlockNode)
 	return b.child(n, 0)
 }
 
 // FunctionBodyBlockNamedWorkerDeclarator returns slot 1 of a transient FunctionBodyBlockNode.
-func (b *Builder) FunctionBodyBlockNamedWorkerDeclarator(n TransientNode) TransientNode {
+func (b *Builder) FunctionBodyBlockNamedWorkerDeclarator(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionBodyBlockNode)
 	return b.child(n, 1)
 }
 
 // FunctionBodyBlockStatements returns slot 2 of a transient FunctionBodyBlockNode.
-func (b *Builder) FunctionBodyBlockStatements(n TransientNode) TransientNode {
+func (b *Builder) FunctionBodyBlockStatements(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionBodyBlockNode)
 	return b.child(n, 2)
 }
 
 // FunctionBodyBlockCloseBraceToken returns slot 3 of a transient FunctionBodyBlockNode.
-func (b *Builder) FunctionBodyBlockCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionBodyBlockCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionBodyBlockNode)
 	return b.child(n, 3)
 }
 
 // FunctionBodyBlockSemicolonToken returns slot 4 of a transient FunctionBodyBlockNode.
-func (b *Builder) FunctionBodyBlockSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionBodyBlockSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionBodyBlockNode)
 	return b.child(n, 4)
 }
 
 // NamedWorkerDeclarationAnnotations returns slot 0 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationAnnotations(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 0)
 }
 
 // NamedWorkerDeclarationTransactionalKeyword returns slot 1 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationTransactionalKeyword(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationTransactionalKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 1)
 }
 
 // NamedWorkerDeclarationWorkerKeyword returns slot 2 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationWorkerKeyword(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationWorkerKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 2)
 }
 
 // NamedWorkerDeclarationWorkerName returns slot 3 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationWorkerName(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationWorkerName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 3)
 }
 
 // NamedWorkerDeclarationReturnTypeDesc returns slot 4 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationReturnTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationReturnTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 4)
 }
 
 // NamedWorkerDeclarationWorkerBody returns slot 5 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationWorkerBody(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationWorkerBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 5)
 }
 
 // NamedWorkerDeclarationOnFailClause returns slot 6 of a transient NamedWorkerDeclarationNode.
-func (b *Builder) NamedWorkerDeclarationOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclarationOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarationNode)
 	return b.child(n, 6)
 }
 
 // NamedWorkerDeclaratorWorkerInitStatements returns slot 0 of a transient NamedWorkerDeclarator.
-func (b *Builder) NamedWorkerDeclaratorWorkerInitStatements(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclaratorWorkerInitStatements(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarator)
 	return b.child(n, 0)
 }
 
 // NamedWorkerDeclaratorNamedWorkerDeclarations returns slot 1 of a transient NamedWorkerDeclarator.
-func (b *Builder) NamedWorkerDeclaratorNamedWorkerDeclarations(n TransientNode) TransientNode {
+func (b *Builder) NamedWorkerDeclaratorNamedWorkerDeclarations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedWorkerDeclarator)
 	return b.child(n, 1)
 }
 
 // BasicLiteralLiteralToken returns slot 0 of a transient BasicLiteralNode.
-func (b *Builder) BasicLiteralLiteralToken(n TransientNode) TransientNode {
+func (b *Builder) BasicLiteralLiteralToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBasicLiteralNode)
 	return b.child(n, 0)
 }
 
 // SimpleNameReferenceName returns slot 0 of a transient SimpleNameReferenceNode.
-func (b *Builder) SimpleNameReferenceName(n TransientNode) TransientNode {
+func (b *Builder) SimpleNameReferenceName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSimpleNameReferenceNode)
 	return b.child(n, 0)
 }
 
 // QualifiedNameReferenceModulePrefix returns slot 0 of a transient QualifiedNameReferenceNode.
-func (b *Builder) QualifiedNameReferenceModulePrefix(n TransientNode) TransientNode {
+func (b *Builder) QualifiedNameReferenceModulePrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQualifiedNameReferenceNode)
 	return b.child(n, 0)
 }
 
 // QualifiedNameReferenceColon returns slot 1 of a transient QualifiedNameReferenceNode.
-func (b *Builder) QualifiedNameReferenceColon(n TransientNode) TransientNode {
+func (b *Builder) QualifiedNameReferenceColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQualifiedNameReferenceNode)
 	return b.child(n, 1)
 }
 
 // QualifiedNameReferenceIdentifier returns slot 2 of a transient QualifiedNameReferenceNode.
-func (b *Builder) QualifiedNameReferenceIdentifier(n TransientNode) TransientNode {
+func (b *Builder) QualifiedNameReferenceIdentifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQualifiedNameReferenceNode)
 	return b.child(n, 2)
 }
 
 // BuiltinSimpleNameReferenceName returns slot 0 of a transient BuiltinSimpleNameReferenceNode.
-func (b *Builder) BuiltinSimpleNameReferenceName(n TransientNode) TransientNode {
+func (b *Builder) BuiltinSimpleNameReferenceName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBuiltinSimpleNameReferenceNode)
 	return b.child(n, 0)
 }
 
 // TrapExpressionTrapKeyword returns slot 0 of a transient TrapExpressionNode.
-func (b *Builder) TrapExpressionTrapKeyword(n TransientNode) TransientNode {
+func (b *Builder) TrapExpressionTrapKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTrapExpressionNode)
 	return b.child(n, 0)
 }
 
 // TrapExpressionExpression returns slot 1 of a transient TrapExpressionNode.
-func (b *Builder) TrapExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) TrapExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTrapExpressionNode)
 	return b.child(n, 1)
 }
 
 // ListConstructorExpressionOpenBracket returns slot 0 of a transient ListConstructorExpressionNode.
-func (b *Builder) ListConstructorExpressionOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) ListConstructorExpressionOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListConstructorExpressionNode)
 	return b.child(n, 0)
 }
 
 // ListConstructorExpressionExpressions returns slot 1 of a transient ListConstructorExpressionNode.
-func (b *Builder) ListConstructorExpressionExpressions(n TransientNode) TransientNode {
+func (b *Builder) ListConstructorExpressionExpressions(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListConstructorExpressionNode)
 	return b.child(n, 1)
 }
 
 // ListConstructorExpressionCloseBracket returns slot 2 of a transient ListConstructorExpressionNode.
-func (b *Builder) ListConstructorExpressionCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) ListConstructorExpressionCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListConstructorExpressionNode)
 	return b.child(n, 2)
 }
 
 // TypeCastExpressionLtToken returns slot 0 of a transient TypeCastExpressionNode.
-func (b *Builder) TypeCastExpressionLtToken(n TransientNode) TransientNode {
+func (b *Builder) TypeCastExpressionLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeCastExpressionNode)
 	return b.child(n, 0)
 }
 
 // TypeCastExpressionTypeCastParam returns slot 1 of a transient TypeCastExpressionNode.
-func (b *Builder) TypeCastExpressionTypeCastParam(n TransientNode) TransientNode {
+func (b *Builder) TypeCastExpressionTypeCastParam(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeCastExpressionNode)
 	return b.child(n, 1)
 }
 
 // TypeCastExpressionGtToken returns slot 2 of a transient TypeCastExpressionNode.
-func (b *Builder) TypeCastExpressionGtToken(n TransientNode) TransientNode {
+func (b *Builder) TypeCastExpressionGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeCastExpressionNode)
 	return b.child(n, 2)
 }
 
 // TypeCastExpressionExpression returns slot 3 of a transient TypeCastExpressionNode.
-func (b *Builder) TypeCastExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) TypeCastExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeCastExpressionNode)
 	return b.child(n, 3)
 }
 
 // TypeCastParamAnnotations returns slot 0 of a transient TypeCastParamNode.
-func (b *Builder) TypeCastParamAnnotations(n TransientNode) TransientNode {
+func (b *Builder) TypeCastParamAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeCastParamNode)
 	return b.child(n, 0)
 }
 
 // TypeCastParamType returns slot 1 of a transient TypeCastParamNode.
-func (b *Builder) TypeCastParamType(n TransientNode) TransientNode {
+func (b *Builder) TypeCastParamType(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeCastParamNode)
 	return b.child(n, 1)
 }
 
 // UnionTypeDescriptorLeftTypeDesc returns slot 0 of a transient UnionTypeDescriptorNode.
-func (b *Builder) UnionTypeDescriptorLeftTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) UnionTypeDescriptorLeftTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeUnionTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // UnionTypeDescriptorPipeToken returns slot 1 of a transient UnionTypeDescriptorNode.
-func (b *Builder) UnionTypeDescriptorPipeToken(n TransientNode) TransientNode {
+func (b *Builder) UnionTypeDescriptorPipeToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeUnionTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // UnionTypeDescriptorRightTypeDesc returns slot 2 of a transient UnionTypeDescriptorNode.
-func (b *Builder) UnionTypeDescriptorRightTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) UnionTypeDescriptorRightTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeUnionTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // TableConstructorExpressionTableKeyword returns slot 0 of a transient TableConstructorExpressionNode.
-func (b *Builder) TableConstructorExpressionTableKeyword(n TransientNode) TransientNode {
+func (b *Builder) TableConstructorExpressionTableKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableConstructorExpressionNode)
 	return b.child(n, 0)
 }
 
 // TableConstructorExpressionKeySpecifier returns slot 1 of a transient TableConstructorExpressionNode.
-func (b *Builder) TableConstructorExpressionKeySpecifier(n TransientNode) TransientNode {
+func (b *Builder) TableConstructorExpressionKeySpecifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableConstructorExpressionNode)
 	return b.child(n, 1)
 }
 
 // TableConstructorExpressionOpenBracket returns slot 2 of a transient TableConstructorExpressionNode.
-func (b *Builder) TableConstructorExpressionOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) TableConstructorExpressionOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableConstructorExpressionNode)
 	return b.child(n, 2)
 }
 
 // TableConstructorExpressionRows returns slot 3 of a transient TableConstructorExpressionNode.
-func (b *Builder) TableConstructorExpressionRows(n TransientNode) TransientNode {
+func (b *Builder) TableConstructorExpressionRows(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableConstructorExpressionNode)
 	return b.child(n, 3)
 }
 
 // TableConstructorExpressionCloseBracket returns slot 4 of a transient TableConstructorExpressionNode.
-func (b *Builder) TableConstructorExpressionCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) TableConstructorExpressionCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableConstructorExpressionNode)
 	return b.child(n, 4)
 }
 
 // KeySpecifierKeyKeyword returns slot 0 of a transient KeySpecifierNode.
-func (b *Builder) KeySpecifierKeyKeyword(n TransientNode) TransientNode {
+func (b *Builder) KeySpecifierKeyKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeKeySpecifierNode)
 	return b.child(n, 0)
 }
 
 // KeySpecifierOpenParenToken returns slot 1 of a transient KeySpecifierNode.
-func (b *Builder) KeySpecifierOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) KeySpecifierOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeKeySpecifierNode)
 	return b.child(n, 1)
 }
 
 // KeySpecifierFieldNames returns slot 2 of a transient KeySpecifierNode.
-func (b *Builder) KeySpecifierFieldNames(n TransientNode) TransientNode {
+func (b *Builder) KeySpecifierFieldNames(n Ref) Ref {
 	assertBuilderType(n, cst.TypeKeySpecifierNode)
 	return b.child(n, 2)
 }
 
 // KeySpecifierCloseParenToken returns slot 3 of a transient KeySpecifierNode.
-func (b *Builder) KeySpecifierCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) KeySpecifierCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeKeySpecifierNode)
 	return b.child(n, 3)
 }
 
 // StreamTypeDescriptorStreamKeywordToken returns slot 0 of a transient StreamTypeDescriptorNode.
-func (b *Builder) StreamTypeDescriptorStreamKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeDescriptorStreamKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // StreamTypeDescriptorStreamTypeParamsNode returns slot 1 of a transient StreamTypeDescriptorNode.
-func (b *Builder) StreamTypeDescriptorStreamTypeParamsNode(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeDescriptorStreamTypeParamsNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // StreamTypeParamsLtToken returns slot 0 of a transient StreamTypeParamsNode.
-func (b *Builder) StreamTypeParamsLtToken(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeParamsLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeParamsNode)
 	return b.child(n, 0)
 }
 
 // StreamTypeParamsLeftTypeDescNode returns slot 1 of a transient StreamTypeParamsNode.
-func (b *Builder) StreamTypeParamsLeftTypeDescNode(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeParamsLeftTypeDescNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeParamsNode)
 	return b.child(n, 1)
 }
 
 // StreamTypeParamsCommaToken returns slot 2 of a transient StreamTypeParamsNode.
-func (b *Builder) StreamTypeParamsCommaToken(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeParamsCommaToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeParamsNode)
 	return b.child(n, 2)
 }
 
 // StreamTypeParamsRightTypeDescNode returns slot 3 of a transient StreamTypeParamsNode.
-func (b *Builder) StreamTypeParamsRightTypeDescNode(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeParamsRightTypeDescNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeParamsNode)
 	return b.child(n, 3)
 }
 
 // StreamTypeParamsGtToken returns slot 4 of a transient StreamTypeParamsNode.
-func (b *Builder) StreamTypeParamsGtToken(n TransientNode) TransientNode {
+func (b *Builder) StreamTypeParamsGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStreamTypeParamsNode)
 	return b.child(n, 4)
 }
 
 // LetExpressionLetKeyword returns slot 0 of a transient LetExpressionNode.
-func (b *Builder) LetExpressionLetKeyword(n TransientNode) TransientNode {
+func (b *Builder) LetExpressionLetKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetExpressionNode)
 	return b.child(n, 0)
 }
 
 // LetExpressionLetVarDeclarations returns slot 1 of a transient LetExpressionNode.
-func (b *Builder) LetExpressionLetVarDeclarations(n TransientNode) TransientNode {
+func (b *Builder) LetExpressionLetVarDeclarations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetExpressionNode)
 	return b.child(n, 1)
 }
 
 // LetExpressionInKeyword returns slot 2 of a transient LetExpressionNode.
-func (b *Builder) LetExpressionInKeyword(n TransientNode) TransientNode {
+func (b *Builder) LetExpressionInKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetExpressionNode)
 	return b.child(n, 2)
 }
 
 // LetExpressionExpression returns slot 3 of a transient LetExpressionNode.
-func (b *Builder) LetExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) LetExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetExpressionNode)
 	return b.child(n, 3)
 }
 
 // LetVariableDeclarationAnnotations returns slot 0 of a transient LetVariableDeclarationNode.
-func (b *Builder) LetVariableDeclarationAnnotations(n TransientNode) TransientNode {
+func (b *Builder) LetVariableDeclarationAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetVariableDeclarationNode)
 	return b.child(n, 0)
 }
 
 // LetVariableDeclarationTypedBindingPattern returns slot 1 of a transient LetVariableDeclarationNode.
-func (b *Builder) LetVariableDeclarationTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) LetVariableDeclarationTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetVariableDeclarationNode)
 	return b.child(n, 1)
 }
 
 // LetVariableDeclarationEqualsToken returns slot 2 of a transient LetVariableDeclarationNode.
-func (b *Builder) LetVariableDeclarationEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) LetVariableDeclarationEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetVariableDeclarationNode)
 	return b.child(n, 2)
 }
 
 // LetVariableDeclarationExpression returns slot 3 of a transient LetVariableDeclarationNode.
-func (b *Builder) LetVariableDeclarationExpression(n TransientNode) TransientNode {
+func (b *Builder) LetVariableDeclarationExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetVariableDeclarationNode)
 	return b.child(n, 3)
 }
 
 // TemplateExpressionType returns slot 0 of a transient TemplateExpressionNode.
-func (b *Builder) TemplateExpressionType(n TransientNode) TransientNode {
+func (b *Builder) TemplateExpressionType(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTemplateExpressionNode)
 	return b.child(n, 0)
 }
 
 // TemplateExpressionStartBacktick returns slot 1 of a transient TemplateExpressionNode.
-func (b *Builder) TemplateExpressionStartBacktick(n TransientNode) TransientNode {
+func (b *Builder) TemplateExpressionStartBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTemplateExpressionNode)
 	return b.child(n, 1)
 }
 
 // TemplateExpressionContent returns slot 2 of a transient TemplateExpressionNode.
-func (b *Builder) TemplateExpressionContent(n TransientNode) TransientNode {
+func (b *Builder) TemplateExpressionContent(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTemplateExpressionNode)
 	return b.child(n, 2)
 }
 
 // TemplateExpressionEndBacktick returns slot 3 of a transient TemplateExpressionNode.
-func (b *Builder) TemplateExpressionEndBacktick(n TransientNode) TransientNode {
+func (b *Builder) TemplateExpressionEndBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTemplateExpressionNode)
 	return b.child(n, 3)
 }
 
 // XMLElementStartTag returns slot 0 of a transient XMLElementNode.
-func (b *Builder) XMLElementStartTag(n TransientNode) TransientNode {
+func (b *Builder) XMLElementStartTag(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLElementNode)
 	return b.child(n, 0)
 }
 
 // XMLElementContent returns slot 1 of a transient XMLElementNode.
-func (b *Builder) XMLElementContent(n TransientNode) TransientNode {
+func (b *Builder) XMLElementContent(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLElementNode)
 	return b.child(n, 1)
 }
 
 // XMLElementEndTag returns slot 2 of a transient XMLElementNode.
-func (b *Builder) XMLElementEndTag(n TransientNode) TransientNode {
+func (b *Builder) XMLElementEndTag(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLElementNode)
 	return b.child(n, 2)
 }
 
 // XMLStartTagLtToken returns slot 0 of a transient XMLStartTagNode.
-func (b *Builder) XMLStartTagLtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLStartTagLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStartTagNode)
 	return b.child(n, 0)
 }
 
 // XMLStartTagName returns slot 1 of a transient XMLStartTagNode.
-func (b *Builder) XMLStartTagName(n TransientNode) TransientNode {
+func (b *Builder) XMLStartTagName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStartTagNode)
 	return b.child(n, 1)
 }
 
 // XMLStartTagAttributes returns slot 2 of a transient XMLStartTagNode.
-func (b *Builder) XMLStartTagAttributes(n TransientNode) TransientNode {
+func (b *Builder) XMLStartTagAttributes(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStartTagNode)
 	return b.child(n, 2)
 }
 
 // XMLStartTagGtToken returns slot 3 of a transient XMLStartTagNode.
-func (b *Builder) XMLStartTagGtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLStartTagGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStartTagNode)
 	return b.child(n, 3)
 }
 
 // XMLEndTagLtToken returns slot 0 of a transient XMLEndTagNode.
-func (b *Builder) XMLEndTagLtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLEndTagLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEndTagNode)
 	return b.child(n, 0)
 }
 
 // XMLEndTagSlashToken returns slot 1 of a transient XMLEndTagNode.
-func (b *Builder) XMLEndTagSlashToken(n TransientNode) TransientNode {
+func (b *Builder) XMLEndTagSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEndTagNode)
 	return b.child(n, 1)
 }
 
 // XMLEndTagName returns slot 2 of a transient XMLEndTagNode.
-func (b *Builder) XMLEndTagName(n TransientNode) TransientNode {
+func (b *Builder) XMLEndTagName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEndTagNode)
 	return b.child(n, 2)
 }
 
 // XMLEndTagGtToken returns slot 3 of a transient XMLEndTagNode.
-func (b *Builder) XMLEndTagGtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLEndTagGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEndTagNode)
 	return b.child(n, 3)
 }
 
 // XMLSimpleNameName returns slot 0 of a transient XMLSimpleNameNode.
-func (b *Builder) XMLSimpleNameName(n TransientNode) TransientNode {
+func (b *Builder) XMLSimpleNameName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLSimpleNameNode)
 	return b.child(n, 0)
 }
 
 // XMLQualifiedNamePrefix returns slot 0 of a transient XMLQualifiedNameNode.
-func (b *Builder) XMLQualifiedNamePrefix(n TransientNode) TransientNode {
+func (b *Builder) XMLQualifiedNamePrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLQualifiedNameNode)
 	return b.child(n, 0)
 }
 
 // XMLQualifiedNameColon returns slot 1 of a transient XMLQualifiedNameNode.
-func (b *Builder) XMLQualifiedNameColon(n TransientNode) TransientNode {
+func (b *Builder) XMLQualifiedNameColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLQualifiedNameNode)
 	return b.child(n, 1)
 }
 
 // XMLQualifiedNameName returns slot 2 of a transient XMLQualifiedNameNode.
-func (b *Builder) XMLQualifiedNameName(n TransientNode) TransientNode {
+func (b *Builder) XMLQualifiedNameName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLQualifiedNameNode)
 	return b.child(n, 2)
 }
 
 // XMLEmptyElementLtToken returns slot 0 of a transient XMLEmptyElementNode.
-func (b *Builder) XMLEmptyElementLtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLEmptyElementLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEmptyElementNode)
 	return b.child(n, 0)
 }
 
 // XMLEmptyElementName returns slot 1 of a transient XMLEmptyElementNode.
-func (b *Builder) XMLEmptyElementName(n TransientNode) TransientNode {
+func (b *Builder) XMLEmptyElementName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEmptyElementNode)
 	return b.child(n, 1)
 }
 
 // XMLEmptyElementAttributes returns slot 2 of a transient XMLEmptyElementNode.
-func (b *Builder) XMLEmptyElementAttributes(n TransientNode) TransientNode {
+func (b *Builder) XMLEmptyElementAttributes(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEmptyElementNode)
 	return b.child(n, 2)
 }
 
 // XMLEmptyElementSlashToken returns slot 3 of a transient XMLEmptyElementNode.
-func (b *Builder) XMLEmptyElementSlashToken(n TransientNode) TransientNode {
+func (b *Builder) XMLEmptyElementSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEmptyElementNode)
 	return b.child(n, 3)
 }
 
 // XMLEmptyElementGtToken returns slot 4 of a transient XMLEmptyElementNode.
-func (b *Builder) XMLEmptyElementGtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLEmptyElementGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLEmptyElementNode)
 	return b.child(n, 4)
 }
 
 // InterpolationInterpolationStartToken returns slot 0 of a transient InterpolationNode.
-func (b *Builder) InterpolationInterpolationStartToken(n TransientNode) TransientNode {
+func (b *Builder) InterpolationInterpolationStartToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInterpolationNode)
 	return b.child(n, 0)
 }
 
 // InterpolationExpression returns slot 1 of a transient InterpolationNode.
-func (b *Builder) InterpolationExpression(n TransientNode) TransientNode {
+func (b *Builder) InterpolationExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInterpolationNode)
 	return b.child(n, 1)
 }
 
 // InterpolationInterpolationEndToken returns slot 2 of a transient InterpolationNode.
-func (b *Builder) InterpolationInterpolationEndToken(n TransientNode) TransientNode {
+func (b *Builder) InterpolationInterpolationEndToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInterpolationNode)
 	return b.child(n, 2)
 }
 
 // XMLTextContent returns slot 0 of a transient XMLTextNode.
-func (b *Builder) XMLTextContent(n TransientNode) TransientNode {
+func (b *Builder) XMLTextContent(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLTextNode)
 	return b.child(n, 0)
 }
 
 // XMLAttributeAttributeName returns slot 0 of a transient XMLAttributeNode.
-func (b *Builder) XMLAttributeAttributeName(n TransientNode) TransientNode {
+func (b *Builder) XMLAttributeAttributeName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAttributeNode)
 	return b.child(n, 0)
 }
 
 // XMLAttributeEqualToken returns slot 1 of a transient XMLAttributeNode.
-func (b *Builder) XMLAttributeEqualToken(n TransientNode) TransientNode {
+func (b *Builder) XMLAttributeEqualToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAttributeNode)
 	return b.child(n, 1)
 }
 
 // XMLAttributeValue returns slot 2 of a transient XMLAttributeNode.
-func (b *Builder) XMLAttributeValue(n TransientNode) TransientNode {
+func (b *Builder) XMLAttributeValue(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAttributeNode)
 	return b.child(n, 2)
 }
 
 // XMLAttributeValueStartQuote returns slot 0 of a transient XMLAttributeValue.
-func (b *Builder) XMLAttributeValueStartQuote(n TransientNode) TransientNode {
+func (b *Builder) XMLAttributeValueStartQuote(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAttributeValue)
 	return b.child(n, 0)
 }
 
 // XMLAttributeValueValue returns slot 1 of a transient XMLAttributeValue.
-func (b *Builder) XMLAttributeValueValue(n TransientNode) TransientNode {
+func (b *Builder) XMLAttributeValueValue(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAttributeValue)
 	return b.child(n, 1)
 }
 
 // XMLAttributeValueEndQuote returns slot 2 of a transient XMLAttributeValue.
-func (b *Builder) XMLAttributeValueEndQuote(n TransientNode) TransientNode {
+func (b *Builder) XMLAttributeValueEndQuote(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAttributeValue)
 	return b.child(n, 2)
 }
 
 // XMLCommentCommentStart returns slot 0 of a transient XMLComment.
-func (b *Builder) XMLCommentCommentStart(n TransientNode) TransientNode {
+func (b *Builder) XMLCommentCommentStart(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLComment)
 	return b.child(n, 0)
 }
 
 // XMLCommentContent returns slot 1 of a transient XMLComment.
-func (b *Builder) XMLCommentContent(n TransientNode) TransientNode {
+func (b *Builder) XMLCommentContent(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLComment)
 	return b.child(n, 1)
 }
 
 // XMLCommentCommentEnd returns slot 2 of a transient XMLComment.
-func (b *Builder) XMLCommentCommentEnd(n TransientNode) TransientNode {
+func (b *Builder) XMLCommentCommentEnd(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLComment)
 	return b.child(n, 2)
 }
 
 // XMLCDATACdataStart returns slot 0 of a transient XMLCDATANode.
-func (b *Builder) XMLCDATACdataStart(n TransientNode) TransientNode {
+func (b *Builder) XMLCDATACdataStart(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLCDATANode)
 	return b.child(n, 0)
 }
 
 // XMLCDATAContent returns slot 1 of a transient XMLCDATANode.
-func (b *Builder) XMLCDATAContent(n TransientNode) TransientNode {
+func (b *Builder) XMLCDATAContent(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLCDATANode)
 	return b.child(n, 1)
 }
 
 // XMLCDATACdataEnd returns slot 2 of a transient XMLCDATANode.
-func (b *Builder) XMLCDATACdataEnd(n TransientNode) TransientNode {
+func (b *Builder) XMLCDATACdataEnd(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLCDATANode)
 	return b.child(n, 2)
 }
 
 // XMLProcessingInstructionPiStart returns slot 0 of a transient XMLProcessingInstruction.
-func (b *Builder) XMLProcessingInstructionPiStart(n TransientNode) TransientNode {
+func (b *Builder) XMLProcessingInstructionPiStart(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLProcessingInstruction)
 	return b.child(n, 0)
 }
 
 // XMLProcessingInstructionTarget returns slot 1 of a transient XMLProcessingInstruction.
-func (b *Builder) XMLProcessingInstructionTarget(n TransientNode) TransientNode {
+func (b *Builder) XMLProcessingInstructionTarget(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLProcessingInstruction)
 	return b.child(n, 1)
 }
 
 // XMLProcessingInstructionData returns slot 2 of a transient XMLProcessingInstruction.
-func (b *Builder) XMLProcessingInstructionData(n TransientNode) TransientNode {
+func (b *Builder) XMLProcessingInstructionData(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLProcessingInstruction)
 	return b.child(n, 2)
 }
 
 // XMLProcessingInstructionPiEnd returns slot 3 of a transient XMLProcessingInstruction.
-func (b *Builder) XMLProcessingInstructionPiEnd(n TransientNode) TransientNode {
+func (b *Builder) XMLProcessingInstructionPiEnd(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLProcessingInstruction)
 	return b.child(n, 3)
 }
 
 // TableTypeDescriptorTableKeywordToken returns slot 0 of a transient TableTypeDescriptorNode.
-func (b *Builder) TableTypeDescriptorTableKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) TableTypeDescriptorTableKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // TableTypeDescriptorRowTypeParameterNode returns slot 1 of a transient TableTypeDescriptorNode.
-func (b *Builder) TableTypeDescriptorRowTypeParameterNode(n TransientNode) TransientNode {
+func (b *Builder) TableTypeDescriptorRowTypeParameterNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // TableTypeDescriptorKeyConstraintNode returns slot 2 of a transient TableTypeDescriptorNode.
-func (b *Builder) TableTypeDescriptorKeyConstraintNode(n TransientNode) TransientNode {
+func (b *Builder) TableTypeDescriptorKeyConstraintNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTableTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // TypeParameterLtToken returns slot 0 of a transient TypeParameterNode.
-func (b *Builder) TypeParameterLtToken(n TransientNode) TransientNode {
+func (b *Builder) TypeParameterLtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeParameterNode)
 	return b.child(n, 0)
 }
 
 // TypeParameterTypeNode returns slot 1 of a transient TypeParameterNode.
-func (b *Builder) TypeParameterTypeNode(n TransientNode) TransientNode {
+func (b *Builder) TypeParameterTypeNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeParameterNode)
 	return b.child(n, 1)
 }
 
 // TypeParameterGtToken returns slot 2 of a transient TypeParameterNode.
-func (b *Builder) TypeParameterGtToken(n TransientNode) TransientNode {
+func (b *Builder) TypeParameterGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeParameterNode)
 	return b.child(n, 2)
 }
 
 // KeyTypeConstraintKeyKeywordToken returns slot 0 of a transient KeyTypeConstraintNode.
-func (b *Builder) KeyTypeConstraintKeyKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) KeyTypeConstraintKeyKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeKeyTypeConstraintNode)
 	return b.child(n, 0)
 }
 
 // KeyTypeConstraintTypeParameterNode returns slot 1 of a transient KeyTypeConstraintNode.
-func (b *Builder) KeyTypeConstraintTypeParameterNode(n TransientNode) TransientNode {
+func (b *Builder) KeyTypeConstraintTypeParameterNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeKeyTypeConstraintNode)
 	return b.child(n, 1)
 }
 
 // FunctionTypeDescriptorQualifierList returns slot 0 of a transient FunctionTypeDescriptorNode.
-func (b *Builder) FunctionTypeDescriptorQualifierList(n TransientNode) TransientNode {
+func (b *Builder) FunctionTypeDescriptorQualifierList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // FunctionTypeDescriptorFunctionKeyword returns slot 1 of a transient FunctionTypeDescriptorNode.
-func (b *Builder) FunctionTypeDescriptorFunctionKeyword(n TransientNode) TransientNode {
+func (b *Builder) FunctionTypeDescriptorFunctionKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // FunctionTypeDescriptorFunctionSignature returns slot 2 of a transient FunctionTypeDescriptorNode.
-func (b *Builder) FunctionTypeDescriptorFunctionSignature(n TransientNode) TransientNode {
+func (b *Builder) FunctionTypeDescriptorFunctionSignature(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // FunctionSignatureOpenParenToken returns slot 0 of a transient FunctionSignatureNode.
-func (b *Builder) FunctionSignatureOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionSignatureOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionSignatureNode)
 	return b.child(n, 0)
 }
 
 // FunctionSignatureParameters returns slot 1 of a transient FunctionSignatureNode.
-func (b *Builder) FunctionSignatureParameters(n TransientNode) TransientNode {
+func (b *Builder) FunctionSignatureParameters(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionSignatureNode)
 	return b.child(n, 1)
 }
 
 // FunctionSignatureCloseParenToken returns slot 2 of a transient FunctionSignatureNode.
-func (b *Builder) FunctionSignatureCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) FunctionSignatureCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionSignatureNode)
 	return b.child(n, 2)
 }
 
 // FunctionSignatureReturnTypeDesc returns slot 3 of a transient FunctionSignatureNode.
-func (b *Builder) FunctionSignatureReturnTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) FunctionSignatureReturnTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFunctionSignatureNode)
 	return b.child(n, 3)
 }
 
 // ExplicitAnonymousFunctionExpressionAnnotations returns slot 0 of a transient ExplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ExplicitAnonymousFunctionExpressionAnnotations(n TransientNode) TransientNode {
+func (b *Builder) ExplicitAnonymousFunctionExpressionAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 0)
 }
 
 // ExplicitAnonymousFunctionExpressionQualifierList returns slot 1 of a transient ExplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ExplicitAnonymousFunctionExpressionQualifierList(n TransientNode) TransientNode {
+func (b *Builder) ExplicitAnonymousFunctionExpressionQualifierList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 1)
 }
 
 // ExplicitAnonymousFunctionExpressionFunctionKeyword returns slot 2 of a transient ExplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ExplicitAnonymousFunctionExpressionFunctionKeyword(n TransientNode) TransientNode {
+func (b *Builder) ExplicitAnonymousFunctionExpressionFunctionKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 2)
 }
 
 // ExplicitAnonymousFunctionExpressionFunctionSignature returns slot 3 of a transient ExplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ExplicitAnonymousFunctionExpressionFunctionSignature(n TransientNode) TransientNode {
+func (b *Builder) ExplicitAnonymousFunctionExpressionFunctionSignature(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 3)
 }
 
 // ExplicitAnonymousFunctionExpressionFunctionBody returns slot 4 of a transient ExplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ExplicitAnonymousFunctionExpressionFunctionBody(n TransientNode) TransientNode {
+func (b *Builder) ExplicitAnonymousFunctionExpressionFunctionBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 4)
 }
 
 // ExpressionFunctionBodyRightDoubleArrow returns slot 0 of a transient ExpressionFunctionBodyNode.
-func (b *Builder) ExpressionFunctionBodyRightDoubleArrow(n TransientNode) TransientNode {
+func (b *Builder) ExpressionFunctionBodyRightDoubleArrow(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExpressionFunctionBodyNode)
 	return b.child(n, 0)
 }
 
 // ExpressionFunctionBodyExpression returns slot 1 of a transient ExpressionFunctionBodyNode.
-func (b *Builder) ExpressionFunctionBodyExpression(n TransientNode) TransientNode {
+func (b *Builder) ExpressionFunctionBodyExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExpressionFunctionBodyNode)
 	return b.child(n, 1)
 }
 
 // ExpressionFunctionBodySemicolon returns slot 2 of a transient ExpressionFunctionBodyNode.
-func (b *Builder) ExpressionFunctionBodySemicolon(n TransientNode) TransientNode {
+func (b *Builder) ExpressionFunctionBodySemicolon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExpressionFunctionBodyNode)
 	return b.child(n, 2)
 }
 
 // TupleTypeDescriptorOpenBracketToken returns slot 0 of a transient TupleTypeDescriptorNode.
-func (b *Builder) TupleTypeDescriptorOpenBracketToken(n TransientNode) TransientNode {
+func (b *Builder) TupleTypeDescriptorOpenBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTupleTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // TupleTypeDescriptorMemberTypeDesc returns slot 1 of a transient TupleTypeDescriptorNode.
-func (b *Builder) TupleTypeDescriptorMemberTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) TupleTypeDescriptorMemberTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTupleTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // TupleTypeDescriptorCloseBracketToken returns slot 2 of a transient TupleTypeDescriptorNode.
-func (b *Builder) TupleTypeDescriptorCloseBracketToken(n TransientNode) TransientNode {
+func (b *Builder) TupleTypeDescriptorCloseBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTupleTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // ParenthesisedTypeDescriptorOpenParenToken returns slot 0 of a transient ParenthesisedTypeDescriptorNode.
-func (b *Builder) ParenthesisedTypeDescriptorOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) ParenthesisedTypeDescriptorOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParenthesisedTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // ParenthesisedTypeDescriptorTypedesc returns slot 1 of a transient ParenthesisedTypeDescriptorNode.
-func (b *Builder) ParenthesisedTypeDescriptorTypedesc(n TransientNode) TransientNode {
+func (b *Builder) ParenthesisedTypeDescriptorTypedesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParenthesisedTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ParenthesisedTypeDescriptorCloseParenToken returns slot 2 of a transient ParenthesisedTypeDescriptorNode.
-func (b *Builder) ParenthesisedTypeDescriptorCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) ParenthesisedTypeDescriptorCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParenthesisedTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // ExplicitNewExpressionNewKeyword returns slot 0 of a transient ExplicitNewExpressionNode.
-func (b *Builder) ExplicitNewExpressionNewKeyword(n TransientNode) TransientNode {
+func (b *Builder) ExplicitNewExpressionNewKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitNewExpressionNode)
 	return b.child(n, 0)
 }
 
 // ExplicitNewExpressionTypeDescriptor returns slot 1 of a transient ExplicitNewExpressionNode.
-func (b *Builder) ExplicitNewExpressionTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) ExplicitNewExpressionTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitNewExpressionNode)
 	return b.child(n, 1)
 }
 
 // ExplicitNewExpressionParenthesizedArgList returns slot 2 of a transient ExplicitNewExpressionNode.
-func (b *Builder) ExplicitNewExpressionParenthesizedArgList(n TransientNode) TransientNode {
+func (b *Builder) ExplicitNewExpressionParenthesizedArgList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeExplicitNewExpressionNode)
 	return b.child(n, 2)
 }
 
 // ImplicitNewExpressionNewKeyword returns slot 0 of a transient ImplicitNewExpressionNode.
-func (b *Builder) ImplicitNewExpressionNewKeyword(n TransientNode) TransientNode {
+func (b *Builder) ImplicitNewExpressionNewKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitNewExpressionNode)
 	return b.child(n, 0)
 }
 
 // ImplicitNewExpressionParenthesizedArgList returns slot 1 of a transient ImplicitNewExpressionNode.
-func (b *Builder) ImplicitNewExpressionParenthesizedArgList(n TransientNode) TransientNode {
+func (b *Builder) ImplicitNewExpressionParenthesizedArgList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitNewExpressionNode)
 	return b.child(n, 1)
 }
 
 // ParenthesizedArgListOpenParenToken returns slot 0 of a transient ParenthesizedArgList.
-func (b *Builder) ParenthesizedArgListOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) ParenthesizedArgListOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParenthesizedArgList)
 	return b.child(n, 0)
 }
 
 // ParenthesizedArgListArguments returns slot 1 of a transient ParenthesizedArgList.
-func (b *Builder) ParenthesizedArgListArguments(n TransientNode) TransientNode {
+func (b *Builder) ParenthesizedArgListArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParenthesizedArgList)
 	return b.child(n, 1)
 }
 
 // ParenthesizedArgListCloseParenToken returns slot 2 of a transient ParenthesizedArgList.
-func (b *Builder) ParenthesizedArgListCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) ParenthesizedArgListCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParenthesizedArgList)
 	return b.child(n, 2)
 }
 
 // QueryConstructTypeKeyword returns slot 0 of a transient QueryConstructTypeNode.
-func (b *Builder) QueryConstructTypeKeyword(n TransientNode) TransientNode {
+func (b *Builder) QueryConstructTypeKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryConstructTypeNode)
 	return b.child(n, 0)
 }
 
 // QueryConstructTypeKeySpecifier returns slot 1 of a transient QueryConstructTypeNode.
-func (b *Builder) QueryConstructTypeKeySpecifier(n TransientNode) TransientNode {
+func (b *Builder) QueryConstructTypeKeySpecifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryConstructTypeNode)
 	return b.child(n, 1)
 }
 
 // FromClauseFromKeyword returns slot 0 of a transient FromClauseNode.
-func (b *Builder) FromClauseFromKeyword(n TransientNode) TransientNode {
+func (b *Builder) FromClauseFromKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFromClauseNode)
 	return b.child(n, 0)
 }
 
 // FromClauseTypedBindingPattern returns slot 1 of a transient FromClauseNode.
-func (b *Builder) FromClauseTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) FromClauseTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFromClauseNode)
 	return b.child(n, 1)
 }
 
 // FromClauseInKeyword returns slot 2 of a transient FromClauseNode.
-func (b *Builder) FromClauseInKeyword(n TransientNode) TransientNode {
+func (b *Builder) FromClauseInKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFromClauseNode)
 	return b.child(n, 2)
 }
 
 // FromClauseExpression returns slot 3 of a transient FromClauseNode.
-func (b *Builder) FromClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) FromClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFromClauseNode)
 	return b.child(n, 3)
 }
 
 // WhereClauseWhereKeyword returns slot 0 of a transient WhereClauseNode.
-func (b *Builder) WhereClauseWhereKeyword(n TransientNode) TransientNode {
+func (b *Builder) WhereClauseWhereKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWhereClauseNode)
 	return b.child(n, 0)
 }
 
 // WhereClauseExpression returns slot 1 of a transient WhereClauseNode.
-func (b *Builder) WhereClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) WhereClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWhereClauseNode)
 	return b.child(n, 1)
 }
 
 // LetClauseLetKeyword returns slot 0 of a transient LetClauseNode.
-func (b *Builder) LetClauseLetKeyword(n TransientNode) TransientNode {
+func (b *Builder) LetClauseLetKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetClauseNode)
 	return b.child(n, 0)
 }
 
 // LetClauseLetVarDeclarations returns slot 1 of a transient LetClauseNode.
-func (b *Builder) LetClauseLetVarDeclarations(n TransientNode) TransientNode {
+func (b *Builder) LetClauseLetVarDeclarations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLetClauseNode)
 	return b.child(n, 1)
 }
 
 // JoinClauseOuterKeyword returns slot 0 of a transient JoinClauseNode.
-func (b *Builder) JoinClauseOuterKeyword(n TransientNode) TransientNode {
+func (b *Builder) JoinClauseOuterKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeJoinClauseNode)
 	return b.child(n, 0)
 }
 
 // JoinClauseJoinKeyword returns slot 1 of a transient JoinClauseNode.
-func (b *Builder) JoinClauseJoinKeyword(n TransientNode) TransientNode {
+func (b *Builder) JoinClauseJoinKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeJoinClauseNode)
 	return b.child(n, 1)
 }
 
 // JoinClauseTypedBindingPattern returns slot 2 of a transient JoinClauseNode.
-func (b *Builder) JoinClauseTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) JoinClauseTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeJoinClauseNode)
 	return b.child(n, 2)
 }
 
 // JoinClauseInKeyword returns slot 3 of a transient JoinClauseNode.
-func (b *Builder) JoinClauseInKeyword(n TransientNode) TransientNode {
+func (b *Builder) JoinClauseInKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeJoinClauseNode)
 	return b.child(n, 3)
 }
 
 // JoinClauseExpression returns slot 4 of a transient JoinClauseNode.
-func (b *Builder) JoinClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) JoinClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeJoinClauseNode)
 	return b.child(n, 4)
 }
 
 // JoinClauseJoinOnCondition returns slot 5 of a transient JoinClauseNode.
-func (b *Builder) JoinClauseJoinOnCondition(n TransientNode) TransientNode {
+func (b *Builder) JoinClauseJoinOnCondition(n Ref) Ref {
 	assertBuilderType(n, cst.TypeJoinClauseNode)
 	return b.child(n, 5)
 }
 
 // OnClauseOnKeyword returns slot 0 of a transient OnClauseNode.
-func (b *Builder) OnClauseOnKeyword(n TransientNode) TransientNode {
+func (b *Builder) OnClauseOnKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnClauseNode)
 	return b.child(n, 0)
 }
 
 // OnClauseOnExpression returns slot 1 of a transient OnClauseNode.
-func (b *Builder) OnClauseOnExpression(n TransientNode) TransientNode {
+func (b *Builder) OnClauseOnExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnClauseNode)
 	return b.child(n, 1)
 }
 
 // OnClauseEqualsKeyword returns slot 2 of a transient OnClauseNode.
-func (b *Builder) OnClauseEqualsKeyword(n TransientNode) TransientNode {
+func (b *Builder) OnClauseEqualsKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnClauseNode)
 	return b.child(n, 2)
 }
 
 // OnClauseEqualsExpression returns slot 3 of a transient OnClauseNode.
-func (b *Builder) OnClauseEqualsExpression(n TransientNode) TransientNode {
+func (b *Builder) OnClauseEqualsExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnClauseNode)
 	return b.child(n, 3)
 }
 
 // LimitClauseLimitKeyword returns slot 0 of a transient LimitClauseNode.
-func (b *Builder) LimitClauseLimitKeyword(n TransientNode) TransientNode {
+func (b *Builder) LimitClauseLimitKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLimitClauseNode)
 	return b.child(n, 0)
 }
 
 // LimitClauseExpression returns slot 1 of a transient LimitClauseNode.
-func (b *Builder) LimitClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) LimitClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeLimitClauseNode)
 	return b.child(n, 1)
 }
 
 // OnConflictClauseOnKeyword returns slot 0 of a transient OnConflictClauseNode.
-func (b *Builder) OnConflictClauseOnKeyword(n TransientNode) TransientNode {
+func (b *Builder) OnConflictClauseOnKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnConflictClauseNode)
 	return b.child(n, 0)
 }
 
 // OnConflictClauseConflictKeyword returns slot 1 of a transient OnConflictClauseNode.
-func (b *Builder) OnConflictClauseConflictKeyword(n TransientNode) TransientNode {
+func (b *Builder) OnConflictClauseConflictKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnConflictClauseNode)
 	return b.child(n, 1)
 }
 
 // OnConflictClauseExpression returns slot 2 of a transient OnConflictClauseNode.
-func (b *Builder) OnConflictClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) OnConflictClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnConflictClauseNode)
 	return b.child(n, 2)
 }
 
 // QueryPipelineFromClause returns slot 0 of a transient QueryPipelineNode.
-func (b *Builder) QueryPipelineFromClause(n TransientNode) TransientNode {
+func (b *Builder) QueryPipelineFromClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryPipelineNode)
 	return b.child(n, 0)
 }
 
 // QueryPipelineIntermediateClauses returns slot 1 of a transient QueryPipelineNode.
-func (b *Builder) QueryPipelineIntermediateClauses(n TransientNode) TransientNode {
+func (b *Builder) QueryPipelineIntermediateClauses(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryPipelineNode)
 	return b.child(n, 1)
 }
 
 // SelectClauseSelectKeyword returns slot 0 of a transient SelectClauseNode.
-func (b *Builder) SelectClauseSelectKeyword(n TransientNode) TransientNode {
+func (b *Builder) SelectClauseSelectKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSelectClauseNode)
 	return b.child(n, 0)
 }
 
 // SelectClauseExpression returns slot 1 of a transient SelectClauseNode.
-func (b *Builder) SelectClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) SelectClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSelectClauseNode)
 	return b.child(n, 1)
 }
 
 // CollectClauseCollectKeyword returns slot 0 of a transient CollectClauseNode.
-func (b *Builder) CollectClauseCollectKeyword(n TransientNode) TransientNode {
+func (b *Builder) CollectClauseCollectKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCollectClauseNode)
 	return b.child(n, 0)
 }
 
 // CollectClauseExpression returns slot 1 of a transient CollectClauseNode.
-func (b *Builder) CollectClauseExpression(n TransientNode) TransientNode {
+func (b *Builder) CollectClauseExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCollectClauseNode)
 	return b.child(n, 1)
 }
 
 // QueryExpressionQueryConstructType returns slot 0 of a transient QueryExpressionNode.
-func (b *Builder) QueryExpressionQueryConstructType(n TransientNode) TransientNode {
+func (b *Builder) QueryExpressionQueryConstructType(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryExpressionNode)
 	return b.child(n, 0)
 }
 
 // QueryExpressionQueryPipeline returns slot 1 of a transient QueryExpressionNode.
-func (b *Builder) QueryExpressionQueryPipeline(n TransientNode) TransientNode {
+func (b *Builder) QueryExpressionQueryPipeline(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryExpressionNode)
 	return b.child(n, 1)
 }
 
 // QueryExpressionResultClause returns slot 2 of a transient QueryExpressionNode.
-func (b *Builder) QueryExpressionResultClause(n TransientNode) TransientNode {
+func (b *Builder) QueryExpressionResultClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryExpressionNode)
 	return b.child(n, 2)
 }
 
 // QueryExpressionOnConflictClause returns slot 3 of a transient QueryExpressionNode.
-func (b *Builder) QueryExpressionOnConflictClause(n TransientNode) TransientNode {
+func (b *Builder) QueryExpressionOnConflictClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryExpressionNode)
 	return b.child(n, 3)
 }
 
 // QueryActionQueryPipeline returns slot 0 of a transient QueryActionNode.
-func (b *Builder) QueryActionQueryPipeline(n TransientNode) TransientNode {
+func (b *Builder) QueryActionQueryPipeline(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryActionNode)
 	return b.child(n, 0)
 }
 
 // QueryActionDoKeyword returns slot 1 of a transient QueryActionNode.
-func (b *Builder) QueryActionDoKeyword(n TransientNode) TransientNode {
+func (b *Builder) QueryActionDoKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryActionNode)
 	return b.child(n, 1)
 }
 
 // QueryActionBlockStatement returns slot 2 of a transient QueryActionNode.
-func (b *Builder) QueryActionBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) QueryActionBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeQueryActionNode)
 	return b.child(n, 2)
 }
 
 // IntersectionTypeDescriptorLeftTypeDesc returns slot 0 of a transient IntersectionTypeDescriptorNode.
-func (b *Builder) IntersectionTypeDescriptorLeftTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) IntersectionTypeDescriptorLeftTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIntersectionTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // IntersectionTypeDescriptorBitwiseAndToken returns slot 1 of a transient IntersectionTypeDescriptorNode.
-func (b *Builder) IntersectionTypeDescriptorBitwiseAndToken(n TransientNode) TransientNode {
+func (b *Builder) IntersectionTypeDescriptorBitwiseAndToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIntersectionTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // IntersectionTypeDescriptorRightTypeDesc returns slot 2 of a transient IntersectionTypeDescriptorNode.
-func (b *Builder) IntersectionTypeDescriptorRightTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) IntersectionTypeDescriptorRightTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeIntersectionTypeDescriptorNode)
 	return b.child(n, 2)
 }
 
 // ImplicitAnonymousFunctionParametersOpenParenToken returns slot 0 of a transient ImplicitAnonymousFunctionParameters.
-func (b *Builder) ImplicitAnonymousFunctionParametersOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) ImplicitAnonymousFunctionParametersOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitAnonymousFunctionParameters)
 	return b.child(n, 0)
 }
 
 // ImplicitAnonymousFunctionParametersParameters returns slot 1 of a transient ImplicitAnonymousFunctionParameters.
-func (b *Builder) ImplicitAnonymousFunctionParametersParameters(n TransientNode) TransientNode {
+func (b *Builder) ImplicitAnonymousFunctionParametersParameters(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitAnonymousFunctionParameters)
 	return b.child(n, 1)
 }
 
 // ImplicitAnonymousFunctionParametersCloseParenToken returns slot 2 of a transient ImplicitAnonymousFunctionParameters.
-func (b *Builder) ImplicitAnonymousFunctionParametersCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) ImplicitAnonymousFunctionParametersCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitAnonymousFunctionParameters)
 	return b.child(n, 2)
 }
 
 // ImplicitAnonymousFunctionExpressionParams returns slot 0 of a transient ImplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ImplicitAnonymousFunctionExpressionParams(n TransientNode) TransientNode {
+func (b *Builder) ImplicitAnonymousFunctionExpressionParams(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 0)
 }
 
 // ImplicitAnonymousFunctionExpressionRightDoubleArrow returns slot 1 of a transient ImplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ImplicitAnonymousFunctionExpressionRightDoubleArrow(n TransientNode) TransientNode {
+func (b *Builder) ImplicitAnonymousFunctionExpressionRightDoubleArrow(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 1)
 }
 
 // ImplicitAnonymousFunctionExpressionExpression returns slot 2 of a transient ImplicitAnonymousFunctionExpressionNode.
-func (b *Builder) ImplicitAnonymousFunctionExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) ImplicitAnonymousFunctionExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeImplicitAnonymousFunctionExpressionNode)
 	return b.child(n, 2)
 }
 
 // StartActionAnnotations returns slot 0 of a transient StartActionNode.
-func (b *Builder) StartActionAnnotations(n TransientNode) TransientNode {
+func (b *Builder) StartActionAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStartActionNode)
 	return b.child(n, 0)
 }
 
 // StartActionStartKeyword returns slot 1 of a transient StartActionNode.
-func (b *Builder) StartActionStartKeyword(n TransientNode) TransientNode {
+func (b *Builder) StartActionStartKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStartActionNode)
 	return b.child(n, 1)
 }
 
 // StartActionExpression returns slot 2 of a transient StartActionNode.
-func (b *Builder) StartActionExpression(n TransientNode) TransientNode {
+func (b *Builder) StartActionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeStartActionNode)
 	return b.child(n, 2)
 }
 
 // FlushActionFlushKeyword returns slot 0 of a transient FlushActionNode.
-func (b *Builder) FlushActionFlushKeyword(n TransientNode) TransientNode {
+func (b *Builder) FlushActionFlushKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFlushActionNode)
 	return b.child(n, 0)
 }
 
 // FlushActionPeerWorker returns slot 1 of a transient FlushActionNode.
-func (b *Builder) FlushActionPeerWorker(n TransientNode) TransientNode {
+func (b *Builder) FlushActionPeerWorker(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFlushActionNode)
 	return b.child(n, 1)
 }
 
 // SingletonTypeDescriptorSimpleContExprNode returns slot 0 of a transient SingletonTypeDescriptorNode.
-func (b *Builder) SingletonTypeDescriptorSimpleContExprNode(n TransientNode) TransientNode {
+func (b *Builder) SingletonTypeDescriptorSimpleContExprNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSingletonTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // MethodDeclarationMetadata returns slot 0 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 0)
 }
 
 // MethodDeclarationQualifierList returns slot 1 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationQualifierList(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationQualifierList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 1)
 }
 
 // MethodDeclarationFunctionKeyword returns slot 2 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationFunctionKeyword(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationFunctionKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 2)
 }
 
 // MethodDeclarationMethodName returns slot 3 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationMethodName(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationMethodName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 3)
 }
 
 // MethodDeclarationRelativeResourcePath returns slot 4 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationRelativeResourcePath(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationRelativeResourcePath(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 4)
 }
 
 // MethodDeclarationMethodSignature returns slot 5 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationMethodSignature(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationMethodSignature(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 5)
 }
 
 // MethodDeclarationSemicolon returns slot 6 of a transient MethodDeclarationNode.
-func (b *Builder) MethodDeclarationSemicolon(n TransientNode) TransientNode {
+func (b *Builder) MethodDeclarationSemicolon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMethodDeclarationNode)
 	return b.child(n, 6)
 }
 
 // TypedBindingPatternTypeDescriptor returns slot 0 of a transient TypedBindingPatternNode.
-func (b *Builder) TypedBindingPatternTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) TypedBindingPatternTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypedBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // TypedBindingPatternBindingPattern returns slot 1 of a transient TypedBindingPatternNode.
-func (b *Builder) TypedBindingPatternBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) TypedBindingPatternBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypedBindingPatternNode)
 	return b.child(n, 1)
 }
 
 // CaptureBindingPatternVariableName returns slot 0 of a transient CaptureBindingPatternNode.
-func (b *Builder) CaptureBindingPatternVariableName(n TransientNode) TransientNode {
+func (b *Builder) CaptureBindingPatternVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCaptureBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // WildcardBindingPatternUnderscoreToken returns slot 0 of a transient WildcardBindingPatternNode.
-func (b *Builder) WildcardBindingPatternUnderscoreToken(n TransientNode) TransientNode {
+func (b *Builder) WildcardBindingPatternUnderscoreToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWildcardBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // ListBindingPatternOpenBracket returns slot 0 of a transient ListBindingPatternNode.
-func (b *Builder) ListBindingPatternOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) ListBindingPatternOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // ListBindingPatternBindingPatterns returns slot 1 of a transient ListBindingPatternNode.
-func (b *Builder) ListBindingPatternBindingPatterns(n TransientNode) TransientNode {
+func (b *Builder) ListBindingPatternBindingPatterns(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListBindingPatternNode)
 	return b.child(n, 1)
 }
 
 // ListBindingPatternCloseBracket returns slot 2 of a transient ListBindingPatternNode.
-func (b *Builder) ListBindingPatternCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) ListBindingPatternCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListBindingPatternNode)
 	return b.child(n, 2)
 }
 
 // MappingBindingPatternOpenBrace returns slot 0 of a transient MappingBindingPatternNode.
-func (b *Builder) MappingBindingPatternOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) MappingBindingPatternOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // MappingBindingPatternFieldBindingPatterns returns slot 1 of a transient MappingBindingPatternNode.
-func (b *Builder) MappingBindingPatternFieldBindingPatterns(n TransientNode) TransientNode {
+func (b *Builder) MappingBindingPatternFieldBindingPatterns(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingBindingPatternNode)
 	return b.child(n, 1)
 }
 
 // MappingBindingPatternCloseBrace returns slot 2 of a transient MappingBindingPatternNode.
-func (b *Builder) MappingBindingPatternCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) MappingBindingPatternCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingBindingPatternNode)
 	return b.child(n, 2)
 }
 
 // FieldBindingPatternFullVariableName returns slot 0 of a transient FieldBindingPatternFullNode.
-func (b *Builder) FieldBindingPatternFullVariableName(n TransientNode) TransientNode {
+func (b *Builder) FieldBindingPatternFullVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldBindingPatternFullNode)
 	return b.child(n, 0)
 }
 
 // FieldBindingPatternFullColon returns slot 1 of a transient FieldBindingPatternFullNode.
-func (b *Builder) FieldBindingPatternFullColon(n TransientNode) TransientNode {
+func (b *Builder) FieldBindingPatternFullColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldBindingPatternFullNode)
 	return b.child(n, 1)
 }
 
 // FieldBindingPatternFullBindingPattern returns slot 2 of a transient FieldBindingPatternFullNode.
-func (b *Builder) FieldBindingPatternFullBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) FieldBindingPatternFullBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldBindingPatternFullNode)
 	return b.child(n, 2)
 }
 
 // FieldBindingPatternVarnameVariableName returns slot 0 of a transient FieldBindingPatternVarnameNode.
-func (b *Builder) FieldBindingPatternVarnameVariableName(n TransientNode) TransientNode {
+func (b *Builder) FieldBindingPatternVarnameVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldBindingPatternFullNode)
 	return b.child(n, 0)
 }
 
 // RestBindingPatternEllipsisToken returns slot 0 of a transient RestBindingPatternNode.
-func (b *Builder) RestBindingPatternEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) RestBindingPatternEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // RestBindingPatternVariableName returns slot 1 of a transient RestBindingPatternNode.
-func (b *Builder) RestBindingPatternVariableName(n TransientNode) TransientNode {
+func (b *Builder) RestBindingPatternVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestBindingPatternNode)
 	return b.child(n, 1)
 }
 
 // ErrorBindingPatternErrorKeyword returns slot 0 of a transient ErrorBindingPatternNode.
-func (b *Builder) ErrorBindingPatternErrorKeyword(n TransientNode) TransientNode {
+func (b *Builder) ErrorBindingPatternErrorKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // ErrorBindingPatternTypeReference returns slot 1 of a transient ErrorBindingPatternNode.
-func (b *Builder) ErrorBindingPatternTypeReference(n TransientNode) TransientNode {
+func (b *Builder) ErrorBindingPatternTypeReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorBindingPatternNode)
 	return b.child(n, 1)
 }
 
 // ErrorBindingPatternOpenParenthesis returns slot 2 of a transient ErrorBindingPatternNode.
-func (b *Builder) ErrorBindingPatternOpenParenthesis(n TransientNode) TransientNode {
+func (b *Builder) ErrorBindingPatternOpenParenthesis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorBindingPatternNode)
 	return b.child(n, 2)
 }
 
 // ErrorBindingPatternArgListBindingPatterns returns slot 3 of a transient ErrorBindingPatternNode.
-func (b *Builder) ErrorBindingPatternArgListBindingPatterns(n TransientNode) TransientNode {
+func (b *Builder) ErrorBindingPatternArgListBindingPatterns(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorBindingPatternNode)
 	return b.child(n, 3)
 }
 
 // ErrorBindingPatternCloseParenthesis returns slot 4 of a transient ErrorBindingPatternNode.
-func (b *Builder) ErrorBindingPatternCloseParenthesis(n TransientNode) TransientNode {
+func (b *Builder) ErrorBindingPatternCloseParenthesis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorBindingPatternNode)
 	return b.child(n, 4)
 }
 
 // NamedArgBindingPatternArgName returns slot 0 of a transient NamedArgBindingPatternNode.
-func (b *Builder) NamedArgBindingPatternArgName(n TransientNode) TransientNode {
+func (b *Builder) NamedArgBindingPatternArgName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgBindingPatternNode)
 	return b.child(n, 0)
 }
 
 // NamedArgBindingPatternEqualsToken returns slot 1 of a transient NamedArgBindingPatternNode.
-func (b *Builder) NamedArgBindingPatternEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) NamedArgBindingPatternEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgBindingPatternNode)
 	return b.child(n, 1)
 }
 
 // NamedArgBindingPatternBindingPattern returns slot 2 of a transient NamedArgBindingPatternNode.
-func (b *Builder) NamedArgBindingPatternBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) NamedArgBindingPatternBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgBindingPatternNode)
 	return b.child(n, 2)
 }
 
 // AsyncSendActionExpression returns slot 0 of a transient AsyncSendActionNode.
-func (b *Builder) AsyncSendActionExpression(n TransientNode) TransientNode {
+func (b *Builder) AsyncSendActionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAsyncSendActionNode)
 	return b.child(n, 0)
 }
 
 // AsyncSendActionRightArrowToken returns slot 1 of a transient AsyncSendActionNode.
-func (b *Builder) AsyncSendActionRightArrowToken(n TransientNode) TransientNode {
+func (b *Builder) AsyncSendActionRightArrowToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAsyncSendActionNode)
 	return b.child(n, 1)
 }
 
 // AsyncSendActionPeerWorker returns slot 2 of a transient AsyncSendActionNode.
-func (b *Builder) AsyncSendActionPeerWorker(n TransientNode) TransientNode {
+func (b *Builder) AsyncSendActionPeerWorker(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAsyncSendActionNode)
 	return b.child(n, 2)
 }
 
 // SyncSendActionExpression returns slot 0 of a transient SyncSendActionNode.
-func (b *Builder) SyncSendActionExpression(n TransientNode) TransientNode {
+func (b *Builder) SyncSendActionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSyncSendActionNode)
 	return b.child(n, 0)
 }
 
 // SyncSendActionSyncSendToken returns slot 1 of a transient SyncSendActionNode.
-func (b *Builder) SyncSendActionSyncSendToken(n TransientNode) TransientNode {
+func (b *Builder) SyncSendActionSyncSendToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSyncSendActionNode)
 	return b.child(n, 1)
 }
 
 // SyncSendActionPeerWorker returns slot 2 of a transient SyncSendActionNode.
-func (b *Builder) SyncSendActionPeerWorker(n TransientNode) TransientNode {
+func (b *Builder) SyncSendActionPeerWorker(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSyncSendActionNode)
 	return b.child(n, 2)
 }
 
 // ReceiveActionLeftArrow returns slot 0 of a transient ReceiveActionNode.
-func (b *Builder) ReceiveActionLeftArrow(n TransientNode) TransientNode {
+func (b *Builder) ReceiveActionLeftArrow(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveActionNode)
 	return b.child(n, 0)
 }
 
 // ReceiveActionReceiveWorkers returns slot 1 of a transient ReceiveActionNode.
-func (b *Builder) ReceiveActionReceiveWorkers(n TransientNode) TransientNode {
+func (b *Builder) ReceiveActionReceiveWorkers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveActionNode)
 	return b.child(n, 1)
 }
 
 // ReceiveFieldsOpenBrace returns slot 0 of a transient ReceiveFieldsNode.
-func (b *Builder) ReceiveFieldsOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) ReceiveFieldsOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveFieldsNode)
 	return b.child(n, 0)
 }
 
 // ReceiveFieldsReceiveFields returns slot 1 of a transient ReceiveFieldsNode.
-func (b *Builder) ReceiveFieldsReceiveFields(n TransientNode) TransientNode {
+func (b *Builder) ReceiveFieldsReceiveFields(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveFieldsNode)
 	return b.child(n, 1)
 }
 
 // ReceiveFieldsCloseBrace returns slot 2 of a transient ReceiveFieldsNode.
-func (b *Builder) ReceiveFieldsCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) ReceiveFieldsCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveFieldsNode)
 	return b.child(n, 2)
 }
 
 // AlternateReceiveWorkers returns slot 0 of a transient AlternateReceiveNode.
-func (b *Builder) AlternateReceiveWorkers(n TransientNode) TransientNode {
+func (b *Builder) AlternateReceiveWorkers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAlternateReceiveNode)
 	return b.child(n, 0)
 }
 
 // RestDescriptorTypeDescriptor returns slot 0 of a transient RestDescriptorNode.
-func (b *Builder) RestDescriptorTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) RestDescriptorTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestDescriptorNode)
 	return b.child(n, 0)
 }
 
 // RestDescriptorEllipsisToken returns slot 1 of a transient RestDescriptorNode.
-func (b *Builder) RestDescriptorEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) RestDescriptorEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestDescriptorNode)
 	return b.child(n, 1)
 }
 
 // DoubleGTTokenOpenGTToken returns slot 0 of a transient DoubleGTTokenNode.
-func (b *Builder) DoubleGTTokenOpenGTToken(n TransientNode) TransientNode {
+func (b *Builder) DoubleGTTokenOpenGTToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDoubleGTTokenNode)
 	return b.child(n, 0)
 }
 
 // DoubleGTTokenEndGTToken returns slot 1 of a transient DoubleGTTokenNode.
-func (b *Builder) DoubleGTTokenEndGTToken(n TransientNode) TransientNode {
+func (b *Builder) DoubleGTTokenEndGTToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDoubleGTTokenNode)
 	return b.child(n, 1)
 }
 
 // TrippleGTTokenOpenGTToken returns slot 0 of a transient TrippleGTTokenNode.
-func (b *Builder) TrippleGTTokenOpenGTToken(n TransientNode) TransientNode {
+func (b *Builder) TrippleGTTokenOpenGTToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTrippleGTTokenNode)
 	return b.child(n, 0)
 }
 
 // TrippleGTTokenMiddleGTToken returns slot 1 of a transient TrippleGTTokenNode.
-func (b *Builder) TrippleGTTokenMiddleGTToken(n TransientNode) TransientNode {
+func (b *Builder) TrippleGTTokenMiddleGTToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTrippleGTTokenNode)
 	return b.child(n, 1)
 }
 
 // TrippleGTTokenEndGTToken returns slot 2 of a transient TrippleGTTokenNode.
-func (b *Builder) TrippleGTTokenEndGTToken(n TransientNode) TransientNode {
+func (b *Builder) TrippleGTTokenEndGTToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTrippleGTTokenNode)
 	return b.child(n, 2)
 }
 
 // WaitActionWaitKeyword returns slot 0 of a transient WaitActionNode.
-func (b *Builder) WaitActionWaitKeyword(n TransientNode) TransientNode {
+func (b *Builder) WaitActionWaitKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitActionNode)
 	return b.child(n, 0)
 }
 
 // WaitActionWaitFutureExpr returns slot 1 of a transient WaitActionNode.
-func (b *Builder) WaitActionWaitFutureExpr(n TransientNode) TransientNode {
+func (b *Builder) WaitActionWaitFutureExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitActionNode)
 	return b.child(n, 1)
 }
 
 // WaitFieldsListOpenBrace returns slot 0 of a transient WaitFieldsListNode.
-func (b *Builder) WaitFieldsListOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) WaitFieldsListOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitFieldsListNode)
 	return b.child(n, 0)
 }
 
 // WaitFieldsListWaitFields returns slot 1 of a transient WaitFieldsListNode.
-func (b *Builder) WaitFieldsListWaitFields(n TransientNode) TransientNode {
+func (b *Builder) WaitFieldsListWaitFields(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitFieldsListNode)
 	return b.child(n, 1)
 }
 
 // WaitFieldsListCloseBrace returns slot 2 of a transient WaitFieldsListNode.
-func (b *Builder) WaitFieldsListCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) WaitFieldsListCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitFieldsListNode)
 	return b.child(n, 2)
 }
 
 // WaitFieldFieldName returns slot 0 of a transient WaitFieldNode.
-func (b *Builder) WaitFieldFieldName(n TransientNode) TransientNode {
+func (b *Builder) WaitFieldFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitFieldNode)
 	return b.child(n, 0)
 }
 
 // WaitFieldColon returns slot 1 of a transient WaitFieldNode.
-func (b *Builder) WaitFieldColon(n TransientNode) TransientNode {
+func (b *Builder) WaitFieldColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitFieldNode)
 	return b.child(n, 1)
 }
 
 // WaitFieldWaitFutureExpr returns slot 2 of a transient WaitFieldNode.
-func (b *Builder) WaitFieldWaitFutureExpr(n TransientNode) TransientNode {
+func (b *Builder) WaitFieldWaitFutureExpr(n Ref) Ref {
 	assertBuilderType(n, cst.TypeWaitFieldNode)
 	return b.child(n, 2)
 }
 
 // AnnotAccessExpressionExpression returns slot 0 of a transient AnnotAccessExpressionNode.
-func (b *Builder) AnnotAccessExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) AnnotAccessExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotAccessExpressionNode)
 	return b.child(n, 0)
 }
 
 // AnnotAccessExpressionAnnotChainingToken returns slot 1 of a transient AnnotAccessExpressionNode.
-func (b *Builder) AnnotAccessExpressionAnnotChainingToken(n TransientNode) TransientNode {
+func (b *Builder) AnnotAccessExpressionAnnotChainingToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotAccessExpressionNode)
 	return b.child(n, 1)
 }
 
 // AnnotAccessExpressionAnnotTagReference returns slot 2 of a transient AnnotAccessExpressionNode.
-func (b *Builder) AnnotAccessExpressionAnnotTagReference(n TransientNode) TransientNode {
+func (b *Builder) AnnotAccessExpressionAnnotTagReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAnnotAccessExpressionNode)
 	return b.child(n, 2)
 }
 
 // OptionalFieldAccessExpressionExpression returns slot 0 of a transient OptionalFieldAccessExpressionNode.
-func (b *Builder) OptionalFieldAccessExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) OptionalFieldAccessExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOptionalFieldAccessExpressionNode)
 	return b.child(n, 0)
 }
 
 // OptionalFieldAccessExpressionOptionalChainingToken returns slot 1 of a transient OptionalFieldAccessExpressionNode.
-func (b *Builder) OptionalFieldAccessExpressionOptionalChainingToken(n TransientNode) TransientNode {
+func (b *Builder) OptionalFieldAccessExpressionOptionalChainingToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOptionalFieldAccessExpressionNode)
 	return b.child(n, 1)
 }
 
 // OptionalFieldAccessExpressionFieldName returns slot 2 of a transient OptionalFieldAccessExpressionNode.
-func (b *Builder) OptionalFieldAccessExpressionFieldName(n TransientNode) TransientNode {
+func (b *Builder) OptionalFieldAccessExpressionFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOptionalFieldAccessExpressionNode)
 	return b.child(n, 2)
 }
 
 // ConditionalExpressionLhsExpression returns slot 0 of a transient ConditionalExpressionNode.
-func (b *Builder) ConditionalExpressionLhsExpression(n TransientNode) TransientNode {
+func (b *Builder) ConditionalExpressionLhsExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConditionalExpressionNode)
 	return b.child(n, 0)
 }
 
 // ConditionalExpressionQuestionMarkToken returns slot 1 of a transient ConditionalExpressionNode.
-func (b *Builder) ConditionalExpressionQuestionMarkToken(n TransientNode) TransientNode {
+func (b *Builder) ConditionalExpressionQuestionMarkToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConditionalExpressionNode)
 	return b.child(n, 1)
 }
 
 // ConditionalExpressionMiddleExpression returns slot 2 of a transient ConditionalExpressionNode.
-func (b *Builder) ConditionalExpressionMiddleExpression(n TransientNode) TransientNode {
+func (b *Builder) ConditionalExpressionMiddleExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConditionalExpressionNode)
 	return b.child(n, 2)
 }
 
 // ConditionalExpressionColonToken returns slot 3 of a transient ConditionalExpressionNode.
-func (b *Builder) ConditionalExpressionColonToken(n TransientNode) TransientNode {
+func (b *Builder) ConditionalExpressionColonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConditionalExpressionNode)
 	return b.child(n, 3)
 }
 
 // ConditionalExpressionEndExpression returns slot 4 of a transient ConditionalExpressionNode.
-func (b *Builder) ConditionalExpressionEndExpression(n TransientNode) TransientNode {
+func (b *Builder) ConditionalExpressionEndExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeConditionalExpressionNode)
 	return b.child(n, 4)
 }
 
 // EnumDeclarationMetadata returns slot 0 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationMetadata(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 0)
 }
 
 // EnumDeclarationQualifier returns slot 1 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationQualifier(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 1)
 }
 
 // EnumDeclarationEnumKeywordToken returns slot 2 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationEnumKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationEnumKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 2)
 }
 
 // EnumDeclarationIdentifier returns slot 3 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationIdentifier(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationIdentifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 3)
 }
 
 // EnumDeclarationOpenBraceToken returns slot 4 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 4)
 }
 
 // EnumDeclarationEnumMemberList returns slot 5 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationEnumMemberList(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationEnumMemberList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 5)
 }
 
 // EnumDeclarationCloseBraceToken returns slot 6 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 6)
 }
 
 // EnumDeclarationSemicolonToken returns slot 7 of a transient EnumDeclarationNode.
-func (b *Builder) EnumDeclarationSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) EnumDeclarationSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumDeclarationNode)
 	return b.child(n, 7)
 }
 
 // EnumMemberMetadata returns slot 0 of a transient EnumMemberNode.
-func (b *Builder) EnumMemberMetadata(n TransientNode) TransientNode {
+func (b *Builder) EnumMemberMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumMemberNode)
 	return b.child(n, 0)
 }
 
 // EnumMemberIdentifier returns slot 1 of a transient EnumMemberNode.
-func (b *Builder) EnumMemberIdentifier(n TransientNode) TransientNode {
+func (b *Builder) EnumMemberIdentifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumMemberNode)
 	return b.child(n, 1)
 }
 
 // EnumMemberEqualToken returns slot 2 of a transient EnumMemberNode.
-func (b *Builder) EnumMemberEqualToken(n TransientNode) TransientNode {
+func (b *Builder) EnumMemberEqualToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumMemberNode)
 	return b.child(n, 2)
 }
 
 // EnumMemberConstExprNode returns slot 3 of a transient EnumMemberNode.
-func (b *Builder) EnumMemberConstExprNode(n TransientNode) TransientNode {
+func (b *Builder) EnumMemberConstExprNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeEnumMemberNode)
 	return b.child(n, 3)
 }
 
 // ArrayTypeDescriptorMemberTypeDesc returns slot 0 of a transient ArrayTypeDescriptorNode.
-func (b *Builder) ArrayTypeDescriptorMemberTypeDesc(n TransientNode) TransientNode {
+func (b *Builder) ArrayTypeDescriptorMemberTypeDesc(n Ref) Ref {
 	assertBuilderType(n, cst.TypeArrayTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // ArrayTypeDescriptorDimensions returns slot 1 of a transient ArrayTypeDescriptorNode.
-func (b *Builder) ArrayTypeDescriptorDimensions(n TransientNode) TransientNode {
+func (b *Builder) ArrayTypeDescriptorDimensions(n Ref) Ref {
 	assertBuilderType(n, cst.TypeArrayTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ArrayDimensionOpenBracket returns slot 0 of a transient ArrayDimensionNode.
-func (b *Builder) ArrayDimensionOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) ArrayDimensionOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeArrayDimensionNode)
 	return b.child(n, 0)
 }
 
 // ArrayDimensionArrayLength returns slot 1 of a transient ArrayDimensionNode.
-func (b *Builder) ArrayDimensionArrayLength(n TransientNode) TransientNode {
+func (b *Builder) ArrayDimensionArrayLength(n Ref) Ref {
 	assertBuilderType(n, cst.TypeArrayDimensionNode)
 	return b.child(n, 1)
 }
 
 // ArrayDimensionCloseBracket returns slot 2 of a transient ArrayDimensionNode.
-func (b *Builder) ArrayDimensionCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) ArrayDimensionCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeArrayDimensionNode)
 	return b.child(n, 2)
 }
 
 // TransactionStatementTransactionKeyword returns slot 0 of a transient TransactionStatementNode.
-func (b *Builder) TransactionStatementTransactionKeyword(n TransientNode) TransientNode {
+func (b *Builder) TransactionStatementTransactionKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTransactionStatementNode)
 	return b.child(n, 0)
 }
 
 // TransactionStatementBlockStatement returns slot 1 of a transient TransactionStatementNode.
-func (b *Builder) TransactionStatementBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) TransactionStatementBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTransactionStatementNode)
 	return b.child(n, 1)
 }
 
 // TransactionStatementOnFailClause returns slot 2 of a transient TransactionStatementNode.
-func (b *Builder) TransactionStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) TransactionStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTransactionStatementNode)
 	return b.child(n, 2)
 }
 
 // RollbackStatementRollbackKeyword returns slot 0 of a transient RollbackStatementNode.
-func (b *Builder) RollbackStatementRollbackKeyword(n TransientNode) TransientNode {
+func (b *Builder) RollbackStatementRollbackKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRollbackStatementNode)
 	return b.child(n, 0)
 }
 
 // RollbackStatementExpression returns slot 1 of a transient RollbackStatementNode.
-func (b *Builder) RollbackStatementExpression(n TransientNode) TransientNode {
+func (b *Builder) RollbackStatementExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRollbackStatementNode)
 	return b.child(n, 1)
 }
 
 // RollbackStatementSemicolon returns slot 2 of a transient RollbackStatementNode.
-func (b *Builder) RollbackStatementSemicolon(n TransientNode) TransientNode {
+func (b *Builder) RollbackStatementSemicolon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRollbackStatementNode)
 	return b.child(n, 2)
 }
 
 // RetryStatementRetryKeyword returns slot 0 of a transient RetryStatementNode.
-func (b *Builder) RetryStatementRetryKeyword(n TransientNode) TransientNode {
+func (b *Builder) RetryStatementRetryKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRetryStatementNode)
 	return b.child(n, 0)
 }
 
 // RetryStatementTypeParameter returns slot 1 of a transient RetryStatementNode.
-func (b *Builder) RetryStatementTypeParameter(n TransientNode) TransientNode {
+func (b *Builder) RetryStatementTypeParameter(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRetryStatementNode)
 	return b.child(n, 1)
 }
 
 // RetryStatementArguments returns slot 2 of a transient RetryStatementNode.
-func (b *Builder) RetryStatementArguments(n TransientNode) TransientNode {
+func (b *Builder) RetryStatementArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRetryStatementNode)
 	return b.child(n, 2)
 }
 
 // RetryStatementRetryBody returns slot 3 of a transient RetryStatementNode.
-func (b *Builder) RetryStatementRetryBody(n TransientNode) TransientNode {
+func (b *Builder) RetryStatementRetryBody(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRetryStatementNode)
 	return b.child(n, 3)
 }
 
 // RetryStatementOnFailClause returns slot 4 of a transient RetryStatementNode.
-func (b *Builder) RetryStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) RetryStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRetryStatementNode)
 	return b.child(n, 4)
 }
 
 // CommitActionCommitKeyword returns slot 0 of a transient CommitActionNode.
-func (b *Builder) CommitActionCommitKeyword(n TransientNode) TransientNode {
+func (b *Builder) CommitActionCommitKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeCommitActionNode)
 	return b.child(n, 0)
 }
 
 // TransactionalExpressionTransactionalKeyword returns slot 0 of a transient TransactionalExpressionNode.
-func (b *Builder) TransactionalExpressionTransactionalKeyword(n TransientNode) TransientNode {
+func (b *Builder) TransactionalExpressionTransactionalKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTransactionalExpressionNode)
 	return b.child(n, 0)
 }
 
 // ByteArrayLiteralType returns slot 0 of a transient ByteArrayLiteralNode.
-func (b *Builder) ByteArrayLiteralType(n TransientNode) TransientNode {
+func (b *Builder) ByteArrayLiteralType(n Ref) Ref {
 	assertBuilderType(n, cst.TypeByteArrayLiteralNode)
 	return b.child(n, 0)
 }
 
 // ByteArrayLiteralStartBacktick returns slot 1 of a transient ByteArrayLiteralNode.
-func (b *Builder) ByteArrayLiteralStartBacktick(n TransientNode) TransientNode {
+func (b *Builder) ByteArrayLiteralStartBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeByteArrayLiteralNode)
 	return b.child(n, 1)
 }
 
 // ByteArrayLiteralContent returns slot 2 of a transient ByteArrayLiteralNode.
-func (b *Builder) ByteArrayLiteralContent(n TransientNode) TransientNode {
+func (b *Builder) ByteArrayLiteralContent(n Ref) Ref {
 	assertBuilderType(n, cst.TypeByteArrayLiteralNode)
 	return b.child(n, 2)
 }
 
 // ByteArrayLiteralEndBacktick returns slot 3 of a transient ByteArrayLiteralNode.
-func (b *Builder) ByteArrayLiteralEndBacktick(n TransientNode) TransientNode {
+func (b *Builder) ByteArrayLiteralEndBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeByteArrayLiteralNode)
 	return b.child(n, 3)
 }
 
 // XMLFilterExpressionExpression returns slot 0 of a transient XMLFilterExpressionNode.
-func (b *Builder) XMLFilterExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) XMLFilterExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLFilterExpressionNode)
 	return b.child(n, 0)
 }
 
 // XMLFilterExpressionXmlPatternChain returns slot 1 of a transient XMLFilterExpressionNode.
-func (b *Builder) XMLFilterExpressionXmlPatternChain(n TransientNode) TransientNode {
+func (b *Builder) XMLFilterExpressionXmlPatternChain(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLFilterExpressionNode)
 	return b.child(n, 1)
 }
 
 // XMLStepExpressionExpression returns slot 0 of a transient XMLStepExpressionNode.
-func (b *Builder) XMLStepExpressionExpression(n TransientNode) TransientNode {
+func (b *Builder) XMLStepExpressionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepExpressionNode)
 	return b.child(n, 0)
 }
 
 // XMLStepExpressionXmlStepStart returns slot 1 of a transient XMLStepExpressionNode.
-func (b *Builder) XMLStepExpressionXmlStepStart(n TransientNode) TransientNode {
+func (b *Builder) XMLStepExpressionXmlStepStart(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepExpressionNode)
 	return b.child(n, 1)
 }
 
 // XMLStepExpressionXmlStepExtend returns slot 2 of a transient XMLStepExpressionNode.
-func (b *Builder) XMLStepExpressionXmlStepExtend(n TransientNode) TransientNode {
+func (b *Builder) XMLStepExpressionXmlStepExtend(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepExpressionNode)
 	return b.child(n, 2)
 }
 
 // XMLNamePatternChainingStartToken returns slot 0 of a transient XMLNamePatternChainingNode.
-func (b *Builder) XMLNamePatternChainingStartToken(n TransientNode) TransientNode {
+func (b *Builder) XMLNamePatternChainingStartToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamePatternChainingNode)
 	return b.child(n, 0)
 }
 
 // XMLNamePatternChainingXmlNamePattern returns slot 1 of a transient XMLNamePatternChainingNode.
-func (b *Builder) XMLNamePatternChainingXmlNamePattern(n TransientNode) TransientNode {
+func (b *Builder) XMLNamePatternChainingXmlNamePattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamePatternChainingNode)
 	return b.child(n, 1)
 }
 
 // XMLNamePatternChainingGtToken returns slot 2 of a transient XMLNamePatternChainingNode.
-func (b *Builder) XMLNamePatternChainingGtToken(n TransientNode) TransientNode {
+func (b *Builder) XMLNamePatternChainingGtToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLNamePatternChainingNode)
 	return b.child(n, 2)
 }
 
 // XMLStepIndexedExtendOpenBracket returns slot 0 of a transient XMLStepIndexedExtendNode.
-func (b *Builder) XMLStepIndexedExtendOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) XMLStepIndexedExtendOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepIndexedExtendNode)
 	return b.child(n, 0)
 }
 
 // XMLStepIndexedExtendExpression returns slot 1 of a transient XMLStepIndexedExtendNode.
-func (b *Builder) XMLStepIndexedExtendExpression(n TransientNode) TransientNode {
+func (b *Builder) XMLStepIndexedExtendExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepIndexedExtendNode)
 	return b.child(n, 1)
 }
 
 // XMLStepIndexedExtendCloseBracket returns slot 2 of a transient XMLStepIndexedExtendNode.
-func (b *Builder) XMLStepIndexedExtendCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) XMLStepIndexedExtendCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepIndexedExtendNode)
 	return b.child(n, 2)
 }
 
 // XMLStepMethodCallExtendDotToken returns slot 0 of a transient XMLStepMethodCallExtendNode.
-func (b *Builder) XMLStepMethodCallExtendDotToken(n TransientNode) TransientNode {
+func (b *Builder) XMLStepMethodCallExtendDotToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepMethodCallExtendNode)
 	return b.child(n, 0)
 }
 
 // XMLStepMethodCallExtendMethodName returns slot 1 of a transient XMLStepMethodCallExtendNode.
-func (b *Builder) XMLStepMethodCallExtendMethodName(n TransientNode) TransientNode {
+func (b *Builder) XMLStepMethodCallExtendMethodName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepMethodCallExtendNode)
 	return b.child(n, 1)
 }
 
 // XMLStepMethodCallExtendParenthesizedArgList returns slot 2 of a transient XMLStepMethodCallExtendNode.
-func (b *Builder) XMLStepMethodCallExtendParenthesizedArgList(n TransientNode) TransientNode {
+func (b *Builder) XMLStepMethodCallExtendParenthesizedArgList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLStepMethodCallExtendNode)
 	return b.child(n, 2)
 }
 
 // XMLAtomicNamePatternPrefix returns slot 0 of a transient XMLAtomicNamePatternNode.
-func (b *Builder) XMLAtomicNamePatternPrefix(n TransientNode) TransientNode {
+func (b *Builder) XMLAtomicNamePatternPrefix(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAtomicNamePatternNode)
 	return b.child(n, 0)
 }
 
 // XMLAtomicNamePatternColon returns slot 1 of a transient XMLAtomicNamePatternNode.
-func (b *Builder) XMLAtomicNamePatternColon(n TransientNode) TransientNode {
+func (b *Builder) XMLAtomicNamePatternColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAtomicNamePatternNode)
 	return b.child(n, 1)
 }
 
 // XMLAtomicNamePatternName returns slot 2 of a transient XMLAtomicNamePatternNode.
-func (b *Builder) XMLAtomicNamePatternName(n TransientNode) TransientNode {
+func (b *Builder) XMLAtomicNamePatternName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeXMLAtomicNamePatternNode)
 	return b.child(n, 2)
 }
 
 // TypeReferenceTypeDescTypeRef returns slot 0 of a transient TypeReferenceTypeDescNode.
-func (b *Builder) TypeReferenceTypeDescTypeRef(n TransientNode) TransientNode {
+func (b *Builder) TypeReferenceTypeDescTypeRef(n Ref) Ref {
 	assertBuilderType(n, cst.TypeTypeReferenceTypeDescNode)
 	return b.child(n, 0)
 }
 
 // MatchStatementMatchKeyword returns slot 0 of a transient MatchStatementNode.
-func (b *Builder) MatchStatementMatchKeyword(n TransientNode) TransientNode {
+func (b *Builder) MatchStatementMatchKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchStatementNode)
 	return b.child(n, 0)
 }
 
 // MatchStatementCondition returns slot 1 of a transient MatchStatementNode.
-func (b *Builder) MatchStatementCondition(n TransientNode) TransientNode {
+func (b *Builder) MatchStatementCondition(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchStatementNode)
 	return b.child(n, 1)
 }
 
 // MatchStatementOpenBrace returns slot 2 of a transient MatchStatementNode.
-func (b *Builder) MatchStatementOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) MatchStatementOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchStatementNode)
 	return b.child(n, 2)
 }
 
 // MatchStatementMatchClauses returns slot 3 of a transient MatchStatementNode.
-func (b *Builder) MatchStatementMatchClauses(n TransientNode) TransientNode {
+func (b *Builder) MatchStatementMatchClauses(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchStatementNode)
 	return b.child(n, 3)
 }
 
 // MatchStatementCloseBrace returns slot 4 of a transient MatchStatementNode.
-func (b *Builder) MatchStatementCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) MatchStatementCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchStatementNode)
 	return b.child(n, 4)
 }
 
 // MatchStatementOnFailClause returns slot 5 of a transient MatchStatementNode.
-func (b *Builder) MatchStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) MatchStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchStatementNode)
 	return b.child(n, 5)
 }
 
 // MatchClauseMatchPatterns returns slot 0 of a transient MatchClauseNode.
-func (b *Builder) MatchClauseMatchPatterns(n TransientNode) TransientNode {
+func (b *Builder) MatchClauseMatchPatterns(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchClauseNode)
 	return b.child(n, 0)
 }
 
 // MatchClauseMatchGuard returns slot 1 of a transient MatchClauseNode.
-func (b *Builder) MatchClauseMatchGuard(n TransientNode) TransientNode {
+func (b *Builder) MatchClauseMatchGuard(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchClauseNode)
 	return b.child(n, 1)
 }
 
 // MatchClauseRightDoubleArrow returns slot 2 of a transient MatchClauseNode.
-func (b *Builder) MatchClauseRightDoubleArrow(n TransientNode) TransientNode {
+func (b *Builder) MatchClauseRightDoubleArrow(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchClauseNode)
 	return b.child(n, 2)
 }
 
 // MatchClauseBlockStatement returns slot 3 of a transient MatchClauseNode.
-func (b *Builder) MatchClauseBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) MatchClauseBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchClauseNode)
 	return b.child(n, 3)
 }
 
 // MatchGuardIfKeyword returns slot 0 of a transient MatchGuardNode.
-func (b *Builder) MatchGuardIfKeyword(n TransientNode) TransientNode {
+func (b *Builder) MatchGuardIfKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchGuardNode)
 	return b.child(n, 0)
 }
 
 // MatchGuardExpression returns slot 1 of a transient MatchGuardNode.
-func (b *Builder) MatchGuardExpression(n TransientNode) TransientNode {
+func (b *Builder) MatchGuardExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMatchGuardNode)
 	return b.child(n, 1)
 }
 
 // DistinctTypeDescriptorDistinctKeyword returns slot 0 of a transient DistinctTypeDescriptorNode.
-func (b *Builder) DistinctTypeDescriptorDistinctKeyword(n TransientNode) TransientNode {
+func (b *Builder) DistinctTypeDescriptorDistinctKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDistinctTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // DistinctTypeDescriptorTypeDescriptor returns slot 1 of a transient DistinctTypeDescriptorNode.
-func (b *Builder) DistinctTypeDescriptorTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) DistinctTypeDescriptorTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDistinctTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ListMatchPatternOpenBracket returns slot 0 of a transient ListMatchPatternNode.
-func (b *Builder) ListMatchPatternOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) ListMatchPatternOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListMatchPatternNode)
 	return b.child(n, 0)
 }
 
 // ListMatchPatternMatchPatterns returns slot 1 of a transient ListMatchPatternNode.
-func (b *Builder) ListMatchPatternMatchPatterns(n TransientNode) TransientNode {
+func (b *Builder) ListMatchPatternMatchPatterns(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListMatchPatternNode)
 	return b.child(n, 1)
 }
 
 // ListMatchPatternCloseBracket returns slot 2 of a transient ListMatchPatternNode.
-func (b *Builder) ListMatchPatternCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) ListMatchPatternCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeListMatchPatternNode)
 	return b.child(n, 2)
 }
 
 // RestMatchPatternEllipsisToken returns slot 0 of a transient RestMatchPatternNode.
-func (b *Builder) RestMatchPatternEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) RestMatchPatternEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestMatchPatternNode)
 	return b.child(n, 0)
 }
 
 // RestMatchPatternVarKeywordToken returns slot 1 of a transient RestMatchPatternNode.
-func (b *Builder) RestMatchPatternVarKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) RestMatchPatternVarKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestMatchPatternNode)
 	return b.child(n, 1)
 }
 
 // RestMatchPatternVariableName returns slot 2 of a transient RestMatchPatternNode.
-func (b *Builder) RestMatchPatternVariableName(n TransientNode) TransientNode {
+func (b *Builder) RestMatchPatternVariableName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRestMatchPatternNode)
 	return b.child(n, 2)
 }
 
 // MappingMatchPatternOpenBraceToken returns slot 0 of a transient MappingMatchPatternNode.
-func (b *Builder) MappingMatchPatternOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) MappingMatchPatternOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingMatchPatternNode)
 	return b.child(n, 0)
 }
 
 // MappingMatchPatternFieldMatchPatterns returns slot 1 of a transient MappingMatchPatternNode.
-func (b *Builder) MappingMatchPatternFieldMatchPatterns(n TransientNode) TransientNode {
+func (b *Builder) MappingMatchPatternFieldMatchPatterns(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingMatchPatternNode)
 	return b.child(n, 1)
 }
 
 // MappingMatchPatternCloseBraceToken returns slot 2 of a transient MappingMatchPatternNode.
-func (b *Builder) MappingMatchPatternCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) MappingMatchPatternCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMappingMatchPatternNode)
 	return b.child(n, 2)
 }
 
 // FieldMatchPatternFieldNameNode returns slot 0 of a transient FieldMatchPatternNode.
-func (b *Builder) FieldMatchPatternFieldNameNode(n TransientNode) TransientNode {
+func (b *Builder) FieldMatchPatternFieldNameNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldMatchPatternNode)
 	return b.child(n, 0)
 }
 
 // FieldMatchPatternColonToken returns slot 1 of a transient FieldMatchPatternNode.
-func (b *Builder) FieldMatchPatternColonToken(n TransientNode) TransientNode {
+func (b *Builder) FieldMatchPatternColonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldMatchPatternNode)
 	return b.child(n, 1)
 }
 
 // FieldMatchPatternMatchPattern returns slot 2 of a transient FieldMatchPatternNode.
-func (b *Builder) FieldMatchPatternMatchPattern(n TransientNode) TransientNode {
+func (b *Builder) FieldMatchPatternMatchPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeFieldMatchPatternNode)
 	return b.child(n, 2)
 }
 
 // ErrorMatchPatternErrorKeyword returns slot 0 of a transient ErrorMatchPatternNode.
-func (b *Builder) ErrorMatchPatternErrorKeyword(n TransientNode) TransientNode {
+func (b *Builder) ErrorMatchPatternErrorKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorMatchPatternNode)
 	return b.child(n, 0)
 }
 
 // ErrorMatchPatternTypeReference returns slot 1 of a transient ErrorMatchPatternNode.
-func (b *Builder) ErrorMatchPatternTypeReference(n TransientNode) TransientNode {
+func (b *Builder) ErrorMatchPatternTypeReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorMatchPatternNode)
 	return b.child(n, 1)
 }
 
 // ErrorMatchPatternOpenParenthesisToken returns slot 2 of a transient ErrorMatchPatternNode.
-func (b *Builder) ErrorMatchPatternOpenParenthesisToken(n TransientNode) TransientNode {
+func (b *Builder) ErrorMatchPatternOpenParenthesisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorMatchPatternNode)
 	return b.child(n, 2)
 }
 
 // ErrorMatchPatternArgListMatchPatternNode returns slot 3 of a transient ErrorMatchPatternNode.
-func (b *Builder) ErrorMatchPatternArgListMatchPatternNode(n TransientNode) TransientNode {
+func (b *Builder) ErrorMatchPatternArgListMatchPatternNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorMatchPatternNode)
 	return b.child(n, 3)
 }
 
 // ErrorMatchPatternCloseParenthesisToken returns slot 4 of a transient ErrorMatchPatternNode.
-func (b *Builder) ErrorMatchPatternCloseParenthesisToken(n TransientNode) TransientNode {
+func (b *Builder) ErrorMatchPatternCloseParenthesisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorMatchPatternNode)
 	return b.child(n, 4)
 }
 
 // NamedArgMatchPatternIdentifier returns slot 0 of a transient NamedArgMatchPatternNode.
-func (b *Builder) NamedArgMatchPatternIdentifier(n TransientNode) TransientNode {
+func (b *Builder) NamedArgMatchPatternIdentifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgMatchPatternNode)
 	return b.child(n, 0)
 }
 
 // NamedArgMatchPatternEqualToken returns slot 1 of a transient NamedArgMatchPatternNode.
-func (b *Builder) NamedArgMatchPatternEqualToken(n TransientNode) TransientNode {
+func (b *Builder) NamedArgMatchPatternEqualToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgMatchPatternNode)
 	return b.child(n, 1)
 }
 
 // NamedArgMatchPatternMatchPattern returns slot 2 of a transient NamedArgMatchPatternNode.
-func (b *Builder) NamedArgMatchPatternMatchPattern(n TransientNode) TransientNode {
+func (b *Builder) NamedArgMatchPatternMatchPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNamedArgMatchPatternNode)
 	return b.child(n, 2)
 }
 
 // MarkdownDocumentationDocumentationLines returns slot 0 of a transient MarkdownDocumentationNode.
-func (b *Builder) MarkdownDocumentationDocumentationLines(n TransientNode) TransientNode {
+func (b *Builder) MarkdownDocumentationDocumentationLines(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownDocumentationNode)
 	return b.child(n, 0)
 }
 
 // MarkdownDocumentationLineHashToken returns slot 0 of a transient MarkdownDocumentationLineNode.
-func (b *Builder) MarkdownDocumentationLineHashToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownDocumentationLineHashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownDocumentationLineNode)
 	return b.child(n, 0)
 }
 
 // MarkdownDocumentationLineDocumentElements returns slot 1 of a transient MarkdownDocumentationLineNode.
-func (b *Builder) MarkdownDocumentationLineDocumentElements(n TransientNode) TransientNode {
+func (b *Builder) MarkdownDocumentationLineDocumentElements(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownDocumentationLineNode)
 	return b.child(n, 1)
 }
 
 // MarkdownParameterDocumentationLineHashToken returns slot 0 of a transient MarkdownParameterDocumentationLineNode.
-func (b *Builder) MarkdownParameterDocumentationLineHashToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownParameterDocumentationLineHashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownParameterDocumentationLineNode)
 	return b.child(n, 0)
 }
 
 // MarkdownParameterDocumentationLinePlusToken returns slot 1 of a transient MarkdownParameterDocumentationLineNode.
-func (b *Builder) MarkdownParameterDocumentationLinePlusToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownParameterDocumentationLinePlusToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownParameterDocumentationLineNode)
 	return b.child(n, 1)
 }
 
 // MarkdownParameterDocumentationLineParameterName returns slot 2 of a transient MarkdownParameterDocumentationLineNode.
-func (b *Builder) MarkdownParameterDocumentationLineParameterName(n TransientNode) TransientNode {
+func (b *Builder) MarkdownParameterDocumentationLineParameterName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownParameterDocumentationLineNode)
 	return b.child(n, 2)
 }
 
 // MarkdownParameterDocumentationLineMinusToken returns slot 3 of a transient MarkdownParameterDocumentationLineNode.
-func (b *Builder) MarkdownParameterDocumentationLineMinusToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownParameterDocumentationLineMinusToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownParameterDocumentationLineNode)
 	return b.child(n, 3)
 }
 
 // MarkdownParameterDocumentationLineDocumentElements returns slot 4 of a transient MarkdownParameterDocumentationLineNode.
-func (b *Builder) MarkdownParameterDocumentationLineDocumentElements(n TransientNode) TransientNode {
+func (b *Builder) MarkdownParameterDocumentationLineDocumentElements(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownParameterDocumentationLineNode)
 	return b.child(n, 4)
 }
 
 // BallerinaNameReferenceReferenceType returns slot 0 of a transient BallerinaNameReferenceNode.
-func (b *Builder) BallerinaNameReferenceReferenceType(n TransientNode) TransientNode {
+func (b *Builder) BallerinaNameReferenceReferenceType(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBallerinaNameReferenceNode)
 	return b.child(n, 0)
 }
 
 // BallerinaNameReferenceStartBacktick returns slot 1 of a transient BallerinaNameReferenceNode.
-func (b *Builder) BallerinaNameReferenceStartBacktick(n TransientNode) TransientNode {
+func (b *Builder) BallerinaNameReferenceStartBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBallerinaNameReferenceNode)
 	return b.child(n, 1)
 }
 
 // BallerinaNameReferenceNameReference returns slot 2 of a transient BallerinaNameReferenceNode.
-func (b *Builder) BallerinaNameReferenceNameReference(n TransientNode) TransientNode {
+func (b *Builder) BallerinaNameReferenceNameReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBallerinaNameReferenceNode)
 	return b.child(n, 2)
 }
 
 // BallerinaNameReferenceEndBacktick returns slot 3 of a transient BallerinaNameReferenceNode.
-func (b *Builder) BallerinaNameReferenceEndBacktick(n TransientNode) TransientNode {
+func (b *Builder) BallerinaNameReferenceEndBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeBallerinaNameReferenceNode)
 	return b.child(n, 3)
 }
 
 // InlineCodeReferenceStartBacktick returns slot 0 of a transient InlineCodeReferenceNode.
-func (b *Builder) InlineCodeReferenceStartBacktick(n TransientNode) TransientNode {
+func (b *Builder) InlineCodeReferenceStartBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInlineCodeReferenceNode)
 	return b.child(n, 0)
 }
 
 // InlineCodeReferenceCodeReference returns slot 1 of a transient InlineCodeReferenceNode.
-func (b *Builder) InlineCodeReferenceCodeReference(n TransientNode) TransientNode {
+func (b *Builder) InlineCodeReferenceCodeReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInlineCodeReferenceNode)
 	return b.child(n, 1)
 }
 
 // InlineCodeReferenceEndBacktick returns slot 2 of a transient InlineCodeReferenceNode.
-func (b *Builder) InlineCodeReferenceEndBacktick(n TransientNode) TransientNode {
+func (b *Builder) InlineCodeReferenceEndBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeInlineCodeReferenceNode)
 	return b.child(n, 2)
 }
 
 // MarkdownCodeBlockStartLineHashToken returns slot 0 of a transient MarkdownCodeBlockNode.
-func (b *Builder) MarkdownCodeBlockStartLineHashToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeBlockStartLineHashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeBlockNode)
 	return b.child(n, 0)
 }
 
 // MarkdownCodeBlockStartBacktick returns slot 1 of a transient MarkdownCodeBlockNode.
-func (b *Builder) MarkdownCodeBlockStartBacktick(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeBlockStartBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeBlockNode)
 	return b.child(n, 1)
 }
 
 // MarkdownCodeBlockLangAttribute returns slot 2 of a transient MarkdownCodeBlockNode.
-func (b *Builder) MarkdownCodeBlockLangAttribute(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeBlockLangAttribute(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeBlockNode)
 	return b.child(n, 2)
 }
 
 // MarkdownCodeBlockCodeLines returns slot 3 of a transient MarkdownCodeBlockNode.
-func (b *Builder) MarkdownCodeBlockCodeLines(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeBlockCodeLines(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeBlockNode)
 	return b.child(n, 3)
 }
 
 // MarkdownCodeBlockEndLineHashToken returns slot 4 of a transient MarkdownCodeBlockNode.
-func (b *Builder) MarkdownCodeBlockEndLineHashToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeBlockEndLineHashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeBlockNode)
 	return b.child(n, 4)
 }
 
 // MarkdownCodeBlockEndBacktick returns slot 5 of a transient MarkdownCodeBlockNode.
-func (b *Builder) MarkdownCodeBlockEndBacktick(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeBlockEndBacktick(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeBlockNode)
 	return b.child(n, 5)
 }
 
 // MarkdownCodeLineHashToken returns slot 0 of a transient MarkdownCodeLineNode.
-func (b *Builder) MarkdownCodeLineHashToken(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeLineHashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeLineNode)
 	return b.child(n, 0)
 }
 
 // MarkdownCodeLineCodeDescription returns slot 1 of a transient MarkdownCodeLineNode.
-func (b *Builder) MarkdownCodeLineCodeDescription(n TransientNode) TransientNode {
+func (b *Builder) MarkdownCodeLineCodeDescription(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMarkdownCodeLineNode)
 	return b.child(n, 1)
 }
 
 // OrderByClauseOrderKeyword returns slot 0 of a transient OrderByClauseNode.
-func (b *Builder) OrderByClauseOrderKeyword(n TransientNode) TransientNode {
+func (b *Builder) OrderByClauseOrderKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOrderByClauseNode)
 	return b.child(n, 0)
 }
 
 // OrderByClauseByKeyword returns slot 1 of a transient OrderByClauseNode.
-func (b *Builder) OrderByClauseByKeyword(n TransientNode) TransientNode {
+func (b *Builder) OrderByClauseByKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOrderByClauseNode)
 	return b.child(n, 1)
 }
 
 // OrderByClauseOrderKey returns slot 2 of a transient OrderByClauseNode.
-func (b *Builder) OrderByClauseOrderKey(n TransientNode) TransientNode {
+func (b *Builder) OrderByClauseOrderKey(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOrderByClauseNode)
 	return b.child(n, 2)
 }
 
 // OrderKeyExpression returns slot 0 of a transient OrderKeyNode.
-func (b *Builder) OrderKeyExpression(n TransientNode) TransientNode {
+func (b *Builder) OrderKeyExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOrderKeyNode)
 	return b.child(n, 0)
 }
 
 // OrderKeyOrderDirection returns slot 1 of a transient OrderKeyNode.
-func (b *Builder) OrderKeyOrderDirection(n TransientNode) TransientNode {
+func (b *Builder) OrderKeyOrderDirection(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOrderKeyNode)
 	return b.child(n, 1)
 }
 
 // GroupByClauseGroupKeyword returns slot 0 of a transient GroupByClauseNode.
-func (b *Builder) GroupByClauseGroupKeyword(n TransientNode) TransientNode {
+func (b *Builder) GroupByClauseGroupKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupByClauseNode)
 	return b.child(n, 0)
 }
 
 // GroupByClauseByKeyword returns slot 1 of a transient GroupByClauseNode.
-func (b *Builder) GroupByClauseByKeyword(n TransientNode) TransientNode {
+func (b *Builder) GroupByClauseByKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupByClauseNode)
 	return b.child(n, 1)
 }
 
 // GroupByClauseGroupingKey returns slot 2 of a transient GroupByClauseNode.
-func (b *Builder) GroupByClauseGroupingKey(n TransientNode) TransientNode {
+func (b *Builder) GroupByClauseGroupingKey(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupByClauseNode)
 	return b.child(n, 2)
 }
 
 // GroupingKeyVarDeclarationTypeDescriptor returns slot 0 of a transient GroupingKeyVarDeclarationNode.
-func (b *Builder) GroupingKeyVarDeclarationTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) GroupingKeyVarDeclarationTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupingKeyVarDeclarationNode)
 	return b.child(n, 0)
 }
 
 // GroupingKeyVarDeclarationSimpleBindingPattern returns slot 1 of a transient GroupingKeyVarDeclarationNode.
-func (b *Builder) GroupingKeyVarDeclarationSimpleBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) GroupingKeyVarDeclarationSimpleBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupingKeyVarDeclarationNode)
 	return b.child(n, 1)
 }
 
 // GroupingKeyVarDeclarationEqualsToken returns slot 2 of a transient GroupingKeyVarDeclarationNode.
-func (b *Builder) GroupingKeyVarDeclarationEqualsToken(n TransientNode) TransientNode {
+func (b *Builder) GroupingKeyVarDeclarationEqualsToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupingKeyVarDeclarationNode)
 	return b.child(n, 2)
 }
 
 // GroupingKeyVarDeclarationExpression returns slot 3 of a transient GroupingKeyVarDeclarationNode.
-func (b *Builder) GroupingKeyVarDeclarationExpression(n TransientNode) TransientNode {
+func (b *Builder) GroupingKeyVarDeclarationExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeGroupingKeyVarDeclarationNode)
 	return b.child(n, 3)
 }
 
 // OnFailClauseOnKeyword returns slot 0 of a transient OnFailClauseNode.
-func (b *Builder) OnFailClauseOnKeyword(n TransientNode) TransientNode {
+func (b *Builder) OnFailClauseOnKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnFailClauseNode)
 	return b.child(n, 0)
 }
 
 // OnFailClauseFailKeyword returns slot 1 of a transient OnFailClauseNode.
-func (b *Builder) OnFailClauseFailKeyword(n TransientNode) TransientNode {
+func (b *Builder) OnFailClauseFailKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnFailClauseNode)
 	return b.child(n, 1)
 }
 
 // OnFailClauseTypedBindingPattern returns slot 2 of a transient OnFailClauseNode.
-func (b *Builder) OnFailClauseTypedBindingPattern(n TransientNode) TransientNode {
+func (b *Builder) OnFailClauseTypedBindingPattern(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnFailClauseNode)
 	return b.child(n, 2)
 }
 
 // OnFailClauseBlockStatement returns slot 3 of a transient OnFailClauseNode.
-func (b *Builder) OnFailClauseBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) OnFailClauseBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeOnFailClauseNode)
 	return b.child(n, 3)
 }
 
 // DoStatementDoKeyword returns slot 0 of a transient DoStatementNode.
-func (b *Builder) DoStatementDoKeyword(n TransientNode) TransientNode {
+func (b *Builder) DoStatementDoKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDoStatementNode)
 	return b.child(n, 0)
 }
 
 // DoStatementBlockStatement returns slot 1 of a transient DoStatementNode.
-func (b *Builder) DoStatementBlockStatement(n TransientNode) TransientNode {
+func (b *Builder) DoStatementBlockStatement(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDoStatementNode)
 	return b.child(n, 1)
 }
 
 // DoStatementOnFailClause returns slot 2 of a transient DoStatementNode.
-func (b *Builder) DoStatementOnFailClause(n TransientNode) TransientNode {
+func (b *Builder) DoStatementOnFailClause(n Ref) Ref {
 	assertBuilderType(n, cst.TypeDoStatementNode)
 	return b.child(n, 2)
 }
 
 // ClassDefinitionMetadata returns slot 0 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionMetadata(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionMetadata(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 0)
 }
 
 // ClassDefinitionVisibilityQualifier returns slot 1 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionVisibilityQualifier(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionVisibilityQualifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 1)
 }
 
 // ClassDefinitionClassTypeQualifiers returns slot 2 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionClassTypeQualifiers(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionClassTypeQualifiers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 2)
 }
 
 // ClassDefinitionClassKeyword returns slot 3 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionClassKeyword(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionClassKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 3)
 }
 
 // ClassDefinitionClassName returns slot 4 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionClassName(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionClassName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 4)
 }
 
 // ClassDefinitionOpenBrace returns slot 5 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionOpenBrace(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionOpenBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 5)
 }
 
 // ClassDefinitionMembers returns slot 6 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionMembers(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionMembers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 6)
 }
 
 // ClassDefinitionCloseBrace returns slot 7 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionCloseBrace(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionCloseBrace(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 7)
 }
 
 // ClassDefinitionSemicolonToken returns slot 8 of a transient ClassDefinitionNode.
-func (b *Builder) ClassDefinitionSemicolonToken(n TransientNode) TransientNode {
+func (b *Builder) ClassDefinitionSemicolonToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClassDefinitionNode)
 	return b.child(n, 8)
 }
 
 // ResourcePathParameterOpenBracketToken returns slot 0 of a transient ResourcePathParameterNode.
-func (b *Builder) ResourcePathParameterOpenBracketToken(n TransientNode) TransientNode {
+func (b *Builder) ResourcePathParameterOpenBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourcePathParameterNode)
 	return b.child(n, 0)
 }
 
 // ResourcePathParameterAnnotations returns slot 1 of a transient ResourcePathParameterNode.
-func (b *Builder) ResourcePathParameterAnnotations(n TransientNode) TransientNode {
+func (b *Builder) ResourcePathParameterAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourcePathParameterNode)
 	return b.child(n, 1)
 }
 
 // ResourcePathParameterTypeDescriptor returns slot 2 of a transient ResourcePathParameterNode.
-func (b *Builder) ResourcePathParameterTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) ResourcePathParameterTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourcePathParameterNode)
 	return b.child(n, 2)
 }
 
 // ResourcePathParameterEllipsisToken returns slot 3 of a transient ResourcePathParameterNode.
-func (b *Builder) ResourcePathParameterEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) ResourcePathParameterEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourcePathParameterNode)
 	return b.child(n, 3)
 }
 
 // ResourcePathParameterParamName returns slot 4 of a transient ResourcePathParameterNode.
-func (b *Builder) ResourcePathParameterParamName(n TransientNode) TransientNode {
+func (b *Builder) ResourcePathParameterParamName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourcePathParameterNode)
 	return b.child(n, 4)
 }
 
 // ResourcePathParameterCloseBracketToken returns slot 5 of a transient ResourcePathParameterNode.
-func (b *Builder) ResourcePathParameterCloseBracketToken(n TransientNode) TransientNode {
+func (b *Builder) ResourcePathParameterCloseBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourcePathParameterNode)
 	return b.child(n, 5)
 }
 
 // RequiredExpressionQuestionMarkToken returns slot 0 of a transient RequiredExpressionNode.
-func (b *Builder) RequiredExpressionQuestionMarkToken(n TransientNode) TransientNode {
+func (b *Builder) RequiredExpressionQuestionMarkToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeRequiredExpressionNode)
 	return b.child(n, 0)
 }
 
 // ErrorConstructorExpressionErrorKeyword returns slot 0 of a transient ErrorConstructorExpressionNode.
-func (b *Builder) ErrorConstructorExpressionErrorKeyword(n TransientNode) TransientNode {
+func (b *Builder) ErrorConstructorExpressionErrorKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorConstructorExpressionNode)
 	return b.child(n, 0)
 }
 
 // ErrorConstructorExpressionTypeReference returns slot 1 of a transient ErrorConstructorExpressionNode.
-func (b *Builder) ErrorConstructorExpressionTypeReference(n TransientNode) TransientNode {
+func (b *Builder) ErrorConstructorExpressionTypeReference(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorConstructorExpressionNode)
 	return b.child(n, 1)
 }
 
 // ErrorConstructorExpressionOpenParenToken returns slot 2 of a transient ErrorConstructorExpressionNode.
-func (b *Builder) ErrorConstructorExpressionOpenParenToken(n TransientNode) TransientNode {
+func (b *Builder) ErrorConstructorExpressionOpenParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorConstructorExpressionNode)
 	return b.child(n, 2)
 }
 
 // ErrorConstructorExpressionArguments returns slot 3 of a transient ErrorConstructorExpressionNode.
-func (b *Builder) ErrorConstructorExpressionArguments(n TransientNode) TransientNode {
+func (b *Builder) ErrorConstructorExpressionArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorConstructorExpressionNode)
 	return b.child(n, 3)
 }
 
 // ErrorConstructorExpressionCloseParenToken returns slot 4 of a transient ErrorConstructorExpressionNode.
-func (b *Builder) ErrorConstructorExpressionCloseParenToken(n TransientNode) TransientNode {
+func (b *Builder) ErrorConstructorExpressionCloseParenToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeErrorConstructorExpressionNode)
 	return b.child(n, 4)
 }
 
 // ParameterizedTypeDescriptorKeywordToken returns slot 0 of a transient ParameterizedTypeDescriptorNode.
-func (b *Builder) ParameterizedTypeDescriptorKeywordToken(n TransientNode) TransientNode {
+func (b *Builder) ParameterizedTypeDescriptorKeywordToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParameterizedTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // ParameterizedTypeDescriptorTypeParamNode returns slot 1 of a transient ParameterizedTypeDescriptorNode.
-func (b *Builder) ParameterizedTypeDescriptorTypeParamNode(n TransientNode) TransientNode {
+func (b *Builder) ParameterizedTypeDescriptorTypeParamNode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeParameterizedTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // SpreadMemberEllipsis returns slot 0 of a transient SpreadMemberNode.
-func (b *Builder) SpreadMemberEllipsis(n TransientNode) TransientNode {
+func (b *Builder) SpreadMemberEllipsis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpreadMemberNode)
 	return b.child(n, 0)
 }
 
 // SpreadMemberExpression returns slot 1 of a transient SpreadMemberNode.
-func (b *Builder) SpreadMemberExpression(n TransientNode) TransientNode {
+func (b *Builder) SpreadMemberExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeSpreadMemberNode)
 	return b.child(n, 1)
 }
 
 // ClientResourceAccessActionExpression returns slot 0 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionExpression(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 0)
 }
 
 // ClientResourceAccessActionRightArrowToken returns slot 1 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionRightArrowToken(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionRightArrowToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 1)
 }
 
 // ClientResourceAccessActionSlashToken returns slot 2 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionSlashToken(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 2)
 }
 
 // ClientResourceAccessActionResourceAccessPath returns slot 3 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionResourceAccessPath(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionResourceAccessPath(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 3)
 }
 
 // ClientResourceAccessActionDotToken returns slot 4 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionDotToken(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionDotToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 4)
 }
 
 // ClientResourceAccessActionMethodName returns slot 5 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionMethodName(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionMethodName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 5)
 }
 
 // ClientResourceAccessActionArguments returns slot 6 of a transient ClientResourceAccessActionNode.
-func (b *Builder) ClientResourceAccessActionArguments(n TransientNode) TransientNode {
+func (b *Builder) ClientResourceAccessActionArguments(n Ref) Ref {
 	assertBuilderType(n, cst.TypeClientResourceAccessActionNode)
 	return b.child(n, 6)
 }
 
 // ComputedResourceAccessSegmentOpenBracketToken returns slot 0 of a transient ComputedResourceAccessSegmentNode.
-func (b *Builder) ComputedResourceAccessSegmentOpenBracketToken(n TransientNode) TransientNode {
+func (b *Builder) ComputedResourceAccessSegmentOpenBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedResourceAccessSegmentNode)
 	return b.child(n, 0)
 }
 
 // ComputedResourceAccessSegmentExpression returns slot 1 of a transient ComputedResourceAccessSegmentNode.
-func (b *Builder) ComputedResourceAccessSegmentExpression(n TransientNode) TransientNode {
+func (b *Builder) ComputedResourceAccessSegmentExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedResourceAccessSegmentNode)
 	return b.child(n, 1)
 }
 
 // ComputedResourceAccessSegmentCloseBracketToken returns slot 2 of a transient ComputedResourceAccessSegmentNode.
-func (b *Builder) ComputedResourceAccessSegmentCloseBracketToken(n TransientNode) TransientNode {
+func (b *Builder) ComputedResourceAccessSegmentCloseBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeComputedResourceAccessSegmentNode)
 	return b.child(n, 2)
 }
 
 // ResourceAccessRestSegmentOpenBracketToken returns slot 0 of a transient ResourceAccessRestSegmentNode.
-func (b *Builder) ResourceAccessRestSegmentOpenBracketToken(n TransientNode) TransientNode {
+func (b *Builder) ResourceAccessRestSegmentOpenBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourceAccessRestSegmentNode)
 	return b.child(n, 0)
 }
 
 // ResourceAccessRestSegmentEllipsisToken returns slot 1 of a transient ResourceAccessRestSegmentNode.
-func (b *Builder) ResourceAccessRestSegmentEllipsisToken(n TransientNode) TransientNode {
+func (b *Builder) ResourceAccessRestSegmentEllipsisToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourceAccessRestSegmentNode)
 	return b.child(n, 1)
 }
 
 // ResourceAccessRestSegmentExpression returns slot 2 of a transient ResourceAccessRestSegmentNode.
-func (b *Builder) ResourceAccessRestSegmentExpression(n TransientNode) TransientNode {
+func (b *Builder) ResourceAccessRestSegmentExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourceAccessRestSegmentNode)
 	return b.child(n, 2)
 }
 
 // ResourceAccessRestSegmentCloseBracketToken returns slot 3 of a transient ResourceAccessRestSegmentNode.
-func (b *Builder) ResourceAccessRestSegmentCloseBracketToken(n TransientNode) TransientNode {
+func (b *Builder) ResourceAccessRestSegmentCloseBracketToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeResourceAccessRestSegmentNode)
 	return b.child(n, 3)
 }
 
 // ReSequenceReTerm returns slot 0 of a transient ReSequenceNode.
-func (b *Builder) ReSequenceReTerm(n TransientNode) TransientNode {
+func (b *Builder) ReSequenceReTerm(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReSequenceNode)
 	return b.child(n, 0)
 }
 
 // ReAtomQuantifierReAtom returns slot 0 of a transient ReAtomQuantifierNode.
-func (b *Builder) ReAtomQuantifierReAtom(n TransientNode) TransientNode {
+func (b *Builder) ReAtomQuantifierReAtom(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReAtomQuantifierNode)
 	return b.child(n, 0)
 }
 
 // ReAtomQuantifierReQuantifier returns slot 1 of a transient ReAtomQuantifierNode.
-func (b *Builder) ReAtomQuantifierReQuantifier(n TransientNode) TransientNode {
+func (b *Builder) ReAtomQuantifierReQuantifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReAtomQuantifierNode)
 	return b.child(n, 1)
 }
 
 // ReAtomCharOrEscapeReAtomCharOrEscape returns slot 0 of a transient ReAtomCharOrEscapeNode.
-func (b *Builder) ReAtomCharOrEscapeReAtomCharOrEscape(n TransientNode) TransientNode {
+func (b *Builder) ReAtomCharOrEscapeReAtomCharOrEscape(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReAtomCharOrEscapeNode)
 	return b.child(n, 0)
 }
 
 // ReQuoteEscapeSlashToken returns slot 0 of a transient ReQuoteEscapeNode.
-func (b *Builder) ReQuoteEscapeSlashToken(n TransientNode) TransientNode {
+func (b *Builder) ReQuoteEscapeSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReQuoteEscapeNode)
 	return b.child(n, 0)
 }
 
 // ReQuoteEscapeReSyntaxChar returns slot 1 of a transient ReQuoteEscapeNode.
-func (b *Builder) ReQuoteEscapeReSyntaxChar(n TransientNode) TransientNode {
+func (b *Builder) ReQuoteEscapeReSyntaxChar(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReQuoteEscapeNode)
 	return b.child(n, 1)
 }
 
 // ReSimpleCharClassEscapeSlashToken returns slot 0 of a transient ReSimpleCharClassEscapeNode.
-func (b *Builder) ReSimpleCharClassEscapeSlashToken(n TransientNode) TransientNode {
+func (b *Builder) ReSimpleCharClassEscapeSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReSimpleCharClassEscapeNode)
 	return b.child(n, 0)
 }
 
 // ReSimpleCharClassEscapeReSimpleCharClassCode returns slot 1 of a transient ReSimpleCharClassEscapeNode.
-func (b *Builder) ReSimpleCharClassEscapeReSimpleCharClassCode(n TransientNode) TransientNode {
+func (b *Builder) ReSimpleCharClassEscapeReSimpleCharClassCode(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReSimpleCharClassEscapeNode)
 	return b.child(n, 1)
 }
 
 // ReUnicodePropertyEscapeSlashToken returns slot 0 of a transient ReUnicodePropertyEscapeNode.
-func (b *Builder) ReUnicodePropertyEscapeSlashToken(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodePropertyEscapeSlashToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodePropertyEscapeNode)
 	return b.child(n, 0)
 }
 
 // ReUnicodePropertyEscapeProperty returns slot 1 of a transient ReUnicodePropertyEscapeNode.
-func (b *Builder) ReUnicodePropertyEscapeProperty(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodePropertyEscapeProperty(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodePropertyEscapeNode)
 	return b.child(n, 1)
 }
 
 // ReUnicodePropertyEscapeOpenBraceToken returns slot 2 of a transient ReUnicodePropertyEscapeNode.
-func (b *Builder) ReUnicodePropertyEscapeOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodePropertyEscapeOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodePropertyEscapeNode)
 	return b.child(n, 2)
 }
 
 // ReUnicodePropertyEscapeReUnicodeProperty returns slot 3 of a transient ReUnicodePropertyEscapeNode.
-func (b *Builder) ReUnicodePropertyEscapeReUnicodeProperty(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodePropertyEscapeReUnicodeProperty(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodePropertyEscapeNode)
 	return b.child(n, 3)
 }
 
 // ReUnicodePropertyEscapeCloseBraceToken returns slot 4 of a transient ReUnicodePropertyEscapeNode.
-func (b *Builder) ReUnicodePropertyEscapeCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodePropertyEscapeCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodePropertyEscapeNode)
 	return b.child(n, 4)
 }
 
 // ReUnicodeScriptScriptStart returns slot 0 of a transient ReUnicodeScriptNode.
-func (b *Builder) ReUnicodeScriptScriptStart(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodeScriptScriptStart(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodeScriptNode)
 	return b.child(n, 0)
 }
 
 // ReUnicodeScriptReUnicodePropertyValue returns slot 1 of a transient ReUnicodeScriptNode.
-func (b *Builder) ReUnicodeScriptReUnicodePropertyValue(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodeScriptReUnicodePropertyValue(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodeScriptNode)
 	return b.child(n, 1)
 }
 
 // ReUnicodeGeneralCategoryCategoryStart returns slot 0 of a transient ReUnicodeGeneralCategoryNode.
-func (b *Builder) ReUnicodeGeneralCategoryCategoryStart(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodeGeneralCategoryCategoryStart(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodeGeneralCategoryNode)
 	return b.child(n, 0)
 }
 
 // ReUnicodeGeneralCategoryReUnicodeGeneralCategoryName returns slot 1 of a transient ReUnicodeGeneralCategoryNode.
-func (b *Builder) ReUnicodeGeneralCategoryReUnicodeGeneralCategoryName(n TransientNode) TransientNode {
+func (b *Builder) ReUnicodeGeneralCategoryReUnicodeGeneralCategoryName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReUnicodeGeneralCategoryNode)
 	return b.child(n, 1)
 }
 
 // ReCharacterClassOpenBracket returns slot 0 of a transient ReCharacterClassNode.
-func (b *Builder) ReCharacterClassOpenBracket(n TransientNode) TransientNode {
+func (b *Builder) ReCharacterClassOpenBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharacterClassNode)
 	return b.child(n, 0)
 }
 
 // ReCharacterClassNegation returns slot 1 of a transient ReCharacterClassNode.
-func (b *Builder) ReCharacterClassNegation(n TransientNode) TransientNode {
+func (b *Builder) ReCharacterClassNegation(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharacterClassNode)
 	return b.child(n, 1)
 }
 
 // ReCharacterClassReCharSet returns slot 2 of a transient ReCharacterClassNode.
-func (b *Builder) ReCharacterClassReCharSet(n TransientNode) TransientNode {
+func (b *Builder) ReCharacterClassReCharSet(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharacterClassNode)
 	return b.child(n, 2)
 }
 
 // ReCharacterClassCloseBracket returns slot 3 of a transient ReCharacterClassNode.
-func (b *Builder) ReCharacterClassCloseBracket(n TransientNode) TransientNode {
+func (b *Builder) ReCharacterClassCloseBracket(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharacterClassNode)
 	return b.child(n, 3)
 }
 
 // ReCharSetRangeWithReCharSetReCharSetRange returns slot 0 of a transient ReCharSetRangeWithReCharSetNode.
-func (b *Builder) ReCharSetRangeWithReCharSetReCharSetRange(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeWithReCharSetReCharSetRange(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeWithReCharSetNode)
 	return b.child(n, 0)
 }
 
 // ReCharSetRangeWithReCharSetReCharSet returns slot 1 of a transient ReCharSetRangeWithReCharSetNode.
-func (b *Builder) ReCharSetRangeWithReCharSetReCharSet(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeWithReCharSetReCharSet(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeWithReCharSetNode)
 	return b.child(n, 1)
 }
 
 // ReCharSetRangeLhsReCharSetAtom returns slot 0 of a transient ReCharSetRangeNode.
-func (b *Builder) ReCharSetRangeLhsReCharSetAtom(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeLhsReCharSetAtom(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNode)
 	return b.child(n, 0)
 }
 
 // ReCharSetRangeMinusToken returns slot 1 of a transient ReCharSetRangeNode.
-func (b *Builder) ReCharSetRangeMinusToken(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeMinusToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNode)
 	return b.child(n, 1)
 }
 
 // ReCharSetRangeRhsReCharSetAtom returns slot 2 of a transient ReCharSetRangeNode.
-func (b *Builder) ReCharSetRangeRhsReCharSetAtom(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeRhsReCharSetAtom(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNode)
 	return b.child(n, 2)
 }
 
 // ReCharSetAtomWithReCharSetNoDashReCharSetAtom returns slot 0 of a transient ReCharSetAtomWithReCharSetNoDashNode.
-func (b *Builder) ReCharSetAtomWithReCharSetNoDashReCharSetAtom(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetAtomWithReCharSetNoDashReCharSetAtom(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetAtomWithReCharSetNoDashNode)
 	return b.child(n, 0)
 }
 
 // ReCharSetAtomWithReCharSetNoDashReCharSetNoDash returns slot 1 of a transient ReCharSetAtomWithReCharSetNoDashNode.
-func (b *Builder) ReCharSetAtomWithReCharSetNoDashReCharSetNoDash(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetAtomWithReCharSetNoDashReCharSetNoDash(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetAtomWithReCharSetNoDashNode)
 	return b.child(n, 1)
 }
 
 // ReCharSetRangeNoDashWithReCharSetReCharSetRangeNoDash returns slot 0 of a transient ReCharSetRangeNoDashWithReCharSetNode.
-func (b *Builder) ReCharSetRangeNoDashWithReCharSetReCharSetRangeNoDash(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeNoDashWithReCharSetReCharSetRangeNoDash(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNoDashWithReCharSetNode)
 	return b.child(n, 0)
 }
 
 // ReCharSetRangeNoDashWithReCharSetReCharSet returns slot 1 of a transient ReCharSetRangeNoDashWithReCharSetNode.
-func (b *Builder) ReCharSetRangeNoDashWithReCharSetReCharSet(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeNoDashWithReCharSetReCharSet(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNoDashWithReCharSetNode)
 	return b.child(n, 1)
 }
 
 // ReCharSetRangeNoDashReCharSetAtomNoDash returns slot 0 of a transient ReCharSetRangeNoDashNode.
-func (b *Builder) ReCharSetRangeNoDashReCharSetAtomNoDash(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeNoDashReCharSetAtomNoDash(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNoDashNode)
 	return b.child(n, 0)
 }
 
 // ReCharSetRangeNoDashMinusToken returns slot 1 of a transient ReCharSetRangeNoDashNode.
-func (b *Builder) ReCharSetRangeNoDashMinusToken(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeNoDashMinusToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNoDashNode)
 	return b.child(n, 1)
 }
 
 // ReCharSetRangeNoDashReCharSetAtom returns slot 2 of a transient ReCharSetRangeNoDashNode.
-func (b *Builder) ReCharSetRangeNoDashReCharSetAtom(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetRangeNoDashReCharSetAtom(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetRangeNoDashNode)
 	return b.child(n, 2)
 }
 
 // ReCharSetAtomNoDashWithReCharSetNoDashReCharSetAtomNoDash returns slot 0 of a transient ReCharSetAtomNoDashWithReCharSetNoDashNode.
-func (b *Builder) ReCharSetAtomNoDashWithReCharSetNoDashReCharSetAtomNoDash(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetAtomNoDashWithReCharSetNoDashReCharSetAtomNoDash(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetAtomNoDashWithReCharSetNoDashNode)
 	return b.child(n, 0)
 }
 
 // ReCharSetAtomNoDashWithReCharSetNoDashReCharSetNoDash returns slot 1 of a transient ReCharSetAtomNoDashWithReCharSetNoDashNode.
-func (b *Builder) ReCharSetAtomNoDashWithReCharSetNoDashReCharSetNoDash(n TransientNode) TransientNode {
+func (b *Builder) ReCharSetAtomNoDashWithReCharSetNoDashReCharSetNoDash(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCharSetAtomNoDashWithReCharSetNoDashNode)
 	return b.child(n, 1)
 }
 
 // ReCapturingGroupsOpenParenthesis returns slot 0 of a transient ReCapturingGroupsNode.
-func (b *Builder) ReCapturingGroupsOpenParenthesis(n TransientNode) TransientNode {
+func (b *Builder) ReCapturingGroupsOpenParenthesis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCapturingGroupsNode)
 	return b.child(n, 0)
 }
 
 // ReCapturingGroupsReFlagExpression returns slot 1 of a transient ReCapturingGroupsNode.
-func (b *Builder) ReCapturingGroupsReFlagExpression(n TransientNode) TransientNode {
+func (b *Builder) ReCapturingGroupsReFlagExpression(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCapturingGroupsNode)
 	return b.child(n, 1)
 }
 
 // ReCapturingGroupsReSequences returns slot 2 of a transient ReCapturingGroupsNode.
-func (b *Builder) ReCapturingGroupsReSequences(n TransientNode) TransientNode {
+func (b *Builder) ReCapturingGroupsReSequences(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCapturingGroupsNode)
 	return b.child(n, 2)
 }
 
 // ReCapturingGroupsCloseParenthesis returns slot 3 of a transient ReCapturingGroupsNode.
-func (b *Builder) ReCapturingGroupsCloseParenthesis(n TransientNode) TransientNode {
+func (b *Builder) ReCapturingGroupsCloseParenthesis(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReCapturingGroupsNode)
 	return b.child(n, 3)
 }
 
 // ReFlagExpressionQuestionMark returns slot 0 of a transient ReFlagExpressionNode.
-func (b *Builder) ReFlagExpressionQuestionMark(n TransientNode) TransientNode {
+func (b *Builder) ReFlagExpressionQuestionMark(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagExpressionNode)
 	return b.child(n, 0)
 }
 
 // ReFlagExpressionReFlagsOnOff returns slot 1 of a transient ReFlagExpressionNode.
-func (b *Builder) ReFlagExpressionReFlagsOnOff(n TransientNode) TransientNode {
+func (b *Builder) ReFlagExpressionReFlagsOnOff(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagExpressionNode)
 	return b.child(n, 1)
 }
 
 // ReFlagExpressionColon returns slot 2 of a transient ReFlagExpressionNode.
-func (b *Builder) ReFlagExpressionColon(n TransientNode) TransientNode {
+func (b *Builder) ReFlagExpressionColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagExpressionNode)
 	return b.child(n, 2)
 }
 
 // ReFlagsOnOffLhsReFlags returns slot 0 of a transient ReFlagsOnOffNode.
-func (b *Builder) ReFlagsOnOffLhsReFlags(n TransientNode) TransientNode {
+func (b *Builder) ReFlagsOnOffLhsReFlags(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagsOnOffNode)
 	return b.child(n, 0)
 }
 
 // ReFlagsOnOffMinusToken returns slot 1 of a transient ReFlagsOnOffNode.
-func (b *Builder) ReFlagsOnOffMinusToken(n TransientNode) TransientNode {
+func (b *Builder) ReFlagsOnOffMinusToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagsOnOffNode)
 	return b.child(n, 1)
 }
 
 // ReFlagsOnOffRhsReFlags returns slot 2 of a transient ReFlagsOnOffNode.
-func (b *Builder) ReFlagsOnOffRhsReFlags(n TransientNode) TransientNode {
+func (b *Builder) ReFlagsOnOffRhsReFlags(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagsOnOffNode)
 	return b.child(n, 2)
 }
 
 // ReFlagsReFlag returns slot 0 of a transient ReFlagsNode.
-func (b *Builder) ReFlagsReFlag(n TransientNode) TransientNode {
+func (b *Builder) ReFlagsReFlag(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReFlagsNode)
 	return b.child(n, 0)
 }
 
 // ReAssertionReAssertion returns slot 0 of a transient ReAssertionNode.
-func (b *Builder) ReAssertionReAssertion(n TransientNode) TransientNode {
+func (b *Builder) ReAssertionReAssertion(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReAssertionNode)
 	return b.child(n, 0)
 }
 
 // ReQuantifierReBaseQuantifier returns slot 0 of a transient ReQuantifierNode.
-func (b *Builder) ReQuantifierReBaseQuantifier(n TransientNode) TransientNode {
+func (b *Builder) ReQuantifierReBaseQuantifier(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReQuantifierNode)
 	return b.child(n, 0)
 }
 
 // ReQuantifierNonGreedyChar returns slot 1 of a transient ReQuantifierNode.
-func (b *Builder) ReQuantifierNonGreedyChar(n TransientNode) TransientNode {
+func (b *Builder) ReQuantifierNonGreedyChar(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReQuantifierNode)
 	return b.child(n, 1)
 }
 
 // ReBracedQuantifierOpenBraceToken returns slot 0 of a transient ReBracedQuantifierNode.
-func (b *Builder) ReBracedQuantifierOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ReBracedQuantifierOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReBracedQuantifierNode)
 	return b.child(n, 0)
 }
 
 // ReBracedQuantifierLeastTimesMatchedDigit returns slot 1 of a transient ReBracedQuantifierNode.
-func (b *Builder) ReBracedQuantifierLeastTimesMatchedDigit(n TransientNode) TransientNode {
+func (b *Builder) ReBracedQuantifierLeastTimesMatchedDigit(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReBracedQuantifierNode)
 	return b.child(n, 1)
 }
 
 // ReBracedQuantifierCommaToken returns slot 2 of a transient ReBracedQuantifierNode.
-func (b *Builder) ReBracedQuantifierCommaToken(n TransientNode) TransientNode {
+func (b *Builder) ReBracedQuantifierCommaToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReBracedQuantifierNode)
 	return b.child(n, 2)
 }
 
 // ReBracedQuantifierMostTimesMatchedDigit returns slot 3 of a transient ReBracedQuantifierNode.
-func (b *Builder) ReBracedQuantifierMostTimesMatchedDigit(n TransientNode) TransientNode {
+func (b *Builder) ReBracedQuantifierMostTimesMatchedDigit(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReBracedQuantifierNode)
 	return b.child(n, 3)
 }
 
 // ReBracedQuantifierCloseBraceToken returns slot 4 of a transient ReBracedQuantifierNode.
-func (b *Builder) ReBracedQuantifierCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) ReBracedQuantifierCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReBracedQuantifierNode)
 	return b.child(n, 4)
 }
 
 // MemberTypeDescriptorAnnotations returns slot 0 of a transient MemberTypeDescriptorNode.
-func (b *Builder) MemberTypeDescriptorAnnotations(n TransientNode) TransientNode {
+func (b *Builder) MemberTypeDescriptorAnnotations(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMemberTypeDescriptorNode)
 	return b.child(n, 0)
 }
 
 // MemberTypeDescriptorTypeDescriptor returns slot 1 of a transient MemberTypeDescriptorNode.
-func (b *Builder) MemberTypeDescriptorTypeDescriptor(n TransientNode) TransientNode {
+func (b *Builder) MemberTypeDescriptorTypeDescriptor(n Ref) Ref {
 	assertBuilderType(n, cst.TypeMemberTypeDescriptorNode)
 	return b.child(n, 1)
 }
 
 // ReceiveFieldFieldName returns slot 0 of a transient ReceiveFieldNode.
-func (b *Builder) ReceiveFieldFieldName(n TransientNode) TransientNode {
+func (b *Builder) ReceiveFieldFieldName(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveFieldNode)
 	return b.child(n, 0)
 }
 
 // ReceiveFieldColon returns slot 1 of a transient ReceiveFieldNode.
-func (b *Builder) ReceiveFieldColon(n TransientNode) TransientNode {
+func (b *Builder) ReceiveFieldColon(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveFieldNode)
 	return b.child(n, 1)
 }
 
 // ReceiveFieldPeerWorker returns slot 2 of a transient ReceiveFieldNode.
-func (b *Builder) ReceiveFieldPeerWorker(n TransientNode) TransientNode {
+func (b *Builder) ReceiveFieldPeerWorker(n Ref) Ref {
 	assertBuilderType(n, cst.TypeReceiveFieldNode)
 	return b.child(n, 2)
 }
 
 // NaturalExpressionConstKeyword returns slot 0 of a transient NaturalExpressionNode.
-func (b *Builder) NaturalExpressionConstKeyword(n TransientNode) TransientNode {
+func (b *Builder) NaturalExpressionConstKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNaturalExpressionNode)
 	return b.child(n, 0)
 }
 
 // NaturalExpressionNaturalKeyword returns slot 1 of a transient NaturalExpressionNode.
-func (b *Builder) NaturalExpressionNaturalKeyword(n TransientNode) TransientNode {
+func (b *Builder) NaturalExpressionNaturalKeyword(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNaturalExpressionNode)
 	return b.child(n, 1)
 }
 
 // NaturalExpressionParenthesizedArgList returns slot 2 of a transient NaturalExpressionNode.
-func (b *Builder) NaturalExpressionParenthesizedArgList(n TransientNode) TransientNode {
+func (b *Builder) NaturalExpressionParenthesizedArgList(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNaturalExpressionNode)
 	return b.child(n, 2)
 }
 
 // NaturalExpressionOpenBraceToken returns slot 3 of a transient NaturalExpressionNode.
-func (b *Builder) NaturalExpressionOpenBraceToken(n TransientNode) TransientNode {
+func (b *Builder) NaturalExpressionOpenBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNaturalExpressionNode)
 	return b.child(n, 3)
 }
 
 // NaturalExpressionPrompt returns slot 4 of a transient NaturalExpressionNode.
-func (b *Builder) NaturalExpressionPrompt(n TransientNode) TransientNode {
+func (b *Builder) NaturalExpressionPrompt(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNaturalExpressionNode)
 	return b.child(n, 4)
 }
 
 // NaturalExpressionCloseBraceToken returns slot 5 of a transient NaturalExpressionNode.
-func (b *Builder) NaturalExpressionCloseBraceToken(n TransientNode) TransientNode {
+func (b *Builder) NaturalExpressionCloseBraceToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeNaturalExpressionNode)
 	return b.child(n, 5)
 }
 
 // AmbiguousCollectionCollectionStartToken returns slot 0 of a transient AmbiguousCollectionNode.
-func (b *Builder) AmbiguousCollectionCollectionStartToken(n TransientNode) TransientNode {
+func (b *Builder) AmbiguousCollectionCollectionStartToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAmbiguousCollectionNode)
 	return b.child(n, 0)
 }
 
 // AmbiguousCollectionMembers returns slot 1 of a transient AmbiguousCollectionNode.
-func (b *Builder) AmbiguousCollectionMembers(n TransientNode) TransientNode {
+func (b *Builder) AmbiguousCollectionMembers(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAmbiguousCollectionNode)
 	return b.child(n, 1)
 }
 
 // AmbiguousCollectionCollectionEndToken returns slot 2 of a transient AmbiguousCollectionNode.
-func (b *Builder) AmbiguousCollectionCollectionEndToken(n TransientNode) TransientNode {
+func (b *Builder) AmbiguousCollectionCollectionEndToken(n Ref) Ref {
 	assertBuilderType(n, cst.TypeAmbiguousCollectionNode)
 	return b.child(n, 2)
 }

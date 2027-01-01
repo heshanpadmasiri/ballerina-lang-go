@@ -35,7 +35,7 @@ func TestFinishKeepsLittleUnusedRoom(t *testing.T) {
 		copied    bool
 	}{{1, false}, {100, true}} {
 		b := NewBuilder("room.bal", strings.Repeat("a", 100))
-		var tokens []TransientNode
+		var tokens []Ref
 		for i := range 100 {
 			tokens = append(tokens, tok(b, i, i+1))
 		}
@@ -63,7 +63,7 @@ func TestCopiedEmptyListKeepsItsOwnBlock(t *testing.T) {
 	empty := b.List(nil)
 	name := b.AddDiagnostic(b.CreateSimpleNameReferenceNode(tok(b, 0, 1)), testCode{})
 	empty = b.AddDiagnostic(empty, testCode{})
-	u := b.Finish(b.CreateModulePartNode(b.List([]TransientNode{name, empty}), b.List([]TransientNode{tok(b, 1, 2)}), b.MissingToken(cst.EOF_TOKEN)))
+	u := b.Finish(b.CreateModulePartNode(b.List([]Ref{name, empty}), b.List([]Ref{tok(b, 1, 2)}), b.MissingToken(cst.EOF_TOKEN)))
 	if got := u.SourceText(u.Root()); got != "ab" {
 		t.Errorf("the source text is %q, not \"ab\"", got)
 	}
@@ -77,7 +77,7 @@ func TestNodeWithTwoParentsIsCopied(t *testing.T) {
 	plus := b.MissingToken(cst.PLUS_TOKEN)
 	first := b.CreateBinaryExpressionNode(cst.BINARY_EXPRESSION, shared, plus, tok(b, 1, 2))
 	second := b.CreateBinaryExpressionNode(cst.BINARY_EXPRESSION, shared, plus, tok(b, 2, 3))
-	list := b.List([]TransientNode{first, second})
+	list := b.List([]Ref{first, second})
 	edited := b.Replace(list, b.BinaryExpressionLhsExpr(b.ListAt(list, 0)), tok(b, 3, 4))
 	for i, want := range []string{"d", "a"} {
 		if got := b.SourceText(b.BinaryExpressionLhsExpr(b.ListAt(edited, i))); got != want {
@@ -109,7 +109,7 @@ func TestWideMinutiaeBesideOrdinaryTokens(t *testing.T) {
 	source := "a" + wide + "b" + wide + "c"
 	b := NewBuilder("wide.bal", source)
 	first := b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, 5000)
-	b.List([]TransientNode{first})
+	b.List([]Ref{first})
 	u := finish(b, first, tok(b, 5001, 5002), b.Token(cst.IDENTIFIER_TOKEN, 10002, 10003, 5000, 0))
 	if got := u.SourceText(u.Root()); got != source {
 		t.Errorf("the source text has %d bytes, not %d", len(got), len(source))

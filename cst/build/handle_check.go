@@ -33,7 +33,7 @@ type checkData struct {
 	set  bool
 }
 
-func (b *Builder) stamp(n TransientNode, slot uint32) TransientNode {
+func (b *Builder) stamp(n Ref, slot uint32) Ref {
 	n.check = checkData{val: b.view(n), slot: slot, set: true}
 	n.check.val.ref = 0
 	return n
@@ -43,7 +43,7 @@ func diverged(format string, args ...any) {
 	panic("cst: " + fmt.Sprintf(format, args...)) //nolint:forbidigo // this build exists to find such a handle
 }
 
-func (b *Builder) verify(n TransientNode) {
+func (b *Builder) verify(n Ref) {
 	if !n.check.set {
 		return
 	}
@@ -56,7 +56,7 @@ func (b *Builder) verify(n TransientNode) {
 
 // verifyReplace compares the two decisions of Replace that depend on what a handle is with what
 // they were for values: whether root is target, and which stored entry target names.
-func (b *Builder) verifyReplace(root, target TransientNode) {
+func (b *Builder) verifyReplace(root, target Ref) {
 	same := root.check.val == target.check.val && root.check.slot == target.check.slot && root.check.set == target.check.set
 	if same != (root.v == target.v) {
 		diverged("%s Replace: root == target was %v, is %v", b.fileName, same, root.v == target.v)

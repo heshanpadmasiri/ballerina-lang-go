@@ -24,5 +24,5 @@ import "github.com/ballerina-nutcracker/ballerina/cst"
 func assertKind(cst.SyntaxKind, cst.NodeType) {}
 
 // assertBuilderType checks, in debug builds, that a Builder getter is called on a node of its
-// node type. A getter on an absent node returns the zero TransientNode in both build modes.
-func assertBuilderType(TransientNode, cst.NodeType) {}
+// node type. A getter on an absent node returns the zero Ref in both build modes.
+func assertBuilderType(Ref, cst.NodeType) {}

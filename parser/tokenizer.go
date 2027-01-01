@@ -26,13 +26,13 @@ import (
 // failedToken is the end-of-file token returned after an internal error.
 //
 //shallow:allow names the token four internal-error paths return
-func failedToken(builder *build.Builder) build.TransientNode {
+func failedToken(builder *build.Builder) build.Ref {
 	return builder.Token(cst.EOF_TOKEN, 0, 0, 0, 0)
 }
 
 type tokenReader struct {
 	lexer             tokenLexer
-	currentToken      build.TransientNode
+	currentToken      build.Ref
 	tokenBuffer       tokenBuffer
 	currentTokenIndex int
 	builder           *build.Builder
@@ -62,7 +62,7 @@ func createTokenReader(ctx *compilercontext.CompilerContext, fileName string, le
 
 // reset discards the read and buffered tokens, for reading the lexer's next input.
 func (t *tokenReader) reset() {
-	t.currentToken = build.TransientNode{}
+	t.currentToken = build.Ref{}
 	t.currentTokenIndex = 0
 	t.tokenBuffer.endIndex = -1
 	t.tokenBuffer.startIndex = -1
@@ -73,7 +73,7 @@ func (t *tokenReader) internalError(message string) {
 	t.ctx.InternalError(message, t.location)
 }
 
-func (t *tokenReader) Read() build.TransientNode {
+func (t *tokenReader) Read() build.Ref {
 	if t.tokenBuffer.size > 0 {
 		t.currentToken = t.tokenBuffer.consume()
 	} else {
@@ -83,7 +83,7 @@ func (t *tokenReader) Read() build.TransientNode {
 	return t.currentToken
 }
 
-func (t *tokenReader) Peek() build.TransientNode {
+func (t *tokenReader) Peek() build.Ref {
 	if t.tokenBuffer.size > 0 {
 		return t.tokenBuffer.peek()
 	}
@@ -92,7 +92,7 @@ func (t *tokenReader) Peek() build.TransientNode {
 	return token
 }
 
-func (t *tokenReader) PeekN(n int) build.TransientNode {
+func (t *tokenReader) PeekN(n int) build.Ref {
 	if n >= bufferSize {
 		t.internalError("n is too large")
 		return failedToken(t.builder)
@@ -132,7 +132,7 @@ func (t *tokenReader) StartStatement() {
 	t.lexer.EndQuery()
 }
 
-func (t *tokenReader) Head() build.TransientNode {
+func (t *tokenReader) Head() build.Ref {
 	return t.currentToken
 }
 
@@ -160,7 +160,7 @@ const bufferSize = 20
 
 type tokenBuffer struct {
 	capacity   int
-	tokens     [bufferSize]build.TransientNode
+	tokens     [bufferSize]build.Ref
 	endIndex   int
 	startIndex int
 	size       int
@@ -173,7 +173,7 @@ func (t *tokenBuffer) internalError(message string) {
 	t.ctx.InternalError(message, t.location)
 }
 
-func (t *tokenBuffer) add(token build.TransientNode) {
+func (t *tokenBuffer) add(token build.Ref) {
 	if t.size == t.capacity {
 		t.internalError("buffer overflow")
 		return
@@ -193,11 +193,11 @@ func (t *tokenBuffer) add(token build.TransientNode) {
 	t.size++
 }
 
-func (t *tokenBuffer) peek() build.TransientNode {
+func (t *tokenBuffer) peek() build.Ref {
 	return t.tokens[t.startIndex]
 }
 
-func (t *tokenBuffer) peekN(n int) build.TransientNode {
+func (t *tokenBuffer) peekN(n int) build.Ref {
 	if n > t.size {
 		t.internalError("n is too large")
 		return failedToken(t.builder)
@@ -211,7 +211,7 @@ func (t *tokenBuffer) peekN(n int) build.TransientNode {
 	return t.tokens[index]
 }
 
-func (t *tokenBuffer) consume() build.TransientNode {
+func (t *tokenBuffer) consume() build.Ref {
 	token := t.tokens[t.startIndex]
 	t.size--
 	if t.startIndex == t.capacity-1 {

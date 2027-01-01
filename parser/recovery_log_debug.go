@@ -57,7 +57,7 @@ func (m *abstractParserErrorHandlerMethods) formatLogged(values []any) string {
 	parts := make([]string, len(values))
 	for i, value := range values {
 		switch value := value.(type) {
-		case build.TransientNode:
+		case build.Ref:
 			parts[i] = formatSTToken(m.tokenReader.builder, value)
 		case []common.ParserRuleContext:
 			parts[i] = formatContextStack(value)
@@ -72,7 +72,7 @@ func (m *abstractParserErrorHandlerMethods) formatLogged(values []any) string {
 	return strings.Join(parts, " ")
 }
 
-func formatSTToken(builder *build.Builder, token build.TransientNode) string {
+func formatSTToken(builder *build.Builder, token build.Ref) string {
 	if !token.IsPresent() {
 		return "nil"
 	}
