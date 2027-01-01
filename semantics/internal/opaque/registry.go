@@ -55,7 +55,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 			semanticError("expect first argument to be a subtype of map<any|error>", pos)
 			return model.SymbolRef{}, false
 		}
-		memberType := semtypes.MappingMemberTypeInnerValProj(cx, containerTy, semtypes.String)
+		memberType := semtypes.MappingMemberTypeInnerVal(cx, containerTy, semtypes.String)
 		ref, ok := materialize(model.TypedFunctionSignature{
 			ParamTypes:    []semtypes.SemType{containerTy, semtypes.String},
 			RestParamType: semtypes.Never,
@@ -102,7 +102,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 					}
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy},
-						RestParamType: semtypes.ListProj(cx, containerTy, semtypes.Int),
+						RestParamType: semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int),
 						ReturnType:    semtypes.Nil,
 						Flags:         model.FuncSymbolFlagIsolated,
 					})
@@ -137,7 +137,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 						semanticError("expect first argument to be a list subtype", containerExpr.GetPosition())
 						return model.SymbolRef{}, false
 					}
-					memberTy := semtypes.ListProj(cx, containerTy, semtypes.Int)
+					memberTy := semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int)
 
 					if len(args) < 2 {
 						semanticError("missing callback argument", pos)
@@ -147,7 +147,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 					callbackReturnTy := semtypes.Val
 					if !semtypes.IsZero(expected) && !semtypes.IsNever(expected) &&
 						semtypes.IsSubtype(cx, expected, semtypes.List) {
-						callbackReturnTy = semtypes.ListProj(cx, expected, semtypes.Int)
+						callbackReturnTy = semtypes.ListMemberTypeInnerVal(cx, expected, semtypes.Int)
 					}
 					callbackFlags := model.FuncSymbolFlags(0)
 					if isolated {
@@ -229,7 +229,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 						semanticError("expect first argument to be a subtype of anydata[]", pos)
 						return model.SymbolRef{}, false
 					}
-					valType := semtypes.ListProj(cx, containerTy, semtypes.Int)
+					valType := semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int)
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy, valType, semtypes.Int},
 						RestParamType: semtypes.Never,
@@ -259,7 +259,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy, semtypes.Int},
 						RestParamType: semtypes.Never,
-						ReturnType:    semtypes.ListProj(ctx.typeContext(), containerTy, semtypes.Int),
+						ReturnType:    semtypes.ListMemberTypeInnerVal(ctx.typeContext(), containerTy, semtypes.Int),
 						Flags:         model.FuncSymbolFlagIsolated,
 					})
 					if !ok {
@@ -318,7 +318,7 @@ func buildFunctionDefinitions() map[packageKey][]*FunctionDefinition {
 						semanticError("expect first argument to be a list subtype", containerExpr.GetPosition())
 						return model.SymbolRef{}, false
 					}
-					memberTy := semtypes.ListProj(cx, containerTy, semtypes.Int)
+					memberTy := semtypes.ListMemberTypeInnerVal(cx, containerTy, semtypes.Int)
 					streamDef := semtypes.NewStreamDefinition()
 					ref, ok := materialize(model.TypedFunctionSignature{
 						ParamTypes:    []semtypes.SemType{containerTy},

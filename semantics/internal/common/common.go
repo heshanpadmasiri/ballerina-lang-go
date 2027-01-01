@@ -192,7 +192,7 @@ func mapQuerySelectExpectedTypeFromQueryExpectedType(ctx semtypes.Context, env s
 	if semtypes.IsEmpty(ctx, mappingTy) {
 		return semtypes.SemType{}
 	}
-	valueTy := semtypes.MappingMemberTypeInnerValProj(ctx, mappingTy, semtypes.String)
+	valueTy := semtypes.MappingMemberTypeInnerVal(ctx, mappingTy, semtypes.String)
 	if semtypes.IsSubtype(ctx, semtypes.CreateAnydata(ctx), valueTy) {
 		return semtypes.SemType{}
 	}
@@ -242,7 +242,7 @@ func ComputedMappingFieldType(cx semtypes.Context, inherentType, keyTy semtypes.
 	if !semtypes.IsSubtype(cx, keyTy, semtypes.String) {
 		keyTy = semtypes.String
 	}
-	return semtypes.MappingMemberTypeInnerValProj(cx, inherentType, keyTy)
+	return semtypes.MappingMemberTypeInnerVal(cx, inherentType, keyTy)
 }
 
 func FormatIncompatibleTypeMessage(ctx semtypes.Context, expectedType, actualType semtypes.SemType) string {

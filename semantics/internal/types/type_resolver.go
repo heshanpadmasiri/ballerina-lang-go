@@ -6074,7 +6074,7 @@ func resolveQueryCollectionElementType(
 		}
 		return result, true
 	case semtypes.IsSubtype(t.typeContext(), collectionTy, semtypes.Mapping):
-		return semtypes.MappingMemberTypeInnerValProj(t.typeContext(), collectionTy, semtypes.String), true
+		return semtypes.MappingMemberTypeInnerVal(t.typeContext(), collectionTy, semtypes.String), true
 	default:
 		t.unimplemented("query from clause currently supports only list or map collections", pos)
 		return semtypes.SemType{}, false
@@ -6681,7 +6681,7 @@ func resolveListConstructorInner(t typeResolver, chain *binding, expr *ast.BLang
 		chain = sequentialChain(t, memberResult.effect)
 		if isSpread {
 			spreadMembers[i] = true
-			spreadMemberTy := semtypes.ListProj(t.typeContext(), memberTy, semtypes.Int)
+			spreadMemberTy := semtypes.ListMemberTypeInnerVal(t.typeContext(), memberTy, semtypes.Int)
 			restTy = semtypes.Union(restTy, inferredMemberType(spreadMemberTy, readonlyValue))
 			hasSpread = true
 			continue
@@ -7789,7 +7789,7 @@ func resolveIndexBasedAccessOn(t typeResolver, chain *binding, expr *ast.BLangIn
 				key, ok := shape.Get().Value.(string)
 				return key, ok
 			}
-			if key, ok := singletonStringKey(keyExprTy); ok && mappingFieldIsReadonly(tyCtx, mappingTy, key) {
+			if key, ok := singletonStringKey(keyExprTy); ok && semtypes.MappingFieldIsImmutable(tyCtx, key, mappingTy) {
 				reportReadonlyMutation(t, tyCtx, mappingTy, key, expr.GetPosition())
 				return semtypes.SemType{}, expressionEffect{}, false
 			}
@@ -7968,7 +7968,7 @@ func resolveFieldBaseAccessOn(t typeResolver, chain *binding, expr *ast.BLangFie
 				return expressionResult{}, false
 			}
 		}
-		if mode.isStore() && mappingFieldIsReadonly(tyCtx, mappingTy, key) {
+		if mode.isStore() && semtypes.MappingFieldIsImmutable(tyCtx, key, mappingTy) {
 			reportReadonlyMutation(t, tyCtx, mappingTy, key, expr.GetPosition())
 			return expressionResult{}, false
 		}
@@ -8047,37 +8047,6 @@ func resolveOptionalFieldBaseAccess(t typeResolver, chain *binding, expr *ast.BL
 		t.semanticError("optional field access must be subtype of xml|map|()", expr.GetPosition())
 		return expressionResult{}, false
 	}
-}
-
-// mappingFieldIsReadonly reports whether a store to key can never succeed, that is whether the
-// cell selected by key is CellMutabilityNone in every mapping alternative. A key whose cell
-// cannot hold a value is not a readonly field, it is a key the mapping does not have, so it
-// keeps whatever diagnostic it has otherwise.
-//
-// MappingAlternative negatives are not consulted. MappingAlternatives emits an alternative
-// whenever the positive atoms intersect, without testing whether the negatives leave it
-// inhabited, so the alternative set may be an over approximation. That is the safe direction
-// here: a spurious alternative can only make "every alternative is CellMutabilityNone" harder
-// to satisfy, so ignoring negatives can only miss an error, never invent one.
-func mappingFieldIsReadonly(tyCtx semtypes.Context, mappingTy semtypes.SemType, key string) bool {
-	alts := semtypes.MappingAlternatives(tyCtx, mappingTy)
-	if len(alts) == 0 {
-		return false
-	}
-	for _, alt := range alts {
-		atomic := alt.Atomic()
-		if atomic == nil {
-			return false
-		}
-		cell := atomic.FieldCell(key)
-		if semtypes.IsNever(semtypes.CellInnerVal(cell)) {
-			return false
-		}
-		if semtypes.CellMut(cell) != semtypes.CellMutabilityNone {
-			return false
-		}
-	}
-	return true
 }
 
 func reportReadonlyMutation(t typeResolver, tyCtx semtypes.Context, containerTy semtypes.SemType, key string, loc diagnostics.Location) {
@@ -8962,7 +8931,7 @@ func inferTypedescConstraint(t typeResolver, op model.TypeOp, paramIndex int, co
 				pos,
 			)
 		}
-		member := semtypes.ListProj(ctx, compatibleCandidate, semtypes.Int)
+		member := semtypes.ListMemberTypeInnerVal(ctx, compatibleCandidate, semtypes.Int)
 		if semtypes.IsEmpty(ctx, member) {
 			return constraint, true, nil
 		}

@@ -77,13 +77,12 @@ func visibilityField(region string) Field {
 
 // ObjectMemberKind returns the kind of the member as a subtype of "field"|"method"|"remote-method"|"resource-method"
 func ObjectMemberKind(ctx Context, name, ty SemType) SemType {
-	ty = objectWithoutEmptyPaths(ctx, ty)
 	objectTy := convertObjectToMappingTy(ctx, ty)
 	if IsZero(objectTy) {
 		return SemType{}
 	}
-	memberMap := mappingMemberTypeInner(ctx, objectTy, name)
-	return mappingMemberTypeInner(ctx, memberMap, StringConst("kind"))
+	memberMap := MappingMemberTypeInner(ctx, objectTy, name)
+	return MappingMemberTypeInner(ctx, memberMap, StringConst("kind"))
 }
 
 // ObjectMemberVisibility returns the type of the member's visibility region string
@@ -101,8 +100,8 @@ func ObjectMemberVisibility(ctx Context, name, ty SemType) SemType {
 	if IsZero(objectTy) {
 		return SemType{}
 	}
-	memberMap := mappingMemberTypeInner(ctx, objectTy, name)
-	return mappingMemberTypeInner(ctx, memberMap, StringConst("visibility"))
+	memberMap := MappingMemberTypeInner(ctx, objectTy, name)
+	return MappingMemberTypeInner(ctx, memberMap, StringConst("visibility"))
 }
 
 // ObjectHasMember reports whether every object in ty has a member (field or method) named name. It is false when
@@ -128,23 +127,26 @@ func ObjectHasMember(ctx Context, name string, ty SemType) bool {
 
 // ObjectMemberType returns the type of the member
 func ObjectMemberType(ctx Context, name, ty SemType) SemType {
-	ty = objectWithoutEmptyPaths(ctx, ty)
 	objectTy := convertObjectToMappingTy(ctx, ty)
 	if IsZero(objectTy) {
 		return SemType{}
 	}
-	memberMap := mappingMemberTypeInner(ctx, objectTy, name)
-	return mappingMemberTypeInner(ctx, memberMap, StringConst("value"))
+	memberMap := MappingMemberTypeInner(ctx, objectTy, name)
+	return MappingMemberTypeInner(ctx, memberMap, StringConst("value"))
 }
 
 // ObjectMemberIsImmutable reports whether the member selected by name is an immutable cell in
-// every alternative of the object type ty. Members of a readonly object are immutable cells.
+// every object of ty. Members of a readonly object are immutable cells.
 func ObjectMemberIsImmutable(ctx Context, name string, ty SemType) bool {
 	mappingTy := convertObjectToMappingTy(ctx, ty)
-	if IsZero(mappingTy) {
-		return false
-	}
-	alts := MappingAlternatives(ctx, mappingTy)
+	return !IsZero(mappingTy) && MappingFieldIsImmutable(ctx, name, mappingTy)
+}
+
+// MappingFieldIsImmutable reports whether the field name is an immutable cell in every mapping of ty. Excluded atoms do
+// not make a mutable cell immutable, so the positive atoms of each path that is not empty decide. A cell that cannot hold
+// a value is not an immutable field but a field the mapping does not have.
+func MappingFieldIsImmutable(ctx Context, name string, ty SemType) bool {
+	alts := MappingAlternatives(ctx, withoutEmptyPaths(ctx, Intersect(ty, Mapping), btMapping))
 	if len(alts) == 0 {
 		return false
 	}
@@ -153,30 +155,36 @@ func ObjectMemberIsImmutable(ctx Context, name string, ty SemType) bool {
 		if atomic == nil {
 			return false
 		}
-		if CellMut(atomic.FieldCell(name)) != CellMutabilityNone {
+		cell := atomic.FieldCell(name)
+		if IsNever(CellInnerVal(cell)) || CellMut(cell) != CellMutabilityNone {
 			return false
 		}
 	}
 	return true
 }
 
-// objectWithoutEmptyPaths returns the object part of ty without the BDD paths whose atoms make them empty, such as
-// the A&C path of (A|B)&C when A and C disagree on a field type. Member projections read each path's positive atoms
-// only, so an empty path would otherwise contribute an undeclared member.
+// objectWithoutEmptyPaths returns the object part of ty without its empty paths.
 func objectWithoutEmptyPaths(cx Context, ty SemType) SemType {
-	objectTy := Intersect(ty, Object)
-	if objectTy.some() == 0 {
-		return objectTy
+	return withoutEmptyPaths(cx, Intersect(ty, Object), btObject)
+}
+
+// withoutEmptyPaths returns ty, whose only basic type is code, without the BDD paths whose atoms make them empty, such as
+// the A&C path of (A|B)&C when A and C disagree on a field type, or the A-A path a type test leaves of (A|B)-A.
+// Functions that read only the positive atoms of a path need it, because an empty path would otherwise contribute
+// to the result.
+func withoutEmptyPaths(cx Context, ty SemType, code basicTypeCode) SemType {
+	if ty.some() == 0 {
+		return ty
 	}
 	var paths []bddPath
-	bddPaths(getComplexSubtypeData(objectTy, btObject).(bdd), &paths, bddPathFrom())
+	bddPaths(getComplexSubtypeData(ty, code).(bdd), &paths, bddPathFrom())
 	if len(paths) < 2 {
-		return objectTy
+		return ty
 	}
 	var kept bdd
 	pruned := false
 	for _, path := range paths {
-		if IsEmpty(cx, createBasicSemType(btObject, path.bdd)) {
+		if IsEmpty(cx, createBasicSemType(code, path.bdd)) {
 			pruned = true
 			continue
 		}
@@ -187,9 +195,9 @@ func objectWithoutEmptyPaths(cx Context, ty SemType) SemType {
 		}
 	}
 	if !pruned || kept == nil {
-		return objectTy
+		return ty
 	}
-	return createBasicSemType(btObject, kept)
+	return createBasicSemType(code, kept)
 }
 
 // convertObjectToMappingTy structurally reinterprets the object component as a mapping type.

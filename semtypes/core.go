@@ -295,7 +295,7 @@ func ListMemberTypeInnerVal(cx Context, t, k SemType) SemType {
 	if isNothingSubtype(keyData) {
 		return Never
 	}
-	return bddListMemberTypeInnerVal(cx, getComplexSubtypeData(t, btList).(bdd), keyData, Val)
+	return bddListMemberTypeInnerVal(cx, getComplexSubtypeData(t, btList).(bdd), keyData, conjunctionNil, conjunctionNil, Val)
 }
 
 var listMemberTypesAll = listMemberTypesFrom([]intRange{rangeFrom(0, int64(maxValue))}, []SemType{Val})
@@ -501,6 +501,8 @@ func MappingMemberTypeInnerVal(cx Context, t, k SemType) SemType {
 	return Diff(MappingMemberTypeInner(cx, t, k), Undef)
 }
 
+// MappingMemberTypeInner computes the spec operation called "member type of K in T", for when T is a subtype of mapping
+// and K a subtype of string. It contains Undef when the member can be absent.
 func MappingMemberTypeInner(cx Context, t, k SemType) SemType {
 	if t.some() == 0 {
 		if (t.all() & Mapping.all()) != 0 {
@@ -512,8 +514,7 @@ func MappingMemberTypeInner(cx Context, t, k SemType) SemType {
 	if isNothingSubtype(keyData) {
 		return Undef
 	}
-	return bddMappingMemberTypeInnerCore(cx, getComplexSubtypeData(t, btMapping).(bdd), keyData,
-		Inner)
+	return bddMappingMemberTypeInner(cx, getComplexSubtypeData(t, btMapping).(bdd), keyData, conjunctionNil, conjunctionNil, Inner)
 }
 
 // ToListAtomicType only ever needs the program-constant Env: the fast path

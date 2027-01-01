@@ -1,0 +1,7 @@
+-- stdout --
+{"a":true} true
+[false] false false
+false
+[1] 2
+readonly
+-- stderr --

@@ -198,7 +198,7 @@ func bindPattern(t typeResolver, p ast.BindingPatternNode, matched semtypes.SemT
 		}
 		ok := true
 		for i, member := range p.Members {
-			ok = bindPattern(t, member, semtypes.ListProj(cx, matched, semtypes.IntConst(int64(i)))) && ok
+			ok = bindPattern(t, member, semtypes.ListMemberTypeInnerVal(cx, matched, semtypes.IntConst(int64(i)))) && ok
 		}
 		if p.Rest != nil && !bindRest(t, p.Rest, semtypes.List, func() (semtypes.SemType, bool) {
 			return listRestType(cx, matched, len(p.Members))
@@ -226,7 +226,7 @@ func bindPattern(t typeResolver, p ast.BindingPatternNode, matched semtypes.SemT
 		}
 		ok := true
 		for _, field := range p.Fields {
-			fieldTy := semtypes.MappingMemberTypeInnerValProj(cx, matched, semtypes.StringConst(field.FieldName.GetValue()))
+			fieldTy := semtypes.MappingMemberTypeInnerVal(cx, matched, semtypes.StringConst(field.FieldName.GetValue()))
 			t.setPatternType(field, fieldTy)
 			ok = bindPattern(t, field.Pattern, fieldTy) && ok
 		}
@@ -259,7 +259,7 @@ func bindPattern(t typeResolver, p ast.BindingPatternNode, matched semtypes.SemT
 			ok = bindPattern(t, part.Pattern, part.Type) && ok
 		}
 		for _, field := range p.Fields {
-			fieldTy := semtypes.MappingMemberTypeInnerValProj(cx, detail, semtypes.StringConst(field.ArgName.GetValue()))
+			fieldTy := semtypes.MappingMemberTypeInnerVal(cx, detail, semtypes.StringConst(field.ArgName.GetValue()))
 			t.setPatternType(field, fieldTy)
 			ok = bindPattern(t, field.BindingPattern, fieldTy) && ok
 		}

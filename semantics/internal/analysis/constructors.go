@@ -187,7 +187,7 @@ func validateErrorConstructor(cx scope.Context, e *ast.BLangErrorConstructorExpr
 			return scope.NoFacts, false
 		}
 		seen = append(seen, name)
-		fieldTy := semtypes.MappingMemberTypeInnerValProj(tyCtx, detailTy, semtypes.StringConst(name))
+		fieldTy := semtypes.MappingMemberTypeInnerVal(tyCtx, detailTy, semtypes.StringConst(name))
 		if _, ok := validateActionOrExpr(cx, e.NamedArgs[i].Expr, fieldTy); !ok {
 			return scope.NoFacts, false
 		}
@@ -199,7 +199,7 @@ func validateErrorConstructor(cx scope.Context, e *ast.BLangErrorConstructorExpr
 		provided = append(provided, semtypes.FieldFrom(name, argTy, false, false))
 	}
 	for _, fd := range e.FieldDefaults {
-		fieldTy := semtypes.MappingMemberTypeInnerValProj(tyCtx, detailTy, semtypes.StringConst(fd.FieldName))
+		fieldTy := semtypes.MappingMemberTypeInnerVal(tyCtx, detailTy, semtypes.StringConst(fd.FieldName))
 		provided = append(provided, semtypes.FieldFrom(fd.FieldName, fieldTy, false, false))
 	}
 	providedDefn := semtypes.NewMappingDefinition()

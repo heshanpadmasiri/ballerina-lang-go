@@ -20,38 +20,6 @@ import (
 	"sort"
 )
 
-func listProjInnerVal(cx Context, t SemType, k SemType) SemType {
-	if t.some() == 0 {
-		if (t.all() & List.all()) != 0 {
-			return Val
-		}
-		return Never
-	}
-	keyData := getIntSubtype(k)
-	if isNothingSubtype(keyData) {
-		return Never
-	}
-	return listProjBddInnerVal(cx, keyData, getComplexSubtypeData(t, btList).(bdd), conjunctionNil, conjunctionNil)
-}
-
-func listProjBddInnerVal(cx Context, k subtypeData, b bdd, pos conjunctionHandle, neg conjunctionHandle) SemType {
-	if allOrNothing, ok := b.(*bddAllOrNothing); ok {
-		if allOrNothing.IsAll() {
-			return listProjPathInnerVal(cx, k, pos, neg)
-		} else {
-			return Never
-		}
-	} else {
-		bn := b.(bddNode)
-		saved := cx.conjunctionStackDepth()
-		result := Union(listProjBddInnerVal(cx, k, bn.left(), cx.pushConjunction(bn.atom(), pos), neg),
-			Union(listProjBddInnerVal(cx, k, bn.middle(), pos, cx.pushConjunction(bn.atom(), neg)),
-				listProjBddInnerVal(cx, k, bn.right(), pos, cx.pushConjunction(bn.atom(), neg))))
-		cx.resetConjunctionStack(saved)
-		return result
-	}
-}
-
 func listProjPathInnerVal(cx Context, k subtypeData, pos conjunctionHandle, neg conjunctionHandle) SemType {
 	var members fixedLengthArray
 	var rest SemType
@@ -92,11 +60,12 @@ func listProjPathInnerVal(cx Context, k subtypeData, pos conjunctionHandle, neg 
 			rest = roCellContaining(cx.Env(), Never)
 		}
 	}
-	// return listProjExclude(cx, k, members, rest, listConjunction(cx, neg));
-	indices := listSamples(cx, members, neg)
+	// With `(int|string)[] - int[]`, some member is a string, but the one that is read need not be it. So each run of
+	// indices needs one more, at which no atom has to be avoided.
+	indices := listSamples(cx, members, neg, 1)
 	projIndices, keyIndices := listProjSamples(indices, k)
 	sampleTypes, nRequired := listSampleTypes(cx, members, rest, projIndices)
-	return listProjExcludeInnerVal(cx, projIndices, keyIndices, sampleTypes, nRequired, neg)
+	return listProjExcludeInnerVal(cx, projIndices, keyIndices, sampleTypes, nRequired, neg, Never)
 }
 
 func listProjSamples(indices []int, k subtypeData) ([]int, []int) {
@@ -146,49 +115,51 @@ func listProjSamples(indices []int, k subtypeData) ([]int, []int) {
 	return indices1, keyIndices
 }
 
-func listProjExcludeInnerVal(cx Context, indices []int, keyIndices []int, memberTypes []SemType, nRequired int, neg conjunctionHandle) SemType {
-	var p = Never
-	if neg == conjunctionNil {
-		length := len(memberTypes)
-		for _, k := range keyIndices {
-			if k < length {
-				p = Union(p, CellInnerVal(memberTypes[k]))
-			}
-		}
-	} else {
-		nt := cx.ListAtomType(cx.conjunctionAtom(neg))
-		negNext := cx.conjunctionNext(neg)
-		if nRequired > 0 && IsNever(listMemberAtInnerVal(nt.members, nt.rest, indices[nRequired-1])) {
-			return listProjExcludeInnerVal(cx, indices, keyIndices, memberTypes, nRequired, negNext)
-		}
-		negLen := nt.members.FixedLength
-		if negLen > 0 {
-			length := len(memberTypes)
-			if length < len(indices) && indices[length] < negLen {
-				return listProjExcludeInnerVal(cx, indices, keyIndices, memberTypes, nRequired, negNext)
-			}
-			for i := nRequired; i < len(memberTypes); i++ {
-				if indices[i] >= negLen {
-					break
-				}
-				t := append([]SemType(nil), memberTypes[0:i]...)
-				p = Union(p, listProjExcludeInnerVal(cx, indices, keyIndices, t, nRequired, negNext))
-			}
-		}
-		for i := range memberTypes {
-			d := Diff(CellInnerVal(memberTypes[i]), listMemberAtInnerVal(nt.members, nt.rest, indices[i]))
-			if !IsEmpty(cx, d) {
-				t := append([]SemType(nil), memberTypes...)
-				t[i] = cellContaining(cx.Env(), d)
-				var maxVal int
-				if nRequired > (i + 1) {
-					maxVal = nRequired
-				} else {
-					maxVal = i + 1
-				}
-				p = Union(p, listProjExcludeInnerVal(cx, indices, keyIndices, t, maxVal, negNext))
-			}
+// listProjExcludeInnerVal returns what the members at keyIndices can hold over the lists that have memberTypes, which are
+// cells, and do not belong to any atom of neg. A list is outside an atom because of its length or because of one
+// member, so each atom is taken out of one member at a time. The difference is between cells and not between what they
+// hold, because a mutable member outside the atom can still hold a value the atom allows.
+//
+// The result includes found, the type found so far. Ways to avoid the atoms that cannot add to it are not followed. Their
+// number is exponential in the number of atoms.
+func listProjExcludeInnerVal(cx Context, indices []int, keyIndices []int, memberTypes []SemType, nRequired int, neg conjunctionHandle, found SemType) SemType {
+	widest := Never
+	for _, k := range keyIndices {
+		if k < len(memberTypes) {
+			widest = Union(widest, cellHeldType(cx, memberTypes[k]))
 		}
 	}
-	return p
+	if neg == conjunctionNil {
+		return Union(found, widest)
+	}
+	if IsSubtype(cx, widest, found) {
+		return found
+	}
+	nt := cx.ListAtomType(cx.conjunctionAtom(neg))
+	negNext := cx.conjunctionNext(neg)
+	if nRequired > 0 && IsNever(listMemberAtInnerVal(nt.members, nt.rest, indices[nRequired-1])) {
+		return listProjExcludeInnerVal(cx, indices, keyIndices, memberTypes, nRequired, negNext, found)
+	}
+	if negLen := nt.members.FixedLength; negLen > 0 {
+		length := len(memberTypes)
+		if length < len(indices) && indices[length] < negLen {
+			return listProjExcludeInnerVal(cx, indices, keyIndices, memberTypes, nRequired, negNext, found)
+		}
+		for i := nRequired; i < len(memberTypes); i++ {
+			if indices[i] >= negLen {
+				break
+			}
+			found = listProjExcludeInnerVal(cx, indices, keyIndices, memberTypes[:i:i], nRequired, negNext, found)
+		}
+	}
+	for i := range memberTypes {
+		d := Diff(memberTypes[i], listMemberAt(nt.members, nt.rest, indices[i]))
+		if IsEmpty(cx, d) {
+			continue
+		}
+		t := append([]SemType(nil), memberTypes...)
+		t[i] = d
+		found = listProjExcludeInnerVal(cx, indices, keyIndices, t, max(nRequired, i+1), negNext, found)
+	}
+	return found
 }

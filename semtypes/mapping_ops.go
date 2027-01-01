@@ -27,35 +27,34 @@ func mappingSubtypeIsEmpty(cx Context, t subtypeData) bool {
 }
 
 func mappingFormulaIsEmpty(cx Context, posList conjunctionHandle, negList conjunctionHandle) bool {
-	var combined *MappingAtomicType
-	if posList == conjunctionNil {
-		combined = &MappingAtomicInner
-	} else {
-		combined = cx.MappingAtomType(cx.conjunctionAtom(posList))
-		p := cx.conjunctionNext(posList)
-		for {
-			if p == conjunctionNil {
-				break
-			} else {
-				m := intersectMapping(cx.Env(), combined, cx.MappingAtomType(cx.conjunctionAtom(p)))
-				if m == nil {
-					return true
-				} else {
-					combined = m
-				}
-				p = cx.conjunctionNext(p)
-			}
-		}
-		for i := range combined.types {
-			if IsEmpty(cx, combined.types[i]) {
-				return true
-			}
-		}
+	combined, ok := mappingIntersectAtoms(cx, posList)
+	if !ok {
+		return true
 	}
 	if !mappingInhabitedFast(cx, combined, negList) {
 		return true
 	}
 	return (!mappingInhabited(cx, combined, negList))
+}
+
+// mappingIntersectAtoms returns the intersection of the atoms of posList. ok is false when it is empty.
+func mappingIntersectAtoms(cx Context, posList conjunctionHandle) (combined *MappingAtomicType, ok bool) {
+	if posList == conjunctionNil {
+		return &MappingAtomicInner, true
+	}
+	combined = cx.MappingAtomType(cx.conjunctionAtom(posList))
+	for p := cx.conjunctionNext(posList); p != conjunctionNil; p = cx.conjunctionNext(p) {
+		combined = intersectMapping(cx.Env(), combined, cx.MappingAtomType(cx.conjunctionAtom(p)))
+		if combined == nil {
+			return nil, false
+		}
+	}
+	for i := range combined.types {
+		if IsEmpty(cx, combined.types[i]) {
+			return nil, false
+		}
+	}
+	return combined, true
 }
 
 func mappingInhabitedFast(cx Context, pos *MappingAtomicType, negList conjunctionHandle) bool {
@@ -99,14 +98,7 @@ func mappingInhabited(cx Context, pos *MappingAtomicType, negList conjunctionHan
 			}
 			d := Diff(fieldPair.Type1, fieldPair.Type2)
 			if !IsEmpty(cx, d) {
-				var mt MappingAtomicType
-				if fieldPair.Index1 < 0 {
-					mt = insertField(*pos, fieldPair.Name, d)
-				} else {
-					posTypes := append([]SemType(nil), pos.types...)
-					posTypes[fieldPair.Index1] = d
-					mt = mappingAtomicTypeFrom(pos.names, posTypes, pos.rest)
-				}
+				mt := mappingWithField(pos, fieldPair, d)
 				if mappingInhabited(cx, &mt, negNext) {
 					return true
 				}
@@ -114,6 +106,16 @@ func mappingInhabited(cx Context, pos *MappingAtomicType, negList conjunctionHan
 		}
 		return false
 	}
+}
+
+// mappingWithField returns pos with the cell t for the field of pair.
+func mappingWithField(pos *MappingAtomicType, pair fieldPair, t SemType) MappingAtomicType {
+	if pair.Index1 < 0 {
+		return insertField(*pos, pair.Name, t)
+	}
+	posTypes := append([]SemType(nil), pos.types...)
+	posTypes[pair.Index1] = t
+	return mappingAtomicTypeFrom(pos.names, posTypes, pos.rest)
 }
 
 func insertField(m MappingAtomicType, name string, t SemType) MappingAtomicType {
@@ -149,55 +151,6 @@ func intersectMapping(env Env, m1 *MappingAtomicType, m2 *MappingAtomicType) *Ma
 	}
 	rest := intersectMemberSemTypes(env, m1.rest, m2.rest)
 	return new(mappingAtomicTypeFrom(names, types, rest))
-}
-
-func bddMappingMemberTypeInnerCore(cx Context, b bdd, key subtypeData, accum SemType) SemType {
-	if allOrNothing, ok := b.(*bddAllOrNothing); ok {
-		if allOrNothing.IsAll() {
-			return accum
-		}
-		return Never
-	} else {
-		bn := b.(bddNode)
-		return Union(bddMappingMemberTypeInnerCore(cx, bn.left(), key, Intersect(mappingAtomicMemberTypeInner(*cx.MappingAtomType(bn.atom()), key), accum)), Union(bddMappingMemberTypeInnerCore(cx, bn.middle(), key, accum), bddMappingMemberTypeInnerCore(cx, bn.right(), key, accum)))
-	}
-}
-
-func mappingAtomicMemberTypeInner(atomic MappingAtomicType, key subtypeData) SemType {
-	var memberType SemType
-	for _, ty := range mappingAtomicApplicableMemberTypesInner(atomic, key) {
-		if IsZero(memberType) {
-			memberType = ty
-		} else {
-			memberType = Union(memberType, ty)
-		}
-	}
-	if IsZero(memberType) {
-		return Undef
-	}
-	return memberType
-}
-
-func mappingAtomicApplicableMemberTypesInner(atomic MappingAtomicType, key subtypeData) []SemType {
-	var types []SemType
-	for i := range atomic.types {
-		types = append(types, cellInner(atomic.types[i]))
-	}
-	var memberTypes []SemType
-	rest := cellInner(atomic.rest)
-	if isAllSubtype(key) {
-		memberTypes = append(memberTypes, types...)
-		memberTypes = append(memberTypes, rest)
-	} else {
-		coverage := getStringSubtypeListCoverage(key.(stringSubtype), atomic.names)
-		for _, index := range coverage.Indices {
-			memberTypes = append(memberTypes, types[index])
-		}
-		if !coverage.IsSubtype {
-			memberTypes = append(memberTypes, rest)
-		}
-	}
-	return memberTypes
 }
 
 func (m *mappingOps) Union(d1 subtypeData, d2 subtypeData) subtypeData {
