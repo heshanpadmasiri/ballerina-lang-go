@@ -135,29 +135,93 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 }
 
 // readUnion is for a statement that starts with a name or a literal and the `|` or `&` at pos. It finds the
-// declarations with a list binding pattern, as `T|U [a] = v;`. For others the first tokens are enough.
+// declarations with a type in brackets or a binding pattern other than a name, as `T|(U[]) x = v;`. For others the
+// first tokens are enough.
 func readUnion(src string, pos int) statementReading {
+	inBrackets := false // a type in brackets was found
 	for previous := sourcePipeOrAnd; ; {
 		start := skipMinutiae(src, pos)
 		token, next := sourceTokenAt(src, start)
+		operandStart := previous == sourcePipeOrAnd || previous == sourceColon
 		switch {
+		case !operandStart && startsVariable(src, start):
+			if token == sourceOpenBracket {
+				return readAfterGroups(src, start, probablyType, true)
+			}
+			return readingDeclaration
 		case token == sourceName, token == sourceColon, token == sourcePipeOrAnd:
+		case token == sourceQuestion && !operandStart:
 		case byteAt(src, next) == colon && isPredeclaredPrefix(keywordKind(src[start:next])):
-		case token == sourceOpenBracket && previous == sourcePipeOrAnd: // a tuple type, or the same as an expression
+		case token == sourceOpenParen && operandStart, token == sourceOpenBracket:
 			closed, ok := afterBracket(src, start)
 			if !ok {
 				return readingUnknown
 			}
-			next = closed
-		case token == sourceOther && (src[start] == doubleQuote || isDigit(rune(src[start]))):
-		case token == sourceOperator && (src[start] == minus || src[start] == plus) && isDigit(rune(byteAt(src, next))):
-		case token == sourceOpenBracket && isAssignedAfterGroups(src, start):
-			return readAfterGroups(src, start, probablyType, true)
+			if operandStart && !canHoldTypes(src, start) || !operandStart && !isDimension(src, next) {
+				return readingUnknown
+			}
+			inBrackets = inBrackets || operandStart
+			token, next = sourceClose, closed
+		case token == sourceOther && isLiteral(src, start, next):
+		case operandStart && startsNumber(src, start):
+			next = numberEnd(src, start)
+		case operandStart && (byteAt(src, start) == minus || byteAt(src, start) == plus) && startsNumber(src, next):
+			next = numberEnd(src, next)
+		case inBrackets && operandStart && isIdentifierInitialChar(rune(byteAt(src, start))) &&
+			!startsExpression(keywordKind(src[start:next])) && continuesType(src, start): // `readonly` or `map<T>`
+			return readingDeclaration
 		default:
 			return readingUnknown
 		}
 		previous, pos = token, next
 	}
+}
+
+// isLiteral tells if the token from start to end is a literal other than a number that can be a type.
+func isLiteral(src string, start, end int) bool {
+	switch src[start:end] {
+	case "null", "true", "false":
+		return true
+	default:
+		return src[start] == doubleQuote
+	}
+}
+
+// startsNumber tells if there is a number at pos.
+func startsNumber(src string, pos int) bool {
+	return isDigit(rune(byteAt(src, pos))) || byteAt(src, pos) == dot && isDigit(rune(byteAt(src, pos+1)))
+}
+
+// numberEnd returns the offset after the number at pos.
+func numberEnd(src string, pos int) int {
+	start := pos
+	if src[pos] != dot {
+		_, pos = sourceTokenAt(src, pos)
+	}
+	if byteAt(src, pos) == dot && isDigit(rune(byteAt(src, pos+1))) {
+		pos = nameEnd(src, pos+1)
+	}
+	sign := byteAt(src, pos)
+	hasExponent := (src[pos-1] == 'e' || src[pos-1] == 'E') && byteAt(src, start+1)|0x20 != 'x'
+	if hasExponent && (sign == minus || sign == plus) && isDigit(rune(byteAt(src, pos+1))) {
+		return nameEnd(src, pos+1) // `1.5e-3`
+	}
+	return pos
+}
+
+// startsVariable tells if the token at pos, which comes after a type, starts a binding pattern with `=` after it, or a
+// name with `;` after it.
+func startsVariable(src string, pos int) bool {
+	token, _ := sourceTokenAt(src, pos)
+	if token == sourceOpenBracket {
+		return isAssignedAfterGroups(src, pos)
+	}
+	after, ok := skipBindingPattern(src, pos)
+	if !ok {
+		return false
+	}
+	next, _ := sourceTokenAt(src, after)
+	return next == sourceEqual || next == sourceSemicolon && token == sourceName
 }
 
 // isAssignedAfterGroups tells if a `=` follows the `[...]` at pos.

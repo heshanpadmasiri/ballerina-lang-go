@@ -52,6 +52,11 @@ func TestStatementStart(t *testing.T) {
 			"T[n]|function () returns U x = v;", "T[n] & record { int a = 1; } x = v;", "T[n]|map<U> x = a->f();",
 			"T[]|function () x = v;", "T[1]|function (int i) x = v;", "T[] & isolated function () x;", "T[]|T[]|function () x = v;",
 			"T[]|(U[]|U) x = v;", "T[]|[U?] x = v;", "T[]|[U?] [a, b] = v;", "int[]|function () x = v;", "int[]|(U[]) x = v;",
+			"T|(U[]) x = v;", "T|(U[])[] x = v;", "T|[U?] x = v;", "T|[U, T?]? x = v;", "T|(U[]) [a] = v;", "T & (U?) {a} = v;",
+			"T|(U) error(m) = v;", "T|(U[]) x;", "T|(U)|function () x = v;", "T|[U?] & a:T[1] x = v;", "T|-1|(U?) x = v;",
+			"T|(U[]) & readonly x = v;", "T|(U[])|map<int> x = v;", "T|[U?]|function () x = v;", "T|[U?]|record {| int a; |} {a} = v;",
+			"T|(U[])|error x;", "T|null|(U[]) x = v;", "T|true|[U?] x = v;", "T|1.5|(U[]) x = v;", "T|.5|(U[]) x = v;", "T|1.5e-3|0xe|1E+2f|(U[]) x = v;", "T|-.5 [a] = v;", "T|false|(U[]) x = v;", "T|(U[])|T[]|map<T> x = v;",
+			"T|-1.5 [a] = v;",
 		},
 		cst.ASSIGNMENT_STATEMENT: {
 			"xs[1 + i] = v;", "xs[a ? b : c] = v;", "xs[let int a = 1 in a] = v;", "xs[0][1 + i].y = v;", "a:xs[1 + i] = v;",
