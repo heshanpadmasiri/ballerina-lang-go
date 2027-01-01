@@ -7185,13 +7185,13 @@ main() -> nil|error{
     return;
   }
 }
-$anonFunc$_0(xml) -> xml{
+$anonFunc$_0(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %0 = y;
     return;
   }
 }
-$anonFunc$_1(xml) -> boolean{
+$anonFunc$_1(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %2 = y is xml:Element
     %0 = %2;
@@ -7204,7 +7204,7 @@ $anonFunc$_2(xml:Element) -> xml:Element{
     return;
   }
 }
-$anonFunc$_3(xml) -> boolean{
+$anonFunc$_3(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %3 = <xml:Element>(y)
     %4 = getName(%3) -> bb1;
@@ -7253,14 +7253,14 @@ $anonFunc$_6(xml:Element) -> boolean{
     return;
   }
 }
-$anonFunc$_7(xml) -> boolean{
+$anonFunc$_7(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %2 = y is xml:Element
     %0 = %2;
     return;
   }
 }
-$anonFunc$_8(xml) -> boolean{
+$anonFunc$_8(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %3 = y is xml:Element
     %2 = %3;
@@ -7317,14 +7317,14 @@ $anonFunc$_9() -> [xml, xml, xml, never...]{
     return;
   }
 }
-$anonFunc$_10(xml) -> boolean{
+$anonFunc$_10(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %2 = y is xml:Element
     %0 = %2;
     return;
   }
 }
-$anonFunc$_11(xml) -> xml<xml:Element|xml:Comment|xml:ProcessingInstruction>{
+$anonFunc$_11(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml<xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %3 = y is xml:Text
     %3 ? bb1 : bb2;
@@ -7343,7 +7343,7 @@ $anonFunc$_11(xml) -> xml<xml:Element|xml:Comment|xml:ProcessingInstruction>{
     return;
   }
 }
-$anonFunc$_12(xml) -> boolean{
+$anonFunc$_12(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %2 = y is xml:Element
     %0 = %2;
@@ -7368,7 +7368,7 @@ $anonFunc$_13(xml:Element) -> xml:Element{
     return;
   }
 }
-$anonFunc$_14(xml) -> boolean{
+$anonFunc$_14(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %3 = <xml:Element>(y)
     %4 = getName(%3) -> bb1;
@@ -7386,14 +7386,14 @@ $anonFunc$_15(xml:Element) -> xml:Element{
     return;
   }
 }
-$anonFunc$_16(xml) -> boolean{
+$anonFunc$_16(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %2 = y is xml:Element
     %0 = %2;
     return;
   }
 }
-$anonFunc$_17(xml) -> boolean{
+$anonFunc$_17(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %3 = y is xml:Element
     %2 = %3;
@@ -7413,19 +7413,19 @@ $anonFunc$_17(xml) -> boolean{
     GOTO bb2;
   }
 }
-$anonFunc$_18(xml) -> xml{
+$anonFunc$_18(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %0 = y;
     return;
   }
 }
-$anonFunc$_19(xml) -> xml{
+$anonFunc$_19(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %0 = y;
     return;
   }
 }
-$anonFunc$_20(xml) -> boolean{
+$anonFunc$_20(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %3 = x is xml:Comment
     %2 = %3;
@@ -7459,7 +7459,7 @@ $anonFunc$_22(xml:Element) -> boolean{
     return;
   }
 }
-$anonFunc$_23(xml) -> boolean{
+$anonFunc$_23(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> boolean{
   bb0 {
     %2 = y is xml:Element
     %0 = %2;
@@ -7502,13 +7502,13 @@ $anonFunc$_27(xml) -> boolean{
     return;
   }
 }
-$anonFunc$_28(xml) -> xml{
+$anonFunc$_28(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %0 = y;
     return;
   }
 }
-$anonFunc$_29(xml) -> xml{
+$anonFunc$_29(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %0 = y;
     return;
@@ -11156,7 +11156,7 @@ $xmlStep$testXmlMethodCallIndexedAndFilterStepExtend$25(xml:Element) -> xml<xml:
     return;
   }
 }
-$xmlStep$testXmlMethodCallStepExtend$0(xml:Element) -> xml{
+$xmlStep$testXmlMethodCallStepExtend$0(xml:Element) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %2 = getChildren($xmlStepItem) -> bb1;
   }

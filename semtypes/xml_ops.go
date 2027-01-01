@@ -61,31 +61,21 @@ func (x *xmlOps) xmlBddEmpty(cx Context, bdd bdd) bool {
 	return bddEvery(cx, bdd, conjunctionNil, conjunctionNil, xmlFormulaIsEmpty)
 }
 
+// xmlFormulaIsEmpty reports whether no sequence of two or more items has only items of every kind set in pos and, for
+// each kind set in neg, an item outside it. Adjacent text items coalesce, so such a sequence has an item that is not
+// text, and that item can be repeated between the others.
 func xmlFormulaIsEmpty(cx Context, pos conjunctionHandle, neg conjunctionHandle) bool {
-	allPosBits := collectAllPrimitives(cx, pos) & xmlPrimitiveAllMask
-	return xmlHasTotalNegative(cx, allPosBits, neg)
-}
-
-func collectAllPrimitives(cx Context, con conjunctionHandle) int {
-	bits := 0
-	current := con
-	for current != conjunctionNil {
-		bits &= cx.conjunctionAtom(current).(*recAtom).index()
-		current = cx.conjunctionNext(current)
+	kinds := xmlPrimitiveSingleton
+	for p := pos; p != conjunctionNil; p = cx.conjunctionNext(p) {
+		kinds &= cx.conjunctionAtom(p).(*recAtom).index()
 	}
-	return bits
-}
-
-func xmlHasTotalNegative(cx Context, allBits int, con conjunctionHandle) bool {
-	if allBits == 0 {
+	if kinds&^xmlPrimitiveText == 0 {
 		return true
 	}
-	n := con
-	for n != conjunctionNil {
-		if (allBits & (^cx.conjunctionAtom(n).(*recAtom).index())) == 0 {
+	for n := neg; n != conjunctionNil; n = cx.conjunctionNext(n) {
+		if kinds&^cx.conjunctionAtom(n).(*recAtom).index() == 0 {
 			return true
 		}
-		n = cx.conjunctionNext(n)
 	}
 	return false
 }

@@ -1,0 +1,120 @@
+module $anon.. v 0.0.0;
+kind(xml) -> string{
+  bb0 {
+    %2 = x is xml:Element
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 1
+    %0 = ConstantLoad element
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 1
+    %0 = (1, x) is xml:Text
+    %0 ? bb3 : bb4;
+  }
+  bb3 {
+    PushScopeFrame 1
+    %0 = ConstantLoad text
+    (2, %0) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+  bb4 {
+    PushScopeFrame 1
+    %0 = (2, x) is xml<xml:Comment|xml:ProcessingInstruction>
+    %0 ? bb5 : bb6;
+  }
+  bb5 {
+    PushScopeFrame 1
+    %0 = ConstantLoad other item
+    (3, %0) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+  bb6 {
+    PushScopeFrame 1
+    %0 = (3, x) is xml<xml:Element>
+    %0 ? bb7 : bb8;
+  }
+  bb7 {
+    PushScopeFrame 1
+    %0 = ConstantLoad elements
+    (4, %0) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+  bb8 {
+    PushScopeFrame 1
+    %0 = ConstantLoad mixed
+    (4, %0) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newXMLElement("a", ())
+    %2 = kind(%1) -> bb1;
+  }
+  bb1 {
+    %3 = println(%2) -> bb2;
+  }
+  bb2 {
+    %4 = ConstantLoad abc
+    %5 = newXMLText(%4)
+    %6 = kind(%5) -> bb3;
+  }
+  bb3 {
+    %7 = println(%6) -> bb4;
+  }
+  bb4 {
+    %8 = newXMLSequence{}
+    %9 = kind(%8) -> bb5;
+  }
+  bb5 {
+    %10 = println(%9) -> bb6;
+  }
+  bb6 {
+    %11 = ConstantLoad c
+    %12 = newXMLComment(%11)
+    %13 = kind(%12) -> bb7;
+  }
+  bb7 {
+    %14 = println(%13) -> bb8;
+  }
+  bb8 {
+    %15 = newXMLElement("a", ())
+    %16 = newXMLElement("b", ())
+    %17 = newXMLSequence{%15, %16}
+    %18 = kind(%17) -> bb9;
+  }
+  bb9 {
+    %19 = println(%18) -> bb10;
+  }
+  bb10 {
+    %20 = newXMLElement("a", ())
+    %21 = ConstantLoad x
+    %22 = newXMLText(%21)
+    %23 = newXMLSequence{%20, %22}
+    %24 = kind(%23) -> bb11;
+  }
+  bb11 {
+    %25 = println(%24) -> bb12;
+  }
+  bb12 {
+    return;
+  }
+}
