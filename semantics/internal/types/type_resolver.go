@@ -1326,21 +1326,21 @@ func resolveAnnotationDeclaration(t typeResolver, annotation *ast.BLangAnnotatio
 func resolveTopLevelAnnotationAttachments(t typeResolver, pkg *ast.BLangPackage) {
 	initialGlobalCount := len(pkg.GlobalVars)
 	for i := range pkg.Annotations {
-		resolveAnnotationAttachments(t, pkg.Annotations[i], ast.PointAnnotation, nil)
+		resolveAnnotationAttachments(t, nil, pkg.Annotations[i], ast.PointAnnotation, nil)
 	}
 	for i := range pkg.TypeDefinitions {
 		defn := pkg.TypeDefinitions[i]
-		resolveAnnotationAttachments(t, defn, ast.PointType, symbolAnnotationSink(t, defn.Symbol()))
+		resolveAnnotationAttachments(t, nil, defn, ast.PointType, symbolAnnotationSink(t, defn.Symbol()))
 		switch typeDesc := t.typeData(defn).TypeDescriptor.(type) {
 		case *ast.BLangRecordType:
 			for name, field := range typeDesc.FieldPtrs() {
-				resolveAnnotationAttachments(t, field, ast.PointRecordField,
+				resolveAnnotationAttachments(t, nil, field, ast.PointRecordField,
 					recordFieldAnnotationSink(t, defn.Symbol(), name))
 			}
 		case *ast.BLangObjectType:
 			for member := range typeDesc.Members() {
 				if field, ok := member.(*ast.BObjectField); ok {
-					resolveAnnotationAttachments(t, field, ast.PointObjectField, nil)
+					resolveAnnotationAttachments(t, nil, field, ast.PointObjectField, nil)
 				}
 			}
 		}
@@ -1353,12 +1353,12 @@ func resolveTopLevelAnnotationAttachments(t typeResolver, pkg *ast.BLangPackage)
 		if isService {
 			classPoint = ast.PointService
 		}
-		resolveAnnotationAttachments(t, classDef, classPoint, symbolAnnotationSink(t, classDef.Symbol()))
+		resolveAnnotationAttachments(t, nil, classDef, classPoint, symbolAnnotationSink(t, classDef.Symbol()))
 		resolveClassBodyAnnotationAttachments(t, classDef.Fields, classDef.InitFunction, classDef.Methods, classDef.ResourceMethods, isService)
 	}
 	for i := range pkg.Services {
 		svc := pkg.Services[i]
-		resolveAnnotationAttachments(t, svc, ast.PointService, symbolAnnotationSink(t, svc.Symbol()))
+		resolveAnnotationAttachments(t, nil, svc, ast.PointService, symbolAnnotationSink(t, svc.Symbol()))
 		resolveClassBodyAnnotationAttachments(t, svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods, true)
 	}
 	for i := range pkg.Functions {
@@ -1368,10 +1368,10 @@ func resolveTopLevelAnnotationAttachments(t typeResolver, pkg *ast.BLangPackage)
 		resolveInvokableAnnotationAttachments(t, pkg.InitFunction, ast.PointFunction)
 	}
 	for i := range pkg.Constants {
-		resolveAnnotationAttachments(t, pkg.Constants[i].Var, ast.PointConst, nil)
+		resolveAnnotationAttachments(t, nil, pkg.Constants[i].Var, ast.PointConst, nil)
 	}
 	for i := range pkg.GlobalVars {
-		resolveAnnotationAttachments(t, pkg.GlobalVars[i].Var, ast.PointVar, nil)
+		resolveAnnotationAttachments(t, nil, pkg.GlobalVars[i].Var, ast.PointVar, nil)
 	}
 	if initialGlobalCount < len(pkg.GlobalVars) {
 		globals := make([]*ast.BLangVariableDef, 0, len(pkg.GlobalVars))
@@ -1398,7 +1398,7 @@ func (t *packageTypeResolver) resolveDeferredAnnotationSites(pkg *ast.BLangPacka
 		if descriptor, ok := site.(ast.TypeDescriptor); ok && definitionDescriptors[descriptor] {
 			continue
 		}
-		resolveAnnotationSiteAttachments(t, site)
+		resolveAnnotationSiteAttachments(t, nil, site)
 	}
 }
 
@@ -1406,29 +1406,29 @@ func (t *packageTypeResolver) resolveDeferredAnnotationSites(pkg *ast.BLangPacka
 // fields of a record or object type descriptor, the parameters and return
 // type of an anonymous function, or a local variable declaration. Their values
 // are checked but not kept: nothing reads them at runtime.
-func resolveAnnotationSite(t typeResolver, site ast.BLangNode) {
+func resolveAnnotationSite(t typeResolver, chain *binding, site ast.BLangNode) {
 	if t.deferAnnotationSite(site) {
 		return
 	}
-	resolveAnnotationSiteAttachments(t, site)
+	resolveAnnotationSiteAttachments(t, chain, site)
 }
 
-func resolveAnnotationSiteAttachments(t typeResolver, site ast.BLangNode) {
+func resolveAnnotationSiteAttachments(t typeResolver, chain *binding, site ast.BLangNode) {
 	switch site := site.(type) {
 	case *ast.BLangRecordType:
 		for _, field := range site.FieldPtrs() {
-			resolveAnnotationAttachments(t, field, ast.PointRecordField, nil)
+			resolveAnnotationAttachments(t, chain, field, ast.PointRecordField, nil)
 		}
 	case *ast.BLangObjectType:
 		for member := range site.Members() {
 			if field, ok := member.(*ast.BObjectField); ok {
-				resolveAnnotationAttachments(t, field, ast.PointObjectField, nil)
+				resolveAnnotationAttachments(t, chain, field, ast.PointObjectField, nil)
 			}
 		}
 	case *ast.BLangFunction:
-		resolveSignatureAnnotationAttachments(t, site, func(model.SymbolRef) annotationSink { return nil })
+		resolveSignatureAnnotationAttachments(t, chain, site, func(model.SymbolRef) annotationSink { return nil })
 	case *ast.BLangVariable:
-		resolveAnnotationAttachments(t, site, ast.PointVar, nil)
+		resolveAnnotationAttachments(t, chain, site, ast.PointVar, nil)
 	}
 }
 
@@ -1436,7 +1436,7 @@ func resolveClassBodyAnnotationAttachments(t typeResolver, fields []*ast.BLangVa
 	methods map[string]*ast.BLangFunction, resourceMethods []*ast.BLangResourceMethod, isService bool,
 ) {
 	for _, field := range fields {
-		resolveAnnotationAttachments(t, field, ast.PointObjectField, nil)
+		resolveAnnotationAttachments(t, nil, field, ast.PointObjectField, nil)
 	}
 	if initFn != nil {
 		resolveInvokableAnnotationAttachments(t, initFn, ast.PointObjectMethod)
@@ -1458,8 +1458,8 @@ func resolveInvokableAnnotationAttachments(
 	fn ast.InvokableNode,
 	point ast.Point,
 ) {
-	resolveAnnotationAttachments(t, fn, point, nil)
-	resolveSignatureAnnotationAttachments(t, fn, func(param model.SymbolRef) annotationSink {
+	resolveAnnotationAttachments(t, nil, fn, point, nil)
+	resolveSignatureAnnotationAttachments(t, nil, fn, func(param model.SymbolRef) annotationSink {
 		return symbolAnnotationSink(t, param)
 	})
 }
@@ -1467,16 +1467,16 @@ func resolveInvokableAnnotationAttachments(
 // resolveSignatureAnnotationAttachments resolves the annotations on fn's
 // parameters and return type. paramSink gives the sink for a parameter's
 // annotation values.
-func resolveSignatureAnnotationAttachments(t typeResolver, fn ast.InvokableNode, paramSink func(model.SymbolRef) annotationSink) {
+func resolveSignatureAnnotationAttachments(t typeResolver, chain *binding, fn ast.InvokableNode, paramSink func(model.SymbolRef) annotationSink) {
 	parameters := fn.GetParameters()
 	for i := range parameters {
-		resolveAnnotationAttachments(t, &parameters[i], ast.PointParameter, paramSink(parameters[i].Symbol()))
+		resolveAnnotationAttachments(t, chain, &parameters[i], ast.PointParameter, paramSink(parameters[i].Symbol()))
 	}
 	if restParam := fn.GetRestParam(); restParam != nil {
-		resolveAnnotationAttachments(t, restParam, ast.PointParameter, paramSink(restParam.Symbol()))
+		resolveAnnotationAttachments(t, chain, restParam, ast.PointParameter, paramSink(restParam.Symbol()))
 	}
 	if ret := fn.GetReturnTypeDescriptor(); ret != nil {
-		resolveAnnotationAttachments(t, ret, ast.PointReturn, nil)
+		resolveAnnotationAttachments(t, chain, ret, ast.PointReturn, nil)
 	}
 }
 
@@ -1611,8 +1611,11 @@ func recordFieldAnnotationSink(t typeResolver, typeDefinition model.SymbolRef, f
 	}
 }
 
+// resolveAnnotationAttachments resolves the annotations attached to node. chain is the narrowing in effect at node;
+// it is nil outside a function body. The values are not evaluated at node, so they leave chain as it is.
 func resolveAnnotationAttachments(
 	t typeResolver,
+	chain *binding,
 	node ast.AnnotatableNode,
 	point ast.Point,
 	sink annotationSink,
@@ -1659,7 +1662,7 @@ func resolveAnnotationAttachments(
 		if !ann.HasValue && !prepareImplicitAnnotationValue(t, ann, expectedType, valueType) {
 			continue
 		}
-		if _, ok := resolveActionOrExpression(t, nil, ann.Expr, valueType); !ok {
+		if _, ok := resolveActionOrExpression(t, chain, ann.Expr, valueType); !ok {
 			continue
 		}
 		value, runtimeValue, ok := annotationAttachmentValue(t, sym.IsConst(), ann.Expr)
@@ -2676,8 +2679,8 @@ func declareNamedWorkerType(
 		return semtypes.SemType{}, chain, false
 	}
 	updateSymbolType(t, worker, semtypes.FutureContaining(t.typeEnv(), returnTy))
-	resolveAnnotationAttachments(t, worker, ast.PointWorker, nil)
-	resolveAnnotationAttachments(t, worker.ReturnType, ast.PointReturn, nil)
+	resolveAnnotationAttachments(t, chain, worker, ast.PointWorker, nil)
+	resolveAnnotationAttachments(t, chain, worker.ReturnType, ast.PointReturn, nil)
 	return returnTy, chain, true
 }
 
@@ -2727,7 +2730,7 @@ func resolveLambdaFunctionExpr(t typeResolver, chain *binding, e *ast.BLangLambd
 	if !ok {
 		return semtypes.SemType{}, expressionEffect{}, false
 	}
-	resolveAnnotationSite(t, e.Function)
+	resolveAnnotationSite(t, chain, e.Function)
 
 	if !checkDefaultBodies(t, chain, bodies) {
 		return semtypes.SemType{}, expressionEffect{}, false
@@ -3867,7 +3870,7 @@ func lookupSymbol(t typeResolver, chain *binding, ref model.SymbolRef) model.Sym
 
 func resolveVariableDefStmt(t typeResolver, chain *binding, s *ast.BLangVariableDef) (statementEffect, bool) {
 	variable := s.GetVariable()
-	resolveAnnotationSite(t, variable)
+	resolveAnnotationSite(t, chain, variable)
 	typeNode := variable.TypeNode()
 	if typeNode != nil {
 		semType, typeChain, bodies, ok := resolveInlineType(t, chain, typeNode)
@@ -9275,7 +9278,7 @@ func resolveBType(t typeResolver, chain *binding, btype ast.BType) (semtypes.Sem
 		return semtypes.SemType{}, chain, false
 	}
 	setResolvedTypeData(t, btype, res)
-	resolveAnnotationSite(t, btype)
+	resolveAnnotationSite(t, chain, btype)
 	return res, chain, true
 }
 
