@@ -90,7 +90,7 @@ func (b *ballerinaParser) isConditionalQuestionMark() bool {
 			}
 		default:
 		}
-		return b.isValidExprStart(kind)
+		return isValidExprStart(kind)
 	}
 }
 
@@ -193,7 +193,7 @@ func (b *ballerinaParser) hasConditionalColons(src string, pos, count int) bool 
 		case sourceErrorKeyword:
 			next = afterQualifier(src, next)
 		case sourceQuestion:
-			if !inType && b.canStartExpression(src, next) {
+			if !inType && canStartExpression(src, next) {
 				inner++
 			}
 		case sourceColon:
@@ -210,7 +210,7 @@ func (b *ballerinaParser) hasConditionalColons(src string, pos, count int) bool 
 }
 
 // canStartExpression tells if the token at or after pos can be the first one of an expression.
-func (b *ballerinaParser) canStartExpression(src string, pos int) bool {
+func canStartExpression(src string, pos int) bool {
 	start := skipMinutiae(src, pos)
 	switch token, next := sourceTokenAt(src, start); token {
 	case sourceName:
@@ -221,7 +221,7 @@ func (b *ballerinaParser) canStartExpression(src string, pos int) bool {
 		return src[start] == lt || src[start] == plus || src[start] == minus
 	case sourceOther:
 		if isIdentifierInitialChar(rune(src[start])) {
-			return b.isValidExprStart(keywordKind(src[start:next]))
+			return isValidExprStart(keywordKind(src[start:next]))
 		}
 		return true
 	default:

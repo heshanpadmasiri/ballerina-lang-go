@@ -3777,7 +3777,7 @@ func (b *ballerinaParser) parseConfigurableVarDeclRhs() build.TransientNode {
 	case cst.QUESTION_MARK_TOKEN:
 		expr = b.builder.CreateRequiredExpressionNode(b.consume())
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			expr = b.parseExpression()
 			break
 		}
@@ -4203,7 +4203,7 @@ func (b *ballerinaParser) parseTerminalExpressionInner(annots build.TransientNod
 		}
 		fallthrough
 	default:
-		if b.isSimpleTypeInExpression(nextToken.Kind()) {
+		if isSimpleTypeInExpression(nextToken.Kind()) {
 			return b.parseSimpleTypeInTerminalExpr()
 		}
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_TERMINAL_EXPRESSION)
@@ -4347,7 +4347,7 @@ func (b *ballerinaParser) validateExprAnnotsAndQualifiers(nextToken build.Transi
 	case cst.FUNCTION_KEYWORD, cst.OBJECT_KEYWORD, cst.AT_TOKEN:
 		break
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			b.reportInvalidExpressionAnnots(annots, qualifiers)
 			b.reportInvalidQualifierList(qualifiers)
 		}
@@ -4363,7 +4363,7 @@ func (b *ballerinaParser) isAnnotAllowedExprStart(nextToken build.TransientNode)
 	}
 }
 
-func (b *ballerinaParser) isValidExprStart(tokenKind cst.SyntaxKind) bool {
+func isValidExprStart(tokenKind cst.SyntaxKind) bool {
 	switch tokenKind {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN,
 		cst.HEX_INTEGER_LITERAL_TOKEN,
@@ -4416,7 +4416,7 @@ func (b *ballerinaParser) isValidExprStart(tokenKind cst.SyntaxKind) bool {
 		if isPredeclaredPrefix(tokenKind) {
 			return true
 		}
-		return b.isSimpleTypeInExpression(tokenKind)
+		return isSimpleTypeInExpression(tokenKind)
 	}
 }
 
@@ -5104,7 +5104,7 @@ func (b *ballerinaParser) parseArgument() build.TransientNode {
 	case cst.IDENTIFIER_TOKEN:
 		arg = b.parseNamedOrPositionalArg()
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			expr := b.parseExpression()
 			arg = b.builder.CreatePositionalArgumentNode(expr)
 			break
@@ -6897,7 +6897,7 @@ func (b *ballerinaParser) parseComputedOrResourceAccessRestSegment(openBracket b
 		return b.builder.CreateResourceAccessRestSegmentNode(openBracket, ellipsisToken,
 			expression, closeBracketToken)
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			expression := b.parseExpression()
 			closeBracketToken := b.parseCloseBracket()
 			return b.builder.CreateComputedResourceAccessSegmentNode(openBracket, expression,
@@ -7620,7 +7620,7 @@ func (b *ballerinaParser) isTypeStartingToken(nodeKind cst.SyntaxKind) bool {
 	return isTypeStartingToken(nodeKind, b.getNextNextToken())
 }
 
-func (b *ballerinaParser) isSimpleTypeInExpression(nodeKind cst.SyntaxKind) bool {
+func isSimpleTypeInExpression(nodeKind cst.SyntaxKind) bool {
 	switch nodeKind {
 	case cst.VAR_KEYWORD, cst.READONLY_KEYWORD:
 		return false
@@ -13758,7 +13758,7 @@ func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpression() build.Trans
 	if nextTokenKind == cst.LT_TOKEN {
 		return b.parseInferredTypeDescDefaultOrExpressionInner(b.consume())
 	}
-	if b.isValidExprStart(nextTokenKind) {
+	if isValidExprStart(nextTokenKind) {
 		return b.parseExpression()
 	}
 	b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_EXPR_START_OR_INFERRED_TYPEDESC_DEFAULT_START)
