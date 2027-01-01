@@ -3545,7 +3545,11 @@ func (b *ballerinaParser) getAnnotations(nullbaleAnnot build.TransientNode) buil
 
 func (b *ballerinaParser) parseStatementWithAnnotataions(annots build.TransientNode) build.TransientNode {
 	result, _ := b.parseStatementInner(annots, nil)
-	return result
+	if b.isNodeListEmpty(b.getAnnotations(annots)) || strings.HasPrefix(b.builder.SourceText(result), b.builder.SourceText(annots)) {
+		return result
+	}
+	// The statement turned out to be one that has no annotations, such as a call or an assignment.
+	return b.builder.WithLeadingSkipped(result, annots, &common.ERROR_ANNOTATIONS_ATTACHED_TO_STATEMENT)
 }
 
 func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualifiers []build.TransientNode) (build.TransientNode, []build.TransientNode) {
@@ -10145,8 +10149,12 @@ func (b *ballerinaParser) parseEnumMemberEnd() build.TransientNode {
 func (b *ballerinaParser) parseTransactionStmtOrVarDecl(annots build.TransientNode, qualifiers []build.TransientNode, transactionKeyword build.TransientNode) (build.TransientNode, []build.TransientNode) {
 	switch b.peek().Kind() {
 	case cst.OPEN_BRACE_TOKEN:
-		b.reportInvalidStatementAnnots(annots, qualifiers)
-		b.reportInvalidQualifierList(qualifiers)
+		for _, qualifier := range slices.Backward(qualifiers) {
+			transactionKeyword = b.builder.WithLeadingSkipped(transactionKeyword, qualifier, &common.ERROR_QUALIFIER_NOT_ALLOWED)
+		}
+		if !b.isNodeListEmpty(annots) {
+			transactionKeyword = b.builder.WithLeadingSkipped(transactionKeyword, annots, &common.ERROR_ANNOTATIONS_ATTACHED_TO_STATEMENT)
+		}
 		return b.parseTransactionStatement(transactionKeyword), qualifiers
 	case cst.COLON_TOKEN:
 		if b.getNextNextToken().Kind() == cst.IDENTIFIER_TOKEN {
