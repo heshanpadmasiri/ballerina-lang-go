@@ -1,0 +1,110 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (type-definition (position 19:1 19:14) T (position 19:6 19:7)
+    (tuple-type (position 19:8 19:13)
+      (member (position 19:9 19:12)
+        (value-type (position 19:9 19:12) int))))
+  (type-definition (position 21:1 21:17) U (position 21:6 21:7)
+    (tuple-type (position 21:8 21:16)
+      (member (position 21:9 21:15)
+        (value-type (position 21:9 21:15) string))))
+  (type-definition (position 23:1 23:19) P (position 23:6 23:7)
+    (tuple-type (position 23:8 23:18)
+      (member (position 23:9 23:12)
+        (value-type (position 23:9 23:12) int))
+      (member (position 23:14 23:17)
+        (value-type (position 23:14 23:17) int))))
+  (function (position 25:1 42:2) main (position 25:17 25:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 25:24 42:2)
+      (var-def (position 26:5 26:17)
+        (variable (position 26:5 26:17) v (position 26:9 26:10) (type
+          (union-type (position 26:5 26:8)
+            (user-defined-type (position 26:5 26:6) T (position 26:5 26:6))
+            (user-defined-type (position 26:7 26:8) U (position 26:7 26:8)))) (expr
+          (list-constructor-expr (position 26:13 26:16)
+            (literal (position 26:14 26:15) 1)))))
+      (var-def (position 27:5 27:17)
+        (variable (position 27:5 27:17) $bp$0 (position 27:9 27:12) (type
+          (union-type (position 27:5 27:8)
+            (user-defined-type (position 27:5 27:6) T (position 27:5 27:6))
+            (user-defined-type (position 27:7 27:8) U (position 27:7 27:8)))) (expr
+          (simple-var-ref (position 27:15 27:16) v (position 27:15 27:16))))
+        (list-binding-pattern (position 27:9 27:12)
+          (capture-binding-pattern (position 27:10 27:11)
+            (variable (position 27:10 27:11) a (position 27:10 27:11)))))
+      (expression-stmt (position 28:5 28:19)
+        (invocation (position 28:5 28:18) io (position 28:5 28:7) println (position 28:8 28:15) (
+          (simple-var-ref (position 28:16 28:17) a (position 28:16 28:17)))))
+      (var-def (position 29:5 29:28)
+        (variable (position 29:5 29:28) $bp$1 (position 29:18 29:21) (type
+          (intersection-type (position 29:5 29:17)
+            (user-defined-type (position 29:5 29:6) T (position 29:5 29:6))
+            (value-type (position 29:9 29:17) readonly))) (expr
+          (list-constructor-expr (position 29:24 29:27)
+            (literal (position 29:25 29:26) 3))))
+        (list-binding-pattern (position 29:18 29:21)
+          (capture-binding-pattern (position 29:19 29:20)
+            (variable (position 29:19 29:20) c (position 29:19 29:20)))))
+      (expression-stmt (position 30:5 30:19)
+        (invocation (position 30:5 30:18) io (position 30:5 30:7) println (position 30:8 30:15) (
+          (simple-var-ref (position 30:16 30:17) c (position 30:16 30:17)))))
+      (var-def (position 31:5 31:15)
+        (variable (position 31:5 31:15) t (position 31:7 31:8) (type
+          (user-defined-type (position 31:5 31:6) T (position 31:5 31:6))) (expr
+          (list-constructor-expr (position 31:11 31:14)
+            (literal (position 31:12 31:13) 4)))))
+      (var-def (position 32:5 32:28)
+        (variable (position 32:5 32:28) e (position 32:22 32:23) (type
+          (union-type (position 32:5 32:21)
+            (user-defined-type (position 32:5 32:6) T (position 32:5 32:6))
+            (intersection-type (position 32:7 32:21)
+              (array-type (position 32:7 32:10)
+                (user-defined-type (position 32:7 32:8) U (position 32:7 32:8)) dimensions: 1 ([]))
+              (value-type (position 32:13 32:21) readonly)))) (expr
+          (simple-var-ref (position 32:26 32:27) t (position 32:26 32:27)))))
+      (expression-stmt (position 33:5 33:19)
+        (invocation (position 33:5 33:18) io (position 33:5 33:7) println (position 33:8 33:15) (
+          (simple-var-ref (position 33:16 33:17) e (position 33:16 33:17)))))
+      (var-def (position 34:5 34:15)
+        (variable (position 34:5 34:15) d (position 34:9 34:10) (type
+          (value-type (position 34:5 34:8) int)) (expr
+          (literal (position 34:13 34:14) 6))))
+      (compound-assignment (position 35:5 35:12) |
+        (simple-var-ref (position 35:5 35:6) d (position 35:5 35:6))
+        (literal (position 35:10 35:11) 1))
+      (compound-assignment (position 36:5 36:12) &
+        (simple-var-ref (position 36:5 36:6) d (position 36:5 36:6))
+        (literal (position 36:10 36:11) 5))
+      (expression-stmt (position 37:5 37:19)
+        (invocation (position 37:5 37:18) io (position 37:5 37:7) println (position 37:8 37:15) (
+          (simple-var-ref (position 37:16 37:17) d (position 37:16 37:17)))))
+      (var-def (position 38:5 38:18)
+        (variable (position 38:5 38:18) p (position 38:7 38:8) (type
+          (user-defined-type (position 38:5 38:6) P (position 38:5 38:6))) (expr
+          (list-constructor-expr (position 38:11 38:17)
+            (literal (position 38:12 38:13) 7)
+            (literal (position 38:15 38:16) 8)))))
+      (var-def (position 39:5 39:32)
+        (variable (position 39:5 39:32) $bp$2 (position 39:21 39:27) (type
+          (union-type (position 39:5 39:20)
+            (user-defined-type (position 39:5 39:6) P (position 39:5 39:6))
+            (tuple-type (position 39:7 39:20)
+              (member (position 39:8 39:11)
+                (value-type (position 39:8 39:11) int))
+              (member (position 39:13 39:19)
+                (value-type (position 39:13 39:19) string))))) (expr
+          (simple-var-ref (position 39:30 39:31) p (position 39:30 39:31))))
+        (list-binding-pattern (position 39:21 39:27)
+          (capture-binding-pattern (position 39:22 39:23)
+            (variable (position 39:22 39:23) f (position 39:22 39:23)))
+          (capture-binding-pattern (position 39:25 39:26)
+            (variable (position 39:25 39:26) g (position 39:25 39:26)))))
+      (expression-stmt (position 40:5 40:19)
+        (invocation (position 40:5 40:18) io (position 40:5 40:7) println (position 40:8 40:15) (
+          (simple-var-ref (position 40:16 40:17) f (position 40:16 40:17)))))
+      (expression-stmt (position 41:5 41:19)
+        (invocation (position 41:5 41:18) io (position 41:5 41:7) println (position 41:8 41:15) (
+          (simple-var-ref (position 41:16 41:17) g (position 41:16 41:17))))))))

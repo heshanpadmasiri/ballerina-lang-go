@@ -85,6 +85,13 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 // readStatement tells what the statement that starts with a token of the given kind is.
 func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) statementReading {
 	src := b.builder.Source()
+	afterFirst := b.afterOptionalName(1)
+	if isSingletonTypeDescStart(kind, b.peekN(2)) {
+		afterFirst = 2
+	}
+	if operator := b.peekN(afterFirst); operator.Kind() == cst.PIPE_TOKEN || operator.Kind() == cst.BITWISE_AND_TOKEN {
+		return readUnion(src, b.builder.TextRange(operator).StartOffset)
+	}
 	switch kind {
 	case cst.OPEN_BRACKET_TOKEN:
 		if pos, ok := b.bracketAt(1, kind); ok {
@@ -125,6 +132,47 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 		}
 	}
 	return readingUnknown
+}
+
+// readUnion is for a statement that starts with a name or a literal and the `|` or `&` at pos. It finds the
+// declarations with a list binding pattern, as `T|U [a] = v;`. For others the first tokens are enough.
+func readUnion(src string, pos int) statementReading {
+	for previous := sourcePipeOrAnd; ; {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, start)
+		switch {
+		case token == sourceName, token == sourceColon, token == sourcePipeOrAnd:
+		case byteAt(src, next) == colon && isPredeclaredPrefix(keywordKind(src[start:next])):
+		case token == sourceOpenBracket && previous == sourcePipeOrAnd: // a tuple type, or the same as an expression
+			closed, ok := afterBracket(src, start)
+			if !ok {
+				return readingUnknown
+			}
+			next = closed
+		case token == sourceOther && (src[start] == doubleQuote || isDigit(rune(src[start]))):
+		case token == sourceOperator && (src[start] == minus || src[start] == plus) && isDigit(rune(byteAt(src, next))):
+		case token == sourceOpenBracket && isAssignedAfterGroups(src, start):
+			return readAfterGroups(src, start, probablyType, true)
+		default:
+			return readingUnknown
+		}
+		previous, pos = token, next
+	}
+}
+
+// isAssignedAfterGroups tells if a `=` follows the `[...]` at pos.
+func isAssignedAfterGroups(src string, pos int) bool {
+	for {
+		token, next := sourceTokenAt(src, pos)
+		if token != sourceOpenBracket {
+			return token == sourceEqual
+		}
+		closed, ok := afterBracket(src, next-1)
+		if !ok {
+			return false
+		}
+		pos = closed
+	}
 }
 
 // continuesType tells if what follows a signed literal at pos can be the rest of a type. Before the `=` or the end of the
