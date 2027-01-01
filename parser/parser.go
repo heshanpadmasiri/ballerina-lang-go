@@ -11551,6 +11551,7 @@ func (b *ballerinaParser) parseTypedDescOrExprStartsWithOpenParenthesis() build.
 	}
 	typeDescNode := b.getTypeDescFromExpr(typeOrExpr)
 	typeDescNode = b.parseComplexTypeDescriptor(typeDescNode, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PARENTHESIS, false)
+	typeDescNode = b.validateForUsageOfVar(typeDescNode)
 	closeParen := b.parseCloseParenthesis()
 	return b.builder.CreateParenthesisedTypeDescriptorNode(openParen, typeDescNode, closeParen)
 }
