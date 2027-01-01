@@ -574,7 +574,7 @@ func (l *xmlLexer) readTokenInXMLPI() build.TransientNode {
 		if reader.PeekN(1) == gt {
 			reader.AdvanceN(2)
 			l.EndMode()
-			return l.getXMLSyntaxToken(cst.XML_PI_END_TOKEN)
+			return l.getXMLSyntaxTokenWithoutTrailingWS(cst.XML_PI_END_TOKEN)
 		}
 	case backtick:
 		l.EndMode()
@@ -608,7 +608,7 @@ func (l *xmlLexer) readTokenInXMLPIData() build.TransientNode {
 			reader.AdvanceN(2)
 			l.EndMode()
 			l.EndMode()
-			return l.getXMLSyntaxToken(cst.XML_PI_END_TOKEN)
+			return l.getXMLSyntaxTokenWithoutTrailingWS(cst.XML_PI_END_TOKEN)
 		}
 	}
 
