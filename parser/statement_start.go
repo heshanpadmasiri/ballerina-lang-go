@@ -30,6 +30,8 @@ import (
 //
 // What is in the brackets does not always tell, but the token after them does. The functions here read the source up
 // to that token, so that the statement is parsed as what it is from its first token on.
+//
+// A statement that starts with a signed literal, as in `-1? x = v;`, is a declaration, unless it sends a message.
 
 // statementReading says what a statement is.
 type statementReading uint8
@@ -46,8 +48,8 @@ const (
 	readingBlock
 )
 
-// parseStatementByReading parses the statement at the next token if it starts with brackets and what follows them
-// tells what it is.
+// parseStatementByReading parses the statement at the next token if it starts with brackets or a signed literal and what
+// follows them tells what it is.
 func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qualifiers []build.TransientNode) (statement build.TransientNode, ok bool) {
 	kind := b.peek().Kind()
 	reading := b.readStatement(kind, b.builder.ListLen(b.getAnnotations(annots)) > 0)
@@ -80,7 +82,7 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	}
 }
 
-// readStatement finds the brackets of the statement that starts with a token of the given kind.
+// readStatement tells what the statement that starts with a token of the given kind is.
 func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) statementReading {
 	src := b.builder.Source()
 	switch kind {
@@ -108,6 +110,11 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 		if pos, ok := b.bracketAt(b.afterOptionalName(2), cst.OPEN_BRACE_TOKEN); ok {
 			return readObject(src, pos)
 		}
+	case cst.PLUS_TOKEN, cst.MINUS_TOKEN:
+		if isIntOrFloat(b.peekN(2)) && b.isValidTypeContinuationToken(b.peekN(3)) &&
+			continuesType(src, b.builder.TextRange(b.peekN(3)).StartOffset) {
+			return readingDeclaration
+		}
 	default:
 		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
 			before := probablyVariable
@@ -118,6 +125,36 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 		}
 	}
 	return readingUnknown
+}
+
+// continuesType tells if what follows a signed literal at pos can be the rest of a type. Before the `=` or the end of the
+// statement an expression has a `->`, as it sends a message, and maybe a comparison or a `let`.
+func continuesType(src string, pos int) bool {
+	for {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, start)
+		switch token {
+		case sourceEqual, sourceSemicolon, sourceClose, sourceEOF:
+			return true
+		case sourceAccess:
+			return false
+		case sourceOperator:
+			if byteAt(src, next) == equal { // `<=`, `>=` or `===`
+				return false
+			}
+		case sourceOpenBrace, sourceOpenBracket, sourceOpenParen, sourceOther:
+			if src[start:next] == "let" {
+				return false
+			}
+			if closed, ok := afterOpeningBracket(src, start, token); ok {
+				next = closed
+			} else if token != sourceOther {
+				return false
+			}
+		default:
+		}
+		pos = next
+	}
 }
 
 // bracketAt returns the offset of the token at the given position if it is the opening bracket.

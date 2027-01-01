@@ -41,6 +41,8 @@ func TestStatementStart(t *testing.T) {
 			"(T|U)[n] [{a}] = v;", "@A (T) [a] = v;", "(record {| int a = b.c; |}[2]) [a, b] = v;",
 			"(T[]|table<U> key(a)) x = v;", "(table<T> key<U>[]) x = v;", "(map<-1|2>|stream<T, U>) [a, b] = v;",
 			"object { } x = v;", "object { int a; }[] x = v;", "client object { int a; }? x = v;",
+			"-1? x = v;", "-1.5[] x = v;", "-0x1F[] x = v;", "+0x1.8p1? x = v;", "-1 & T[] x = v;",
+			"-1[] x = a->f();", "-1[] x; a -> w;",
 		},
 		cst.ASSIGNMENT_STATEMENT: {
 			"xs[1 + i] = v;", "xs[a ? b : c] = v;", "xs[let int a = 1 in a] = v;", "xs[0][1 + i].y = v;", "a:xs[1 + i] = v;",
@@ -67,6 +69,8 @@ func TestStatementStart(t *testing.T) {
 		},
 		cst.ACTION_STATEMENT: {
 			"xs[1 + i]->foo();", "xs[1 + i]->>w;",
+			"-1 & a -> w;", "-1 | xs[i] ->> w;", "-1 | a <= b -> w;", "-1 | a === b -> w;",
+			"-1 & let int b = 1 in b -> w;",
 			"(a)->foo();",
 			"{a: 1}->foo();",
 			"client object { }->f();", "client object a:T { }->f();",
