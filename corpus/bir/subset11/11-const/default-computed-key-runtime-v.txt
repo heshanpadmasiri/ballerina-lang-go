@@ -10,18 +10,18 @@ main() -> nil{
   bb0 {
     %1 = newMap {| inner: {| x: int, y: int, never... |}, never... |}{} defaults{inner=$anon/.:$default$2}
     value = %1;
-    %4 = ConstantLoad x
-    %6 = ConstantLoad inner
-    %5 = value[%6];
-    %3 = %5[%4];
+    %5 = ConstantLoad inner
+    %4 = value[%5];
+    %6 = ConstantLoad x
+    %3 = %4[%6];
     %7 = %3;
     %8 = println(%7) -> bb1;
   }
   bb1 {
-    %10 = ConstantLoad y
-    %12 = ConstantLoad inner
-    %11 = value[%12];
-    %9 = %11[%10];
+    %11 = ConstantLoad inner
+    %10 = value[%11];
+    %12 = ConstantLoad y
+    %9 = %10[%12];
     %13 = %9;
     %14 = println(%13) -> bb2;
   }

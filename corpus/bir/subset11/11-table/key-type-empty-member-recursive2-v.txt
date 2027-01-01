@@ -13,10 +13,10 @@ main() -> nil{
     %10 = newHashTable table<{| id: int, v: string, never... |}|{| id: string, v: never, never... |}> key(id) [%9]
     %11 = newMap {| children: [{| children: ..., t: table<{| id: int, v: string, never... |}|{| id: string, v: never, never... |}> key(id), never... |}...], t: table<{| id: int, v: string, never... |}|{| id: string, v: never, never... |}> key(id), never... |}{%1=%3, %4=%10}
     x = %11;
-    %14 = ConstantLoad 1
-    %16 = ConstantLoad t
-    %15 = x[%16];
-    %13 = %15[%14];
+    %15 = ConstantLoad t
+    %14 = x[%15];
+    %16 = ConstantLoad 1
+    %13 = %14[%16];
     %17 = println(%13) -> bb1;
   }
   bb1 {

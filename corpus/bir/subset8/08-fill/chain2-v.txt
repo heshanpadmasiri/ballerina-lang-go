@@ -9,10 +9,10 @@ main() -> nil{
     %6 = ConstantLoad x
     m[%6] = %5;
     %7 = ConstantLoad 2
-    %9 = ConstantLoad x
-    %8 = m[%9] (fill);
-    %10 = ConstantLoad i
-    %8[%10] = %7;
+    %8 = ConstantLoad i
+    %10 = ConstantLoad x
+    %9 = m[%10] (fill);
+    %9[%8] = %7;
     %12 = ConstantLoad x
     %11 = m[%12];
     %13 = println(%11) -> bb1;

@@ -5,10 +5,10 @@ main() -> nil{
     r = %1;
     w = r;
     %4 = ConstantLoad 1
-    %6 = ConstantLoad k
-    %5 = w[%6] (fill);
-    %7 = ConstantLoad y
-    %5[%7] = %4;
+    %5 = ConstantLoad y
+    %7 = ConstantLoad k
+    %6 = w[%7] (fill);
+    %6[%5] = %4;
     return;
   }
 }

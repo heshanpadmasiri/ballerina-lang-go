@@ -44,9 +44,9 @@ main() -> nil{
   bb5 {
     %18 = ConstantLoad [[171],[1]]
     %19 = ConstantLoad  
-    %21 = ConstantLoad 1
-    %22 = ConstantLoad [[171],[1]]
-    %20 = %22[%21];
+    %21 = ConstantLoad [[171],[1]]
+    %22 = ConstantLoad 1
+    %20 = %21[%22];
     %23 = isReadonly(%20) -> bb6;
   }
   bb6 {

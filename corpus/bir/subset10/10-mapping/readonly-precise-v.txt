@@ -25,10 +25,10 @@ main() -> nil{
     %18 = println(%17) -> bb3;
   }
   bb3 {
-    %20 = ConstantLoad v
-    %22 = ConstantLoad inner
-    %21 = x[%22];
-    %19 = %21[%20];
+    %21 = ConstantLoad inner
+    %20 = x[%21];
+    %22 = ConstantLoad v
+    %19 = %20[%22];
     %23 = %19;
     %24 = println(%23) -> bb4;
   }

@@ -1,0 +1,49 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: unsupported container type for field access
+  --> assignment-target-e.bal:46:9
+   |
+46 |         byField.n = run(function () returns int { // @error
+   |         ^^^^^^^^^
+
+error[SEMANTIC_ERROR]: unsupported container type for index based access
+  --> assignment-target-e.bal:30:9
+   |
+30 |         byKey[run(function () returns int { // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 |             byKey = "s";
+   |             ^^^^^^^^^^^^
+32 |             return 1;
+   |             ^^^^^^^^^
+33 |         })] = 7;
+   |         ^^^
+
+error[SEMANTIC_ERROR]: unsupported container type for index based access
+  --> assignment-target-e.bal:38:9
+   |
+38 |         byValue[0] = run(function () returns int { // @error
+   |         ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: unsupported container type for index based access
+  --> assignment-target-e.bal:54:9
+   |
+54 |         compound[run(function () returns int { // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 |             compound = "s";
+   |             ^^^^^^^^^^^^^^^
+56 |             return 1;
+   |             ^^^^^^^^^
+57 |         })] += 1;
+   |         ^^^
+
+error[SEMANTIC_ERROR]: unsupported container type for index based access
+  --> assignment-target-e.bal:62:9
+   |
+62 |         nested[run(function () returns int { // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+63 |             nested = "s";
+   |             ^^^^^^^^^^^^^
+64 |             return 1;
+   |             ^^^^^^^^^
+65 |         })][0] += 1;
+   |         ^^^

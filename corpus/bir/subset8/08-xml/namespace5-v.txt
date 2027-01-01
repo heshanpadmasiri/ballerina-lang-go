@@ -1,14 +1,14 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = ConstantLoad {https:foo/bar}ff
-    %2 = ConstantLoad fff
+    %1 = ConstantLoad xmlns:bar
+    %2 = ConstantLoad https:foo/bar
     %3 = newMap {| string... |}{%1=%2}
-    %4 = newXMLElement("bar:x", namespace="https:foo/bar", (), %3)
-    %5 = ConstantLoad xmlns:bar
-    %6 = ConstantLoad https:foo/bar
-    %7 = newMap {| string... |}{%5=%6}
-    %8 = newXMLElement("bar:f", namespace="https:foo/bar", %4, (), %7)
+    %4 = ConstantLoad {https:foo/bar}ff
+    %5 = ConstantLoad fff
+    %6 = newMap {| string... |}{%4=%5}
+    %7 = newXMLElement("bar:x", namespace="https:foo/bar", (), %6)
+    %8 = newXMLElement("bar:f", namespace="https:foo/bar", %7, (), %3)
     elem = %8;
     %10 = println(elem) -> bb1;
   }

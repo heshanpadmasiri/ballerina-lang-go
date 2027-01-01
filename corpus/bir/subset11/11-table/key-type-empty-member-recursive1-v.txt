@@ -19,10 +19,10 @@ main() -> nil{
     %14 = ConstantLoad t
     %15 = newMap {| children: [{| children: ..., t: table<{| id: int, v: string, never... |}|{| id: string, v: never, never... |}> key(id), never... |}...], t: table<{| id: int, v: string, never... |}|{| id: string, v: never, never... |}> key(id), never... |}{%11=%13, %14=t}
     n = %15;
-    %18 = ConstantLoad 1
-    %20 = ConstantLoad t
-    %19 = n[%20];
-    %17 = %19[%18];
+    %19 = ConstantLoad t
+    %18 = n[%19];
+    %20 = ConstantLoad 1
+    %17 = %18[%20];
     %21 = println(%17) -> bb2;
   }
   bb2 {

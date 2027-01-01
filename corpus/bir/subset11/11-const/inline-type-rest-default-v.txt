@@ -19,9 +19,9 @@ main() -> nil{
     %2 = println(%1) -> bb1;
   }
   bb1 {
-    %4 = ConstantLoad a
-    %5 = ConstantLoad {"a":{"y":2},"b":{"y":5}}
-    %3 = %5[%4];
+    %4 = ConstantLoad {"a":{"y":2},"b":{"y":5}}
+    %5 = ConstantLoad a
+    %3 = %4[%5];
     %6 = isReadonly(%3) -> bb2;
   }
   bb2 {

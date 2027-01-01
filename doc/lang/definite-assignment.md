@@ -922,9 +922,7 @@ it runs, but the compiler evaluates some operands in the wrong order, so one of 
 
 | Form | Evaluated first, by mistake | Issue |
 |---|---|---|
-| `E1[E2]`, read | the key E2 | [#1634](https://github.com/ballerina-nutcracker/ballerina/issues/1634) |
 | `E1.m(E2)` or `E1->m(E2)` that omits a defaultable argument | the argument E2 | [#2083](https://github.com/ballerina-nutcracker/ballerina/issues/2083) |
-| `a[E1][E2] = E3` | the first key E1, before E2 | [#1789](https://github.com/ballerina-nutcracker/ballerina/issues/1789) |
 | `E1[E2] op= E3` | the target `E1[E2]`, before E3 | [#1217](https://github.com/ballerina-nutcracker/ballerina/issues/1217) |
 
 ```ballerina
@@ -943,9 +941,10 @@ function show(int v) returns int {
 
 public function main() {
     int x;
-    // The check accepts x, since list(stop() is int) never completes. Because of #1634, show(x) runs before it and
+    int[] y = [0];
+    // The check accepts x, since list(stop() is int) never completes. Because of #1217, show(x) runs before it and
     // prints "x is []".
-    int y = list(stop() is int)[show(x)];
+    y[show(x)] += list(stop() is int)[0];
     io:println(y);
 }
 ```

@@ -1,0 +1,697 @@
+module $anon.. v 0.0.0;
+moduleVar  int;
+class Counter {
+  n int
+
+  init(int,int) -> nil{
+    bb0 {
+      %4 = ConstantLoad n
+      self[%4] = n;
+      %5 = ignored;
+      return;
+    }
+  }
+
+  plus(int) -> int{
+    bb0 {
+      %5 = ConstantLoad n
+      %4 = self[%5];
+      %6 = %4;
+      %7 = k;
+      %3 = + %6 %7;
+      %0 = %3;
+      return;
+    }
+  }
+}
+run(function() returns int) -> int{
+  bb0 {
+    %2 = f() -> bb1;
+  }
+  bb1 {
+    %0 = %2;
+    return;
+  }
+}
+traced(string,int) -> int{
+  bb0 {
+    %3 = println(name) -> bb1;
+  }
+  bb1 {
+    %0 = value;
+    return;
+  }
+}
+show(any,any) -> nil{
+  bb0 {
+    %3 = ConstantLoad  
+    %4 = println(a,%3,b) -> bb1;
+  }
+  bb1 {
+    return;
+  }
+}
+add(int,int) -> int{
+  bb0 {
+    %4 = a;
+    %5 = b;
+    %3 = + %4 %5;
+    %0 = %3;
+    return;
+  }
+}
+setModuleVar() -> int{
+  bb0 {
+    %1 = ConstantLoad 2
+    moduleVar = %1;
+    %2 = ConstantLoad 0
+    %0 = %2;
+    return;
+  }
+}
+call() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    x = %1;
+    %3 = x is int
+    %3 ? bb1 : bb5;
+  }
+  bb1 {
+    PushScopeFrame 7
+    %3 = (1, x);
+    %0 = closure_fp $anon/.:$anonFunc$_0
+    %1 = run(%0) -> bb2;
+  }
+  bb2 {
+    %2 = %1;
+    %4 = add(%3,%2) -> bb3;
+  }
+  bb3 {
+    %5 = %4;
+    %6 = println(%5) -> bb4;
+  }
+  bb4 {
+    PopScopeFrame
+    GOTO bb5;
+  }
+  bb5 {
+    PushScopeFrame 0
+    PopScopeFrame
+    return;
+  }
+}
+addition() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    x = %1;
+    %3 = x is int
+    %3 ? bb1 : bb4;
+  }
+  bb1 {
+    PushScopeFrame 7
+    %4 = (1, x);
+    %1 = closure_fp $anon/.:$anonFunc$_1
+    %2 = run(%1) -> bb2;
+  }
+  bb2 {
+    %3 = %2;
+    %0 = + %4 %3;
+    %5 = %0;
+    %6 = println(%5) -> bb3;
+  }
+  bb3 {
+    PopScopeFrame
+    GOTO bb4;
+  }
+  bb4 {
+    PushScopeFrame 0
+    PopScopeFrame
+    return;
+  }
+}
+listConstructor() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    x = %1;
+    %3 = x is int
+    %3 ? bb1 : bb4;
+  }
+  bb1 {
+    PushScopeFrame 7
+    %2 = (1, x);
+    %0 = closure_fp $anon/.:$anonFunc$_2
+    %1 = run(%0) -> bb2;
+  }
+  bb2 {
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%2, %1}
+    l = %4;
+    %6 = println(l) -> bb3;
+  }
+  bb3 {
+    PopScopeFrame
+    GOTO bb4;
+  }
+  bb4 {
+    PushScopeFrame 0
+    PopScopeFrame
+    return;
+  }
+}
+mappingConstructor() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    x = %1;
+    %3 = x is int
+    %3 ? bb1 : bb4;
+  }
+  bb1 {
+    PushScopeFrame 8
+    %0 = ConstantLoad a
+    %4 = (1, x);
+    %1 = ConstantLoad b
+    %2 = closure_fp $anon/.:$anonFunc$_3
+    %3 = run(%2) -> bb2;
+  }
+  bb2 {
+    %5 = newMap {| int... |}{%0=%4, %1=%3}
+    m = %5;
+    %7 = println(m) -> bb3;
+  }
+  bb3 {
+    PopScopeFrame
+    GOTO bb4;
+  }
+  bb4 {
+    PushScopeFrame 0
+    PopScopeFrame
+    return;
+  }
+}
+objectConstructor() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    x = %1;
+    %3 = x is int
+    %3 ? bb1 : bb8;
+  }
+  bb1 {
+    PushScopeFrame 12
+    %0 = newObject $anon/.:Counter
+    %3 = (1, x);
+    %1 = closure_fp $anon/.:$anonFunc$_4
+    %2 = run(%1) -> bb2;
+  }
+  bb2 {
+    %4 = %0.init(%3,%2) -> bb3;
+  }
+  bb3 {
+    %6 = %4 is nil
+    %6 ? bb4 : bb5;
+  }
+  bb4 {
+    %5 = %0;
+    GOTO bb6;
+  }
+  bb5 {
+    %5 = %4;
+    GOTO bb6;
+  }
+  bb6 {
+    c = %5;
+    %9 = ConstantLoad n
+    %8 = c[%9];
+    %10 = %8;
+    %11 = println(%10) -> bb7;
+  }
+  bb7 {
+    PopScopeFrame
+    GOTO bb8;
+  }
+  bb8 {
+    PushScopeFrame 0
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = call() -> bb1;
+  }
+  bb1 {
+    %2 = addition() -> bb2;
+  }
+  bb2 {
+    %3 = listConstructor() -> bb3;
+  }
+  bb3 {
+    %4 = mappingConstructor() -> bb4;
+  }
+  bb4 {
+    %5 = objectConstructor() -> bb5;
+  }
+  bb5 {
+    %6 = ConstantLoad 1
+    x = %6;
+    %10 = x;
+    %8 = closure_fp $anon/.:$anonFunc$_5
+    %9 = run(%8) -> bb6;
+  }
+  bb6 {
+    %11 = evalTemplate[string]("", %10, " ", %9, "")
+    %12 = println(%11) -> bb7;
+  }
+  bb7 {
+    %13 = ConstantLoad a
+    s = %13;
+    %18 = s;
+    %15 = closure_fp $anon/.:$anonFunc$_6
+    %16 = run(%15) -> bb8;
+  }
+  bb8 {
+    %17 = %16;
+    %19 = show(%18,%17) -> bb9;
+  }
+  bb9 {
+    %20 = ConstantLoad 1
+    %21 = ConstantLoad 2
+    %22 = ConstantLoad 2
+    %23 = newArray [int...][%22]{%20, %21}
+    list = %23;
+    %28 = list;
+    %26 = closure_fp $anon/.:$anonFunc$_7
+    %27 = run(%26) -> bb10;
+  }
+  bb10 {
+    %25 = %28[%27];
+    %29 = %25;
+    %30 = println(%29) -> bb11;
+  }
+  bb11 {
+    original = list;
+    %32 = ConstantLoad 9
+    %33 = closure_fp $anon/.:$anonFunc$_8
+    %34 = run(%33) -> bb12;
+  }
+  bb12 {
+    list[%34] = %32;
+    %35 = ConstantLoad  
+    %36 = println(original,%35,list) -> bb13;
+  }
+  bb13 {
+    original = list;
+    %37 = closure_fp $anon/.:$anonFunc$_9
+    %38 = run(%37) -> bb14;
+  }
+  bb14 {
+    %39 = list[%38];
+    %40 = %39;
+    %41 = ConstantLoad 10
+    %42 = %41;
+    %43 = + %40 %42;
+    list[%38] = %43;
+    %44 = ConstantLoad  
+    %45 = println(original,%44,list) -> bb15;
+  }
+  bb15 {
+    original = list;
+    %46 = ConstantLoad 0
+    %52 = list;
+    %47 = %52[%46];
+    %48 = %47;
+    %49 = closure_fp $anon/.:$anonFunc$_10
+    %50 = run(%49) -> bb16;
+  }
+  bb16 {
+    %51 = %50;
+    %53 = + %48 %51;
+    %52[%46] = %53;
+    %54 = ConstantLoad  
+    %55 = println(original,%54,list) -> bb17;
+  }
+  bb17 {
+    %56 = ConstantLoad value
+    value = %56;
+    %58 = ConstantLoad 
+    %59 = ConstantLoad 
+    %60 = ConstantLoad 2
+    %61 = newArray [string...][%60]{%58, %59}
+    values = %61;
+    %65 = value;
+    %63 = closure_fp $anon/.:$anonFunc$_11
+    %64 = run(%63) -> bb18;
+  }
+  bb18 {
+    values[%64] = %65;
+    %66 = println(values) -> bb19;
+  }
+  bb19 {
+    %67 = ConstantLoad 1
+    number = %67;
+    %69 = newMap {| int... |}{}
+    numbers = %69;
+    %71 = number is int
+    %71 ? bb20 : bb23;
+  }
+  bb20 {
+    PushScopeFrame 5
+    %4 = (1, number);
+    %0 = closure_fp $anon/.:$anonFunc$_12
+    %1 = run(%0) -> bb21;
+  }
+  bb21 {
+    %2 = %1;
+    %3 = toString(%2) -> bb22;
+  }
+  bb22 {
+    (1, numbers)[%3] = %4;
+    PopScopeFrame
+    GOTO bb23;
+  }
+  bb23 {
+    PushScopeFrame 78
+    %0 = println((1, numbers)) -> bb24;
+  }
+  bb24 {
+    %1 = ConstantLoad 0
+    %2 = ConstantLoad 0
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    %5 = ConstantLoad 0
+    %6 = ConstantLoad 0
+    %7 = ConstantLoad 2
+    %8 = newArray [int...][%7]{%5, %6}
+    %9 = ConstantLoad 2
+    %10 = newArray [[int...]...][%9]{%4, %8}
+    rows = %10;
+    %12 = ConstantLoad value
+    %13 = ConstantLoad 5
+    %14 = %13;
+    %15 = traced(%12,%14) -> bb25;
+  }
+  bb25 {
+    %16 = ConstantLoad inner
+    %17 = ConstantLoad 0
+    %18 = %17;
+    %19 = traced(%16,%18) -> bb26;
+  }
+  bb26 {
+    %21 = ConstantLoad outer
+    %22 = ConstantLoad 1
+    %23 = %22;
+    %24 = traced(%21,%23) -> bb27;
+  }
+  bb27 {
+    %20 = rows[%24] (fill);
+    %20[%19] = %15;
+    %25 = ConstantLoad inner
+    %26 = ConstantLoad 0
+    %27 = %26;
+    %28 = traced(%25,%27) -> bb28;
+  }
+  bb28 {
+    %30 = ConstantLoad outer
+    %31 = ConstantLoad 1
+    %32 = %31;
+    %33 = traced(%30,%32) -> bb29;
+  }
+  bb29 {
+    %29 = rows[%33] (fill);
+    %34 = %29[%28];
+    %35 = %34;
+    %36 = ConstantLoad 1
+    %37 = %36;
+    %38 = + %35 %37;
+    %29[%28] = %38;
+    %39 = println(rows) -> bb30;
+  }
+  bb30 {
+    %40 = newObject $anon/.:Counter
+    %41 = ConstantLoad 1
+    %42 = ConstantLoad 0
+    %43 = %40.init(%41,%42) -> bb31;
+  }
+  bb31 {
+    %45 = %43 is nil
+    %45 ? bb32 : bb33;
+  }
+  bb32 {
+    %44 = %40;
+    GOTO bb34;
+  }
+  bb33 {
+    %44 = %43;
+    GOTO bb34;
+  }
+  bb34 {
+    counter = %44;
+    %50 = counter;
+    %47 = closure_fp $anon/.:$anonFunc$_13
+    %48 = run(%47) -> bb35;
+  }
+  bb35 {
+    %49 = %48;
+    %51 = %50.plus(%49) -> bb36;
+  }
+  bb36 {
+    %52 = %51;
+    %53 = println(%52) -> bb37;
+  }
+  bb37 {
+    %54 = fp $anon/.:$anonFunc$_14
+    f = %54;
+    %59 = f;
+    %56 = closure_fp $anon/.:$anonFunc$_15
+    %57 = run(%56) -> bb38;
+  }
+  bb38 {
+    %58 = %57;
+    %60 = %59(%58) -> bb39;
+  }
+  bb39 {
+    %61 = %60;
+    %62 = println(%61) -> bb40;
+  }
+  bb40 {
+    %65 = moduleVar;
+    %63 = setModuleVar() -> bb41;
+  }
+  bb41 {
+    %64 = %63;
+    %66 = show(%65,%64) -> bb42;
+  }
+  bb42 {
+    %67 = ConstantLoad before
+    message = %67;
+    %73 = message;
+    %69 = ConstantLoad code
+    %70 = closure_fp $anon/.:$anonFunc$_17
+    %71 = run(%70) -> bb43;
+  }
+  bb43 {
+    %72 = newMap mapping{%69=%71}
+    %74 = newError error(%73, %72)
+    e = %74;
+    %76 = message(e) -> bb44;
+  }
+  bb44 {
+    %77 = println(%76) -> bb45;
+  }
+  bb45 {
+    PopScopeFrame
+    return;
+  }
+}
+$anonFunc$_0() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (2, x) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_1() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (2, x) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_2() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (2, x) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_3() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (2, x) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_4() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (2, x) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_5() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (1, x) = %1;
+    %2 = ConstantLoad 0
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_6() -> int{
+  bb0 {
+    %1 = ConstantLoad b
+    (1, s) = %1;
+    %2 = ConstantLoad 0
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_7() -> int{
+  bb0 {
+    %1 = ConstantLoad 3
+    %2 = ConstantLoad 4
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    (1, list) = %4;
+    %5 = ConstantLoad 1
+    %0 = %5;
+    return;
+  }
+}
+$anonFunc$_8() -> int{
+  bb0 {
+    %1 = ConstantLoad 5
+    %2 = ConstantLoad 6
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    (1, list) = %4;
+    %5 = ConstantLoad 1
+    %0 = %5;
+    return;
+  }
+}
+$anonFunc$_9() -> int{
+  bb0 {
+    %1 = ConstantLoad 7
+    %2 = ConstantLoad 8
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    (1, list) = %4;
+    %5 = ConstantLoad 1
+    %0 = %5;
+    return;
+  }
+}
+$anonFunc$_10() -> int{
+  bb0 {
+    %1 = ConstantLoad 0
+    %2 = ConstantLoad 0
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    (1, list) = %4;
+    %5 = ConstantLoad 1
+    %0 = %5;
+    return;
+  }
+}
+$anonFunc$_11() -> int{
+  bb0 {
+    %1 = ConstantLoad other
+    (1, value) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_12() -> int{
+  bb0 {
+    %1 = ConstantLoad s
+    (2, number) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_13() -> int{
+  bb0 {
+    %1 = newObject $anon/.:Counter
+    %2 = ConstantLoad 100
+    %3 = ConstantLoad 0
+    %4 = %1.init(%2,%3) -> bb1;
+  }
+  bb1 {
+    %6 = %4 is nil
+    %6 ? bb2 : bb3;
+  }
+  bb2 {
+    %5 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %5 = %4;
+    GOTO bb4;
+  }
+  bb4 {
+    (1, counter) = %5;
+    %7 = ConstantLoad 0
+    %0 = %7;
+    return;
+  }
+}
+$anonFunc$_14(int) -> int{
+  bb0 {
+    %3 = k;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_15() -> int{
+  bb0 {
+    %1 = fp $anon/.:$anonFunc$_16
+    (1, f) = %1;
+    %2 = ConstantLoad 0
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_16(int) -> int{
+  bb0 {
+    %3 = k;
+    %4 = ConstantLoad 100
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_17() -> int{
+  bb0 {
+    %1 = ConstantLoad after
+    (1, message) = %1;
+    %2 = ConstantLoad 0
+    %0 = %2;
+    return;
+  }
+}

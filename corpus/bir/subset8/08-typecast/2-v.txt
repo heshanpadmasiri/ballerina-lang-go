@@ -6,9 +6,9 @@ main() -> nil{
     %3 = newMap {| any... |}{%1=%2}
     x = %3;
     y = x;
-    %7 = ConstantLoad value
-    %8 = <{| any... |}>(y)
-    %6 = %8[%7];
+    %7 = <{| any... |}>(y)
+    %8 = ConstantLoad value
+    %6 = %7[%8];
     %9 = println(%6) -> bb1;
   }
   bb1 {

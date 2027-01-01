@@ -2028,16 +2028,17 @@ func resolveCompoundAssignmentInner(t typeResolver, chain *binding, lhsTy semtyp
 
 func resolveAssignment(t typeResolver, chain *binding, s assignmentNode) (statementEffect, bool) {
 	var lhsTy semtypes.SemType
+	isMember := false
 	switch lhs := s.GetVariable().(type) {
 	case *ast.BLangIndexBasedAccess, *ast.BLangFieldBaseAccess:
-		// we don't assign to the actual container so shoud use the narrowed type for the container variable
-		var lhsEffect expressionEffect
-		lhsResult, ok := resolveLvexpr(t, chain, lhs, accessStore)
+		// we don't assign to the actual container so shoud use the narrowed type for the container variable. The
+		// right-hand side is evaluated first, but needs the type of the target to be resolved.
+		lhsResult, ok := resolveLvexpr(t, addCapturesOf(chain, s.GetExpression()), lhs, accessStore)
 		if !ok {
 			return statementEffect{}, false
 		}
-		lhsTy, lhsEffect = lhsResult.ty, lhsResult.effect
-		chain = sequentialChain(t, lhsEffect)
+		lhsTy = lhsResult.ty
+		isMember = true
 	default:
 		lhsResult, ok := resolveActionOrExpression(t, nil, lhs, semtypes.SemType{})
 		if !ok {
@@ -2051,6 +2052,9 @@ func resolveAssignment(t typeResolver, chain *binding, s assignmentNode) (statem
 	}
 	// Assignment unnarrowing applies on the chain the RHS leaves behind.
 	chain = sequentialChain(t, rhsResult.effect)
+	if isMember {
+		chain = addCapturesOf(chain, s.GetVariable())
+	}
 	if expr, ok := s.GetVariable().(symbolNode); ok {
 		return unnarrowSymbolAt(t, chain, t.nodeSymbol(expr), s.GetVariable().GetPosition()), true
 	}
@@ -7652,10 +7656,13 @@ const (
 	// accessLvexprOperand is the lvexpr operand of a field or member access lvexpr. A filling-read is performed on
 	// it, so it is neither read nor stored to.
 	accessLvexprOperand
+	// accessCompoundOperand is the operand of a field or member access lvexpr of a compound assignment. It has the
+	// static type of a read, and its operands are evaluated in the order of an lvexpr.
+	accessCompoundOperand
 )
 
 func (m accessMode) isLvexpr() bool {
-	return m != accessRead
+	return m != accessRead && m != accessCompoundOperand
 }
 
 func (m accessMode) isStore() bool {
@@ -7678,12 +7685,16 @@ func resolveLvexpr(t typeResolver, chain *binding, expr ast.BLangExpression, mod
 func resolveLvexprInner(t typeResolver, chain *binding, expr ast.BLangExpression, mode accessMode) (expressionResult, bool) {
 	switch expr := expr.(type) {
 	case *ast.BLangIndexBasedAccess:
-		container, ok := resolveLvexprOperand(t, chain, expr.Expr, mode)
+		// The key is evaluated before the container, but needs the type of the container to be resolved.
+		container, ok := resolveLvexprOperand(t, addCapturesOf(chain, expr.IndexExpr), expr.Expr, mode)
 		if !ok {
 			return expressionResult{}, false
 		}
-		ty, effect, ok := resolveIndexBasedAccessOn(t, sequentialChain(t, container.effect), expr, container.ty, mode)
-		return expressionResult{ty: ty, effect: effect}, ok
+		ty, effect, ok := resolveIndexBasedAccessOn(t, chain, expr, container.ty, mode)
+		if !ok {
+			return expressionResult{}, false
+		}
+		return expressionResult{ty: ty, effect: defaultExpressionEffect(addCapturesOf(sequentialChain(t, effect), expr.Expr))}, true
 	case *ast.BLangFieldBaseAccess:
 		container, ok := resolveLvexprOperand(t, chain, expr.Expr, mode)
 		if !ok {
@@ -7697,8 +7708,13 @@ func resolveLvexprInner(t typeResolver, chain *binding, expr ast.BLangExpression
 
 // resolveLvexprOperand resolves the operand of a field or member access lvexpr used as mode.
 func resolveLvexprOperand(t typeResolver, chain *binding, expr ast.BLangExpression, mode accessMode) (expressionResult, bool) {
-	if mode == accessCompoundStore {
-		return resolveActionOrExpression(t, chain, expr, semtypes.SemType{})
+	if mode == accessCompoundStore || mode == accessCompoundOperand {
+		switch expr.(type) {
+		case *ast.BLangIndexBasedAccess, *ast.BLangFieldBaseAccess:
+			return resolveLvexpr(t, chain, expr, accessCompoundOperand)
+		default:
+			return resolveActionOrExpression(t, chain, expr, semtypes.SemType{})
+		}
 	}
 	return resolveLvexpr(t, chain, expr, accessLvexprOperand)
 }
@@ -7937,7 +7953,7 @@ func resolveFieldBaseAccessOn(t typeResolver, chain *binding, expr *ast.BLangFie
 		var ok bool
 		memberTy, ok = fieldBaseAccessMappingType(tyCtx, mappingTy, key, mode)
 		if !ok {
-			if mode == accessRead && optionalFieldIncludesNil(tyCtx, mappingTy, key) {
+			if !mode.isLvexpr() && optionalFieldIncludesNil(tyCtx, mappingTy, key) {
 				t.semanticError(fmt.Sprintf("field access cannot be used to access optional field '%s' whose type includes nil", key), expr.GetPosition())
 				return expressionResult{}, false
 			}
@@ -8083,7 +8099,7 @@ func fieldBaseAccessMappingType(tyCtx semtypes.Context, containerExprTy semtypes
 	if !semtypes.ContainsUndef(memberTy) {
 		return memberTy, true
 	}
-	if mode == accessRead {
+	if !mode.isLvexpr() {
 		// A read of an optional field is rewritten to an optional access only if some declared field has that name
 		// and the member type does not include nil, otherwise an absent field and a field holding () look the same.
 		if !semtypes.AnyMappingAtomHasFieldByName(tyCtx, containerExprTy, key) {

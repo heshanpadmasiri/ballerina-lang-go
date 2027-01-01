@@ -21,10 +21,10 @@ main() -> nil{
   }
   bb2 {
     %16 = ConstantLoad B
-    %18 = ConstantLoad 0
-    %17 = rows[%18] (fill);
-    %19 = ConstantLoad name
-    %17[%19] = %16;
+    %17 = ConstantLoad name
+    %19 = ConstantLoad 0
+    %18 = rows[%19] (fill);
+    %18[%17] = %16;
     %20 = println(t) -> bb3;
   }
   bb3 {
@@ -40,10 +40,10 @@ main() -> nil{
   }
   bb6 {
     %26 = ConstantLoad A
-    %28 = ConstantLoad 1
-    %27 = viaModule[%28] (fill);
-    %29 = ConstantLoad name
-    %27[%29] = %26;
+    %27 = ConstantLoad name
+    %29 = ConstantLoad 1
+    %28 = viaModule[%29] (fill);
+    %28[%27] = %26;
     %30 = println(t) -> bb7;
   }
   bb7 {
@@ -101,10 +101,10 @@ main() -> nil{
   }
   bb17 {
     %64 = ConstantLoad 3
-    %66 = ConstantLoad 2
-    %65 = keylessRows[%66] (fill);
-    %67 = ConstantLoad x
-    %65[%67] = %64;
+    %65 = ConstantLoad x
+    %67 = ConstantLoad 2
+    %66 = keylessRows[%67] (fill);
+    %66[%65] = %64;
     %68 = println(keyless) -> bb18;
   }
   bb18 {

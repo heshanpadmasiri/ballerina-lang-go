@@ -5,9 +5,9 @@ main() -> nil{
     %2 = println(%1) -> bb1;
   }
   bb1 {
-    %5 = ConstantLoad inner
-    %6 = ConstantLoad {"inner":{"x":2,"s":"i"},"list":[{"x":2,"s":"i"},{"x":1,"s":"i"}]}
-    %4 = %6[%5];
+    %5 = ConstantLoad {"inner":{"x":2,"s":"i"},"list":[{"x":2,"s":"i"},{"x":1,"s":"i"}]}
+    %6 = ConstantLoad inner
+    %4 = %5[%6];
     %7 = ConstantLoad {"x":2,"s":"i"}
     %3 = == %4 %7;
     %8 = %3;

@@ -74,6 +74,27 @@ func symbolDeps(t typeResolver, nodeSet map[model.SymbolRef]int, expr ast.BLangN
 	return deps
 }
 
+// captureOwnerCollector collects the nodes whose evaluation makes a capture group effective.
+type captureOwnerCollector struct {
+	owners []ast.CaptureGroupOwner
+}
+
+func (c *captureOwnerCollector) Visit(node ast.BLangNode) ast.Visitor {
+	if owner, ok := node.(ast.CaptureGroupOwner); ok {
+		c.owners = append(c.owners, owner)
+	}
+	return c
+}
+
+func (c *captureOwnerCollector) VisitTypeData(_ *ast.TypeData) ast.Visitor { return c }
+
+// captureOwners returns the nodes of operand whose evaluation makes a capture group effective.
+func captureOwners(operand ast.BLangNode) []ast.CaptureGroupOwner {
+	c := &captureOwnerCollector{}
+	ast.Walk(c, operand)
+	return c.owners
+}
+
 type compileTimeDependencyValidator struct {
 	t       typeResolver
 	p       *packageTypeResolver

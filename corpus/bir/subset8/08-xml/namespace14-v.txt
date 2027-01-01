@@ -6,13 +6,13 @@ main() -> nil{
   }
   bb1 {
     PushScopeFrame 9
-    %0 = newXMLElement("bar:x", namespace="https:foo/baz", ())
-    %1 = ConstantLoad xmlns:bar
-    %2 = ConstantLoad https:foo/baz
-    %3 = ConstantLoad xmlns:foo
-    %4 = ConstantLoad https:foo/bar
-    %5 = newMap {| string... |}{%1=%2, %3=%4}
-    %6 = newXMLElement("foo:f", namespace="https:foo/bar", %0, (), %5)
+    %0 = ConstantLoad xmlns:bar
+    %1 = ConstantLoad https:foo/baz
+    %2 = ConstantLoad xmlns:foo
+    %3 = ConstantLoad https:foo/bar
+    %4 = newMap {| string... |}{%0=%1, %2=%3}
+    %5 = newXMLElement("bar:x", namespace="https:foo/baz", ())
+    %6 = newXMLElement("foo:f", namespace="https:foo/bar", %5, (), %4)
     elem = %6;
     %8 = println(elem) -> bb2;
   }

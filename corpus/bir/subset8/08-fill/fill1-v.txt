@@ -5,14 +5,14 @@ main() -> nil{
     %2 = newArray [[int...]...][%1]{}
     v = %2;
     %4 = ConstantLoad 42
-    %6 = ConstantLoad 3
-    %5 = v[%6] (fill);
-    %7 = ConstantLoad 7
-    %5[%7] = %4;
-    %9 = ConstantLoad 7
-    %11 = ConstantLoad 3
-    %10 = v[%11];
-    %8 = %10[%9];
+    %5 = ConstantLoad 7
+    %7 = ConstantLoad 3
+    %6 = v[%7] (fill);
+    %6[%5] = %4;
+    %10 = ConstantLoad 3
+    %9 = v[%10];
+    %11 = ConstantLoad 7
+    %8 = %9[%11];
     %12 = %8;
     %13 = println(%12) -> bb1;
   }

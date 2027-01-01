@@ -29,20 +29,20 @@ main() -> nil{
     %21 = ConstantLoad c
     %22 = ConstantLoad 10
     %23 = newMap {| int... |}{%21=%22}
-    %25 = ConstantLoad 1
-    %24 = c[%25] (fill);
+    %24 = ConstantLoad 1
     %26 = ConstantLoad 1
-    %24[%26] = %23;
+    %25 = c[%26] (fill);
+    %25[%24] = %23;
     %27 = println(c) -> bb3;
   }
   bb3 {
     %28 = ConstantLoad 1
-    %30 = ConstantLoad 0
-    %32 = ConstantLoad 1
-    %31 = c[%32] (fill);
-    %29 = %31[%30] (fill);
-    %33 = ConstantLoad tmp
-    %29[%33] = %28;
+    %29 = ConstantLoad tmp
+    %31 = ConstantLoad 0
+    %33 = ConstantLoad 1
+    %32 = c[%33] (fill);
+    %30 = %32[%31] (fill);
+    %30[%29] = %28;
     %34 = println(c) -> bb4;
   }
   bb4 {

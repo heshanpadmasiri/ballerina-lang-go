@@ -18,6 +18,7 @@ package birgen
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/ballerina-nutcracker/ballerina/ast"
@@ -670,15 +671,18 @@ func compoundAssignment(ctx context, curBB *bir.BIRBasicBlock, stmt *ast.BLangCo
 // (e.g. `x[i] += rhs`). The container reference and index expression must be evaluated
 // only once even though the LHS is conceptually both read and written.
 func compoundAssignmentToMember(ctx context, curBB *bir.BIRBasicBlock, stmt *ast.BLangCompoundAssignment, ref *ast.BLangIndexBasedAccess, pos bir.Location) (statementEffect, bool) {
-	containerEffect, ok := assignmentContainerReference(ctx, curBB, ref.Expr)
+	operands := operandList{ctx: ctx}
+	// The key is evaluated before the container, and both before the right-hand side.
+	indexEffect, ok := operands.eval(curBB, ref.IndexExpr)
 	if !ok {
 		return statementEffect{}, false
 	}
-	indexEffect, ok := handleActionOrExpression(ctx, containerEffect.block, ref.IndexExpr)
+	containerEffect, ok := assignmentContainerReference(ctx, indexEffect.block, ref.Expr)
 	if !ok {
 		return statementEffect{}, false
 	}
-	curBB = indexEffect.block
+	containerEffect = operands.hold(containerEffect, ref.Expr)
+	curBB = containerEffect.block
 
 	loadKind, storeKind := memberAccessInstructionKinds(ctx.function().pkgCtx.typeContext(), ref.Expr.Type())
 
@@ -694,6 +698,7 @@ func compoundAssignmentToMember(ctx context, curBB *bir.BIRBasicBlock, stmt *ast
 	}
 	rhsEffect = snapshotIfNeeded(ctx, rhsEffect, pos)
 	curBB = rhsEffect.block
+	operands.settle(curBB)
 
 	kind, ok := operatorKindToBinaryInstructionKind(stmt.OpKind)
 	if !ok {
@@ -774,17 +779,19 @@ func whileStatement(ctx context, bb *bir.BIRBasicBlock, stmt *ast.BLangWhile) (s
 }
 
 func assignmentStatement(ctx context, bb *bir.BIRBasicBlock, stmt *ast.BLangAssignment) (statementEffect, bool) {
+	pos := ctx.function().loc(stmt.GetPosition())
+	if memberRef, ok := stmt.VarRef.(*ast.BLangIndexBasedAccess); ok {
+		return assignToMemberStatement(ctx, bb, memberRef, stmt.Expr, pos)
+	}
 	valueEffect, ok := handleActionOrExpression(ctx, bb, stmt.Expr)
 	if !ok {
 		return statementEffect{}, false
 	}
-	return assignmentStatementInner(ctx, stmt.VarRef, valueEffect, ctx.function().loc(stmt.GetPosition()))
+	return assignmentStatementInner(ctx, stmt.VarRef, valueEffect, pos)
 }
 
 func assignmentStatementInner(ctx context, ref ast.BLangExpression, valueEffect expressionEffect, pos bir.Location) (statementEffect, bool) {
 	switch varRef := ref.(type) {
-	case *ast.BLangIndexBasedAccess:
-		return assignToMemberStatement(ctx, varRef, valueEffect, pos)
 	case *ast.BLangWildCardBindingPattern:
 		return assignToWildcardBindingPattern(ctx, valueEffect, pos)
 	case *ast.BLangVarRef:
@@ -817,22 +824,27 @@ func assignToSimpleVariable(ctx context, varRef *ast.BLangVarRef, valueEffect ex
 	return statementEffect{block: currBB}, true
 }
 
-func assignToMemberStatement(ctx context, varRef *ast.BLangIndexBasedAccess, valueEffect expressionEffect, pos bir.Location) (statementEffect, bool) {
-	currBB := valueEffect.block
-	containerRefEffect, ok := assignmentContainerReference(ctx, currBB, varRef.Expr)
+// assignToMemberStatement evaluates the value before the target, and the key before the container.
+func assignToMemberStatement(ctx context, curBB *bir.BIRBasicBlock, varRef *ast.BLangIndexBasedAccess, value ast.BLangActionOrExpression, pos bir.Location) (statementEffect, bool) {
+	operands := operandList{ctx: ctx}
+	valueEffect, ok := operands.eval(curBB, value)
 	if !ok {
 		return statementEffect{}, false
 	}
-	currBB = containerRefEffect.block
-	indexEffect, ok := handleActionOrExpression(ctx, currBB, varRef.IndexExpr)
+	indexEffect, ok := operands.eval(valueEffect.block, varRef.IndexExpr)
 	if !ok {
 		return statementEffect{}, false
 	}
-	currBB = indexEffect.block
+	containerRefEffect, ok := assignmentContainerReference(ctx, indexEffect.block, varRef.Expr)
+	if !ok {
+		return statementEffect{}, false
+	}
+	curBB = containerRefEffect.block
+	operands.settle(curBB)
 	_, storeKind := memberAccessInstructionKinds(ctx.function().pkgCtx.typeContext(), varRef.Expr.Type())
 	fieldAccess := bir.NewFieldAccess(storeKind, containerRefEffect.result, indexEffect.result, valueEffect.result, pos)
-	currBB.Instructions = append(currBB.Instructions, fieldAccess)
-	return statementEffect{block: currBB}, true
+	curBB.Instructions = append(curBB.Instructions, fieldAccess)
+	return statementEffect{block: curBB}, true
 }
 
 func simpleVariableDefinition(ctx context, bb *bir.BIRBasicBlock, stmt *ast.BLangVariableDef) (statementEffect, bool) {
@@ -953,6 +965,11 @@ func matchStatement(ctx context, curBB *bir.BIRBasicBlock, stmt *ast.BLangMatchS
 		return statementEffect{}, false
 	}
 	curBB = exprEffect.block
+	hasGuard := slices.ContainsFunc(stmt.MatchClauses, func(clause ast.BLangMatchClause) bool { return clause.Guard != nil })
+	if hasGuard && isReassignable(ctx, stmt.Expr) {
+		// A guard can assign the variable, and later clauses still test the value it had.
+		exprEffect = pinOperand(ctx, exprEffect, exprEffect.result.VariableDcl.GetType(), ctx.function().loc(stmt.GetPosition()))
+	}
 	matchOperand := exprEffect.result
 	targetIsAny := semtypes.IsSubtype(ctx.function().pkgCtx.typeCtx, stmt.Expr.Type(), semtypes.Any)
 	finalBB := ctx.function().addBB()
@@ -1259,35 +1276,39 @@ func generateSingleWaitAction(ctx context, curBB *bir.BIRBasicBlock, action *ast
 }
 
 func generateAlternateWaitAction(ctx context, curBB *bir.BIRBasicBlock, action *ast.BLangAlternateWaitAction) (expressionEffect, bool) {
-	futures := make([]bir.BIROperand, 0, len(action.FutureExprs))
+	operands := operandList{ctx: ctx}
+	futures := make([]*bir.BIROperand, 0, len(action.FutureExprs))
 	for _, futureExpr := range action.FutureExprs {
-		futureEffect, ok := handleActionOrExpression(ctx, curBB, futureExpr)
+		futureEffect, ok := operands.eval(curBB, futureExpr)
 		if !ok {
 			return futureEffect, false
 		}
 		curBB = futureEffect.block
-		futures = append(futures, *futureEffect.result)
+		futures = append(futures, futureEffect.result)
 	}
+	operands.settle(curBB)
 	thenBB := ctx.function().addBB()
 	result := ctx.addTempVar(action.Type())
-	curBB.Terminator = bir.NewAlternateWaitAction(futures, thenBB, result, ctx.function().loc(action.GetPosition()))
+	curBB.Terminator = bir.NewAlternateWaitAction(operandValues(futures), thenBB, result, ctx.function().loc(action.GetPosition()))
 	return expressionEffect{result: result, block: thenBB}, true
 }
 
 func generateMultipleWaitAction(ctx context, curBB *bir.BIRBasicBlock, action *ast.BLangMultipleWaitAction) (expressionEffect, bool) {
-	futures := make([]bir.BIROperand, 0, len(action.FutureExprs))
+	operands := operandList{ctx: ctx}
+	futures := make([]*bir.BIROperand, 0, len(action.FutureExprs))
 	for _, futureExpr := range action.FutureExprs {
-		futureEffect, ok := handleActionOrExpression(ctx, curBB, futureExpr)
+		futureEffect, ok := operands.eval(curBB, futureExpr)
 		if !ok {
 			return futureEffect, false
 		}
 		curBB = futureEffect.block
-		futures = append(futures, *futureEffect.result)
+		futures = append(futures, futureEffect.result)
 	}
+	operands.settle(curBB)
 	thenBB := ctx.function().addBB()
 	ty := action.Type()
 	result := ctx.addTempVar(ty)
-	curBB.Terminator = bir.NewMultipleWaitAction(futures, action.FieldNames, ty, thenBB, result, ctx.function().loc(action.GetPosition()))
+	curBB.Terminator = bir.NewMultipleWaitAction(operandValues(futures), action.FieldNames, ty, thenBB, result, ctx.function().loc(action.GetPosition()))
 	return expressionEffect{result: result, block: thenBB}, true
 }
 
@@ -1393,15 +1414,6 @@ func xmlFilterExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangX
 
 func xmlElementLiteral(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangXMLElementLiteral) (expressionEffect, bool) {
 	pos := ctx.function().loc(expr.GetPosition())
-	var contentOp *bir.BIROperand
-	if expr.Content != nil {
-		eff, ok := handleActionOrExpression(ctx, curBB, expr.Content)
-		if !ok {
-			return eff, false
-		}
-		curBB = eff.block
-		contentOp = eff.result
-	}
 	var attrsOp *bir.BIROperand
 	if len(expr.Attrs) > 0 {
 		fields := make([]mappingField, 0, len(expr.Attrs))
@@ -1441,6 +1453,15 @@ func xmlElementLiteral(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangXML
 			ctx.internalError(err.Error(), expr.GetPosition())
 			return expressionEffect{}, false
 		}
+	}
+	var contentOp *bir.BIROperand
+	if expr.Content != nil {
+		eff, ok := handleActionOrExpression(ctx, curBB, expr.Content)
+		if !ok {
+			return eff, false
+		}
+		curBB = eff.block
+		contentOp = eff.result
 	}
 	resultOp := ctx.addTempVar(expr.Type())
 	curBB.Instructions = append(curBB.Instructions, bir.NewXMLElementInstr(resultOp, expr.Prefix, expr.LocalName, namespaceURI, contentOp, attrsOp, namespacesOp, pos))
@@ -1507,15 +1528,17 @@ func buildXMLNamespacesMap(ctx context, curBB *bir.BIRBasicBlock, ns []model.Sym
 
 func templateExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangTemplateExpr) (expressionEffect, bool) {
 	pos := ctx.function().loc(expr.GetPosition())
+	insertions := operandList{ctx: ctx}
 	operands := make([]*bir.BIROperand, len(expr.Insertions))
 	for i, ins := range expr.Insertions {
-		eff, ok := handleActionOrExpression(ctx, curBB, ins)
+		eff, ok := insertions.eval(curBB, ins)
 		if !ok {
 			return eff, false
 		}
 		curBB = eff.block
 		operands[i] = eff.result
 	}
+	insertions.settle(curBB)
 	var kind bir.TemplateKind
 	switch expr.Kind {
 	case ast.TemplateExprKindString:
@@ -1536,15 +1559,17 @@ func xmlSequenceLiteral(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangXM
 		return handleActionOrExpression(ctx, curBB, expr.Children[0])
 	}
 	pos := ctx.function().loc(expr.GetPosition())
+	children := operandList{ctx: ctx}
 	var childOps []*bir.BIROperand
 	for _, child := range expr.Children {
-		eff, ok := handleActionOrExpression(ctx, curBB, child)
+		eff, ok := children.eval(curBB, child)
 		if !ok {
 			return eff, false
 		}
 		curBB = eff.block
 		childOps = append(childOps, eff.result)
 	}
+	children.settle(curBB)
 	resultOp := ctx.addTempVar(expr.Type())
 	curBB.Instructions = append(curBB.Instructions, bir.NewXMLSequenceInstr(resultOp, childOps, pos))
 	return expressionEffect{result: resultOp, block: curBB}, true
@@ -1559,6 +1584,7 @@ type mappingField struct {
 
 func mappingConstructorExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangMappingConstructorExpr) (expressionEffect, bool) {
 	pos := ctx.function().loc(expr.GetPosition())
+	operands := operandList{ctx: ctx}
 	var entries []bir.MappingConstructorEntry
 	for _, field := range expr.Fields {
 		switch f := field.(type) {
@@ -1571,14 +1597,14 @@ func mappingConstructorExpression(ctx context, curBB *bir.BIRBasicBlock, expr *a
 				}
 				field = mappingField{key: keyName, value: f.ValueExpr}
 			}
-			entry, nextBB, ok := mappingKeyValueEntry(ctx, curBB, field, pos)
+			entry, nextBB, ok := mappingKeyValueEntry(ctx, &operands, curBB, field, pos)
 			if !ok {
 				return expressionEffect{block: nextBB}, false
 			}
 			curBB = nextBB
 			entries = append(entries, entry)
 		case *ast.BLangMappingSpreadField:
-			operandEffect, ok := handleActionOrExpression(ctx, curBB, f.Expr)
+			operandEffect, ok := operands.eval(curBB, f.Expr)
 			if !ok {
 				return operandEffect, false
 			}
@@ -1589,6 +1615,7 @@ func mappingConstructorExpression(ctx context, curBB *bir.BIRBasicBlock, expr *a
 			return expressionEffect{}, false
 		}
 	}
+	operands.settle(curBB)
 	defaults := mappingConstructorDefaults(ctx, expr.FieldDefaults)
 	return newMapInstruction(ctx, curBB, expr.Type(), entries, defaults, pos), true
 }
@@ -1625,9 +1652,9 @@ func newMappingConstructorEntry(field mappingField, keyOp, valueOp *bir.BIROpera
 	return bir.NewMappingConstructorKeyValueEntry(keyOp, valueOp)
 }
 
-func mappingFieldKey(ctx context, curBB *bir.BIRBasicBlock, field mappingField, pos bir.Location) (expressionEffect, bool) {
+func mappingFieldKey(ctx context, operands *operandList, curBB *bir.BIRBasicBlock, field mappingField, pos bir.Location) (expressionEffect, bool) {
 	if field.keyExpr != nil {
-		return handleActionOrExpression(ctx, curBB, field.keyExpr)
+		return operands.eval(curBB, field.keyExpr)
 	}
 	keyOperand := ctx.addTempVar(semtypes.String)
 	curBB.Instructions = append(curBB.Instructions, bir.NewConstantLoad(keyOperand, field.key, pos))
@@ -1635,25 +1662,27 @@ func mappingFieldKey(ctx context, curBB *bir.BIRBasicBlock, field mappingField, 
 }
 
 func mappingConstructorExpressionInner(ctx context, curBB *bir.BIRBasicBlock, mapType semtypes.SemType, fields []mappingField, defaults []bir.MappingConstructorDefaultEntry, pos bir.Location) (expressionEffect, bool) {
+	operands := operandList{ctx: ctx}
 	var entries []bir.MappingConstructorEntry
 	for _, field := range fields {
-		entry, nextBB, ok := mappingKeyValueEntry(ctx, curBB, field, pos)
+		entry, nextBB, ok := mappingKeyValueEntry(ctx, &operands, curBB, field, pos)
 		if !ok {
 			return expressionEffect{block: nextBB}, false
 		}
 		curBB = nextBB
 		entries = append(entries, entry)
 	}
+	operands.settle(curBB)
 	return newMapInstruction(ctx, curBB, mapType, entries, defaults, pos), true
 }
 
-func mappingKeyValueEntry(ctx context, curBB *bir.BIRBasicBlock, field mappingField,
+func mappingKeyValueEntry(ctx context, operands *operandList, curBB *bir.BIRBasicBlock, field mappingField,
 	pos bir.Location) (bir.MappingConstructorEntry, *bir.BIRBasicBlock, bool) {
-	keyEffect, ok := mappingFieldKey(ctx, curBB, field, pos)
+	keyEffect, ok := mappingFieldKey(ctx, operands, curBB, field, pos)
 	if !ok {
 		return nil, keyEffect.block, false
 	}
-	valueEffect, ok := handleActionOrExpression(ctx, keyEffect.block, field.value)
+	valueEffect, ok := operands.eval(keyEffect.block, field.value)
 	if !ok {
 		return nil, valueEffect.block, false
 	}
@@ -1700,7 +1729,8 @@ func newTableKind(cx semtypes.Context, ty semtypes.SemType) bir.InstructionKind 
 
 func errorConstructorExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangErrorConstructorExpr) (expressionEffect, bool) {
 	// Message is the first positional arg
-	msgEffect, ok := handleActionOrExpression(ctx, curBB, expr.PositionalArgs[0])
+	operands := operandList{ctx: ctx}
+	msgEffect, ok := operands.eval(curBB, expr.PositionalArgs[0])
 	if !ok {
 		return msgEffect, false
 	}
@@ -1709,7 +1739,7 @@ func errorConstructorExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast
 	// Cause is the optional second positional arg
 	var causeOp *bir.BIROperand
 	if len(expr.PositionalArgs) > 1 {
-		causeEffect, ok := handleActionOrExpression(ctx, curBB, expr.PositionalArgs[1])
+		causeEffect, ok := operands.eval(curBB, expr.PositionalArgs[1])
 		if !ok {
 			return causeEffect, false
 		}
@@ -1733,6 +1763,7 @@ func errorConstructorExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast
 		detailOp = detailEffect.result
 	}
 
+	operands.settle(curBB)
 	resultOperand := ctx.addTempVar(expr.Type())
 	newError := bir.NewErrorConstructor(expr.Type(), errorConstructorTypeName(ctx, expr), resultOperand, msgEffect.result, causeOp, detailOp, ctx.function().loc(expr.GetPosition()))
 	curBB.Instructions = append(curBB.Instructions, newError)
@@ -1842,9 +1873,10 @@ func materializeFiller(ctx context, bb *bir.BIRBasicBlock, ty semtypes.SemType, 
 }
 
 func listConstructorExpression(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangListConstructorExpr) (expressionEffect, bool) {
+	members := operandList{ctx: ctx}
 	initValues := make([]*bir.BIROperand, len(expr.Exprs))
 	for i, expr := range expr.Exprs {
-		exprEffect, ok := handleActionOrExpression(ctx, bb, expr)
+		exprEffect, ok := members.eval(bb, expr)
 		if !ok {
 			return exprEffect, false
 		}
@@ -1871,6 +1903,7 @@ func listConstructorExpression(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLa
 	}
 	restFiller, _ := values.FillerFactoryFor(tyCx, lat.Rest())
 
+	members.settle(bb)
 	sizeOperand := ctx.addTempVar(semtypes.Int)
 	constantLoad := bir.NewConstantLoad(sizeOperand, int64(len(initValues)), exprPos)
 	bb.Instructions = append(bb.Instructions, constantLoad)
@@ -1911,7 +1944,8 @@ func assignmentContainerReference(ctx context, bb *bir.BIRBasicBlock, expr ast.B
 		return handleActionOrExpression(ctx, bb, expr)
 	}
 	resultOperand := ctx.addTempVar(inner.Type())
-	indexEffect, ok := handleActionOrExpression(ctx, bb, inner.IndexExpr)
+	operands := operandList{ctx: ctx}
+	indexEffect, ok := operands.eval(bb, inner.IndexExpr)
 	if !ok {
 		return indexEffect, false
 	}
@@ -1919,11 +1953,13 @@ func assignmentContainerReference(ctx context, bb *bir.BIRBasicBlock, expr ast.B
 	if !ok {
 		return containerRefEffect, false
 	}
+	currBB := containerRefEffect.block
+	operands.settle(currBB)
 	fieldAccess := bir.NewFieldAccess(fillingKind, resultOperand, indexEffect.result, containerRefEffect.result, ctx.function().loc(inner.GetPosition()))
-	containerRefEffect.block.Instructions = append(containerRefEffect.block.Instructions, fieldAccess)
+	currBB.Instructions = append(currBB.Instructions, fieldAccess)
 	return expressionEffect{
 		result: resultOperand,
-		block:  containerRefEffect.block,
+		block:  currBB,
 	}, true
 }
 
@@ -1931,15 +1967,17 @@ func indexBasedAccess(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangIndexBa
 	// Assignment is handled in assignmentStatement to this is always a load
 	resultOperand := ctx.addTempVar(expr.Type())
 	loadKind, _ := memberAccessInstructionKinds(ctx.function().pkgCtx.typeContext(), expr.Expr.Type())
-	indexEffect, ok := handleActionOrExpression(ctx, bb, expr.IndexExpr)
-	if !ok {
-		return indexEffect, false
-	}
-	containerRefEffect, ok := handleActionOrExpression(ctx, indexEffect.block, expr.Expr)
+	operands := operandList{ctx: ctx}
+	containerRefEffect, ok := operands.eval(bb, expr.Expr)
 	if !ok {
 		return containerRefEffect, false
 	}
-	currBB := containerRefEffect.block
+	indexEffect, ok := operands.eval(containerRefEffect.block, expr.IndexExpr)
+	if !ok {
+		return indexEffect, false
+	}
+	currBB := indexEffect.block
+	operands.settle(currBB)
 	fieldAccess := bir.NewFieldAccess(loadKind, resultOperand, indexEffect.result, containerRefEffect.result, ctx.function().loc(expr.GetPosition()))
 	currBB.Instructions = append(currBB.Instructions, fieldAccess)
 	return expressionEffect{
@@ -2115,47 +2153,46 @@ func generateResourceCall(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangCli
 	curBB := bb
 	pos := expr.GetPosition()
 	birPos := ctx.function().loc(pos)
-	recvEffect, ok := handleActionOrExpression(ctx, curBB, expr.Expr)
+	operands := operandList{ctx: ctx}
+	recvEffect, ok := operands.eval(curBB, expr.Expr)
 	if !ok {
 		return callEffect{}, false
 	}
 	curBB = recvEffect.block
-	receiver := *recvEffect.result
-	var pathSegments []bir.BIROperand
+	var pathSegments []*bir.BIROperand
 	for i := range expr.Path {
 		seg := &expr.Path[i]
 		switch seg.Kind {
 		case ast.ResourceAccessSegmentName:
 			temp := ctx.addTempVar(semtypes.StringConst(seg.Name))
 			curBB.Instructions = append(curBB.Instructions, bir.NewConstantLoad(temp, seg.Name, birPos))
-			pathSegments = append(pathSegments, *temp)
+			pathSegments = append(pathSegments, temp)
 		case ast.ResourceAccessSegmentComputed:
-			effect, ok := handleActionOrExpression(ctx, curBB, seg.Expr)
+			effect, ok := operands.evalSnapshot(curBB, seg.Expr)
 			if !ok {
 				return callEffect{}, false
 			}
-			effect = snapshotIfNeeded(ctx, effect, birPos)
 			curBB = effect.block
-			pathSegments = append(pathSegments, *effect.result)
+			pathSegments = append(pathSegments, effect.result)
 		}
 	}
-	var args []bir.BIROperand
+	var args []*bir.BIROperand
 	for _, arg := range expr.ArgExprs {
-		effect, ok := handleActionOrExpression(ctx, curBB, arg)
+		effect, ok := operands.evalSnapshot(curBB, arg)
 		if !ok {
 			return callEffect{}, false
 		}
-		effect = snapshotIfNeeded(ctx, effect, birPos)
 		curBB = effect.block
-		args = append(args, *effect.result)
+		args = append(args, effect.result)
 	}
+	operands.settle(curBB)
 	call := bir.CallSite{
 		Kind:         bir.CallKindResource,
-		Args:         args,
-		Receiver:     &receiver,
+		Args:         operandValues(args),
+		Receiver:     recvEffect.result,
 		MethodName:   expr.MethodName,
 		MemberName:   resourceMemberName(ctx.compilerContext(), expr.MethodSymbol()),
-		PathSegments: pathSegments,
+		PathSegments: operandValues(pathSegments),
 	}
 	return callEffect{call: call, block: curBB, pos: pos}, true
 }
@@ -2199,55 +2236,70 @@ func generateCallSite(ctx context, bb *bir.BIRBasicBlock, invocable ast.Invocabl
 	curBB := bb
 	pos := callable.GetPosition()
 	birPos := ctx.function().loc(pos)
-	var args []bir.BIROperand
+	operands := operandList{ctx: ctx}
+	var args []*bir.BIROperand
 	var receiver *bir.BIROperand
 	if callable.Receiver() != nil {
-		effect, ok := handleActionOrExpression(ctx, curBB, callable.Receiver())
+		effect, ok := operands.eval(curBB, callable.Receiver())
 		if !ok {
 			return callEffect{}, false
 		}
 		curBB = effect.block
 		receiver = effect.result
-		args = append(args, *receiver)
+		args = append(args, receiver)
+	}
+	var function *bir.BIROperand
+	if receiver == nil {
+		function = calledFunctionValue(ctx, callable.ResolvedSymbol())
+		if function != nil {
+			function = operands.holdVariable(expressionEffect{result: function, block: curBB}, callable.ResolvedSymbol(), birPos).result
+		}
 	}
 	for _, arg := range callable.CallArgs() {
-		effect, ok := handleActionOrExpression(ctx, curBB, arg)
+		effect, ok := operands.evalSnapshot(curBB, arg)
 		if !ok {
 			return callEffect{}, false
 		}
-		effect = snapshotIfNeeded(ctx, effect, birPos)
 		curBB = effect.block
-		args = append(args, *effect.result)
+		args = append(args, effect.result)
 	}
+	operands.settle(curBB)
 	callName := callable.GetName().GetValue()
 	if _, isRemote := callable.(*ast.BLangRemoteMethodCallAction); isRemote {
 		callName = model.RemoteMethodName(callName)
 	}
-	call := bir.CallSite{Kind: bir.CallKindMethod, Args: args, Receiver: receiver, Name: model.Name(callName)}
+	call := bir.CallSite{Kind: bir.CallKindMethod, Args: operandValues(args), Receiver: receiver, Name: model.Name(callName)}
 	if receiver == nil {
 		call.Kind = bir.CallKindFunction
-		symRef := callable.ResolvedSymbol()
-		sym := ctx.getSymbol(symRef)
-		if sym.Kind() == model.SymbolKindFunction {
+		if function != nil {
+			call.Kind = bir.CallKindFunctionPointer
+			call.FpOperand = function
+		} else {
+			symRef := callable.ResolvedSymbol()
 			call.FunctionLookupKey = buildFunctionLookupKeyFromSymbol(ctx.function().pkgCtx, symRef)
 			call.CalleePkg = packageIDFromIdentifier(ctx.compilerContext(), ctx.symbolPackage(symRef))
-		} else {
-			call.Kind = bir.CallKindFunctionPointer
-			unnarrowedRef := ctx.unnarrowedSymbol(symRef)
-			if op, crossedFunction, ok := lookupVar(ctx, unnarrowedRef); ok {
-				call.FpOperand = op
-				ctx.function().isClosure = ctx.function().isClosure || crossedFunction
-			} else {
-				pkgID := packageIDFromIdentifier(ctx.compilerContext(), ctx.symbolPackage(unnarrowedRef))
-				global := &bir.BIRGlobalVariableDcl{}
-				global.Name = model.Name(ctx.symbolName(unnarrowedRef))
-				global.PkgID = pkgID
-				global.GlobalVarLookupKey = buildGlobalVarLookupKey(pkgID, global.Name)
-				call.FpOperand = &bir.BIROperand{VariableDcl: global}
-			}
 		}
 	}
 	return callEffect{call: call, block: curBB, pos: pos}, true
+}
+
+// calledFunctionValue returns the variable that holds the function a call names, or nil when symRef is the symbol of a
+// function.
+func calledFunctionValue(ctx context, symRef model.SymbolRef) *bir.BIROperand {
+	if ctx.getSymbol(symRef).Kind() == model.SymbolKindFunction {
+		return nil
+	}
+	unnarrowedRef := ctx.unnarrowedSymbol(symRef)
+	if op, crossedFunction, ok := lookupVar(ctx, unnarrowedRef); ok {
+		ctx.function().isClosure = ctx.function().isClosure || crossedFunction
+		return op
+	}
+	pkgID := packageIDFromIdentifier(ctx.compilerContext(), ctx.symbolPackage(unnarrowedRef))
+	global := &bir.BIRGlobalVariableDcl{}
+	global.Name = model.Name(ctx.symbolName(unnarrowedRef))
+	global.PkgID = pkgID
+	global.GlobalVarLookupKey = buildGlobalVarLookupKey(pkgID, global.Name)
+	return &bir.BIROperand{VariableDcl: global}
 }
 
 func literal(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangLiteral) (expressionEffect, bool) {
@@ -2335,18 +2387,18 @@ func binaryExpressionInner(ctx context, curBB *bir.BIRBasicBlock, opKind model.O
 	}
 	pos := ctx.function().loc(exprPos)
 	resultOperand := ctx.addTempVar(resultType)
-	op1Effect, ok := handleActionOrExpression(ctx, curBB, lhsExpr)
+	operands := operandList{ctx: ctx}
+	op1Effect, ok := operands.evalSnapshot(curBB, lhsExpr)
 	if !ok {
 		return op1Effect, false
 	}
-	op1Effect = snapshotIfNeeded(ctx, op1Effect, pos)
 	curBB = op1Effect.block
-	op2Effect, ok := handleActionOrExpression(ctx, curBB, rhsExpr)
+	op2Effect, ok := operands.evalSnapshot(curBB, rhsExpr)
 	if !ok {
 		return op2Effect, false
 	}
-	op2Effect = snapshotIfNeeded(ctx, op2Effect, pos)
 	curBB = op2Effect.block
+	operands.settle(curBB)
 	binaryOp := bir.NewBinaryOp(kind, resultOperand, op1Effect.result, op2Effect.result, pos)
 	curBB.Instructions = append(curBB.Instructions, binaryOp)
 	return expressionEffect{
@@ -2954,20 +3006,21 @@ func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, classLookupKey string
 	newObj := bir.NewObjectConstructor(classLookupKey, object, ctx.function().loc(pos))
 	curBB.Instructions = append(curBB.Instructions, newObj)
 
-	var args []bir.BIROperand
-	args = append(args, *object)
+	operands := operandList{ctx: ctx}
+	args := []*bir.BIROperand{object}
 	for _, arg := range argExprs {
-		argEffect, ok := handleActionOrExpression(ctx, curBB, arg)
+		argEffect, ok := operands.eval(curBB, arg)
 		if !ok {
 			return argEffect, false
 		}
 		curBB = argEffect.block
-		args = append(args, *argEffect.result)
+		args = append(args, argEffect.result)
 	}
 
+	operands.settle(curBB)
 	initResult := ctx.addTempVar(semtypes.Union(semtypes.Nil, semtypes.Error))
 	initDoneBB := ctx.function().addBB()
-	callSite := bir.CallSite{Kind: bir.CallKindMethod, Args: args, Receiver: &args[0], Name: model.Name("init")}
+	callSite := bir.CallSite{Kind: bir.CallKindMethod, Args: operandValues(args), Receiver: object, Name: model.Name("init")}
 	call := bir.NewCall(callSite, initDoneBB, initResult, ctx.function().loc(pos))
 	curBB.Terminator = call
 

@@ -26,10 +26,10 @@ main() -> nil{
     %15 = show(%13) -> bb1;
   }
   bb1 {
-    %17 = ConstantLoad 1
-    %19 = ConstantLoad t
-    %18 = g[%19];
-    %16 = %18[%17];
+    %18 = ConstantLoad t
+    %17 = g[%18];
+    %19 = ConstantLoad 1
+    %16 = %17[%19];
     %20 = println(%16) -> bb2;
   }
   bb2 {

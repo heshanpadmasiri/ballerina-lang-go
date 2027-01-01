@@ -41,9 +41,9 @@ main() -> nil{
     %30 = println(%28) -> bb5;
   }
   bb5 {
-    %32 = ConstantLoad 0
-    %33 = xmlFilter(x, [{"", "a"} | {"", "b"}])
-    %31 = %33[%32];
+    %32 = xmlFilter(x, [{"", "a"} | {"", "b"}])
+    %33 = ConstantLoad 0
+    %31 = %32[%33];
     %34 = println(%31) -> bb6;
   }
   bb6 {

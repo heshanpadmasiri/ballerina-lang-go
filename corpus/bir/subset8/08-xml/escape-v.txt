@@ -1,12 +1,12 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = ConstantLoad hello&world
-    %2 = newXMLText(%1)
-    %3 = ConstantLoad a
-    %4 = ConstantLoad x&y"z
-    %5 = newMap {| string... |}{%3=%4}
-    %6 = newXMLElement("e", %2, %5)
+    %1 = ConstantLoad a
+    %2 = ConstantLoad x&y"z
+    %3 = newMap {| string... |}{%1=%2}
+    %4 = ConstantLoad hello&world
+    %5 = newXMLText(%4)
+    %6 = newXMLElement("e", %5, %3)
     e1 = %6;
     %8 = println(e1) -> bb1;
   }

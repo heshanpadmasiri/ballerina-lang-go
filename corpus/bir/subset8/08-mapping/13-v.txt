@@ -21,14 +21,14 @@ main() -> nil{
   bb3 {
     PushScopeFrame 10
     %1 = ConstantLoad x
-    %2 = ConstantLoad x
-    %3 = ConstantLoad a
-    %4 = ConstantLoad 2
-    %5 = ConstantLoad b
-    %6 = ConstantLoad 3
-    %7 = newMap {| a: int, b: float, never... |}{%3=%4, %5=%6}
-    %8 = newMap {| x: {| a: int, b: float, never... |}, never... |}{%2=%7}
-    %0 = %8[%1];
+    %2 = ConstantLoad a
+    %3 = ConstantLoad 2
+    %4 = ConstantLoad b
+    %5 = ConstantLoad 3
+    %6 = newMap {| a: int, b: float, never... |}{%2=%3, %4=%5}
+    %7 = newMap {| x: {| a: int, b: float, never... |}, never... |}{%1=%6}
+    %8 = ConstantLoad x
+    %0 = %7[%8];
     %9 = %0 is {| a: int, b: float, never... |}
     %9 ? bb4 : bb6;
   }

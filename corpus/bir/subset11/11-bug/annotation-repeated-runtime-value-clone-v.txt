@@ -44,14 +44,14 @@ main() -> nil{
     %4 = println(%3) -> bb8;
   }
   bb7 {
-    %10 = ConstantLoad list
-    %12 = ConstantLoad 0
-    %11 = (1, v)[%12];
-    %9 = %11[%10];
-    %14 = ConstantLoad list
-    %16 = ConstantLoad 1
-    %15 = (1, v)[%16];
-    %13 = %15[%14];
+    %11 = ConstantLoad 0
+    %10 = (1, v)[%11];
+    %12 = ConstantLoad list
+    %9 = %10[%12];
+    %15 = ConstantLoad 1
+    %14 = (1, v)[%15];
+    %16 = ConstantLoad list
+    %13 = %14[%16];
     %8 = === %9 %13;
     %17 = %8;
     %18 = println(%17) -> bb9;

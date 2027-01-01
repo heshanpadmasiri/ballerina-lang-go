@@ -39,10 +39,10 @@ main() -> nil{
   }
   bb4 {
     c = %3;
-    %7 = ConstantLoad 1
-    %9 = ConstantLoad t
-    %8 = c[%9];
-    %6 = %8[%7];
+    %8 = ConstantLoad t
+    %7 = c[%8];
+    %9 = ConstantLoad 1
+    %6 = %7[%9];
     %10 = println(%6) -> bb5;
   }
   bb5 {

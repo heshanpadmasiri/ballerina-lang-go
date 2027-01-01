@@ -12,10 +12,10 @@ main() -> nil{
     %9 = newMap {| age: int, name: {| first: string, last: string, never... |}, never... |}{%1=%6, %7=%8}
     p = %9;
     %11 = ConstantLoad Jane
-    %13 = ConstantLoad name
-    %12 = p[%13] (fill);
-    %14 = ConstantLoad first
-    %12[%14] = %11;
+    %12 = ConstantLoad first
+    %14 = ConstantLoad name
+    %13 = p[%14] (fill);
+    %13[%12] = %11;
     %16 = ConstantLoad name
     %15 = p[%16];
     %17 = println(%15) -> bb1;

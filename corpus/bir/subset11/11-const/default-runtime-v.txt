@@ -29,10 +29,10 @@ main() -> nil{
     %11 = newMap {| l: [int...], m: {| int... |}, x: int, never... |}{} defaults{m=$anon/.:$default$2, l=$anon/.:$default$3, x=$anon/.:$default$4}
     two = %11;
     %13 = ConstantLoad 1
-    %15 = ConstantLoad m
-    %14 = one[%15] (fill);
-    %16 = ConstantLoad k
-    %14[%16] = %13;
+    %14 = ConstantLoad k
+    %16 = ConstantLoad m
+    %15 = one[%16] (fill);
+    %15[%14] = %13;
     %18 = ConstantLoad l
     %17 = one[%18];
     %19 = ConstantLoad 9

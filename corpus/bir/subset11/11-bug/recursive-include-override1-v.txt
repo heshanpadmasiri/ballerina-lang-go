@@ -10,10 +10,10 @@ main() -> nil{
     %7 = println(%5) -> bb1;
   }
   bb1 {
-    %9 = ConstantLoad auth
-    %11 = ConstantLoad clientConfig
-    %10 = c[%11];
-    %8 = %10[%9];
+    %10 = ConstantLoad clientConfig
+    %9 = c[%10];
+    %11 = ConstantLoad auth
+    %8 = %9[%11];
     %12 = %8 is nil
     %13 = %12;
     %14 = println(%13) -> bb2;

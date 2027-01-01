@@ -14,11 +14,11 @@ main() -> nil{
   }
   bb2 {
     PushScopeFrame 4
-    %1 = ConstantLoad a
-    %2 = getAttributes((1, attr)) -> bb3;
+    %1 = getAttributes((1, attr)) -> bb3;
   }
   bb3 {
-    %0 = %2[%1];
+    %2 = ConstantLoad a
+    %0 = %1[%2];
     %3 = println(%0) -> bb4;
   }
   bb4 {

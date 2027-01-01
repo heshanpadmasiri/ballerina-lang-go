@@ -65,6 +65,15 @@ func addCaptureGroup(chain *binding, group model.CaptureGroupRef) *binding {
 	return &binding{prev: chain, captures: group}
 }
 
+// addCapturesOf extends chain with the captures of operand. It gives the narrowing after operand where another operand
+// has to be resolved first.
+func addCapturesOf(chain *binding, operand ast.BLangNode) *binding {
+	for _, owner := range captureOwners(operand) {
+		chain = addCaptureGroup(chain, owner.CaptureGroup())
+	}
+	return chain
+}
+
 func (b *binding) hasFlag(flag bindingFlags) bool {
 	return b.flags&flag != 0
 }

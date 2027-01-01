@@ -5,7 +5,7 @@ bind({| a: int, b: int, never... |}|{| string... |}) -> nil{
     %2 ? bb1 : bb3;
   }
   bb1 {
-    PushScopeFrame 9
+    PushScopeFrame 11
     $bp$0 = (1, y);
     %2 = ConstantLoad a
     %1 = $bp$0[%2];
@@ -13,8 +13,10 @@ bind({| a: int, b: int, never... |}|{| string... |}) -> nil{
     %5 = ConstantLoad b
     %4 = $bp$0[%5];
     b = %4;
-    %7 = ConstantLoad  
-    %8 = println(a,%7,b) -> bb2;
+    %7 = a;
+    %8 = ConstantLoad  
+    %9 = b;
+    %10 = println(%7,%8,%9) -> bb2;
   }
   bb2 {
     PopScopeFrame

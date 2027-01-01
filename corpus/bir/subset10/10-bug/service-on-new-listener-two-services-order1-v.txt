@@ -62,6 +62,7 @@ class $service$0 {
 
   init() -> nil{
     bb0 {
+      %7 = trace;
       %3 = ConstantLoad service init 
       %4 = nextServiceId() -> bb1;
     }
@@ -71,7 +72,7 @@ class $service$0 {
     }
     bb2 {
       %2 = + %3 %6;
-      %7 = push(trace,%2) -> bb3;
+      %8 = push(%7,%2) -> bb3;
     }
     bb3 {
       return;
@@ -82,6 +83,7 @@ class $service$1 {
 
   init() -> nil{
     bb0 {
+      %7 = trace;
       %3 = ConstantLoad service init 
       %4 = nextServiceId() -> bb1;
     }
@@ -91,7 +93,7 @@ class $service$1 {
     }
     bb2 {
       %2 = + %3 %6;
-      %7 = push(trace,%2) -> bb3;
+      %8 = push(%7,%2) -> bb3;
     }
     bb3 {
       return;

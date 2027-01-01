@@ -13,12 +13,13 @@ main() -> nil{
     lock-start "$anon/.:counter" GOTO bb1;
   }
   bb1 {
-    PushScopeFrame 3
+    PushScopeFrame 4
+    %3 = counter;
     %1 = (1, f)() -> bb2;
   }
   bb2 {
     %2 = %1;
-    %0 = + counter %2;
+    %0 = + %3 %2;
     counter = %0;
     PopScopeFrame
     lock-end "$anon/.:counter" GOTO bb3;

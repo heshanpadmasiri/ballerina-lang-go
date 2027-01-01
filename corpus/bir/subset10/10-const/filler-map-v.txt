@@ -27,9 +27,9 @@ main() -> nil{
     %18 = println(%17) -> bb4;
   }
   bb4 {
-    %20 = ConstantLoad 0
-    %21 = ConstantLoad [{},{}]
-    %19 = %21[%20];
+    %20 = ConstantLoad [{},{}]
+    %21 = ConstantLoad 0
+    %19 = %20[%21];
     first = %19;
     %23 = length(first) -> bb5;
   }

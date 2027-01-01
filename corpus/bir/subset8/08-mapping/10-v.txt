@@ -9,13 +9,13 @@ main() -> nil{
     GOTO bb2;
   }
   bb1 {
-    %7 = ConstantLoad b
-    %8 = ConstantLoad a
-    %9 = ConstantLoad 1
-    %10 = ConstantLoad b
-    %11 = ConstantLoad 2
-    %12 = newMap {| a: int, b: int, never... |}{%8=%9, %10=%11}
-    %6 = %12[%7];
+    %7 = ConstantLoad a
+    %8 = ConstantLoad 1
+    %9 = ConstantLoad b
+    %10 = ConstantLoad 2
+    %11 = newMap {| a: int, b: int, never... |}{%7=%8, %9=%10}
+    %12 = ConstantLoad b
+    %6 = %11[%12];
     %13 = ConstantLoad 2
     %14 = == %6 %13;
     %14 ? bb5 : bb6;

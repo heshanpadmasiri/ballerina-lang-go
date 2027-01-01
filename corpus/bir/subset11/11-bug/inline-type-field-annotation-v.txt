@@ -62,10 +62,10 @@ main() -> nil{
     %8 = newMap {| y: int, never... |}{%6=%7}
     %9 = newMap {| inner: {| y: int, never... |}, never... |}{%5=%8}
     nested = %9;
-    %12 = ConstantLoad y
-    %14 = ConstantLoad inner
-    %13 = nested[%14];
-    %11 = %13[%12];
+    %13 = ConstantLoad inner
+    %12 = nested[%13];
+    %14 = ConstantLoad y
+    %11 = %12[%14];
     %15 = %11;
     %16 = println(%15) -> bb2;
   }
@@ -76,10 +76,10 @@ main() -> nil{
     %20 = ConstantLoad 1
     %21 = newArray [{| x: int, never... |}...][%20]{%19}
     array = %21;
-    %24 = ConstantLoad x
-    %26 = ConstantLoad 0
-    %25 = array[%26];
-    %23 = %25[%24];
+    %25 = ConstantLoad 0
+    %24 = array[%25];
+    %26 = ConstantLoad x
+    %23 = %24[%26];
     %27 = %23;
     %28 = println(%27) -> bb3;
   }
@@ -152,26 +152,26 @@ main() -> nil{
     %72 = println(%71) -> bb13;
   }
   bb13 {
-    %74 = ConstantLoad x
-    %76 = ConstantLoad held
-    %77 = newObject $anon/.:Holder
-    %78 = %77.init() -> bb14;
+    %75 = newObject $anon/.:Holder
+    %76 = %75.init() -> bb14;
   }
   bb14 {
-    %80 = %78 is nil
-    %80 ? bb15 : bb16;
+    %78 = %76 is nil
+    %78 ? bb15 : bb16;
   }
   bb15 {
-    %79 = %77;
+    %77 = %75;
     GOTO bb17;
   }
   bb16 {
-    %79 = %78;
+    %77 = %76;
     GOTO bb17;
   }
   bb17 {
-    %75 = %79[%76];
-    %73 = %75[%74];
+    %79 = ConstantLoad held
+    %74 = %77[%79];
+    %80 = ConstantLoad x
+    %73 = %74[%80];
     %81 = %73;
     %82 = println(%81) -> bb18;
   }
@@ -189,11 +189,11 @@ main() -> nil{
     %91 = println(%90) -> bb20;
   }
   bb20 {
-    %93 = ConstantLoad x
-    %94 = make() -> bb21;
+    %93 = make() -> bb21;
   }
   bb21 {
-    %92 = %94[%93];
+    %94 = ConstantLoad x
+    %92 = %93[%94];
     %95 = %92;
     %96 = println(%95) -> bb22;
   }
@@ -217,10 +217,10 @@ main() -> nil{
   bb26 {
     %102 = newMap {| obj: object { int x }, never... |}{%97=%100}
     withObject = %102;
-    %106 = ConstantLoad x
-    %108 = ConstantLoad obj
-    %107 = withObject[%108];
-    %105 = %107[%106];
+    %107 = ConstantLoad obj
+    %106 = withObject[%107];
+    %108 = ConstantLoad x
+    %105 = %106[%108];
     %109 = %105;
     %110 = ConstantLoad 4
     %111 = %110;
@@ -235,10 +235,10 @@ main() -> nil{
     %117 = newMap {| y: int, never... |}{%115=%116}
     %118 = newMap {| inner: {| y: int, never... |}, never... |}{%114=%117}
     lateConst = %118;
-    %121 = ConstantLoad y
-    %123 = ConstantLoad inner
-    %122 = lateConst[%123];
-    %120 = %122[%121];
+    %122 = ConstantLoad inner
+    %121 = lateConst[%122];
+    %123 = ConstantLoad y
+    %120 = %121[%123];
     %124 = %120;
     %125 = println(%124) -> bb28;
   }

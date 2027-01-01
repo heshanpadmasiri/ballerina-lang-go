@@ -50,7 +50,7 @@ main() -> nil{
     lock-start "$anon/.:counter" GOTO bb1;
   }
   bb1 {
-    PushScopeFrame 9
+    PushScopeFrame 10
     %0 = newObject $anon/.:Foo
     %1 = %0.init() -> bb2;
   }
@@ -68,12 +68,13 @@ main() -> nil{
   }
   bb5 {
     f = %2;
+    %9 = counter;
     %6 = ConstantLoad count
     %7 = f->[%6].$resource$get$count() -> bb6;
   }
   bb6 {
     %8 = %7;
-    %5 = + counter %8;
+    %5 = + %9 %8;
     counter = %5;
     PopScopeFrame
     lock-end "$anon/.:counter" GOTO bb7;

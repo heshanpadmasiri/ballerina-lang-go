@@ -6,25 +6,25 @@ main() -> nil{
     v = %2;
     %4 = ConstantLoad 0
     %5 = newArray [int...][%4]{}
-    %7 = ConstantLoad 0
-    %6 = v[%7] (fill);
+    %6 = ConstantLoad 0
     %8 = ConstantLoad 0
-    %6[%8] = %5;
-    %10 = ConstantLoad 0
+    %7 = v[%8] (fill);
+    %7[%6] = %5;
+    %11 = ConstantLoad 0
+    %10 = v[%11];
     %12 = ConstantLoad 0
-    %11 = v[%12];
-    %9 = %11[%10];
+    %9 = %10[%12];
     %13 = ConstantLoad 17
     %14 = %13;
     %15 = push(%9,%14) -> bb1;
   }
   bb1 {
-    %17 = ConstantLoad 0
     %19 = ConstantLoad 0
+    %18 = v[%19];
+    %20 = ConstantLoad 0
+    %17 = %18[%20];
     %21 = ConstantLoad 0
-    %20 = v[%21];
-    %18 = %20[%19];
-    %16 = %18[%17];
+    %16 = %17[%21];
     %22 = %16;
     %23 = println(%22) -> bb2;
   }

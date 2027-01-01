@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
+  --> assignment-target-key-e.bal:26:14
+   |
+26 |         list[key] = run(function () returns int { // @error
+   |              ^^^

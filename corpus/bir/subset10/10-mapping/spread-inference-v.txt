@@ -76,10 +76,10 @@ main() -> nil{
     %55 = ConstantLoad inner
     %56 = newMap {| inner: {| v: int, never... |}, x: int, y: int, never... |}{%55=shared, ...p}
     withNested = %56;
-    %59 = ConstantLoad v
-    %61 = ConstantLoad inner
-    %60 = withNested[%61];
-    %58 = %60[%59];
+    %60 = ConstantLoad inner
+    %59 = withNested[%60];
+    %61 = ConstantLoad v
+    %58 = %59[%61];
     %62 = %58;
     %63 = println(%62) -> bb10;
   }

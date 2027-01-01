@@ -13,9 +13,9 @@ main() -> nil{
     %10 = newMap {| x: boolean, never... |}{%8=%9}
     tested = %10;
     %12 = ConstantLoad x
-    %15 = ConstantLoad a
-    %16 = <{| a: int, never... |}>(v)
-    %14 = %16[%15];
+    %15 = <{| a: int, never... |}>(v)
+    %16 = ConstantLoad a
+    %14 = %15[%16];
     %17 = %14;
     %18 = ConstantLoad 2
     %19 = %18;

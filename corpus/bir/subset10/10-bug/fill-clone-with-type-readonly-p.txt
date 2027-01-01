@@ -22,10 +22,10 @@ main() -> nil|error{
     r = %3;
     w = r;
     %9 = ConstantLoad 1
-    %11 = ConstantLoad a
-    %10 = w[%11] (fill);
-    %12 = ConstantLoad b
-    %10[%12] = %9;
+    %10 = ConstantLoad b
+    %12 = ConstantLoad a
+    %11 = w[%12] (fill);
+    %11[%10] = %9;
     return;
   }
 }
