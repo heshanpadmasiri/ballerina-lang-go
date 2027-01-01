@@ -443,12 +443,12 @@ func sourceTokenAt(src string, pos int) (kind sourceToken, next int) {
 		literalEnd, _ := skipOpaque(src, pos)
 		return sourceOther, max(next, literalEnd)
 	}
-	switch keywordKind(src[pos:next]) {
-	case cst.IDENTIFIER_TOKEN:
-		return sourceName, next
-	case cst.ERROR_KEYWORD:
+	switch kind := keywordKind(src[pos:next]); {
+	case kind == cst.IDENTIFIER_TOKEN, canBeName(kind):
+		return sourceName, next // for the latter see clauseWordAt
+	case kind == cst.ERROR_KEYWORD:
 		return sourceErrorKeyword, next
-	case cst.IS_KEYWORD:
+	case kind == cst.IS_KEYWORD:
 		return sourceOperator, next
 	default:
 		return sourceOther, next

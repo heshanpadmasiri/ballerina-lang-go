@@ -833,6 +833,7 @@ func (b *ballerinaParser) parseCompUnit() build.TransientNode {
 	processImports := true
 	token := b.peek()
 	for token.Kind() != cst.EOF_TOKEN {
+		b.tokenReader.StartStatement()
 		decl := b.parseTopLevelNode()
 		if !decl.IsPresent() {
 			break
@@ -2610,6 +2611,7 @@ func (b *ballerinaParser) parseFunctionBodyBlock(isAnonFunc bool) build.Transien
 	currentCtx := common.PARSER_RULE_CONTEXT_DEFAULT_WORKER_INIT
 	hasNamedWorkers := false
 	for !b.isEndOfFuncBodyBlock(token.Kind(), isAnonFunc) {
+		b.tokenReader.StartStatement() // not at the last brace: the function can be in a query
 		stmt := b.parseStatement()
 		if !stmt.IsPresent() {
 			break
@@ -3450,7 +3452,11 @@ func (b *ballerinaParser) parseStatements() build.TransientNode {
 }
 
 func (b *ballerinaParser) parseStatementsInner(stmts []build.TransientNode) build.TransientNode {
-	for !b.isEndOfStatements() {
+	for {
+		b.tokenReader.StartStatement()
+		if b.isEndOfStatements() {
+			break
+		}
 		stmt := b.parseStatement()
 		if !stmt.IsPresent() {
 			break
@@ -10575,6 +10581,7 @@ func (b *ballerinaParser) parseMatchStatement() build.TransientNode {
 		clause := b.parseMatchClause()
 		matchClausesList = append(matchClausesList, clause)
 	}
+	b.tokenReader.StartStatement()
 	matchClauses := b.builder.List(matchClausesList)
 	b.builder.Release(matchClausesList)
 	if b.isNodeListEmpty(matchClauses) {
