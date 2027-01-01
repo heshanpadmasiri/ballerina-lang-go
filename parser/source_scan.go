@@ -27,7 +27,7 @@ import (
 // The token buffer cannot do that: brackets and expressions can hold any number of tokens. No tokens are made, so nothing is
 // allocated. TestSourceScan checks that they see the same brackets and tokens as the lexer.
 
-// sourceToken is the kind of a token as far as the rules in statement_start.go and conditional.go need it.
+// sourceToken is the kind of a token as far as the rules that read ahead need it.
 type sourceToken uint8
 
 const (

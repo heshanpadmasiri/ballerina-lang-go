@@ -4556,12 +4556,9 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 		cst.SLASH_ASTERISK_TOKEN:
 		newLhsExpr = b.parseXMLStepExpression(lhsExpr)
 	default:
-		if (nextTokenKind == cst.SLASH_TOKEN) && (b.peekN(2).Kind() == cst.LT_TOKEN) {
-			expectedNodeType := b.getExpectedNodeKind(3)
-			if expectedNodeType == cst.XML_STEP_EXPRESSION {
-				newLhsExpr = b.createXMLStepExpression(lhsExpr)
-				break
-			}
+		if nextTokenKind == cst.SLASH_TOKEN && b.isXMLChildrenStep() {
+			newLhsExpr = b.createXMLStepExpression(lhsExpr)
+			break
 		}
 		switch nextTokenKind {
 		case cst.DOUBLE_GT_TOKEN:
@@ -4601,7 +4598,7 @@ func (b *ballerinaParser) createXMLStepExpression(lhsExpr build.TransientNode) b
 	slashToken := b.parseSlashToken()
 	ltToken := b.parseLTToken()
 	var slashLT build.TransientNode
-	if b.hasTrailingMinutiae(slashToken) || b.hasLeadingMinutiae(ltToken) {
+	if b.hasMinutiaeBetween(slashToken, ltToken) {
 		slashLT = b.builder.AddDiagnostic(b.builder.MissingToken(cst.SLASH_LT_TOKEN),
 			&common.ERROR_INVALID_WHITESPACE_IN_SLASH_LT_TOKEN)
 		slashLT = b.builder.WithLeadingSkipped(slashLT, slashToken, nil)
@@ -4613,59 +4610,6 @@ func (b *ballerinaParser) createXMLStepExpression(lhsExpr build.TransientNode) b
 	xmlStepExtends := b.parseXMLStepExtends()
 	newLhsExpr = b.builder.CreateXMLStepExpressionNode(lhsExpr, namePattern, xmlStepExtends)
 	return newLhsExpr
-}
-
-func (b *ballerinaParser) getExpectedNodeKind(lookahead int) cst.SyntaxKind {
-	nextToken := b.peekN(lookahead)
-	switch nextToken.Kind() {
-	case cst.ASTERISK_TOKEN:
-		return cst.XML_STEP_EXPRESSION
-	case cst.GT_TOKEN:
-		break
-	case cst.PIPE_TOKEN:
-		return b.getExpectedNodeKind(lookahead + 1)
-	case cst.IDENTIFIER_TOKEN:
-		nextToken = b.peekN(lookahead + 1)
-		switch nextToken.Kind() {
-		case cst.GT_TOKEN:
-			break
-		case cst.PIPE_TOKEN:
-			return b.getExpectedNodeKind(lookahead + 1)
-		case cst.COLON_TOKEN:
-			nextToken = b.peekN(lookahead + 2)
-			switch nextToken.Kind() {
-			case cst.ASTERISK_TOKEN, cst.GT_TOKEN:
-				return cst.XML_STEP_EXPRESSION
-			case cst.IDENTIFIER_TOKEN:
-				nextToken = b.peekN(lookahead + 3)
-				if nextToken.Kind() == cst.PIPE_TOKEN {
-					return b.getExpectedNodeKind(lookahead + 1)
-				}
-			default:
-				return cst.TYPE_CAST_EXPRESSION
-			}
-		default:
-			return cst.TYPE_CAST_EXPRESSION
-		}
-	default:
-		return cst.TYPE_CAST_EXPRESSION
-	}
-	nextToken = b.peekN(lookahead + 1)
-	switch nextToken.Kind() {
-	case cst.OPEN_BRACKET_TOKEN,
-		cst.OPEN_BRACE_TOKEN,
-		cst.PLUS_TOKEN,
-		cst.MINUS_TOKEN,
-		cst.FROM_KEYWORD,
-		cst.LET_KEYWORD:
-		return cst.XML_STEP_EXPRESSION
-	default:
-		if b.isValidExpressionStart(nextToken.Kind(), lookahead) {
-			break
-		}
-		return cst.XML_STEP_EXPRESSION
-	}
-	return cst.TYPE_CAST_EXPRESSION
 }
 
 // hasTrailingNewLine reports whether the trailing minutiae of token contain an end of line.
