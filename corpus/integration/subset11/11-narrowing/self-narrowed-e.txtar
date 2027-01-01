@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: cannot assign a value to final field 'n'
+  --> self-narrowed-e.bal:29:13
+   |
+29 |             self.n = 2; // @error n is final
+   |             ^^^^^^
+
+error[SEMANTIC_ERROR]: mutable field access within isolated object must be inside a lock statement
+  --> self-narrowed-e.bal:39:20
+   |
+39 |             return self.n; // @error access outside a lock
+   |                    ^^^^^^

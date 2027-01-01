@@ -27,7 +27,7 @@ import (
 func isolationVarRef(cx Context, ref *ast.BLangVarRef) {
 	sym := ref.Symbol()
 	fn, ok := EnclosingFunction(cx)
-	if !ok || fn.isSelf(sym) {
+	if !ok || fn.isSelf(cx, sym) {
 		return
 	}
 	tyCtx := cx.TyCtx()
