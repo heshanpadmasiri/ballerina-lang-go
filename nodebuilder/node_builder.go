@@ -3707,14 +3707,12 @@ func (n *nodeBuilder) transformFunctionBodyBlock(functionBodyBlockNode cst.Node)
 		return nil, false
 	}
 	bLFuncBody := &ast.BLangBlockFunctionBody{}
+	workersOK := true
 	if namedWorkerDeclarator := cst.GetFunctionBodyBlockNamedWorkerDeclarator(n.unit, functionBodyBlockNode); namedWorkerDeclarator.IsPresent() {
 		if !n.expectNode(namedWorkerDeclarator) {
 			return nil, false
 		}
-		workers, ok := n.generateNamedWorkerDeclarations(namedWorkerDeclarator)
-		if !ok {
-			return nil, false
-		}
+		bLFuncBody.Workers, workersOK = n.generateNamedWorkerDeclarations(namedWorkerDeclarator)
 		// The init statements are not nested after an `if` without `else`: their
 		// variables stay in scope in the workers and the default worker.
 		initStmts := cst.GetNamedWorkerDeclaratorWorkerInitStatements(n.unit, namedWorkerDeclarator)
@@ -3724,11 +3722,13 @@ func (n *nodeBuilder) transformFunctionBodyBlock(functionBodyBlockNode cst.Node)
 				bLFuncBody.InitStmts = append(bLFuncBody.InitStmts, n.transformStatement(stmt))
 			}
 		}
-		bLFuncBody.Workers = workers
 	}
 	statements := []ast.StatementNode{}
 	n.generateAndAddBLangStatements(cst.GetFunctionBodyBlockStatements(n.unit, functionBodyBlockNode), &statements, 0, functionBodyBlockNode)
 	if !n.expectToken(cst.GetFunctionBodyBlockCloseBraceToken(n.unit, functionBodyBlockNode)) || !n.expectOptionalToken(cst.GetFunctionBodyBlockSemicolonToken(n.unit, functionBodyBlockNode)) {
+		return nil, false
+	}
+	if !workersOK { // only now, as the statements can have errors too
 		return nil, false
 	}
 	bLFuncBody.Stmts = statements
@@ -3738,17 +3738,15 @@ func (n *nodeBuilder) transformFunctionBodyBlock(functionBodyBlockNode cst.Node)
 
 func (n *nodeBuilder) generateNamedWorkerDeclarations(
 	namedWorkerDeclarator cst.Node,
-) ([]*ast.BLangNamedWorkerDeclaration, bool) {
+) (workers []*ast.BLangNamedWorkerDeclaration, ok bool) {
 	declarations := cst.GetNamedWorkerDeclaratorNamedWorkerDeclarations(n.unit, namedWorkerDeclarator)
-	workers := make([]*ast.BLangNamedWorkerDeclaration, 0, n.unit.Len(declarations))
+	workers, ok = make([]*ast.BLangNamedWorkerDeclaration, 0, n.unit.Len(declarations)), true
 	for declaration := range n.unit.Elements(declarations) {
-		worker, ok := n.transformNamedWorkerDeclaration(declaration)
-		if !ok {
-			return nil, false
-		}
+		worker, workerOK := n.transformNamedWorkerDeclaration(declaration)
+		ok = ok && workerOK // the other workers can have errors too
 		workers = append(workers, worker)
 	}
-	return workers, true
+	return workers, ok
 }
 
 func (n *nodeBuilder) transformNamedWorkerDeclaration(
@@ -3762,9 +3760,16 @@ func (n *nodeBuilder) transformNamedWorkerDeclaration(
 		return nil, false
 	}
 	if onFail := cst.GetNamedWorkerDeclarationOnFailClause(n.unit, namedWorkerDeclarationNode); onFail.IsPresent() {
-		n.unimplemented("worker on fail clauses are not supported", onFail)
+		// As unimplemented, but with the errors of the whole worker.
+		if namedWorkerDeclarationNode.HasDiagnostics() {
+			n.reportDiagnosticSites(namedWorkerDeclarationNode)
+		} else {
+			n.cx.Unimplemented("worker on fail clauses are not supported", n.position(onFail))
+		}
 		return nil, false
 	}
+	// Something before the keyword is reported, but the worker can have other errors.
+	_ = n.expectToken(cst.GetNamedWorkerDeclarationWorkerKeyword(n.unit, namedWorkerDeclarationNode))
 	annotations, ok := n.transformAnnotations(cst.GetNamedWorkerDeclarationAnnotations(n.unit, namedWorkerDeclarationNode))
 	if !ok {
 		return nil, false

@@ -1,0 +1,69 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: intervening whitespaces are not allowed
+  --> worker-qualifier-e.bal:51:26
+   |
+51 |     worker w returns int:: { // @error
+   |                          ^
+
+error[SYNTAX_ERROR]: invalid token
+  --> worker-qualifier-e.bal:27:5
+   |
+27 |     ) worker w2 { // @error
+   |     ^
+
+error[SYNTAX_ERROR]: invalid token
+  --> worker-qualifier-e.bal:51:25
+   |
+51 |     worker w returns int:: { // @error
+   |                         ^
+
+error[SYNTAX_ERROR]: missing identifier
+  --> worker-qualifier-e.bal:19:17
+   |
+19 |         int a = ; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> worker-qualifier-e.bal:21:13
+   |
+21 |     int b = ; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> worker-qualifier-e.bal:34:13
+   |
+34 |     int c = ; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> worker-qualifier-e.bal:39:17
+   |
+39 |         int d = ; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> worker-qualifier-e.bal:51:28
+   |
+51 |     worker w returns int:: { // @error
+   |
+
+error[SYNTAX_ERROR]: qualifier not allowed
+  --> worker-qualifier-e.bal:18:5
+   |
+18 |     isolated worker w { // @error
+   |     ^^^^^^^^
+
+error[SYNTAX_ERROR]: qualifier not allowed
+  --> worker-qualifier-e.bal:45:5
+   |
+45 |     isolated worker w { // @error
+   |     ^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: transactional workers are not supported
+  --> worker-qualifier-e.bal:32:5
+   |
+32 |     transactional worker w { // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |     }
+   |     ^
