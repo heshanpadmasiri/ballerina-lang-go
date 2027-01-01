@@ -18,7 +18,6 @@ package types
 
 import (
 	"github.com/ballerina-nutcracker/ballerina/ast"
-	"github.com/ballerina-nutcracker/ballerina/context"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/tools/diagnostics"
@@ -95,8 +94,8 @@ type statementEffect struct {
 
 // canNarrow reports whether a conditional refinement of ref applies at this
 // point. Only local variables and parameters can be narrowed, so module-level
-// variables, constants and functions are never eligible. Final locals and
-// parameters cannot be reassigned, so they stay eligible. A mutable local stops
+// variables, constants and functions are never eligible. Final locals, parameters
+// and locals that no statement assigns stay eligible. Any other local stops
 // being eligible once a capture entry that contains it is on the chain. A
 // narrowed copy inherits the flags of the symbol it copies, so eligibility is
 // read from the original declaration.
@@ -107,7 +106,7 @@ func canNarrow(t typeResolver, chain *binding, ref model.SymbolRef) bool {
 	if !isValue || metadata.TopLevel {
 		return false
 	}
-	if isStableMetadata(metadata) {
+	if !metadata.Assignable() {
 		return true
 	}
 	for c := chain; c != nil; c = c.prev {
@@ -118,15 +117,11 @@ func canNarrow(t typeResolver, chain *binding, ref model.SymbolRef) bool {
 	return true
 }
 
-// isStableDeclaration reports whether ref names a final or parameter declaration,
-// which nothing can reassign, so no capture can invalidate a refinement of it.
+// isStableDeclaration reports whether nothing reassigns the variable ref declares,
+// so no capture can invalidate a refinement of it.
 func isStableDeclaration(t typeResolver, ref model.SymbolRef) bool {
 	metadata, _ := t.compilerContext().ValueSymbolMetadata(t.unnarrowedSymbol(ref))
-	return isStableMetadata(metadata)
-}
-
-func isStableMetadata(metadata context.ValueSymbolMetadata) bool {
-	return metadata.Final || metadata.Parameter
+	return !metadata.Assignable()
 }
 
 // lookupBinding returns the effective symbol for a base symbol at the current

@@ -16,10 +16,12 @@
 
 import ballerina/io;
 
-// A closure that only reads the variable still captures it: the policy does not
-// try to decide whether a closure writes.
+// A closure that only reads a variable still ends its narrowing when a statement
+// assigns the variable: the policy does not try to decide which closure writes.
+// See capture-unassigned-v for a variable that nothing assigns.
 public function main() {
-    int|string x = 1;
+    int|string x = 0;
+    x = 1;
     function () reader = function () {
         io:println(x);
     };

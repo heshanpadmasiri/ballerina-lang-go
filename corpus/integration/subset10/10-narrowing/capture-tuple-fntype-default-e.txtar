@@ -1,13 +1,13 @@
 -- stdout --
 -- stderr --
 error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
-  --> capture-tuple-fntype-default-e.bal:27:17
+  --> capture-tuple-fntype-default-e.bal:28:17
    |
-27 |         int y = x; // @error x is captured by the default, so it is no longer narrowed to int
+28 |         int y = x; // @error x is captured by the default, so it is no longer narrowed to int
    |                 ^
 
 error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
-  --> capture-tuple-fntype-default-e.bal:37:17
+  --> capture-tuple-fntype-default-e.bal:39:17
    |
-37 |         int y = x; // @error x is captured by the default, so it is no longer narrowed to int
+39 |         int y = x; // @error x is captured by the default, so it is no longer narrowed to int
    |                 ^

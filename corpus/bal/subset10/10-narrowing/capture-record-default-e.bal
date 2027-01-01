@@ -21,7 +21,8 @@ import ballerina/io;
 // earlier default has already captured the same variable. See default-final-v
 // for the final variant, where both defaults keep the enclosing refinement.
 public function main() {
-    int|string x = 1;
+    int|string x = 0;
+    x = 1;
     if x is int {
         record {| int a = x; int b = x; |} r = {}; // @error both defaults capture mutable x
         io:println(r.a + r.b);

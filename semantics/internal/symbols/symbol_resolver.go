@@ -2551,7 +2551,21 @@ func resolveLExpr(r *blockSymbolResolver, lexpr ast.LExpr) bool {
 	if _, isWildcard := lexpr.(*ast.BLangWildCardBindingPattern); isWildcard {
 		return true
 	}
-	return resolveExpr(r, lexpr)
+	if !resolveExpr(r, lexpr) {
+		return false
+	}
+	if varRef, isVarRef := lexpr.(*ast.BLangVarRef); isVarRef {
+		markReassigned(r, varRef.Symbol())
+	}
+	return true
+}
+
+// markReassigned records that a statement assigns the local variable ref. A top-level variable is not recorded:
+// functions of a module are resolved concurrently and any of them can assign it.
+func markReassigned(r *blockSymbolResolver, ref model.SymbolRef) {
+	if symbol, ok := r.GetCtx().GetSymbol(ref).(*model.VariableSymbol); ok && !symbol.IsTopLevel() {
+		symbol.SetReassigned()
+	}
 }
 
 // resolveDestructuringAssignment resolves the right-hand side, then each variable the pattern assigns, which must
@@ -2570,6 +2584,7 @@ func resolveDestructuringAssignment(r *blockSymbolResolver, n *ast.BLangDestruct
 			ok = false
 		}
 		assigned[ref.Symbol()] = true
+		markReassigned(r, ref.Symbol())
 	}
 	return ok
 }

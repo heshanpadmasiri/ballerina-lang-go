@@ -21,7 +21,8 @@ import ballerina/io;
 // which captures the local it refers to.
 // jBallerina accepts this narrowing: https://github.com/ballerina-platform/ballerina-lang/issues/44765
 public function main() {
-    int|string x = 1;
+    int|string x = 0;
+    x = 1;
     function (int a = x is int ? 1 : 2) returns int f = id;
     if x is int {
         int y = x; // @error x is captured by the default, so it is no longer narrowed to int

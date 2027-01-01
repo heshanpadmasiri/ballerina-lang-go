@@ -78,6 +78,9 @@ type ValueSymbol interface {
 	IsFinal() bool
 	IsConfigurable() bool
 	IsTopLevel() bool
+	// IsReassigned reports whether an assignment other than the initializer names this local variable. It is not
+	// recorded for a top-level variable, which any function can assign.
+	IsReassigned() bool
 }
 
 // symbolTypeSetter is a private interface for updating symbol types during type resolution.
@@ -103,6 +106,7 @@ const (
 	valueSymbolFlagConfigurable
 	valueSymbolFlagListener
 	valueSymbolFlagTopLevel
+	valueSymbolFlagReassigned
 )
 
 // CaptureGroupRef identifies a capture group in the compiler environment. Zero means no group.
@@ -1385,6 +1389,10 @@ func (vs *VariableSymbol) SetListener() { vs.setFlag(valueSymbolFlagListener) }
 func (vs *VariableSymbol) IsTopLevel() bool { return vs.hasFlag(valueSymbolFlagTopLevel) }
 
 func (vs *VariableSymbol) SetTopLevel() { vs.setFlag(valueSymbolFlagTopLevel) }
+
+func (vs *VariableSymbol) IsReassigned() bool { return vs.hasFlag(valueSymbolFlagReassigned) }
+
+func (vs *VariableSymbol) SetReassigned() { vs.setFlag(valueSymbolFlagReassigned) }
 
 func (vs *VariableSymbol) hasFlag(flag valueSymbolFlags) bool { return vs.flags&flag != 0 }
 

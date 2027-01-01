@@ -427,6 +427,12 @@ type ValueSymbolMetadata struct {
 	Configurable bool
 	Isolated     bool
 	TopLevel     bool
+	Reassigned   bool
+}
+
+// Assignable reports whether a statement can assign the variable after its declaration.
+func (m ValueSymbolMetadata) Assignable() bool {
+	return !m.Final && !m.Parameter && (m.TopLevel || m.Reassigned)
 }
 
 func (c *CompilerEnvironment) ValueSymbolMetadata(symbol model.SymbolRef) (ValueSymbolMetadata, bool) {
@@ -441,6 +447,7 @@ func (c *CompilerEnvironment) ValueSymbolMetadata(symbol model.SymbolRef) (Value
 		Configurable: valueSymbol.IsConfigurable(),
 		Isolated:     valueSymbol.IsIsolated(),
 		TopLevel:     valueSymbol.IsTopLevel(),
+		Reassigned:   valueSymbol.IsReassigned(),
 	}, true
 }
 

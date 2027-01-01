@@ -1,0 +1,25 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
+  --> capture-assigned-e.bal:27:20
+   |
+27 |             return a; // @error a is assigned below
+   |                    ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
+  --> capture-assigned-e.bal:39:20
+   |
+39 |             return b; // @error a destructuring assignment assigns b
+   |                    ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
+  --> capture-assigned-e.bal:50:17
+   |
+50 |         int y = c; // @error setter assigns c
+   |                 ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected int, got int|string
+  --> capture-assigned-e.bal:58:20
+   |
+58 |             return d; // @error d has no initializer, so a statement assigns it
+   |                    ^
