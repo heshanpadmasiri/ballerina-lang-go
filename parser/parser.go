@@ -1293,7 +1293,7 @@ func (b *ballerinaParser) parseTopLevelNodeInner(metadata, publicQualifier build
 		b.reportInvalidQualifier(b.consume())
 		return b.parseTopLevelNodeInner(metadata, publicQualifier, qualifiers)
 	case cst.IDENTIFIER_TOKEN:
-		if b.isModuleVarDeclStart(1) {
+		if b.isModuleVarDeclStart(1) || b.startsUnfinishedName() {
 			return b.parseModuleVarDeclInner(metadata, publicQualifier, qualifiers)
 		}
 		fallthrough
@@ -3287,6 +3287,10 @@ func (b *ballerinaParser) parseRecordField() build.TransientNode {
 }
 
 func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, metadata build.TransientNode) build.TransientNode {
+	if b.startsUnfinishedName() {
+		ty, fieldName := b.parseUnfinishedNameAsType()
+		return b.parseFieldDescriptorRhs(metadata, build.TransientNode{}, ty, fieldName)
+	}
 	if nextToken.Kind() != cst.READONLY_KEYWORD {
 		ty := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD)
 		return b.parseFieldOrRestDescriptorRhs(metadata, ty)
@@ -3294,6 +3298,10 @@ func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, m
 	var ty build.TransientNode
 	var readOnlyQualifier build.TransientNode
 	readOnlyQualifier = b.parseReadonlyKeyword()
+	if b.startsUnfinishedName() {
+		unfinishedType, fieldName := b.parseUnfinishedNameAsType()
+		return b.parseFieldDescriptorRhs(metadata, readOnlyQualifier, unfinishedType, fieldName)
+	}
 	nextToken = b.peek()
 	if nextToken.Kind() == cst.IDENTIFIER_TOKEN {
 		fieldNameOrTypeDesc := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_RECORD_FIELD_NAME_OR_TYPE_NAME)
@@ -3388,6 +3396,9 @@ func (b *ballerinaParser) parseQualifiedIdentifierNode(identifier build.Transien
 		return b.getSimpleNameRefNode(identifier)
 	}
 	nextNextToken := b.peekN(2)
+	if b.endsUnfinishedName(1) {
+		return b.parseQualifiedIdentifierWithoutName(identifier) // a name does not go on in the next line
+	}
 	switch nextNextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		colon := b.consume()
@@ -3403,11 +3414,50 @@ func (b *ballerinaParser) parseQualifiedIdentifierNode(identifier build.Transien
 			refName := b.builder.WithoutDiagnostics(b.builder.Rekind(mapKeyword, cst.IDENTIFIER_TOKEN))
 			return b.createQualifiedNameReferenceNode(identifier, colon, refName)
 		}
-		colon := b.consume()
-		varOrFuncName := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
-			&common.ERROR_MISSING_IDENTIFIER)
-		return b.createQualifiedNameReferenceNode(identifier, colon, varOrFuncName)
+		return b.parseQualifiedIdentifierWithoutName(identifier)
 	}
+}
+
+// maxRepeatedColons bounds how far startsUnfinishedName looks.
+const maxRepeatedColons = 8
+
+// startsUnfinishedName tells if a statement or declaration starts with a prefix and a `:` at the end of a line. The name
+// is not written yet, so what is on the next line is another statement or declaration.
+func (b *ballerinaParser) startsUnfinishedName() bool {
+	if b.peekN(2).Kind() != cst.COLON_TOKEN || !b.isPredeclaredIdentifier(b.peek().Kind()) {
+		return false
+	}
+	colon := 2
+	for colon < maxRepeatedColons && b.peekN(colon+1).Kind() == cst.COLON_TOKEN { // all but one are invalid tokens
+		colon++
+	}
+	return b.endsUnfinishedName(colon)
+}
+
+// endsUnfinishedName tells if the nth token, a `:`, is the last one of its line or of the file.
+func (b *ballerinaParser) endsUnfinishedName(n int) bool {
+	return b.hasTrailingNewLine(b.peekN(n)) || b.peekN(n+1).Kind() == cst.EOF_TOKEN
+}
+
+// parseUnfinishedNameAsType parses the type of a declaration for which startsUnfinishedName is true. It makes up the
+// name and the semicolon that end the declaration. They have no error, as the type has one.
+func (b *ballerinaParser) parseUnfinishedNameAsType() (ty, name build.TransientNode) {
+	ty = b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_TYPE_REFERENCE)
+	b.insertedToken = b.builder.MissingToken(cst.SEMICOLON_TOKEN)
+	return ty, b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
+}
+
+func (b *ballerinaParser) parseQualifiedIdentifierWithoutName(identifier build.TransientNode) build.TransientNode {
+	atEnd := b.endsUnfinishedName(1)
+	colon := b.consume()
+	name := b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
+	if atEnd {
+		// The position of the missing name is on a later line, so the error is at the colon.
+		colon = b.builder.AddDiagnostic(colon, &common.ERROR_MISSING_IDENTIFIER)
+		return b.builder.CreateQualifiedNameReferenceNode(identifier, colon, name)
+	}
+	name = b.builder.AddDiagnostic(name, &common.ERROR_MISSING_IDENTIFIER)
+	return b.createQualifiedNameReferenceNode(identifier, colon, name)
 }
 
 func (b *ballerinaParser) createQualifiedNameReferenceNode(identifier build.TransientNode, colon build.TransientNode, varOrFuncName build.TransientNode) build.TransientNode {
@@ -3713,6 +3763,12 @@ func (b *ballerinaParser) parseVariableDecl(annots build.TransientNode, finalKey
 // Return result, and modified varDeclQuals
 func (b *ballerinaParser) parseVariableDeclInner(annots build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typeDescQualifiers []build.TransientNode, isModuleVar bool) (build.TransientNode, []build.TransientNode) {
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
+	if b.startsUnfinishedName() {
+		b.reportInvalidQualifierList(typeDescQualifiers)
+		ty, name := b.parseUnfinishedNameAsType()
+		typedBindingPattern := b.builder.CreateTypedBindingPatternNode(ty, b.builder.CreateCaptureBindingPatternNode(name))
+		return b.parseVarDeclRhsInner(annots, publicQualifier, varDeclQuals, typedBindingPattern, isModuleVar)
+	}
 	typeBindingPattern := b.parseTypedBindingPatternInner(typeDescQualifiers,
 		common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	return b.parseVarDeclRhsInner(annots, publicQualifier, varDeclQuals, typeBindingPattern, isModuleVar)
@@ -3844,7 +3900,9 @@ func (b *ballerinaParser) createModuleVarDeclaration(metadata build.TransientNod
 func (b *ballerinaParser) createConfigurableModuleVarDeclWithMissingInitializer(metadata build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typedBindingPattern build.TransientNode, semicolon build.TransientNode) build.TransientNode {
 	var assign build.TransientNode
 	assign = b.builder.MissingToken(cst.EQUAL_TOKEN)
-	assign = b.builder.AddDiagnostic(assign, &common.ERROR_CONFIGURABLE_VARIABLE_MUST_BE_INITIALIZED_OR_REQUIRED)
+	if !semicolon.IsMissing() || semicolon.HasDiagnostics() { // else the declaration ended at an unfinished name
+		assign = b.builder.AddDiagnostic(assign, &common.ERROR_CONFIGURABLE_VARIABLE_MUST_BE_INITIALIZED_OR_REQUIRED)
+	}
 	questionMarkToken := b.builder.MissingToken(cst.QUESTION_MARK_TOKEN)
 	expr := b.builder.CreateRequiredExpressionNode(questionMarkToken)
 	return b.createModuleVarDeclarationInner(metadata, publicQualifier, varDeclQuals, typedBindingPattern, assign, expr,
@@ -4657,8 +4715,11 @@ func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPr
 
 // hasTrailingNewLine reports whether the trailing minutiae of token contain an end of line.
 func (b *ballerinaParser) hasTrailingNewLine(token build.TransientNode) bool {
-	source := b.builder.SourceText(token)
-	return strings.ContainsAny(source[len(source)-token.TrailingWidth():], "\r\n")
+	if !b.hasTrailingMinutiae(token) {
+		return false
+	}
+	end := b.builder.TextRange(token).EndOffset
+	return strings.ContainsAny(b.builder.Source()[end:end+token.TrailingWidth()], "\r\n")
 }
 
 func (b *ballerinaParser) hasTrailingMinutiae(node build.TransientNode) bool {
@@ -5387,7 +5448,7 @@ func (b *ballerinaParser) isObjectFieldStart() bool {
 	case cst.CLOSE_BRACE_TOKEN:
 		return true
 	default:
-		return b.isModuleVarDeclStart(1)
+		return b.isModuleVarDeclStart(1) || b.startsUnfinishedName()
 	}
 }
 
@@ -5432,6 +5493,12 @@ func (b *ballerinaParser) parseObjectMethodOrFieldInner(metadata build.Transient
 func (b *ballerinaParser) parseObjectField(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, isObjectTypeDesc bool) (build.TransientNode, []build.TransientNode) {
 	objectFieldQualifiers, qualifiers := b.extractObjectFieldQualifiers(qualifiers, isObjectTypeDesc)
 	objectFieldQualNodeList := b.builder.List(objectFieldQualifiers)
+	if b.startsUnfinishedName() {
+		b.reportInvalidQualifierList(qualifiers)
+		ty, fieldName := b.parseUnfinishedNameAsType()
+		return b.parseObjectFieldRhs(metadata, visibilityQualifier, objectFieldQualNodeList, ty, fieldName,
+			isObjectTypeDesc), qualifiers
+	}
 	ty := b.parseTypeDescriptorWithQualifier(qualifiers, common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER)
 	fieldName := b.parseVariableName()
 	return b.parseObjectFieldRhs(metadata, visibilityQualifier, objectFieldQualNodeList, ty, fieldName,

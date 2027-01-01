@@ -58,17 +58,17 @@ enum Shade {
         (user-defined-type (position 24:1 24:11) LIGHT (position 24:1 24:11)))
       (user-defined-type (position 24:11 24:18) BRIGHT (position 24:11 24:18)))))
 -- stderr --
-error[SYNTAX_ERROR]: intervening whitespaces are not allowed
-  --> bad-node-tokens-e.bal:19:27
-   |
-19 |     SUPER_NODE = constants: // @error
-   |                           ^
-
 error[SYNTAX_ERROR]: missing comma token
   --> bad-node-tokens-e.bal:24:11
    |
 24 |     LIGHT BRIGHT = "b" // @error
    |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> bad-node-tokens-e.bal:19:27
+   |
+19 |     SUPER_NODE = constants: // @error
+   |                           ^
 -- trace --
 24:11 "BRIGHT" at ENUM_MEMBER_RHS in ENUM_MEMBER_LIST < MODULE_ENUM_DECLARATION < COMP_UNIT
   3 matched: ENUM_MEMBER_END

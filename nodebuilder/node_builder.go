@@ -43,6 +43,9 @@ type nodeBuilder struct {
 	unit                 *cst.Unit
 	// withMinutiae selects node ranges that include the surrounding minutiae.
 	withMinutiae bool
+	// reportedEnd is the offset after the last token or type with a reported error. Only the first error of a type is
+	// reported.
+	reportedEnd int
 }
 
 // rangeOf returns the range a node's position covers.
@@ -119,6 +122,15 @@ func (n *nodeBuilder) reportMissingToken(tok cst.Node) {
 		n.reportTokenDiagnostics(tok)
 		return
 	}
+	n.reportUndiagnosedToken(tok)
+}
+
+// reportUndiagnosedToken reports a missing token that has no error of its own, unless it is right after a token or a
+// type whose error covers it, as in a declaration that ends at an unfinished name.
+func (n *nodeBuilder) reportUndiagnosedToken(tok cst.Node) {
+	if n.reportedEnd > 0 && n.unit.TextRangeWithMinutiae(tok).StartOffset == n.reportedEnd {
+		return
+	}
 	n.cx.SyntaxError(fmt.Sprintf("expected '%s'", tokenText(tok.Kind())), n.getPosition(tok))
 }
 
@@ -134,7 +146,7 @@ func (n *nodeBuilder) expectSignificantToken(tok cst.Node) bool {
 		return false
 	}
 	if tok.IsMissing() {
-		n.cx.SyntaxError(fmt.Sprintf("expected '%s'", tokenText(tok.Kind())), n.getPosition(tok))
+		n.reportUndiagnosedToken(tok)
 		return false
 	}
 	return true
@@ -165,6 +177,7 @@ func (n *nodeBuilder) reportTokenDiagnostics(tok cst.Node) {
 		n.internalError("token has diagnostics but none were found", tok)
 		return
 	}
+	n.reportedEnd = n.unit.TextRangeWithMinutiae(tok).EndOffset
 	for _, diagnostic := range deepest.Diagnostics {
 		textRange := diagnosticRange(deepest, diagnostic)
 		if textRange.StartOffset == textRange.EndOffset {
@@ -8182,6 +8195,9 @@ func (n *nodeBuilder) badExprKind(node cst.Node) ast.BadExprKind {
 }
 
 func (n *nodeBuilder) badTypeNode(node cst.Node) *ast.BLangBadTypeNode {
+	if node.HasDiagnostics() {
+		n.reportedEnd = n.unit.TextRangeWithMinutiae(node).EndOffset
+	}
 	return ast.NewBLangBadTypeNode(n.getPosition(node), n.badTypeKind(node), n.recoveredTokens(node))
 }
 
