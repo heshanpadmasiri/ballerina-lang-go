@@ -1,0 +1,144 @@
+(describe
+  (bb0 () (bb1 bb2)
+    (type-test-expr is (position 22:8 22:15)
+      (simple-var-ref (position 22:8 22:9) x (position 22:8 22:9))
+      (tuple-type (position 22:13 22:15)))
+  )
+  (bb1 (bb0) ()
+    (return (position 23:9 23:30)
+      (literal (position 23:16 23:29) empty tuple))
+  )
+  (bb2 (bb0) (bb3 bb4)
+    (type-test-expr is (position 25:8 25:18)
+      (simple-var-ref (position 25:8 25:9) x (position 25:8 25:9))
+      (tuple-type (position 25:13 25:18)
+        (member (position 25:14 25:17)
+          (value-type (position 25:14 25:17) int))))
+  )
+  (bb3 (bb2) ()
+    (return (position 26:9 26:31)
+      (literal (position 26:16 26:30) tuple of one))
+  )
+  (bb4 (bb2) ()
+    (return (position 28:5 28:47)
+      (binary-expr (position 28:12 28:46) +
+        (literal (position 28:12 28:22) list of )
+        (invocation (position 28:25 28:46) lang.value (position 28:25 28:46) toString (position 28:36 28:44) (
+          (invocation (position 28:25 28:35) lang.array (position 28:25 28:35) length (position 28:27 28:33) (
+            (simple-var-ref (position 28:25 28:26) x (position 28:25 28:26))))))))
+  )
+)
+(first
+  (bb0 () (bb1 bb2)
+    (type-test-expr is (position 33:8 33:15)
+      (simple-var-ref (position 33:8 33:9) x (position 33:8 33:9))
+      (tuple-type (position 33:13 33:15)))
+  )
+  (bb1 (bb0) ()
+    (return (position 34:9 34:19)
+      (unary-expr (position 34:16 34:18) -
+        (literal (position 34:17 34:18) 1)))
+  )
+  (bb2 (bb0) ()
+    (var-def (position 36:5 36:25)
+      (variable (position 36:5 36:25) y (position 36:19 36:20) (type
+        (tuple-type (position 36:5 36:18)
+          (member (position 36:6 36:9)
+            (value-type (position 36:6 36:9) int)) (rest
+            (value-type (position 36:11 36:14) int)))) (expr
+        (simple-var-ref (position 36:23 36:24) x (position 36:23 36:24)))))
+    (return (position 37:5 37:17)
+      (index-based-access (position 37:12 37:16)
+        (simple-var-ref (position 37:12 37:13) y (position 37:12 37:13))
+        (literal (position 37:14 37:15) 0)))
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 50:5 50:21)
+      (variable (position 50:5 50:21) none (position 50:11 50:15) (type
+        (array-type (position 50:5 50:10)
+          (value-type (position 50:5 50:8) int) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 50:18 50:20)))))
+    (var-def (position 51:5 51:21)
+      (variable (position 51:5 51:21) one (position 51:11 51:14) (type
+        (array-type (position 51:5 51:10)
+          (value-type (position 51:5 51:8) int) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 51:17 51:20)
+          (literal (position 51:18 51:19) 1)))))
+    (var-def (position 52:5 52:23)
+      (variable (position 52:5 52:23) tuple (position 52:11 52:16) (type
+        (tuple-type (position 52:5 52:10)
+          (member (position 52:6 52:9)
+            (value-type (position 52:6 52:9) int)))) (expr
+        (list-constructor-expr (position 52:19 52:22)
+          (literal (position 52:20 52:21) 1)))))
+    (expression-stmt (position 53:5 53:32)
+      (invocation (position 53:5 53:31) io (position 53:5 53:7) println (position 53:8 53:15) (
+        (invocation (position 53:16 53:30) describe (position 53:16 53:24) (
+          (simple-var-ref (position 53:25 53:29) none (position 53:25 53:29)))))))
+    (expression-stmt (position 54:5 54:31)
+      (invocation (position 54:5 54:30) io (position 54:5 54:7) println (position 54:8 54:15) (
+        (invocation (position 54:16 54:29) describe (position 54:16 54:24) (
+          (simple-var-ref (position 54:25 54:28) one (position 54:25 54:28)))))))
+    (expression-stmt (position 55:5 55:33)
+      (invocation (position 55:5 55:32) io (position 55:5 55:7) println (position 55:8 55:15) (
+        (invocation (position 55:16 55:31) describe (position 55:16 55:24) (
+          (simple-var-ref (position 55:25 55:30) tuple (position 55:25 55:30)))))))
+    (expression-stmt (position 56:5 56:27)
+      (invocation (position 56:5 56:26) io (position 56:5 56:7) println (position 56:8 56:15) (
+        (invocation (position 56:16 56:25) first (position 56:16 56:21) (
+          (list-constructor-expr (position 56:22 56:24)))))))
+    (expression-stmt (position 57:5 57:28)
+      (invocation (position 57:5 57:27) io (position 57:5 57:7) println (position 57:8 57:15) (
+        (invocation (position 57:16 57:26) first (position 57:16 57:21) (
+          (list-constructor-expr (position 57:22 57:25)
+            (literal (position 57:23 57:24) 4)))))))
+    (var-def (position 58:5 58:30)
+      (variable (position 58:5 58:30) pair (position 58:16 58:20) (type
+        (tuple-type (position 58:5 58:15)
+          (member (position 58:6 58:9)
+            (value-type (position 58:6 58:9) int))
+          (member (position 58:11 58:14)
+            (value-type (position 58:11 58:14) int)))) (expr
+        (list-constructor-expr (position 58:23 58:29)
+          (literal (position 58:24 58:25) 5)
+          (literal (position 58:27 58:28) 6)))))
+    (expression-stmt (position 59:5 59:31)
+      (invocation (position 59:5 59:30) io (position 59:5 59:7) println (position 59:8 59:15) (
+        (invocation (position 59:16 59:29) second (position 59:16 59:22) (
+          (simple-var-ref (position 59:23 59:28) tuple (position 59:23 59:28)))))))
+    (expression-stmt (position 60:5 60:30)
+      (invocation (position 60:5 60:29) io (position 60:5 60:7) println (position 60:8 60:15) (
+        (invocation (position 60:16 60:28) second (position 60:16 60:22) (
+          (simple-var-ref (position 60:23 60:27) pair (position 60:23 60:27)))))))
+  )
+)
+(second
+  (bb0 () (bb1 bb2)
+    (type-test-expr is (position 42:8 42:18)
+      (simple-var-ref (position 42:8 42:9) x (position 42:8 42:9))
+      (tuple-type (position 42:13 42:18)
+        (member (position 42:14 42:17)
+          (value-type (position 42:14 42:17) int))))
+  )
+  (bb1 (bb0) ()
+    (return (position 43:9 43:19)
+      (unary-expr (position 43:16 43:18) -
+        (literal (position 43:17 43:18) 1)))
+  )
+  (bb2 (bb0) ()
+    (var-def (position 45:5 45:22)
+      (variable (position 45:5 45:22) y (position 45:16 45:17) (type
+        (tuple-type (position 45:5 45:15)
+          (member (position 45:6 45:9)
+            (value-type (position 45:6 45:9) int))
+          (member (position 45:11 45:14)
+            (value-type (position 45:11 45:14) int)))) (expr
+        (simple-var-ref (position 45:20 45:21) x (position 45:20 45:21)))))
+    (return (position 46:5 46:17)
+      (index-based-access (position 46:12 46:16)
+        (simple-var-ref (position 46:12 46:13) y (position 46:12 46:13))
+        (literal (position 46:14 46:15) 1)))
+  )
+)

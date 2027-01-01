@@ -18,6 +18,7 @@ package semtypes
 
 import (
 	"math"
+	"slices"
 	"sort"
 )
 
@@ -69,6 +70,7 @@ func listFormulaIsEmpty(cx Context, pos conjunctionHandle, neg conjunctionHandle
 			return true
 		}
 	}
+	neg = listNegCoveringRest(cx, members, rest, neg)
 	indices := listSamples(cx, members, neg, 0)
 	memberTypes, nRequired := listSampleTypes(cx, members, rest, indices)
 	memberTypesArray := make([]SemType, len(memberTypes))
@@ -78,6 +80,35 @@ func listFormulaIsEmpty(cx Context, pos conjunctionHandle, neg conjunctionHandle
 		return true
 	}
 	return !listInhabited(cx, indices, memberTypesArray, nRequired, neg)
+}
+
+// listNegCoveringRest returns the atoms of neg that can take a list out of the lists with members and rest. When the
+// members past the fixed ones are mutable, a list of that type can gain and lose them, so its length says nothing: it
+// belongs to an atom only if the atom allows every such length and every such member. An atom that does not is told
+// apart by the inherent type alone and takes nothing out, as with a mutable member (cellMutLimitedInhabited).
+func listNegCoveringRest(cx Context, members fixedLengthArray, rest SemType, neg conjunctionHandle) conjunctionHandle {
+	restCell := getCellAtomicType(rest)
+	if restCell == nil || restCell.Mut == CellMutabilityNone || IsEmpty(cx, CellInnerVal(rest)) {
+		return neg
+	}
+	var kept []atom
+	dropped := false
+	for n := neg; n != conjunctionNil; n = cx.conjunctionNext(n) {
+		nt := cx.ListAtomType(cx.conjunctionAtom(n))
+		if nt.members.FixedLength <= members.FixedLength && IsSubtype(cx, rest, nt.rest) {
+			kept = append(kept, cx.conjunctionAtom(n))
+		} else {
+			dropped = true
+		}
+	}
+	if !dropped {
+		return neg
+	}
+	result := conjunctionNil
+	for _, a := range slices.Backward(kept) {
+		result = cx.pushConjunction(a, result)
+	}
+	return result
 }
 
 type listInhabitedFunc func(cx Context, indices []int, memberTypes []SemType, nRequired int, neg conjunctionHandle) bool

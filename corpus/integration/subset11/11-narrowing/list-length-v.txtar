@@ -1,0 +1,9 @@
+-- stdout --
+list of 0
+list of 1
+tuple of one
+-1
+4
+-1
+6
+-- stderr --

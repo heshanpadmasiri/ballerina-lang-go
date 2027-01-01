@@ -62,6 +62,7 @@ func listProjPathInnerVal(cx Context, k subtypeData, pos conjunctionHandle, neg 
 	}
 	// With `(int|string)[] - int[]`, some member is a string, but the one that is read need not be it. So each run of
 	// indices needs one more, at which no atom has to be avoided.
+	neg = listNegCoveringRest(cx, members, rest, neg)
 	indices := listSamples(cx, members, neg, 1)
 	projIndices, keyIndices := listProjSamples(indices, k)
 	sampleTypes, nRequired := listSampleTypes(cx, members, rest, projIndices)
