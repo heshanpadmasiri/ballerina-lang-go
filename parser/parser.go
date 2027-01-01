@@ -8313,13 +8313,24 @@ func (b *ballerinaParser) parseTableTypeDescriptor(tableKeywordToken build.Trans
 	rowTypeParameterNode := b.parseRowTypeParameter()
 	var keyConstraintNode build.TransientNode
 	nextToken := b.peek()
-	if isKeyKeyword(b.builder, nextToken) {
+	if isKeyKeyword(b.builder, nextToken) && !isEndOfVariableName(b.peekN(2).Kind()) {
 		keyKeywordToken := b.getKeyKeyword(b.consume())
 		keyConstraintNode = b.parseKeyConstraint(keyKeywordToken)
 	} else {
 		keyConstraintNode = build.TransientNode{}
 	}
 	return b.builder.CreateTableTypeDescriptorNode(tableKeywordToken, rowTypeParameterNode, keyConstraintNode)
+}
+
+// isEndOfVariableName tells if a token of the given kind follows the name of a variable, a field or a parameter.
+func isEndOfVariableName(kind cst.SyntaxKind) bool {
+	switch kind {
+	case cst.EQUAL_TOKEN, cst.SEMICOLON_TOKEN, cst.COMMA_TOKEN, cst.CLOSE_PAREN_TOKEN, cst.IN_KEYWORD,
+		cst.QUESTION_MARK_TOKEN:
+		return true
+	default:
+		return false
+	}
 }
 
 func (b *ballerinaParser) parseRowTypeParameter() build.TransientNode {
