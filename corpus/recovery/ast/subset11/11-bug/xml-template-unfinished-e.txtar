@@ -1,0 +1,474 @@
+-- xml-template-unfinished-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+function f() {
+    xml _ = xml `<`; // @error
+    xml _ = xml `<a b`; // @error
+    xml _ = xml `<a b=`; // @error
+    xml _ = xml `<a b="`; // @error
+    xml _ = xml `<a b="1" >`; // @error
+    xml _ = xml `<a b c ]</`; // @error
+    xml _ = xml `<a b <!--c`; // @error
+    xml _ = xml `<!--`; // @error
+    xml _ = xml `<?`; // @error
+    xml _ = xml `<a /&#1;-->`; // @error
+    xml _ = xml `<?p <a>`; // @error
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 30:1) f (position 17:10 17:11) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:14 30:1)
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) _ (position 18:9 18:11) (type
+          (value-type (position 18:1 18:9) xml)) (expr
+          (bad-expr-or-action template (position 18:13 18:20) (tokens ("xml" 18:13 18:16) ("`" 18:17 18:18) ("<" 18:18 18:19) ("`" 18:19 18:20))))))
+      (var-def (position 19:1 20:1)
+        (variable (position 19:1 20:1) _ (position 19:9 19:11) (type
+          (value-type (position 19:1 19:9) xml)) (expr
+          (bad-expr-or-action template (position 19:13 19:23) (tokens ("xml" 19:13 19:16) ("`" 19:17 19:18) ("<" 19:18 19:19) ("`" 19:22 19:23))))))
+      (var-def (position 20:1 21:1)
+        (variable (position 20:1 21:1) _ (position 20:9 20:11) (type
+          (value-type (position 20:1 20:9) xml)) (expr
+          (bad-expr-or-action template (position 20:13 20:24) (tokens ("xml" 20:13 20:16) ("`" 20:17 20:18) ("<" 20:18 20:19) ("=" 20:22 20:23) ("`" 20:23 20:24))))))
+      (var-def (position 21:1 22:1)
+        (variable (position 21:1 22:1) _ (position 21:9 21:11) (type
+          (value-type (position 21:1 21:9) xml)) (expr
+          (bad-expr-or-action template (position 21:13 21:25) (tokens ("xml" 21:13 21:16) ("`" 21:17 21:18) ("<" 21:18 21:19) ("=" 21:22 21:23) ("" 21:23 21:24) ("`" 21:24 21:25))))))
+      (var-def (position 22:1 23:1)
+        (variable (position 22:1 23:1) _ (position 22:9 22:11) (type
+          (value-type (position 22:1 22:9) xml)) (expr
+          (bad-expr-or-action template (position 22:13 22:29) (tokens ("xml" 22:13 22:16) ("`" 22:17 22:18) ("<" 22:18 22:19) ("=" 22:22 22:23) ("" 22:23 22:24) ("" 22:25 22:26) (">" 22:27 22:28) ("`" 22:28 22:29))))))
+      (var-def (position 23:1 24:1)
+        (variable (position 23:1 24:1) _ (position 23:9 23:11) (type
+          (value-type (position 23:1 23:9) xml)) (expr
+          (bad-expr-or-action template (position 23:13 23:29) (tokens ("xml" 23:13 23:16) ("`" 23:17 23:18) ("<" 23:18 23:19) ("/" 23:27 23:28) ("`" 23:28 23:29))))))
+      (var-def (position 24:1 25:1)
+        (variable (position 24:1 25:1) _ (position 24:9 24:11) (type
+          (value-type (position 24:1 24:9) xml)) (expr
+          (bad-expr-or-action template (position 24:13 24:29) (tokens ("xml" 24:13 24:16) ("`" 24:17 24:18) ("<" 24:18 24:19) ("<!--" 24:23 24:27) ("`" 24:28 24:29))))))
+      (var-def (position 25:1 26:1)
+        (variable (position 25:1 26:1) _ (position 25:9 25:11) (type
+          (value-type (position 25:1 25:9) xml)) (expr
+          (xml-comment-literal (position 25:18 25:22) ))))
+      (var-def (position 26:1 27:1)
+        (variable (position 26:1 27:1) _ (position 26:9 26:11) (type
+          (value-type (position 26:1 26:9) xml)) (expr
+          (bad-expr-or-action template (position 26:13 26:21) (tokens ("xml" 26:13 26:16) ("`" 26:17 26:18) ("<?" 26:18 26:20) ("`" 26:20 26:21))))))
+      (var-def (position 27:1 28:1)
+        (variable (position 27:1 28:1) _ (position 27:9 27:11) (type
+          (value-type (position 27:1 27:9) xml)) (expr
+          (bad-expr-or-action template (position 27:13 27:30) (tokens ("xml" 27:13 27:16) ("`" 27:17 27:18) ("<" 27:18 27:19) ("/" 27:21 27:22) ("`" 27:29 27:30))))))
+      (var-def (position 28:1 29:1)
+        (variable (position 28:1 29:1) _ (position 28:9 28:11) (type
+          (value-type (position 28:1 28:9) xml)) (expr
+          (xml-pi-literal (position 28:18 28:25) p <a>)))))))
+-- stderr --
+error[SYNTAX_ERROR]: invalid xml name
+  --> xml-template-unfinished-e.bal:23:25
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |                         ^
+
+error[SYNTAX_ERROR]: invalid xml name
+  --> xml-template-unfinished-e.bal:27:22
+   |
+27 |     xml _ = xml `<a /&#1;-->`; // @error
+   |                      ^
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:20:23
+   |
+20 |     xml _ = xml `<a b=`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:20:23
+   |
+20 |     xml _ = xml `<a b=`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:21:24
+   |
+21 |     xml _ = xml `<a b="`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:23:23
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:23:23
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:23:25
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:23:25
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:24:23
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-template-unfinished-e.bal:24:23
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> xml-template-unfinished-e.bal:23:23
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> xml-template-unfinished-e.bal:23:25
+   |
+23 |     xml _ = xml `<a b c ]</`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> xml-template-unfinished-e.bal:24:23
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing gt token
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing gt token
+  --> xml-template-unfinished-e.bal:20:23
+   |
+20 |     xml _ = xml `<a b=`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing gt token
+  --> xml-template-unfinished-e.bal:21:24
+   |
+21 |     xml _ = xml `<a b="`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing gt token
+  --> xml-template-unfinished-e.bal:24:23
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing gt token
+  --> xml-template-unfinished-e.bal:27:22
+   |
+27 |     xml _ = xml `<a /&#1;-->`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:18:19
+   |
+18 |     xml _ = xml `<`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:20:23
+   |
+20 |     xml _ = xml `<a b=`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:21:24
+   |
+21 |     xml _ = xml `<a b="`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:22:28
+   |
+22 |     xml _ = xml `<a b="1" >`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:24:28
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-unfinished-e.bal:26:20
+   |
+26 |     xml _ = xml `<?`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-template-unfinished-e.bal:20:23
+   |
+20 |     xml _ = xml `<a b=`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-template-unfinished-e.bal:21:24
+   |
+21 |     xml _ = xml `<a b="`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-template-unfinished-e.bal:22:28
+   |
+22 |     xml _ = xml `<a b="1" >`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-template-unfinished-e.bal:24:28
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-template-unfinished-e.bal:19:22
+   |
+19 |     xml _ = xml `<a b`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-template-unfinished-e.bal:20:23
+   |
+20 |     xml _ = xml `<a b=`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-template-unfinished-e.bal:21:24
+   |
+21 |     xml _ = xml `<a b="`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-template-unfinished-e.bal:22:28
+   |
+22 |     xml _ = xml `<a b="1" >`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-template-unfinished-e.bal:24:28
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing xml comment end token
+  --> xml-template-unfinished-e.bal:24:28
+   |
+24 |     xml _ = xml `<a b <!--c`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing xml comment end token
+  --> xml-template-unfinished-e.bal:25:22
+   |
+25 |     xml _ = xml `<!--`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing xml pi end token
+  --> xml-template-unfinished-e.bal:28:25
+   |
+28 |     xml _ = xml `<?p <a>`; // @error
+   |
+-- trace --
+18:19 end of template at XML_NAME in XML_START_OR_EMPTY_TAG
+  => insert XML_NAME (not searched)
+18:19 end of template at XML_START_OR_EMPTY_TAG_END in XML_START_OR_EMPTY_TAG
+  => insert XML_START_OR_EMPTY_TAG_END (not searched)
+18:19 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:19 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:19 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:19 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+19:22 end of template at ASSIGN_OP in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  => insert ASSIGN_OP (not searched)
+19:22 end of template at XML_QUOTE_START in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  => insert XML_QUOTE_START (not searched)
+19:22 end of template at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  => insert XML_QUOTE_END (not searched)
+19:22 end of template at XML_START_OR_EMPTY_TAG_END in XML_START_OR_EMPTY_TAG
+  => insert XML_START_OR_EMPTY_TAG_END (not searched)
+19:22 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+19:22 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+19:22 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+19:22 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+20:23 end of template at XML_QUOTE_START in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  => insert XML_QUOTE_START (not searched)
+20:23 end of template at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  => insert XML_QUOTE_END (not searched)
+20:23 end of template at XML_START_OR_EMPTY_TAG_END in XML_START_OR_EMPTY_TAG
+  => insert XML_START_OR_EMPTY_TAG_END (not searched)
+20:23 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+20:23 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+20:23 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+20:23 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+21:24 end of template at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  => insert XML_QUOTE_END (not searched)
+21:24 end of template at XML_START_OR_EMPTY_TAG_END in XML_START_OR_EMPTY_TAG
+  => insert XML_START_OR_EMPTY_TAG_END (not searched)
+21:24 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+21:24 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+21:24 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+21:24 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+22:28 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+22:28 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+22:28 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+22:28 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+23:23 "c" at ASSIGN_OP in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert ASSIGN_OP
+  0 matched, 1 removed: remove
+  => insert ASSIGN_OP
+23:23 "c" at XML_QUOTE_START in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_START
+  1 matched, 1 removed: remove
+  => insert XML_QUOTE_START
+23:23 "c" at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_END
+  1 matched, 1 removed: remove
+  => insert XML_QUOTE_END
+23:25 "]" at ASSIGN_OP in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert ASSIGN_OP
+  0 matched, 1 removed: remove
+  => insert ASSIGN_OP
+23:25 "]" at XML_QUOTE_START in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_START
+  0 matched, 1 removed: remove
+  => insert XML_QUOTE_START
+23:25 "]" at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_END
+  1 matched, 1 removed: remove
+  => insert XML_QUOTE_END
+23:26 "<" at ASSIGN_OP in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  0 matched: insert ASSIGN_OP
+  0 matched, 1 removed: remove
+  => remove (no path found)
+23:27 "/" at ASSIGN_OP in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert ASSIGN_OP
+  0 matched, 1 removed: remove
+  => insert ASSIGN_OP
+23:27 "/" at XML_QUOTE_START in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_START
+  0 matched, 1 removed: remove
+  => insert XML_QUOTE_START
+23:27 "/" at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_END
+  0 matched, 1 removed: remove
+  => insert XML_QUOTE_END
+23:28 end of template at GT_TOKEN in XML_START_OR_EMPTY_TAG
+  => insert GT_TOKEN (not searched)
+24:23 "<!--" at ASSIGN_OP in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched, 1 removed: insert ASSIGN_OP, remove
+  => insert ASSIGN_OP
+24:23 "<!--" at XML_QUOTE_START in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  1 matched: insert XML_QUOTE_START
+  1 matched, 1 removed: remove
+  => insert XML_QUOTE_START
+24:23 "<!--" at XML_QUOTE_END in XML_ATTRIBUTES < XML_START_OR_EMPTY_TAG
+  2 matched: insert XML_QUOTE_END
+  0 matched, 1 removed: remove
+  => insert XML_QUOTE_END
+24:23 "<!--" at XML_START_OR_EMPTY_TAG_END in XML_START_OR_EMPTY_TAG
+  2 matched: GT_TOKEN, SLASH
+  => insert GT_TOKEN
+24:28 end of template at XML_COMMENT_END
+  => insert XML_COMMENT_END (not searched)
+24:28 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+24:28 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+24:28 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+24:28 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+25:22 end of template at XML_COMMENT_END
+  => insert XML_COMMENT_END (not searched)
+26:20 end of template at XML_NAME in XML_PI
+  => insert XML_NAME (not searched)
+26:20 end of template at XML_PI_END in XML_PI
+  => insert XML_PI_END (not searched)
+27:22 "&" at GT_TOKEN in XML_START_OR_EMPTY_TAG
+  2 matched: insert GT_TOKEN
+  1 matched, 1 removed: remove
+  => insert GT_TOKEN
+28:25 end of template at XML_PI_END in XML_PI
+  => insert XML_PI_END (not searched)
