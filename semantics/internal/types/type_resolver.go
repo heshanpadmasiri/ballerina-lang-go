@@ -6003,7 +6003,7 @@ func resolveQueryExpr(
 			t.semanticError("query construct types cannot be used with collect clause", collectClause.GetPosition())
 			return semtypes.SemType{}, expressionEffect{}, false
 		}
-		collectChain := queryChain
+		collectChain := queryOnceChain(t, chain, queryChain, queryVariablesBeforeClause(q.expr, lastClauseIndex))
 		groupAggregatedSymbols, ok := queryGroupAggregatedSymbolsBeforeClause(t, q, lastClauseIndex)
 		if !ok {
 			return semtypes.SemType{}, expressionEffect{}, false
@@ -6228,6 +6228,26 @@ func queryAggregatedListType(env semtypes.Env, elemTy semtypes.SemType, nonEmpty
 		return ld.Define(env, []semtypes.SemType{elemTy}, semtypes.ListRest(elemTy))
 	}
 	return ld.Define(env, nil, semtypes.ListRest(elemTy))
+}
+
+// queryOnceChain returns the narrowing in effect where a clause is evaluated once for the whole query instead of once
+// per row. entry is the chain before the first intermediate clause and rowChain the one after the last. A where clause
+// says nothing about a variable declared outside the query there, because every row may have failed it or there may be
+// none. It still narrows the query's own variables, whose values come only from the rows that passed.
+func queryOnceChain(t typeResolver, entry, rowChain *binding, variables []queryVariableInfo) *binding {
+	result := entry
+	for _, variable := range variables {
+		symbol, isNarrowed := lookupBinding(t, rowChain, variable.symbol)
+		if !isNarrowed {
+			continue
+		}
+		var flags bindingFlags
+		if lookupQueryAggregatedBinding(rowChain, variable.symbol) {
+			flags = bindingFlagQueryAggregated
+		}
+		result = &binding{ref: variable.symbol, narrowedSymbol: symbol, prev: result, flags: flags}
+	}
+	return result
 }
 
 func aggregateQueryVariable(t typeResolver, chain *binding, variable queryVariableInfo, nonEmpty bool) *binding {
@@ -6477,12 +6497,13 @@ func resolveQueryIntermediateClauses(t typeResolver, chain *binding, q *queryRes
 				return nil, false
 			}
 		case *ast.BLangLimitClause:
-			limitResult, ok := resolveActionOrExpression(t, currentChain, clause.Expression, semtypes.Int)
+			// The limit is evaluated once, whether or not a row passes an earlier where clause.
+			limitChain := queryOnceChain(t, chain, currentChain, queryVariablesBeforeClause(q.expr, i))
+			limitResult, ok := resolveActionOrExpression(t, limitChain, clause.Expression, semtypes.Int)
 			if !ok {
 				return nil, false
 			}
 			limitTy := limitResult.ty
-			currentChain = sequentialChain(t, limitResult.effect)
 			if !semtypes.IsSubtype(t.typeContext(), limitTy, semtypes.Int) {
 				t.semanticError("limit clause expression must be int", clause.GetPosition())
 				return nil, false

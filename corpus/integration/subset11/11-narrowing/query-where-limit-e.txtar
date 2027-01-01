@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: limit clause expression must be int
+  --> query-where-limit-e.bal:21:41
+   |
+21 |     from int i in [1, 2] where o is int limit o select i; // @error
+   |                                         ^^^^^^^
+
+error[SEMANTIC_ERROR]: limit clause expression must be int
+  --> query-where-limit-e.bal:25:55
+   |
+25 |     from int v in values let int k = v % 2 group by k limit v select k; // @error
+   |                                                       ^^^^^^^
