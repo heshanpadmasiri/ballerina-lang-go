@@ -10789,17 +10789,23 @@ func isMappingBody(src string, pos int) bool {
 func (b *ballerinaParser) parseMatchPatternList() build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_MATCH_PATTERN)
 	matchClauses := b.builder.Scratch()
-	for !b.isEndOfMatchPattern(b.peek().Kind()) {
-		clause := b.parseMatchPattern()
-		if !clause.IsPresent() {
+	for hasPattern := !b.isEndOfMatchPattern(b.peek().Kind()); hasPattern; {
+		var pattern build.TransientNode
+		if len(matchClauses) > 0 && b.isEndOfMatchPattern(b.peek().Kind()) { // after a `|`
+			pattern = b.builder.CreateSimpleNameReferenceNode(b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
+				&common.ERROR_MISSING_MATCH_PATTERN))
+		} else {
+			pattern = b.parseMatchPattern()
+		}
+		if !pattern.IsPresent() {
 			break
 		}
-		matchClauses = append(matchClauses, clause)
-		seperator := b.parseMatchPatternListMemberRhs()
-		if !seperator.IsPresent() {
-			break
+		matchClauses = append(matchClauses, pattern)
+		separator := b.parseMatchPatternListMemberRhs()
+		if separator.IsPresent() {
+			matchClauses = append(matchClauses, separator)
 		}
-		matchClauses = append(matchClauses, seperator)
+		hasPattern = separator.IsPresent()
 	}
 	b.endContext()
 	matchClausesList := b.builder.List(matchClauses)

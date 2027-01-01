@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing match pattern
+  --> match-pattern-missing-e.bal:19:12
+   |
+19 |         1| => { // @error
+   |
+
+error[SYNTAX_ERROR]: missing match pattern
+  --> match-pattern-missing-e.bal:22:14
+   |
+22 |         2|3| if v > 1 => { // @error
+   |
+
+error[SYNTAX_ERROR]: missing match pattern
+  --> match-pattern-missing-e.bal:25:12
+   |
+25 |         4| |5 => { // @error
+   |
