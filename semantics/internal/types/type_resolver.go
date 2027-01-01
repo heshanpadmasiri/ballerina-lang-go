@@ -2086,7 +2086,11 @@ func resolveStatement(t typeResolver, chain *binding, stmt ast.StatementNode) (s
 		if !ok {
 			return defaultStmtEffect(chain), false
 		}
-		return defaultStmtEffect(sequentialChain(t, exprResult.effect)), true
+		// An expression of type never does not complete normally (spec section 7.12).
+		return statementEffect{
+			binding:       sequentialChain(t, exprResult.effect),
+			nonCompletion: semtypes.IsNever(exprResult.ty),
+		}, true
 	// PT-TODO: extract if while out
 	case *ast.BLangIf:
 		exprResult, ok := resolveActionOrExpression(t, chain, s.Expr, semtypes.Boolean)
