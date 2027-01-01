@@ -417,6 +417,9 @@ func readAfterGroups(src string, pos int, before typeOrVariable, canBeType bool)
 		if next, _ := sourceTokenAt(src, after); next == sourceEqual {
 			return readingExpression // `|=` or `&=`
 		}
+		if !continuesType(src, after) {
+			return readingUnknown // `a[i] | b -> w;`
+		}
 		return typed
 	case sourceEqual:
 		switch {

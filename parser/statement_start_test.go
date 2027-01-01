@@ -49,6 +49,7 @@ func TestStatementStart(t *testing.T) {
 			"T|[int, U] [a] = v;", "T & [int, int] [a, b] = v;", "T|[A, B] [a, b] = v;", "T|[int...] [a, b] = v;",
 			"T|[int, int][2] [a, b] = v;", "T|U|[int] [a] = v;", "T|[1, 2]|U [a] = v;",
 			"T|int:Signed8 [a] = v;", "T|xml:Element[] [a] = v;", "T|error:U|V [a] = v;", "T|+1 [a] = v;",
+			"T[n]|function () returns U x = v;", "T[n] & record { int a = 1; } x = v;", "T[n]|map<U> x = a->f();",
 		},
 		cst.ASSIGNMENT_STATEMENT: {
 			"xs[1 + i] = v;", "xs[a ? b : c] = v;", "xs[let int a = 1 in a] = v;", "xs[0][1 + i].y = v;", "a:xs[1 + i] = v;",
@@ -79,6 +80,7 @@ func TestStatementStart(t *testing.T) {
 			"-1 & let int b = 1 in b -> w;",
 			"a & b -> w;", "1 | a[i] ->> w;", "a | b->c();",
 			"a | b[i] & c -> w;", "a | b[i] | c->f();", "a & [b] | c -> w;",
+			"a[i] | b -> w;", "a[i] & b->f();", "a[0] | b[i] | c -> w;",
 			"(a)->foo();",
 			"{a: 1}->foo();",
 			"client object { }->f();", "client object a:T { }->f();",
