@@ -1600,7 +1600,13 @@ func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.Transient
 }
 
 func (b *ballerinaParser) parseFunctionKeywordRhs(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, functionKeyword build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
-	switch b.peek().Kind() {
+	nextToken := b.peek()
+	if isObjectMember && isSpecialMethodName(nextToken) && b.peekN(2).Kind() == cst.OPEN_PAREN_TOKEN {
+		name := b.builder.Rekind(b.consume(), cst.IDENTIFIER_TOKEN)
+		return b.parseFuncDefOrFuncTypeDescRhs(metadata, visibilityQualifier, qualifiers, functionKeyword, name,
+			isObjectMember, isObjectTypeDesc)
+	}
+	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		name := b.consume()
 		return b.parseFuncDefOrFuncTypeDescRhs(metadata, visibilityQualifier, qualifiers, functionKeyword, name,
@@ -4711,7 +4717,7 @@ func (b *ballerinaParser) parseCloseBracket() build.TransientNode {
 
 func (b *ballerinaParser) parseFieldAccessOrMethodCall(lhsExpr build.TransientNode) build.TransientNode {
 	dotToken := b.parseDotToken()
-	if b.isSpecialMethodName(b.peek()) {
+	if isSpecialMethodName(b.peek()) {
 		methodName := b.getKeywordAsSimpleNameRef()
 		openParen := b.parseArgListOpenParenthesis()
 		args := b.parseArgsList()
@@ -10423,7 +10429,7 @@ func (b *ballerinaParser) parseXMLStepMethodCallExtend() build.TransientNode {
 }
 
 func (b *ballerinaParser) parseMethodName() build.TransientNode {
-	if b.isSpecialMethodName(b.peek()) {
+	if isSpecialMethodName(b.peek()) {
 		return b.getKeywordAsSimpleNameRef()
 	}
 	return b.builder.CreateSimpleNameReferenceNode(b.parseIdentifier(common.PARSER_RULE_CONTEXT_IDENTIFIER))
@@ -14173,8 +14179,10 @@ func (b *ballerinaParser) isBlockContext(ctx common.ParserRuleContext) bool {
 	}
 }
 
-func (b *ballerinaParser) isSpecialMethodName(token build.TransientNode) bool {
-	return (((token.Kind() == cst.MAP_KEYWORD) || (token.Kind() == cst.START_KEYWORD)) || (token.Kind() == cst.JOIN_KEYWORD))
+// isSpecialMethodName tells if token is a reserved keyword that can be the name of a method. `join` can be too, but the
+// lexer already returns it as a name there.
+func isSpecialMethodName(token build.TransientNode) bool {
+	return token.Kind() == cst.MAP_KEYWORD || token.Kind() == cst.START_KEYWORD
 }
 
 // newSourceParser returns a parser for content, a source file.
