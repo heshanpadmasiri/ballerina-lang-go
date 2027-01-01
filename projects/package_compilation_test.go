@@ -19,6 +19,7 @@ package projects
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/ballerina-nutcracker/ballerina/test_util"
@@ -97,4 +98,34 @@ func TestCollectModuleDiagnostics_DropsBIRDiagsOnlyWhenRequested(t *testing.T) {
 	if !found {
 		t.Fatalf("dropBIRDiags=false: synthetic post-BIR-gen diagnostic should still be present")
 	}
+}
+
+// TestRunPerModuleKeepsPanicStack checks that a module's panic reaches the caller with the stack of the goroutine
+// that raised it: the re-raise happens on the caller's goroutine, whose own stack no longer shows the failing frames.
+func TestRunPerModuleKeepsPanicStack(t *testing.T) {
+	t.Parallel()
+	for _, concurrent := range []bool{false, true} {
+		recovered := recoverRunPerModule(concurrent, func(*moduleContext) { panicInModule() })
+		modulePanic, ok := recovered.(*ModulePanic)
+		if !ok {
+			t.Fatalf("concurrent=%v: recovered %T, want *ModulePanic", concurrent, recovered)
+		}
+		if modulePanic.Value != "boom" || modulePanic.Error() != "boom" {
+			t.Errorf("concurrent=%v: value %v, message %q, want boom", concurrent, modulePanic.Value, modulePanic.Error())
+		}
+		if !strings.Contains(string(modulePanic.Stack), "panicInModule") {
+			t.Errorf("concurrent=%v: stack does not show the panicking function:\n%s", concurrent, modulePanic.Stack)
+		}
+	}
+}
+
+func recoverRunPerModule(concurrent bool, fn func(*moduleContext)) (recovered any) {
+	defer func() { recovered = recover() }()
+	runPerModule([]*moduleContext{{}}, concurrent, fn)
+	return nil
+}
+
+//go:noinline
+func panicInModule() {
+	panic("boom")
 }
