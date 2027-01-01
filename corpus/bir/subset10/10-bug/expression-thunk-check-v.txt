@@ -55,7 +55,7 @@ main() -> nil|error{
   bb0 {
     %2 = ConstantLoad 8
     %3 = %2;
-    %4 = checkedInt(%3) -> bb1;
+    %4 = invoke-direct $anon/.:checkedInt(%3) -> bb1;
   }
   bb1 {
     %5 = %4 is error
@@ -72,23 +72,23 @@ main() -> nil|error{
   bb4 {
     $desugar$0 = %1;
     %7 = $desugar$0;
-    %8 = $default$0(%7) -> bb5;
+    %8 = invoke-direct $anon/.:$default$0(%7) -> bb5;
   }
   bb5 {
     $desugar$1 = %8;
     %10 = $desugar$0;
     %11 = $desugar$1;
-    %12 = withDefault(%10,%11) -> bb6;
+    %12 = invoke-direct $anon/.:withDefault(%10,%11) -> bb6;
   }
   bb6 {
     defaulted = %12;
     %14 = defaulted;
-    %15 = println(%14) -> bb7;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb7;
   }
   bb7 {
     %17 = ConstantLoad 6
     %18 = %17;
-    %19 = checkedInt(%18) -> bb8;
+    %19 = invoke-direct $anon/.:checkedInt(%18) -> bb8;
   }
   bb8 {
     %20 = %19 is error
@@ -105,22 +105,22 @@ main() -> nil|error{
   bb11 {
     $desugar$2 = %16;
     %22 = $desugar$2;
-    %23 = $default$1(%22) -> bb12;
+    %23 = invoke-direct $anon/.:$default$1(%22) -> bb12;
   }
   bb12 {
     $desugar$3 = %23;
     %25 = $desugar$2;
     %26 = $desugar$3;
-    %27 = named(%25,%26) -> bb13;
+    %27 = invoke-direct $anon/.:named(%25,%26) -> bb13;
   }
   bb13 {
     namedResult = %27;
     %29 = namedResult;
-    %30 = println(%29) -> bb14;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb14;
   }
   bb14 {
     %31 = newObject $anon/.:Counter
-    %32 = %31.init() -> bb15;
+    %32 = invoke-direct $anon/.:Counter.init(%31) -> bb15;
   }
   bb15 {
     %34 = %32 is nil
@@ -138,7 +138,7 @@ main() -> nil|error{
     counter = %33;
     %37 = ConstantLoad 5
     %38 = %37;
-    %39 = checkedInt(%38) -> bb19;
+    %39 = invoke-direct $anon/.:checkedInt(%38) -> bb19;
   }
   bb19 {
     %40 = %39 is error
@@ -155,18 +155,18 @@ main() -> nil|error{
   bb22 {
     $desugar$4 = %36;
     %42 = $desugar$4;
-    %43 = $default$2(%42) -> bb23;
+    %43 = invoke-direct $anon/.:$default$2(%42) -> bb23;
   }
   bb23 {
     $desugar$5 = %43;
     %45 = $desugar$4;
     %46 = $desugar$5;
-    %47 = counter.add(%45,%46) -> bb24;
+    %47 = invoke-indirect counter.add(%45,%46) -> bb24;
   }
   bb24 {
     methodResult = %47;
     %49 = methodResult;
-    %50 = println(%49) -> bb25;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb25;
   }
   bb25 {
     %51 = ConstantLoad 0
@@ -174,10 +174,10 @@ main() -> nil|error{
     $desugar$6 = %52;
     %54 = ConstantLoad 0
     %55 = %54;
-    %56 = push($desugar$6,%55) -> bb26;
+    %56 = invoke-direct ballerina/lang.array:push($desugar$6,%55) -> bb26;
   }
   bb26 {
-    %58 = checkedValues() -> bb27;
+    %58 = invoke-direct $anon/.:checkedValues() -> bb27;
   }
   bb27 {
     %59 = %58 is error
@@ -193,7 +193,7 @@ main() -> nil|error{
   }
   bb30 {
     $desugar$7 = %57;
-    %61 = length($desugar$7) -> bb31;
+    %61 = invoke-direct ballerina/lang.array:length($desugar$7) -> bb31;
   }
   bb31 {
     $desugar$8 = %61;
@@ -211,11 +211,11 @@ main() -> nil|error{
     PushScopeFrame 7
     %0 = (1, $desugar$7)[(1, $desugar$9)];
     %1 = %0;
-    %2 = push((1, $desugar$6),%1) -> bb35;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$6),%1) -> bb35;
   }
   bb34 {
     values = $desugar$6;
-    %69 = println(values) -> bb36;
+    %69 = invoke-direct ballerina/io:println(values) -> bb36;
   }
   bb35 {
     %4 = (1, $desugar$9);
@@ -227,7 +227,7 @@ main() -> nil|error{
     GOTO bb32;
   }
   bb36 {
-    %71 = checkedValues() -> bb37;
+    %71 = invoke-direct $anon/.:checkedValues() -> bb37;
   }
   bb37 {
     %72 = %71 is error
@@ -243,7 +243,7 @@ main() -> nil|error{
   }
   bb40 {
     $desugar$10 = %70;
-    %74 = length($desugar$10) -> bb41;
+    %74 = invoke-direct ballerina/lang.array:length($desugar$10) -> bb41;
   }
   bb41 {
     $desugar$11 = %74;
@@ -265,11 +265,11 @@ main() -> nil|error{
     %0 = (1, $desugar$10)[(1, $desugar$13)];
     (1, value) = %0;
     %1 = (1, value);
-    %2 = push((1, $desugar$12),%1) -> bb45;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$12),%1) -> bb45;
   }
   bb44 {
     queried = $desugar$12;
-    %86 = println(queried) -> bb46;
+    %86 = invoke-direct ballerina/io:println(queried) -> bb46;
   }
   bb45 {
     %4 = (1, $desugar$13);

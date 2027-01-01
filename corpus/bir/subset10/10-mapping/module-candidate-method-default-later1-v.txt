@@ -4,10 +4,10 @@ r  {| x: boolean, never... |}|{| x: string, never... |};
 v  any;
 main() -> nil{
   bb0 {
-    %1 = println(r) -> bb1;
+    %1 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
-    %2 = println(k) -> bb2;
+    %2 = invoke-direct ballerina/io:println(k) -> bb2;
   }
   bb2 {
     return;

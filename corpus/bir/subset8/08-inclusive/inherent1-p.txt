@@ -7,13 +7,13 @@ main() -> nil{
     %4 = ConstantLoad 99
     %5 = newMap {| age: int, name: string, anydata... |}{%1=%2, %3=%4}
     p = %5;
-    %7 = foo(p) -> bb1;
+    %7 = invoke-direct $anon/.:foo(p) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad age
     %8 = p[%9];
     %10 = %8;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;

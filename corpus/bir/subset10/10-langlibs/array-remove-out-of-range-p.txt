@@ -9,7 +9,7 @@ main() -> nil{
     arr = %5;
     %7 = ConstantLoad 9
     %8 = %7;
-    %9 = remove(arr,%8) -> bb1;
+    %9 = invoke-direct ballerina/lang.array:remove(arr,%8) -> bb1;
   }
   bb1 {
     %10 = %9;

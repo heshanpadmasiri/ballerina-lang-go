@@ -4,59 +4,59 @@ main() -> nil{
     %1 = ConstantLoad 42
     i = %1;
     %3 = i;
-    %4 = toHexString(%3) -> bb1;
+    %4 = invoke-direct ballerina/lang.int:toHexString(%3) -> bb1;
   }
   bb1 {
     s = %4;
-    %6 = println(s) -> bb2;
+    %6 = invoke-direct ballerina/io:println(s) -> bb2;
   }
   bb2 {
     %8 = ConstantLoad 2a
     %7 = == s %8;
     %9 = %7;
-    %10 = println(%9) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     %11 = ConstantLoad 0
     %12 = %11;
-    %13 = toHexString(%12) -> bb4;
+    %13 = invoke-direct ballerina/lang.int:toHexString(%12) -> bb4;
   }
   bb4 {
-    %14 = println(%13) -> bb5;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb5;
   }
   bb5 {
     %15 = ConstantLoad 1
     %16 = - %15;
     %17 = %16;
-    %18 = toHexString(%17) -> bb6;
+    %18 = invoke-direct ballerina/lang.int:toHexString(%17) -> bb6;
   }
   bb6 {
-    %19 = println(%18) -> bb7;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb7;
   }
   bb7 {
     %20 = ConstantLoad 255
     %21 = %20;
-    %22 = toHexString(%21) -> bb8;
+    %22 = invoke-direct ballerina/lang.int:toHexString(%21) -> bb8;
   }
   bb8 {
-    %23 = println(%22) -> bb9;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb9;
   }
   bb9 {
     %24 = ConstantLoad 170
     %25 = - %24;
     %26 = %25;
-    %27 = toHexString(%26) -> bb10;
+    %27 = invoke-direct ballerina/lang.int:toHexString(%26) -> bb10;
   }
   bb10 {
-    %28 = println(%27) -> bb11;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb11;
   }
   bb11 {
     %29 = ConstantLoad 9223372036854775807
     %30 = %29;
-    %31 = toHexString(%30) -> bb12;
+    %31 = invoke-direct ballerina/lang.int:toHexString(%30) -> bb12;
   }
   bb12 {
-    %32 = println(%31) -> bb13;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb13;
   }
   bb13 {
     %34 = ConstantLoad 9223372036854775807
@@ -66,10 +66,10 @@ main() -> nil{
     %38 = %37;
     %33 = - %36 %38;
     %39 = %33;
-    %40 = toHexString(%39) -> bb14;
+    %40 = invoke-direct ballerina/lang.int:toHexString(%39) -> bb14;
   }
   bb14 {
-    %41 = println(%40) -> bb15;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb15;
   }
   bb15 {
     return;

@@ -65,7 +65,7 @@ increment(future<int>) -> int{
 }
 main() -> nil|error{
   bb0 {
-    %1 = start isolatedSeed() isolated=true -> bb1;
+    %1 = start invoke-direct $anon/.:isolatedSeed() isolated=true -> bb1;
   }
   bb1 {
     isolatedTail = %1;
@@ -84,7 +84,7 @@ main() -> nil|error{
   bb3 {
     PushScopeFrame 6
     _ = (1, $desugar$0);
-    %1 = start isolatedIncrement((1, isolatedTail)) isolated=false -> bb5;
+    %1 = start invoke-direct $anon/.:isolatedIncrement((1, isolatedTail)) isolated=false -> bb5;
   }
   bb4 {
     %11 = wait isolatedTail -> bb6;
@@ -114,10 +114,10 @@ main() -> nil|error{
   bb9 {
     isolatedResult = %10;
     %14 = isolatedResult;
-    %15 = println(%14) -> bb10;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb10;
   }
   bb10 {
-    %16 = start seed() isolated=false -> bb11;
+    %16 = start invoke-direct $anon/.:seed() isolated=false -> bb11;
   }
   bb11 {
     tail = %16;
@@ -136,7 +136,7 @@ main() -> nil|error{
   bb13 {
     PushScopeFrame 6
     _ = (1, $desugar$2);
-    %1 = start increment((1, tail)) isolated=false -> bb15;
+    %1 = start invoke-direct $anon/.:increment((1, tail)) isolated=false -> bb15;
   }
   bb14 {
     %26 = wait tail -> bb16;
@@ -166,7 +166,7 @@ main() -> nil|error{
   bb19 {
     result = %25;
     %29 = result;
-    %30 = println(%29) -> bb20;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb20;
   }
   bb20 {
     return;

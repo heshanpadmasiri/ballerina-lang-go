@@ -111,7 +111,7 @@ main() -> nil{
     %6 = newArray [boolean, never...][%5]{%4}
     %7 = ConstantLoad true
     %8 = %7;
-    %9 = pick(%3,%6,%8) -> bb1;
+    %9 = invoke-direct $anon/.:pick(%3,%6,%8) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad  
@@ -123,10 +123,10 @@ main() -> nil{
     %16 = newArray [boolean, never...][%15]{%14}
     %17 = ConstantLoad false
     %18 = %17;
-    %19 = pick2(%13,%16,%18) -> bb2;
+    %19 = invoke-direct $anon/.:pick2(%13,%16,%18) -> bb2;
   }
   bb2 {
-    %20 = println(%9,%10,%19) -> bb3;
+    %20 = invoke-direct ballerina/io:println(%9,%10,%19) -> bb3;
   }
   bb3 {
     return;

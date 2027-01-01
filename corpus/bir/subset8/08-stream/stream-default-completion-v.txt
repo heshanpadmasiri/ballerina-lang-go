@@ -32,7 +32,7 @@ class Counter {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -50,11 +50,11 @@ main() -> nil{
     %5 = newStream stream<int> %3
     a = %5;
     %7 = streamNext a
-    %8 = println(%7) -> bb5;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb5;
   }
   bb5 {
     %9 = newObject $anon/.:Counter
-    %10 = %9.init() -> bb6;
+    %10 = invoke-direct $anon/.:Counter.init(%9) -> bb6;
   }
   bb6 {
     %12 = %10 is nil
@@ -78,23 +78,23 @@ main() -> nil{
     %18 = h[%19];
     %20 = streamNext %18
     r = %20;
-    %22 = println(r) -> bb10;
+    %22 = invoke-direct ballerina/io:println(r) -> bb10;
   }
   bb10 {
     x = a;
     %24 = x is stream<int>
     %25 = %24;
-    %26 = println(%25) -> bb11;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb11;
   }
   bb11 {
     %27 = x is stream<int>
     %28 = %27;
-    %29 = println(%28) -> bb12;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb12;
   }
   bb12 {
     %30 = x is stream<int, error>
     %31 = %30;
-    %32 = println(%31) -> bb13;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb13;
   }
   bb13 {
     return;

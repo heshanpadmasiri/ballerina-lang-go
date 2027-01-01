@@ -23,7 +23,7 @@ main() -> nil{
   }
   bb3 {
     %12 = %11;
-    %13 = println(%12) -> bb4;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb4;
   }
   bb4 {
     d ? bb5 : bb6;
@@ -41,7 +41,7 @@ main() -> nil{
   }
   bb7 {
     %18 = %14;
-    %19 = println(%18) -> bb8;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb8;
   }
   bb8 {
     c ? bb9 : bb10;
@@ -55,7 +55,7 @@ main() -> nil{
   }
   bb11 {
     %22 = %20;
-    %23 = println(%22) -> bb15;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb15;
   }
   bb12 {
     %21 = a;

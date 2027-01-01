@@ -10,19 +10,19 @@ main() -> nil{
     %7 = ConstantLoad 1.5
     f2 = %7;
     %9 = f;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %11 = d;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %13 = f2;
-    %14 = println(%13) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     %15 = d2;
-    %16 = println(%15) -> bb4;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb4;
   }
   bb4 {
     %17 = ConstantLoad 1
@@ -31,13 +31,13 @@ main() -> nil{
     %20 = ConstantLoad 3
     %21 = newArray [int, float, decimal, never...][%20]{%17, %18, %19}
     a = %21;
-    %23 = println(a) -> bb5;
+    %23 = invoke-direct ballerina/io:println(a) -> bb5;
   }
   bb5 {
     %24 = ConstantLoad 100
     dd = %24;
     %26 = dd;
-    %27 = println(%26) -> bb6;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb6;
   }
   bb6 {
     return;

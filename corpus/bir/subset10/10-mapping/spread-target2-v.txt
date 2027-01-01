@@ -9,14 +9,14 @@ main() -> nil{
     extra = %5;
     %7 = newMap {| x: int, int... |}{...extra}
     open = %7;
-    %9 = println(open) -> bb1;
+    %9 = invoke-direct ballerina/io:println(open) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad y
     %11 = ConstantLoad hi
     %12 = newMap {| x: int, y: string, anydata... |}{%10=%11} defaults{x=$anon/.:$default$0}
     d = %12;
-    %14 = println(d) -> bb2;
+    %14 = invoke-direct ballerina/io:println(d) -> bb2;
   }
   bb2 {
     %15 = ConstantLoad x
@@ -25,7 +25,7 @@ main() -> nil{
     src = %17;
     %19 = newMap {| x: int, y: string, never... |}{...src}
     target = %19;
-    %21 = println(target) -> bb3;
+    %21 = invoke-direct ballerina/io:println(target) -> bb3;
   }
   bb3 {
     return;

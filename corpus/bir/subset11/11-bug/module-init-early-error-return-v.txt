@@ -3,7 +3,7 @@ failInit  boolean;
 x  int;
 main() -> nil{
   bb0 {
-    %1 = println(x) -> bb1;
+    %1 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
     return;

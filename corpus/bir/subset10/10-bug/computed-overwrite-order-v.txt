@@ -19,13 +19,13 @@ main() -> nil{
     %16 = ConstantLoad 6
     %17 = newMap {| int... |}{[first]=%11, %12=%13, [second]=%14, ...seed, [first]=%15, [third]=%16}
     ordered = %17;
-    %19 = keys(ordered) -> bb1;
+    %19 = invoke-direct ballerina/lang.map:keys(ordered) -> bb1;
   }
   bb1 {
     $desugar$0 = %19;
     %21 = ConstantLoad 0
     $desugar$1 = %21;
-    %23 = length($desugar$0) -> bb2;
+    %23 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb2;
   }
   bb2 {
     $desugar$2 = %23;
@@ -44,7 +44,7 @@ main() -> nil{
     %2 = ConstantLoad :
     %3 = (1, ordered)[key];
     %4 = %3;
-    %5 = println(key,%2,%4) -> bb6;
+    %5 = invoke-direct ballerina/io:println(key,%2,%4) -> bb6;
   }
   bb5 {
     return;

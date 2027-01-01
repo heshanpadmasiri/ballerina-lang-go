@@ -40,7 +40,7 @@ class Counter {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Counter
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Counter.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -67,7 +67,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r1)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb6;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -77,7 +77,7 @@ main() -> nil{
     PushScopeFrame 6
     %0 = streamClose (1, s)
     c = %0;
-    %2 = println(c) -> bb8;
+    %2 = invoke-direct ballerina/io:println(c) -> bb8;
   }
   bb8 {
     %3 = streamNext (1, s)
@@ -90,7 +90,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, r2)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb10;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb10;
   }
   bb10 {
     PopScopeFrame

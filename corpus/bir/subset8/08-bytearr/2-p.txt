@@ -4,7 +4,7 @@ main() -> nil{
     %1 = ConstantLoad 0
     %2 = newArray [int:Unsigned8...][%1]{}
     b1 = %2;
-    %4 = f(b1) -> bb1;
+    %4 = invoke-direct $anon/.:f(b1) -> bb1;
   }
   bb1 {
     return;

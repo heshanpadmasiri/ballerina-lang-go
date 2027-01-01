@@ -2,16 +2,16 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad a
-    %2 = f(%1) -> bb1;
+    %2 = invoke-direct $anon/.:f(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad 
-    %4 = f(%3) -> bb2;
+    %4 = invoke-direct $anon/.:f(%3) -> bb2;
   }
   bb2 {
     %5 = ConstantLoad 2
     %6 = %5;
-    %7 = f(%6) -> bb3;
+    %7 = invoke-direct $anon/.:f(%6) -> bb3;
   }
   bb3 {
     return;
@@ -24,7 +24,7 @@ f(int|string) -> nil{
     %3 ? bb1 : bb2;
   }
   bb1 {
-    %4 = isEmpty(x) -> bb3;
+    %4 = invoke-direct $anon/.:isEmpty(x) -> bb3;
   }
   bb2 {
     %2 ? bb4 : bb6;
@@ -37,7 +37,7 @@ f(int|string) -> nil{
     PushScopeFrame 4
     _ = (1, x);
     %1 = ConstantLoad empty str
-    %2 = println(%1) -> bb5;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb5;
   }
   bb5 {
     %3 = ConstantLoad <nil>
@@ -53,7 +53,7 @@ f(int|string) -> nil{
     PushScopeFrame 4
     _ = (1, x);
     %1 = ConstantLoad int
-    %2 = println(%1) -> bb8;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb8;
   }
   bb8 {
     %3 = ConstantLoad <nil>
@@ -67,7 +67,7 @@ f(int|string) -> nil{
   bb10 {
     _ = x;
     %7 = ConstantLoad non-empty str
-    %8 = println(%7) -> bb11;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb11;
   }
   bb11 {
     return;

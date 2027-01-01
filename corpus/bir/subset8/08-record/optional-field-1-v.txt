@@ -14,7 +14,7 @@ main() -> nil{
     %11 = ConstantLoad foo
     %10 = r[%11];
     %12 = %10;
-    %13 = println(%12) -> bb1;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb1;
   }
   bb1 {
     %16 = ConstantLoad foo
@@ -29,7 +29,7 @@ main() -> nil{
     %23 = ConstantLoad foo
     %22 = r[%23];
     %24 = %22;
-    %25 = println(%24) -> bb2;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb2;
   }
   bb2 {
     return;

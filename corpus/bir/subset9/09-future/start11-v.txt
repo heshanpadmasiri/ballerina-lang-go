@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 bar([int...]) -> int{
   bb0 {
-    %2 = length(values) -> bb1;
+    %2 = invoke-direct ballerina/lang.array:length(values) -> bb1;
   }
   bb1 {
     %0 = %2;
@@ -39,11 +39,11 @@ main() -> nil|error{
     %1 = ConstantLoad 0
     %2 = newArray [int...][%1]{}
     values = %2;
-    %4 = start bar(values) isolated=false -> bb1;
+    %4 = start invoke-direct $anon/.:bar(values) isolated=false -> bb1;
   }
   bb1 {
     barResult = %4;
-    %6 = start foo(barResult) isolated=false -> bb2;
+    %6 = start invoke-direct $anon/.:foo(barResult) isolated=false -> bb2;
   }
   bb2 {
     fooResult = %6;
@@ -64,7 +64,7 @@ main() -> nil|error{
   bb6 {
     value = %8;
     %12 = value;
-    %13 = println(%12) -> bb7;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb7;
   }
   bb7 {
     return;

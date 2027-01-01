@@ -36,10 +36,10 @@ isDefault(any) -> boolean{
 main() -> nil{
   bb0 {
     %1 = newMap {| leaf: {| n: int, never... |}, x: int, never... |}{} defaults{x=$anon/.:$default$1, leaf=$anon/.:$default$2}
-    %2 = describe(%1) -> bb1;
+    %2 = invoke-direct $anon/.:describe(%1) -> bb1;
   }
   bb1 {
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     %4 = ConstantLoad x
@@ -49,10 +49,10 @@ main() -> nil{
     %8 = ConstantLoad 1
     %9 = newMap {| n: int, never... |}{%7=%8} defaults{n=$anon/.:$default$0}
     %10 = newMap {| leaf: {| n: int, never... |}, x: int, never... |}{%4=%5, %6=%9} defaults{x=$anon/.:$default$1, leaf=$anon/.:$default$2}
-    %11 = describe(%10) -> bb3;
+    %11 = invoke-direct $anon/.:describe(%10) -> bb3;
   }
   bb3 {
-    %12 = println(%11) -> bb4;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     %13 = ConstantLoad leaf
@@ -60,26 +60,26 @@ main() -> nil{
     %15 = ConstantLoad 2
     %16 = newMap {| n: int, never... |}{%14=%15} defaults{n=$anon/.:$default$0}
     %17 = newMap {| leaf: {| n: int, never... |}, x: int, never... |}{%13=%16} defaults{x=$anon/.:$default$1, leaf=$anon/.:$default$2}
-    %18 = describe(%17) -> bb5;
+    %18 = invoke-direct $anon/.:describe(%17) -> bb5;
   }
   bb5 {
-    %19 = println(%18) -> bb6;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb6;
   }
   bb6 {
     %20 = ConstantLoad {"x":5,"leaf":{"n":1}}
-    %21 = isDefault(%20) -> bb7;
+    %21 = invoke-direct $anon/.:isDefault(%20) -> bb7;
   }
   bb7 {
     %22 = %21;
-    %23 = println(%22) -> bb8;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb8;
   }
   bb8 {
     %24 = ConstantLoad {"x":6,"leaf":{"n":1}}
-    %25 = isDefault(%24) -> bb9;
+    %25 = invoke-direct $anon/.:isDefault(%24) -> bb9;
   }
   bb9 {
     %26 = %25;
-    %27 = println(%26) -> bb10;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb10;
   }
   bb10 {
     return;

@@ -13,7 +13,7 @@ main() -> nil{
     %10 = $desugar$0[%11];
     b = %10;
     %12 = a;
-    %13 = println(%12,b) -> bb1;
+    %13 = invoke-direct ballerina/io:println(%12,b) -> bb1;
   }
   bb1 {
     return;

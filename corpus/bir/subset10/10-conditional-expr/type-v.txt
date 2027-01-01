@@ -8,7 +8,7 @@ flag() -> boolean{
 }
 main() -> nil{
   bb0 {
-    %1 = flag() -> bb1;
+    %1 = invoke-direct $anon/.:flag() -> bb1;
   }
   bb1 {
     condition = %1;
@@ -71,20 +71,20 @@ main() -> nil{
   bb13 {
     selectedFalse = %16;
     %21 = contextualFloat;
-    %22 = println(%21) -> bb14;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb14;
   }
   bb14 {
     %23 = contextualUnion is int
     %24 = %23;
-    %25 = println(%24) -> bb15;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb15;
   }
   bb15 {
     %26 = selectedTrue;
-    %27 = println(%26) -> bb16;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb16;
   }
   bb16 {
     %28 = selectedFalse;
-    %29 = println(%28) -> bb17;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb17;
   }
   bb17 {
     return;

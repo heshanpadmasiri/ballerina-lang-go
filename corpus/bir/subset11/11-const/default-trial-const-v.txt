@@ -5,11 +5,11 @@ main() -> nil{
     b = %1;
     %4 = ConstantLoad f
     %3 = b[%4];
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad {"a":{"b":null,"x":1}}
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     return;

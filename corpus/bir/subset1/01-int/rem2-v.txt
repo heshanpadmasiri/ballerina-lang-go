@@ -12,11 +12,11 @@ main() -> nil{
     %9 = ConstantLoad 1
     %10 = - %9;
     %11 = %10;
-    %12 = rem(%8,%11) -> bb1;
+    %12 = invoke-direct $anon/.:rem(%8,%11) -> bb1;
   }
   bb1 {
     %13 = %12;
-    %14 = println(%13) -> bb2;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb2;
   }
   bb2 {
     return;

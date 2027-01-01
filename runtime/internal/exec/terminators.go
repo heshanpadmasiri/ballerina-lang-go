@@ -29,39 +29,12 @@ func execStartAction(ctx *extern.Context, action *bir.StartAction, frame *Frame)
 	if ctx.HoldsLock() {
 		panic(values.NewError(semtypes.Error, "attempted strand start while holding a lock", nil, "", nil))
 	}
-	call := bootstrapCall(ctx, &action.Call, frame)
+	call := prepareCall(ctx, action.Invocation, &action.RuntimeData, frame)
 	spawnFrames := snapshotSpawnFrames(ctx.CallStack.(*callStack))
 	spawnFrames[len(spawnFrames)-1].location = action.Pos
 	future := startFuture(ctx, call, spawnFrames, action.IsIsolated, action.LhsOp.VariableDcl.GetType())
 	setOperandValue(ctx, action.LhsOp, frame, future)
 	return action.ThenBB
-}
-
-func bootstrapCall(ctx *extern.Context, call *bir.CallSite, frame *Frame) *bootstrappedCall {
-	args := extractArgs(ctx, call.Args, frame)
-	var handle *InvokableHandle
-	switch call.Kind {
-	case bir.CallKindFunctionPointer:
-		fn := getOperandValue(ctx, call.FpOperand, frame).(*values.Function)
-		handle = NewFunctionValueHandle(fn)
-	case bir.CallKindMethod:
-		receiver := getOperandValue(ctx, call.Receiver, frame).(*values.Object)
-		lookupKey, found := receiver.MethodLookupKey(call.Name.Value())
-		if !found {
-			message := "function not found: " + call.Name.Value()
-			panic(values.NewError(semtypes.Error, message, nil, "", nil))
-		}
-		handle = NewFunctionHandle(mustLookupFunction(ctx, lookupKey))
-	case bir.CallKindResource:
-		receiver := getOperandValue(ctx, call.Receiver, frame).(*values.Object)
-		path := extractArgs(ctx, call.PathSegments, frame)
-		handle = lookupSelectedResourceMethod(ctx, receiver, call, path)
-	case bir.CallKindFunction:
-		handle = NewFunctionHandle(mustLookupFunction(ctx, call.FunctionLookupKey))
-	default:
-		panic(fmt.Sprintf("unexpected call kind: %d", call.Kind))
-	}
-	return &bootstrappedCall{handle: handle, args: args}
 }
 
 func execSingleWaitAction(ctx *extern.Context, action *bir.SingleWaitAction, frame *Frame) *bir.BIRBasicBlock {
@@ -187,70 +160,16 @@ func execBranch(ctx *extern.Context, branchTerm *bir.Branch, frame *Frame) *bir.
 	return branchTerm.FalseBB
 }
 
-func execCall(ctx *extern.Context, callInfo *bir.Call, frame *Frame) *bir.BIRBasicBlock {
-	args := extractArgs(ctx, callInfo.Args, frame)
-	result := executeCall(ctx, callInfo, args)
-	if callInfo.LhsOp != nil {
-		setOperandValue(ctx, callInfo.LhsOp, frame, result)
-	}
-	return callInfo.ThenBB
-}
-
-// executeCall finds the function that callInfo calls and calls it. RuntimeData caches the function of a direct call, and
-// the function and the class of a method call.
-func executeCall(ctx *extern.Context, callInfo *bir.Call, args []values.BalValue) values.BalValue {
-	if callInfo.Kind == bir.CallKindMethod {
-		receiver := args[0].(*values.Object)
-		target, found := callInfo.RuntimeData.Load().(*methodTarget)
-		if !found || target.class != receiver.ClassDef() {
-			name := callInfo.Name.Value()
-			lookupKey, declared := receiver.MethodLookupKey(name)
-			if !declared {
-				panic(values.NewError(semtypes.Error, "function not found: "+name, nil, "", nil))
-			}
-			target = &methodTarget{class: receiver.ClassDef(), invoke: newClosure(mustLookupFunction(ctx, lookupKey), nil)}
-			callInfo.RuntimeData.Store(target)
-		}
-		return callFunction(ctx, target.invoke, args)
-	}
-	invoke, found := callInfo.RuntimeData.Load().(values.InvokeFunc)
-	if !found {
-		invoke = newClosure(mustLookupFunction(ctx, callInfo.FunctionLookupKey), nil)
-		callInfo.RuntimeData.Store(invoke)
-	}
-	return callFunction(ctx, invoke, args)
-}
-
-func execResourceCall(ctx *extern.Context, instr *bir.ResourceFunctionCall, frame *Frame) *bir.BIRBasicBlock {
-	receiver := getOperandValue(ctx, instr.Receiver, frame).(*values.Object)
-	pathVals := extractArgs(ctx, instr.PathSegments, frame)
-	impl := lookupSelectedResourceMethod(ctx, receiver, &instr.CallSite, pathVals)
-	argVals := extractArgs(ctx, instr.Args, frame)
-	result, err := Invoke(ctx, impl, argVals)
-	if err != nil {
-		panicWithExternError(err)
-	}
-	if instr.LhsOp != nil {
-		setOperandValue(ctx, instr.LhsOp, frame, result)
-	}
-	return instr.ThenBB
-}
-
-// lookupSelectedResourceMethod returns the receiver's resource method whose member name is the call's.
-func lookupSelectedResourceMethod(ctx *extern.Context, receiver *values.Object, call *bir.CallSite, path []values.BalValue) *InvokableHandle {
-	entries, _ := receiver.ResourceEntries(call.MethodName)
+// selectedResourceEntry returns the receiver's resource method whose member name is the callee's.
+func selectedResourceEntry(ctx *extern.Context, receiver *values.Object, callee *bir.ResourceMethod) *values.ResourceEntry {
+	entries, _ := receiver.ResourceEntries(callee.Accessor)
 	for i := range entries {
-		if entries[i].MemberName != call.MemberName {
-			continue
+		if entries[i].MemberName == callee.Member {
+			return &entries[i]
 		}
-		handle, err := newResourceHandle(ctx.Env, receiver, &entries[i], path)
-		if err != nil {
-			panic(err)
-		}
-		return handle
 	}
 	panic(fmt.Sprintf("internal error: object of type %s has no resource method %s",
-		semtypes.ToString(ctx.TypeCtx(), receiver.Type()), call.MemberName))
+		semtypes.ToString(ctx.TypeCtx(), receiver.Type()), callee.Member))
 }
 
 func resourceFnCandidates(ctx *extern.Context, receiver *values.Object, methodName string, pathVals []values.BalValue) []*values.ResourceEntry {
@@ -322,16 +241,6 @@ func buildResourceCallArgs(ctx *extern.Context, receiver *values.Object, match *
 	}
 	result = append(result, argVals...)
 	return result
-}
-
-func execFpCall(ctx *extern.Context, callInfo *bir.Call, frame *Frame) *bir.BIRBasicBlock {
-	args := extractArgs(ctx, callInfo.Args, frame)
-	fnValue := getOperandValue(ctx, callInfo.FpOperand, frame).(*values.Function)
-	result := callFunction(ctx, fnValue.Invoke, args)
-	if callInfo.LhsOp != nil {
-		setOperandValue(ctx, callInfo.LhsOp, frame, result)
-	}
-	return callInfo.ThenBB
 }
 
 func extractArgs(ctx *extern.Context, args []bir.BIROperand, frame *Frame) []values.BalValue {

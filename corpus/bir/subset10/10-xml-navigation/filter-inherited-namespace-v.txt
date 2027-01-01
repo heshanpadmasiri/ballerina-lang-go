@@ -9,16 +9,16 @@ main() -> nil{
     root = %5;
     %7 = ConstantLoad <nil>
     %8 = %7;
-    %9 = elements(root,%8) -> bb1;
+    %9 = invoke-direct ballerina/lang.xml:elements(root,%8) -> bb1;
   }
   bb1 {
     %10 = fp $anon/.:$xmlStep$main$0
-    %11 = map(%9,%10) -> bb2;
+    %11 = invoke-direct ballerina/lang.xml:map(%9,%10) -> bb2;
   }
   bb2 {
     children = %11;
     %13 = xmlFilter(children, [{"urn:items", "item"}])
-    %14 = println(%13) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     return;
@@ -26,7 +26,7 @@ main() -> nil{
 }
 $xmlStep$main$0(xml:Element) -> xml{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %0 = %2;

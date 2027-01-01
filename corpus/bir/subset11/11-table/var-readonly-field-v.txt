@@ -9,7 +9,7 @@ main() -> nil{
     %6 = newGenericTable table<{| a: 1, b: int, never... |}> key() [%5]
     t = %6;
     u = t;
-    %9 = println(u) -> bb1;
+    %9 = invoke-direct ballerina/io:println(u) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad a
@@ -25,13 +25,13 @@ main() -> nil{
     %20 = newGenericTable table<{| a: int, b: int, never... |}> key() [%14, %19]
     m = %20;
     $desugar$0 = m;
-    %23 = toArray($desugar$0) -> bb2;
+    %23 = invoke-direct ballerina/lang.table:toArray($desugar$0) -> bb2;
   }
   bb2 {
     $desugar$1 = %23;
     %25 = ConstantLoad 0
     $desugar$2 = %25;
-    %27 = length($desugar$1) -> bb3;
+    %27 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb3;
   }
   bb3 {
     $desugar$3 = %27;
@@ -56,7 +56,7 @@ main() -> nil{
     %2 ? bb7 : bb8;
   }
   bb6 {
-    %32 = println(m) -> bb9;
+    %32 = invoke-direct ballerina/io:println(m) -> bb9;
   }
   bb7 {
     PushScopeFrame 2

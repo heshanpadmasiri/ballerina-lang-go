@@ -3,7 +3,7 @@ lookup(string) -> {| age: int, name: string, never... |}{
   bb0 {
     %2 = ConstantLoad name
     %3 = ConstantLoad age
-    %4 = length(n) -> bb1;
+    %4 = invoke-direct ballerina/lang.string:length(n) -> bb1;
   }
   bb1 {
     %5 = newMap {| age: int, name: string, never... |}{%2=n, %3=%4}
@@ -19,7 +19,7 @@ main() -> nil{
     %4 = newArray [string...][%3]{%1, %2}
     ns = %4;
     $desugar$0 = ns;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %7;
@@ -40,11 +40,11 @@ main() -> nil{
     PushScopeFrame 10
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, n) = %0;
-    %1 = lookup((1, n)) -> bb5;
+    %1 = invoke-direct $anon/.:lookup((1, n)) -> bb5;
   }
   bb4 {
     ages = $desugar$2;
-    %21 = println(ages) -> bb7;
+    %21 = invoke-direct ballerina/io:println(ages) -> bb7;
   }
   bb5 {
     (1, $bp$0) = %1;
@@ -52,7 +52,7 @@ main() -> nil{
     %2 = (1, $bp$0)[%3];
     (1, age) = %2;
     %4 = (1, age);
-    %5 = push((1, $desugar$2),%4) -> bb6;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%4) -> bb6;
   }
   bb6 {
     %7 = (1, $desugar$3);

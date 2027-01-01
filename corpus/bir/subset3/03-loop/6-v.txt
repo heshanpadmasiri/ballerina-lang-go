@@ -4,7 +4,7 @@ lower() -> int{
     %1 = ConstantLoad 2
     u = %1;
     %3 = u;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %0 = u;
@@ -16,7 +16,7 @@ upper() -> int{
     %1 = ConstantLoad 5
     u = %1;
     %3 = u;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %0 = u;
@@ -25,11 +25,11 @@ upper() -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = lower() -> bb1;
+    %1 = invoke-direct $anon/.:lower() -> bb1;
   }
   bb1 {
     $desugar$0 = %1;
-    %3 = upper() -> bb2;
+    %3 = invoke-direct $anon/.:upper() -> bb2;
   }
   bb2 {
     $desugar$1 = %3;
@@ -45,7 +45,7 @@ main() -> nil{
     PushScopeFrame 7
     i = (1, $desugar$0);
     %1 = i;
-    %2 = println(%1) -> bb6;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb6;
   }
   bb5 {
     return;

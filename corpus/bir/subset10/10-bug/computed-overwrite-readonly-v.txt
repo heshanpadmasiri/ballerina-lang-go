@@ -26,13 +26,13 @@ main() -> nil{
     %9 = ConstantLoad id
     %8 = explicitField[%9];
     %10 = %8;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     GOTO bb2;
   }
   bb2 {
-    %13 = update(explicitField) -> bb3;
+    %13 = invoke-direct $anon/.:update(explicitField) -> bb3;
   }
   bb3 {
     %12 = %13;
@@ -41,7 +41,7 @@ main() -> nil{
   bb4 {
     %14 = %12 is error
     %15 = %14;
-    %16 = println(%15) -> bb5;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb5;
   }
   bb5 {
     %17 = ConstantLoad 4
@@ -52,13 +52,13 @@ main() -> nil{
     %23 = ConstantLoad id
     %22 = inherentField[%23];
     %24 = %22;
-    %25 = println(%24) -> bb6;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb6;
   }
   bb6 {
     GOTO bb7;
   }
   bb7 {
-    %27 = update(inherentField) -> bb8;
+    %27 = invoke-direct $anon/.:update(inherentField) -> bb8;
   }
   bb8 {
     %26 = %27;
@@ -67,7 +67,7 @@ main() -> nil{
   bb9 {
     %28 = %26 is error
     %29 = %28;
-    %30 = println(%29) -> bb10;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb10;
   }
   bb10 {
     %31 = ConstantLoad id
@@ -78,20 +78,20 @@ main() -> nil{
     %37 = ConstantLoad id
     %36 = wholeMap[%37];
     %38 = %36;
-    %39 = println(%38) -> bb11;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb11;
   }
   bb11 {
-    %40 = isReadonly(wholeMap) -> bb12;
+    %40 = invoke-direct $anon/.:isReadonly(wholeMap) -> bb12;
   }
   bb12 {
     %41 = %40;
-    %42 = println(%41) -> bb13;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb13;
   }
   bb13 {
     GOTO bb14;
   }
   bb14 {
-    %44 = update(wholeMap) -> bb15;
+    %44 = invoke-direct $anon/.:update(wholeMap) -> bb15;
   }
   bb15 {
     %43 = %44;
@@ -100,7 +100,7 @@ main() -> nil{
   bb16 {
     %45 = %43 is error
     %46 = %45;
-    %47 = println(%46) -> bb17;
+    %47 = invoke-direct ballerina/io:println(%46) -> bb17;
   }
   bb17 {
     return;

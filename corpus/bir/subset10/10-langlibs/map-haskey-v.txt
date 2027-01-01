@@ -8,32 +8,32 @@ main() -> nil{
     %5 = newMap {| string... |}{%1=%2, %3=%4}
     m = %5;
     %7 = ConstantLoad a
-    %8 = hasKey(m,%7) -> bb1;
+    %8 = invoke-direct ballerina/lang.map:hasKey(m,%7) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad z
-    %12 = hasKey(m,%11) -> bb3;
+    %12 = invoke-direct ballerina/lang.map:hasKey(m,%11) -> bb3;
   }
   bb3 {
     %13 = %12;
-    %14 = println(%13) -> bb4;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb4;
   }
   bb4 {
     %15 = ConstantLoad a
-    %16 = remove(m,%15) -> bb5;
+    %16 = invoke-direct ballerina/lang.map:remove(m,%15) -> bb5;
   }
   bb5 {
     %17 = %16;
     %18 = ConstantLoad a
-    %19 = hasKey(m,%18) -> bb6;
+    %19 = invoke-direct ballerina/lang.map:hasKey(m,%18) -> bb6;
   }
   bb6 {
     %20 = %19;
-    %21 = println(%20) -> bb7;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb7;
   }
   bb7 {
     return;

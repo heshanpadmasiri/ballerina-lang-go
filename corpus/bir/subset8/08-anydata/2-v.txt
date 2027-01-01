@@ -4,25 +4,25 @@ main() -> nil{
     %1 = ConstantLoad <nil>
     a = %1;
     val = a;
-    %4 = println(val) -> bb1;
+    %4 = invoke-direct ballerina/io:println(val) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad 5
     b = %5;
     val = b;
-    %7 = println(val) -> bb2;
+    %7 = invoke-direct ballerina/io:println(val) -> bb2;
   }
   bb2 {
     %8 = ConstantLoad 7.5
     c = %8;
     val = c;
-    %10 = println(val) -> bb3;
+    %10 = invoke-direct ballerina/io:println(val) -> bb3;
   }
   bb3 {
     %11 = ConstantLoad test
     d = %11;
     val = d;
-    %13 = println(val) -> bb4;
+    %13 = invoke-direct ballerina/io:println(val) -> bb4;
   }
   bb4 {
     return;

@@ -286,7 +286,7 @@ func execTypeCast(ctx *extern.Context, typeCast *bir.TypeCast, frame *Frame) {
 func execFPLoad(ctx *extern.Context, fpLoad *bir.FPLoad, frame *Frame) {
 	fn, found := fpLoad.RuntimeData.Load().(*modules.Function)
 	if !found {
-		fn = mustLookupFunction(ctx, fpLoad.FunctionLookupKey)
+		fn = mustLookupFunction(ctx, fpLoad.Function.String())
 		fpLoad.RuntimeData.Store(fn)
 	}
 	var capturedFrame *Frame

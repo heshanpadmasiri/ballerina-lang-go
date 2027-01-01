@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/decimal"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -46,12 +47,12 @@ func LookupRemoteMethod(ctx *extern.Context, obj *values.Object, methodName stri
 }
 
 func LookupFunction(env *extern.Env, org, module, name string) (any, bool) {
-	return lookupByKey(env, org+"/"+module+":"+name)
+	return lookupByKey(env, bir.QualifiedName{Org: org, Module: module, Name: name}.String())
 }
 
 // NewObject creates an object of a class without running its init method.
 func NewObject(ctx *extern.Context, org, module, class string, fields map[string]values.BalValue) *values.Object {
-	key := org + "/" + module + ":" + class
+	key := bir.QualifiedName{Org: org, Module: module, Name: class}.String()
 	definition := ctx.Env.Registry.(*modules.Registry).Class(key)
 	if definition == nil {
 		panic("class not found: " + key)

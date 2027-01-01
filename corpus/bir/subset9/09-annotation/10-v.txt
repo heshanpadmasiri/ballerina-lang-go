@@ -7,7 +7,7 @@ main() -> nil{
     metaValue = %3;
     %5 = metaValue is {| code: int, name: string, never... |}
     %6 = %5;
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad typedesc
@@ -23,7 +23,7 @@ main() -> nil{
     %3 = ConstantLoad 0
     %2 = (1, tags)[%3];
     %0 = %2[%1];
-    %4 = println(%0) -> bb3;
+    %4 = invoke-direct ballerina/io:println(%0) -> bb3;
   }
   bb3 {
     %6 = ConstantLoad code
@@ -31,7 +31,7 @@ main() -> nil{
     %7 = (1, tags)[%8];
     %5 = %7[%6];
     %9 = %5;
-    %10 = println(%9) -> bb4;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb4;
   }
   bb4 {
     PopScopeFrame

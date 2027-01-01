@@ -6,7 +6,7 @@ main() -> nil{
     %3 = <float>(x)
     f = %3;
     %5 = f;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad 2
@@ -14,7 +14,7 @@ main() -> nil{
     %8 = <float>(x)
     f = %8;
     %9 = f;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     return;

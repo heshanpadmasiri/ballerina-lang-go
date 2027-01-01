@@ -12,7 +12,7 @@ main() -> nil{
     %9 = newMap {| int... |}{%7=%8}
     %10 = newGenericTable table<{| int... |}> key() [%3, %6, %9]
     a = %10;
-    %12 = println(a) -> bb1;
+    %12 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     %13 = ConstantLoad id
@@ -27,7 +27,7 @@ main() -> nil{
     %22 = newMap {| id: int, name: string, never... |}{%18=%19, %20=%21}
     %23 = newGenericTable table<{| id: int, name: string, never... |}> key() [%17, %22]
     b = %23;
-    %25 = println(b) -> bb2;
+    %25 = invoke-direct ballerina/io:println(b) -> bb2;
   }
   bb2 {
     %26 = ConstantLoad k
@@ -35,7 +35,7 @@ main() -> nil{
     %28 = newMap {| anydata... |}{%26=%27}
     %29 = newGenericTable table<{| anydata... |}> key() [%28]
     c = %29;
-    %31 = println(c) -> bb3;
+    %31 = invoke-direct ballerina/io:println(c) -> bb3;
   }
   bb3 {
     %32 = ConstantLoad id
@@ -45,7 +45,7 @@ main() -> nil{
     %36 = newMap {| id: int, name: string, never... |}{%32=%33, %34=%35}
     %37 = newGenericTable table<{| id: int, name: string, never... |}> key() [%36]
     d = %37;
-    %39 = println(d) -> bb4;
+    %39 = invoke-direct ballerina/io:println(d) -> bb4;
   }
   bb4 {
     return;

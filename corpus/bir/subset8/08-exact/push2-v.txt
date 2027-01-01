@@ -7,13 +7,13 @@ main() -> nil{
     x2 = x1;
     %5 = ConstantLoad 255
     %6 = %5;
-    %7 = push(x2,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:push(x2,%6) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad 0
     %8 = x1[%9];
     %10 = %8;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;

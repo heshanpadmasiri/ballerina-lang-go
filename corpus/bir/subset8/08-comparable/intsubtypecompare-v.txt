@@ -15,12 +15,12 @@ main() -> nil{
     b = %11;
     %13 = < a b;
     %14 = %13;
-    %15 = println(%14) -> bb1;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb1;
   }
   bb1 {
     %16 = <= a b;
     %17 = %16;
-    %18 = println(%17) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
     return;

@@ -88,48 +88,48 @@ main() -> nil{
     g = %84;
     %86 = == a b;
     %87 = %86;
-    %88 = println(%87) -> bb1;
+    %88 = invoke-direct ballerina/io:println(%87) -> bb1;
   }
   bb1 {
     %89 = != a b;
     %90 = %89;
-    %91 = println(%90) -> bb2;
+    %91 = invoke-direct ballerina/io:println(%90) -> bb2;
   }
   bb2 {
     %92 = == a c;
     %93 = %92;
-    %94 = println(%93) -> bb3;
+    %94 = invoke-direct ballerina/io:println(%93) -> bb3;
   }
   bb3 {
     %95 = == a d;
     %96 = %95;
-    %97 = println(%96) -> bb4;
+    %97 = invoke-direct ballerina/io:println(%96) -> bb4;
   }
   bb4 {
     %98 = == a e;
     %99 = %98;
-    %100 = println(%99) -> bb5;
+    %100 = invoke-direct ballerina/io:println(%99) -> bb5;
   }
   bb5 {
     %101 = == d f;
     %102 = %101;
-    %103 = println(%102) -> bb6;
+    %103 = invoke-direct ballerina/io:println(%102) -> bb6;
   }
   bb6 {
     %105 = <anydata>(a)
     %104 = == %105 g;
     %106 = %104;
-    %107 = println(%106) -> bb7;
+    %107 = invoke-direct ballerina/io:println(%106) -> bb7;
   }
   bb7 {
     %108 = === a b;
     %109 = %108;
-    %110 = println(%109) -> bb8;
+    %110 = invoke-direct ballerina/io:println(%109) -> bb8;
   }
   bb8 {
     %111 = === a a;
     %112 = %111;
-    %113 = println(%112) -> bb9;
+    %113 = invoke-direct ballerina/io:println(%112) -> bb9;
   }
   bb9 {
     %114 = newHashTable table<{| id: int, name: string, never... |}> key(id) []
@@ -140,12 +140,12 @@ main() -> nil{
     empty3 = %118;
     %120 = == empty1 empty2;
     %121 = %120;
-    %122 = println(%121) -> bb10;
+    %122 = invoke-direct ballerina/io:println(%121) -> bb10;
   }
   bb10 {
     %123 = == empty1 empty3;
     %124 = %123;
-    %125 = println(%124) -> bb11;
+    %125 = invoke-direct ballerina/io:println(%124) -> bb11;
   }
   bb11 {
     return;

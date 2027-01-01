@@ -2,17 +2,17 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad {"a":[[0,0],[0,0]]}
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad {"a":[[0,0],[0,0]]}
     %4 = %3 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %5 = %4;
-    %6 = println(%5) -> bb2;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad [[[0,0],[0,0]],[[0,0],[0,0]]]
-    %8 = println(%7) -> bb3;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb3;
   }
   bb3 {
     %9 = ConstantLoad [[[0,0],[0,0]],[[0,0],[0,0]]]
@@ -21,7 +21,7 @@ main() -> nil{
     %11 = rows[%12];
     %13 = %11 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %14 = %13;
-    %15 = println(%14) -> bb4;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb4;
   }
   bb4 {
     %17 = ConstantLoad [[0,0],[0,0]]
@@ -37,7 +37,7 @@ main() -> nil{
     %27 = newArray [[int, int, never...], [int, int, never...], never...][%26]{%21, %25}
     %16 = == %17 %27;
     %28 = %16;
-    %29 = println(%28) -> bb5;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb5;
   }
   bb5 {
     %30 = ConstantLoad 0
@@ -51,7 +51,7 @@ main() -> nil{
     %38 = ConstantLoad 2
     %39 = newArray [readonly&[0, 0, never...], readonly&[0, 0, never...], never...][%38]{%33, %37}
     v = %39;
-    %41 = println(v) -> bb6;
+    %41 = invoke-direct ballerina/io:println(v) -> bb6;
   }
   bb6 {
     return;

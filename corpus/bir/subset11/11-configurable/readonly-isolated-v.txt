@@ -2,7 +2,7 @@ module $anon.. v 0.0.0;
 ports  readonly&[int...];
 count() -> int{
   bb0 {
-    %1 = length(ports) -> bb1;
+    %1 = invoke-direct ballerina/lang.array:length(ports) -> bb1;
   }
   bb1 {
     %0 = %1;
@@ -12,11 +12,11 @@ count() -> int{
 main() -> nil{
   bb0 {
     p = ports;
-    %2 = count() -> bb1;
+    %2 = invoke-direct $anon/.:count() -> bb1;
   }
   bb1 {
     %3 = %2;
-    %4 = println(%3,p) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3,p) -> bb2;
   }
   bb2 {
     return;

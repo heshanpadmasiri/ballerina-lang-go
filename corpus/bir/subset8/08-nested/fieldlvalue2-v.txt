@@ -30,7 +30,7 @@ main() -> nil{
     %25 = a[%26];
     %23 = %25[%24];
     %27 = %23;
-    %28 = println(%27) -> bb1;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb1;
   }
   bb1 {
     return;

@@ -22,7 +22,7 @@ main() -> nil{
     pe = %18;
     %20 = + e3 pe;
     e4 = %20;
-    %22 = println(e4) -> bb1;
+    %22 = invoke-direct ballerina/io:println(e4) -> bb1;
   }
   bb1 {
     return;

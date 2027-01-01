@@ -1,10 +1,10 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = printTrue() -> bb1;
+    %1 = invoke-direct $anon/.:printTrue() -> bb1;
   }
   bb1 {
-    %2 = printFalse() -> bb2;
+    %2 = invoke-direct $anon/.:printFalse() -> bb2;
   }
   bb2 {
     return;
@@ -19,7 +19,7 @@ printTrue() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -41,7 +41,7 @@ printFalse() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -51,7 +51,7 @@ printFalse() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 0
     %1 = %0;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb4 {
     PopScopeFrame

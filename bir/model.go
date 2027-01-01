@@ -248,10 +248,8 @@ const (
 	InstructionKindReturn
 	InstructionKindAsyncCall
 	InstructionKindWait
-	InstructionKindFPCall
 	InstructionKindLock
 	InstructionKindUnlock
-	InstructionKindResourceCall
 	InstructionKindAlternateWait
 	InstructionKindMove
 	InstructionKindConstLoad

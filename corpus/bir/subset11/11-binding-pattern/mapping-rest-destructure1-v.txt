@@ -25,12 +25,12 @@ main() -> nil{
     %21 = ConstantLoad 1
     %22 = newArray [string...][%21]{%20}
     %23 = ConstantLoad typedesc
-    %24 = mappingRest($desugar$0,%22,%23) -> bb1;
+    %24 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$0,%22,%23) -> bb1;
   }
   bb1 {
     rest = %24;
     %25 = ConstantLoad  
-    %26 = println(n,%25,rest) -> bb2;
+    %26 = invoke-direct ballerina/io:println(n,%25,rest) -> bb2;
   }
   bb2 {
     return;

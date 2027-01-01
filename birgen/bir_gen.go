@@ -18,6 +18,7 @@ package birgen
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/ballerina-nutcracker/ballerina/ast"
@@ -36,8 +37,8 @@ type packageContext struct {
 	birPkg          *bir.BIRPackage
 	typeCtx         semtypes.Context
 	// PR-TODO: extract them to memoized types struc
-	stringMapTy      semtypes.SemType // Memoized map<string> type
-	serviceClassKeys map[*ast.BLangService]string
+	stringMapTy    semtypes.SemType // Memoized map<string> type
+	serviceClasses map[*ast.BLangService]bir.QualifiedName
 }
 
 func (c *packageContext) typeContext() semtypes.Context {
@@ -340,23 +341,25 @@ func emitBlockBody(blk context, bb *bir.BIRBasicBlock, stmts []ast.StatementNode
 	return statementEffect{block: cur}, true
 }
 
-func buildLookupKey(pkg model.PackageIdentifier, qualifiedName string) string {
-	return pkg.Organization + "/" + pkg.Package + ":" + qualifiedName
-}
-
 func packageIDFromIdentifier(ctx *compilerctx.CompilerContext, pkg model.PackageIdentifier) *model.PackageID {
 	return ctx.NewPackageID(model.Name(pkg.Organization), model.CreateNameComps(model.Name(pkg.Package)), model.Name(pkg.Version))
 }
 
 func buildFunctionLookupKeyFromSymbol(ctx *packageContext, symRef model.SymbolRef) string {
-	sym := ctx.CompilerContext.GetSymbol(symRef)
-	if mono, ok := sym.(model.MonomorphicFunctionSymbol); ok {
+	return qualifiedFunctionName(ctx, symRef).String()
+}
+
+func qualifiedFunctionName(ctx *packageContext, symRef model.SymbolRef) bir.QualifiedName {
+	if mono, ok := ctx.CompilerContext.GetSymbol(symRef).(model.MonomorphicFunctionSymbol); ok {
 		// For monomorphic functions (ex: dependently typed functions), in runtime we dispatch to a single
 		// polymorphic function
-		origRef := mono.PolymorphicSymbol()
-		return buildLookupKey(ctx.CompilerContext.SymbolPackage(origRef), ctx.CompilerContext.SymbolName(origRef))
+		symRef = mono.PolymorphicSymbol()
 	}
-	return buildLookupKey(ctx.CompilerContext.SymbolPackage(symRef), ctx.CompilerContext.SymbolName(symRef))
+	return qualifiedName(ctx.CompilerContext.SymbolPackage(symRef), ctx.CompilerContext.SymbolName(symRef))
+}
+
+func qualifiedName(pkg model.PackageIdentifier, name string) bir.QualifiedName {
+	return bir.QualifiedName{Org: pkg.Organization, Module: pkg.Package, Name: name}
 }
 
 func buildGlobalVarLookupKey(pkgId *model.PackageID, name model.Name) string {
@@ -365,11 +368,11 @@ func buildGlobalVarLookupKey(pkgId *model.PackageID, name model.Name) string {
 
 func newContext(compilerCtx *compilerctx.CompilerContext, packageID *model.PackageID, birPkg *bir.BIRPackage) *packageContext {
 	c := &packageContext{
-		CompilerContext:  compilerCtx,
-		packageID:        packageID,
-		birPkg:           birPkg,
-		serviceClassKeys: make(map[*ast.BLangService]string),
-		typeCtx:          semtypes.TypeCheckContext(compilerCtx.GetTypeEnv()),
+		CompilerContext: compilerCtx,
+		packageID:       packageID,
+		birPkg:          birPkg,
+		serviceClasses:  make(map[*ast.BLangService]bir.QualifiedName),
+		typeCtx:         semtypes.TypeCheckContext(compilerCtx.GetTypeEnv()),
 	}
 	return c
 }
@@ -1083,7 +1086,7 @@ func lambdaFunction(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangLambda
 	ctx.function().pkgCtx.birPkg.Functions = append(ctx.function().pkgCtx.birPkg.Functions, *birFunc)
 	funcType := expr.Type()
 	resultOperand := ctx.addTempVar(funcType)
-	fpLoad := bir.NewFPLoad(birFunc.FunctionLookupKey, funcType, resultOperand, ctx.function().loc(expr.GetPosition()))
+	fpLoad := bir.NewFPLoad(qualifiedFunctionName(ctx.function().pkgCtx, expr.Function.Symbol()), funcType, resultOperand, ctx.function().loc(expr.GetPosition()))
 	fpLoad.IsClosure = root.fn.isClosure
 	curBB.Instructions = append(curBB.Instructions, fpLoad)
 	// If the inner function is a closure, this function also needs parent frame
@@ -1242,7 +1245,7 @@ func generateStartAction(ctx context, curBB *bir.BIRBasicBlock, action *ast.BLan
 	}
 	thenBB := ctx.function().addBB()
 	result := ctx.addTempVar(action.Type())
-	callEffect.block.Terminator = bir.NewStartAction(callEffect.call, action.IsIsolated, thenBB, result, pos)
+	callEffect.block.Terminator = bir.NewStartAction(callEffect.invocation, action.IsIsolated, thenBB, result, pos)
 	return expressionEffect{result: result, block: thenBB}, true
 }
 
@@ -2098,9 +2101,9 @@ type callable interface {
 }
 
 type callEffect struct {
-	call  bir.CallSite
-	block *bir.BIRBasicBlock
-	pos   diagnostics.Location
+	invocation bir.Invocation
+	block      *bir.BIRBasicBlock
+	pos        diagnostics.Location
 }
 
 func generateResourceAccessCall(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangClientResourceAccessAction) (expressionEffect, bool) {
@@ -2139,25 +2142,13 @@ func generateResourceCall(ctx context, bb *bir.BIRBasicBlock, expr *ast.BLangCli
 			pathSegments = append(pathSegments, *effect.result)
 		}
 	}
-	var args []bir.BIROperand
-	for _, arg := range expr.ArgExprs {
-		effect, ok := handleActionOrExpression(ctx, curBB, arg)
-		if !ok {
-			return callEffect{}, false
-		}
-		effect = snapshotIfNeeded(ctx, effect, birPos)
-		curBB = effect.block
-		args = append(args, *effect.result)
+	callee := &bir.ResourceMethod{
+		Receiver: receiver,
+		Accessor: expr.MethodName,
+		Member:   resourceMemberName(ctx.compilerContext(), expr.MethodSymbol()),
+		Path:     pathSegments,
 	}
-	call := bir.CallSite{
-		Kind:         bir.CallKindResource,
-		Args:         args,
-		Receiver:     &receiver,
-		MethodName:   expr.MethodName,
-		MemberName:   resourceMemberName(ctx.compilerContext(), expr.MethodSymbol()),
-		PathSegments: pathSegments,
-	}
-	return callEffect{call: call, block: curBB, pos: pos}, true
+	return indirectInvocation(ctx, curBB, callee, expr)
 }
 
 func generateCall(ctx context, bb *bir.BIRBasicBlock, callable callable) (expressionEffect, bool) {
@@ -2175,15 +2166,7 @@ func finishCall(ctx context, effect callEffect, resultType semtypes.SemType) (ex
 	thenBB := ctx.function().addBB()
 	result := ctx.addTempVar(resultType)
 	pos := ctx.function().loc(effect.pos)
-	switch effect.call.Kind {
-	case bir.CallKindFunction, bir.CallKindFunctionPointer, bir.CallKindMethod:
-		effect.block.Terminator = bir.NewCall(effect.call, thenBB, result, pos)
-	case bir.CallKindResource:
-		effect.block.Terminator = bir.NewResourceFunctionCall(effect.call, thenBB, result, pos)
-	default:
-		ctx.internalError(fmt.Sprintf("unexpected call kind: %d", effect.call.Kind), effect.pos)
-		return expressionEffect{}, false
-	}
+	effect.block.Terminator = bir.NewCall(effect.invocation, thenBB, result, pos)
 	return expressionEffect{result: result, block: thenBB}, true
 }
 
@@ -2196,58 +2179,64 @@ func generateCallSite(ctx context, bb *bir.BIRBasicBlock, invocable ast.Invocabl
 		ctx.internalError(fmt.Sprintf("unexpected invocable type: %T", invocable), invocable.GetPosition())
 		return callEffect{}, false
 	}
-	curBB := bb
-	pos := callable.GetPosition()
-	birPos := ctx.function().loc(pos)
-	var args []bir.BIROperand
-	var receiver *bir.BIROperand
 	if callable.Receiver() != nil {
-		effect, ok := handleActionOrExpression(ctx, curBB, callable.Receiver())
+		receiver, ok := handleActionOrExpression(ctx, bb, callable.Receiver())
 		if !ok {
 			return callEffect{}, false
 		}
-		curBB = effect.block
-		receiver = effect.result
-		args = append(args, *receiver)
+		name := callable.GetName().GetValue()
+		if _, isRemote := callable.(*ast.BLangRemoteMethodCallAction); isRemote {
+			name = model.RemoteMethodName(name)
+		}
+		return indirectInvocation(ctx, receiver.block, &bir.Method{Receiver: *receiver.result, Name: name}, callable)
 	}
-	for _, arg := range callable.CallArgs() {
+	symRef := callable.ResolvedSymbol()
+	if ctx.getSymbol(symRef).Kind() != model.SymbolKindFunction {
+		return indirectInvocation(ctx, bb, &bir.FunctionValue{Fn: functionVariable(ctx, symRef)}, callable)
+	}
+	args, curBB, ok := callArgs(ctx, bb, callable.CallArgs(), ctx.function().loc(callable.GetPosition()))
+	if !ok {
+		return callEffect{}, false
+	}
+	invocation := &bir.InvokeDirect{Function: qualifiedFunctionName(ctx.function().pkgCtx, symRef), Args: args}
+	return callEffect{invocation: invocation, block: curBB, pos: callable.GetPosition()}, true
+}
+
+// functionVariable returns the operand of a variable that is called.
+func functionVariable(ctx context, symRef model.SymbolRef) bir.BIROperand {
+	unnarrowedRef := ctx.unnarrowedSymbol(symRef)
+	if op, crossedFunction, ok := lookupVar(ctx, unnarrowedRef); ok {
+		ctx.function().isClosure = ctx.function().isClosure || crossedFunction
+		return *op
+	}
+	pkgID := packageIDFromIdentifier(ctx.compilerContext(), ctx.symbolPackage(unnarrowedRef))
+	global := &bir.BIRGlobalVariableDcl{}
+	global.Name = model.Name(ctx.symbolName(unnarrowedRef))
+	global.PkgID = pkgID
+	global.GlobalVarLookupKey = buildGlobalVarLookupKey(pkgID, global.Name)
+	return bir.BIROperand{VariableDcl: global}
+}
+
+func callArgs(ctx context, curBB *bir.BIRBasicBlock, args []ast.BLangExpression, pos bir.Location) ([]bir.BIROperand, *bir.BIRBasicBlock, bool) {
+	operands := make([]bir.BIROperand, len(args))
+	for i, arg := range args {
 		effect, ok := handleActionOrExpression(ctx, curBB, arg)
 		if !ok {
-			return callEffect{}, false
+			return nil, nil, false
 		}
-		effect = snapshotIfNeeded(ctx, effect, birPos)
-		curBB = effect.block
-		args = append(args, *effect.result)
+		effect = snapshotIfNeeded(ctx, effect, pos)
+		operands[i], curBB = *effect.result, effect.block
 	}
-	callName := callable.GetName().GetValue()
-	if _, isRemote := callable.(*ast.BLangRemoteMethodCallAction); isRemote {
-		callName = model.RemoteMethodName(callName)
+	return operands, curBB, true
+}
+
+// indirectInvocation generates the arguments of a call to callee.
+func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee, call ast.Invocable) (callEffect, bool) {
+	args, curBB, ok := callArgs(ctx, curBB, call.CallArgs(), ctx.function().loc(call.GetPosition()))
+	if !ok {
+		return callEffect{}, false
 	}
-	call := bir.CallSite{Kind: bir.CallKindMethod, Args: args, Receiver: receiver, Name: model.Name(callName)}
-	if receiver == nil {
-		call.Kind = bir.CallKindFunction
-		symRef := callable.ResolvedSymbol()
-		sym := ctx.getSymbol(symRef)
-		if sym.Kind() == model.SymbolKindFunction {
-			call.FunctionLookupKey = buildFunctionLookupKeyFromSymbol(ctx.function().pkgCtx, symRef)
-			call.CalleePkg = packageIDFromIdentifier(ctx.compilerContext(), ctx.symbolPackage(symRef))
-		} else {
-			call.Kind = bir.CallKindFunctionPointer
-			unnarrowedRef := ctx.unnarrowedSymbol(symRef)
-			if op, crossedFunction, ok := lookupVar(ctx, unnarrowedRef); ok {
-				call.FpOperand = op
-				ctx.function().isClosure = ctx.function().isClosure || crossedFunction
-			} else {
-				pkgID := packageIDFromIdentifier(ctx.compilerContext(), ctx.symbolPackage(unnarrowedRef))
-				global := &bir.BIRGlobalVariableDcl{}
-				global.Name = model.Name(ctx.symbolName(unnarrowedRef))
-				global.PkgID = pkgID
-				global.GlobalVarLookupKey = buildGlobalVarLookupKey(pkgID, global.Name)
-				call.FpOperand = &bir.BIROperand{VariableDcl: global}
-			}
-		}
-	}
-	return callEffect{call: call, block: curBB, pos: pos}, true
+	return callEffect{invocation: &bir.InvokeIndirect{Callee: callee, Args: args}, block: curBB, pos: call.GetPosition()}, true
 }
 
 func literal(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangLiteral) (expressionEffect, bool) {
@@ -2614,9 +2603,8 @@ func simpleVariableReference(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BL
 	}
 	if sym.Kind() == model.SymbolKindFunction {
 		funcType := ctx.symbolType(symRef)
-		lookupKey := buildFunctionLookupKeyFromSymbol(ctx.function().pkgCtx, symRef)
 		resultOperand := ctx.addTempVar(funcType)
-		fpLoad := bir.NewFPLoad(lookupKey, funcType, resultOperand, ctx.function().loc(expr.GetPosition()))
+		fpLoad := bir.NewFPLoad(qualifiedFunctionName(ctx.function().pkgCtx, symRef), funcType, resultOperand, ctx.function().loc(expr.GetPosition()))
 		curBB.Instructions = append(curBB.Instructions, fpLoad)
 		return expressionEffect{
 			result: resultOperand,
@@ -2680,13 +2668,13 @@ func transformClassDefinition(
 	className := class.GetName().GetValue()
 	span := parent.StartChild("Class", className)
 	defer span.End()
-	classLookupKey := buildLookupKey(ctx.CompilerContext.SymbolPackage(class.Symbol()), ctx.CompilerContext.SymbolName(class.Symbol()))
+	classLookupKey := qualifiedName(ctx.CompilerContext.SymbolPackage(class.Symbol()), ctx.CompilerContext.SymbolName(class.Symbol())).String()
 	methodLookupKey := func(methodName string, symRef model.SymbolRef) string {
-		return buildLookupKey(ctx.CompilerContext.SymbolPackage(symRef), className+"."+ctx.CompilerContext.SymbolName(symRef))
+		return qualifiedName(ctx.CompilerContext.SymbolPackage(symRef), className+"."+ctx.CompilerContext.SymbolName(symRef)).String()
 	}
 	resourceNames := func(rm *ast.BLangResourceMethod, memberName string) (model.Name, string) {
 		name := className + "." + memberName
-		return model.Name(name), buildLookupKey(ctx.CompilerContext.SymbolPackage(rm.Symbol()), name)
+		return model.Name(name), qualifiedName(ctx.CompilerContext.SymbolPackage(rm.Symbol()), name).String()
 	}
 	birClassDef := transformClassBody(ctx, class.Scope(), classLookupKey, model.Name(className), class.Fields, class.InitFunction, class.Methods, class.ResourceMethods, methodLookupKey, resourceNames, class.GetPosition(), span)
 	if birClassDef == nil {
@@ -2703,15 +2691,15 @@ func transformService(
 	span := parent.StartChild("Service", className)
 	defer span.End()
 	pkg := model.PackageIdentifierFromID(ctx.packageID)
-	classLookupKey := buildLookupKey(pkg, className)
-	ctx.serviceClassKeys[svc] = classLookupKey
+	class := qualifiedName(pkg, className)
+	ctx.serviceClasses[svc] = class
 	methodLookupKey := func(methodName string, _ model.SymbolRef) string {
-		return buildLookupKey(pkg, className+"."+methodName)
+		return qualifiedName(pkg, className+"."+methodName).String()
 	}
 	resourceNames := func(_ *ast.BLangResourceMethod, memberName string) (model.Name, string) {
-		return model.Name(memberName), buildLookupKey(pkg, className+"."+memberName)
+		return model.Name(memberName), qualifiedName(pkg, className+"."+memberName).String()
 	}
-	birClassDef := transformClassBody(ctx, svc.Scope(), classLookupKey, model.Name(className), svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods, methodLookupKey, resourceNames, svc.GetPosition(), span)
+	birClassDef := transformClassBody(ctx, svc.Scope(), class.String(), model.Name(className), svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods, methodLookupKey, resourceNames, svc.GetPosition(), span)
 	if birClassDef == nil {
 		return nil
 	}
@@ -2933,43 +2921,38 @@ func newExpression(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangNewExpr
 		return newStreamExpression(ctx, curBB, expr)
 	}
 	classSymbol := expr.ClassSymbol
-	className := ctx.symbolName(classSymbol)
-	classLookupKey := buildLookupKey(ctx.symbolPackage(classSymbol), className)
+	class := qualifiedName(ctx.symbolPackage(classSymbol), ctx.symbolName(classSymbol))
 	objectTy := semtypes.Diff(expr.Type(), semtypes.Error)
-	return emitObjectInit(ctx, curBB, classLookupKey, objectTy, expr.Type(), expr.ArgsExprs, expr.GetPosition())
+	return emitObjectInit(ctx, curBB, class, objectTy, expr.Type(), expr.ArgsExprs, expr.GetPosition())
 }
 
 func serviceInitExpression(ctx context, curBB *bir.BIRBasicBlock, expr *desugar.BLangServiceInit) (expressionEffect, bool) {
-	classLookupKey, ok := ctx.function().pkgCtx.serviceClassKeys[expr.Service]
+	class, ok := ctx.function().pkgCtx.serviceClasses[expr.Service]
 	if !ok {
 		// We should have set this when going over the service decl at the begining
 		ctx.internalError("service class not registered", expr.GetPosition())
 		return expressionEffect{}, false
 	}
 	objectTy := semtypes.Diff(expr.Type(), semtypes.Error)
-	return emitObjectInit(ctx, curBB, classLookupKey, objectTy, expr.Type(), nil, expr.GetPosition())
+	return emitObjectInit(ctx, curBB, class, objectTy, expr.Type(), nil, expr.GetPosition())
 }
 
-func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, classLookupKey string, objectTy semtypes.SemType, resultTy semtypes.SemType, argExprs []ast.BLangExpression, pos diagnostics.Location) (expressionEffect, bool) {
+func emitObjectInit(ctx context, curBB *bir.BIRBasicBlock, class bir.QualifiedName, objectTy semtypes.SemType, resultTy semtypes.SemType, argExprs []ast.BLangExpression, pos diagnostics.Location) (expressionEffect, bool) {
 	object := ctx.addTempVar(objectTy)
-	newObj := bir.NewObjectConstructor(classLookupKey, object, ctx.function().loc(pos))
+	newObj := bir.NewObjectConstructor(class.String(), object, ctx.function().loc(pos))
 	curBB.Instructions = append(curBB.Instructions, newObj)
 
-	var args []bir.BIROperand
-	args = append(args, *object)
-	for _, arg := range argExprs {
-		argEffect, ok := handleActionOrExpression(ctx, curBB, arg)
-		if !ok {
-			return argEffect, false
-		}
-		curBB = argEffect.block
-		args = append(args, *argEffect.result)
+	args, curBB, ok := callArgs(ctx, curBB, argExprs, ctx.function().loc(pos))
+	if !ok {
+		return expressionEffect{}, false
 	}
+	args = slices.Insert(args, 0, *object)
 
 	initResult := ctx.addTempVar(semtypes.Union(semtypes.Nil, semtypes.Error))
 	initDoneBB := ctx.function().addBB()
-	callSite := bir.CallSite{Kind: bir.CallKindMethod, Args: args, Receiver: &args[0], Name: model.Name("init")}
-	call := bir.NewCall(callSite, initDoneBB, initResult, ctx.function().loc(pos))
+	init := class
+	init.Name += ".init"
+	call := bir.NewCall(&bir.InvokeDirect{Function: init, Args: args}, initDoneBB, initResult, ctx.function().loc(pos))
 	curBB.Terminator = call
 
 	result := ctx.addTempVar(resultTy)

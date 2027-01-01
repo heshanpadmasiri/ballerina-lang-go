@@ -15,7 +15,7 @@ main() -> nil{
     %10 = newError error(%9)
     %11 = ConstantLoad 2
     v[%11] = %10;
-    %12 = println(v) -> bb1;
+    %12 = invoke-direct ballerina/io:println(v) -> bb1;
   }
   bb1 {
     return;

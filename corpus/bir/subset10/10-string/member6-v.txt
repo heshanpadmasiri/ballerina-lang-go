@@ -12,41 +12,41 @@ main() -> nil{
     ch = %1;
     %4 = ConstantLoad 0
     %3 = ch[%4];
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad abc
     lit = %6;
     %9 = ConstantLoad 1
     %8 = lit[%9];
-    %10 = println(%8) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%8) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad cd
     u = %11;
     %14 = ConstantLoad 1
     %13 = u[%14];
-    %15 = println(%13) -> bb3;
+    %15 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     %17 = ConstantLoad 2
     %18 = ConstantLoad xyz
     %16 = %18[%17];
-    %19 = println(%16) -> bb4;
+    %19 = invoke-direct ballerina/io:println(%16) -> bb4;
   }
   bb4 {
     %21 = ConstantLoad 0
     %22 = ConstantLoad literal
     %20 = %22[%21];
-    %23 = println(%20) -> bb5;
+    %23 = invoke-direct ballerina/io:println(%20) -> bb5;
   }
   bb5 {
     %25 = ConstantLoad 4
-    %26 = hello() -> bb6;
+    %26 = invoke-direct $anon/.:hello() -> bb6;
   }
   bb6 {
     %24 = %26[%25];
-    %27 = println(%24) -> bb7;
+    %27 = invoke-direct ballerina/io:println(%24) -> bb7;
   }
   bb7 {
     %28 = ConstantLoad hey
@@ -57,14 +57,14 @@ main() -> nil{
     %35 = ConstantLoad 0
     %34 = arr[%35];
     %32 = %34[%33];
-    %36 = println(%32) -> bb8;
+    %36 = invoke-direct ballerina/io:println(%32) -> bb8;
   }
   bb8 {
     %37 = ConstantLoad 1
     b = %37;
     %40 = ConstantLoad abc
     %39 = %40[b];
-    %41 = println(%39) -> bb9;
+    %41 = invoke-direct ballerina/io:println(%39) -> bb9;
   }
   bb9 {
     %43 = ConstantLoad 0
@@ -78,7 +78,7 @@ main() -> nil{
     %50 = ConstantLoad 2
     %51 = newArray [string:Char...][%50]{z, %47}
     cs = %51;
-    %53 = println(cs) -> bb10;
+    %53 = invoke-direct ballerina/io:println(cs) -> bb10;
   }
   bb10 {
     %54 = ConstantLoad 
@@ -115,7 +115,7 @@ main() -> nil{
     GOTO bb11;
   }
   bb13 {
-    %63 = println(acc) -> bb14;
+    %63 = invoke-direct ballerina/io:println(acc) -> bb14;
   }
   bb14 {
     return;

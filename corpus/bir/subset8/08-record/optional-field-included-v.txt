@@ -7,13 +7,13 @@ main() -> nil{
     %4 = ConstantLoad 20
     %5 = newMap {| bar: int, foo: int, anydata... |}{%1=%2, %3=%4}
     d = %5;
-    %7 = println(d) -> bb1;
+    %7 = invoke-direct ballerina/io:println(d) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad <nil>
     %9 = ConstantLoad foo
     d[%9] = %8;
-    %10 = println(d) -> bb2;
+    %10 = invoke-direct ballerina/io:println(d) -> bb2;
   }
   bb2 {
     return;

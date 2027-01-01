@@ -8,7 +8,7 @@ main() -> nil|error{
     %5 = newMap {| json... |}{%1=%2, %3=%4}
     catJson = %5;
     %8 = ConstantLoad typedesc
-    %9 = fromJsonWithType(catJson,%8) -> bb1;
+    %9 = invoke-direct ballerina/lang.value:fromJsonWithType(catJson,%8) -> bb1;
   }
   bb1 {
     %10 = %9 is error
@@ -24,7 +24,7 @@ main() -> nil|error{
   }
   bb4 {
     cat = %7;
-    %12 = println(cat) -> bb5;
+    %12 = invoke-direct ballerina/io:println(cat) -> bb5;
   }
   bb5 {
     %13 = ConstantLoad name
@@ -34,7 +34,7 @@ main() -> nil|error{
     %17 = newMap {| json... |}{%13=%14, %15=%16}
     dogJson = %17;
     %20 = ConstantLoad typedesc
-    %21 = fromJsonWithType(dogJson,%20) -> bb6;
+    %21 = invoke-direct ballerina/lang.value:fromJsonWithType(dogJson,%20) -> bb6;
   }
   bb6 {
     %22 = %21 is error
@@ -50,7 +50,7 @@ main() -> nil|error{
   }
   bb9 {
     dog = %19;
-    %24 = println(dog) -> bb10;
+    %24 = invoke-direct ballerina/io:println(dog) -> bb10;
   }
   bb10 {
     %25 = ConstantLoad a
@@ -60,7 +60,7 @@ main() -> nil|error{
     %29 = newMap {| json... |}{%25=%26, %27=%28}
     strMapJson = %29;
     %32 = ConstantLoad typedesc
-    %33 = fromJsonWithType(strMapJson,%32) -> bb11;
+    %33 = invoke-direct ballerina/lang.value:fromJsonWithType(strMapJson,%32) -> bb11;
   }
   bb11 {
     %34 = %33 is error
@@ -76,7 +76,7 @@ main() -> nil|error{
   }
   bb14 {
     strMap = %31;
-    %36 = println(strMap) -> bb15;
+    %36 = invoke-direct ballerina/io:println(strMap) -> bb15;
   }
   bb15 {
     %37 = ConstantLoad x
@@ -86,7 +86,7 @@ main() -> nil|error{
     %41 = newMap {| json... |}{%37=%38, %39=%40}
     intMapJson = %41;
     %44 = ConstantLoad typedesc
-    %45 = fromJsonWithType(intMapJson,%44) -> bb16;
+    %45 = invoke-direct ballerina/lang.value:fromJsonWithType(intMapJson,%44) -> bb16;
   }
   bb16 {
     %46 = %45 is error
@@ -102,7 +102,7 @@ main() -> nil|error{
   }
   bb19 {
     intMap = %43;
-    %48 = println(intMap) -> bb20;
+    %48 = invoke-direct ballerina/io:println(intMap) -> bb20;
   }
   bb20 {
     %49 = ConstantLoad name
@@ -110,12 +110,12 @@ main() -> nil|error{
     %51 = newMap {| json... |}{%49=%50}
     neither = %51;
     %53 = ConstantLoad typedesc
-    %54 = fromJsonWithType(neither,%53) -> bb21;
+    %54 = invoke-direct ballerina/lang.value:fromJsonWithType(neither,%53) -> bb21;
   }
   bb21 {
     %55 = %54 is error
     %56 = %55;
-    %57 = println(%56) -> bb22;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb22;
   }
   bb22 {
     %58 = ConstantLoad <nil>

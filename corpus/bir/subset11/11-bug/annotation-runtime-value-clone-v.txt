@@ -28,19 +28,19 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 3
     %2 = %1;
-    %3 = push(mut,%2) -> bb1;
+    %3 = invoke-direct ballerina/lang.array:push(mut,%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad typedesc
     %5 = ConstantLoad $anon/.:0.0.0:info
     %6 = .@ %4 %5;
     a = %6;
-    %8 = println(a) -> bb2;
+    %8 = invoke-direct ballerina/io:println(a) -> bb2;
   }
   bb2 {
     %9 = a is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %10 = %9;
-    %11 = println(%10) -> bb3;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb3;
   }
   bb3 {
     %12 = a is {| list: [int...], nested: {| [int...]... |}, never... |}
@@ -52,7 +52,7 @@ main() -> nil{
     %0 = (1, a)[%1];
     %2 = %0 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %3 = %2;
-    %4 = println(%3) -> bb5;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -65,19 +65,19 @@ main() -> nil{
     %3 = .@ %1 %2;
     %0 = === (1, a) %3;
     %4 = %0;
-    %5 = println(%4) -> bb7;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb7;
   }
   bb7 {
     %6 = ConstantLoad typedesc
     %7 = ConstantLoad $anon/.:0.0.0:info
     %8 = .@ %6 %7;
     n = %8;
-    %10 = println(n) -> bb8;
+    %10 = invoke-direct ballerina/io:println(n) -> bb8;
   }
   bb8 {
     %11 = n is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %12 = %11;
-    %13 = println(%12) -> bb9;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb9;
   }
   bb9 {
     %14 = n is {| list: [int...], nested: {| [int...]... |}, never... |}
@@ -93,7 +93,7 @@ main() -> nil{
     %3 = %5[%4];
     %0 = === %1 %3;
     %7 = %0;
-    %8 = println(%7) -> bb11;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb11;
   }
   bb11 {
     PopScopeFrame
@@ -105,12 +105,12 @@ main() -> nil{
     %1 = ConstantLoad $anon/.:0.0.0:info
     %2 = .@ %0 %1;
     c = %2;
-    %4 = println(c) -> bb13;
+    %4 = invoke-direct ballerina/io:println(c) -> bb13;
   }
   bb13 {
     %5 = c is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %6 = %5;
-    %7 = println(%6) -> bb14;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb14;
   }
   bb14 {
     %8 = ConstantLoad typedesc
@@ -119,7 +119,7 @@ main() -> nil{
     f = %10;
     %12 = f is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %13 = %12;
-    %14 = println(%13) -> bb15;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb15;
   }
   bb15 {
     %15 = f is {| list: [int...], nested: {| [int...]... |}, never... |}
@@ -131,7 +131,7 @@ main() -> nil{
     %1 = (1, f)[%2];
     %0 = === %1 fixed;
     %3 = %0;
-    %4 = println(%3) -> bb17;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb17;
   }
   bb17 {
     PopScopeFrame
@@ -143,12 +143,12 @@ main() -> nil{
     %1 = ConstantLoad $anon/.:0.0.0:defaulted
     %2 = .@ %0 %1;
     d = %2;
-    %4 = println(d) -> bb19;
+    %4 = invoke-direct ballerina/io:println(d) -> bb19;
   }
   bb19 {
     %5 = d is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %6 = %5;
-    %7 = println(%6) -> bb20;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb20;
   }
   bb20 {
     %8 = ConstantLoad typedesc
@@ -157,10 +157,10 @@ main() -> nil{
     m = %10;
     %12 = m is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %13 = %12;
-    %14 = println(%13) -> bb21;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb21;
   }
   bb21 {
-    %15 = println(mut) -> bb22;
+    %15 = invoke-direct ballerina/io:println(mut) -> bb22;
   }
   bb22 {
     PopScopeFrame
@@ -178,7 +178,7 @@ $default$0() -> {| [int...]... |}{
 }
 $default$1() -> [int...]{
   bb0 {
-    %1 = fresh() -> bb1;
+    %1 = invoke-direct $anon/.:fresh() -> bb1;
   }
   bb1 {
     %0 = %1;

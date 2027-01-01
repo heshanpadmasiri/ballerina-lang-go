@@ -7,13 +7,13 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad 17
     %6 = %5;
-    %7 = ifElse(%2,%4,%6) -> bb1;
+    %7 = invoke-direct $anon/.:ifElse(%2,%4,%6) -> bb1;
   }
   bb1 {
     %8 = <int>(%7)
     n = %8;
     %10 = n;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;

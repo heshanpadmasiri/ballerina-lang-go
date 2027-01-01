@@ -6,7 +6,7 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = newArray [1, 2, never...][%3]{%1, %2}
     f = %4;
-    %6 = println(f) -> bb1;
+    %6 = invoke-direct ballerina/io:println(f) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad 1
@@ -19,12 +19,12 @@ main() -> nil{
     %14 = ConstantLoad 2
     %15 = newArray [readonly&[1, never...], readonly&[2, 3, never...], never...][%14]{%9, %13}
     n = %15;
-    %17 = println(n) -> bb2;
+    %17 = invoke-direct ballerina/io:println(n) -> bb2;
   }
   bb2 {
     %18 = n is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %19 = %18;
-    %20 = println(%19) -> bb3;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb3;
   }
   bb3 {
     %21 = ConstantLoad a
@@ -33,7 +33,7 @@ main() -> nil{
     %24 = ConstantLoad 1
     %25 = newArray [readonly&{| a: 1, never... |}, never...][%24]{%23}
     m = %25;
-    %27 = println(m) -> bb4;
+    %27 = invoke-direct ballerina/io:println(m) -> bb4;
   }
   bb4 {
     return;

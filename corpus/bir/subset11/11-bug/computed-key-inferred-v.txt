@@ -29,18 +29,18 @@ main() -> nil{
     %5 = ConstantLoad s
     %6 = newMap {| b: string, int... |}{[k]=%3, %4=%5}
     m = %6;
-    %8 = isOpenWithIntRest(m) -> bb1;
+    %8 = invoke-direct $anon/.:isOpenWithIntRest(m) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
-    %11 = isClosed(m) -> bb3;
+    %11 = invoke-direct $anon/.:isClosed(m) -> bb3;
   }
   bb3 {
     %12 = %11;
-    %13 = println(%12) -> bb4;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb4;
   }
   bb4 {
     %14 = ConstantLoad c
@@ -51,15 +51,15 @@ main() -> nil{
     %19 = ConstantLoad t
     %20 = newMap {| b: string, int|string... |}{[k]=%16, %17=%18, [j]=%19}
     u = %20;
-    %22 = isOpenWithIntOrStringRest(u) -> bb5;
+    %22 = invoke-direct $anon/.:isOpenWithIntOrStringRest(u) -> bb5;
   }
   bb5 {
     %23 = %22;
-    %24 = isOpenWithIntRest(u) -> bb6;
+    %24 = invoke-direct $anon/.:isOpenWithIntRest(u) -> bb6;
   }
   bb6 {
     %25 = %24;
-    %26 = println(%23,%25) -> bb7;
+    %26 = invoke-direct ballerina/io:println(%23,%25) -> bb7;
   }
   bb7 {
     %27 = ConstantLoad 1
@@ -69,7 +69,7 @@ main() -> nil{
     z = %30;
     %32 = ConstantLoad 42
     n[z] = %32;
-    %33 = println(n) -> bb8;
+    %33 = invoke-direct ballerina/io:println(n) -> bb8;
   }
   bb8 {
     %34 = ConstantLoad 1
@@ -80,7 +80,7 @@ main() -> nil{
     l = %38;
     %40 = l[k];
     li = %40;
-    %42 = println(li) -> bb9;
+    %42 = invoke-direct ballerina/io:println(li) -> bb9;
   }
   bb9 {
     return;

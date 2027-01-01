@@ -15,10 +15,10 @@ main() -> nil{
     v = t;
     %13 = v is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %14 = %13;
-    %15 = println(%14) -> bb1;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb1;
   }
   bb1 {
-    %16 = println(t) -> bb2;
+    %16 = invoke-direct ballerina/io:println(t) -> bb2;
   }
   bb2 {
     %17 = ConstantLoad id
@@ -34,7 +34,7 @@ main() -> nil{
     w = m;
     %28 = w is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %29 = %28;
-    %30 = println(%29) -> bb3;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb3;
   }
   bb3 {
     return;

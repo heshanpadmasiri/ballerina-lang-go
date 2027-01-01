@@ -4,13 +4,13 @@ s  string;
 x  int;
 main() -> nil{
   bb0 {
-    %1 = println(x) -> bb1;
+    %1 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
-    %2 = println(s) -> bb2;
+    %2 = invoke-direct ballerina/io:println(s) -> bb2;
   }
   bb2 {
-    %3 = println(b) -> bb3;
+    %3 = invoke-direct ballerina/io:println(b) -> bb3;
   }
   bb3 {
     return;

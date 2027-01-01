@@ -53,7 +53,7 @@ main() -> nil{
     %2 = ConstantLoad x
     %1 = moduleVar[%2];
     %3 = %1;
-    %4 = println(%3) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad inner
@@ -67,7 +67,7 @@ main() -> nil{
     %13 = nested[%14];
     %11 = %13[%12];
     %15 = %11;
-    %16 = println(%15) -> bb2;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb2;
   }
   bb2 {
     %17 = ConstantLoad x
@@ -81,12 +81,12 @@ main() -> nil{
     %25 = array[%26];
     %23 = %25[%24];
     %27 = %23;
-    %28 = println(%27) -> bb3;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb3;
   }
   bb3 {
     %29 = ConstantLoad 4
     recordOrInt = %29;
-    %31 = println(recordOrInt) -> bb4;
+    %31 = invoke-direct ballerina/io:println(recordOrInt) -> bb4;
   }
   bb4 {
     %32 = ConstantLoad x
@@ -96,7 +96,7 @@ main() -> nil{
     %37 = ConstantLoad x
     %36 = readonlyRecord[%37];
     %38 = %36;
-    %39 = println(%38) -> bb5;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb5;
   }
   bb5 {
     %40 = ConstantLoad x
@@ -106,7 +106,7 @@ main() -> nil{
     %45 = ConstantLoad x
     %44 = local[%45];
     %46 = %44;
-    %47 = println(%46) -> bb6;
+    %47 = invoke-direct ballerina/io:println(%46) -> bb6;
   }
   bb6 {
     %48 = ConstantLoad x
@@ -116,7 +116,7 @@ main() -> nil{
     %53 = ConstantLoad x
     %52 = generic[%53];
     %54 = %52;
-    %55 = println(%54) -> bb7;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb7;
   }
   bb7 {
     %56 = ConstantLoad x
@@ -126,11 +126,11 @@ main() -> nil{
     %61 = ConstantLoad x
     %60 = valued[%61];
     %62 = %60;
-    %63 = println(%62) -> bb8;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb8;
   }
   bb8 {
     %64 = newObject $anon/.:Point
-    %65 = %64.init() -> bb9;
+    %65 = invoke-direct $anon/.:Point.init(%64) -> bb9;
   }
   bb9 {
     %67 = %65 is nil
@@ -149,13 +149,13 @@ main() -> nil{
     %70 = ConstantLoad x
     %69 = obj[%70];
     %71 = %69;
-    %72 = println(%71) -> bb13;
+    %72 = invoke-direct ballerina/io:println(%71) -> bb13;
   }
   bb13 {
     %74 = ConstantLoad x
     %76 = ConstantLoad held
     %77 = newObject $anon/.:Holder
-    %78 = %77.init() -> bb14;
+    %78 = invoke-direct $anon/.:Holder.init(%77) -> bb14;
   }
   bb14 {
     %80 = %78 is nil
@@ -173,7 +173,7 @@ main() -> nil{
     %75 = %79[%76];
     %73 = %75[%74];
     %81 = %73;
-    %82 = println(%81) -> bb18;
+    %82 = invoke-direct ballerina/io:println(%81) -> bb18;
   }
   bb18 {
     %83 = ConstantLoad x
@@ -182,25 +182,25 @@ main() -> nil{
     %86 = ConstantLoad x
     %87 = ConstantLoad 6
     %88 = newMap {| x: int, never... |}{%86=%87}
-    %89 = sum(%85,%88) -> bb19;
+    %89 = invoke-direct $anon/.:sum(%85,%88) -> bb19;
   }
   bb19 {
     %90 = %89;
-    %91 = println(%90) -> bb20;
+    %91 = invoke-direct ballerina/io:println(%90) -> bb20;
   }
   bb20 {
     %93 = ConstantLoad x
-    %94 = make() -> bb21;
+    %94 = invoke-direct $anon/.:make() -> bb21;
   }
   bb21 {
     %92 = %94[%93];
     %95 = %92;
-    %96 = println(%95) -> bb22;
+    %96 = invoke-direct ballerina/io:println(%95) -> bb22;
   }
   bb22 {
     %97 = ConstantLoad obj
     %98 = newObject $anon/.:Point
-    %99 = %98.init() -> bb23;
+    %99 = invoke-direct $anon/.:Point.init(%98) -> bb23;
   }
   bb23 {
     %101 = %99 is nil
@@ -226,7 +226,7 @@ main() -> nil{
     %111 = %110;
     %104 = + %109 %111;
     %112 = %104;
-    %113 = println(%112) -> bb27;
+    %113 = invoke-direct ballerina/io:println(%112) -> bb27;
   }
   bb27 {
     %114 = ConstantLoad inner
@@ -240,7 +240,7 @@ main() -> nil{
     %122 = lateConst[%123];
     %120 = %122[%121];
     %124 = %120;
-    %125 = println(%124) -> bb28;
+    %125 = invoke-direct ballerina/io:println(%124) -> bb28;
   }
   bb28 {
     %126 = ConstantLoad a
@@ -254,7 +254,7 @@ main() -> nil{
     %134 = ConstantLoad x
     %135 = %132[%134];
     %136 = %135;
-    %137 = println(%136) -> bb29;
+    %137 = invoke-direct ballerina/io:println(%136) -> bb29;
   }
   bb29 {
     %138 = ConstantLoad local
@@ -266,7 +266,7 @@ main() -> nil{
     %145 = ConstantLoad x
     %144 = runtimeValue[%145];
     %146 = %144;
-    %147 = println(%146) -> bb30;
+    %147 = invoke-direct ballerina/io:println(%146) -> bb30;
   }
   bb30 {
     return;

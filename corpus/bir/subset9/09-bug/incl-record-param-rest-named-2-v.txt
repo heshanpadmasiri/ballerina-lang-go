@@ -3,21 +3,21 @@ foo(int,{| string... |}) -> nil{
   bb0 {
     %4 = ConstantLoad name
     %3 = config[%4];
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %6 = age;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     %9 = ConstantLoad city
     %8 = config[%9];
-    %10 = println(%8) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%8) -> bb3;
   }
   bb3 {
     %12 = ConstantLoad country
     %11 = config[%12];
-    %13 = println(%11) -> bb4;
+    %13 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     return;
@@ -34,7 +34,7 @@ main() -> nil{
     %7 = ConstantLoad country
     %8 = ConstantLoad USA
     %9 = newMap {| string... |}{%3=%4, %5=%6, %7=%8}
-    %10 = foo(%2,%9) -> bb1;
+    %10 = invoke-direct $anon/.:foo(%2,%9) -> bb1;
   }
   bb1 {
     return;

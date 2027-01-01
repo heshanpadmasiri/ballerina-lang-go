@@ -14,22 +14,22 @@ main() -> nil{
     receiver = %3;
     %5 = ConstantLoad 1
     %6 = %5;
-    %7 = item(receiver,%6) -> bb1;
+    %7 = invoke-direct $anon/.:item(receiver,%6) -> bb1;
   }
   bb1 {
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %9 = ConstantLoad 2
     %10 = %9;
-    %11 = item(receiver,%10) -> bb3;
+    %11 = invoke-direct $anon/.:item(receiver,%10) -> bb3;
   }
   bb3 {
-    %12 = length(%11) -> bb4;
+    %12 = invoke-direct ballerina/lang.xml:length(%11) -> bb4;
   }
   bb4 {
     %13 = %12;
-    %14 = println(%13) -> bb5;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb5;
   }
   bb5 {
     return;

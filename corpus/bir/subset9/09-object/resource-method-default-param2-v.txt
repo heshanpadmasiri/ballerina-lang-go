@@ -27,7 +27,7 @@ class Store {
 main() -> nil|error{
   bb0 {
     %1 = newObject $anon/.:Store
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Store.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -43,13 +43,13 @@ main() -> nil|error{
   }
   bb4 {
     store = %3;
-    %7 = $default$0() -> bb5;
+    %7 = invoke-direct $anon/.:$default$0() -> bb5;
   }
   bb5 {
     $desugar$0 = %7;
     %9 = ConstantLoad price
     %10 = $desugar$0;
-    %11 = store->[%9].$resource$get$price(%10) -> bb6;
+    %11 = invoke-indirect store->[%9].$resource$get$price(%10) -> bb6;
   }
   bb6 {
     %12 = %11 is error
@@ -68,14 +68,14 @@ main() -> nil|error{
     %15 = ConstantLoad 40
     $desugar$1 = %15;
     %17 = $desugar$1;
-    %18 = $default$1(%17) -> bb10;
+    %18 = invoke-direct $anon/.:$default$1(%17) -> bb10;
   }
   bb10 {
     $desugar$2 = %18;
     %20 = ConstantLoad total
     %21 = $desugar$1;
     %22 = $desugar$2;
-    %23 = store->[%20].$resource$get$total(%21,%22) -> bb11;
+    %23 = invoke-indirect store->[%20].$resource$get$total(%21,%22) -> bb11;
   }
   bb11 {
     %24 = %23 is error
@@ -96,7 +96,7 @@ main() -> nil|error{
     %29 = %28;
     %30 = ConstantLoad 5
     %31 = %30;
-    %32 = store->[%27].$resource$get$total(%29,%31) -> bb15;
+    %32 = invoke-indirect store->[%27].$resource$get$total(%29,%31) -> bb15;
   }
   bb15 {
     %33 = %32 is error
@@ -113,15 +113,15 @@ main() -> nil|error{
   bb18 {
     explicitTax = %26;
     %35 = defaultPrice;
-    %36 = println(%35) -> bb19;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb19;
   }
   bb19 {
     %37 = defaultTax;
-    %38 = println(%37) -> bb20;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb20;
   }
   bb20 {
     %39 = explicitTax;
-    %40 = println(%39) -> bb21;
+    %40 = invoke-direct ballerina/io:println(%39) -> bb21;
   }
   bb21 {
     return;

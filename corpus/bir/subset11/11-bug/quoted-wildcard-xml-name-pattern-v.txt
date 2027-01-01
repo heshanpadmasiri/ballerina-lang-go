@@ -8,7 +8,7 @@ main() -> nil{
     %5 = newXMLSequence{%3, %4}
     children = %5;
     %7 = xmlFilter(children, [{"", "_"}])
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad 1
@@ -20,14 +20,14 @@ main() -> nil{
     root = %14;
     %16 = ConstantLoad <nil>
     %17 = %16;
-    %18 = elements(root,%17) -> bb2;
+    %18 = invoke-direct ballerina/lang.xml:elements(root,%17) -> bb2;
   }
   bb2 {
     %19 = fp $anon/.:$xmlStep$main$0
-    %20 = map(%18,%19) -> bb3;
+    %20 = invoke-direct ballerina/lang.xml:map(%18,%19) -> bb3;
   }
   bb3 {
-    %21 = println(%20) -> bb4;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb4;
   }
   bb4 {
     %22 = ConstantLoad xmlns:p
@@ -41,7 +41,7 @@ main() -> nil{
     %30 = newXMLSequence{%25, %29}
     prefixed = %30;
     %32 = xmlFilter(prefixed, [{"urn:x", "_"}])
-    %33 = println(%32) -> bb5;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb5;
   }
   bb5 {
     return;
@@ -49,7 +49,7 @@ main() -> nil{
 }
 $xmlStep$main$0(xml:Element) -> xml<xml:Element>{
   bb0 {
-    %2 = getChildren($xmlStepItem) -> bb1;
+    %2 = invoke-direct ballerina/lang.xml:getChildren($xmlStepItem) -> bb1;
   }
   bb1 {
     %3 = xmlFilter(%2, [{"", "_"}])

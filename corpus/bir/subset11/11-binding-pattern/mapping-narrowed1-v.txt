@@ -14,7 +14,7 @@ bind({| a: int, b: int, never... |}|{| string... |}) -> nil{
     %4 = $bp$0[%5];
     b = %4;
     %7 = ConstantLoad  
-    %8 = println(a,%7,b) -> bb2;
+    %8 = invoke-direct ballerina/io:println(a,%7,b) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -33,13 +33,13 @@ main() -> nil{
     %3 = ConstantLoad b
     %4 = ConstantLoad 2
     %5 = newMap {| a: int, b: int, never... |}{%1=%2, %3=%4}
-    %6 = bind(%5) -> bb1;
+    %6 = invoke-direct $anon/.:bind(%5) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad a
     %8 = ConstantLoad x
     %9 = newMap {| string... |}{%7=%8}
-    %10 = bind(%9) -> bb2;
+    %10 = invoke-direct $anon/.:bind(%9) -> bb2;
   }
   bb2 {
     return;

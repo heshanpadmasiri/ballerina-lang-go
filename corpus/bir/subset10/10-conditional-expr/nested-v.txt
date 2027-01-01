@@ -29,13 +29,13 @@ main() -> nil{
     %7 = ConstantLoad x
     %8 = ConstantLoad 1
     %9 = %8;
-    %10 = mark(%7,%9) -> bb4;
+    %10 = invoke-direct $anon/.:mark(%7,%9) -> bb4;
   }
   bb2 {
     %11 = ConstantLoad y
     %12 = ConstantLoad 2
     %13 = %12;
-    %14 = mark(%11,%13) -> bb5;
+    %14 = invoke-direct $anon/.:mark(%11,%13) -> bb5;
   }
   bb3 {
     %15 = %6;
@@ -116,7 +116,7 @@ main() -> nil{
     %45 = ConstantLoad a
     %46 = ConstantLoad 10
     %47 = %46;
-    %48 = mark(%45,%47) -> bb21;
+    %48 = invoke-direct $anon/.:mark(%45,%47) -> bb21;
   }
   bb18 {
     %42 = ConstantLoad 2
@@ -140,17 +140,17 @@ main() -> nil{
     %51 = ConstantLoad b
     %52 = ConstantLoad 20
     %53 = %52;
-    %54 = mark(%51,%53) -> bb25;
+    %54 = invoke-direct $anon/.:mark(%51,%53) -> bb25;
   }
   bb23 {
     %55 = ConstantLoad c
     %56 = ConstantLoad 30
     %57 = %56;
-    %58 = mark(%55,%57) -> bb26;
+    %58 = invoke-direct $anon/.:mark(%55,%57) -> bb26;
   }
   bb24 {
     %59 = %50;
-    %60 = add(%49,%59) -> bb27;
+    %60 = invoke-direct $anon/.:add(%49,%59) -> bb27;
   }
   bb25 {
     %50 = %54;
@@ -163,34 +163,34 @@ main() -> nil{
   bb27 {
     called = %60;
     %62 = arithmetic;
-    %63 = println(%62) -> bb28;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb28;
   }
   bb28 {
     %65 = ConstantLoad 0
     %64 = values[%65];
     %66 = %64;
-    %67 = println(%66) -> bb29;
+    %67 = invoke-direct ballerina/io:println(%66) -> bb29;
   }
   bb29 {
     %68 = indexed;
-    %69 = println(%68) -> bb30;
+    %69 = invoke-direct ballerina/io:println(%68) -> bb30;
   }
   bb30 {
     %71 = ConstantLoad value
     %70 = mapped[%71];
     %72 = %70;
-    %73 = println(%72) -> bb31;
+    %73 = invoke-direct ballerina/io:println(%72) -> bb31;
   }
   bb31 {
     %74 = associated;
-    %75 = println(%74) -> bb32;
+    %75 = invoke-direct ballerina/io:println(%74) -> bb32;
   }
   bb32 {
     %76 = called;
-    %77 = println(%76) -> bb33;
+    %77 = invoke-direct ballerina/io:println(%76) -> bb33;
   }
   bb33 {
-    %78 = println(trace) -> bb34;
+    %78 = invoke-direct ballerina/io:println(trace) -> bb34;
   }
   bb34 {
     return;

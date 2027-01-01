@@ -9,10 +9,10 @@ main() -> nil{
     roots = %5;
     %7 = xmlFilter(x, [*])
     elements = %7;
-    %9 = println(roots) -> bb1;
+    %9 = invoke-direct ballerina/io:println(roots) -> bb1;
   }
   bb1 {
-    %10 = println(elements) -> bb2;
+    %10 = invoke-direct ballerina/io:println(elements) -> bb2;
   }
   bb2 {
     return;

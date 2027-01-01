@@ -21,7 +21,7 @@ class Runner {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Runner
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Runner.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -53,21 +53,21 @@ main() -> nil{
     functions = %18;
     %20 = objects is [object { function run(int) returns int }, int, never...]
     %21 = %20;
-    %22 = println(%21) -> bb5;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb5;
   }
   bb5 {
     %24 = ConstantLoad 0
     %23 = objects[%24];
     %25 = ConstantLoad 4
     %26 = %25;
-    %27 = %23.run(%26) -> bb6;
+    %27 = invoke-indirect %23.run(%26) -> bb6;
   }
   bb6 {
     %28 = %27;
-    %29 = println(%28) -> bb7;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb7;
   }
   bb7 {
-    %30 = println(functions) -> bb8;
+    %30 = invoke-direct ballerina/io:println(functions) -> bb8;
   }
   bb8 {
     return;

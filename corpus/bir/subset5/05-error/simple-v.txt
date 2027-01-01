@@ -46,7 +46,7 @@ baz() -> int|error{
 }
 main() -> nil{
   bb0 {
-    %1 = foo() -> bb1;
+    %1 = invoke-direct $anon/.:foo() -> bb1;
   }
   bb1 {
     fooResult = %1;
@@ -55,7 +55,7 @@ main() -> nil{
   }
   bb2 {
     PushScopeFrame 1
-    %0 = println((1, fooResult)) -> bb3;
+    %0 = invoke-direct ballerina/io:println((1, fooResult)) -> bb3;
   }
   bb3 {
     PopScopeFrame
@@ -63,7 +63,7 @@ main() -> nil{
   }
   bb4 {
     PushScopeFrame 3
-    %0 = bar() -> bb5;
+    %0 = invoke-direct $anon/.:bar() -> bb5;
   }
   bb5 {
     barResult = %0;
@@ -72,7 +72,7 @@ main() -> nil{
   }
   bb6 {
     PushScopeFrame 1
-    %0 = println((1, barResult)) -> bb7;
+    %0 = invoke-direct ballerina/io:println((1, barResult)) -> bb7;
   }
   bb7 {
     PopScopeFrame
@@ -80,7 +80,7 @@ main() -> nil{
   }
   bb8 {
     PushScopeFrame 3
-    %0 = baz() -> bb9;
+    %0 = invoke-direct $anon/.:baz() -> bb9;
   }
   bb9 {
     bazResult = %0;
@@ -89,7 +89,7 @@ main() -> nil{
   }
   bb10 {
     PushScopeFrame 1
-    %0 = println((1, bazResult)) -> bb11;
+    %0 = invoke-direct ballerina/io:println((1, bazResult)) -> bb11;
   }
   bb11 {
     PopScopeFrame

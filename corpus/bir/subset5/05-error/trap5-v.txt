@@ -11,7 +11,7 @@ bar() -> int|error{
     GOTO bb1;
   }
   bb1 {
-    %2 = foo() -> bb2;
+    %2 = invoke-direct $anon/.:foo() -> bb2;
   }
   bb2 {
     %1 = %2;
@@ -31,7 +31,7 @@ baz() -> int|error{
     GOTO bb1;
   }
   bb1 {
-    %2 = bar() -> bb2;
+    %2 = invoke-direct $anon/.:bar() -> bb2;
   }
   bb2 {
     %1 = %2;
@@ -51,7 +51,7 @@ main() -> nil{
     GOTO bb1;
   }
   bb1 {
-    %2 = baz() -> bb2;
+    %2 = invoke-direct $anon/.:baz() -> bb2;
   }
   bb2 {
     %1 = %2;
@@ -59,7 +59,7 @@ main() -> nil{
   }
   bb3 {
     res = %1;
-    %4 = println(res) -> bb4;
+    %4 = invoke-direct ballerina/io:println(res) -> bb4;
   }
   bb4 {
     return;

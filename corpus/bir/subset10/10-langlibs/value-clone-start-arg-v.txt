@@ -6,7 +6,7 @@ sum([int...]) -> int{
     $desugar$0 = xs;
     %5 = ConstantLoad 0
     $desugar$1 = %5;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %7;
@@ -41,10 +41,10 @@ sum([int...]) -> int{
 }
 startSum([int...]) -> int{
   bb0 {
-    %2 = clone(xs) -> bb1;
+    %2 = invoke-direct ballerina/lang.value:clone(xs) -> bb1;
   }
   bb1 {
-    %3 = start sum(%2) isolated=true -> bb2;
+    %3 = start invoke-direct $anon/.:sum(%2) isolated=true -> bb2;
   }
   bb2 {
     f = %3;
@@ -73,11 +73,11 @@ main() -> nil{
     %3 = ConstantLoad 3
     %4 = ConstantLoad 3
     %5 = newArray [int...][%4]{%1, %2, %3}
-    %6 = startSum(%5) -> bb1;
+    %6 = invoke-direct $anon/.:startSum(%5) -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

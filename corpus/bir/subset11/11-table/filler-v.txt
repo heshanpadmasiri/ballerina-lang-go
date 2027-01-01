@@ -13,7 +13,7 @@ main() -> nil{
     a = %9;
     %11 = ConstantLoad 1
     a[%11] = t;
-    %12 = println(a) -> bb1;
+    %12 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     %14 = ConstantLoad 0
@@ -21,7 +21,7 @@ main() -> nil{
     a0 = %13;
     %16 = a0 is table<{| id: int, name: string, never... |}> key(id)
     %17 = %16;
-    %18 = println(%17) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
     %19 = ConstantLoad 0
@@ -34,12 +34,12 @@ main() -> nil{
     b0 = %23;
     %26 = b0 is table<{| id: int, name: string, never... |}> key(id)
     %27 = %26;
-    %28 = println(%27) -> bb3;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb3;
   }
   bb3 {
     %29 = b0 is table<{| id: int, name: string, never... |}> key<int>
     %30 = %29;
-    %31 = println(%30) -> bb4;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb4;
   }
   bb4 {
     %32 = newGenericTable table<{| int... |}> key() []
@@ -47,7 +47,7 @@ main() -> nil{
     %34 = ConstantLoad 2
     %35 = newArray [table<{| int... |}>, table<{| int... |}>, never...][%34]{%32, %33}
     c = %35;
-    %37 = println(c) -> bb5;
+    %37 = invoke-direct ballerina/io:println(c) -> bb5;
   }
   bb5 {
     %38 = ConstantLoad 0
@@ -66,7 +66,7 @@ main() -> nil{
     d0 = %48;
     %51 = d0 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %52 = %51;
-    %53 = println(%52) -> bb6;
+    %53 = invoke-direct ballerina/io:println(%52) -> bb6;
   }
   bb6 {
     %54 = newGenericTable table<{| int... |}> key() []
@@ -74,7 +74,7 @@ main() -> nil{
     %56 = ConstantLoad 2
     %57 = newArray [table<{| int... |}>, int, never...][%56]{%54, %55}
     e = %57;
-    %59 = println(e) -> bb7;
+    %59 = invoke-direct ballerina/io:println(e) -> bb7;
   }
   bb7 {
     return;

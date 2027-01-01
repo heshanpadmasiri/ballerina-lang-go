@@ -23,7 +23,7 @@ class C {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:C
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:C.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -42,19 +42,19 @@ main() -> nil{
     %7 = ConstantLoad x
     %6 = c[%7];
     %8 = %6;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     %11 = ConstantLoad y
     %10 = c[%11];
     %12 = %10;
-    %13 = println(%12) -> bb6;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb6;
   }
   bb6 {
     %15 = ConstantLoad z
     %14 = c[%15];
     %16 = %14;
-    %17 = println(%16) -> bb7;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb7;
   }
   bb7 {
     return;

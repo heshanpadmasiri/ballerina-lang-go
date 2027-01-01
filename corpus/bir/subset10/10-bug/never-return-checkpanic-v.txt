@@ -28,7 +28,7 @@ main() -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad unreachable
-    %1 = abort(%0) -> bb2;
+    %1 = invoke-direct $anon/.:abort(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -37,7 +37,7 @@ main() -> nil{
   bb3 {
     PushScopeFrame 2
     %0 = ConstantLoad done
-    %1 = println(%0) -> bb4;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb4;
   }
   bb4 {
     PopScopeFrame

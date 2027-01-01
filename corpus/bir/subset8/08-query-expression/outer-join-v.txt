@@ -72,7 +72,7 @@ main() -> nil{
     %26 = newArray list[%25]{}
     $desugar$1 = %26;
     $desugar$2 = people;
-    %30 = length($desugar$2) -> bb1;
+    %30 = invoke-direct ballerina/lang.array:length($desugar$2) -> bb1;
   }
   bb1 {
     $desugar$3 = %30;
@@ -92,13 +92,13 @@ main() -> nil{
     (1, person) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, person)}
-    %3 = push((1, $desugar$1),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$1),%2) -> bb5;
   }
   bb4 {
     %38 = ConstantLoad 0
     %39 = newArray list[%38]{}
     $desugar$5 = %39;
-    %41 = length($desugar$1) -> bb6;
+    %41 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb6;
   }
   bb5 {
     %5 = (1, $desugar$4);
@@ -134,10 +134,10 @@ main() -> nil{
     %7 = ConstantLoad false
     $desugar$10 = %7;
     $desugar$11 = (1, departments);
-    %10 = length($desugar$11) -> bb10;
+    %10 = invoke-direct ballerina/lang.array:length($desugar$11) -> bb10;
   }
   bb9 {
-    %48 = length($desugar$5) -> bb21;
+    %48 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb21;
   }
   bb10 {
     $desugar$12 = %10;
@@ -156,7 +156,7 @@ main() -> nil{
     %0 = (1, $desugar$11)[(1, $desugar$13)];
     (2, dept) = %0;
     %2 = (1, $desugar$9);
-    %3 = deptIdOrMissing((2, dept)) -> bb14;
+    %3 = invoke-direct $anon/.:deptIdOrMissing((2, dept)) -> bb14;
   }
   bb13 {
     %17 = ! $desugar$10;
@@ -173,7 +173,7 @@ main() -> nil{
     (2, $desugar$10) = %0;
     %1 = ConstantLoad 2
     %2 = newArray list[%1]{(3, person), (3, dept)}
-    %3 = push((3, $desugar$5),%2) -> bb16;
+    %3 = invoke-direct ballerina/lang.array:push((3, $desugar$5),%2) -> bb16;
   }
   bb16 {
     PopScopeFrame
@@ -193,7 +193,7 @@ main() -> nil{
     %0 = ConstantLoad <nil>
     %1 = ConstantLoad 2
     %2 = newArray list[%1]{(2, person), %0}
-    %3 = push((2, $desugar$5),%2) -> bb19;
+    %3 = invoke-direct ballerina/lang.array:push((2, $desugar$5),%2) -> bb19;
   }
   bb19 {
     PopScopeFrame
@@ -230,14 +230,14 @@ main() -> nil{
     %5 = ConstantLoad 1
     %4 = $desugar$16[%5];
     (1, dept) = %4;
-    %6 = deptNameOrNil((1, dept)) -> bb25;
+    %6 = invoke-direct $anon/.:deptNameOrNil((1, dept)) -> bb25;
   }
   bb24 {
     joined = $desugar$0;
-    %56 = println(joined) -> bb27;
+    %56 = invoke-direct ballerina/io:println(joined) -> bb27;
   }
   bb25 {
-    %7 = push((1, $desugar$0),%6) -> bb26;
+    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%6) -> bb26;
   }
   bb26 {
     %9 = (1, $desugar$15);

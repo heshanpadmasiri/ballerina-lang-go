@@ -14,7 +14,7 @@ main() -> nil{
     %11 = ConstantLoad otherValue
     %10 = m[%11];
     %12 = %10;
-    %13 = println(%12) -> bb1;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb1;
   }
   bb1 {
     %14 = ConstantLoad 10

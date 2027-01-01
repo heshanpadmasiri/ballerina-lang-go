@@ -5,30 +5,30 @@ main() -> nil{
     %2 = %1;
     %3 = ConstantLoad 1
     %4 = %3;
-    %5 = floatCmp(%2,%4) -> bb1;
+    %5 = invoke-direct $anon/.:floatCmp(%2,%4) -> bb1;
   }
   bb1 {
-    %6 = println(%5) -> bb2;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad 1
     %8 = %7;
     %9 = ConstantLoad 2
     %10 = %9;
-    %11 = floatCmp(%8,%10) -> bb3;
+    %11 = invoke-direct $anon/.:floatCmp(%8,%10) -> bb3;
   }
   bb3 {
-    %12 = println(%11) -> bb4;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     %13 = ConstantLoad 2
     %14 = %13;
     %15 = ConstantLoad 1
     %16 = %15;
-    %17 = floatCmp(%14,%16) -> bb5;
+    %17 = invoke-direct $anon/.:floatCmp(%14,%16) -> bb5;
   }
   bb5 {
-    %18 = println(%17) -> bb6;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb6;
   }
   bb6 {
     %19 = ConstantLoad 1
@@ -36,10 +36,10 @@ main() -> nil{
     %21 = %20;
     %22 = ConstantLoad 1
     %23 = %22;
-    %24 = floatCmp(%21,%23) -> bb7;
+    %24 = invoke-direct $anon/.:floatCmp(%21,%23) -> bb7;
   }
   bb7 {
-    %25 = println(%24) -> bb8;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb8;
   }
   bb8 {
     %26 = ConstantLoad 0.5
@@ -48,10 +48,10 @@ main() -> nil{
     %29 = ConstantLoad 1
     %30 = - %29;
     %31 = %30;
-    %32 = floatCmp(%28,%31) -> bb9;
+    %32 = invoke-direct $anon/.:floatCmp(%28,%31) -> bb9;
   }
   bb9 {
-    %33 = println(%32) -> bb10;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb10;
   }
   bb10 {
     %34 = ConstantLoad 0.5
@@ -63,10 +63,10 @@ main() -> nil{
     %41 = %40;
     %37 = / %39 %41;
     %42 = %37;
-    %43 = floatCmp(%36,%42) -> bb11;
+    %43 = invoke-direct $anon/.:floatCmp(%36,%42) -> bb11;
   }
   bb11 {
-    %44 = println(%43) -> bb12;
+    %44 = invoke-direct ballerina/io:println(%43) -> bb12;
   }
   bb12 {
     %45 = ConstantLoad 0.5
@@ -79,10 +79,10 @@ main() -> nil{
     %53 = %52;
     %48 = / %51 %53;
     %54 = %48;
-    %55 = floatCmp(%47,%54) -> bb13;
+    %55 = invoke-direct $anon/.:floatCmp(%47,%54) -> bb13;
   }
   bb13 {
-    %56 = println(%55) -> bb14;
+    %56 = invoke-direct ballerina/io:println(%55) -> bb14;
   }
   bb14 {
     %57 = ConstantLoad 0
@@ -90,10 +90,10 @@ main() -> nil{
     %59 = %58;
     %60 = ConstantLoad 0
     %61 = %60;
-    %62 = floatCmp(%59,%61) -> bb15;
+    %62 = invoke-direct $anon/.:floatCmp(%59,%61) -> bb15;
   }
   bb15 {
-    %63 = println(%62) -> bb16;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb16;
   }
   bb16 {
     %64 = ConstantLoad 0
@@ -104,10 +104,10 @@ main() -> nil{
     %70 = %69;
     %66 = / %68 %70;
     %71 = %66;
-    %72 = floatCmp(%65,%71) -> bb17;
+    %72 = invoke-direct $anon/.:floatCmp(%65,%71) -> bb17;
   }
   bb17 {
-    %73 = println(%72) -> bb18;
+    %73 = invoke-direct ballerina/io:println(%72) -> bb18;
   }
   bb18 {
     %75 = ConstantLoad 0
@@ -118,10 +118,10 @@ main() -> nil{
     %79 = %74;
     %80 = ConstantLoad 0
     %81 = %80;
-    %82 = floatCmp(%79,%81) -> bb19;
+    %82 = invoke-direct $anon/.:floatCmp(%79,%81) -> bb19;
   }
   bb19 {
-    %83 = println(%82) -> bb20;
+    %83 = invoke-direct ballerina/io:println(%82) -> bb20;
   }
   bb20 {
     %85 = ConstantLoad 0
@@ -136,10 +136,10 @@ main() -> nil{
     %94 = %93;
     %90 = / %92 %94;
     %95 = %90;
-    %96 = floatCmp(%89,%95) -> bb21;
+    %96 = invoke-direct $anon/.:floatCmp(%89,%95) -> bb21;
   }
   bb21 {
-    %97 = println(%96) -> bb22;
+    %97 = invoke-direct ballerina/io:println(%96) -> bb22;
   }
   bb22 {
     return;

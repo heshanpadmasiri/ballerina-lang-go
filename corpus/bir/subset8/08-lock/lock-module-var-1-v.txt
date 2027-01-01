@@ -19,20 +19,20 @@ inc() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = inc() -> bb1;
+    %1 = invoke-direct $anon/.:inc() -> bb1;
   }
   bb1 {
-    %2 = inc() -> bb2;
+    %2 = invoke-direct $anon/.:inc() -> bb2;
   }
   bb2 {
-    %3 = inc() -> bb3;
+    %3 = invoke-direct $anon/.:inc() -> bb3;
   }
   bb3 {
     lock-start "$anon/.:counter" GOTO bb4;
   }
   bb4 {
     PushScopeFrame 1
-    %0 = println(counter) -> bb5;
+    %0 = invoke-direct ballerina/io:println(counter) -> bb5;
   }
   bb5 {
     PopScopeFrame

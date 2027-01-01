@@ -7,10 +7,10 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad 0.375
     %6 = %5;
-    %7 = aa(%2,%4,%6) -> bb1;
+    %7 = invoke-direct $anon/.:aa(%2,%4,%6) -> bb1;
   }
   bb1 {
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %9 = ConstantLoad false
@@ -19,10 +19,10 @@ main() -> nil{
     %12 = %11;
     %13 = ConstantLoad 0.375
     %14 = %13;
-    %15 = aa(%10,%12,%14) -> bb3;
+    %15 = invoke-direct $anon/.:aa(%10,%12,%14) -> bb3;
   }
   bb3 {
-    %16 = println(%15) -> bb4;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb4;
   }
   bb4 {
     %17 = ConstantLoad true
@@ -31,10 +31,10 @@ main() -> nil{
     %20 = %19;
     %21 = ConstantLoad 2.75
     %22 = %21;
-    %23 = fa(%18,%20,%22) -> bb5;
+    %23 = invoke-direct $anon/.:fa(%18,%20,%22) -> bb5;
   }
   bb5 {
-    %24 = println(%23) -> bb6;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb6;
   }
   bb6 {
     %25 = ConstantLoad false
@@ -43,10 +43,10 @@ main() -> nil{
     %28 = %27;
     %29 = ConstantLoad 2.75
     %30 = %29;
-    %31 = fa(%26,%28,%30) -> bb7;
+    %31 = invoke-direct $anon/.:fa(%26,%28,%30) -> bb7;
   }
   bb7 {
-    %32 = println(%31) -> bb8;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb8;
   }
   bb8 {
     %33 = ConstantLoad true
@@ -55,11 +55,11 @@ main() -> nil{
     %36 = %35;
     %37 = ConstantLoad 0.5
     %38 = %37;
-    %39 = ff(%34,%36,%38) -> bb9;
+    %39 = invoke-direct $anon/.:ff(%34,%36,%38) -> bb9;
   }
   bb9 {
     %40 = %39;
-    %41 = println(%40) -> bb10;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb10;
   }
   bb10 {
     %42 = ConstantLoad false
@@ -68,11 +68,11 @@ main() -> nil{
     %45 = %44;
     %46 = ConstantLoad 0.5
     %47 = %46;
-    %48 = ff(%43,%45,%47) -> bb11;
+    %48 = invoke-direct $anon/.:ff(%43,%45,%47) -> bb11;
   }
   bb11 {
     %49 = %48;
-    %50 = println(%49) -> bb12;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb12;
   }
   bb12 {
     return;

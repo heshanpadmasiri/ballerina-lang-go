@@ -2,10 +2,10 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad x
-    %2 = str(%1) -> bb1;
+    %2 = invoke-direct $anon/.:str(%1) -> bb1;
   }
   bb1 {
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;

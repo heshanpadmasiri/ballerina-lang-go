@@ -20,27 +20,27 @@ main() -> nil{
     seq = %16;
     %18 = elem is xml:Element
     %19 = %18;
-    %20 = println(%19) -> bb1;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb1;
   }
   bb1 {
     %21 = comment is xml:Comment
     %22 = %21;
-    %23 = println(%22) -> bb2;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb2;
   }
   bb2 {
     %24 = pi is xml:ProcessingInstruction
     %25 = %24;
-    %26 = println(%25) -> bb3;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb3;
   }
   bb3 {
     %27 = text is xml:Text
     %28 = %27;
-    %29 = println(%28) -> bb4;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb4;
   }
   bb4 {
     %30 = seq is xml<xml:Text|xml:Element>
     %31 = %30;
-    %32 = println(%31) -> bb5;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb5;
   }
   bb5 {
     return;

@@ -11,27 +11,27 @@ main() -> nil{
     %9 = newArray [int, int, never...][%8]{%6, %7}
     %1 = == %5 %9;
     %10 = %1;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad 72
     %13 = ConstantLoad 105
     %14 = ConstantLoad 2
     %15 = newArray [int:Unsigned8, int:Unsigned8, never...][%14]{%12, %13}
-    %16 = toBase64(%15) -> bb2;
+    %16 = invoke-direct ballerina/lang.array:toBase64(%15) -> bb2;
   }
   bb2 {
-    %17 = println(%16) -> bb3;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb3;
   }
   bb3 {
     %18 = ConstantLoad 72
     %19 = ConstantLoad 105
     %20 = ConstantLoad 2
     %21 = newArray [int:Unsigned8, int:Unsigned8, never...][%20]{%18, %19}
-    %22 = toBase16(%21) -> bb4;
+    %22 = invoke-direct ballerina/lang.array:toBase16(%21) -> bb4;
   }
   bb4 {
-    %23 = println(%22) -> bb5;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb5;
   }
   bb5 {
     return;

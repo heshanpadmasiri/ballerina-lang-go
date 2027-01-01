@@ -27,7 +27,7 @@ main() -> nil{
     %25 = %21;
     %15 = == %20 %25;
     %26 = %15;
-    %27 = printBoolean(%26) -> bb1;
+    %27 = invoke-direct $anon/.:printBoolean(%26) -> bb1;
   }
   bb1 {
     %29 = i5;
@@ -38,7 +38,7 @@ main() -> nil{
     %34 = %30;
     %28 = != %29 %34;
     %35 = %28;
-    %36 = printBoolean(%35) -> bb2;
+    %36 = invoke-direct $anon/.:printBoolean(%35) -> bb2;
   }
   bb2 {
     %39 = i5;
@@ -53,7 +53,7 @@ main() -> nil{
     %47 = %43;
     %37 = == %42 %47;
     %48 = %37;
-    %49 = printBoolean(%48) -> bb3;
+    %49 = invoke-direct $anon/.:printBoolean(%48) -> bb3;
   }
   bb3 {
     %52 = i1;
@@ -67,7 +67,7 @@ main() -> nil{
     %59 = %55;
     %50 = <= %54 %59;
     %60 = %50;
-    %61 = printBoolean(%60) -> bb4;
+    %61 = invoke-direct $anon/.:printBoolean(%60) -> bb4;
   }
   bb4 {
     %65 = i1;
@@ -87,7 +87,7 @@ main() -> nil{
     %77 = f;
     %62 = != %76 %77;
     %78 = %62;
-    %79 = printBoolean(%78) -> bb5;
+    %79 = invoke-direct $anon/.:printBoolean(%78) -> bb5;
   }
   bb5 {
     %83 = ConstantLoad 7
@@ -102,7 +102,7 @@ main() -> nil{
     %90 = f;
     %80 = != %89 %90;
     %91 = %80;
-    %92 = printBoolean(%91) -> bb6;
+    %92 = invoke-direct $anon/.:printBoolean(%91) -> bb6;
   }
   bb6 {
     %94 = ! t;
@@ -110,7 +110,7 @@ main() -> nil{
     %96 = f;
     %93 = == %95 %96;
     %97 = %93;
-    %98 = printBoolean(%97) -> bb7;
+    %98 = invoke-direct $anon/.:printBoolean(%97) -> bb7;
   }
   bb7 {
     %100 = f;
@@ -118,7 +118,7 @@ main() -> nil{
     %102 = %101;
     %99 = == %100 %102;
     %103 = %99;
-    %104 = printBoolean(%103) -> bb8;
+    %104 = invoke-direct $anon/.:printBoolean(%103) -> bb8;
   }
   bb8 {
     return;
@@ -132,7 +132,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -142,7 +142,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 0
     %1 = %0;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb4 {
     PopScopeFrame

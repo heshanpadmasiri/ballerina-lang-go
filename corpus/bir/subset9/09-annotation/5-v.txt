@@ -8,7 +8,7 @@ personType() -> typedesc<{| name: string, never... |}>{
 }
 main() -> nil{
   bb0 {
-    %1 = personType() -> bb1;
+    %1 = invoke-direct $anon/.:personType() -> bb1;
   }
   bb1 {
     descriptor = %1;
@@ -23,13 +23,13 @@ main() -> nil{
     PushScopeFrame 7
     %1 = ConstantLoad name
     %0 = (1, infoValue)[%1];
-    %2 = println(%0) -> bb3;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb3;
   }
   bb3 {
     %4 = ConstantLoad code
     %3 = (1, infoValue)[%4];
     %5 = %3;
-    %6 = println(%5) -> bb4;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb4;
   }
   bb4 {
     PopScopeFrame
@@ -46,7 +46,7 @@ main() -> nil{
   bb6 {
     PushScopeFrame 2
     %0 = (1, markerValue);
-    %1 = println(%0) -> bb7;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb7;
   }
   bb7 {
     PopScopeFrame

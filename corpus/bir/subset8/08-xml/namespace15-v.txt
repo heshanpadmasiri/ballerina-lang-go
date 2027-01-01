@@ -8,7 +8,7 @@ main() -> nil{
     %5 = newXMLElement("b", %1, (), %4)
     %6 = newXMLElement("a", %5)
     elem = %6;
-    %8 = println(elem) -> bb1;
+    %8 = invoke-direct ballerina/io:println(elem) -> bb1;
   }
   bb1 {
     return;

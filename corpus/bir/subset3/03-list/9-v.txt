@@ -7,7 +7,7 @@ main() -> nil{
     %4 = ConstantLoad 3
     %5 = newArray [any...][%4]{%1, %2, %3}
     v = %5;
-    %7 = foo(v) -> bb1;
+    %7 = invoke-direct $anon/.:foo(v) -> bb1;
   }
   bb1 {
     return;
@@ -15,7 +15,7 @@ main() -> nil{
 }
 foo([any...]) -> nil{
   bb0 {
-    %2 = println(v) -> bb1;
+    %2 = invoke-direct ballerina/io:println(v) -> bb1;
   }
   bb1 {
     return;

@@ -8,10 +8,10 @@ main() -> nil{
     %5 = newMap {| l: [any...], never... |}{%4=l}
     %6 = newGenericTable table<{| l: [any...], never... |}> key() [%5]
     t = %6;
-    %8 = push(l,t) -> bb1;
+    %8 = invoke-direct ballerina/lang.array:push(l,t) -> bb1;
   }
   bb1 {
-    %9 = println(t) -> bb2;
+    %9 = invoke-direct ballerina/io:println(t) -> bb2;
   }
   bb2 {
     return;

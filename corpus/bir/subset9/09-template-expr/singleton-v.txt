@@ -4,13 +4,13 @@ main() -> nil{
     %1 = ConstantLoad world
     %2 = evalTemplate[string]("hello ", %1, "")
     g = %2;
-    %4 = println(g) -> bb1;
+    %4 = invoke-direct ballerina/io:println(g) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad hello world
     g = %5;
     %6 = ConstantLoad hello world
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     return;

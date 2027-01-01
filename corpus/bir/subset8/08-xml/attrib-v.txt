@@ -8,7 +8,7 @@ main() -> nil{
     %5 = newMap {| string... |}{%3=%4}
     %6 = newXMLElement("e", %2, %5)
     e1 = %6;
-    %8 = println(e1) -> bb1;
+    %8 = invoke-direct ballerina/io:println(e1) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad xx
@@ -22,7 +22,7 @@ main() -> nil{
     e2 = %16;
     %18 = + e1 e2;
     e3 = %18;
-    %20 = println(e3) -> bb2;
+    %20 = invoke-direct ballerina/io:println(e3) -> bb2;
   }
   bb2 {
     return;

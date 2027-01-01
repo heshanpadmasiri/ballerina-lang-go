@@ -4,10 +4,10 @@ doubled  [int...];
 evens  [int...];
 main() -> nil{
   bb0 {
-    %1 = println(doubled) -> bb1;
+    %1 = invoke-direct ballerina/io:println(doubled) -> bb1;
   }
   bb1 {
-    %2 = println(evens) -> bb2;
+    %2 = invoke-direct ballerina/io:println(evens) -> bb2;
   }
   bb2 {
     return;

@@ -6,12 +6,12 @@ main() -> nil{
     %3 = newXMLElement("i", ())
     inner = %3;
     %5 = n;
-    %6 = escapeXMLContent(%5) -> bb1;
+    %6 = invoke-direct ballerina/lang.__internal:escapeXMLContent(%5) -> bb1;
   }
   bb1 {
     %7 = evalTemplate[xml]("<root>n=", %6, ", inner=", inner, "</root>")
     x = %7;
-    %9 = println(x) -> bb2;
+    %9 = invoke-direct ballerina/io:println(x) -> bb2;
   }
   bb2 {
     return;

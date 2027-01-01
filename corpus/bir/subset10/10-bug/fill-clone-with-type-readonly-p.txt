@@ -4,7 +4,7 @@ main() -> nil|error{
     %1 = newMap {| anydata... |}{}
     v = %1;
     %4 = ConstantLoad typedesc
-    %5 = cloneWithType(v,%4) -> bb1;
+    %5 = invoke-direct ballerina/lang.value:cloneWithType(v,%4) -> bb1;
   }
   bb1 {
     %6 = %5 is error

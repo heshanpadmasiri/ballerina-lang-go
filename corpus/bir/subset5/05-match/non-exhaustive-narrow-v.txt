@@ -2,15 +2,15 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad hello
-    %2 = describe(%1) -> bb1;
+    %2 = invoke-direct $anon/.:describe(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad 1
     %4 = %3;
-    %5 = describe(%4) -> bb2;
+    %5 = invoke-direct $anon/.:describe(%4) -> bb2;
   }
   bb2 {
-    %6 = preserveOtherVariable() -> bb3;
+    %6 = invoke-direct $anon/.:preserveOtherVariable() -> bb3;
   }
   bb3 {
     return;
@@ -23,7 +23,7 @@ describe(int|string) -> nil{
     %3 ? bb2 : bb3;
   }
   bb1 {
-    %4 = println(x) -> bb5;
+    %4 = invoke-direct ballerina/io:println(x) -> bb5;
   }
   bb2 {
     PushScopeFrame 5
@@ -31,7 +31,7 @@ describe(int|string) -> nil{
     %2 = %1;
     %0 = + (1, x) %2;
     %3 = %0;
-    %4 = println(%3) -> bb4;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb4;
   }
   bb3 {
     GOTO bb1;
@@ -62,12 +62,12 @@ preserveOtherVariable() -> nil{
   bb2 {
     c = (1, a);
     %3 = c;
-    %4 = println(%3) -> bb6;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb6;
   }
   bb3 {
     PushScopeFrame 2
     %0 = ConstantLoad one
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb4 {
     GOTO bb2;

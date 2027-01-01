@@ -22,19 +22,19 @@ main() -> nil{
     %12 = ConstantLoad 1
     %13 = newArray [string...][%12]{%11}
     %14 = ConstantLoad typedesc
-    %15 = mappingRest($bp$0,%13,%14) -> bb1;
+    %15 = invoke-direct ballerina/lang.__internal:mappingRest($bp$0,%13,%14) -> bb1;
   }
   bb1 {
     others = %15;
     %17 = x;
-    %18 = println(%17) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
-    %19 = isStringMap(others) -> bb3;
+    %19 = invoke-direct $anon/.:isStringMap(others) -> bb3;
   }
   bb3 {
     %20 = %19;
-    %21 = println(%20) -> bb4;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb4;
   }
   bb4 {
     return;

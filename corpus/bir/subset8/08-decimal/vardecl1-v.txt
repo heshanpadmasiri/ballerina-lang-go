@@ -8,19 +8,19 @@ main() -> nil{
     %5 = ConstantLoad 9.999999999999999999999999999999999E+6144
     d3 = %5;
     %7 = d1;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %9 = d2;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
     %11 = d3;
-    %12 = println(%11) -> bb3;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb3;
   }
   bb3 {
     x = d2;
-    %14 = println(x) -> bb4;
+    %14 = invoke-direct ballerina/io:println(x) -> bb4;
   }
   bb4 {
     %15 = ConstantLoad 1.2

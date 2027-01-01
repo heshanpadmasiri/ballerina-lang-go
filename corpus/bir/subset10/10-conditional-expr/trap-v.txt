@@ -15,7 +15,7 @@ main() -> nil{
     %3 ? bb2 : bb3;
   }
   bb2 {
-    %4 = panicValue() -> bb5;
+    %4 = invoke-direct $anon/.:panicValue() -> bb5;
   }
   bb3 {
     %5 = ConstantLoad 1
@@ -36,7 +36,7 @@ main() -> nil{
     %8 ? bb7 : bb8;
   }
   bb7 {
-    %9 = panicValue() -> bb10;
+    %9 = invoke-direct $anon/.:panicValue() -> bb10;
   }
   bb8 {
     %10 = ConstantLoad 2
@@ -66,7 +66,7 @@ main() -> nil{
     %19 ? bb17 : bb18;
   }
   bb14 {
-    %15 = panicValue() -> bb15;
+    %15 = invoke-direct $anon/.:panicValue() -> bb15;
   }
   bb15 {
     %14 = %15;
@@ -88,10 +88,10 @@ main() -> nil{
     falseArmTrap = %18;
     %24 = selected is error
     %25 = %24;
-    %26 = println(%25) -> bb23;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb23;
   }
   bb20 {
-    %22 = panicValue() -> bb21;
+    %22 = invoke-direct $anon/.:panicValue() -> bb21;
   }
   bb21 {
     %21 = %22;
@@ -103,17 +103,17 @@ main() -> nil{
   }
   bb23 {
     %27 = unselected;
-    %28 = println(%27) -> bb24;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb24;
   }
   bb24 {
     %29 = trueArmTrap is error
     %30 = %29;
-    %31 = println(%30) -> bb25;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb25;
   }
   bb25 {
     %32 = falseArmTrap is error
     %33 = %32;
-    %34 = println(%33) -> bb26;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb26;
   }
   bb26 {
     return;

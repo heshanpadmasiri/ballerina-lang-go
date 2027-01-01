@@ -12,7 +12,7 @@ main() -> nil{
     %9 = ConstantLoad hi
     s = %9;
     %11 = evalTemplate[string]("b=", b, ", i=", i, ", f=", f, ", d=", d, ", s=", s, "")
-    %12 = println(%11) -> bb1;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb1;
   }
   bb1 {
     return;

@@ -4,11 +4,11 @@ main() -> nil{
     %1 = ConstantLoad <nil>
     n = %1;
     %3 = n;
-    %4 = explode(%3) -> bb1;
+    %4 = invoke-direct $anon/.:explode(%3) -> bb1;
   }
   bb1 {
     e = %4;
-    %6 = println(e) -> bb2;
+    %6 = invoke-direct ballerina/io:println(e) -> bb2;
   }
   bb2 {
     return;

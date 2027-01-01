@@ -4,11 +4,11 @@ main() -> nil{
     %1 = ConstantLoad hello
     %2 = newError error(%1)
     err = %2;
-    %4 = message(err) -> bb1;
+    %4 = invoke-direct ballerina/lang.error:message(err) -> bb1;
   }
   bb1 {
     s = %4;
-    %6 = println(s) -> bb2;
+    %6 = invoke-direct ballerina/io:println(s) -> bb2;
   }
   bb2 {
     return;

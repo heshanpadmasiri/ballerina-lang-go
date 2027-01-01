@@ -25,7 +25,7 @@ main() -> nil{
     %0 = (1, x)[%1];
     n = %0;
     %3 = n;
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     ix = (1, x);
@@ -33,7 +33,7 @@ main() -> nil{
     %6 = ix[%7];
     n2 = %6;
     %9 = n2;
-    %10 = println(%9) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     PopScopeFrame

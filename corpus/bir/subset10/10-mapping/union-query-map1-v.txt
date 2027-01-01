@@ -14,7 +14,7 @@ main() -> nil{
     pairs = %10;
     %12 = ConstantLoad v
     $desugar$0 = pairs;
-    %14 = length($desugar$0) -> bb1;
+    %14 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %14;
@@ -63,12 +63,12 @@ main() -> nil{
     %25 = ConstantLoad 1
     %26 = newMap {| m: int, v: {| int... |}, never... |}{%12=$desugar$2, %24=%25}
     r = %26;
-    %28 = println(r) -> bb5;
+    %28 = invoke-direct ballerina/io:println(r) -> bb5;
   }
   bb5 {
     %29 = r is {| m: int, v: {| int... |}, never... |}
     %30 = %29;
-    %31 = println(%30) -> bb6;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb6;
   }
   bb6 {
     return;

@@ -10,7 +10,7 @@ main() -> nil{
     %7 = ConstantLoad 0
     %6 = signs[%7];
     %8 = %6;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad 0
@@ -22,13 +22,13 @@ main() -> nil{
     %16 = ConstantLoad 17
     %15 = bytes[%16];
     %17 = %15;
-    %18 = println(%17) -> bb2;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
     %20 = ConstantLoad 16
     %19 = bytes[%20];
     %21 = %19;
-    %22 = println(%21) -> bb3;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb3;
   }
   bb3 {
     return;

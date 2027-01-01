@@ -8,7 +8,7 @@ main() -> nil{
     %4 = mi[%5] (fill);
     %6 = ConstantLoad y
     %4[%6] = %3;
-    %7 = println(mi) -> bb1;
+    %7 = invoke-direct ballerina/io:println(mi) -> bb1;
   }
   bb1 {
     %8 = newMap {| {| y: int, anydata... |}... |}{}
@@ -18,7 +18,7 @@ main() -> nil{
     %11 = mo[%12] (fill);
     %13 = ConstantLoad y
     %11[%13] = %10;
-    %14 = println(mo) -> bb2;
+    %14 = invoke-direct ballerina/io:println(mo) -> bb2;
   }
   bb2 {
     %15 = newMap {| i: {| y: int, never... |}, never... |}{}
@@ -28,7 +28,7 @@ main() -> nil{
     %18 = h[%19] (fill);
     %20 = ConstantLoad y
     %18[%20] = %17;
-    %21 = println(h) -> bb3;
+    %21 = invoke-direct ballerina/io:println(h) -> bb3;
   }
   bb3 {
     %22 = ConstantLoad 0
@@ -39,7 +39,7 @@ main() -> nil{
     %26 = arr[%27] (fill);
     %28 = ConstantLoad y
     %26[%28] = %25;
-    %29 = println(arr) -> bb4;
+    %29 = invoke-direct ballerina/io:println(arr) -> bb4;
   }
   bb4 {
     %30 = newMap {| y: int, never... |}{}
@@ -47,7 +47,7 @@ main() -> nil{
     %32 = ConstantLoad 2
     %33 = newArray [{| y: int, never... |}, {| y: int, never... |}, never...][%32]{%30, %31}
     fixed = %33;
-    %35 = println(fixed) -> bb5;
+    %35 = invoke-direct ballerina/io:println(fixed) -> bb5;
   }
   bb5 {
     %36 = ConstantLoad 5
@@ -55,7 +55,7 @@ main() -> nil{
     %37 = fixed[%38] (fill);
     %39 = ConstantLoad y
     %37[%39] = %36;
-    %40 = println(fixed) -> bb6;
+    %40 = invoke-direct ballerina/io:println(fixed) -> bb6;
   }
   bb6 {
     %41 = newMap {| {| y: int, never... |}... |}{}
@@ -70,7 +70,7 @@ main() -> nil{
     %48 = perKey[%49] (fill);
     %50 = ConstantLoad y
     %48[%50] = %47;
-    %51 = println(perKey) -> bb7;
+    %51 = invoke-direct ballerina/io:println(perKey) -> bb7;
   }
   bb7 {
     %52 = newMap {| {| {| y: int, never... |}... |}... |}{}
@@ -82,7 +82,7 @@ main() -> nil{
     %55 = %57[%56] (fill);
     %59 = ConstantLoad y
     %55[%59] = %54;
-    %60 = println(nested) -> bb8;
+    %60 = invoke-direct ballerina/io:println(nested) -> bb8;
   }
   bb8 {
     %61 = newMap {| {| r: ..., x: int, never... |}... |}{}
@@ -94,7 +94,7 @@ main() -> nil{
     %64 = %66[%65] (fill);
     %68 = ConstantLoad x
     %64[%68] = %63;
-    %69 = println(rm) -> bb9;
+    %69 = invoke-direct ballerina/io:println(rm) -> bb9;
   }
   bb9 {
     %70 = ConstantLoad 2
@@ -108,7 +108,7 @@ main() -> nil{
     %71 = %73[%72] (fill);
     %79 = ConstantLoad x
     %71[%79] = %70;
-    %80 = println(rm) -> bb10;
+    %80 = invoke-direct ballerina/io:println(rm) -> bb10;
   }
   bb10 {
     %81 = newMap {| r: ..., x: int, never... |}{}
@@ -123,7 +123,7 @@ main() -> nil{
     %87 = %89[%88] (fill);
     %91 = ConstantLoad x
     %87[%91] = %86;
-    %92 = println(rArr) -> bb11;
+    %92 = invoke-direct ballerina/io:println(rArr) -> bb11;
   }
   bb11 {
     return;

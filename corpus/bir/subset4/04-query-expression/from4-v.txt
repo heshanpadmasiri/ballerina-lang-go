@@ -7,7 +7,7 @@ main() -> nil{
     %4 = newArray [int...][%3]{%1, %2}
     xs = %4;
     $desugar$0 = xs;
-    %7 = length($desugar$0) -> bb1;
+    %7 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %7;
@@ -35,11 +35,11 @@ main() -> nil{
     %5 = ConstantLoad 2
     %6 = newArray [int, int, never...][%5]{(1, x), %1}
     $desugar$4 = %6;
-    %8 = length($desugar$4) -> bb5;
+    %8 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb5;
   }
   bb4 {
     out = $desugar$2;
-    %19 = println(out) -> bb11;
+    %19 = invoke-direct ballerina/io:println(out) -> bb11;
   }
   bb5 {
     $desugar$5 = %8;
@@ -65,10 +65,10 @@ main() -> nil{
     %4 = %3;
     %1 = * %2 %4;
     %5 = %1;
-    %6 = push((1, $desugar$6),%5) -> bb9;
+    %6 = invoke-direct ballerina/lang.array:push((1, $desugar$6),%5) -> bb9;
   }
   bb8 {
-    %19 = push((1, $desugar$2),$desugar$6) -> bb10;
+    %19 = invoke-direct ballerina/lang.array:push((1, $desugar$2),$desugar$6) -> bb10;
   }
   bb9 {
     %8 = (1, $desugar$7);

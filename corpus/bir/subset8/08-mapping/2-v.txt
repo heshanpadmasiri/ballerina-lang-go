@@ -9,7 +9,7 @@ main() -> nil{
     %7 = newMap {| a: int, b: int, never... |}{%3=%4, %5=%6}
     %1 = %7[%2];
     %8 = %1;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad b
@@ -24,7 +24,7 @@ main() -> nil{
     %20 = %19;
     %10 = + %18 %20;
     %21 = %10;
-    %22 = println(%21) -> bb2;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb2;
   }
   bb2 {
     %25 = ConstantLoad c
@@ -43,7 +43,7 @@ main() -> nil{
     %37 = %36;
     %23 = + %35 %37;
     %38 = %23;
-    %39 = println(%38) -> bb3;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb3;
   }
   bb3 {
     return;

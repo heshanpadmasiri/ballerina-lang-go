@@ -2,51 +2,51 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad string
-    %2 = isKeyword(%1) -> bb1;
+    %2 = invoke-direct $anon/.:isKeyword(%1) -> bb1;
   }
   bb1 {
     %3 = %2;
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     %5 = ConstantLoad hello
-    %6 = isKeyword(%5) -> bb3;
+    %6 = invoke-direct $anon/.:isKeyword(%5) -> bb3;
   }
   bb3 {
     %7 = %6;
-    %8 = println(%7) -> bb4;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb4;
   }
   bb4 {
     %9 = ConstantLoad if
-    %10 = isKeyword(%9) -> bb5;
+    %10 = invoke-direct $anon/.:isKeyword(%9) -> bb5;
   }
   bb5 {
     %11 = %10;
-    %12 = println(%11) -> bb6;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
   }
   bb6 {
     %13 = ConstantLoad else
-    %14 = isKeyword(%13) -> bb7;
+    %14 = invoke-direct $anon/.:isKeyword(%13) -> bb7;
   }
   bb7 {
     %15 = %14;
-    %16 = println(%15) -> bb8;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb8;
   }
   bb8 {
     %17 = ConstantLoad false
-    %18 = isKeyword(%17) -> bb9;
+    %18 = invoke-direct $anon/.:isKeyword(%17) -> bb9;
   }
   bb9 {
     %19 = %18;
-    %20 = println(%19) -> bb10;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb10;
   }
   bb10 {
     %21 = ConstantLoad return
-    %22 = isKeyword(%21) -> bb11;
+    %22 = invoke-direct $anon/.:isKeyword(%21) -> bb11;
   }
   bb11 {
     %23 = %22;
-    %24 = println(%23) -> bb12;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb12;
   }
   bb12 {
     return;

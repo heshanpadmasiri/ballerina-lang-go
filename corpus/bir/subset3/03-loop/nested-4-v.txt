@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = continueInNestedLoops() -> bb1;
+    %1 = invoke-direct $anon/.:continueInNestedLoops() -> bb1;
   }
   bb1 {
     return;
@@ -98,7 +98,7 @@ continueInNestedLoops() -> nil{
     %6 = (1, j);
     %0 = + %5 %6;
     %7 = %0;
-    %8 = println(%7) -> bb11;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb11;
   }
   bb11 {
     PopScopeFrame

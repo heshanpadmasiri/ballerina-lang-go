@@ -9,7 +9,7 @@ mayFail() -> int|error{
 }
 main() -> nil|error{
   bb0 {
-    %1 = println(moduleValue) -> bb1;
+    %1 = invoke-direct ballerina/io:println(moduleValue) -> bb1;
   }
   bb1 {
     return;

@@ -18,7 +18,7 @@ main() -> nil{
     %15 = ConstantLoad 2
     %14 = signs[%15];
     %8 = + %9 %14;
-    %16 = println(%8) -> bb1;
+    %16 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     return;

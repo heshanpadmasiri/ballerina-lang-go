@@ -7,7 +7,7 @@ main() -> nil{
     %4 = %3;
     %5 = ConstantLoad 7
     %6 = %5;
-    %7 = printIfBetween(%2,%4,%6) -> bb1;
+    %7 = invoke-direct $anon/.:printIfBetween(%2,%4,%6) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad 1
@@ -16,7 +16,7 @@ main() -> nil{
     %11 = %10;
     %12 = ConstantLoad 3
     %13 = %12;
-    %14 = printIfBetween(%9,%11,%13) -> bb2;
+    %14 = invoke-direct $anon/.:printIfBetween(%9,%11,%13) -> bb2;
   }
   bb2 {
     %15 = ConstantLoad 0
@@ -26,7 +26,7 @@ main() -> nil{
     %19 = %18;
     %20 = ConstantLoad 4
     %21 = %20;
-    %22 = printIfBetween(%16,%19,%21) -> bb3;
+    %22 = invoke-direct $anon/.:printIfBetween(%16,%19,%21) -> bb3;
   }
   bb3 {
     return;
@@ -56,7 +56,7 @@ printIfBetween(int,int,int) -> nil{
   bb4 {
     PushScopeFrame 2
     %0 = (2, n);
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame

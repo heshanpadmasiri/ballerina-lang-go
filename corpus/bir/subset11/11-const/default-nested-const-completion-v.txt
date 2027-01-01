@@ -3,14 +3,14 @@ main() -> nil{
   bb0 {
     %1 = newMap {| inner: {| port: int, never... |}, never... |}{} defaults{inner=$anon/.:$default$0}
     o = %1;
-    %3 = println(o) -> bb1;
+    %3 = invoke-direct ballerina/io:println(o) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad port
     %6 = ConstantLoad {"host":"h","port":8080}
     %4 = %6[%5];
     %7 = %4;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %10 = ConstantLoad {"host":"h","port":8080}
@@ -21,7 +21,7 @@ main() -> nil{
     %15 = newMap {| host: string, port: int, never... |}{%11=%12, %13=%14}
     %9 = == %10 %15;
     %16 = %9;
-    %17 = println(%16) -> bb3;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb3;
   }
   bb3 {
     return;

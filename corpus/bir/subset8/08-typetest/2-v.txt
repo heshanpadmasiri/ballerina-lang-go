@@ -3,31 +3,31 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 1
     %2 = %1;
-    %3 = p(%2) -> bb1;
+    %3 = invoke-direct $anon/.:p(%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad false
     %5 = %4;
-    %6 = p(%5) -> bb2;
+    %6 = invoke-direct $anon/.:p(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad hello
-    %8 = p(%7) -> bb3;
+    %8 = invoke-direct $anon/.:p(%7) -> bb3;
   }
   bb3 {
     %9 = ConstantLoad this is a long string
-    %10 = p(%9) -> bb4;
+    %10 = invoke-direct $anon/.:p(%9) -> bb4;
   }
   bb4 {
     %11 = ConstantLoad 9223372036854775807
     %12 = %11;
-    %13 = p(%12) -> bb5;
+    %13 = invoke-direct $anon/.:p(%12) -> bb5;
   }
   bb5 {
     %14 = ConstantLoad 9223372036854775807
     %15 = - %14;
     %16 = %15;
-    %17 = p(%16) -> bb6;
+    %17 = invoke-direct $anon/.:p(%16) -> bb6;
   }
   bb6 {
     %18 = ConstantLoad 1
@@ -35,12 +35,12 @@ main() -> nil{
     %20 = ConstantLoad 2
     %21 = newArray [any...][%20]{%18, %19}
     list = %21;
-    %23 = p(list) -> bb7;
+    %23 = invoke-direct $anon/.:p(list) -> bb7;
   }
   bb7 {
     %24 = newMap {| any... |}{}
     mapping = %24;
-    %26 = p(mapping) -> bb8;
+    %26 = invoke-direct $anon/.:p(mapping) -> bb8;
   }
   bb8 {
     return;
@@ -54,7 +54,7 @@ p(any) -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad boolean
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -68,7 +68,7 @@ p(any) -> nil{
   bb4 {
     PushScopeFrame 2
     %0 = ConstantLoad int
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -82,7 +82,7 @@ p(any) -> nil{
   bb7 {
     PushScopeFrame 2
     %0 = ConstantLoad string
-    %1 = println(%0) -> bb8;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb8;
   }
   bb8 {
     PopScopeFrame
@@ -96,7 +96,7 @@ p(any) -> nil{
   bb10 {
     PushScopeFrame 2
     %0 = ConstantLoad array
-    %1 = println(%0) -> bb11;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb11;
   }
   bb11 {
     PopScopeFrame
@@ -110,7 +110,7 @@ p(any) -> nil{
   bb13 {
     PushScopeFrame 2
     %0 = ConstantLoad map
-    %1 = println(%0) -> bb14;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb14;
   }
   bb14 {
     PopScopeFrame

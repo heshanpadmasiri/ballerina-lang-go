@@ -6,12 +6,12 @@ guarded(int,boolean) -> nil{
   }
   bb1 {
     %4 = ConstantLoad after
-    %5 = println(%4) -> bb6;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb6;
   }
   bb2 {
     PushScopeFrame 2
     %0 = ConstantLoad guarded
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb3 {
     GOTO bb1;
@@ -68,7 +68,7 @@ side(string) -> boolean{
   bb0 {
     %3 = ConstantLoad guard 
     %2 = + %3 s;
-    %4 = println(%2) -> bb1;
+    %4 = invoke-direct ballerina/io:println(%2) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad true
@@ -167,18 +167,18 @@ checkGuard(int) -> nil|error{
   }
   bb1 {
     %6 = ConstantLoad check after
-    %7 = println(%6) -> bb10;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb10;
   }
   bb2 {
     PushScopeFrame 2
     %0 = ConstantLoad check body
-    %1 = println(%0) -> bb9;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb9;
   }
   bb3 {
     GOTO bb1;
   }
   bb4 {
-    %4 = failingGuard() -> bb5;
+    %4 = invoke-direct $anon/.:failingGuard() -> bb5;
   }
   bb5 {
     %5 = %4 is error
@@ -218,7 +218,7 @@ shortCircuit(int,boolean) -> nil{
   bb2 {
     PushScopeFrame 2
     %0 = ConstantLoad short body
-    %1 = println(%0) -> bb8;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb8;
   }
   bb3 {
     GOTO bb9;
@@ -229,7 +229,7 @@ shortCircuit(int,boolean) -> nil{
   }
   bb5 {
     %9 = ConstantLoad short
-    %10 = side(%9) -> bb7;
+    %10 = invoke-direct $anon/.:side(%9) -> bb7;
   }
   bb6 {
     %8 ? bb2 : bb3;
@@ -245,7 +245,7 @@ shortCircuit(int,boolean) -> nil{
   bb9 {
     PushScopeFrame 2
     %0 = ConstantLoad short default
-    %1 = println(%0) -> bb10;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb10;
   }
   bb10 {
     PopScopeFrame
@@ -258,51 +258,51 @@ main() -> nil{
     %2 = %1;
     %3 = ConstantLoad true
     %4 = %3;
-    %5 = guarded(%2,%4) -> bb1;
+    %5 = invoke-direct $anon/.:guarded(%2,%4) -> bb1;
   }
   bb1 {
     %6 = ConstantLoad 1
     %7 = %6;
     %8 = ConstantLoad false
     %9 = %8;
-    %10 = guarded(%7,%9) -> bb2;
+    %10 = invoke-direct $anon/.:guarded(%7,%9) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad 1
     %12 = %11;
     %13 = ConstantLoad true
     %14 = %13;
-    %15 = guardedThenConst(%12,%14) -> bb3;
+    %15 = invoke-direct $anon/.:guardedThenConst(%12,%14) -> bb3;
   }
   bb3 {
-    %16 = println(%15) -> bb4;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb4;
   }
   bb4 {
     %17 = ConstantLoad 1
     %18 = %17;
     %19 = ConstantLoad false
     %20 = %19;
-    %21 = guardedThenConst(%18,%20) -> bb5;
+    %21 = invoke-direct $anon/.:guardedThenConst(%18,%20) -> bb5;
   }
   bb5 {
-    %22 = println(%21) -> bb6;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb6;
   }
   bb6 {
     %23 = ConstantLoad 2
     %24 = %23;
     %25 = ConstantLoad false
     %26 = %25;
-    %27 = guardedThenConst(%24,%26) -> bb7;
+    %27 = invoke-direct $anon/.:guardedThenConst(%24,%26) -> bb7;
   }
   bb7 {
-    %28 = println(%27) -> bb8;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb8;
   }
   bb8 {
     %29 = ConstantLoad 1
     %30 = %29;
     %31 = ConstantLoad true
     %32 = %31;
-    %33 = guardThenDefault(%30,%32) -> bb9;
+    %33 = invoke-direct $anon/.:guardThenDefault(%30,%32) -> bb9;
   }
   bb9 {
     %34 = %33;
@@ -310,18 +310,18 @@ main() -> nil{
     %36 = %35;
     %37 = ConstantLoad false
     %38 = %37;
-    %39 = guardThenDefault(%36,%38) -> bb10;
+    %39 = invoke-direct $anon/.:guardThenDefault(%36,%38) -> bb10;
   }
   bb10 {
     %40 = %39;
-    %41 = println(%34,%40) -> bb11;
+    %41 = invoke-direct ballerina/io:println(%34,%40) -> bb11;
   }
   bb11 {
     %42 = ConstantLoad true
     %43 = %42;
     %44 = ConstantLoad true
     %45 = %44;
-    %46 = guardedExhaustive(%43,%45) -> bb12;
+    %46 = invoke-direct $anon/.:guardedExhaustive(%43,%45) -> bb12;
   }
   bb12 {
     %47 = %46;
@@ -329,7 +329,7 @@ main() -> nil{
     %49 = %48;
     %50 = ConstantLoad false
     %51 = %50;
-    %52 = guardedExhaustive(%49,%51) -> bb13;
+    %52 = invoke-direct $anon/.:guardedExhaustive(%49,%51) -> bb13;
   }
   bb13 {
     %53 = %52;
@@ -337,43 +337,43 @@ main() -> nil{
     %55 = %54;
     %56 = ConstantLoad true
     %57 = %56;
-    %58 = guardedExhaustive(%55,%57) -> bb14;
+    %58 = invoke-direct $anon/.:guardedExhaustive(%55,%57) -> bb14;
   }
   bb14 {
     %59 = %58;
-    %60 = println(%47,%53,%59) -> bb15;
+    %60 = invoke-direct ballerina/io:println(%47,%53,%59) -> bb15;
   }
   bb15 {
     %61 = ConstantLoad 1
     %62 = %61;
-    %63 = checkGuard(%62) -> bb16;
+    %63 = invoke-direct $anon/.:checkGuard(%62) -> bb16;
   }
   bb16 {
     e = %63;
     %65 = e is error
     %66 = %65;
-    %67 = println(%66) -> bb17;
+    %67 = invoke-direct ballerina/io:println(%66) -> bb17;
   }
   bb17 {
     %68 = ConstantLoad 1
     %69 = %68;
     %70 = ConstantLoad false
     %71 = %70;
-    %72 = shortCircuit(%69,%71) -> bb18;
+    %72 = invoke-direct $anon/.:shortCircuit(%69,%71) -> bb18;
   }
   bb18 {
     %73 = ConstantLoad 3
     %74 = %73;
     %75 = ConstantLoad true
     %76 = %75;
-    %77 = shortCircuit(%74,%76) -> bb19;
+    %77 = invoke-direct $anon/.:shortCircuit(%74,%76) -> bb19;
   }
   bb19 {
     %78 = ConstantLoad 2
     %79 = %78;
     %80 = ConstantLoad true
     %81 = %80;
-    %82 = shortCircuit(%79,%81) -> bb20;
+    %82 = invoke-direct $anon/.:shortCircuit(%79,%81) -> bb20;
   }
   bb20 {
     return;

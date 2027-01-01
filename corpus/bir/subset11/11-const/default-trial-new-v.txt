@@ -38,7 +38,7 @@ main() -> nil{
     %1 = ConstantLoad v
     %0 = (1, h)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -68,7 +68,7 @@ $default$2() -> isolated object { int v }|isolated object { string s }{
   bb0 {
     %1 = newObject $anon/.:C
     %2 = newMap {| i: nil|{| h: isolated object { int v }|isolated object { string s }, never... |}, x: int, never... |}{} defaults{i=$anon/.:$default$0, x=$anon/.:$default$1}
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:C.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil

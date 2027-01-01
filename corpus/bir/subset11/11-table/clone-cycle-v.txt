@@ -21,7 +21,7 @@ main() -> nil{
   }
   bb2 {
     PushScopeFrame 6
-    %0 = clone((1, t)) -> bb3;
+    %0 = invoke-direct ballerina/lang.value:clone((1, t)) -> bb3;
   }
   bb3 {
     c = %0;
@@ -37,14 +37,14 @@ main() -> nil{
     %1 = (1, cn)[%2];
     %0 = === %1 (1, c);
     %3 = %0;
-    %4 = println(%3) -> bb5;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb5;
   }
   bb5 {
     %7 = ConstantLoad next
     %6 = (1, cn)[%7];
     %5 = === %6 (2, t);
     %8 = %5;
-    %9 = println(%8) -> bb6;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb6;
   }
   bb6 {
     PopScopeFrame
@@ -54,7 +54,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = == (1, c) (2, t);
     %1 = %0;
-    %2 = println(%1) -> bb8;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb8;
   }
   bb8 {
     PopScopeFrame

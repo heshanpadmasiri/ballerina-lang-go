@@ -3,7 +3,7 @@ produce(string,boolean) -> error|{| x: int, y: int, never... |}{
   bb0 {
     %4 = ConstantLoad eval 
     %3 = + %4 tag;
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     bad ? bb2 : bb3;
@@ -40,7 +40,7 @@ checkedSpread(boolean) -> error|{| x: int, y: int, z: int, never... |}{
   bb0 {
     %3 = ConstantLoad check
     %4 = bad;
-    %5 = produce(%3,%4) -> bb1;
+    %5 = invoke-direct $anon/.:produce(%3,%4) -> bb1;
   }
   bb1 {
     %6 = %5 is error
@@ -79,7 +79,7 @@ checkedArgs(boolean) -> int|error{
   bb0 {
     %3 = ConstantLoad A
     %4 = bad;
-    %5 = produce(%3,%4) -> bb1;
+    %5 = invoke-direct $anon/.:produce(%3,%4) -> bb1;
   }
   bb1 {
     %6 = %5 is error
@@ -100,7 +100,7 @@ checkedArgs(boolean) -> int|error{
     %11 = ConstantLoad B
     %12 = ConstantLoad false
     %13 = %12;
-    %14 = produce(%11,%13) -> bb5;
+    %14 = invoke-direct $anon/.:produce(%11,%13) -> bb5;
   }
   bb5 {
     %15 = %14 is error
@@ -118,7 +118,7 @@ checkedArgs(boolean) -> int|error{
     %16 = ConstantLoad z
     %17 = ConstantLoad 3
     %18 = newMap {| x: int, y: int, z: int, never... |}{...%10, %16=%17}
-    %19 = sink(%9,%18) -> bb9;
+    %19 = invoke-direct $anon/.:sink(%9,%18) -> bb9;
   }
   bb9 {
     %0 = %19;
@@ -129,40 +129,40 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad false
     %2 = %1;
-    %3 = checkedSpread(%2) -> bb1;
+    %3 = invoke-direct $anon/.:checkedSpread(%2) -> bb1;
   }
   bb1 {
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     %5 = ConstantLoad true
     %6 = %5;
-    %7 = checkedSpread(%6) -> bb3;
+    %7 = invoke-direct $anon/.:checkedSpread(%6) -> bb3;
   }
   bb3 {
     failed = %7;
     %9 = failed is error
     %10 = %9;
-    %11 = println(%10) -> bb4;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad false
     %13 = %12;
-    %14 = checkedArgs(%13) -> bb5;
+    %14 = invoke-direct $anon/.:checkedArgs(%13) -> bb5;
   }
   bb5 {
-    %15 = println(%14) -> bb6;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb6;
   }
   bb6 {
     %16 = ConstantLoad true
     %17 = %16;
-    %18 = checkedArgs(%17) -> bb7;
+    %18 = invoke-direct $anon/.:checkedArgs(%17) -> bb7;
   }
   bb7 {
     failedArgs = %18;
     %20 = failedArgs is error
     %21 = %20;
-    %22 = println(%21) -> bb8;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb8;
   }
   bb8 {
     GOTO bb9;
@@ -171,7 +171,7 @@ main() -> nil{
     %25 = ConstantLoad trap
     %26 = ConstantLoad true
     %27 = %26;
-    %28 = produce(%25,%27) -> bb10;
+    %28 = invoke-direct $anon/.:produce(%25,%27) -> bb10;
   }
   bb10 {
     %29 = %28 is error
@@ -195,13 +195,13 @@ main() -> nil{
     trapped = %23;
     %34 = trapped is error
     %35 = %34;
-    %36 = println(%35) -> bb15;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb15;
   }
   bb15 {
     GOTO bb16;
   }
   bb16 {
-    %38 = panicking() -> bb17;
+    %38 = invoke-direct $anon/.:panicking() -> bb17;
   }
   bb17 {
     %39 = ConstantLoad z
@@ -214,7 +214,7 @@ main() -> nil{
     trappedPanic = %37;
     %43 = trappedPanic is error
     %44 = %43;
-    %45 = println(%44) -> bb19;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb19;
   }
   bb19 {
     GOTO bb20;
@@ -223,7 +223,7 @@ main() -> nil{
     %48 = ConstantLoad ok
     %49 = ConstantLoad false
     %50 = %49;
-    %51 = produce(%48,%50) -> bb21;
+    %51 = invoke-direct $anon/.:produce(%48,%50) -> bb21;
   }
   bb21 {
     %52 = %51 is error
@@ -245,7 +245,7 @@ main() -> nil{
   }
   bb25 {
     trappedOk = %46;
-    %57 = println(trappedOk) -> bb26;
+    %57 = invoke-direct ballerina/io:println(trappedOk) -> bb26;
   }
   bb26 {
     GOTO bb27;
@@ -254,7 +254,7 @@ main() -> nil{
     %60 = ConstantLoad arg
     %61 = ConstantLoad true
     %62 = %61;
-    %63 = produce(%60,%62) -> bb28;
+    %63 = invoke-direct $anon/.:produce(%60,%62) -> bb28;
   }
   bb28 {
     %64 = %63 is error
@@ -278,7 +278,7 @@ main() -> nil{
     %72 = ConstantLoad z
     %73 = ConstantLoad 0
     %74 = newMap {| x: int, y: int, z: int, never... |}{%68=%69, %70=%71, %72=%73}
-    %75 = sink(%67,%74) -> bb32;
+    %75 = invoke-direct $anon/.:sink(%67,%74) -> bb32;
   }
   bb32 {
     %58 = %75;
@@ -288,7 +288,7 @@ main() -> nil{
     trappedArg = %58;
     %77 = trappedArg is error
     %78 = %77;
-    %79 = println(%78) -> bb34;
+    %79 = invoke-direct ballerina/io:println(%78) -> bb34;
   }
   bb34 {
     return;

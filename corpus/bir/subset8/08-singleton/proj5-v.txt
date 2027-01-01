@@ -14,7 +14,7 @@ main() -> nil{
     xy = %10;
     %12 = p[xy];
     x = %12;
-    %14 = println(x) -> bb1;
+    %14 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
     %15 = ConstantLoad x
@@ -28,7 +28,7 @@ main() -> nil{
     p = point;
     %23 = p[xy];
     y = %23;
-    %25 = println(y) -> bb2;
+    %25 = invoke-direct ballerina/io:println(y) -> bb2;
   }
   bb2 {
     return;

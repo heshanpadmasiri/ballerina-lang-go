@@ -14,7 +14,7 @@ main() -> nil{
     %5 = newMap {| string... |}{%1=%2, %3=%4}
     %6 = newXMLElement("foo:f", namespace="https:foo/bar", %0, (), %5)
     elem = %6;
-    %8 = println(elem) -> bb2;
+    %8 = invoke-direct ballerina/io:println(elem) -> bb2;
   }
   bb2 {
     PopScopeFrame

@@ -8,7 +8,7 @@ total(int,int,[int...]...) -> int{
     $desugar$0 = rest;
     %9 = ConstantLoad 0
     $desugar$1 = %9;
-    %11 = length($desugar$0) -> bb1;
+    %11 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %11;
@@ -57,7 +57,7 @@ main() -> nil{
     %12 = <function(int, int, int...) returns int>(fn)
     %13 = newMap {| x: boolean|function(int, int, int...) returns int, never... |}{%9=%12}
     cast = %13;
-    %15 = println(tested) -> bb1;
+    %15 = invoke-direct ballerina/io:println(tested) -> bb1;
   }
   bb1 {
     %16 = cast is {| x: boolean|function(int, int, int...) returns int, never... |}
@@ -83,11 +83,11 @@ main() -> nil{
     %3 = %2;
     %4 = ConstantLoad 3
     %5 = %4;
-    %6 = (1, x)(%1,%3,%5) -> bb4;
+    %6 = invoke-indirect (1, x)(%1,%3,%5) -> bb4;
   }
   bb4 {
     %7 = %6;
-    %8 = println(%7) -> bb5;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb5;
   }
   bb5 {
     PopScopeFrame

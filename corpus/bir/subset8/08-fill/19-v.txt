@@ -4,7 +4,7 @@ main() -> nil{
     %1 = ConstantLoad 0
     %2 = newArray [[int, int, int, never...]...][%1]{}
     a = %2;
-    %4 = println(a) -> bb1;
+    %4 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     %5 = ConstantLoad 1
@@ -14,7 +14,7 @@ main() -> nil{
     %9 = newArray [int, int, int, never...][%8]{%5, %6, %7}
     %10 = ConstantLoad 1
     a[%10] = %9;
-    %11 = println(a) -> bb2;
+    %11 = invoke-direct ballerina/io:println(a) -> bb2;
   }
   bb2 {
     %12 = ConstantLoad 0
@@ -35,13 +35,13 @@ main() -> nil{
     %27 = ConstantLoad 3
     %28 = newArray [[int, int, int, never...], [int, int, int, never...], [int, int, int, never...], never...][%27]{%16, %21, %26}
     b = %28;
-    %30 = println(b) -> bb3;
+    %30 = invoke-direct ballerina/io:println(b) -> bb3;
   }
   bb3 {
     %31 = ConstantLoad 0
     %32 = newArray [[string, int, int, never...]...][%31]{}
     x = %32;
-    %34 = println(x) -> bb4;
+    %34 = invoke-direct ballerina/io:println(x) -> bb4;
   }
   bb4 {
     %35 = ConstantLoad a
@@ -51,7 +51,7 @@ main() -> nil{
     %39 = newArray [string, int, int, never...][%38]{%35, %36, %37}
     %40 = ConstantLoad 1
     x[%40] = %39;
-    %41 = println(x) -> bb5;
+    %41 = invoke-direct ballerina/io:println(x) -> bb5;
   }
   bb5 {
     %42 = ConstantLoad 
@@ -72,7 +72,7 @@ main() -> nil{
     %57 = ConstantLoad 3
     %58 = newArray [[string, int, int, never...], [string, int, int, never...], [string, int, int, never...], never...][%57]{%46, %51, %56}
     y = %58;
-    %60 = println(y) -> bb6;
+    %60 = invoke-direct ballerina/io:println(y) -> bb6;
   }
   bb6 {
     return;

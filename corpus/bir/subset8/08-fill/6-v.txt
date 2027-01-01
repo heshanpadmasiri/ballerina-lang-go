@@ -10,7 +10,7 @@ main() -> nil{
     %7 = newArray [int...][%6]{%4, %5}
     %8 = ConstantLoad 3
     a[%8] = %7;
-    %9 = println(a) -> bb1;
+    %9 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     return;

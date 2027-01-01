@@ -123,7 +123,7 @@ func (r *Registry) GetModuleByName(orgName, moduleName string) *BIRModule {
 }
 
 func (r *Registry) RegisterExternFunction(orgName string, moduleName string, funcName string, impl extern.NativeFunc) {
-	r.registerNative(orgName+"/"+moduleName+":"+funcName, impl)
+	r.registerNative(bir.QualifiedName{Org: orgName, Module: moduleName, Name: funcName}.String(), impl)
 }
 
 // Class returns the class with a lookup key, or nil if there is none.

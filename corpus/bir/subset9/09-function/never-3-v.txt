@@ -34,7 +34,7 @@ main() -> nil{
   bb1 {
     %2 = ConstantLoad 10
     %3 = %2;
-    %4 = foo(%3) -> bb2;
+    %4 = invoke-direct $anon/.:foo(%3) -> bb2;
   }
   bb2 {
     %1 = %4;
@@ -42,7 +42,7 @@ main() -> nil{
   }
   bb3 {
     e = %1;
-    %6 = println(e) -> bb4;
+    %6 = invoke-direct ballerina/io:println(e) -> bb4;
   }
   bb4 {
     return;
