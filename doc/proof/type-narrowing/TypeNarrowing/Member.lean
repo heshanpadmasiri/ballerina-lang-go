@@ -42,6 +42,24 @@ def cellTy (mutable : Bool) (T : Ty Val) : CellTy Val
   | .absent => False
   | .ro w => T w
   | .rw I => mutable = true ∧ ∀ w, I w → T w
+  | .opt _ => False
+
+/-- The cells of a member that need not be there: a member of a list past the fixed ones, a member of a map, an
+optional field. The member can be missing, and a mutable one can come and go. -/
+def cellTyOpt (mutable : Bool) (T : Ty Val) : CellTy Val
+  | .absent => True
+  | .ro w => T w
+  | .rw I => mutable = true ∧ ∀ w, I w → T w
+  | .opt I => mutable = true ∧ ∀ w, I w → T w
+
+/-- A value within a value of the member type is of the member type. -/
+theorem cellTy_closed (m : Bool) (T : Ty Val) {c c' : Cell Val} (h : cellTy m T c) (hw : c'.within c) :
+    cellTy m T c' := by
+  cases c <;> cases c' <;> simp_all [cellTy, Cell.within]
+
+theorem cellTyOpt_closed (m : Bool) (T : Ty Val) {c c' : Cell Val} (h : cellTyOpt m T c) (hw : c'.within c) :
+    cellTyOpt m T c' := by
+  cases c <;> cases c' <;> simp_all [cellTyOpt, Cell.within]
 
 /-- A list or mapping atom: a cell type for each member. -/
 abbrev Atom (Val : Type) : Type := Nat → CellTy Val
@@ -153,19 +171,61 @@ theorem memProj_exact {W : World Val} {T : Ty Val} {ps : List (Path Val)} (h : R
 
 /-- No value of the type can take a write to the member `k`. -/
 def memberImmutable (ps : List (Path Val)) (k : Nat) : Prop :=
-  ∀ p, p ∈ ps → ∀ T, ¬ cellProj p.pos p.neg k (.rw T)
+  ∀ p, p ∈ ps → ∀ c, c.writable → ¬ cellProj p.pos p.neg k c
 
 /-- This is the condition under which the rules reject a write. A path with no values does not count. -/
 theorem memberImmutable_exact {W : World Val} {T : Ty Val} {ps : List (Path Val)} (h : Represents W T ps) (k : Nat) :
-    memberImmutable ps k ↔ ¬ ∃ v I, T v ∧ W.cell v k = .rw I := by
+    memberImmutable ps k ↔ ¬ ∃ v, T v ∧ (W.cell v k).writable := by
   constructor
-  · rintro hi ⟨v, I, hv, hc⟩
+  · rintro hi ⟨v, hv, hc⟩
     obtain ⟨p, hp, hf⟩ := h.1 v hv
-    exact hi p hp I ((cellProj_exact _ _ _ _).2 ⟨_, hf, hc⟩)
-  · intro hn p hp I hc
+    exact hi p hp _ hc ((cellProj_exact _ _ _ _).2 ⟨_, hf, rfl⟩)
+  · intro hn p hp c hw hc
     obtain ⟨f, hf, hk⟩ := (cellProj_exact _ _ _ _).1 hc
     obtain ⟨v, hv, rfl⟩ := h.2 p hp f hf
-    exact hn ⟨v, I, hv, hk⟩
+    exact hn ⟨v, hv, hk ▸ hw⟩
+
+/-- Some value of the type can lack a member at the keys `K`, so a read that gives nil for a missing member can give
+nil. -/
+def memMissing (ps : List (Path Val)) (K : Nat → Prop) : Prop :=
+  ∃ p, p ∈ ps ∧ ∃ k c, K k ∧ cellProj p.pos p.neg k c ∧ c.missing
+
+theorem memMissing_exact {W : World Val} {T : Ty Val} {ps : List (Path Val)} (h : Represents W T ps)
+    (K : Nat → Prop) : memMissing ps K ↔ ∃ v k, T v ∧ K k ∧ (W.cell v k).missing := by
+  constructor
+  · rintro ⟨p, hp, k, c, hk, hc, hm⟩
+    obtain ⟨f, hf, rfl⟩ := (cellProj_exact _ _ _ _).1 hc
+    obtain ⟨v, hv, rfl⟩ := h.2 p hp f hf
+    exact ⟨v, k, hv, hk, hm⟩
+  · rintro ⟨v, k, hv, hk, hm⟩
+    obtain ⟨p, hp, hf⟩ := h.1 v hv
+    exact ⟨p, hp, k, _, hk, (cellProj_exact _ _ _ _).2 ⟨_, hf, rfl⟩, hm⟩
+
+/-! ## The difference of a mutable type -/
+
+/-- The atom is a type that can be written: with a shape it has every shape within it. -/
+def Atom.Closed (A : Atom Val) : Prop := ∀ k c c', A k c → c'.within c → A k c'
+
+/-- The shapes within `f`. This is the atom of a list or mapping type all of whose members are mutable, with `f` its
+widest shape: each member mutable with the whole member type as its inherent type, and those past the fixed members
+of a list, or not required in a mapping, free to be missing. -/
+def Atom.below (f : Shape Val) : Atom Val := fun k c => c.within (f k)
+
+/-- Excluding types from a type whose members are all mutable leaves, as far as any type that can be written can tell,
+either nothing or everything. A value with the widest inherent type is in an excluded type only if the whole type is,
+and it is in every type the difference is a subtype of. So a failed test of such a value against a narrower type, or
+one with other lengths, removes nothing: not a member type, and not a length. -/
+theorem mutable_diff_subtype (f₀ : Shape Val) (Ns : List (Atom Val)) (Q : Atom Val)
+    (hN : ∀ N, N ∈ Ns → N.Closed) (hQ : Q.Closed) :
+    (∀ f, Path.has ⟨Atom.below f₀, Ns⟩ f → Q.has f) ↔ (∃ N, N ∈ Ns ∧ N.has f₀) ∨ Q.has f₀ := by
+  constructor
+  · intro h
+    by_cases hex : ∃ N, N ∈ Ns ∧ N.has f₀
+    · exact Or.inl hex
+    · exact Or.inr (h f₀ ⟨fun k => Cell.within_refl _, fun N hM hf => hex ⟨N, hM, hf⟩⟩)
+  · rintro (⟨N, hM, hf⟩ | hq) f hp
+    · exact absurd (fun k => hN N hM k _ _ (hf k) (hp.1 k)) (hp.2 N hM)
+    · exact fun k => hQ k _ _ (hq k) (hp.1 k)
 
 /-- Taking a cell type out of a mutable member leaves what the member can hold as it was, if it leaves anything
 mutable: the inherent type can be all of `T`, and then the member can hold all of `T`. -/
@@ -177,6 +237,7 @@ theorem mutable_diff_holds {m : Bool} {T U : Ty Val} (h : ¬ cellTy m U (.rw T))
     | absent => exact hw.elim
     | ro v => cases hw; exact hc
     | rw I => exact hc.2 w hw
+    | opt I => exact hc.elim
   · intro hw
     exact ⟨.rw T, ⟨by simp [cellTy], h⟩, hw⟩
 
@@ -189,6 +250,7 @@ theorem immutable_diff_holds {m : Bool} {T U : Ty Val} (w : Val) :
     | absent => exact hw.elim
     | ro v => cases hw; exact ⟨hc, hn⟩
     | rw I => exact absurd hc.1 (by simp)
+    | opt I => exact hc.elim
   · intro hw
     exact ⟨.ro w, hw, rfl⟩
 

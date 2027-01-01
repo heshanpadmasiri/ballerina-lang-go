@@ -20,7 +20,8 @@ under the License.
 # Values, types, stores and static states
 
 A type is a set of values. A value has members, and each member is a cell: it is either fixed for good, or open and
-then only its inherent type is fixed. What `v is U`, `v == c`, a member read, a member write and a call do is defined
+then only its inherent type is fixed. An open member of a list that can grow, of a map, or of an optional field need
+not be there. What `v is U`, `v == c`, a member read, a member write and a call do is defined
 from the cells (`World`), so that membership in a type is a consequence of them and not an assumption.
 
 A store gives each variable its value, or nothing when it has none yet. A static state gives each variable the
@@ -63,6 +64,10 @@ inductive Cell (Val : Type) where
   | ro (w : Val)
   /-- A mutable member: it may hold any value of `T` at any time. `T` is its inherent type and never changes. -/
   | rw (T : Ty Val)
+  /-- A mutable member that need not be there: a member of a list past its fixed ones, a member of a map, an optional
+  field. It may hold any value of `T` at any time, and at any time it may be missing. So neither the length of such a
+  list nor the keys of such a mapping are part of its inherent type. -/
+  | opt (T : Ty Val)
 
 namespace Cell
 
@@ -73,18 +78,37 @@ def holds : Cell Val → Val → Prop
   | absent, _ => False
   | ro w, v => v = w
   | rw T, v => T v
+  | opt T, v => T v
+
+/-- A read can find no member. -/
+def missing : Cell Val → Prop
+  | absent | opt _ => True
+  | _ => False
+
+/-- A write can succeed. -/
+def writable : Cell Val → Prop
+  | rw _ | opt _ => True
+  | _ => False
 
 /-- The cell `a` is within the cell `b`. An immutable member is within another only if it is the same value. A
-mutable member holds what its inherent type allows. -/
+mutable member holds what its inherent type allows. A member that must be there is within one that need not be, and
+not the other way round: a list that can grow is not within a list of a fixed length, whatever its length is now. -/
 def within : Cell Val → Cell Val → Prop
   | absent, absent => True
+  | absent, opt _ => True
   | ro w, ro w' => w = w'
   | ro w, rw T => T w
+  | ro w, opt T => T w
   | rw T, rw T' => ∀ v, T v → T' v
+  | rw T, opt T' => ∀ v, T v → T' v
+  | opt T, opt T' => ∀ v, T v → T' v
   | _, _ => False
 
 theorem within_refl (c : Cell Val) : within c c := by
   cases c <;> simp [within]
+
+theorem within_trans {a b c : Cell Val} (h₁ : within a b) (h₂ : within b c) : within a c := by
+  cases a <;> cases b <;> cases c <;> simp_all [within]
 
 end Cell
 
@@ -101,7 +125,7 @@ structure World (Val : Type) where
   built : Val → Nat → Ty Val
   /-- The value belongs to `readonly`. -/
   immut : Val → Prop
-  immut_cell : ∀ v k T, immut v → cell v k ≠ .rw T
+  immut_cell : ∀ v k, immut v → ¬ (cell v k).writable
   /-- The arguments a function value accepts. -/
   accepts : Val → Ty Val
   /-- `v == c` can be true. It compares the members `v` has at that time. -/

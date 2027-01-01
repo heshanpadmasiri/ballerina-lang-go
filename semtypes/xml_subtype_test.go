@@ -18,8 +18,7 @@ package semtypes
 
 import "testing"
 
-// XML assignability currently cannot distinguish sequence-only BDDs from
-// singleton types. Check the projected primitives and sequence directly.
+// The member type has no sequence of its own, so check the projected primitives and sequence directly.
 func TestXMLMemberType(t *testing.T) {
 	t.Parallel()
 

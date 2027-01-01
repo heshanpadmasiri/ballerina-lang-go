@@ -76,21 +76,18 @@ func XMLSequence(constituentType SemType) SemType {
 	return createXmlSemtype(xmlSt)
 }
 
+// xmlItems is the type of the items of any XML value. It is not all of xml: a sequence of two items is not an item.
+var xmlItems = Union(Union(XMLElement, XMLComment), Union(XMLProcessingInstruction, XMLText))
+
 func XMLItemType(t SemType) SemType {
-	if !IsSubtypeSimple(t, XML) {
+	if !IsSubtypeSimple(t, XML) || IsNever(t) {
 		return Never
 	}
-	if t.some() == 0 {
-		return t
+	xmlSt, ok := getComplexSubtypeData(t, btXML).(*xmlSubtype)
+	if !ok {
+		return xmlItems
 	}
-	xmlSt := getComplexSubtypeData(t, btXML)
-	if allOrNothing, ok := xmlSt.(allOrNothingSubtype); ok {
-		if allOrNothing.IsAllSubtype() {
-			return XML
-		}
-		return Never
-	}
-	bits := xmlSt.(*xmlSubtype).Primitives &^ xmlPrimitiveNever
+	bits := xmlMemberKinds(xmlSt)
 	var itemTy = Never
 	if bits&(xmlPrimitiveElementReadonly|xmlPrimitiveElementRw) != 0 {
 		itemTy = Union(itemTy, XMLElement)
@@ -117,25 +114,32 @@ func XMLMemberType(receiver SemType) SemType {
 		}
 		return Never
 	case *xmlSubtype:
-		primitives := subtype.Primitives
-		if !isNothing(subtype.Sequence) {
-			for kinds := xmlPrimitiveSingleton; kinds != 0; kinds = (kinds - 1) & xmlPrimitiveSingleton {
-				// Adjacent text items coalesce, so a sequence with only text is a singleton.
-				if kinds == xmlPrimitiveText || kinds&^primitives == 0 {
-					continue
-				}
-				if xmlSequenceAllowsKinds(subtype.Sequence, kinds) {
-					primitives |= kinds
-				}
-			}
-		}
-		if primitives == 0 {
+		primitives := xmlMemberKinds(subtype)
+		if primitives == 0 && subtype.Primitives == 0 {
 			return Never
 		}
 		return xmlSingleton(primitives | xmlPrimitiveNever)
 	default:
 		panic("unexpected XML subtype data")
 	}
+}
+
+// xmlMemberKinds returns the kinds of the items of the values of subtype: its singletons, and the items of its
+// sequences of two or more.
+func xmlMemberKinds(subtype *xmlSubtype) int {
+	primitives := subtype.Primitives & xmlPrimitiveSingleton
+	if !isNothing(subtype.Sequence) {
+		for kinds := xmlPrimitiveSingleton; kinds != 0; kinds = (kinds - 1) & xmlPrimitiveSingleton {
+			// Adjacent text items coalesce, so a sequence with only text is a singleton.
+			if kinds == xmlPrimitiveText || kinds&^primitives == 0 {
+				continue
+			}
+			if xmlSequenceAllowsKinds(subtype.Sequence, kinds) {
+				primitives |= kinds
+			}
+		}
+	}
+	return primitives
 }
 
 func xmlSequenceAllowsKinds(sequence bdd, kinds int) bool {
@@ -155,6 +159,10 @@ func xmlSequenceAllowsKinds(sequence bdd, kinds int) bool {
 func makeXmlSequence(d *xmlSubtype) subtypeData {
 	primitives := (xmlPrimitiveNever | d.Primitives)
 	atom := (d.Primitives & xmlPrimitiveSingleton)
+	if atom == xmlPrimitiveSingleton {
+		// Sequences of items of any kind are all of xml.
+		return createAll()
+	}
 	sequence := bddUnion(bddAtom(new(createXMLRecAtom(atom))), d.Sequence)
 	return createXmlSubtype(primitives, sequence)
 }

@@ -39,7 +39,7 @@ covered by the same theorem.
 | | Definition |
 |---|---|
 | Type | A set of values, `Ty Val := Val → Prop`. `Val` is a parameter of the proof |
-| Values `κ.W` | A `World`: the basic type of each value, its members, and which values are equal, immutable or accepted by a function. A member is a `Cell`: absent, immutable with a fixed value (`ro w`), or mutable with an inherent type (`rw T`) |
+| Values `κ.W` | A `World`: the basic type of each value, its members, and which values are equal, immutable or accepted by a function. A member is a `Cell`: absent, immutable with a fixed value (`ro w`), mutable with an inherent type (`rw T`), or mutable and possibly missing (`opt T`): a list member past the fixed ones, a map member, an optional field |
 | `W.Within v' v` | `v'` is in the inherent type of `v`. An immutable member counts by its value and not by the type it was constructed with |
 | `W.Written U` | `U` can be written as a type descriptor: with a value it has everything in the inherent type of that value |
 | Declarations `κ` | The declared type `κ.D x` of each variable, the stable variables `κ.stable` (parameters, `final` variables and variables with no assignment but their initializer), the variable `κ.orig y` that the symbol `y` stands for, and the read-only difference `κ.rodiff` |
@@ -65,6 +65,16 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 - `x == c` compares the members the value has at that time. Equal immutable values are the same value. A mutable value
   can equal `c` and differ from it later.
 - A read of a mutable member gives any value of its inherent type. Only a mutable member can be written.
+- A member that need not be there (`opt T`) can be missing at any time, and can hold any value of `T` at any time. So
+  the length of a list that can grow, and the keys a map has, are not part of an inherent type. A list that can grow
+  is not within a list type of a fixed length, whatever its length is at the time of the test.
+- A read of a missing member panics (`member`: a list index, a required field) or gives nil (`memberOpt`: `m[k]` on a
+  map, `x?.f`).
+- A declaration makes a new variable each time it runs, so the body of a loop can declare a stable variable in every
+  iteration. An assignment cannot store to a stable variable that has a value.
+- `trap e` turns a panic in `e` into a value. What `e` did before the panic stays done.
+- A sequence of two or more XML items is a value of its own, and is not a single item of any kind. Text items next to
+  each other merge, so there is no such sequence of text alone (`Xml.lean`).
 - Operands are evaluated in source order, and an operator gets the values its operands had when they were evaluated.
 - Narrowing gives a variable a new symbol, and every rule that is not about types applies to the variable the symbol
   stands for.
@@ -72,7 +82,6 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 - An assignment to `x` stores a value of `κ.D x`.
 - A call runs code that is not known. It can assign any captured variable that is not stable, with a value of its
   declared type, and changes no other variable. A call of a function that returns `never` does not complete.
-- A stable variable is assigned only while it has no value.
 - An expression whose static type is a boolean singleton evaluates to that value (`known`).
 
 ## Runtime rules
@@ -82,8 +91,9 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 | `ref x T` | Completes when the value of `x` is in `T`, the static type of the reference. Otherwise leaves by `wrong` |
 | `isTest x U` | `tt` when the inherent type of the value of `x` is a subtype of `U`, `ff` otherwise |
 | `eqTest x c` | `tt` when the value of `x` equals `c`. `ff` when it does not, and for a mutable value also when it does |
-| `member x K T` | Reads a member of `x` at a key in `K`. Leaves by `wrong` when its value is not in `T` |
-| `write x k` | Completes when the member `k` is mutable, and can panic |
+| `member x K T` | Reads a member of `x` at a key in `K`. Leaves by `wrong` when its value is not in `T`, and panics when the member is missing |
+| `memberOpt x K T d` | The same, but a missing member gives `d`. Leaves by `wrong` when `d` is not in `T` |
+| `write x k` | Completes when the member `k` is mutable (`rw` or `opt`), and can panic |
 | `args x A` | Passes the function `x` an argument of `A`. Leaves by `wrong` when the function does not accept it |
 | `operand x T b` | Reads `x` at the type `T`, then evaluates `b`, and uses the value read |
 | `lateOperand x T b` | The same operation without a copy of `x`. Leaves by `wrong` when `b` changed `x` |
@@ -93,7 +103,9 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 | `other`, `value e` | Either outcome. `value e` evaluates `e` first and can panic |
 | `not`, `and`, `or`, `ifElse` | Short-circuit evaluation |
 | `seq a b` | `a`, then `b` when `a` completed |
-| `assign x e` | `e`, then any value of `κ.D x` is stored in `x` |
+| `assign x e` | `e`, then any value of `κ.D x` is stored in `x`. For a stable `x` only while it has no value |
+| `declare x e` | `e`, then any value of `κ.D x` is stored in `x`, whatever `x` held |
+| `trap e` | The outcome of `e`. A panic in `e` becomes either outcome, in the state the panic left |
 | `whileStmt caps e b` | No iteration, or one iteration and then the loop again |
 | `call e` | `e`, then any change to captured variables that are not stable. Can panic |
 | `callNever e` | `e`, then a panic. It never completes |
@@ -109,14 +121,15 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 |---|---|
 | `isTest x U` | `tt`: `nar x ∩ U`. `ff`: `nar x −ro U` |
 | `eqTest x c` | `tt`: the values of `nar x` that are `c` or are mutable and of its basic type. `ff`: `nar x −ro c` |
-| `member`, `write`, `args`, `fieldWrite`, `annot` | The state before it |
+| `member`, `memberOpt`, `write`, `args`, `fieldWrite`, `annot` | The state before it |
 | `operand x T b`, `lateOperand x T b` | The state after `b` |
 | `not a` | The outcomes of `a` swapped |
 | `and a b` | `tt`: the true outcome of `b` from the true outcome of `a`. `ff`: the false outcome of `a` `⊔` the false outcome of `b` |
 | `or a b` | Dual |
 | `known b e` | `bot` for the outcome that is not `b` |
 | `ifElse c a b` | `a` from the true outcome of `c` `⊔` `b` from the false outcome |
-| `assign x e` | After `e`, with `nar x := κ.D x` and `x` added to `asg` |
+| `assign x e`, `declare x e` | After `e`, with `nar x := κ.D x` and `x` added to `asg` |
+| `trap e` | `tt`, `ff`: the state after `e` `⊔` the `panic` exit of `e`. `panic`: `bot` |
 | `whileStmt caps e b` | With `S₀ := addCaps caps S` and `asg` empty: the false outcome of `e` from `S₀` `⊔` the `brk` exit of `b` `⊔` the `done` exit of `b`, with the `asg` of `S` added back |
 | `lambda caps L body` | `addCaps caps S` |
 | `call e` | The state after `e`. Captured variables already have their declared type in `eff` |
@@ -129,9 +142,11 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 - at `ref x T`: `S.eff κ x ⊆ T`;
 - at `isTest x U`: `U` is `Written`;
 - at `member x K T`: every member a value of `S.eff κ x` can have at a key in `K` is in `T`;
+- at `memberOpt x K T d`: the same, and `d` is in `T` when some value of `S.eff κ x` can lack a member at a key in
+  `K`;
 - at `write x k`: some value of `S.eff κ x` has a mutable member `k`;
 - at `args x A`: every function of `S.eff κ x` accepts every value of `A`;
-- at `operand x T b`: `S.eff κ x ⊆ T`. At `lateOperand x T b` also that `x` is stable or `b` is `Inert`, which means
+- at `operand x T b`: `S.eff κ x ⊆ T`. At `lateOperand x T b` also that `x` is stable and `b` does not declare it, or `b` is `Inert`, which means
   that it has only operators on variables and literals. The compiler generates the copy when neither holds;
 - at `fieldWrite y k locked`, when `y` stands for `self`: the field is not `final`, and there is a lock if the class
   is isolated;
@@ -143,7 +158,8 @@ These are built into `Run`, one rule each, and are the facts the proof rests on.
 - at `lambda caps L body`: the body is checked from `bodyStart κ L S`, where a stable variable of an enclosing
   function keeps its type and every other variable has its declared type.
 
-`foreach`, `match` and a query are built from these constructs in `Derived.lean`. A match clause is
+`foreach`, `match` and a query are built from these constructs in `Derived.lean`. The variable of a `foreach` and of a
+`from` clause is declared again for each member. A match clause is
 `ifElse (and p g) b rest`, with `p` its pattern, `g` its guard, `b` its body and `rest` the following clauses.
 When the matched expression is the variable `x`, a constant pattern is `eqTest x c` and the wildcard is `isTest x any`.
 Otherwise the pattern is `other` and narrows nothing. A query is a loop over the rows whose body skips a row that fails
@@ -162,6 +178,9 @@ the rules ask for.
 | `mutable_diff_holds`, `immutable_diff_holds` | Taking a cell type out of a mutable member leaves all it can hold. Taking it out of an immutable one leaves the plain difference |
 | `cellProj_same` | Members no atom tells apart have the same projection, so samples stand for all |
 | `memberImmutable_exact` | A member counts as immutable when no value of the type can take a write to it. A path with no values does not count |
+| `memMissing_exact` | A read can find no member exactly when the projection of some path has a cell that can be missing |
+| `mutable_diff_subtype` | Excluding types from a list or mapping type whose members are all mutable leaves nothing or, as far as any written type can tell, everything. So a failed test removes no member type and no length from it |
+| `Xml.path_inhabited_exact` | An XML sequence path has a value exactly when its item kinds are not text alone and no excluded set has all of them |
 | `key_coverage_exact` | The declared fields and the rest type found for a key type, also one that excludes names, are those the key can reach |
 | `params_exact` | The arguments a call may pass are those every function of the type accepts |
 
@@ -188,18 +207,21 @@ theorem closure_body_safe (ha : Agree κ s₀ S) (hd : InD κ s₁.σ)
   as before. The loop rule rests on this: a variable the loop rule allows is either not assigned in the body, and
   so as narrow at the end of the body as at the top, or not narrowed at the top.
 - `closure_body_safe`: a closure body is safe whenever it runs later, from any state in which the stable variables
-  of the enclosing functions still have their values. `Run.keeps_stable` proves that a run keeps them.
+  of the enclosing functions still have their values. `Run.keeps_stable` proves that a run keeps those it does not declare again.
 
 `Exact.lean` has the other direction, for the rules whose compiler version was too strict or too loose:
 
 | Theorem | What it proves |
 |---|---|
-| `ref_exact`, `member_exact`, `args_exact`, `fieldWrite_exact` | The construct is accepted exactly when no run from a state that agrees with the static state goes wrong |
+| `ref_exact`, `member_exact`, `memberOpt_exact`, `args_exact`, `fieldWrite_exact` | The construct is accepted exactly when no run from a state that agrees with the static state goes wrong |
 | `write_can_succeed`, `write_exact` | An assignment to a member is accepted exactly when some run completes it |
 | `isTest_tt_exact`, `isTest_ff_exact` | With the plain difference, the type after a test has only values the variable can have there |
 | `callNever_unreachable` | The point after a call that returns `never` is unreachable |
 | `never_reassigned_keeps_narrowing`, `call_exact` | A closure and a call leave a variable that nothing reassigns as narrow as it was |
 | `annot_exact` | An annotation value is checked with the types of the place where it is written |
+| `member_can_panic` | A list read past the end panics and does not go wrong |
+| `trap_callNever_completes`, `trap_keeps_panic_state` | `trap` of a call that returns `never` completes, in the state of the panic |
+| `assign_stable_once`, `declare_again` | A stable variable that has a value takes no assignment, and a declaration of it runs again |
 
 `sound` proves the first two together by induction on the run, so they hold for every construct. For a function
 body the starting state is `start κ`, where every variable has its declared type (`agree_start`). The proofs use no
@@ -234,10 +256,23 @@ body the starting state is `start κ`, where every variable has its declared typ
 compiler or the interpreter handled wrongly, named after the issue: 1044, 1214, 1299, 1393, 1493, 1575, 1682, 1770,
 1785, 1894, 1916, 2062, 2098, 2100, 2106, 2141 and 2160. The mutation test puts the wrong rule of each back.
 
+## Errors found in the model
+
+[Found.lean](TypeNarrowing/Found.lean) has the errors a later search found in the runtime rules themselves, each with
+a program that shows the difference.
+
+| Error in the model | Now | Theorems |
+|---|---|---|
+| A mutable member was always there, so a list had its length for good. A failed test against `[]` or `[int]` then took that length out of `int[]`, and the compiler did the same: `x[0]` was accepted after a push made the length right | `opt` cells. The plain difference on such a list is not sound for lengths (`length_difference_unsound`), and the compiler keeps the type | `length_reads_wrong`, `length_not_checked`, `length_not_narrowed` |
+| A read of a missing member always panicked | `memberOpt` gives nil, and nil has to be in the type | `map_read_gives_nil`, `map_read_int_not_checked`, `map_read_optional_checked` |
+| A declaration was an assignment, and a stable variable takes one assignment. A loop body that declares a variable had no second iteration, so the theorems said nothing about it | `declare` | `second_assignment_has_no_run`, `second_declaration_runs`, `foreach_not_checked` |
+| No `trap`. A panic ended every run | `trap`, which continues from the state of the panic | `trap_reads_wrong`, `trap_not_checked` |
+| XML was not modelled. The compiler treated every type of sequences of two or more items as empty, so `x !is xml:Element` left `xml<never>` although `x` could be two elements | [Xml.lean](TypeNarrowing/Xml.lean) | `sequences_remain`, `mixed_remain`, `text_only_empty` |
+
 ## Mutation test
 
-`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers 54 wrong
-rules, 15 of them the rules behind the reported programs, in the type test, equality, members, calls, `!`, `&&`,
+`mutation_test.py` makes one rule wrong in a temporary copy of the project and runs the build. It covers 61 wrong
+rules, 15 of them the rules behind the reported programs and 7 the errors above, in the type test, equality, members, calls, `!`, `&&`,
 `||`, `if-else`, sequences, known conditions, assignment, loops, `return`, closures, queries, `check`, `on fail`,
 references and the merge of two paths, and the build rejects all of them. It prints the theorem that fails. A
 failed build shows that the proof does not go through for the wrong rule; it is weaker evidence than the
@@ -258,6 +293,8 @@ python3 mutation_test.py
 | [Member.lean](TypeNarrowing/Member.lean) | Member types, immutable members, keys and parameters, as read from the representation of a type. |
 | [Derived.lean](TypeNarrowing/Derived.lean) | `foreach`, `match` and queries. |
 | [Issues.lean](TypeNarrowing/Issues.lean) | The reported programs. |
+| [Found.lean](TypeNarrowing/Found.lean) | The errors found in the runtime rules. |
+| [Xml.lean](TypeNarrowing/Xml.lean) | When a type of XML sequences has a value. |
 | [Example.lean](TypeNarrowing/Example.lean) | The variables and values of the examples. |
 | [Loop.lean](TypeNarrowing/Loop.lean) | The loop rule. |
 | [Capture.lean](TypeNarrowing/Capture.lean) | Closures. |
@@ -296,11 +333,15 @@ python3 mutation_test.py
 - A closure body is not run by `call`. Its effect on the variables of the enclosing function is the rule of
   `call`, and its own reads are covered by `closure_body_safe`. That a body assigns no variable of an enclosing
   function outside `caps` is taken from symbol resolution.
-- There is one variable per declaration, so the variables a body declares do not get a fresh copy per call, and
-  a variable a loop body declares is the same variable in every iteration. The rules therefore treat a closure
-  created in a loop as capturing such a variable for the whole loop. The compiler does not: each iteration has
-  its own variable, which a closure of an earlier iteration cannot assign.
-  `closure_body_safe` holds for every starting value of those variables.
+- The store has one entry per declaration. A declaration that runs again replaces the entry, which is right for
+  the code that follows it. A closure of an earlier iteration keeps the variable it captured, which the store no
+  longer has, so the static rules treat a closure created in a loop as capturing the variable for the whole loop.
+  The compiler does not: each iteration has its own variable, which a closure of an earlier iteration cannot assign.
+  `closure_body_safe` asks that the stable variables keep their values until the body runs. For a variable declared
+  again in between, read this as the variable the closure captured, which does keep its value.
+- `Xml.lean` is about which XML types have values. XML values are not in `World`, so no `Run` rule reads an XML item.
+- Equality is a relation of `World` with two stated facts. That `0.0 == -0.0` and that decimals of different
+  precision are equal fits, because such values are in the same singleton types.
 - A query is modelled as a loop over the rows with one `where`, followed by an expression evaluated once. Joins,
   `group by` and `order by` are not modelled, nor is the use of the query's own variables after `collect`. Those keep
   the `where` narrowing, because their values come from the rows that passed.

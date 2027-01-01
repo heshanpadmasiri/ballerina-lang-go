@@ -52,7 +52,7 @@ def W : World Val where
   cell _ _ := .absent
   built _ _ := fun _ => False
   immut _ := True
-  immut_cell := by simp
+  immut_cell := by simp [Cell.writable]
   accepts _ := fun _ => False
   eqv v c := v = c
   eqv_refl _ := rfl

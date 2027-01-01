@@ -105,6 +105,31 @@ changes. An immutable member counts by the value it has and not by the type it w
 `readonly & [int|string] a = [1]` is `[int]`. So a value for which the test is false does not belong to T, however the
 value is mutated later.
 
+The length of a list that can grow is not part of its inherent type, and neither are the keys a map has. So a false
+test of an `int[]` against `[]` or `[int]` says nothing about its length, and narrows nothing:
+
+```ballerina
+function f(int[] x) {
+    if x is [] {
+        return;
+    }
+    // x is still int[]. It can be empty here: a mutable int[] of length 0 is not a [].
+    [int, int...] y = x;    // error
+}
+```
+
+A sequence of two or more XML items is not an item. So after `x !is xml:Element` fails to exclude it, `x` can still be
+`<a/><b/>`:
+
+```ballerina
+function g(xml x) {
+    if x is xml:Element|xml:Comment|xml:ProcessingInstruction {
+        return;
+    }
+    xml:Text t = x;     // error: x can be a sequence of elements
+}
+```
+
 `x !is T` is `!(x is T)`.
 
 Lean: `isTest`, `narrowT`, `narrowF`, `Decl.rodiff` in
@@ -135,6 +160,8 @@ Lean: `eqTest`, `narrowEq` in [Constructs.lean](../proof/type-narrowing/TypeNarr
 
 When a test was false, `Tx` is a difference. It takes the excluded type out of an immutable member. A mutable member
 keeps its type, because its inherent type and not its value is what the test excluded.
+- `x[k]` on a map and `x?.f` give nil when the member is missing. Their type has nil if a value of type `Tx` can
+  lack the member.
 
 ```ballerina
 function f(readonly & [boolean] x, int[] y) {
@@ -154,9 +181,20 @@ An assignment to a field of x is an error if the field is immutable in every val
 member of a list that is immutable panics instead. A call of x may pass
 the arguments that every function of type `Tx` accepts.
 
-Lean: `member`, `write`, `args` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean);
-`memProj_exact`, `memberImmutable_exact`, `params_exact` in
-[Member.lean](../proof/type-narrowing/TypeNarrowing/Member.lean).
+Lean: `member`, `memberOpt`, `write`, `args` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean);
+`memProj_exact`, `memMissing_exact`, `memberImmutable_exact`, `params_exact`, `mutable_diff_subtype` in
+[Member.lean](../proof/type-narrowing/TypeNarrowing/Member.lean); `length_not_narrowed` in
+[Found.lean](../proof/type-narrowing/TypeNarrowing/Found.lean); [Xml.lean](../proof/type-narrowing/TypeNarrowing/Xml.lean).
+
+### If E has the form `trap E1`
+
+- The narrowed types after E are the union of those after E1 and those at each point of E1 that can panic.
+
+An assignment in E1 that ran before the panic stays done. Only an anonymous function can assign a variable inside an
+expression, and a variable it assigns is not narrowed, so today this is the last rule of this section.
+
+Lean: `trap`, `trap_not_checked` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean) and
+[Found.lean](../proof/type-narrowing/TypeNarrowing/Found.lean).
 
 ### If E has the form `!E1`
 
@@ -442,6 +480,7 @@ function g(boolean c) {
 - The narrowed types before E are those before S.
 - The rest is the rule for `while`, with the state after E in place of the outcomes of the condition: B starts from
   it, and it is one of the points in the union after S.
+- P is declared again for each member, so a stable variable in P is stable.
 
 Lean: `foreachStmt`, `foreach_keeps_entry` in [Derived.lean](../proof/type-narrowing/TypeNarrowing/Derived.lean).
 

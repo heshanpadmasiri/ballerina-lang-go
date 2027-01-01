@@ -1,0 +1,161 @@
+module $anon.. v 0.0.0;
+describe([int...]) -> string{
+  bb0 {
+    %2 = x is [never...]
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 1
+    %0 = ConstantLoad empty tuple
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 1
+    %0 = (1, x) is [int, never...]
+    %0 ? bb3 : bb4;
+  }
+  bb3 {
+    PushScopeFrame 1
+    %0 = ConstantLoad tuple of one
+    (2, %0) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+  bb4 {
+    PushScopeFrame 5
+    %1 = ConstantLoad list of 
+    %2 = length((2, x)) -> bb5;
+  }
+  bb5 {
+    %3 = %2;
+    %4 = toString(%3) -> bb6;
+  }
+  bb6 {
+    %0 = + %1 %4;
+    (2, %0) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+}
+first(readonly&[int...]) -> int{
+  bb0 {
+    %2 = x is [never...]
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 2
+    %0 = ConstantLoad 1
+    %1 = - %0;
+    (1, %0) = %1;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 3
+    y = (1, x);
+    %2 = ConstantLoad 0
+    %1 = y[%2];
+    (1, %0) = %1;
+    PopScopeFrame
+    return;
+  }
+}
+second([int, never...]|[int, int, never...]) -> int{
+  bb0 {
+    %2 = x is [int, never...]
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 2
+    %0 = ConstantLoad 1
+    %1 = - %0;
+    (1, %0) = %1;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 3
+    y = (1, x);
+    %2 = ConstantLoad 1
+    %1 = y[%2];
+    (1, %0) = %1;
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 0
+    %2 = newArray [int...][%1]{}
+    none = %2;
+    %4 = ConstantLoad 1
+    %5 = ConstantLoad 1
+    %6 = newArray [int...][%5]{%4}
+    one = %6;
+    %8 = ConstantLoad 1
+    %9 = ConstantLoad 1
+    %10 = newArray [int, never...][%9]{%8}
+    tuple = %10;
+    %12 = describe(none) -> bb1;
+  }
+  bb1 {
+    %13 = println(%12) -> bb2;
+  }
+  bb2 {
+    %14 = describe(one) -> bb3;
+  }
+  bb3 {
+    %15 = println(%14) -> bb4;
+  }
+  bb4 {
+    %16 = describe(tuple) -> bb5;
+  }
+  bb5 {
+    %17 = println(%16) -> bb6;
+  }
+  bb6 {
+    %18 = ConstantLoad 0
+    %19 = newArray [int...][%18]{}
+    %20 = first(%19) -> bb7;
+  }
+  bb7 {
+    %21 = %20;
+    %22 = println(%21) -> bb8;
+  }
+  bb8 {
+    %23 = ConstantLoad 4
+    %24 = ConstantLoad 1
+    %25 = newArray [int...][%24]{%23}
+    %26 = first(%25) -> bb9;
+  }
+  bb9 {
+    %27 = %26;
+    %28 = println(%27) -> bb10;
+  }
+  bb10 {
+    %29 = ConstantLoad 5
+    %30 = ConstantLoad 6
+    %31 = ConstantLoad 2
+    %32 = newArray [int, int, never...][%31]{%29, %30}
+    pair = %32;
+    %34 = second(tuple) -> bb11;
+  }
+  bb11 {
+    %35 = %34;
+    %36 = println(%35) -> bb12;
+  }
+  bb12 {
+    %37 = second(pair) -> bb13;
+  }
+  bb13 {
+    %38 = %37;
+    %39 = println(%38) -> bb14;
+  }
+  bb14 {
+    return;
+  }
+}

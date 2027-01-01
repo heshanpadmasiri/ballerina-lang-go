@@ -42,6 +42,8 @@ inductive C (V Val : Type) : Type where
   /-- A read of a member of `x` with a key in `K`, as `x[i]`, `x.f` or `x.remove(0)`, that the type checker gave the
   static type `T`. -/
   | member (x : V) (K : Nat → Prop) (T : Ty Val)
+  /-- A read that gives `d` when there is no such member, as `x[k]` on a map and `x?.f` give nil. -/
+  | memberOpt (x : V) (K : Nat → Prop) (T : Ty Val) (d : Val)
   /-- `x[k] = e` or `x.f = e`, after `e`. -/
   | write (x : V) (k : Nat)
   /-- The arguments of a call of the function value `x`: a value of `A`. The call is `call (args x A)`. -/
@@ -74,8 +76,13 @@ inductive C (V Val : Type) : Type where
   | value (e : C V Val)
   /-- An expression whose static type is the singleton `b`, so the type checker knows it evaluates to `b`. -/
   | known (b : Bool) (e : C V Val)
-  /-- `x = e`, and a declaration of `x` with the initializer `e`. -/
+  /-- `x = e`, and the first assignment to a variable declared with no initializer. -/
   | assign (x : V) (e : C V Val)
+  /-- A declaration of `x` with the initializer `e`, and the binding of a `foreach` variable or of the variable of
+  a `from` clause. Each time it runs it makes a new variable. -/
+  | declare (x : V) (e : C V Val)
+  /-- `trap e`: a panic in `e` becomes an error value. -/
+  | trap (e : C V Val)
   /-- `while e { b }`. `caps` are the variables that closures created in the loop refer to. -/
   | whileStmt (caps : V → Prop) (e b : C V Val)
   /-- `break`. -/
@@ -103,11 +110,22 @@ variable {V Val : Type} [DecidableEq V]
 
 /-- `e` runs no code but operators on variables and literals, so it changes no variable. -/
 def Inert : C V Val → Prop
-  | .ref _ _ | .lit _ | .other | .isTest _ _ | .eqTest _ _ | .member _ _ _ | .args _ _ => True
-  | .not a | .value a | .known _ a => Inert a
+  | .ref _ _ | .lit _ | .other | .isTest _ _ | .eqTest _ _ | .member _ _ _ | .memberOpt _ _ _ _ | .args _ _ => True
+  | .not a | .value a | .known _ a | .trap a => Inert a
   | .and a b | .or a b | .seq a b => Inert a ∧ Inert b
   | .ifElse c a b => Inert c ∧ Inert a ∧ Inert b
   | _ => False
+
+/-- `c` can run a declaration of `y`. The body of a closure does not run where the closure is created, and the value
+of an annotation is not evaluated. -/
+def Declares : C V Val → V → Prop
+  | .declare x e, y => y = x ∨ Declares e y
+  | .operand _ _ b, y | .lateOperand _ _ b, y => Declares b y
+  | .not a, y | .value a, y | .known _ a, y | .trap a, y | .assign _ a, y | .returnStmt a, y | .panicStmt a, y
+  | .call a, y | .callNever a, y | .check a, y => Declares a y
+  | .and a b, y | .or a b, y | .seq a b, y | .onFail a b, y | .whileStmt _ a b, y => Declares a y ∨ Declares b y
+  | .ifElse c a b, y => Declares c y ∨ Declares a y ∨ Declares b y
+  | _, _ => False
 
 /-- The runtime rules. -/
 inductive Run (κ : Decl V Val) : C V Val → RS V Val → Exit → RS V Val → Prop where
@@ -135,11 +153,26 @@ inductive Run (κ : Decl V Val) : C V Val → RS V Val → Exit → RS V Val →
   | memberWrong {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {v w : Val} {k : Nat}
       (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).holds w) (hT : ¬ T w) :
       Run κ (.member x K T) s .wrong s
+  /-- The member is not there: an index past the end of a list, or a field that is not set. A mutable member that
+  need not be there can be missing at any time. -/
   | memberAbsent {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {v : Val} {k : Nat}
-      (hv : s.σ x = some v) (hk : K k) (hw : κ.W.cell v k = .absent) : Run κ (.member x K T) s .panic s
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).missing) : Run κ (.member x K T) s .panic s
+  | optOk {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {d v w : Val} {k : Nat} (b : Bool)
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).holds w) (hT : T w) :
+      Run κ (.memberOpt x K T d) s (.ofBool b) s
+  | optWrong {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {d v w : Val} {k : Nat}
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).holds w) (hT : ¬ T w) :
+      Run κ (.memberOpt x K T d) s .wrong s
+  /-- The member is not there, and the read gives `d`. -/
+  | optNil {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {d v : Val} {k : Nat} (b : Bool)
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).missing) (hT : T d) :
+      Run κ (.memberOpt x K T d) s (.ofBool b) s
+  | optNilWrong {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {d v : Val} {k : Nat}
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).missing) (hT : ¬ T d) :
+      Run κ (.memberOpt x K T d) s .wrong s
   /-- Only a mutable member can be written. -/
-  | writeOk {s : RS V Val} {x : V} {k : Nat} {v : Val} {T : Ty Val} (hv : s.σ x = some v)
-      (hw : κ.W.cell v k = .rw T) : Run κ (.write x k) s .done s
+  | writeOk {s : RS V Val} {x : V} {k : Nat} {v : Val} (hv : s.σ x = some v)
+      (hw : (κ.W.cell v k).writable) : Run κ (.write x k) s .done s
   | writePanic {s : RS V Val} {x : V} {k : Nat} {v : Val} (hv : s.σ x = some v) :
       Run κ (.write x k) s .panic s
   | argsOk {s : RS V Val} {x : V} {A : Ty Val} {f a : Val} (b : Bool) (hv : s.σ x = some f) (ha : A a)
@@ -212,6 +245,20 @@ inductive Run (κ : Decl V Val) : C V Val → RS V Val → Exit → RS V Val →
       Run κ (.assign x e) s .done ⟨upd s'.σ x (some v), s'.K⟩
   | assignAbrupt {e : C V Val} {s s' : RS V Val} {x : V} {t : Exit} (h : Run κ e s t s')
       (ht : t.abrupt = true) : Run κ (.assign x e) s t s'
+  /-- A declaration makes a new variable, so it stores a value whatever the variable of an earlier run of the same
+  declaration holds: the body of a loop declares its variables again in each iteration. A closure created before
+  keeps the variable it captured. -/
+  | declare {e : C V Val} {s s' : RS V Val} {x : V} {v : Val} (b : Bool) (h : Run κ e s (.ofBool b) s')
+      (hD : κ.D x v) : Run κ (.declare x e) s .done ⟨upd s'.σ x (some v), s'.K⟩
+  | declareAbrupt {e : C V Val} {s s' : RS V Val} {x : V} {t : Exit} (h : Run κ e s t s')
+      (ht : t.abrupt = true) : Run κ (.declare x e) s t s'
+  | trapVal {e : C V Val} {s s' : RS V Val} (b₀ b : Bool) (h : Run κ e s (.ofBool b₀) s') :
+      Run κ (.trap e) s (.ofBool b) s'
+  /-- The panic is caught where it happened: what ran before it stays done. -/
+  | trapPanic {e : C V Val} {s s' : RS V Val} (b : Bool) (h : Run κ e s .panic s') :
+      Run κ (.trap e) s (.ofBool b) s'
+  | trapAbrupt {e : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ e s t s') (ht : t.abrupt = true)
+      (hp : t ≠ .panic) : Run κ (.trap e) s t s'
   | whileFalse {caps : V → Prop} {e b : C V Val} {s s' : RS V Val} (h : Run κ e s .ff s') :
       Run κ (.whileStmt caps e b) s .done s'
   | whileBreak {caps : V → Prop} {e b : C V Val} {s s₁ s₂ : RS V Val} (h₁ : Run κ e s .tt s₁)
@@ -299,6 +346,7 @@ def Nx (κ : Decl V Val) : C V Val → St V Val → Exit → St V Val
     | .ff => narrowF κ x (fun v => v = c ∧ κ.W.immut v) S
     | _ => bot
   | .member _ _ _, S, t => if t = .tt ∨ t = .ff ∨ t = .panic then S else bot
+  | .memberOpt _ _ _ _, S, t => valAt S t
   | .write _ _, S, t => if t = .done ∨ t = .panic then S else bot
   | .args _ _, S, t => valAt S t
   | .operand _ _ b, S, t => abr (Nx κ b S) t ⊔ (if t = .tt ∨ t = .ff then valueN (Nx κ b S) else bot)
@@ -326,6 +374,12 @@ def Nx (κ : Decl V Val) : C V Val → St V Val → Exit → St V Val
     abr (Nx κ e S) t ⊔ (if t = .tt ∨ t = .ff ∨ t = .panic then valueN (Nx κ e S) else bot)
   | .known b e, S, t => if t = .ofBool (!b) then bot else Nx κ e S t
   | .assign x e, S, t => abr (Nx κ e S) t ⊔ (if t = .done then setD κ x (valueN (Nx κ e S)) else bot)
+  | .declare x e, S, t => abr (Nx κ e S) t ⊔ (if t = .done then setD κ x (valueN (Nx κ e S)) else bot)
+  | .trap e, S, t =>
+    match t with
+    | .tt | .ff => valueN (Nx κ e S) ⊔ Nx κ e S .panic
+    | .panic => bot
+    | t => Nx κ e S t
   | .whileStmt caps e b, S, t =>
     match t with
     | .done =>
@@ -355,17 +409,21 @@ variable there. For a loop, the rule of the specification: an assignment to a va
 does not reach the end of the loop body or a `continue`.
 
 A type test needs a type that can be written, and a constant is immutable. A write is rejected when no value of the
-narrowed type can take it. An operand may be read late only if no later operand can assign it. -/
+narrowed type can take it. An operand may be read late only if no later operand can assign it. A read that gives nil
+for a missing member has nil in its type when a value of the narrowed type can lack the member. -/
 def Checked (κ : Decl V Val) : C V Val → St V Val → Prop
   | .skip, _ => True
   | .ref x T, S => ∀ v, S.eff κ x v → T v
   | .isTest _ U, _ => κ.W.Written U
   | .eqTest _ c, _ => κ.W.immut c
   | .member x K T, S => ∀ w, κ.W.memTy (S.eff κ x) K w → T w
-  | .write x k, S => (∃ v, S.eff κ x v) → ∃ v T, S.eff κ x v ∧ κ.W.cell v k = .rw T
+  | .memberOpt x K T d, S =>
+    (∀ w, κ.W.memTy (S.eff κ x) K w → T w) ∧ ((∃ v k, S.eff κ x v ∧ K k ∧ (κ.W.cell v k).missing) → T d)
+  | .write x k, S => (∃ v, S.eff κ x v) → ∃ v, S.eff κ x v ∧ (κ.W.cell v k).writable
   | .args x A, S => ∀ f a, S.eff κ x f → A a → κ.W.accepts f a
   | .operand x T b, S => (∀ v, S.eff κ x v → T v) ∧ Checked κ b S
-  | .lateOperand x T b, S => (∀ v, S.eff κ x v → T v) ∧ (κ.stable x ∨ Inert b) ∧ Checked κ b S
+  | .lateOperand x T b, S =>
+    (∀ v, S.eff κ x v → T v) ∧ ((κ.stable x ∧ ¬ Declares b x) ∨ Inert b) ∧ Checked κ b S
   | .fieldWrite y k l, _ => κ.isSelf y → ¬ κ.finalField k ∧ (κ.isolated → l = true)
   | .annot e, S => Checked κ e S
   | .lit _, _ => True
@@ -378,6 +436,8 @@ def Checked (κ : Decl V Val) : C V Val → St V Val → Prop
   | .value e, S => Checked κ e S
   | .known _ e, S => Checked κ e S
   | .assign _ e, S => Checked κ e S
+  | .declare _ e, S => Checked κ e S
+  | .trap e, S => Checked κ e S
   | .whileStmt caps e b, S =>
     Checked κ e (clearAsg (addCaps caps S)) ∧ Checked κ b (Nx κ e (clearAsg (addCaps caps S)) .tt) ∧
       loopOk κ (clearAsg (addCaps caps S)) (Nx κ b (Nx κ e (clearAsg (addCaps caps S)) .tt) .done) ∧

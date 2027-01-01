@@ -1,0 +1,25 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected [int, int...], got [int...]&¬[never...]
+  --> list-length-e.bal:23:23
+   |
+23 |     [int, int...] y = x; // @error
+   |                       ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected [int, int...], got [int...]&¬[never...]
+  --> list-length-e.bal:40:27
+   |
+40 |         [int, int...] y = x; // @error
+   |                           ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected [int, string, string...], got [int, string...]&¬[int, never...]
+  --> list-length-e.bal:31:34
+   |
+31 |     [int, string, string...] y = x; // @error
+   |                                  ^
+
+error[SEMANTIC_ERROR]: incompatible type: expected string, got [int...]&¬[never...]&¬[int, int...]
+  --> list-length-e.bal:53:16
+   |
+53 |     string y = x; // @error
+   |                ^

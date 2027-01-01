@@ -64,6 +64,27 @@ theorem member_exact {s : RS V Val} {S : St V Val} {x : V} {K : Nat → Prop} {T
   intro hT
   exact h _ _ (agree_upd ha hv) (Run.memberWrong (v := v) (by simp) hk hw hT)
 
+/-- A static type of a read that gives `d` for a missing member is accepted if it is safe: it needs `d` exactly when
+some value of the narrowed type can lack the member. -/
+theorem memberOpt_exact {s : RS V Val} {S : St V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {d : Val}
+    (ha : Agree κ s S) (h : Safe κ (.memberOpt x K T d) S) : Checked κ (.memberOpt x K T d) S := by
+  refine ⟨?_, ?_⟩
+  · rintro w ⟨v, k, hv, hk, hw⟩
+    apply Classical.byContradiction
+    intro hT
+    exact h _ _ (agree_upd ha hv) (Run.optWrong (v := v) (by simp) hk hw hT)
+  · rintro ⟨v, k, hv, hk, hm⟩
+    apply Classical.byContradiction
+    intro hT
+    exact h _ _ (agree_upd ha hv) (Run.optNilWrong (v := v) (by simp) hk hm hT)
+
+/-- A read of a member that can be missing can find it missing: the type of an index past the fixed members of a
+list that can grow says nothing about whether the read completes. -/
+theorem member_can_panic {s : RS V Val} {S : St V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {v : Val} {k : Nat}
+    (ha : Agree κ s S) (hv : S.eff κ x v) (hk : K k) (hm : (κ.W.cell v k).missing) :
+    ∃ s₀, Agree κ s₀ S ∧ Run κ (.member x K T) s₀ .panic s₀ :=
+  ⟨_, agree_upd ha hv, Run.memberAbsent (v := v) (by simp) hk hm⟩
+
 /-- Arguments are accepted if every function the variable can hold accepts them. -/
 theorem args_exact {s : RS V Val} {S : St V Val} {x : V} {A : Ty Val} (ha : Agree κ s S)
     (h : Safe κ (.args x A) S) : Checked κ (.args x A) S := by
@@ -82,14 +103,14 @@ theorem fieldWrite_exact {s : RS V Val} {S : St V Val} {y : V} {k : Nat} {l : Bo
 /-- A write that is accepted, at a point that can be reached, can succeed. -/
 theorem write_can_succeed {s : RS V Val} {S : St V Val} {x : V} {k : Nat} (ha : Agree κ s S)
     (hr : ∃ v, S.eff κ x v) (h : Checked κ (.write x k) S) : ∃ s₀, Agree κ s₀ S ∧ Run κ (.write x k) s₀ .done s₀ := by
-  obtain ⟨v, T, hv, hw⟩ := h hr
+  obtain ⟨v, hv, hw⟩ := h hr
   exact ⟨_, agree_upd ha hv, Run.writeOk (v := v) (by simp) hw⟩
 
 /-- A write is rejected only if no run of it succeeds. -/
 theorem write_exact {s s' : RS V Val} {S : St V Val} {x : V} {k : Nat} (ha : Agree κ s S) (hd : InD κ s.σ)
     (h : Run κ (.write x k) s .done s') : Checked κ (.write x k) S := by
   cases h with
-  | writeOk hv hw => exact fun _ => ⟨_, _, ha.2 _ _ (hd _ _ hv) (Or.inl hv), hw⟩
+  | writeOk hv hw => exact fun _ => ⟨_, ha.2 _ _ (hd _ _ hv) (Or.inl hv), hw⟩
 
 /-- The value of an annotation is checked with the types at the annotation. -/
 theorem annot_exact {S : St V Val} {x : V} {T : Ty Val} : Checked κ (.annot (.ref x T)) S ↔ ∀ v, S.eff κ x v → T v :=
@@ -121,6 +142,31 @@ theorem callNever_never_completes {e : C V Val} {s s' : RS V Val} {t : Exit} (h 
   cases h with
   | callNever => rfl
   | callNeverAbrupt _ ht => exact ht
+
+/-- The point after `trap` of a call that returns `never` is reached: the panic is caught. -/
+theorem trap_callNever_completes (s : RS V Val) : Run κ (.trap (.callNever .other)) s .tt s :=
+  Run.trapPanic true (Run.callNever true (Run.other true s) (fun _ => Or.inr rfl) (fun _ _ _ => Or.inl rfl))
+
+/-- So the static state there is not the unreachable one: it has the state of the panic. -/
+theorem trap_keeps_panic_state (e : C V Val) (S : St V Val) (b : Bool) :
+    le κ (Nx κ e S .panic) (Nx κ (.trap e) S (.ofBool b)) := by
+  cases b <;> exact le_join_right κ _ _
+
+/-- A stable variable that has a value cannot be assigned again. -/
+theorem assign_stable_once {s s' : RS V Val} {x : V} {v : Val} {e : C V Val} (hx : κ.stable x)
+    (hv : s.σ x = some v) (hne : ¬ Declares e x) : ¬ Run κ (.assign x e) s .done s' := by
+  intro h
+  cases h with
+  | assign b hr hD hs =>
+    have := Run.keeps_stable hr x v hx hne hv
+    rw [hs hx] at this
+    cases this
+  | assignAbrupt _ ht => exact absurd ht (by decide)
+
+/-- Its declaration can run again, as in the next iteration of a loop: that is a new variable. -/
+theorem declare_again (s : RS V Val) (x : V) {v : Val} (hD : κ.D x v) :
+    Run κ (.declare x .other) s .done ⟨upd s.σ x (some v), s.K⟩ :=
+  Run.declare true (Run.other true s) hD
 
 omit [DecidableEq V] in
 /-- A variable the program assigns nowhere but in its initializer keeps its narrowing in a closure body. -/

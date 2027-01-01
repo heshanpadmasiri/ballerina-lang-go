@@ -350,7 +350,7 @@ main() -> nil{
     [bb24, bb27] -> bb28, %84
   }
 }
-$anonFunc$_0(xml) -> xml{
+$anonFunc$_0(xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>) -> xml{
   bb0 {
     %2 = ConstantLoad <nil>
     %3 = %2;
@@ -424,7 +424,7 @@ $xmlStep$main$1(xml:Element) -> xml{
     return;
   }
 }
-$xmlStep$main$2(xml:Element) -> xml{
+$xmlStep$main$2(xml:Element) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %2 = getChildren($xmlStepItem) -> bb1;
   }
@@ -504,7 +504,7 @@ $xmlStep$main$6(xml:Element) -> xml{
     return;
   }
 }
-$xmlStep$main$7(xml:Element) -> xml{
+$xmlStep$main$7(xml:Element) -> xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>{
   bb0 {
     %2 = getChildren($xmlStepItem) -> bb1;
   }

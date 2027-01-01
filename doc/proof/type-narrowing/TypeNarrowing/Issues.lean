@@ -92,8 +92,8 @@ def W : World Val where
   cell := cellOf
   built _ k := if k ≤ 1 then intStr else fun _ => False
   immut v := isMutable v = false
-  immut_cell v k T h := by
-    cases v <;> simp [isMutable] at h <;> rcases k with _ | _ | k <;> simp [cellOf]
+  immut_cell v k h := by
+    cases v <;> simp [isMutable] at h <;> rcases k with _ | _ | k <;> simp [cellOf, Cell.writable]
   accepts f a := (f = .fnInt ∧ a = .int) ∨ (f = .fnStr ∧ a = .str)
   eqv v c := v = c ∨ (isMutable v = true ∧ kindOf v = kindOf c)
   eqv_refl _ := Or.inl rfl
@@ -109,6 +109,8 @@ def W : World Val where
 /-- The variables. `xn` is the symbol `self` gets when it is narrowed. -/
 inductive Var where
   | x
+  /-- The variable of a `from` clause. -/
+  | row
   | self
   | selfN
   deriving DecidableEq
@@ -274,7 +276,7 @@ theorem issue1916_reassigned : ¬ Checked (decl intStr True) prog1916 (start (de
 /-! ## Queries -/
 
 /-- `from int _ in rows where x is int collect x`, with the expression after `collect` read as an `int`. -/
-def prog2160 : C Var Val := queryStmt noCaps .other (.isTest .x isInt) .skip (.value (.ref .x isInt))
+def prog2160 : C Var Val := queryStmt noCaps .row .other (.isTest .x isInt) .skip (.value (.ref .x isInt))
 
 theorem issue2160 : ¬ Checked (decl intStr True) prog2160 (start (decl intStr True)) := by
   intro h
@@ -353,7 +355,7 @@ theorem issue2098_1493 (w : Val) :
 theorem issue2100 (RO Tag : Ty Val) : memberImmutable
     [⟨fun k => if k = 0 then cellTy true Tag else cellTy true intStr, [one (cellTy true Tag)]⟩,
       ⟨fun _ => cellTy false RO, [one (cellTy true Tag)]⟩] 1 := by
-  intro p hp T hc
+  intro p hp c hw hc
   obtain ⟨f, ⟨hf, hn⟩, hk⟩ := (cellProj_exact _ _ _ _).1 hc
   simp at hp
   rcases hp with rfl | rfl
@@ -362,7 +364,7 @@ theorem issue2100 (RO Tag : Ty Val) : memberImmutable
     by_cases hj : j = 0 <;> simp_all [one]
   · have h := hf 1
     rw [hk] at h
-    exact absurd h.1 (by simp)
+    cases c <;> simp_all [cellTy, Cell.writable]
 
 /-- `key != "a"` for a key of type string: the other declared field is found, and the rest type. -/
 theorem issue1682 : (KeySet.except [0]).fields [0, 1] = [1] ∧ (KeySet.except [0]).rest [0, 1] = true := by decide

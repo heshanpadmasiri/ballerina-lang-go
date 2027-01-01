@@ -125,6 +125,24 @@ func TestNarrowedListMemberTypes(t *testing.T) {
 			value.members[indexNames[i]] = member
 		}
 		values = append(values, value)
+		if mutability != CellMutabilityNone {
+			// A list that can grow: its length is not part of its inherent type, so every index can hold the rest type.
+			for _, rest := range choices {
+				grows := NewListDefinition()
+				value := knownValue{
+					ty:      grows.Define(env, members, ListRest(rest), ListMutability(mutability)),
+					members: make(map[string]SemType),
+				}
+				for i, name := range indexNames {
+					if i < len(members) {
+						value.members[name] = members[i]
+					} else {
+						value.members[name] = rest
+					}
+				}
+				values = append(values, value)
+			}
+		}
 		if len(members) == len(indexNames) {
 			return
 		}

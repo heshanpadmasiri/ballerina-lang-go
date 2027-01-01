@@ -31,6 +31,7 @@ BASIC = "TypeNarrowing/Basic.lean"
 CONSTRUCTS = "TypeNarrowing/Constructs.lean"
 DERIVED = "TypeNarrowing/Derived.lean"
 MEMBER = "TypeNarrowing/Member.lean"
+XML = "TypeNarrowing/Xml.lean"
 
 LOOP_DONE = (
     "      withAsg S.asg (Nx κ e (clearAsg (addCaps caps S)) .ff ⊔\n"
@@ -134,7 +135,7 @@ MUTATIONS = [
      "∀ v', W.kind v' = W.kind v → (W.simple v → v' = v) → (∀ k, Cell.within (W.cell v' k) "
      "(match W.cell v k with | .ro _ => .rw (W.built v k) | c => c)) → U v'"),
     ("1575: an operand is read after the later operands", CONSTRUCTS,
-     "(κ.stable x ∨ Inert b) ∧ Checked κ b S", "True ∧ Checked κ b S"),
+     "((κ.stable x ∧ ¬ Declares b x) ∨ Inert b) ∧ Checked κ b S", "True ∧ Checked κ b S"),
     ("1393: a constant pattern narrows a mutable value to the constant", BASIC,
      "(v = c ∨ (¬ κ.W.immut v ∧ κ.W.kind v = κ.W.kind c))", "v = c"),
     ("1785: a call of a function that returns never completes", CONSTRUCTS,
@@ -143,8 +144,8 @@ MUTATIONS = [
     ("1916: only parameters and final variables are stable", BASIC,
      "Prop := κ.fin x ∨ ¬ κ.reassigned x", "Prop := κ.fin x"),
     ("2160: limit and collect are checked from the true outcome of where", DERIVED,
-     ".seq coll (.seq (.whileStmt caps .other (.ifElse w row .continueStmt)) fin)",
-     ".seq coll (.whileStmt caps .other (.ifElse w (.seq row fin) .continueStmt))"),
+     ".seq coll (.seq (.whileStmt caps .other (.seq (.declare r .other) (.ifElse w row .continueStmt))) fin)",
+     ".seq coll (.whileStmt caps .other (.seq (.declare r .other) (.ifElse w (.seq row fin) .continueStmt)))"),
     ("1770: an excluded atom is avoided at the first member only", MEMBER,
      "fun c => ∃ i, cellProj (without P N i) Ns k c", "cellProj (without P N 0) Ns k"),
     ("2062: the difference of two members ignores that they are mutable", MEMBER,
@@ -155,12 +156,26 @@ MUTATIONS = [
      "  | except ns => names.filter (fun n => !ns.contains n)", "  | except _ => []"),
     ("1682: a key that excludes names does not reach the rest type", MEMBER, "  | except _ => true", "  | except _ => false"),
     ("2100: a write looks at the positive atoms only", MEMBER,
-     "¬ cellProj p.pos p.neg k (.rw T)", "¬ p.pos k (.rw T)"),
+     "∀ c, c.writable → ¬ cellProj p.pos p.neg k c", "∀ c, c.writable → ¬ p.pos k c"),
     ("2141: an empty path restricts the parameters", MEMBER,
      "p ∈ ps → (∃ f, p.has f) → ∃ A", "p ∈ ps → ∃ A"),
     ("2106: a narrowed symbol of self is not self", BASIC, "Prop := κ.orig y = κ.self", "Prop := y = κ.self"),
     ("1894: an annotation value is checked with the declared types", CONSTRUCTS,
      "  | .annot e, S => Checked κ e S", "  | .annot e, S => Checked κ e { S with nar := κ.D }"),
+    ("a list that can grow is within a list of a fixed length", BASIC,
+     "  | opt T, opt T' => ∀ v, T v → T' v", "  | opt T, opt T' => ∀ v, T v → T' v\n  | opt T, rw T' => ∀ v, T v → T' v"),
+    ("a member that must be there may be missing", MEMBER,
+     "  | .opt _ => False", "  | .opt I => mutable = true ∧ ∀ w, I w → T w"),
+    ("a read that gives nil for a missing member does not need nil in its type", CONSTRUCTS,
+     "∧ ((∃ v k, S.eff κ x v ∧ K k ∧ (κ.W.cell v k).missing) → T d)", "∧ True"),
+    ("a declaration keeps the narrowed type", CONSTRUCTS,
+     "| .declare x e, S, t => abr (Nx κ e S) t ⊔ (if t = .done then setD κ x (valueN (Nx κ e S)) else bot)",
+     "| .declare x e, S, t => abr (Nx κ e S) t ⊔ (if t = .done then valueN (Nx κ e S) else bot)"),
+    ("an operand is read late although a later operand declares it again", CONSTRUCTS,
+     "((κ.stable x ∧ ¬ Declares b x) ∨ Inert b)", "(κ.stable x ∨ Inert b)"),
+    ("trap drops what ran before the panic", CONSTRUCTS,
+     "    | .tt | .ff => valueN (Nx κ e S) ⊔ Nx κ e S .panic", "    | .tt | .ff => valueN (Nx κ e S)"),
+    ("a single XML item counts as a sequence", XML, "2 ≤ l.length ∧ NoTextPair text l", "1 ≤ l.length ∧ NoTextPair text l"),
 ]
 
 

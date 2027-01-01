@@ -197,6 +197,7 @@ theorem Nx_frame (κ : Decl V Val) (c : C V Val) : ∀ (S : St V Val) (t : Exit)
       · simpa [narrowF, upd_other _ _ hy] using h
     cases t <;> first | exact hT | exact hF | exact Fr.bot S
   | member x K T => intro S t; simp only [Nx]; exact fr_ite _ (Fr.refl S)
+  | memberOpt x K T d => intro S t; exact fr_valAt S t
   | write x k => intro S t; simp only [Nx]; exact fr_ite _ (Fr.refl S)
   | args x A => intro S t; exact fr_valAt S t
   | operand x T b ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_valueN (ih S)))
@@ -238,6 +239,16 @@ theorem Nx_frame (κ : Decl V Val) (c : C V Val) : ∀ (S : St V Val) (t : Exit)
     by_cases hy : y = x
     · exact ⟨Or.inl (Or.inr hy), Or.inl⟩
     · exact ⟨Or.inr (by simpa [setD, upd_other _ _ hy] using h), Or.inl⟩
+  | declare x e ih =>
+    intro S t
+    refine (fr_abr (ih S) t).join (fr_ite _ ((fr_valueN (ih S)).trans ?_))
+    intro y v h
+    by_cases hy : y = x
+    · exact ⟨Or.inl (Or.inr hy), Or.inl⟩
+    · exact ⟨Or.inr (by simpa [setD, upd_other _ _ hy] using h), Or.inl⟩
+  | trap e ih =>
+    intro S t
+    cases t <;> first | exact (fr_valueN (ih S)).join (ih S _) | exact Fr.bot S | exact ih S _
   | whileStmt caps e b ihe ihb =>
     intro S t
     have h0 : ∀ R, Fr (clearAsg (addCaps caps S)) R → Fr S (withAsg S.asg R) := by
@@ -272,46 +283,63 @@ theorem narrowing_lasts (κ : Decl V Val) (c : C V Val) (S : St V Val) (t : Exit
     (h : (Nx κ c S t).nar x v) (hx : ¬ (Nx κ c S t).asg x) : S.nar x v :=
   ((Nx_frame κ c S t x v h).1).resolve_left hx
 
-/-- A run never changes the value of a stable variable. -/
+/-- A run changes the value of a stable variable only by declaring it again, which makes a new variable. -/
 theorem Run.keeps_stable {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
-    ∀ x v, κ.stable x → s.σ x = some v → s'.σ x = some v := by
+    ∀ x v, κ.stable x → ¬ Declares c x → s.σ x = some v → s'.σ x = some v := by
   induction h with
   | assign b hr hD hs ih =>
-    intro y w hy hw
+    intro y w hy hn hw
     rename_i x v
-    have h1 := ih y w hy hw
+    have h1 := ih y w hy hn hw
     by_cases hyx : y = x
     · subst hyx
       rw [hs hy] at h1
       cases h1
     · simp only [upd_other _ _ hyx]
       exact h1
+  | declare b hr hD ih =>
+    intro y w hy hn hw
+    rename_i x v
+    simp only [Declares, not_or] at hn
+    simp only [upd_other _ _ hn.1]
+    exact ih y w hy hn.2 hw
   | call b₀ b hr hk hD ih =>
-    intro y w hy hw
-    have h1 := ih y w hy hw
+    intro y w hy hn hw
+    have h1 := ih y w hy hn hw
     rcases hk y with h2 | h2
     · exact absurd hy h2.2
     · simp only [h2]
       exact h1
   | callPanic b₀ hr hk hD ih =>
-    intro y w hy hw
-    have h1 := ih y w hy hw
+    intro y w hy hn hw
+    have h1 := ih y w hy hn hw
     rcases hk y with h2 | h2
     · exact absurd hy h2.2
     · simp only [h2]
       exact h1
   | callNever b₀ hr hk hD ih =>
-    intro y w hy hw
-    have h1 := ih y w hy hw
+    intro y w hy hn hw
+    have h1 := ih y w hy hn hw
     rcases hk y with h2 | h2
     · exact absurd hy h2.2
     · simp only [h2]
       exact h1
   | whileNext hr1 hr2 ht hr3 ih₁ ih₂ ih₃ =>
-    intro y w hy hw
-    exact ih₃ y w hy (ih₂ y w hy (ih₁ y w hy hw))
-  | _ => intro y w hy hw; first | exact hw | (rename_i ih; exact ih y w hy hw) |
-      (rename_i ih₁ ih₂; exact ih₂ y w hy (ih₁ y w hy hw))
+    intro y w hy hn hw
+    have hn' := hn
+    simp only [Declares, not_or] at hn'
+    exact ih₃ y w hy hn (ih₂ y w hy hn'.2 (ih₁ y w hy hn'.1 hw))
+  | _ =>
+    intro y w hy hn hw
+    try simp only [Declares, not_or] at hn
+    first
+      | exact hw
+      | (rename_i ih; exact ih y w hy hn hw)
+      | (rename_i ih; exact ih y w hy hn.1 hw)
+      | (rename_i ih; exact ih y w hy hn.2 hw)
+      | (rename_i ih₁ ih₂; exact ih₂ y w hy hn.2 (ih₁ y w hy hn.1 hw))
+      | (rename_i ih₁ ih₂; exact ih₂ y w hy hn.2.1 (ih₁ y w hy hn.1 hw))
+      | (rename_i ih₁ ih₂; exact ih₂ y w hy hn.2.2 (ih₁ y w hy hn.1 hw))
 
 /-- A run of an inert expression changes no variable. -/
 theorem Run.keeps_inert {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') : Inert c → s'.σ = s.σ := by
@@ -365,6 +393,18 @@ theorem sound {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
   | memberAbsent hv hk hw =>
     intro S ha hd _
     exact ⟨by decide, by simpa [Nx] using ha, hd⟩
+  | optOk b hv hk hw hT =>
+    intro S ha hd _
+    cases b <;> exact ⟨by decide, by simpa [Nx, valAt, Exit.ofBool] using ha, hd⟩
+  | optWrong hv hk hw hT =>
+    intro S ha hd hc
+    exact absurd (hc.1 _ ⟨_, _, ha.2 _ _ (hd _ _ hv) (Or.inl hv), hk, hw⟩) hT
+  | optNil b hv hk hw hT =>
+    intro S ha hd _
+    cases b <;> exact ⟨by decide, by simpa [Nx, valAt, Exit.ofBool] using ha, hd⟩
+  | optNilWrong hv hk hw hT =>
+    intro S ha hd hc
+    exact absurd (hc.2 ⟨_, _, ha.2 _ _ (hd _ _ hv) (Or.inl hv), hk, hw⟩) hT
   | writeOk hv hw =>
     intro S ha hd _
     exact ⟨by decide, by simpa [Nx] using ha, hd⟩
@@ -391,7 +431,7 @@ theorem sound {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
   | lateWrong b₀ hv hr hv' hT ih =>
     intro S ha hd hc
     have hT' := hc.1 _ (ha.2 _ _ (hd _ _ hv) (Or.inl hv))
-    have hs := hc.2.1.elim (fun h => Run.keeps_stable hr _ _ h hv)
+    have hs := hc.2.1.elim (fun h => Run.keeps_stable hr _ _ h.1 h.2 hv)
       (fun h => (congrFun (Run.keeps_inert hr h) _).trans hv)
     have hsame := Option.some.inj (hv'.symm.trans hs)
     subst hsame
@@ -520,6 +560,29 @@ theorem sound {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
     intro S ha hd hc
     obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc
     exact ⟨hw, by simpa [Nx, abr, ht] using ha'.join_left _, hd'⟩
+  | declare b hr1 hD ih =>
+    intro S ha hd hc
+    obtain ⟨_, ha', hd'⟩ := ih S ha hd hc
+    exact ⟨by decide, by simpa [Nx] using (agree_assign _ _ (agree_valueN b ha')).join_right _,
+      inD_assign hd' hD⟩
+  | declareAbrupt hr1 ht ih =>
+    intro S ha hd hc
+    obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc
+    exact ⟨hw, by simpa [Nx, abr, ht] using ha'.join_left _, hd'⟩
+  | trapVal b₀ b hr1 ih =>
+    intro S ha hd hc
+    obtain ⟨_, ha', hd'⟩ := ih S ha hd hc
+    cases b <;> exact ⟨by decide, by simpa [Nx, Exit.ofBool] using (agree_valueN b₀ ha').join_left _, hd'⟩
+  | trapPanic b hr1 ih =>
+    intro S ha hd hc
+    obtain ⟨_, ha', hd'⟩ := ih S ha hd hc
+    cases b <;> exact ⟨by decide, by simpa [Nx, Exit.ofBool] using ha'.join_right _, hd'⟩
+  | trapAbrupt hr1 ht hp ih =>
+    intro S ha hd hc
+    obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc
+    refine ⟨hw, ?_, hd'⟩
+    rename_i t
+    cases t <;> simp [Exit.abrupt] at ht <;> first | exact absurd rfl hp | (simpa [Nx] using ha')
   | whileFalse hr1 ih =>
     intro S ha hd hc
     obtain ⟨_, ha', hd'⟩ := ih _ (ha.mono (le_addCaps κ _ S)).clearAsg hd hc.1
