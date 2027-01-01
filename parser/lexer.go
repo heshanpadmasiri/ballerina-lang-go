@@ -1351,6 +1351,11 @@ func (l *lexer) processSyntaxTrivia(isLeading bool) {
 				break
 			}
 			return
+		case byteOrderMark:
+			if reader.Offset() > 0 {
+				return
+			}
+			reader.Advance()
 		default:
 			return
 		}
@@ -1756,6 +1761,7 @@ const (
 	at               = '@'
 	backtick         = '`'
 	dollar           = '$'
+	byteOrderMark    = '\uFEFF'
 
 	// Arithmetic opera
 	equal           = '='
