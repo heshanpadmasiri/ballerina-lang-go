@@ -14354,12 +14354,17 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.Ref, isInMappin
 			b.internalError("getExpressionInner: expected STNodeList")
 			return build.Ref{}
 		}
-		if b.builder.ListLen(keys) != 0 {
-			return ambiguousNode
-		}
 		lhsExpr := b.builder.IndexedExpressionContainerExpression(indexedExpressionNode)
 		openBracket := b.builder.IndexedExpressionOpenBracket(indexedExpressionNode)
 		closeBracket := b.builder.IndexedExpressionCloseBracket(indexedExpressionNode)
+		if b.builder.ListLen(keys) != 0 {
+			keyExprs := b.listElements(keys)
+			if !slices.ContainsFunc(keyExprs, b.isAmbiguousCollection) {
+				return ambiguousNode
+			}
+			keys = b.builder.List(b.getExpressionList(keyExprs, false))
+			return b.builder.CreateIndexedExpressionNode(lhsExpr, openBracket, keys, closeBracket)
+		}
 		missingVarRef := b.builder.CreateSimpleNameReferenceNode(b.builder.MissingToken(cst.IDENTIFIER_TOKEN))
 		keyExpr := b.builder.List([]build.Ref{missingVarRef})
 		closeBracket = b.builder.AddDiagnostic(closeBracket, &common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
@@ -14373,6 +14378,10 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.Ref, isInMappin
 		simpleVarRef = b.builder.WithTrailingSkipped(simpleVarRef, ambiguousNode, nil)
 		return b.builder.CreateSimpleNameReferenceNode(simpleVarRef)
 	}
+}
+
+func (b *ballerinaParser) isAmbiguousCollection(node build.Ref) bool {
+	return cst.TypeOf(node.Kind()) == cst.TypeAmbiguousCollectionNode
 }
 
 func (b *ballerinaParser) getMappingField(identifier build.Ref, colon build.Ref, bindingPatternOrExpr build.Ref) build.Ref {
