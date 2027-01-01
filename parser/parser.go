@@ -2738,7 +2738,7 @@ func (b *ballerinaParser) isEndOfModuleLevelNodeInner(peekIndex int, isObject bo
 	case cst.SERVICE_KEYWORD:
 		return b.isServiceDeclStart(1)
 	case cst.PUBLIC_KEYWORD:
-		return ((!isObject) && b.isEndOfModuleLevelNodeInner(peekIndex+1, false))
+		return !isObject && (peekIndex == maxOperandLookahead || b.isEndOfModuleLevelNodeInner(peekIndex+1, false))
 	case cst.FUNCTION_KEYWORD:
 		if isObject {
 			return false
@@ -9582,7 +9582,14 @@ func (b *ballerinaParser) parseSignedIntOrFloat() build.Ref {
 	return b.builder.CreateUnaryExpressionNode(operator, literal)
 }
 
+// maxOperandLookahead bounds how many tokens the parser reads ahead over a run of `+` and `-`, of literals with a `|`
+// between them, or of `public`. The lookaheads need up to three more tokens, and the ring must have room for all.
+const maxOperandLookahead = ringSize - 4
+
 func (b *ballerinaParser) isValidExpressionStart(nextTokenKind cst.SyntaxKind, nextTokenIndex int) bool {
+	if nextTokenIndex >= maxOperandLookahead {
+		return true
+	}
 	nextTokenIndex++
 	switch nextTokenKind {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN,

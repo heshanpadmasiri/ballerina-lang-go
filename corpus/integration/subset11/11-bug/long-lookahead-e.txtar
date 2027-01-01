@@ -1,0 +1,45 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: invalid expr in assignment lhs
+  --> long-lookahead-e.bal:19:5
+   |
+19 |     [- - - - - - - - - - - - - - - - - - - - - - - - a] = b; // @error
+   |     ^
+
+error[SYNTAX_ERROR]: invalid token
+  --> long-lookahead-e.bal:23:1
+   |
+23 | # d // @error
+   | ^^^^^^^^^^^^^
+24 | 
+   |
+
+error[SYNTAX_ERROR]: invalid token
+  --> long-lookahead-e.bal:67:12
+   |
+67 |     public public public public public public public public public public public public public public public public // @error
+   |            ^^^^^^
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> long-lookahead-e.bal:67:1
+   |
+67 |     public public public public public public public public public public public public public public public public // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> long-lookahead-e.bal:67:12
+   |
+67 |     public public public public public public public public public public public public public public public public // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> long-lookahead-e.bal:67:12
+   |
+67 |     public public public public public public public public public public public public public public public public // @error
+   |
+
+error[SYNTAX_ERROR]: missing variable name
+  --> long-lookahead-e.bal:67:12
+   |
+67 |     public public public public public public public public public public public public public public public public // @error
+   |
