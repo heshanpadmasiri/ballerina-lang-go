@@ -338,6 +338,7 @@ var ERROR_INVALID_RE_SYNTAX_CHAR = DiagnosticErrorCode{diagnosticId: "BCE0685", 
 var ERROR_MORE_CLAUSES_AFTER_COLLECT_CLAUSE = DiagnosticErrorCode{diagnosticId: "BCE0686", messageKey: "error.more.clauses.after.collect.clause"}
 var ERROR_COLLECT_CLAUSE_IN_QUERY_ACTION = DiagnosticErrorCode{diagnosticId: "BCE0687", messageKey: "error.collect.clause.in.query.action"}
 var ERROR_RELATIONAL_OPERATORS_CANNOT_BE_CHAINED = DiagnosticErrorCode{diagnosticId: "BCE0688", messageKey: "error.relational.operators.cannot.be.chained"}
+var ERROR_LOCAL_ANNOTATION_DECL_NOT_ALLOWED = DiagnosticErrorCode{diagnosticId: "BCE0689", messageKey: "error.local.annotation.decl.not.allowed"}
 
 func (d *DiagnosticErrorCode) DiagnosticId() string {
 	return d.diagnosticId

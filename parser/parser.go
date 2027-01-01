@@ -3526,6 +3526,9 @@ func (b *ballerinaParser) validateStatement(statement build.TransientNode) bool 
 	case cst.CONST_DECLARATION:
 		b.addInvalidNodeToNextToken(statement, &common.ERROR_LOCAL_CONST_DECL_NOT_ALLOWED)
 		return true
+	case cst.ANNOTATION_DECLARATION:
+		b.addInvalidNodeToNextToken(statement, &common.ERROR_LOCAL_ANNOTATION_DECL_NOT_ALLOWED)
+		return true
 	default:
 		return false
 	}
