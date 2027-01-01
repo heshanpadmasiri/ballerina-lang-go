@@ -40,18 +40,18 @@ var xmlPredefinedEntities = map[string]rune{
 func (n *nodeBuilder) decodeXMLReferences(token cst.Node) string {
 	text := n.unit.Text(token)
 	if strings.IndexByte(text, '&') < 0 {
-		return text
+		return normalizeNewlines(text)
 	}
 	var b strings.Builder
 	b.Grow(len(text))
 	for i := 0; i < len(text); {
 		amp := strings.IndexByte(text[i:], '&')
 		if amp < 0 {
-			b.WriteString(text[i:])
+			b.WriteString(normalizeNewlines(text[i:]))
 			break
 		}
 		amp += i
-		b.WriteString(text[i:amp])
+		b.WriteString(normalizeNewlines(text[i:amp]))
 		end := amp + strings.IndexByte(text[amp:], ';') + 1
 		name := text[amp+1 : end-1]
 		if r, ok := xmlReferenceValue(name); ok {

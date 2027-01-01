@@ -6,3 +6,4 @@ corpus/bir/** -text
 corpus/cfg/** -text
 corpus/desugared/** -text
 corpus/integration/** -text
+corpus/bal/subset11/11-bug/template-line-endings-v.bal -text
