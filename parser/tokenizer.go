@@ -33,7 +33,7 @@ func failedToken(builder *build.Builder) build.Ref {
 type tokenReader struct {
 	lexer             tokenLexer
 	currentToken      build.Ref
-	tokenBuffer       tokenBuffer
+	ring              tokenRing
 	currentTokenIndex int
 	builder           *build.Builder
 	ctx               *compilercontext.CompilerContext
@@ -49,12 +49,6 @@ func createTokenReader(ctx *compilercontext.CompilerContext, fileName string, le
 		ctx:      ctx,
 		fileName: fileName,
 		location: location,
-		tokenBuffer: tokenBuffer{
-			capacity: bufferSize,
-			builder:  builder,
-			ctx:      ctx,
-			location: location,
-		},
 	}
 	t.reset()
 	return t
@@ -64,9 +58,8 @@ func createTokenReader(ctx *compilercontext.CompilerContext, fileName string, le
 func (t *tokenReader) reset() {
 	t.currentToken = build.Ref{}
 	t.currentTokenIndex = 0
-	t.tokenBuffer.endIndex = -1
-	t.tokenBuffer.startIndex = -1
-	t.tokenBuffer.size = 0
+	t.ring.first = 0
+	t.ring.size = 0
 }
 
 func (t *tokenReader) internalError(message string) {
@@ -74,8 +67,8 @@ func (t *tokenReader) internalError(message string) {
 }
 
 func (t *tokenReader) Read() build.Ref {
-	if t.tokenBuffer.size > 0 {
-		t.currentToken = t.tokenBuffer.consume()
+	if t.ring.size > 0 {
+		t.currentToken = t.ring.take()
 	} else {
 		t.currentToken = t.lexer.NextToken()
 	}
@@ -84,25 +77,21 @@ func (t *tokenReader) Read() build.Ref {
 }
 
 func (t *tokenReader) Peek() build.Ref {
-	if t.tokenBuffer.size > 0 {
-		return t.tokenBuffer.peek()
+	if t.ring.size == 0 {
+		t.ring.add(t.lexer.NextToken())
 	}
-	token := t.lexer.NextToken()
-	t.tokenBuffer.add(token)
-	return token
+	return t.ring.tokens[t.ring.first]
 }
 
 func (t *tokenReader) PeekN(n int) build.Ref {
-	if n >= bufferSize {
-		t.internalError("n is too large")
+	if n < 1 || n > ringSize {
+		t.internalError("PeekN is called with an n out of range")
 		return failedToken(t.builder)
 	}
-	remaining := n - t.tokenBuffer.size
-	for remaining > 0 {
-		t.tokenBuffer.add(t.lexer.NextToken())
-		remaining--
+	for t.ring.size < n {
+		t.ring.add(t.lexer.NextToken())
 	}
-	return t.tokenBuffer.peekN(n)
+	return *t.ring.at(n - 1)
 }
 
 // StartStatement tells that the next token is the first one of a statement or a declaration, or the brace that ends a
@@ -110,8 +99,8 @@ func (t *tokenReader) PeekN(n int) build.Ref {
 // clauses.
 func (t *tokenReader) StartStatement() {
 	t.Peek()
-	for i := range t.tokenBuffer.size {
-		token := &t.tokenBuffer.tokens[(t.tokenBuffer.startIndex+i)%t.tokenBuffer.capacity]
+	for i := range t.ring.size {
+		token := t.ring.at(i)
 		switch kind := token.Kind(); kind {
 		case cst.FROM_KEYWORD, cst.OPEN_PAREN_TOKEN, cst.OPEN_BRACKET_TOKEN, cst.OPEN_BRACE_TOKEN,
 			cst.OPEN_BRACE_PIPE_TOKEN, cst.SEMICOLON_TOKEN:
@@ -156,72 +145,37 @@ func (t *tokenReader) GetCurrentTokenIndex() int {
 	return t.currentTokenIndex
 }
 
-const bufferSize = 20
+const ringSize = 20
 
-type tokenBuffer struct {
-	capacity   int
-	tokens     [bufferSize]build.Ref
-	endIndex   int
-	startIndex int
-	size       int
-	builder    *build.Builder
-	ctx        *compilercontext.CompilerContext
-	location   diagnostics.Location
+// tokenRing holds the tokens that were peeked and not read yet, as references to their entries in the builder. The
+// tokens of a large file pass through it without an allocation.
+type tokenRing struct {
+	tokens [ringSize]build.Ref
+	// first is the index of the next token to read, if size is not 0.
+	first, size int
 }
 
-func (t *tokenBuffer) internalError(message string) {
-	t.ctx.InternalError(message, t.location)
+// at returns the ith token from the next one to read.
+func (r *tokenRing) at(i int) *build.Ref {
+	index := r.first + i
+	if index >= ringSize {
+		index -= ringSize
+	}
+	return &r.tokens[index]
 }
 
-func (t *tokenBuffer) add(token build.Ref) {
-	if t.size == t.capacity {
-		t.internalError("buffer overflow")
-		return
-	}
-
-	if t.endIndex == t.capacity-1 {
-		t.endIndex = 0
-	} else {
-		t.endIndex++
-	}
-
-	if t.size == 0 {
-		t.startIndex = t.endIndex
-	}
-
-	t.tokens[t.endIndex] = token
-	t.size++
+// add adds a token after the others. There must be room for it.
+func (r *tokenRing) add(token build.Ref) {
+	*r.at(r.size) = token
+	r.size++
 }
 
-func (t *tokenBuffer) peek() build.Ref {
-	return t.tokens[t.startIndex]
-}
-
-func (t *tokenBuffer) peekN(n int) build.Ref {
-	if n > t.size {
-		t.internalError("n is too large")
-		return failedToken(t.builder)
+func (r *tokenRing) take() build.Ref {
+	token := r.tokens[r.first]
+	r.first++
+	if r.first == ringSize {
+		r.first = 0
 	}
-
-	index := t.startIndex + n - 1
-	if index >= t.capacity {
-		index -= t.capacity
-	}
-
-	return t.tokens[index]
-}
-
-func (t *tokenBuffer) consume() build.Ref {
-	token := t.tokens[t.startIndex]
-	t.size--
-	if t.startIndex == t.capacity-1 {
-		t.startIndex = 0
-	} else {
-		t.startIndex++
-	}
+	r.size--
 	return token
-}
-
-func (t *tokenBuffer) getCurrentTokenIndex() int {
-	return t.startIndex
 }
