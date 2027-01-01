@@ -4173,7 +4173,9 @@ func (n *nodeBuilder) transformIndexedExpression(indexedExpression cst.Node) (*a
 	}
 	switch len(exprs) {
 	case 0:
-		n.internalError("missing key expression in member access expression", indexedExpression)
+		// The parser does not report it where the brackets could also be those of an array type.
+		closeBracket := cst.GetIndexedExpressionCloseBracket(n.unit, indexedExpression)
+		n.cx.SyntaxError("missing key expr in member access expr", n.getPosition(closeBracket))
 		return nil, false
 	case 1:
 		indexBasedAccess.IndexExpr = exprs[0]
