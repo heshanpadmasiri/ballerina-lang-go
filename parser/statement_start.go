@@ -31,6 +31,8 @@ import (
 // What is in the brackets does not always tell, but the token after them does. The functions here read the source up
 // to that token, so that the statement is parsed as what it is from its first token on.
 //
+// The same goes for a name or a literal and a `|` or `&`, as in `T|(U[]) x = v;` and `a | b[i + 1] -> w;`.
+//
 // A statement that starts with a signed literal, as in `-1? x = v;`, is a declaration, unless it sends a message.
 
 // statementReading says what a statement is.
@@ -100,7 +102,8 @@ func (b *ballerinaParser) parseUnfinishedNameStatement(annots build.Ref, qualifi
 func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) statementReading {
 	src := b.builder.Source()
 	afterFirst := b.afterOptionalName(1)
-	if isSingletonTypeDescStart(kind, b.peekN(2)) {
+	isLiteralType := isSingletonTypeDescStart(kind, b.peekN(2))
+	if isLiteralType {
 		afterFirst = 2
 	}
 	if operator := b.peekN(afterFirst); operator.Kind() == cst.PIPE_TOKEN || operator.Kind() == cst.BITWISE_AND_TOKEN {
@@ -137,13 +140,13 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 			return readingDeclaration
 		}
 	default:
-		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
-			before := probablyVariable
-			if annotated {
-				before = onlyType // an assignment has no annotations
-			}
-			return readAfterGroups(src, pos, before, true)
+	}
+	if pos, ok := b.bracketAt(afterFirst, cst.OPEN_BRACKET_TOKEN); ok {
+		before := probablyVariable
+		if annotated || isLiteralType {
+			before = onlyType // an assignment has no annotations
 		}
+		return readAfterGroups(src, pos, before, true)
 	}
 	return readingUnknown
 }
@@ -152,7 +155,7 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 // declarations with a type in brackets or a binding pattern other than a name, as `T|(U[]) x = v;`, and the members
 // with a key that an array type cannot have, as `a | b[i + 1] -> w;`. For others the first tokens are enough.
 func readUnion(src string, pos int) statementReading {
-	inBrackets := false // a type in brackets was found
+	notExpression := false // a type was found that the parser does not read as an expression first
 	for previous := sourcePipeOrAnd; ; {
 		start := skipMinutiae(src, pos)
 		token, next := sourceTokenAt(src, start)
@@ -177,14 +180,15 @@ func readUnion(src string, pos int) statementReading {
 				}
 				return readingExpression // `a | b[i + 1] -> w;`
 			}
-			inBrackets = inBrackets || operandStart
+			notExpression = notExpression || operandStart
 			token, next = sourceClose, closed
 		case token == sourceOther && isLiteral(src, start, next):
 		case operandStart && startsNumber(src, start):
 			next = numberEnd(src, start)
 		case operandStart && (byteAt(src, start) == minus || byteAt(src, start) == plus) && startsNumber(src, next):
 			next = numberEnd(src, next)
-		case inBrackets && operandStart && isIdentifierInitialChar(rune(byteAt(src, start))) &&
+			notExpression = true
+		case notExpression && operandStart && isIdentifierInitialChar(rune(byteAt(src, start))) &&
 			!startsExpression(keywordKind(src[start:next])) && continuesType(src, start): // `readonly` or `map<T>`
 			return readingDeclaration
 		default:
@@ -219,9 +223,13 @@ func numberEnd(src string, pos int) int {
 		pos = nameEnd(src, pos+1)
 	}
 	sign := byteAt(src, pos)
-	hasExponent := (src[pos-1] == 'e' || src[pos-1] == 'E') && byteAt(src, start+1)|0x20 != 'x'
+	exponent := byte('e')
+	if byteAt(src, start+1)|0x20 == 'x' {
+		exponent = 'p'
+	}
+	hasExponent := src[pos-1]|0x20 == exponent
 	if hasExponent && (sign == minus || sign == plus) && isDigit(rune(byteAt(src, pos+1))) {
-		return nameEnd(src, pos+1) // `1.5e-3`
+		return nameEnd(src, pos+1) // `1.5e-3` or `0x1p-3`
 	}
 	return pos
 }
@@ -383,6 +391,7 @@ func skipPossibleTypes(src string, open int) (next int, ok bool) {
 				ok = ok && beforePrevious == sourceOperator // `table<T> key(a)`
 			default:
 				next, ok = skipPossibleTypes(src, start)
+				token = sourceClose // a `[` after it is a dimension
 			}
 		case sourceOpenBracket:
 			if isStart {
@@ -406,6 +415,8 @@ func skipPossibleTypes(src string, open int) (next int, ok bool) {
 				if keyword == cst.RETURNS_KEYWORD {
 					token = sourceOpenParen // what follows starts a type
 				}
+			case startsNumber(src, start):
+				next = numberEnd(src, start)
 			default:
 				ok = src[start] != exclamationMark && src[start] != negation
 			}
