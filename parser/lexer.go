@@ -965,8 +965,8 @@ func (l *lexer) processHexLiteral() build.TransientNode {
 	nextChar := reader.Peek()
 	switch nextChar {
 	case dot:
-		if l.isHexIntFollowedIdentifier() {
-			// e.g. 0x.max(), 0xA2.max()
+		if reader.PeekN(1) == dot || l.isHexIntFollowedIdentifier() {
+			// e.g. 0x1...0x3, 0x.max(), 0xA2.max()
 			return l.getHexIntegerLiteral()
 		}
 
