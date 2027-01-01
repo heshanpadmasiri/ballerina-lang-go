@@ -1412,16 +1412,8 @@ func (l *lexer) readTokenInBracedContentInInterpolation() build.TransientNode {
 		l.StartMode(parserModeInterpolationBracedContent)
 	case closeBrace:
 		l.EndMode()
-	case backtick:
-		// Recursively end backtick string related contexts
-		for l.context.mode != parserModeDefaultMode {
-			l.EndMode()
-		}
-		reader.Advance()
-		return l.getBacktickToken()
 	default:
-		// Otherwise read the token from default mode.
-		break
+		// Otherwise read the token from default mode. A backtick starts a template there.
 	}
 
 	return l.readToken()
