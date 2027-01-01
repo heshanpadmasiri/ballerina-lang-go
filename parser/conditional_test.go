@@ -47,6 +47,72 @@ func TestConditional(t *testing.T) {
 		{"b ? x is T: c", 1, 0},
 		{"c ? m:map(a) : y", 1, 0},
 		{"b ? x is isolated function|int : true", 1, 0},
+		{"x is T ? a : b", 1, 0},
+		{"x is T?[]", 0, 1},
+		{"x is T?[n] && b", 0, 1},
+		{"x is T ? [a] : [b]", 1, 0},
+		{"x is int ? [a, b][0] : c is U?[] ? [1] : [2]", 2, 1},
+		{"c ? x is T?[n] : y", 1, 1},
+		{"c ? x is T ? [n] : y", 1, 1},
+		{"c?x is T?[n]:y", 1, 1},
+		{"c ? x is T ? [n] : [m] : y", 2, 0},
+		{"c ? x is T?[n] : b ? d : e", 2, 1},
+		{"c ? f(x is T ? [n] : [m]) : y", 2, 0},
+		{"c ? d ? x is T?[n] : y : z", 2, 1},
+		{"c ? d ? x is T ? [n] : y : z : w", 3, 0},
+		{"x is T ? [a ? b : c] : [d]", 2, 0},
+		{"x is T?[n] ? m:a : b", 1, 1},
+		{"x is T?[n] || y is m:T", 0, 1},
+		{"x is T ? {a: 1} : {b: 2}", 1, 0},
+		{"x is T?[] && y == m:'type", 0, 1},
+		{"x is T?[] && é:f(y)", 0, 1},
+		{"x is T?[] || y.<m:*> == z", 0, 1},
+		{"x is T ? [a]:true", 1, 0},
+		{"c ? x is T ? [n]:true:false", 2, 0},
+		{"c ? x is T ? [n] : 2:3", 2, 0},
+		{"c ? x is T ? [a] : y is U[]? && b : d", 2, 1},
+		{"x is T ? [1] + <U?>y : [2]", 1, 1},
+		{"x is T ? [a] is record {| int a; |} : b", 1, 0},
+		{"c ? x is T ? [n] : from U? i in xs select i : [m]", 2, 1},
+		{"c ? x is T ? [n] : let U? d = 1, U? e = 2 in [d] : [m]", 2, 2},
+		{"c ? x is T ? [n] : from var i in xs order by i, j select i : [m]", 2, 0},
+		{"from var x in xs where x is T? let U y = x select y", 0, 1},
+		{"from var x in xs where x is T? from var y in ys select y", 0, 1},
+		{"from var x in xs where x is T ? let int a = 1 in b : c select x", 1, 0},
+		{"from var x in xs where x is T?[] order by i, c ? a : b select x", 1, 1},
+		{"from var x in xs where x is T? let U y = x order by y, c ? a : b select y", 1, 1},
+		{"c ? x is T ? [n] : from var i in xs group by int? k = i, int? l = i select k : [m]", 2, 2},
+		{"x is T?[] && y.join(z) ? a : b", 1, 1},
+		{"from var x in xs let boolean y = x is T? let U z = 1 select y", 0, 1},
+		{"from var x in xs where x is T? let U y = c ? a : b select y", 1, 1},
+		{"from var x in xs where x is T? from U y in c ? a : b select y", 1, 1},
+		{"c ? x is T ? [n] : from var i in xs join U? j in ys on i equals j select i : [m]", 2, 1},
+		{"c ? x is T ? [n] : from var i in xs where i is U? select i : [m]", 2, 1},
+		{"c ? (d ? x is T?[n] : y) : z", 2, 1},
+		{"[x is T?[1], c ? a : b]", 1, 1},
+		{"x is T?[1] && int:abs(1) == 1", 0, 1},
+		{"x is T?[1] && error:message(e) == y", 0, 1},
+		{"x is T?[1] && c ? error(\"a\") : z", 1, 1},
+		{"x is T?[1] && c ? {a: 1} : z", 1, 1},
+		{"x is T?[1] && c ? (a) : z", 1, 1},
+		{"x is T?[1] && c ? -1 : z", 1, 1},
+		{"x is T?[1] && c ? <int>a : z", 1, 1},
+		{"x is T?[1] && c ? true : z", 1, 1},
+		{"x is T?[1] && c ? \"a\" : z", 1, 1},
+		{"x is T?[1] && m:\\u{61}b(y)", 0, 1},
+		{"x is T ? [a] + b:2", 1, 0},
+		{"x is T ? let int a = 1 in b : c", 1, 0},
+		{"from var x in xs where x is T?[] order by c ? a : b select x", 1, 1},
+		{"[from var x in xs where x is T?[] let int y = 1 select y, c ? a : b]", 1, 1},
+		{"[from var x in xs where x is T?[] let int y = 1 collect y, c ? a : b]", 1, 1},
+		{"[from var x in xs where x is T?[] order by x.length() collect x, c ? a : b]", 1, 1},
+		{"from var x in xs where x is T?[] let int y = 1 group by y collect c ? a : b", 1, 1},
+		{"c ? x is T ? [n] : from var i in xs order by i group by int? k = i select k : [m]", 2, 1},
+		{"from var x in xs where x is T? collect x", 0, 1},
+		{"from var x in xs where x is T? group by x select x", 0, 1},
+		{"c ? x is T ? [n] : from var i in xs where i is U? collect i : [m]", 2, 1},
+		{"from var x in xs where x is T ? group : b select x", 1, 0},
+		{"c ? x is T ? [n] : from var i in xs let int a = i.collect(z), int k = a select k : [m]", 2, 0},
 	} {
 		unit := parseInput(t, parserInput{test.expression, "function f() {\nvar r = " + test.expression + ";\n}\n"})
 		if hasSyntaxError(unit) {
@@ -76,4 +142,31 @@ func countNodes(unit *cst.Unit, node cst.Node, kind cst.SyntaxKind) int {
 		count += countNodes(unit, child, kind)
 	}
 	return count
+}
+
+// TestMappingInCondition has the statements whose body can look like a mapping after a `?`.
+func TestMappingInCondition(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		statement    string
+		conditionals int
+	}{
+		{"if x is T? { }", 0},
+		{"if x is T? { } else { }", 0},
+		{"while x is T? { x = y; }", 0},
+		{"match x is T? { _ => { } }", 0},
+		{"if x is T ? {a: 1} : {b: 1} { }", 1},
+		{"if x is T ? {a: 1}.a : false { }", 1},
+		{"if x is T ? {a: 1} & y : false { }", 1},
+		{"if x is T ? {a: 1} == y : false { }", 1},
+		{"if x is T ? {a: 1} ? b : c : false { }", 2},
+	} {
+		unit := parseInput(t, parserInput{test.statement, "function f() {\n" + test.statement + "\ny = z;\n}\n"})
+		if hasSyntaxError(unit) {
+			t.Errorf("%s: syntax error", test.statement)
+		}
+		if got := countNodes(unit, unit.Root(), cst.CONDITIONAL_EXPRESSION); got != test.conditionals {
+			t.Errorf("%s: %d conditional expressions, not %d", test.statement, got, test.conditionals)
+		}
+	}
 }

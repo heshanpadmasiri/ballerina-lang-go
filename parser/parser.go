@@ -2336,17 +2336,7 @@ func (b *ballerinaParser) parseComplexTypeDescriptorInternal(typeDesc build.Tran
 		if precedence.isHigherThanOrEqual(typePrecedenceArrayOrOptional) {
 			return typeDesc
 		}
-		isPossibleOptionalType := true
-		nextNextToken := b.getNextNextToken()
-		if ((context == common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION) && (!b.isValidTypeContinuationToken(nextNextToken))) && b.isValidExprStart(nextNextToken.Kind()) {
-			if nextNextToken.Kind() == cst.OPEN_BRACE_TOKEN {
-				grandParentCtx := b.errorHandler.GetGrandParentContext()
-				isPossibleOptionalType = ((grandParentCtx == common.PARSER_RULE_CONTEXT_IF_BLOCK) || (grandParentCtx == common.PARSER_RULE_CONTEXT_WHILE_BLOCK))
-			} else {
-				isPossibleOptionalType = false
-			}
-		}
-		if !isPossibleOptionalType {
+		if context == common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION && b.isConditionalQuestionMark() {
 			return typeDesc
 		}
 		optionalTypeDes := b.parseOptionalTypeDescriptor(typeDesc)

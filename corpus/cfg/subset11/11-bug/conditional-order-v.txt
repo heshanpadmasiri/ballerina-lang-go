@@ -1,0 +1,225 @@
+(main
+  (bb0 () ()
+    (var-def (position 20:5 20:24)
+      (variable (position 20:5 20:24) asc (position 20:13 20:16) (type
+        (value-type (position 20:5 20:12) boolean)) (expr
+        (literal (position 20:19 20:23) true))))
+    (var-def (position 21:5 21:58)
+      (variable (position 21:5 21:58) rows (position 21:23 21:27) (type
+        (array-type (position 21:5 21:22)
+          (union-type (position 21:6 21:19)
+            (array-type (position 21:6 21:12)
+              (union-type (position 21:6 21:10)
+                (value-type (position 21:6 21:9) int)
+                (value-type (position 21:9 21:10) null)) dimensions: 1 ([]))
+            (value-type (position 21:13 21:19) string)) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 21:30 21:57)
+          (list-constructor-expr (position 21:31 21:38)
+            (literal (position 21:32 21:33) 3)
+            (literal (position 21:35 21:37) <nil>))
+          (literal (position 21:40 21:43) x)
+          (list-constructor-expr (position 21:45 21:51)
+            (literal (position 21:46 21:47) 1)
+            (literal (position 21:49 21:50) 2))
+          (list-constructor-expr (position 21:53 21:56)
+            (literal (position 21:54 21:55) 5))))))
+    (var-def (position 22:5 25:20)
+      (variable (position 22:5 25:20) sorted (position 22:14 22:20) (type
+        (array-type (position 22:5 22:13)
+          (union-type (position 22:5 22:9)
+            (value-type (position 22:5 22:8) int)
+            (value-type (position 22:8 22:9) null)) dimensions: 2 ([][]))) (expr
+        (query-expr (position 22:23 25:19)
+          (from-clause (position 22:23 22:43)
+            (var-def (position 22:28 22:35)
+              (variable (position 22:28 22:35) row (position 22:32 22:35)))
+            (simple-var-ref (position 22:39 22:43) rows (position 22:39 22:43)))
+          (where-clause (position 23:9 23:28)
+            (type-test-expr is (position 23:15 23:28)
+              (simple-var-ref (position 23:15 23:18) row (position 23:15 23:18))
+              (array-type (position 23:22 23:28)
+                (union-type (position 23:22 23:26)
+                  (value-type (position 23:22 23:25) int)
+                  (value-type (position 23:25 23:26) null)) dimensions: 1 ([]))))
+          (order-by-clause (position 24:9 24:43)
+            (order-key (position 24:18 24:30) ascending
+              (invocation (position 24:18 24:30) lang.array (position 24:18 24:30) length (position 24:22 24:28) (
+                (simple-var-ref (position 24:18 24:21) row (position 24:18 24:21)))))
+            (order-key (position 24:32 24:43) ascending
+              (ternary-expr (position 24:32 24:43)
+                (simple-var-ref (position 24:32 24:35) asc (position 24:32 24:35))
+                (literal (position 24:38 24:39) 1)
+                (literal (position 24:42 24:43) 2))))
+          (select-clause (position 25:9 25:19)
+            (simple-var-ref (position 25:16 25:19) row (position 25:16 25:19)))))))
+    (expression-stmt (position 26:5 26:24)
+      (invocation (position 26:5 26:23) io (position 26:5 26:7) println (position 26:8 26:15) (
+        (simple-var-ref (position 26:16 26:22) sorted (position 26:16 26:22)))))
+    (var-def (position 28:5 28:28)
+      (variable (position 28:5 28:28) xs (position 28:12 28:14) (type
+        (array-type (position 28:5 28:11)
+          (union-type (position 28:5 28:9)
+            (value-type (position 28:5 28:8) int)
+            (value-type (position 28:8 28:9) null)) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 28:17 28:27)
+          (literal (position 28:18 28:19) 3)
+          (literal (position 28:21 28:23) <nil>)
+          (literal (position 28:25 28:26) 1)))))
+    (var-def (position 29:5 33:18)
+      (variable (position 29:5 33:18) values (position 29:11 29:17) (type
+        (array-type (position 29:5 29:10)
+          (value-type (position 29:5 29:8) int) dimensions: 1 ([]))) (expr
+        (query-expr (position 29:20 33:17)
+          (from-clause (position 29:20 29:37)
+            (var-def (position 29:25 29:31)
+              (variable (position 29:25 29:31) x (position 29:30 29:31) (type
+                (union-type (position 29:25 29:29)
+                  (value-type (position 29:25 29:28) int)
+                  (value-type (position 29:28 29:29) null)))))
+            (simple-var-ref (position 29:35 29:37) xs (position 29:35 29:37)))
+          (where-clause (position 30:9 30:24)
+            (type-test-expr is (position 30:15 30:24)
+              (simple-var-ref (position 30:15 30:16) x (position 30:15 30:16))
+              (union-type (position 30:20 30:24)
+                (value-type (position 30:20 30:23) int)
+                (value-type (position 30:23 30:24) null))))
+          (let-clause (position 31:9 31:27)
+            (var-def (position 31:13 31:27)
+              (variable (position 31:13 31:27) y (position 31:17 31:18) (type
+                (value-type (position 31:13 31:16) int)) (expr
+                (nil-conditional-expr (position 31:21 31:27)
+                  (simple-var-ref (position 31:21 31:22) x (position 31:21 31:22))
+                  (literal (position 31:26 31:27) 0))))))
+          (order-by-clause (position 32:9 32:35)
+            (order-key (position 32:18 32:21) ascending
+              (simple-var-ref (position 32:18 32:21) asc (position 32:18 32:21)))
+            (order-key (position 32:23 32:35) ascending
+              (ternary-expr (position 32:23 32:35)
+                (simple-var-ref (position 32:23 32:26) asc (position 32:23 32:26))
+                (unary-expr (position 32:29 32:31) -
+                  (simple-var-ref (position 32:30 32:31) y (position 32:30 32:31)))
+                (simple-var-ref (position 32:34 32:35) y (position 32:34 32:35)))))
+          (select-clause (position 33:9 33:17)
+            (simple-var-ref (position 33:16 33:17) y (position 33:16 33:17)))))))
+    (expression-stmt (position 34:5 34:24)
+      (invocation (position 34:5 34:23) io (position 34:5 34:7) println (position 34:8 34:15) (
+        (simple-var-ref (position 34:16 34:22) values (position 34:16 34:22)))))
+    (expression-stmt (position 36:5 39:21)
+      (invocation (position 36:5 39:20) io (position 36:5 36:7) println (position 36:8 36:15) (
+        (query-expr (position 36:16 39:19)
+          (from-clause (position 36:16 36:36)
+            (var-def (position 36:21 36:28)
+              (variable (position 36:21 36:28) row (position 36:25 36:28)))
+            (simple-var-ref (position 36:32 36:36) rows (position 36:32 36:36)))
+          (where-clause (position 37:9 37:28)
+            (type-test-expr is (position 37:15 37:28)
+              (simple-var-ref (position 37:15 37:18) row (position 37:15 37:18))
+              (array-type (position 37:22 37:28)
+                (union-type (position 37:22 37:26)
+                  (value-type (position 37:22 37:25) int)
+                  (value-type (position 37:25 37:26) null)) dimensions: 1 ([]))))
+          (order-by-clause (position 38:9 38:40)
+            (order-key (position 38:18 38:40) ascending
+              (ternary-expr (position 38:18 38:40)
+                (simple-var-ref (position 38:18 38:21) asc (position 38:18 38:21))
+                (invocation (position 38:24 38:36) lang.array (position 38:24 38:36) length (position 38:28 38:34) (
+                  (simple-var-ref (position 38:24 38:27) row (position 38:24 38:27))))
+                (literal (position 38:39 38:40) 0))))
+          (select-clause (position 39:9 39:19)
+            (simple-var-ref (position 39:16 39:19) row (position 39:16 39:19)))))))
+    (var-def (position 40:5 43:45)
+      (variable (position 40:5 43:45) r (position 40:38 40:39) (type
+        (record-type (position 40:5 40:37)
+          (field (position 40:14 40:24) total
+            (value-type (position 40:14 40:17) int))
+          (field (position 40:25 40:35) count
+            (value-type (position 40:25 40:28) int)))) (expr
+        (mapping-constructor-expr (position 40:42 43:44)
+          (key-value (position 40:43 43:33)
+            (key (position 40:43 40:48)
+              (literal (position 40:43 40:48) total))
+            (query-expr (position 40:50 43:33)
+              (from-clause (position 40:50 40:70)
+                (var-def (position 40:55 40:62)
+                  (variable (position 40:55 40:62) row (position 40:59 40:62)))
+                (simple-var-ref (position 40:66 40:70) rows (position 40:66 40:70)))
+              (where-clause (position 41:13 41:32)
+                (type-test-expr is (position 41:19 41:32)
+                  (simple-var-ref (position 41:19 41:22) row (position 41:19 41:22))
+                  (array-type (position 41:26 41:32)
+                    (union-type (position 41:26 41:30)
+                      (value-type (position 41:26 41:29) int)
+                      (value-type (position 41:29 41:30) null)) dimensions: 1 ([]))))
+              (let-clause (position 42:13 42:37)
+                (var-def (position 42:17 42:37)
+                  (variable (position 42:17 42:37) n (position 42:21 42:22) (type
+                    (value-type (position 42:17 42:20) int)) (expr
+                    (invocation (position 42:25 42:37) lang.array (position 42:25 42:37) length (position 42:29 42:35) (
+                      (simple-var-ref (position 42:25 42:28) row (position 42:25 42:28))))))))
+              (collect-clause (position 43:13 43:33)
+                (invocation (position 43:21 43:33) lang.array (position 43:21 43:33) length (position 43:25 43:31) (
+                  (list-constructor-expr (position 43:21 43:24)
+                    (simple-var-ref (position 43:22 43:23) n (position 43:22 43:23))))))))
+          (key-value (position 43:35 43:43)
+            (key (position 43:35 43:40)
+              (literal (position 43:35 43:40) count))
+            (literal (position 43:42 43:43) 1))))))
+    (expression-stmt (position 44:5 44:19)
+      (invocation (position 44:5 44:18) io (position 44:5 44:7) println (position 44:8 44:15) (
+        (simple-var-ref (position 44:16 44:17) r (position 44:16 44:17)))))
+    (var-def (position 45:5 49:40)
+      (variable (position 45:5 49:40) count (position 45:9 45:14) (type
+        (value-type (position 45:5 45:8) int)) (expr
+        (query-expr (position 45:17 49:39)
+          (from-clause (position 45:17 45:37)
+            (var-def (position 45:22 45:29)
+              (variable (position 45:22 45:29) row (position 45:26 45:29)))
+            (simple-var-ref (position 45:33 45:37) rows (position 45:33 45:37)))
+          (where-clause (position 46:9 46:28)
+            (type-test-expr is (position 46:15 46:28)
+              (simple-var-ref (position 46:15 46:18) row (position 46:15 46:18))
+              (array-type (position 46:22 46:28)
+                (union-type (position 46:22 46:26)
+                  (value-type (position 46:22 46:25) int)
+                  (value-type (position 46:25 46:26) null)) dimensions: 1 ([]))))
+          (let-clause (position 47:9 47:33)
+            (var-def (position 47:13 47:33)
+              (variable (position 47:13 47:33) n (position 47:17 47:18) (type
+                (value-type (position 47:13 47:16) int)) (expr
+                (invocation (position 47:21 47:33) lang.array (position 47:21 47:33) length (position 47:25 47:31) (
+                  (simple-var-ref (position 47:21 47:24) row (position 47:21 47:24))))))))
+          (group-by-clause (position 48:9 48:19)
+            (grouping-key (position 48:18 48:19)
+              (simple-var-ref (position 48:18 48:19) n (position 48:18 48:19))))
+          (collect-clause (position 49:9 49:39)
+            (ternary-expr (position 49:17 49:39)
+              (simple-var-ref (position 49:17 49:20) asc (position 49:17 49:20))
+              (invocation (position 49:23 49:35) lang.array (position 49:23 49:35) length (position 49:27 49:33) (
+                (list-constructor-expr (position 49:23 49:26)
+                  (simple-var-ref (position 49:24 49:25) n (position 49:24 49:25)))))
+              (literal (position 49:38 49:39) 0)))))))
+    (expression-stmt (position 50:5 50:23)
+      (invocation (position 50:5 50:22) io (position 50:5 50:7) println (position 50:8 50:15) (
+        (simple-var-ref (position 50:16 50:21) count (position 50:16 50:21)))))
+    (expression-stmt (position 51:5 51:72)
+      (invocation (position 51:5 51:71) io (position 51:5 51:7) println (position 51:8 51:15) (
+        (query-expr (position 51:16 51:70)
+          (from-clause (position 51:16 51:33)
+            (var-def (position 51:21 51:27)
+              (variable (position 51:21 51:27) x (position 51:26 51:27) (type
+                (union-type (position 51:21 51:25)
+                  (value-type (position 51:21 51:24) int)
+                  (value-type (position 51:24 51:25) null)))))
+            (simple-var-ref (position 51:31 51:33) xs (position 51:31 51:33)))
+          (where-clause (position 51:34 51:49)
+            (type-test-expr is (position 51:40 51:49)
+              (simple-var-ref (position 51:40 51:41) x (position 51:40 51:41))
+              (union-type (position 51:45 51:49)
+                (value-type (position 51:45 51:48) int)
+                (value-type (position 51:48 51:49) null))))
+          (collect-clause (position 51:50 51:70)
+            (invocation (position 51:58 51:70) lang.array (position 51:58 51:70) length (position 51:62 51:68) (
+              (list-constructor-expr (position 51:58 51:61)
+                (simple-var-ref (position 51:59 51:60) x (position 51:59 51:60))))))))))
+  )
+)

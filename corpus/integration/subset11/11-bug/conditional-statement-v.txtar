@@ -1,0 +1,7 @@
+-- stdout --
+13
+0
+[false,1]
+false
+b
+-- stderr --

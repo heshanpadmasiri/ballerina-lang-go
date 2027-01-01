@@ -23,11 +23,11 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/cst"
 )
 
-// The functions here read the source text ahead of the parser, from a bracket to the one that closes it. The token
-// buffer cannot do that: the brackets of a statement can hold any number of tokens. No tokens are made, so nothing is
+// The functions here read the source text ahead of the parser, for example from a bracket to the one that closes it.
+// The token buffer cannot do that: brackets and expressions can hold any number of tokens. No tokens are made, so nothing is
 // allocated. TestSourceScan checks that they see the same brackets and tokens as the lexer.
 
-// sourceToken is the kind of a token as far as the rules in statement_start.go need it.
+// sourceToken is the kind of a token as far as the rules in statement_start.go and conditional.go need it.
 type sourceToken uint8
 
 const (
