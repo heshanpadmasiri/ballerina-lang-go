@@ -1,0 +1,23 @@
+-- stdout --
+4
+6
+15
+3 0
+2
+7
+3
+guard
+guard
+3
+4
+guard
+arrow in guard
+arrow before the end
+nested guard
+7
+6
+qualified name
+first clause
+mapping before the end
+before a sign
+-- stderr --
