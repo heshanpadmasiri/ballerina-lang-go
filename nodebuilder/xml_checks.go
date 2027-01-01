@@ -18,23 +18,25 @@ package nodebuilder
 
 import (
 	"fmt"
+	"maps"
 
 	"github.com/ballerina-nutcracker/ballerina/cst"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
 
 // checkXMLContent reports where the content of an xml template is not well-formed XML, although it has the right
-// tokens: an end tag that does not match its start tag, and a namespace declaration that is not allowed.
-func (n *nodeBuilder) checkXMLContent(content cst.Node) {
+// tokens: an end tag that does not match its start tag, an attribute that a tag has twice, and a namespace declaration
+// that is not allowed. namespaces has the namespace of each prefix that an element around the content declares.
+func (n *nodeBuilder) checkXMLContent(content cst.Node, namespaces map[string]string) {
 	for item := range n.unit.Elements(content) {
 		switch cst.TypeOf(item.Kind()) {
 		case cst.TypeXMLElementNode:
 			start := cst.GetXMLElementStartTag(n.unit, item)
-			n.checkXMLNamespaces(cst.GetXMLStartTagAttributes(n.unit, start))
-			n.checkXMLContent(cst.GetXMLElementContent(n.unit, item))
+			inner := n.checkXMLAttributes(cst.GetXMLStartTagAttributes(n.unit, start), namespaces)
+			n.checkXMLContent(cst.GetXMLElementContent(n.unit, item), inner)
 			n.checkXMLEndTag(cst.GetXMLStartTagName(n.unit, start), cst.GetXMLElementEndTag(n.unit, item))
 		case cst.TypeXMLEmptyElementNode:
-			n.checkXMLNamespaces(cst.GetXMLEmptyElementAttributes(n.unit, item))
+			n.checkXMLAttributes(cst.GetXMLEmptyElementAttributes(n.unit, item), namespaces)
 		default:
 		}
 	}
@@ -48,20 +50,29 @@ func (n *nodeBuilder) checkXMLEndTag(startName, endTag cst.Node) {
 	}
 }
 
-// checkXMLNamespaces checks the attributes of one tag that declare a namespace.
-func (n *nodeBuilder) checkXMLNamespaces(attributes cst.Node) {
+// checkXMLAttributes checks the attributes of one tag. It returns the namespaces for the content of the element.
+func (n *nodeBuilder) checkXMLAttributes(attributes cst.Node, namespaces map[string]string) map[string]string {
+	if n.unit.Len(attributes) == 0 {
+		return namespaces
+	}
+	declared, copied := namespaces, false
 	for attribute := range n.unit.Elements(attributes) {
 		name := n.xmlNameText(cst.GetXMLAttributeAttributeName(n.unit, attribute))
 		if !isXMLTemplateXMLNSName(name) {
 			continue
 		}
-		uri, ok := n.xmlNamespaceURI(cst.GetXMLAttributeValue(n.unit, attribute))
-		if !ok {
-			continue
-		}
 		prefix, local := splitXMLTemplateName(name)
 		if prefix == "" {
 			local = ""
+		}
+		if !copied { // the parent and its other children must not see the declaration
+			declared, copied = make(map[string]string, len(namespaces)+1), true
+			maps.Copy(declared, namespaces)
+		}
+		delete(declared, local) // the namespace is unknown if the declaration has an error
+		uri, ok := n.xmlNamespaceURI(cst.GetXMLAttributeValue(n.unit, attribute))
+		if !ok {
+			continue
 		}
 		if local != "" && uri == "" {
 			n.cx.SemanticError("XML namespace URI cannot be empty", n.getPosition(attribute))
@@ -69,8 +80,27 @@ func (n *nodeBuilder) checkXMLNamespaces(attributes cst.Node) {
 		}
 		if err := values.ValidateNamespaceBinding(local, uri); err != nil {
 			n.cx.SemanticError(err.Error(), n.getPosition(attribute))
+			continue
 		}
+		declared[local] = uri
 	}
+	seen := make(map[string]struct{}, n.unit.Len(attributes))
+	for attribute := range n.unit.Elements(attributes) {
+		name := n.xmlNameText(cst.GetXMLAttributeAttributeName(n.unit, attribute))
+		if name == "" {
+			continue
+		}
+		if prefix, local := splitXMLTemplateName(name); prefix != "" {
+			if uri, ok := declared[prefix]; ok {
+				name = values.ExpandedXMLName(uri, local)
+			}
+		}
+		if _, ok := seen[name]; ok {
+			n.cx.SemanticError(fmt.Sprintf("duplicate xml attribute '%s'", name), n.getPosition(attribute))
+		}
+		seen[name] = struct{}{}
+	}
+	return declared
 }
 
 // xmlNamespaceURI returns the value of an attribute that declares a namespace. ok is false if it has a syntax error or

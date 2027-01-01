@@ -1,0 +1,37 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: XML namespace URI cannot be empty
+  --> xml-duplicate-attribute-e.bal:27:48
+   |
+27 |     xml _ = xml `<a xmlns:p="u" xmlns:q="u"><b xmlns:p="" p:b="1" q:b="2"/></a>`; // @error
+   |                                                ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute 'b'
+  --> xml-duplicate-attribute-e.bal:19:27
+   |
+19 |     xml _ = xml `<a b="1" b="2"/>`; // @error
+   |                           ^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute 'b'
+  --> xml-duplicate-attribute-e.bal:20:30
+   |
+20 |     xml _ = xml `<a b="${i}" b="2"></a>`; // @error
+   |                              ^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute '{u&v}b'
+  --> xml-duplicate-attribute-e.bal:23:65
+   |
+23 |     xml _ = xml `<a xmlns:p="u&amp;v" xmlns:q="u&#38;v" p:b="1" q:b="2"/>`; // @error
+   |                                                                 ^^^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute '{u}b'
+  --> xml-duplicate-attribute-e.bal:21:53
+   |
+21 |     xml _ = xml `<a xmlns:p="u" xmlns:q="u" p:b="1" q:b="2"/>`; // @error
+   |                                                     ^^^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute '{u}b'
+  --> xml-duplicate-attribute-e.bal:22:56
+   |
+22 |     xml _ = xml `<a xmlns:p="u"><b xmlns:q="u" p:b="1" q:b="2">${i}</b></a>`; // @error
+   |                                                        ^^^^^^^
