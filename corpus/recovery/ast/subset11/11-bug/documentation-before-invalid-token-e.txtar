@@ -30,13 +30,11 @@ function f() {
       (bad-stmt variable-declaration (position 18:1 21:1) (tokens ("int" 18:5 18:8) ("_" 18:9 18:10) ("=" 18:11 18:12) (";" 20:7 20:8))))))
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> documentation-before-invalid-token-e.bal:19:1
+  --> documentation-before-invalid-token-e.bal:19:5
    |
 19 |     # Documentation
    |     ^^^^^^^^^^^^^^^
 20 |     ) ; // @error
-   |     ^^^^^^^^^^^^^
-21 | }
    |
 -- trace --
 19:5 "# Documentation\n" at SEMICOLON in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT

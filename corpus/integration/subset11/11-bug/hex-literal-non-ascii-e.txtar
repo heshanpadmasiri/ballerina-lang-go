@@ -1,10 +1,10 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> hex-literal-non-ascii-e.bal:25:20
+  --> hex-literal-non-ascii-e.bal:25:16
    |
 25 |     int _ = 0x1🙁; // @error
-   |                    ^
+   |                ^^^^
 
 error[SYNTAX_ERROR]: missing binary operator
   --> hex-literal-non-ascii-e.bal:21:16

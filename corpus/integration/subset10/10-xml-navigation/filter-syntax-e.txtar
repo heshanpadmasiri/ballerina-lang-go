@@ -1,10 +1,10 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> filter-syntax-e.bal:43:30
+  --> filter-syntax-e.bal:43:23
    |
 43 |     xml filtered = x.<public *>; // @error
-   |                              ^
+   |                       ^^^^^^
 
 error[SYNTAX_ERROR]: missing asterisk token
   --> filter-syntax-e.bal:37:24

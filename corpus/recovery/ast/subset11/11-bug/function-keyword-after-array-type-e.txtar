@@ -41,7 +41,7 @@ error[SYNTAX_ERROR]: invalid token
   --> function-keyword-after-array-type-e.bal:18:18
    |
 18 |     int[]function] v; // @error
-   |                  ^^^
+   |                  ^
 
 error[SYNTAX_ERROR]: missing pipe token
   --> function-keyword-after-array-type-e.bal:18:10

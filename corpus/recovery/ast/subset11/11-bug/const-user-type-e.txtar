@@ -100,33 +100,31 @@ error[SYNTAX_ERROR]: invalid token
   --> const-user-type-e.bal:23:8
    |
 23 | const T[ X = 1; // @error
-   |        ^^^^
+   |        ^
 
 error[SYNTAX_ERROR]: invalid token
   --> const-user-type-e.bal:27:9
    |
 27 | const X ["a", "b"]; // @error
-   |         ^^^^^^^^^
+   |         ^
 
 error[SYNTAX_ERROR]: invalid token
   --> const-user-type-e.bal:28:14
    |
 28 | const X [1, 2]; // @error
-   |              ^^^^^^^^^^^^
-29 | const T
-   |
+   |              ^
 
 error[SYNTAX_ERROR]: invalid token
   --> const-user-type-e.bal:28:9
    |
 28 | const X [1, 2]; // @error
-   |         ^^^^
+   |         ^
 
 error[SYNTAX_ERROR]: invalid token
   --> const-user-type-e.bal:30:1
    |
 30 | const T[] // @error
-   | ^^^^^^^
+   | ^^^^^
 
 error[SYNTAX_ERROR]: missing equal token
   --> const-user-type-e.bal:24:12

@@ -50,7 +50,7 @@ error[SYNTAX_ERROR]: invalid token
   --> function-type-in-list-e.bal:19:16
    |
 19 |     [function (;), string] w = g(); // @error
-   |                ^^
+   |                ^
 
 error[SYNTAX_ERROR]: missing type desc
   --> function-type-in-list-e.bal:18:31

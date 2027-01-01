@@ -102,7 +102,7 @@ error[SYNTAX_ERROR]: missing expression
   --> recovered-kinds-e.bal:22:11
    |
 22 | service / on { // @error
-   |           ^^^
+   |           ^^
 
 error[SYNTAX_ERROR]: missing identifier
   --> recovered-kinds-e.bal:17:18

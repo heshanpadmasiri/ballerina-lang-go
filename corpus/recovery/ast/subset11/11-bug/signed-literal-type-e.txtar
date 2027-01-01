@@ -18,7 +18,7 @@
 function f() {
     -1? = 1; // @error
     -1[ x = 1; // @error
-    -1|;
+    -1|; // @error
     -1| x = 1; // @error
     -i[0] = 1; // @error
     -i | 2; // @error
@@ -89,16 +89,16 @@ function g() {
                 (literal (position 32:6 32:7) 1))) dimensions: 1 ([]))))))))
 -- stderr --
 error[SYNTAX_ERROR]: invalid expr in assignment lhs
-  --> signed-literal-type-e.bal:19:1
+  --> signed-literal-type-e.bal:19:5
    |
 19 |     -1[ x = 1; // @error
-   |     ^^^^^^
+   |     ^
 
 error[SYNTAX_ERROR]: invalid expr in assignment lhs
-  --> signed-literal-type-e.bal:22:1
+  --> signed-literal-type-e.bal:22:5
    |
 22 |     -i[0] = 1; // @error
-   |     ^^^^^^
+   |     ^
 
 error[SYNTAX_ERROR]: invalid expression statement
   --> signed-literal-type-e.bal:23:1
@@ -135,10 +135,8 @@ error[SYNTAX_ERROR]: invalid expression statement
 error[SYNTAX_ERROR]: invalid token
   --> signed-literal-type-e.bal:20:8
    |
-20 |     -1|;
+20 |     -1|; // @error
    |        ^
-21 |     -1| x = 1; // @error
-   |     ^
 
 error[SYNTAX_ERROR]: missing equal token
   --> signed-literal-type-e.bal:27:1

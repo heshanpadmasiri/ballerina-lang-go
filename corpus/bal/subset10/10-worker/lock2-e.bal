@@ -17,15 +17,13 @@
 import ballerina/io;
 
 // A worker declarator only belongs at the top of a function body, so declaring
-// a worker where a lock is held is rejected at parse time. The parser drops the
-// declaration and reattaches its tokens as invalid-node minutiae on the next
-// token, so the diagnostic is reported there rather than on the declaration.
+// a worker where a lock is held is rejected at parse time.
 public function main() {
     lock {
-        worker w returns int {
+        worker w returns int { // @error named worker not allowed here
             return 1;
         }
-        int result = wait w; // @error named worker not allowed here
+        int result = wait w;
         io:println(result);
     }
 }

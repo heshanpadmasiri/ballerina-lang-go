@@ -50,10 +50,10 @@ type E record {
     (bad-type record (position 34:8 36:1) (tokens ("record" 34:8 34:14) ("{" 34:15 34:16) ("readonly" 35:5 35:13) ("?" 35:15 35:16) ("}" 35:17 35:18)))))
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> readonly-optional-field-e.bal:19:1
+  --> readonly-optional-field-e.bal:19:5
    |
 19 |     readonly x?; // @error
-   |     ^^^^^^^^^^
+   |     ^^^^^^^^
 
 error[SYNTAX_ERROR]: missing identifier
   --> readonly-optional-field-e.bal:23:17

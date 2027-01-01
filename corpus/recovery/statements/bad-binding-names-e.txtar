@@ -37,5 +37,5 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
   --> bad-binding-names-e.bal:18:17
    |
 18 |     foreach int ' in [1] { // @error
-   |                 ^^
+   |                 ^
 -- trace --

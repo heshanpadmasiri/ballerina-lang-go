@@ -209,15 +209,13 @@ error[SYNTAX_ERROR]: invalid token
   --> object-type-methods-e.bal:38:16
    |
 38 |     function m(, int a); // @error
-   |                ^^^^^^
+   |                ^
 
 error[SYNTAX_ERROR]: invalid token
   --> object-type-methods-e.bal:58:18
    |
 58 |     function m() int; // @error
-   |                  ^^^^^^^^^^^^^^
-59 |     function valid() returns int;
-   |
+   |                  ^^^
 
 error[SYNTAX_ERROR]: missing comma token
   --> object-type-methods-e.bal:22:22
@@ -292,10 +290,10 @@ error[SYNTAX_ERROR]: missing type desc
    |
 
 error[SYNTAX_ERROR]: parameter after the rest parameter
-  --> object-type-methods-e.bal:50:48
+  --> object-type-methods-e.bal:50:50
    |
 50 |     function m(int a, string b = , int c = 1, d, int... ); // @error
-   |                                                ^^^^^^^^^
+   |                                                  ^^^
 -- trace --
 18:33 ";" at VARIABLE_NAME in OBJECT_TYPE_MEMBER < OBJECT_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION
   3 matched: insert VARIABLE_NAME

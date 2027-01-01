@@ -1,49 +1,49 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:21:25
+  --> rest-param-trailing-comma-e.bal:21:29
    |
 21 | type F function (int... args, ); // @error
-   |                         ^^^^
+   |                             ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:23:26
+  --> rest-param-trailing-comma-e.bal:23:30
    |
 23 | function f(int a, int... args, ) { // @error
-   |                          ^^^^
+   |                              ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:27:19
+  --> rest-param-trailing-comma-e.bal:27:23
    |
 27 | function g(int... args, , ) { // @error
-   |                   ^^^^
+   |                       ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:31:20
+  --> rest-param-trailing-comma-e.bal:31:21
    |
 31 | function h(int a = 1, ) { // @error
-   |                    ^
+   |                     ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:35:20
+  --> rest-param-trailing-comma-e.bal:35:21
    |
 35 | function i(int a = 1, , ) { // @error
-   |                    ^
+   |                     ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:39:15
+  --> rest-param-trailing-comma-e.bal:39:16
    |
 39 | function j(*R r, ) { // @error
-   |               ^
+   |                ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:43:20
+  --> rest-param-trailing-comma-e.bal:43:21
    |
 43 | function k(int a = 1, , int b = 2) { // @error
-   |                    ^
+   |                     ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> rest-param-trailing-comma-e.bal:54:30
+  --> rest-param-trailing-comma-e.bal:54:34
    |
 54 |     var _ = function (int... args, ) { // @error
-   |                              ^^^^
+   |                                  ^

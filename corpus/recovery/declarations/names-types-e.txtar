@@ -145,13 +145,13 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
   --> names-types-e.bal:17:5
    |
 17 | int ' = 1; // @error
-   |     ^^
+   |     ^
 
 error[SYNTAX_ERROR]: incomplete quoted identifier
   --> names-types-e.bal:22:9
    |
 22 |     int ' = 1; // @error
-   |         ^^
+   |         ^
 
 error[SYNTAX_ERROR]: missing identifier
   --> names-types-e.bal:23:9

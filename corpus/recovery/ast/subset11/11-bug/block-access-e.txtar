@@ -19,7 +19,7 @@ function f() {
     { x = 1 }.foo(); // @error
     { a, b = 1 } // @error
     g(); // @error
-} // @error
+}
 -- ast --
 (compilation-unit (position 1:1 1:1)
 (package-id $anon . 0.0.0)
@@ -52,9 +52,7 @@ error[SYNTAX_ERROR]: invalid token
   --> block-access-e.bal:20:8
    |
 20 |     g(); // @error
-   |        ^^^^^^^^^^^
-21 | } // @error
-   |
+   |        ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> block-access-e.bal:19:12

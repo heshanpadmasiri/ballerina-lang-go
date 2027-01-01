@@ -33,16 +33,14 @@ function f() {
       (block-stmt (position 19:1 22:1)))))
 -- stderr --
 error[SYNTAX_ERROR]: local annotation decl not allowed
-  --> local-annotation-decl-e.bal:18:1
+  --> local-annotation-decl-e.bal:18:5
    |
 18 |     const annotation a; foo(); // @error
-   |     ^^^^^^^^^^^^^^^^^^^^^^^
+   |     ^^^^^
 
 error[SYNTAX_ERROR]: local annotation decl not allowed
-  --> local-annotation-decl-e.bal:20:1
+  --> local-annotation-decl-e.bal:20:9
    |
 20 |         const annotation map<string> c on source type; } // @error
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-21 | }
-   |
+   |         ^^^^^
 -- trace --

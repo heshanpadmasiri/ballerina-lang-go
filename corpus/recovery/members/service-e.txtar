@@ -19,7 +19,7 @@ service / on endpoint { // @error unresolved endpoint
     int _; // @error
     int goodField;
     *mod:_; // @error
-    resource function get path(int _) {} // @error
+    resource function get path(int _) {}
     function init(int _) {} // @error
     function valid() { int x = ; int later = 2; } // @error
     function useMembers() returns int {
@@ -141,12 +141,10 @@ error[SYNTAX_ERROR]: missing identifier
    |
 
 error[SYNTAX_ERROR]: type inclusion in object constructor
-  --> service-e.bal:20:1
+  --> service-e.bal:20:5
    |
 20 |     *mod:_; // @error
-   |     ^^^^^^^^^^^^^^^^^
-21 |     resource function get path(int _) {} // @error
-   |     ^^^^^^^^^
+   |     ^
 -- trace --
 23:32 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < OBJECT_CONSTRUCTOR_MEMBER
   3 matched: BASIC_LITERAL

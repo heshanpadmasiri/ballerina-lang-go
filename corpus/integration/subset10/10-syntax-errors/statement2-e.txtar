@@ -1,13 +1,13 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> statement2-e.bal:19:12
+  --> statement2-e.bal:19:11
    |
 19 |     break $; // @error
-   |            ^
+   |           ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> statement2-e.bal:21:15
+  --> statement2-e.bal:21:14
    |
 21 |     continue $; // @error
-   |               ^
+   |              ^

@@ -106,25 +106,25 @@ error[SYNTAX_ERROR]: invalid token
   --> regexp-template-after-invalid-token-e.bal:19:13
    |
 19 |     int x = = re ``; // @error
-   |             ^^^^^
+   |             ^
 
 error[SYNTAX_ERROR]: invalid token
   --> regexp-template-after-invalid-token-e.bal:25:13
    |
 25 |     int x = = re `ab`; // @error
-   |             ^^^^^
+   |             ^
 
 error[SYNTAX_ERROR]: invalid token
   --> regexp-template-after-invalid-token-e.bal:30:13
    |
 30 |     int x = = re `a${1}b`; // @error
-   |             ^^^^^
+   |             ^
 
 error[SYNTAX_ERROR]: invalid token
   --> regexp-template-after-invalid-token-e.bal:35:13
    |
 35 |     int x = = re ``; // @error
-   |             ^^^^^
+   |             ^
 
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
  --> regexp-template-after-invalid-token-e.bal:1:1

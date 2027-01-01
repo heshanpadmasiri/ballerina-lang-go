@@ -267,10 +267,10 @@ error[SYNTAX_ERROR]: '_' is a keyword, and may not be used as an identifier
    |                                     ^^
 
 error[SYNTAX_ERROR]: duplicate qualifier
-  --> lambdas-e.bal:23:13
+  --> lambdas-e.bal:23:22
    |
 23 |     var f = isolated isolated function() returns int => 1; // @error
-   |             ^^^^^^^^^^^^^^^^^^
+   |                      ^^^^^^^^
 
 error[SYNTAX_ERROR]: missing identifier
   --> lambdas-e.bal:20:30

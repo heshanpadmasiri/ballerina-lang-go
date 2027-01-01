@@ -171,7 +171,7 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
   --> bodies-e.bal:19:11
    |
 19 |     { int ' = 1; int inner = 2; } // @error
-   |           ^^
+   |           ^
 
 error[SYNTAX_ERROR]: missing identifier
   --> bodies-e.bal:18:18

@@ -62,7 +62,7 @@ error[SYNTAX_ERROR]: invalid token
   --> returns-e.bal:19:32
    |
 19 | function blockMissingKeyword() int {} // @error
-   |                                ^^^^^
+   |                                ^^^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> returns-e.bal:21:1

@@ -1,13 +1,13 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: import declaration after other declarations
-  --> stray-stmt-after-func-e.bal:20:1
+  --> stray-stmt-after-func-e.bal:19:1
    |
-20 | } // @error
-   | ^
+19 | xs.push(1); // @error
+   | ^^
 
 error[SYNTAX_ERROR]: missing identifier
-  --> stray-stmt-after-func-e.bal:21:11
+  --> stray-stmt-after-func-e.bal:19:11
    |
-21 | xs.push(1); // @error
+19 | xs.push(1); // @error
    |

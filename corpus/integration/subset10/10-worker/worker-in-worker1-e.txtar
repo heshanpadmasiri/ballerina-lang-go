@@ -1,7 +1,7 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: named worker not allowed here
-  --> worker-in-worker1-e.bal:26:5
+  --> worker-in-worker1-e.bal:23:9
    |
-26 |     } // @error named worker not allowed here
-   |     ^
+23 |         worker child { // @error named worker not allowed here
+   |         ^^^^^^

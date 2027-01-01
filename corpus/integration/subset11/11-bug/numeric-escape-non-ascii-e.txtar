@@ -49,16 +49,16 @@ error[SYNTAX_ERROR]: invalid string numeric escape sequence
    |          ^^^^^^^
 
 error[SYNTAX_ERROR]: invalid token
-  --> numeric-escape-non-ascii-e.bal:32:18
+  --> numeric-escape-non-ascii-e.bal:32:17
    |
 32 | function 'f\u{Ł}() { // @error
-   |                  ^
+   |                 ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> numeric-escape-non-ascii-e.bal:35:18
+  --> numeric-escape-non-ascii-e.bal:35:17
    |
 35 | function g\u{6Ł}() { // @error
-   |                  ^
+   |                 ^
 
 error[SYNTAX_ERROR]: missing semicolon in xml reference
   --> numeric-escape-non-ascii-e.bal:27:17

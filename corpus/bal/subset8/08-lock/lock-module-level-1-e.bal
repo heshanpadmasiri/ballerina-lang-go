@@ -18,7 +18,7 @@ int x = 0;
 
 lock { // @error
     x = 1; // @error
-}
+} // @error
 
-public function main() { // @error
+public function main() {
 }

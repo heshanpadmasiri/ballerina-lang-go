@@ -84,10 +84,10 @@ error[SYNTAX_ERROR]: missing identifier
    |
 
 error[SYNTAX_ERROR]: named arg followed by positional arg
-  --> call-args-e.bal:20:59
+  --> call-args-e.bal:20:62
    |
 20 | function positionalAfterNamed() returns int => callee(a = 1, 2); // @error
-   |                                                           ^^^^
+   |                                                              ^
 -- trace --
 18:49 "2" at EXPRESSION_RHS in ARG_LIST < FUNC_DEF < COMP_UNIT
   3 matched: COMMA

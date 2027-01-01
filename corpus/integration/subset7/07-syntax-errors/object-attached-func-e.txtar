@@ -25,7 +25,7 @@ error[SYNTAX_ERROR]: missing external keyword
    |
 
 error[SYNTAX_ERROR]: resource path in function definition
-  --> object-attached-func-e.bal:23:21
+  --> object-attached-func-e.bal:23:17
    |
 23 | function TestObj.foo(int a) returns string { // @error
-   |                     ^
+   |                 ^
