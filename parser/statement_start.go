@@ -135,8 +135,8 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 }
 
 // readUnion is for a statement that starts with a name or a literal and the `|` or `&` at pos. It finds the
-// declarations with a type in brackets or a binding pattern other than a name, as `T|(U[]) x = v;`. For others the
-// first tokens are enough.
+// declarations with a type in brackets or a binding pattern other than a name, as `T|(U[]) x = v;`, and the members
+// with a key that an array type cannot have, as `a | b[i + 1] -> w;`. For others the first tokens are enough.
 func readUnion(src string, pos int) statementReading {
 	inBrackets := false // a type in brackets was found
 	for previous := sourcePipeOrAnd; ; {
@@ -158,7 +158,10 @@ func readUnion(src string, pos int) statementReading {
 				return readingUnknown
 			}
 			if operandStart && !canHoldTypes(src, start) || !operandStart && !isDimension(src, next) {
-				return readingUnknown
+				if continuesType(src, closed) {
+					return readingUnknown
+				}
+				return readingExpression // `a | b[i + 1] -> w;`
 			}
 			inBrackets = inBrackets || operandStart
 			token, next = sourceClose, closed
@@ -482,6 +485,9 @@ func readAfterGroups(src string, pos int, before typeOrVariable, canBeType bool)
 			return readingExpression // `|=` or `&=`
 		}
 		if !continuesType(src, after) {
+			if !canBeType {
+				return readingExpression // `a[i + 1] | b -> w;`
+			}
 			return readingUnknown // `a[i] | b -> w;`
 		}
 		return typed

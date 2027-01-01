@@ -19,4 +19,5 @@ public function main() {
     int b = 2;
     int[] c = [4];
     a | c[0] | b->f(); // @error not a client object
+    c[a - 1] | b->f(); // @error not a client object
 }
