@@ -2683,7 +2683,7 @@ func (b *ballerinaParser) isEndOfFuncBodyBlock(nextTokenKind cst.SyntaxKind, isA
 	if isAnonFunc {
 		switch nextTokenKind {
 		case cst.CLOSE_BRACE_TOKEN, cst.CLOSE_PAREN_TOKEN, cst.CLOSE_BRACKET_TOKEN,
-			cst.OPEN_BRACE_TOKEN, cst.SEMICOLON_TOKEN, cst.COMMA_TOKEN,
+			cst.SEMICOLON_TOKEN, cst.COMMA_TOKEN,
 			cst.PUBLIC_KEYWORD, cst.EOF_TOKEN, cst.EQUAL_TOKEN, cst.BACKTICK_TOKEN:
 			return true
 		default:
