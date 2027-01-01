@@ -1,0 +1,4 @@
+-- stdout --
+<a>]]&gt;</a>
+<a>]]&gt; b &gt; c</a>
+-- stderr --

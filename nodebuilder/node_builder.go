@@ -4861,7 +4861,12 @@ func (n *nodeBuilder) flattenXMLTemplateNodeWithNamespace(
 		if !n.expectNode(x) {
 			return yield(xmlTemplateToken{}, xmlTemplateFailure)
 		}
-		return n.yieldXMLTemplateText(cst.GetXMLTextContent(n.unit, x), normalizeNewlines, yield)
+		return n.yieldXMLTemplateText(cst.GetXMLTextContent(n.unit, x), normalizeNewlines,
+			func(token xmlTemplateToken, diag *xmlTemplateDiagnostic) bool {
+				// The parser at run time rejects a `>` after a `]]`, which can come from an insertion.
+				token.Text = strings.ReplaceAll(token.Text, ">", "&gt;")
+				return yield(token, diag)
+			})
 	case cst.TypeXMLElementNode:
 		return n.flattenXMLTemplateElement(x, namespaceInsertion, yield)
 	case cst.TypeXMLEmptyElementNode:
