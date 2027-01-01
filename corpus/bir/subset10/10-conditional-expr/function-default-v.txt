@@ -56,29 +56,20 @@ main() -> nil{
     %19 = ConstantLoad 2
     $desugar$5 = %19;
     %21 = $desugar$5;
-    %22 = invoke-indirect $desugar$4(%21) -> bb7;
+    %22 = invoke-indirect fn(%21,_) as (value, result = $desugar$4) -> bb7;
   }
   bb7 {
-    $desugar$6 = %22;
-    %24 = $desugar$5;
-    %25 = invoke-indirect fn(%24,$desugar$6) -> bb8;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb8;
   }
   bb8 {
-    %26 = invoke-direct ballerina/io:println(%25) -> bb9;
+    %24 = ConstantLoad two
+    $desugar$6 = %24;
+    %26 = invoke-indirect fn($desugar$6,_) as (value, result = $desugar$4) -> bb9;
   }
   bb9 {
-    %27 = ConstantLoad two
-    $desugar$7 = %27;
-    %29 = invoke-indirect $desugar$4($desugar$7) -> bb10;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb10;
   }
   bb10 {
-    $desugar$8 = %29;
-    %31 = invoke-indirect fn($desugar$7,$desugar$8) -> bb11;
-  }
-  bb11 {
-    %32 = invoke-direct ballerina/io:println(%31) -> bb12;
-  }
-  bb12 {
     return;
   }
 }

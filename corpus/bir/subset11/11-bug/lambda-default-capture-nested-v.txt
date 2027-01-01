@@ -20,16 +20,10 @@ class P {
       %6 = ConstantLoad 1
       $desugar$1 = %6;
       %8 = $desugar$1;
-      %9 = invoke-indirect $desugar$0(%8) -> bb1;
+      %9 = invoke-indirect f(%8,_) as (a, b = $desugar$0) -> bb1;
     }
     bb1 {
-      $desugar$2 = %9;
-      %11 = $desugar$1;
-      %12 = $desugar$2;
-      %13 = invoke-indirect f(%11,%12) -> bb2;
-    }
-    bb2 {
-      %0 = %13;
+      %0 = %9;
       return;
     }
   }
@@ -114,16 +108,10 @@ $anonFunc$_2() -> int{
     %1 = ConstantLoad 1
     $desugar$0 = %1;
     %3 = $desugar$0;
-    %4 = invoke-indirect (1, $desugar$0)(%3) -> bb1;
+    %4 = invoke-indirect (1, add)(%3,_) as (x, y = (1, $desugar$0)) -> bb1;
   }
   bb1 {
-    $desugar$1 = %4;
-    %6 = $desugar$0;
-    %7 = $desugar$1;
-    %8 = invoke-indirect (1, add)(%6,%7) -> bb2;
-  }
-  bb2 {
-    %0 = %8;
+    %0 = %4;
     return;
   }
 }
@@ -141,16 +129,10 @@ $anonFunc$_4() -> int{
     %1 = ConstantLoad 2
     $desugar$0 = %1;
     %3 = $desugar$0;
-    %4 = invoke-indirect (1, $desugar$1)(%3) -> bb1;
+    %4 = invoke-indirect (1, typed)(%3,_) as (x, y = (1, $desugar$1)) -> bb1;
   }
   bb1 {
-    $desugar$1 = %4;
-    %6 = $desugar$0;
-    %7 = $desugar$1;
-    %8 = invoke-indirect (1, typed)(%6,%7) -> bb2;
-  }
-  bb2 {
-    %0 = %8;
+    %0 = %4;
     return;
   }
 }

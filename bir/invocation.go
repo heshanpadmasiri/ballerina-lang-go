@@ -33,8 +33,12 @@ type (
 	InvokeIndirect struct {
 		Callee Callee
 		// Args has one operand for each parameter in the static type of the callee, other than the receiver and
-		// the resource path. The arguments of a rest parameter follow them.
-		Args []BIROperand
+		// the resource path. It is nil for an argument that the call omits. The arguments of a rest parameter
+		// follow them.
+		Args []*BIROperand
+		// Params are the parameters in the static type of the callee, other than the receiver, the resource path
+		// and the rest parameter. It is nil if the call omits no argument, because only defaults need it.
+		Params []Param
 	}
 )
 
@@ -81,3 +85,33 @@ type (
 func (*FunctionValue) callee()  {}
 func (*Method) callee()         {}
 func (*ResourceMethod) callee() {}
+
+type Param struct {
+	// Name is empty for an unnamed parameter of a function type descriptor.
+	Name string
+	// Default produces the argument if the call omits it, and is nil otherwise. It takes the named parameters
+	// before this one.
+	Default DefaultRef
+}
+
+// DefaultRef refers to the function that produces a default value. If the type of the callee is written inside a
+// function, this is a FunctionValue, because the default can use local variables.
+//
+//sumtype:decl
+type DefaultRef interface{ defaultRef() }
+
+type (
+	// InternalRef is an index into the Functions of the package that contains the call.
+	InternalRef struct {
+		Index int
+	}
+
+	// ExternalRef is a function of an imported package.
+	ExternalRef struct {
+		Name QualifiedName
+	}
+)
+
+func (*InternalRef) defaultRef()   {}
+func (*ExternalRef) defaultRef()   {}
+func (*FunctionValue) defaultRef() {}

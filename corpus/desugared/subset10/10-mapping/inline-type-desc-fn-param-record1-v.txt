@@ -170,12 +170,7 @@
                 (literal (position 35:78 35:81) f)))))
           (expression-stmt (position 36:9 36:25)
             (invocation (position 36:9 36:24) io (position 36:9 36:11) println (position 36:12 36:19) (
-              (expression-thunk (position 36:20 36:23)
-              (var-def (position 36:20 36:23)
-                (variable (position 36:20 36:23) $desugar$4 (position <built-in>) (expr
-                  (invocation (position 36:20 36:23) $desugar$2 (position <built-in>) ()))))
-              (invocation (position 36:20 36:23) g (position 36:20 36:21) (
-                (simple-var-ref (position 36:20 36:23) $desugar$4 (position <built-in>))))))))) ())
+              (invocation (position 36:20 36:23) g (position 36:20 36:21) ( <default> (position 36:20 36:23))))))) ())
       (block-stmt (position 34:5 38:2))))
   (function (position 19:50 19:56) $default$0 (position 19:50 19:56) () ()
     (block-function-body (position 19:50 19:56)

@@ -39,6 +39,8 @@ type packageContext struct {
 	// PR-TODO: extract them to memoized types struc
 	stringMapTy    semtypes.SemType // Memoized map<string> type
 	serviceClasses map[*ast.BLangService]bir.QualifiedName
+	// functionSlots maps each function of the package to its index in birPkg.Functions.
+	functionSlots map[model.SymbolRef]int
 }
 
 func (c *packageContext) typeContext() semtypes.Context {
@@ -372,6 +374,7 @@ func newContext(compilerCtx *compilerctx.CompilerContext, packageID *model.Packa
 		packageID:       packageID,
 		birPkg:          birPkg,
 		serviceClasses:  make(map[*ast.BLangService]bir.QualifiedName),
+		functionSlots:   make(map[model.SymbolRef]int),
 		typeCtx:         semtypes.TypeCheckContext(compilerCtx.GetTypeEnv()),
 	}
 	return c
@@ -436,7 +439,8 @@ func GenBir(ctx *compilerctx.CompilerContext, ast *ast.BLangPackage) *bir.BIRPac
 				return nil
 			}
 		}
-		birPkg.Functions = append(birPkg.Functions, *birFunc)
+		slot := genCtx.functionSlot(function.Symbol())
+		birPkg.Functions[slot] = *birFunc
 		if function.IsNative() {
 			continue
 		}
@@ -451,7 +455,25 @@ func GenBir(ctx *compilerctx.CompilerContext, ast *ast.BLangPackage) *bir.BIRPac
 			birPkg.ImmediateStopFunction = birFunc
 		}
 	}
+	for symRef, slot := range genCtx.functionSlots {
+		if birPkg.Functions[slot].FunctionLookupKey == "" {
+			ctx.InternalError("function has no body in the package: "+ctx.SymbolName(symRef), ctx.GetSymbol(symRef).Location())
+			return nil
+		}
+	}
 	return birPkg
+}
+
+// functionSlot returns the index of a function of this package in birPkg.Functions. It reserves the
+// index on first use, so a function can be referred to before it is generated.
+func (c *packageContext) functionSlot(symRef model.SymbolRef) int {
+	slot, ok := c.functionSlots[symRef]
+	if !ok {
+		slot = len(c.birPkg.Functions)
+		c.functionSlots[symRef] = slot
+		c.birPkg.Functions = append(c.birPkg.Functions, bir.BIRFunction{})
+	}
+	return slot
 }
 
 func addGlobalVar(birPkg *bir.BIRPackage, dcl bir.BIRGlobalVariableDcl) {
@@ -1083,10 +1105,12 @@ func lambdaFunction(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangLambda
 	if birFunc == nil {
 		return expressionEffect{}, false
 	}
-	ctx.function().pkgCtx.birPkg.Functions = append(ctx.function().pkgCtx.birPkg.Functions, *birFunc)
+	pkgCtx := ctx.function().pkgCtx
+	slot := pkgCtx.functionSlot(expr.Function.Symbol())
+	pkgCtx.birPkg.Functions[slot] = *birFunc
 	funcType := expr.Type()
 	resultOperand := ctx.addTempVar(funcType)
-	fpLoad := bir.NewFPLoad(qualifiedFunctionName(ctx.function().pkgCtx, expr.Function.Symbol()), funcType, resultOperand, ctx.function().loc(expr.GetPosition()))
+	fpLoad := bir.NewFPLoad(qualifiedFunctionName(pkgCtx, expr.Function.Symbol()), funcType, resultOperand, ctx.function().loc(expr.GetPosition()))
 	fpLoad.IsClosure = root.fn.isClosure
 	curBB.Instructions = append(curBB.Instructions, fpLoad)
 	// If the inner function is a closure, this function also needs parent frame
@@ -2220,23 +2244,73 @@ func functionVariable(ctx context, symRef model.SymbolRef) bir.BIROperand {
 func callArgs(ctx context, curBB *bir.BIRBasicBlock, args []ast.BLangExpression, pos bir.Location) ([]bir.BIROperand, *bir.BIRBasicBlock, bool) {
 	operands := make([]bir.BIROperand, len(args))
 	for i, arg := range args {
-		effect, ok := handleActionOrExpression(ctx, curBB, arg)
+		effect, ok := callArg(ctx, curBB, arg, pos)
 		if !ok {
 			return nil, nil, false
 		}
-		effect = snapshotIfNeeded(ctx, effect, pos)
 		operands[i], curBB = *effect.result, effect.block
 	}
 	return operands, curBB, true
 }
 
+func callArg(ctx context, curBB *bir.BIRBasicBlock, arg ast.BLangExpression, pos bir.Location) (expressionEffect, bool) {
+	effect, ok := handleActionOrExpression(ctx, curBB, arg)
+	if !ok {
+		return expressionEffect{}, false
+	}
+	return snapshotIfNeeded(ctx, effect, pos), true
+}
+
 // indirectInvocation generates the arguments of a call to callee.
 func indirectInvocation(ctx context, curBB *bir.BIRBasicBlock, callee bir.Callee, call ast.Invocable) (callEffect, bool) {
-	args, curBB, ok := callArgs(ctx, curBB, call.CallArgs(), ctx.function().loc(call.GetPosition()))
-	if !ok {
-		return callEffect{}, false
+	pos := ctx.function().loc(call.GetPosition())
+	args := call.CallArgs()
+	invocation := &bir.InvokeIndirect{Callee: callee, Args: make([]*bir.BIROperand, len(args))}
+	for i, arg := range args {
+		if defaultArg, ok := arg.(*ast.BLangDefaultArg); ok {
+			if invocation.Params == nil {
+				params, ok := calleeParams(ctx, call.ResolvedSymbol(), call.GetPosition())
+				if !ok {
+					return callEffect{}, false
+				}
+				invocation.Params = params
+			}
+			invocation.Params[i].Default = defaultRef(ctx, defaultArg.DefaultClosure)
+			continue
+		}
+		effect, ok := callArg(ctx, curBB, arg, pos)
+		if !ok {
+			return callEffect{}, false
+		}
+		invocation.Args[i], curBB = effect.result, effect.block
 	}
-	return callEffect{invocation: &bir.InvokeIndirect{Callee: callee, Args: args}, block: curBB, pos: call.GetPosition()}, true
+	return callEffect{invocation: invocation, block: curBB, pos: call.GetPosition()}, true
+}
+
+func calleeParams(ctx context, callee model.SymbolRef, pos diagnostics.Location) ([]bir.Param, bool) {
+	sig, ok := ctx.compilerContext().GetFunctionSignature(callee)
+	if !ok {
+		ctx.internalError("expected function signature to default expressions", pos)
+		return nil, false
+	}
+	params := make([]bir.Param, sig.FixedParamCount())
+	for i := range params {
+		params[i].Name = sig.ParamNames[i]
+	}
+	return params, true
+}
+
+// defaultRef returns the reference to the function that produces a default. symRef is that function, or the local
+// variable that desugar stored it in.
+func defaultRef(ctx context, symRef model.SymbolRef) bir.DefaultRef {
+	if ctx.getSymbol(symRef).Kind() != model.SymbolKindFunction {
+		return &bir.FunctionValue{Fn: functionVariable(ctx, symRef)}
+	}
+	pkgCtx := ctx.function().pkgCtx
+	if ctx.symbolPackage(symRef) != model.PackageIdentifierFromID(pkgCtx.packageID) {
+		return &bir.ExternalRef{Name: qualifiedFunctionName(pkgCtx, symRef)}
+	}
+	return &bir.InternalRef{Index: pkgCtx.functionSlot(symRef)}
 }
 
 func literal(ctx context, curBB *bir.BIRBasicBlock, expr *ast.BLangLiteral) (expressionEffect, bool) {

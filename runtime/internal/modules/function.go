@@ -24,6 +24,7 @@ import (
 // Function is a function or method of one runtime. There is one for each lookup key.
 type Function struct {
 	lookupKey string
+	module    *BIRModule
 	// Descriptor is the declaration. It is nil for a native function that has none.
 	Descriptor *bir.BIRFunction
 	// Native is the implementation of a native function, or nil if there is none.
@@ -32,4 +33,9 @@ type Function struct {
 
 func (f *Function) LookupKey() string {
 	return f.lookupKey
+}
+
+// Module is the module that declares the function. It is nil for a native function without a declaration in BIR.
+func (f *Function) Module() *BIRModule {
+	return f.module
 }

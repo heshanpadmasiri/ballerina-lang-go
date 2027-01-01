@@ -1,0 +1,53 @@
+(Counter
+  (add
+    (bb0 () ()
+      (return (position 25:9 25:22)
+        (binary-expr (position 25:16 25:21) +
+          (simple-var-ref (position 25:16 25:17) a (position 25:16 25:17))
+          (simple-var-ref (position 25:20 25:21) b (position 25:20 25:21))))
+    )
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 30:5 30:27)
+      (variable (position 30:5 30:27) counter (position 30:13 30:20) (type
+        (user-defined-type (position 30:5 30:12) Counter (position 30:5 30:12))) (expr
+        (new (position 30:23 30:26) ()))))
+    (expression-stmt (position 31:5 31:35)
+      (invocation (position 31:5 31:34) io (position 31:5 31:7) println (position 31:8 31:15) (
+        (invocation (position 31:16 31:33) add (position 31:24 31:27) expr:
+          (simple-var-ref (position 31:16 31:23) counter (position 31:16 31:23)) (
+          (literal (position 31:28 31:29) 1)
+          (literal (position 31:31 31:32) 2))))))
+    (var-def (position 32:5 32:45)
+      (variable (position 32:5 32:45) trapped (position 32:15 32:22) (type
+        (union-type (position 32:5 32:14)
+          (value-type (position 32:5 32:8) int)
+          (error-type (position 32:9 32:14)))) (expr
+        (trap-expr (position 32:25 32:44)
+          (invocation (position 32:30 32:44) add (position 32:38 32:41) expr:
+            (simple-var-ref (position 32:30 32:37) counter (position 32:30 32:37)) (
+            (literal (position 32:42 32:43) 7) <default> (position 32:30 32:44)))))))
+    (expression-stmt (position 33:5 33:34)
+      (invocation (position 33:5 33:33) io (position 33:5 33:7) println (position 33:8 33:15) (
+        (type-test-expr is (position 33:16 33:32)
+          (simple-var-ref (position 33:16 33:23) trapped (position 33:16 33:23))
+          (error-type (position 33:27 33:32))))))
+    (expression-stmt (position 34:5 34:32)
+      (invocation (position 34:5 34:31) io (position 34:5 34:7) println (position 34:8 34:15) (
+        (invocation (position 34:16 34:30) add (position 34:24 34:27) expr:
+          (simple-var-ref (position 34:16 34:23) counter (position 34:16 34:23)) (
+          (literal (position 34:28 34:29) 8) <default> (position 34:16 34:30))))))
+  )
+)
+(reject
+  (bb0 () ()
+    (panic (position 20:5 20:51)
+      (error-constructor-expr (position 20:11 20:50) (
+        (binary-expr (position 20:17 20:49) +
+          (literal (position 20:17 20:34) no default for )
+          (invocation (position 20:37 20:49) lang.value (position 20:37 20:49) toString (position 20:39 20:47) (
+            (simple-var-ref (position 20:37 20:38) n (position 20:37 20:38))))))))
+  )
+)

@@ -32,14 +32,10 @@ $anonFunc$_0() -> {| a: int, f: isolated function() returns ..., next: nil|..., 
     $desugar$0 = %2;
     %3 = fp $anon/.:$anonFunc$_1
     g = %3;
-    %5 = invoke-indirect $desugar$0() -> bb1;
+    %5 = invoke-indirect g(_) as (r = $desugar$0) -> bb1;
   }
   bb1 {
-    $desugar$1 = %5;
-    %7 = invoke-indirect g($desugar$1) -> bb2;
-  }
-  bb2 {
-    %0 = %7;
+    %0 = %5;
     return;
   }
 }

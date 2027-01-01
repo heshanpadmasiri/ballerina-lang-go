@@ -45,51 +45,34 @@ main() -> nil{
   }
   bb4 {
     f = %3;
-    %6 = invoke-direct $anon/.:$default$0() -> bb5;
+    %6 = invoke-indirect f.bar(_,_) as (x = $default$0, y = $default$1) -> bb5;
   }
   bb5 {
-    $desugar$0 = %6;
-    %8 = $desugar$0;
-    %9 = invoke-direct $anon/.:$default$1(%8) -> bb6;
+    %7 = %6;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb6;
   }
   bb6 {
-    $desugar$1 = %9;
+    %9 = ConstantLoad 5
+    $desugar$0 = %9;
     %11 = $desugar$0;
-    %12 = $desugar$1;
-    %13 = invoke-indirect f.bar(%11,%12) -> bb7;
+    %12 = invoke-indirect f.bar(%11,_) as (x, y = $default$1) -> bb7;
   }
   bb7 {
-    %14 = %13;
-    %15 = invoke-direct ballerina/io:println(%14) -> bb8;
+    %13 = %12;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb8;
   }
   bb8 {
-    %16 = ConstantLoad 5
-    $desugar$2 = %16;
-    %18 = $desugar$2;
-    %19 = invoke-direct $anon/.:$default$1(%18) -> bb9;
+    %15 = ConstantLoad 1
+    %16 = %15;
+    %17 = ConstantLoad 5
+    %18 = %17;
+    %19 = invoke-indirect f.bar(%16,%18) -> bb9;
   }
   bb9 {
-    $desugar$3 = %19;
-    %21 = $desugar$2;
-    %22 = $desugar$3;
-    %23 = invoke-indirect f.bar(%21,%22) -> bb10;
+    %20 = %19;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb10;
   }
   bb10 {
-    %24 = %23;
-    %25 = invoke-direct ballerina/io:println(%24) -> bb11;
-  }
-  bb11 {
-    %26 = ConstantLoad 1
-    %27 = %26;
-    %28 = ConstantLoad 5
-    %29 = %28;
-    %30 = invoke-indirect f.bar(%27,%29) -> bb12;
-  }
-  bb12 {
-    %31 = %30;
-    %32 = invoke-direct ballerina/io:println(%31) -> bb13;
-  }
-  bb13 {
     return;
   }
 }

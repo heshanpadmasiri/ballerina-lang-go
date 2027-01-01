@@ -180,13 +180,8 @@
                   (simple-var-ref (position 60:32 60:39) started (position 60:32 60:39)))))))
           (expression-stmt (position 61:9 61:46)
             (invocation (position 61:9 61:45) io (position 61:9 61:11) println (position 61:12 61:19) (
-              (expression-thunk (position 61:20 61:32)
-              (var-def (position 61:20 61:32)
-                (variable (position 61:20 61:32) $desugar$6 (position <built-in>) (expr
-                  (invocation (position 61:20 61:32) $default$0 (position <built-in>) ()))))
               (invocation (position 61:20 61:32) area (position 61:26 61:30) expr:
-                (simple-var-ref (position 61:20 61:25) shape (position 61:20 61:25)) (
-                (simple-var-ref (position 61:20 61:32) $desugar$6 (position <built-in>)))))
+                (simple-var-ref (position 61:20 61:25) shape (position 61:20 61:25)) ( <default> (position 61:20 61:32)))
               (literal (position 61:34 61:37)  )
               (simple-var-ref (position 61:39 61:44) value (position 61:39 61:44)))))
           (assignment (position 58:28 58:34)

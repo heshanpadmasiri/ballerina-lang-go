@@ -73,18 +73,19 @@ func moduleKey(pkgId *model.PackageID) string {
 
 func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule {
 	if m.Pkg != nil {
+		m.functions = make([]*Function, len(m.Pkg.Functions))
 		for i := range m.Pkg.Functions {
-			r.declareFunction(&m.Pkg.Functions[i])
+			m.functions[i] = r.registerFunction(m, &m.Pkg.Functions[i])
 		}
 		for i := range m.Pkg.ClassDefs {
 			classDef := &m.Pkg.ClassDefs[i]
 			r.classes[classDef.LookupKey] = buildClass(classDef)
 			for _, fn := range classDef.VTable {
-				r.declareFunction(fn)
+				r.registerFunction(m, fn)
 			}
 			for _, entries := range classDef.RTable {
 				for i := range entries {
-					r.declareFunction(entries[i].Fn)
+					r.registerFunction(m, entries[i].Fn)
 				}
 			}
 		}
@@ -95,8 +96,11 @@ func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule 
 	return m
 }
 
-func (r *Registry) declareFunction(descriptor *bir.BIRFunction) {
-	r.functionFor(descriptor.FunctionLookupKey).Descriptor = descriptor
+func (r *Registry) registerFunction(m *BIRModule, descriptor *bir.BIRFunction) *Function {
+	fn := r.functionFor(descriptor.FunctionLookupKey)
+	fn.Descriptor = descriptor
+	fn.module = m
+	return fn
 }
 
 func (r *Registry) registerNative(lookupKey string, impl extern.NativeFunc) {

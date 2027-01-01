@@ -27,19 +27,14 @@ main() -> nil{
   bb2 {
     %12 = ConstantLoad 1
     $desugar$1 = %12;
-    %14 = invoke-indirect $desugar$0() -> bb3;
+    %14 = $desugar$1;
+    %15 = invoke-indirect f(%14,_) as (, b = $desugar$0) -> bb3;
   }
   bb3 {
-    $desugar$2 = %14;
-    %16 = $desugar$1;
-    %17 = $desugar$2;
-    %18 = invoke-indirect f(%16,%17) -> bb4;
+    %16 = %15;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb4;
   }
   bb4 {
-    %19 = %18;
-    %20 = invoke-direct ballerina/io:println(%19) -> bb5;
-  }
-  bb5 {
     return;
   }
 }

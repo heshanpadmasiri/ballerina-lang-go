@@ -27,22 +27,17 @@ $anonFunc$_0() -> int{
     $desugar$0 = %2;
     %3 = fp $anon/.:$anonFunc$_1
     g = %3;
-    %6 = invoke-indirect $desugar$0() -> bb1;
+    %6 = invoke-indirect g(_) as (x = $desugar$0) -> bb1;
   }
   bb1 {
-    $desugar$1 = %6;
-    %8 = $desugar$1;
-    %9 = invoke-indirect g(%8) -> bb2;
+    %7 = %6;
+    %8 = ConstantLoad 3
+    %9 = %8;
+    %10 = invoke-indirect g(%9) -> bb2;
   }
   bb2 {
-    %10 = %9;
-    %11 = ConstantLoad 3
-    %12 = %11;
-    %13 = invoke-indirect g(%12) -> bb3;
-  }
-  bb3 {
-    %14 = %13;
-    %5 = + %10 %14;
+    %11 = %10;
+    %5 = + %7 %11;
     %0 = %5;
     return;
   }

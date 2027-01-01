@@ -177,33 +177,22 @@ main() -> nil{
     %72 = ConstantLoad 7
     $desugar$14 = %72;
     %74 = $desugar$14;
-    %75 = invoke-direct $anon/.:$default$4(%74) -> bb27;
+    %75 = invoke-indirect c.m(%74,_) as (a, b = $default$4) -> bb27;
   }
   bb27 {
-    $desugar$15 = %75;
-    %77 = $desugar$14;
-    %78 = $desugar$15;
-    %79 = invoke-indirect c.m(%77,%78) -> bb28;
+    %76 = %75;
+    %77 = invoke-direct ballerina/io:println(%76) -> bb28;
   }
   bb28 {
-    %80 = %79;
-    %81 = invoke-direct ballerina/io:println(%80) -> bb29;
+    %78 = ConstantLoad y
+    $desugar$15 = %78;
+    %80 = invoke-indirect c.m($desugar$15,_) as (a, b = $default$4) -> bb29;
   }
   bb29 {
-    %82 = ConstantLoad y
-    $desugar$16 = %82;
-    %84 = invoke-direct $anon/.:$default$4($desugar$16) -> bb30;
+    %81 = %80;
+    %82 = invoke-direct ballerina/io:println(%81) -> bb30;
   }
   bb30 {
-    $desugar$17 = %84;
-    %86 = $desugar$17;
-    %87 = invoke-indirect c.m($desugar$16,%86) -> bb31;
-  }
-  bb31 {
-    %88 = %87;
-    %89 = invoke-direct ballerina/io:println(%88) -> bb32;
-  }
-  bb32 {
     return;
   }
 }

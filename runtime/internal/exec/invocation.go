@@ -120,11 +120,56 @@ func prepareCall(ctx *extern.Context, invocation bir.Invocation, runtimeData *at
 	}
 }
 
-// indirectArgs returns the arguments of a call. The result starts with reserved empty elements.
+// indirectArgs returns the arguments of a call, with the default values for the ones that it omits. The result
+// starts with reserved empty elements.
 func indirectArgs(ctx *extern.Context, invocation *bir.InvokeIndirect, reserved int, frame *Frame) []values.BalValue {
 	args := make([]values.BalValue, reserved+len(invocation.Args))
-	for i := range invocation.Args {
-		args[reserved+i] = getOperandValue(ctx, &invocation.Args[i], frame)
+	given := args[reserved:]
+	for i, arg := range invocation.Args {
+		if arg != nil {
+			given[i] = getOperandValue(ctx, arg, frame)
+		}
+	}
+	for i, param := range invocation.Params {
+		if invocation.Args[i] == nil {
+			given[i] = defaultValue(ctx, param.Default, defaultArgs(invocation.Params[:i], given), frame)
+		}
 	}
 	return args
+}
+
+// defaultValue calls the function that ref refers to. frame is the one of the call that omits the argument.
+func defaultValue(ctx *extern.Context, ref bir.DefaultRef, args []values.BalValue, frame *Frame) values.BalValue {
+	switch ref := ref.(type) {
+	case *bir.InternalRef:
+		fn := enclosingFunction(frame).Module().Function(ref.Index)
+		return callFunction(ctx, newClosure(fn, nil), args)
+	case *bir.ExternalRef:
+		return callFunction(ctx, newClosure(mustLookupFunction(ctx, ref.Name.String()), nil), args)
+	case *bir.FunctionValue:
+		fn := getOperandValue(ctx, &ref.Fn, frame).(*values.Function)
+		return callFunction(ctx, fn.Invoke, args)
+	default:
+		panic(fmt.Sprintf("unexpected default reference: %T", ref))
+	}
+}
+
+// defaultArgs returns the arguments of a default function: the ones for the named parameters before the defaulted one
+// (see model.UntypedFunctionSignature.DefaultClosureParams).
+func defaultArgs(params []bir.Param, args []values.BalValue) []values.BalValue {
+	named := make([]values.BalValue, 0, len(params))
+	for i := range params {
+		if params[i].Name != "" {
+			named = append(named, args[i])
+		}
+	}
+	return named
+}
+
+// enclosingFunction returns the function that is running in frame, which can be the frame of a block inside it.
+func enclosingFunction(frame *Frame) *modules.Function {
+	for frame.Function() == nil {
+		frame = frame.Parent()
+	}
+	return frame.Function()
 }

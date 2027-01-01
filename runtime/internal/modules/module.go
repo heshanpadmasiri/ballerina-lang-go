@@ -25,8 +25,10 @@ import (
 )
 
 type BIRModule struct {
-	Pkg     *bir.BIRPackage
-	globals sync.Map // string -> values.BalValue
+	Pkg *bir.BIRPackage
+	// functions has the function for each of Pkg.Functions.
+	functions []*Function
+	globals   sync.Map // string -> values.BalValue
 }
 
 // NewBIRModule creates a module whose globals start out at the filler value of
@@ -46,6 +48,11 @@ func NewBIRModule(typeCtx semtypes.Context, pkg *bir.BIRPackage, globals map[str
 	return module
 }
 
+// Function returns the function at index in the Functions of the package.
+func (m *BIRModule) Function(index int) *Function {
+	return m.functions[index]
+}
+
 // InitFunction returns the init function of the module, or nil if it has none. It is not in the registry, so that a
 // lookup by name does not find it.
 func (m *BIRModule) InitFunction() *Function {
@@ -53,7 +60,7 @@ func (m *BIRModule) InitFunction() *Function {
 	if fn == nil {
 		return nil
 	}
-	return &Function{lookupKey: fn.FunctionLookupKey, Descriptor: fn}
+	return &Function{lookupKey: fn.FunctionLookupKey, module: m, Descriptor: fn}
 }
 
 // GetGlobal returns the value of the module-level variable stored under key.

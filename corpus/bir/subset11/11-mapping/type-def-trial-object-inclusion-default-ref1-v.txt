@@ -39,16 +39,12 @@ main() -> nil{
   }
   bb5 {
     o = %6;
-    %9 = invoke-direct $anon/.:$default$1() -> bb6;
+    %9 = invoke-indirect o.run(_) as (p = $default$1) -> bb6;
   }
   bb6 {
-    $desugar$0 = %9;
-    %11 = invoke-indirect o.run($desugar$0) -> bb7;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb7;
   }
   bb7 {
-    %12 = invoke-direct ballerina/io:println(%11) -> bb8;
-  }
-  bb8 {
     return;
   }
 }

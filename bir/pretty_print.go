@@ -34,6 +34,7 @@ type PrettyPrinter struct {
 	indentLevel int
 	sb          strings.Builder
 	cx          semtypes.Context
+	functions   []BIRFunction
 }
 
 // writeLine writes a line with current indentation and newline
@@ -71,6 +72,7 @@ func (p *PrettyPrinter) Print(tyCtx semtypes.Context, node BIRPackage) string {
 	// Reset the builder
 	p.sb.Reset()
 	p.cx = tyCtx
+	p.functions = node.Functions
 
 	p.write("module ")
 	p.write(p.PrintPackageID(node.PackageID))
@@ -526,7 +528,19 @@ func (p *PrettyPrinter) printInvocation(invocation Invocation) string {
 	case *InvokeDirect:
 		return fmt.Sprintf("invoke-direct %s(%s)", invocation.Function, p.printOperands(invocation.Args))
 	case *InvokeIndirect:
-		return fmt.Sprintf("invoke-indirect %s(%s)", p.printCallee(invocation.Callee), p.printOperands(invocation.Args))
+		args := make([]string, len(invocation.Args))
+		for i, arg := range invocation.Args {
+			if arg == nil {
+				args[i] = "_"
+				continue
+			}
+			args[i] = p.PrintOperand(*arg)
+		}
+		call := fmt.Sprintf("invoke-indirect %s(%s)", p.printCallee(invocation.Callee), strings.Join(args, ","))
+		if invocation.Params == nil {
+			return call
+		}
+		return fmt.Sprintf("%s as (%s)", call, p.printParams(invocation.Params))
 	default:
 		panic(fmt.Sprintf("unexpected invocation: %T", invocation))
 	}
@@ -542,6 +556,30 @@ func (p *PrettyPrinter) printCallee(callee Callee) string {
 		return fmt.Sprintf("%s->[%s].%s", p.PrintOperand(callee.Receiver), p.printOperands(callee.Path), callee.Member)
 	default:
 		panic(fmt.Sprintf("unexpected callee: %T", callee))
+	}
+}
+
+func (p *PrettyPrinter) printParams(params []Param) string {
+	printed := make([]string, len(params))
+	for i, param := range params {
+		printed[i] = param.Name
+		if param.Default != nil {
+			printed[i] += " = " + p.printDefaultRef(param.Default)
+		}
+	}
+	return strings.Join(printed, ", ")
+}
+
+func (p *PrettyPrinter) printDefaultRef(ref DefaultRef) string {
+	switch ref := ref.(type) {
+	case *InternalRef:
+		return p.functions[ref.Index].Name.Value()
+	case *ExternalRef:
+		return ref.Name.String()
+	case *FunctionValue:
+		return p.PrintOperand(ref.Fn)
+	default:
+		panic(fmt.Sprintf("unexpected default reference: %T", ref))
 	}
 }
 

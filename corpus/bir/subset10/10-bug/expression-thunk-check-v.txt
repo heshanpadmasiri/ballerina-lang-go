@@ -155,132 +155,126 @@ main() -> nil|error{
   bb22 {
     $desugar$4 = %36;
     %42 = $desugar$4;
-    %43 = invoke-direct $anon/.:$default$2(%42) -> bb23;
+    %43 = invoke-indirect counter.add(%42,_) as (value, increment = $default$2) -> bb23;
   }
   bb23 {
-    $desugar$5 = %43;
-    %45 = $desugar$4;
-    %46 = $desugar$5;
-    %47 = invoke-indirect counter.add(%45,%46) -> bb24;
+    methodResult = %43;
+    %45 = methodResult;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb24;
   }
   bb24 {
-    methodResult = %47;
-    %49 = methodResult;
-    %50 = invoke-direct ballerina/io:println(%49) -> bb25;
+    %47 = ConstantLoad 0
+    %48 = newArray [int...][%47]{}
+    $desugar$5 = %48;
+    %50 = ConstantLoad 0
+    %51 = %50;
+    %52 = invoke-direct ballerina/lang.array:push($desugar$5,%51) -> bb25;
   }
   bb25 {
-    %51 = ConstantLoad 0
-    %52 = newArray [int...][%51]{}
-    $desugar$6 = %52;
-    %54 = ConstantLoad 0
-    %55 = %54;
-    %56 = invoke-direct ballerina/lang.array:push($desugar$6,%55) -> bb26;
+    %54 = invoke-direct $anon/.:checkedValues() -> bb26;
   }
   bb26 {
-    %58 = invoke-direct $anon/.:checkedValues() -> bb27;
+    %55 = %54 is error
+    %55 ? bb27 : bb28;
   }
   bb27 {
-    %59 = %58 is error
-    %59 ? bb28 : bb29;
-  }
-  bb28 {
-    %0 = %58;
+    %0 = %54;
     return;
   }
+  bb28 {
+    %53 = %54;
+    GOTO bb29;
+  }
   bb29 {
-    %57 = %58;
-    GOTO bb30;
+    $desugar$6 = %53;
+    %57 = invoke-direct ballerina/lang.array:length($desugar$6) -> bb30;
   }
   bb30 {
     $desugar$7 = %57;
-    %61 = invoke-direct ballerina/lang.array:length($desugar$7) -> bb31;
+    %59 = ConstantLoad 0
+    $desugar$8 = %59;
+    GOTO bb31;
   }
   bb31 {
-    $desugar$8 = %61;
-    %63 = ConstantLoad 0
-    $desugar$9 = %63;
-    GOTO bb32;
+    %62 = $desugar$8;
+    %63 = $desugar$7;
+    %61 = < %62 %63;
+    %61 ? bb32 : bb33;
   }
   bb32 {
-    %66 = $desugar$9;
-    %67 = $desugar$8;
-    %65 = < %66 %67;
-    %65 ? bb33 : bb34;
+    PushScopeFrame 7
+    %0 = (1, $desugar$6)[(1, $desugar$8)];
+    %1 = %0;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$5),%1) -> bb34;
   }
   bb33 {
-    PushScopeFrame 7
-    %0 = (1, $desugar$7)[(1, $desugar$9)];
-    %1 = %0;
-    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$6),%1) -> bb35;
+    values = $desugar$5;
+    %65 = invoke-direct ballerina/io:println(values) -> bb35;
   }
   bb34 {
-    values = $desugar$6;
-    %69 = invoke-direct ballerina/io:println(values) -> bb36;
-  }
-  bb35 {
-    %4 = (1, $desugar$9);
+    %4 = (1, $desugar$8);
     %5 = ConstantLoad 1
     %6 = %5;
     %3 = + %4 %6;
-    (1, $desugar$9) = %3;
+    (1, $desugar$8) = %3;
     PopScopeFrame
-    GOTO bb32;
+    GOTO bb31;
+  }
+  bb35 {
+    %67 = invoke-direct $anon/.:checkedValues() -> bb36;
   }
   bb36 {
-    %71 = invoke-direct $anon/.:checkedValues() -> bb37;
+    %68 = %67 is error
+    %68 ? bb37 : bb38;
   }
   bb37 {
-    %72 = %71 is error
-    %72 ? bb38 : bb39;
-  }
-  bb38 {
-    %0 = %71;
+    %0 = %67;
     return;
   }
+  bb38 {
+    %66 = %67;
+    GOTO bb39;
+  }
   bb39 {
-    %70 = %71;
-    GOTO bb40;
+    $desugar$9 = %66;
+    %70 = invoke-direct ballerina/lang.array:length($desugar$9) -> bb40;
   }
   bb40 {
     $desugar$10 = %70;
-    %74 = invoke-direct ballerina/lang.array:length($desugar$10) -> bb41;
+    %72 = ConstantLoad 0
+    %73 = newArray list[%72]{}
+    $desugar$11 = %73;
+    %76 = ConstantLoad 0
+    $desugar$12 = %76;
+    GOTO bb41;
   }
   bb41 {
-    $desugar$11 = %74;
-    %76 = ConstantLoad 0
-    %77 = newArray list[%76]{}
-    $desugar$12 = %77;
-    %80 = ConstantLoad 0
-    $desugar$13 = %80;
-    GOTO bb42;
+    %79 = $desugar$12;
+    %80 = $desugar$10;
+    %78 = < %79 %80;
+    %78 ? bb42 : bb43;
   }
   bb42 {
-    %83 = $desugar$13;
-    %84 = $desugar$11;
-    %82 = < %83 %84;
-    %82 ? bb43 : bb44;
-  }
-  bb43 {
     PushScopeFrame 7
-    %0 = (1, $desugar$10)[(1, $desugar$13)];
+    %0 = (1, $desugar$9)[(1, $desugar$12)];
     (1, value) = %0;
     %1 = (1, value);
-    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$12),%1) -> bb45;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$11),%1) -> bb44;
+  }
+  bb43 {
+    queried = $desugar$11;
+    %82 = invoke-direct ballerina/io:println(queried) -> bb45;
   }
   bb44 {
-    queried = $desugar$12;
-    %86 = invoke-direct ballerina/io:println(queried) -> bb46;
-  }
-  bb45 {
-    %4 = (1, $desugar$13);
+    %4 = (1, $desugar$12);
     %5 = ConstantLoad 1
     %6 = %5;
     %3 = + %4 %6;
-    (1, $desugar$13) = %3;
+    (1, $desugar$12) = %3;
     PopScopeFrame
-    GOTO bb42;
+    GOTO bb41;
   }
-  bb46 {
+  bb45 {
     return;
   }
 }

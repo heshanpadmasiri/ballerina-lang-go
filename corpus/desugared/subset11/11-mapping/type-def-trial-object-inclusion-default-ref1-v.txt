@@ -84,13 +84,8 @@
             (user-defined-type (position 48:15 48:16) K (position 48:15 48:16)) ()))))
       (expression-stmt (position 49:5 49:25)
         (invocation (position 49:5 49:24) io (position 49:5 49:7) println (position 49:8 49:15) (
-          (expression-thunk (position 49:16 49:23)
-          (var-def (position 49:16 49:23)
-            (variable (position 49:16 49:23) $desugar$0 (position <built-in>) (expr
-              (invocation (position 49:16 49:23) $default$1 (position <built-in>) ()))))
           (invocation (position 49:16 49:23) run (position 49:18 49:21) expr:
-            (simple-var-ref (position 49:16 49:17) o (position 49:16 49:17)) (
-            (simple-var-ref (position 49:16 49:23) $desugar$0 (position <built-in>))))))))))
+            (simple-var-ref (position 49:16 49:17) o (position 49:16 49:17)) ( <default> (position 49:16 49:23))))))))
   (function (position 30:13 30:37) $default$0 (position 30:13 30:37) () ()
     (block-function-body (position 30:13 30:37)
       (return (position 30:13 30:37)
