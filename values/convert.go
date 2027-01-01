@@ -308,8 +308,7 @@ func (c converter) tryConvertTableMembers(source BalValue, members []BalValue, t
 }
 
 func tryConvertBasicType(tc semtypes.Context, value BalValue, target semtypes.SemType) (BalValue, *conversionFailure) {
-	valueTy := SemTypeForValue(value)
-	if semtypes.IsSubtype(tc, valueTy, target) {
+	if BelongsTo(tc, value, target) {
 		return value, nil
 	}
 	switch value.(type) {

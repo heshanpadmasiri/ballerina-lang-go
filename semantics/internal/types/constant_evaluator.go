@@ -1046,7 +1046,7 @@ func (e *constantExpressionEvaluator) evaluateTypeTest(chain *binding, expr *ast
 	if !ok {
 		return nil, false
 	}
-	matches := semtypes.IsSubtype(e.resolver.typeContext(), values.SemTypeForValue(value), e.resolver.typeDataType(&expr.TestedType))
+	matches := values.BelongsTo(e.resolver.typeContext(), value, e.resolver.typeDataType(&expr.TestedType))
 	return matches != expr.IsNegation(), true
 }
 

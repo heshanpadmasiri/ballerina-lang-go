@@ -1,0 +1,109 @@
+(detail
+  (bb0 () (bb1 bb2)
+    (type-test-expr !is (position 48:8 48:18)
+      (simple-var-ref (position 48:8 48:9) e (position 48:8 48:9))
+      (user-defined-type (position 48:14 48:18) EInt (position 48:14 48:18)))
+  )
+  (bb1 (bb0) ()
+    (var-def (position 49:9 49:23)
+      (variable (position 49:9 49:23) f (position 49:17 49:18) (type
+        (user-defined-type (position 49:9 49:16) EString (position 49:9 49:16))) (expr
+        (simple-var-ref (position 49:21 49:22) e (position 49:21 49:22)))))
+    (return (position 50:9 50:18)
+      (simple-var-ref (position 50:16 50:17) f (position 50:16 50:17)))
+  )
+  (bb2 (bb0) ()
+    (return (position 52:5 52:18)
+      (literal (position 52:12 52:17) int))
+  )
+)
+(fields
+  (bb0 () (bb1 bb2)
+    (type-test-expr !is (position 40:8 40:18)
+      (simple-var-ref (position 40:8 40:9) r (position 40:8 40:9))
+      (user-defined-type (position 40:14 40:18) RInt (position 40:14 40:18)))
+  )
+  (bb1 (bb0) ()
+    (var-def (position 41:9 41:47)
+      (variable (position 41:9 41:47) s (position 41:41 41:42) (type
+        (record-type (position 41:9 41:40)
+          (field (position 41:19 41:37) a readonly
+            (value-type (position 41:28 41:34) string)))) (expr
+        (simple-var-ref (position 41:45 41:46) r (position 41:45 41:46)))))
+    (return (position 42:9 42:20)
+      (field-based-access (position 42:16 42:19) a (position 42:18 42:19)
+        (simple-var-ref (position 42:16 42:17) s (position 42:16 42:17))))
+  )
+  (bb2 (bb0) ()
+    (return (position 44:5 44:18)
+      (literal (position 44:12 44:17) int))
+  )
+)
+(list
+  (bb0 () (bb1 bb2)
+    (type-test-expr !is (position 32:8 32:19)
+      (simple-var-ref (position 32:8 32:9) a (position 32:8 32:9))
+      (tuple-type (position 32:14 32:19)
+        (member (position 32:15 32:18)
+          (value-type (position 32:15 32:18) int))))
+  )
+  (bb1 (bb0) ()
+    (var-def (position 33:9 33:35)
+      (variable (position 33:9 33:35) b (position 33:29 33:30) (type
+        (intersection-type (position 33:9 33:28)
+          (value-type (position 33:9 33:17) readonly)
+          (tuple-type (position 33:20 33:28)
+            (member (position 33:21 33:27)
+              (value-type (position 33:21 33:27) string))))) (expr
+        (simple-var-ref (position 33:33 33:34) a (position 33:33 33:34)))))
+    (return (position 34:9 34:21)
+      (index-based-access (position 34:16 34:20)
+        (simple-var-ref (position 34:16 34:17) b (position 34:16 34:17))
+        (literal (position 34:18 34:19) 0)))
+  )
+  (bb2 (bb0) ()
+    (return (position 36:5 36:18)
+      (literal (position 36:12 36:17) int))
+  )
+)
+(main
+  (bb0 () ()
+    (expression-stmt (position 56:5 56:45)
+      (invocation (position 56:5 56:44) io (position 56:5 56:7) println (position 56:8 56:15) (
+        (invocation (position 56:16 56:25) list (position 56:16 56:20) (
+          (list-constructor-expr (position 56:21 56:24)
+            (literal (position 56:22 56:23) 1))))
+        (literal (position 56:27 56:30)  )
+        (invocation (position 56:32 56:43) list (position 56:32 56:36) (
+          (list-constructor-expr (position 56:37 56:42)
+            (literal (position 56:38 56:41) a)))))))
+    (expression-stmt (position 57:5 57:55)
+      (invocation (position 57:5 57:54) io (position 57:5 57:7) println (position 57:8 57:15) (
+        (invocation (position 57:16 57:30) fields (position 57:16 57:22) (
+          (mapping-constructor-expr (position 57:23 57:29)
+            (key-value (position 57:24 57:28)
+              (key (position 57:24 57:25)
+                (literal (position 57:24 57:25) a))
+              (literal (position 57:27 57:28) 1)))))
+        (literal (position 57:32 57:35)  )
+        (invocation (position 57:37 57:53) fields (position 57:37 57:43) (
+          (mapping-constructor-expr (position 57:44 57:52)
+            (key-value (position 57:45 57:51)
+              (key (position 57:45 57:46)
+                (literal (position 57:45 57:46) a))
+              (literal (position 57:48 57:51) b))))))))
+    (expression-stmt (position 58:5 58:83)
+      (invocation (position 58:5 58:82) io (position 58:5 58:7) println (position 58:8 58:15) (
+        (invocation (position 58:16 58:44) detail (position 58:16 58:22) (
+          (error-constructor-expr (position 58:23 58:43) (
+            (literal (position 58:29 58:32) m)) (
+            (named-arg (position 58:34 58:42) code (position 58:34 58:38)
+              (literal (position 58:41 58:42) 1))))))
+        (literal (position 58:46 58:49)  )
+        (invocation (position 58:51 58:81) detail (position 58:51 58:57) (
+          (error-constructor-expr (position 58:58 58:80) (
+            (literal (position 58:64 58:67) m)) (
+            (named-arg (position 58:69 58:79) code (position 58:69 58:73)
+              (literal (position 58:76 58:79) c)))))))))
+  )
+)

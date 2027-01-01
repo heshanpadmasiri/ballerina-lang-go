@@ -27,7 +27,7 @@ import (
 var ErrBadTypeCast = errors.New("bad type cast")
 
 func CastValue(typeCtx semtypes.Context, value BalValue, targetType semtypes.SemType) (BalValue, error) {
-	if semtypes.IsSubtype(typeCtx, SemTypeForValue(value), targetType) {
+	if BelongsTo(typeCtx, value, targetType) {
 		return value, nil
 	}
 
@@ -35,7 +35,7 @@ func CastValue(typeCtx semtypes.Context, value BalValue, targetType semtypes.Sem
 	if err != nil {
 		return nil, err
 	}
-	if !semtypes.IsSubtype(typeCtx, SemTypeForValue(converted), targetType) {
+	if !BelongsTo(typeCtx, converted, targetType) {
 		return nil, ErrBadTypeCast
 	}
 	return converted, nil

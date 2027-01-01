@@ -87,7 +87,7 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
 	}
 	for _, entry := range computedEntries {
-		if !semtypes.IsSubtype(ctx.TypeCtx(), values.SemTypeForValue(entry.Value), atomic.FieldInnerVal(entry.Key)) {
+		if !values.BelongsTo(ctx.TypeCtx(), entry.Value, atomic.FieldInnerVal(entry.Key)) {
 			panic(values.NewError(semtypes.Error, "inherent type violation", nil, "", nil))
 		}
 		entries = append(entries, entry)
@@ -126,7 +126,8 @@ func execNewError(ctx *extern.Context, newError *bir.NewError, frame *Frame) {
 
 	var detailMap *values.Map
 	if newError.DetailOp != nil {
-		detailMap = getOperandValue(ctx, newError.DetailOp, frame).(*values.Map)
+		// The members of an error detail are immutable (spec 6.17).
+		detailMap = values.CloneReadOnly(getOperandValue(ctx, newError.DetailOp, frame)).(*values.Map)
 	}
 	errVal := values.NewError(newError.Type, message, cause, newError.TypeName, detailMap)
 	setOperandValue(ctx, newError.GetLhsOperand(), frame, errVal)
@@ -321,9 +322,7 @@ func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *
 
 func execTypeTest(ctx *extern.Context, typeTest *bir.TypeTest, frame *Frame) {
 	sourceValue := getOperandValue(ctx, typeTest.RhsOp, frame)
-	valueType := values.SemTypeForValue(sourceValue)
-	typeCtx := ctx.TypeCtx()
-	matches := semtypes.IsSubtype(typeCtx, valueType, typeTest.Type) != typeTest.IsNegation
+	matches := values.BelongsTo(ctx.TypeCtx(), sourceValue, typeTest.Type) != typeTest.IsNegation
 	setOperandValue(ctx, typeTest.LhsOp, frame, matches)
 }
 
