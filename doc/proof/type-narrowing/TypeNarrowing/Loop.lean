@@ -41,12 +41,12 @@ def progBad : C Var Val :=
 /-- The program reads `x` as an `int` on the second iteration while it holds a string. -/
 theorem loop_reads_wrong : ∃ s', Run κ progBad (st .int) .wrong s' := by
   refine ⟨⟨upd (st .int).σ .x (some .str), fun _ => False⟩, ?_⟩
-  refine Run.ifTrue (Run.isTrue (v := .int) rfl int_isInt) ?_
+  refine Run.ifTrue (Run.isTrue (v := .int) rfl ((isT_W _ _).2 int_isInt)) ?_
   refine Run.whileNext (t₁ := .done) (s₂ := ⟨upd (st .int).σ .x (some .str), fun _ => False⟩)
     (Run.other true _) ?_ (Or.inl rfl) ?_
   · refine Run.seqNext (Run.valueVal true true (Run.refOk true (v := .int) rfl int_isInt)) rfl ?_
-    refine Run.seqNext (Run.assign (v := .str) true (Run.other true _) trivial (fun h => h.elim)) rfl ?_
-    exact Run.ifFalse (Run.isFalse (v := .str) rfl str_not_isInt) (Run.skip _)
+    refine Run.seqNext (Run.assign (v := .str) true (Run.other true _) trivial (fun h => by simp [Decl.stable, κ] at h)) rfl ?_
+    exact Run.ifFalse (Run.isFalse (v := .str) rfl (fun h => str_not_isInt ((isT_W _ _).1 h))) (Run.skip _)
   · refine Run.whileBodyLeaves (Run.other true _) ?_ rfl
     exact Run.seqAbrupt (Run.valueAbrupt (Run.refWrong (v := .str) rfl str_not_isInt) rfl) rfl
 

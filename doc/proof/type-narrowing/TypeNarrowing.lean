@@ -1,8 +1,11 @@
 import TypeNarrowing.Basic
 import TypeNarrowing.Constructs
 import TypeNarrowing.Sound
+import TypeNarrowing.Exact
+import TypeNarrowing.Member
 import TypeNarrowing.Derived
 import TypeNarrowing.Example
 import TypeNarrowing.Loop
 import TypeNarrowing.Capture
 import TypeNarrowing.Failure
+import TypeNarrowing.Issues

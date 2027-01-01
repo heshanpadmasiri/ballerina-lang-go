@@ -35,8 +35,26 @@ inductive C (V Val : Type) : Type where
   | skip
   /-- A reference to the variable `x` that the type checker gave the static type `T`. -/
   | ref (x : V) (T : Ty Val)
-  /-- `x is U` on a variable. `x == c` is this with the singleton type of `c`. -/
+  /-- `x is U` on a variable. -/
   | isTest (x : V) (U : Ty Val)
+  /-- `x == c`, or a constant pattern `c` of a `match` on `x`. -/
+  | eqTest (x : V) (c : Val)
+  /-- A read of a member of `x` with a key in `K`, as `x[i]`, `x.f` or `x.remove(0)`, that the type checker gave the
+  static type `T`. -/
+  | member (x : V) (K : Nat → Prop) (T : Ty Val)
+  /-- `x[k] = e` or `x.f = e`, after `e`. -/
+  | write (x : V) (k : Nat)
+  /-- The arguments of a call of the function value `x`: a value of `A`. The call is `call (args x A)`. -/
+  | args (x : V) (A : Ty Val)
+  /-- An operation with the operand `x`, of static type `T`, and the later operands `b`. The operator gets the
+  value `x` had before `b`. -/
+  | operand (x : V) (T : Ty Val) (b : C V Val)
+  /-- The same operation as generated without a copy of `x`: the operator reads `x` after `b`. -/
+  | lateOperand (x : V) (T : Ty Val) (b : C V Val)
+  /-- `y.f = e` in a method, after `e`, where `y` is a symbol and `k` the field. -/
+  | fieldWrite (y : V) (k : Nat) (locked : Bool)
+  /-- The value `e` of an annotation. It is type checked here and is not evaluated here. -/
+  | annot (e : C V Val)
   /-- The literals `true` and `false`. -/
   | lit (b : Bool)
   /-- An expression with no parts that reads no variable, such as another literal. -/
@@ -71,6 +89,8 @@ inductive C (V Val : Type) : Type where
   /-- A call, with `e` its arguments: a function or method call, `start`, `new`, a client action, or anything else
   that can run a closure. -/
   | call (e : C V Val)
+  /-- A call of a function whose return type is `never`. It does not complete. -/
+  | callNever (e : C V Val)
   /-- An anonymous function, or another body that runs later. `caps` are the variables of enclosing functions that
   the body refers to, and `L` the variables it declares, its parameters included. -/
   | lambda (caps L : V → Prop) (body : C V Val)
@@ -81,6 +101,14 @@ inductive C (V Val : Type) : Type where
 
 variable {V Val : Type} [DecidableEq V]
 
+/-- `e` runs no code but operators on variables and literals, so it changes no variable. -/
+def Inert : C V Val → Prop
+  | .ref _ _ | .lit _ | .other | .isTest _ _ | .eqTest _ _ | .member _ _ _ | .args _ _ => True
+  | .not a | .value a | .known _ a => Inert a
+  | .and a b | .or a b | .seq a b => Inert a ∧ Inert b
+  | .ifElse c a b => Inert c ∧ Inert a ∧ Inert b
+  | _ => False
+
 /-- The runtime rules. -/
 inductive Run (κ : Decl V Val) : C V Val → RS V Val → Exit → RS V Val → Prop where
   | skip (s : RS V Val) : Run κ .skip s .done s
@@ -90,11 +118,56 @@ inductive Run (κ : Decl V Val) : C V Val → RS V Val → Exit → RS V Val →
   /-- A read of a value outside the static type of the reference. -/
   | refWrong {s : RS V Val} {x : V} {T : Ty Val} {v : Val} (hv : s.σ x = some v) (hT : ¬ T v) :
       Run κ (.ref x T) s .wrong s
-  /-- A type test is true exactly when the value belongs to the type. -/
-  | isTrue {s : RS V Val} {x : V} {U : Ty Val} {v : Val} (hv : s.σ x = some v) (hU : U v) :
+  /-- A type test is true when the inherent type of the value is a subtype of the type. -/
+  | isTrue {s : RS V Val} {x : V} {U : Ty Val} {v : Val} (hv : s.σ x = some v) (hU : κ.W.isT v U) :
       Run κ (.isTest x U) s .tt s
-  | isFalse {s : RS V Val} {x : V} {U : Ty Val} {v : Val} (hv : s.σ x = some v) (hU : ¬ U v) :
-      Run κ (.isTest x U) s .ff s
+  | isFalse {s : RS V Val} {x : V} {U : Ty Val} {v : Val} (hv : s.σ x = some v) 
+      (hU : ¬ κ.W.isT v U) : Run κ (.isTest x U) s .ff s
+  | eqTrue {s : RS V Val} {x : V} {c v : Val} (hv : s.σ x = some v) (hc : κ.W.eqv v c) :
+      Run κ (.eqTest x c) s .tt s
+  /-- An immutable value is equal to itself at any time. For a mutable value the members decide. -/
+  | eqFalse {s : RS V Val} {x : V} {c v : Val} (hv : s.σ x = some v) (hc : ¬ (κ.W.eqv v c ∧ κ.W.immut v)) :
+      Run κ (.eqTest x c) s .ff s
+  /-- The member has a value that the static type of the read has. -/
+  | memberOk {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {v w : Val} {k : Nat} (b : Bool)
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).holds w) (hT : T w) :
+      Run κ (.member x K T) s (.ofBool b) s
+  | memberWrong {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {v w : Val} {k : Nat}
+      (hv : s.σ x = some v) (hk : K k) (hw : (κ.W.cell v k).holds w) (hT : ¬ T w) :
+      Run κ (.member x K T) s .wrong s
+  | memberAbsent {s : RS V Val} {x : V} {K : Nat → Prop} {T : Ty Val} {v : Val} {k : Nat}
+      (hv : s.σ x = some v) (hk : K k) (hw : κ.W.cell v k = .absent) : Run κ (.member x K T) s .panic s
+  /-- Only a mutable member can be written. -/
+  | writeOk {s : RS V Val} {x : V} {k : Nat} {v : Val} {T : Ty Val} (hv : s.σ x = some v)
+      (hw : κ.W.cell v k = .rw T) : Run κ (.write x k) s .done s
+  | writePanic {s : RS V Val} {x : V} {k : Nat} {v : Val} (hv : s.σ x = some v) :
+      Run κ (.write x k) s .panic s
+  | argsOk {s : RS V Val} {x : V} {A : Ty Val} {f a : Val} (b : Bool) (hv : s.σ x = some f) (ha : A a)
+      (h : κ.W.accepts f a) : Run κ (.args x A) s (.ofBool b) s
+  /-- The function gets an argument outside its parameter type. -/
+  | argsWrong {s : RS V Val} {x : V} {A : Ty Val} {f a : Val} (hv : s.σ x = some f) (ha : A a)
+      (h : ¬ κ.W.accepts f a) : Run κ (.args x A) s .wrong s
+  | operandWrong {s : RS V Val} {x : V} {T : Ty Val} {b : C V Val} {v : Val} (hv : s.σ x = some v) (hT : ¬ T v) :
+      Run κ (.operand x T b) s .wrong s
+  | operandOk {s s' : RS V Val} {x : V} {T : Ty Val} {b : C V Val} {v : Val} (r b₀ : Bool) (hv : s.σ x = some v)
+      (hT : T v) (h : Run κ b s (.ofBool b₀) s') : Run κ (.operand x T b) s (.ofBool r) s'
+  | operandAbrupt {s s' : RS V Val} {x : V} {T : Ty Val} {b : C V Val} {t : Exit} (h : Run κ b s t s')
+      (ht : t.abrupt = true) : Run κ (.operand x T b) s t s'
+  /-- The operator gets another value than `x` had at its place in the source, or one outside the static type. -/
+  | lateWrong {s s' : RS V Val} {x : V} {T : Ty Val} {b : C V Val} {v v' : Val} (b₀ : Bool) (hv : s.σ x = some v)
+      (h : Run κ b s (.ofBool b₀) s') (hv' : s'.σ x = some v') (hT : v' ≠ v ∨ ¬ T v') :
+      Run κ (.lateOperand x T b) s .wrong s'
+  | lateOk {s s' : RS V Val} {x : V} {T : Ty Val} {b : C V Val} {v : Val} (r b₀ : Bool) (hv : s.σ x = some v)
+      (h : Run κ b s (.ofBool b₀) s') (hv' : s'.σ x = some v) (hT : T v) :
+      Run κ (.lateOperand x T b) s (.ofBool r) s'
+  | lateAbrupt {s s' : RS V Val} {x : V} {T : Ty Val} {b : C V Val} {t : Exit} (h : Run κ b s t s')
+      (ht : t.abrupt = true) : Run κ (.lateOperand x T b) s t s'
+  | fieldWriteOk {s : RS V Val} {y : V} {k : Nat} {l : Bool} : Run κ (.fieldWrite y k l) s .done s
+  /-- `self` is the same object whatever symbol names it. A second write to its final field, or a write to a field
+  of an isolated object outside a `lock`, breaks the guarantee of the class. -/
+  | fieldWriteWrong {s : RS V Val} {y : V} {k : Nat} {l : Bool} (hy : κ.orig y = κ.self)
+      (hk : κ.finalField k ∨ (κ.isolated ∧ l = false)) : Run κ (.fieldWrite y k l) s .wrong s
+  | annot (e : C V Val) (b : Bool) (s : RS V Val) : Run κ (.annot e) s (.ofBool b) s
   | lit (b : Bool) (s : RS V Val) : Run κ (.lit b) s (.ofBool b) s
   | other (b : Bool) (s : RS V Val) : Run κ .other s (.ofBool b) s
   | notVal {a : C V Val} {s s' : RS V Val} (b : Bool) (h : Run κ a s (.ofBool b) s') :
@@ -171,6 +244,12 @@ inductive Run (κ : Decl V Val) : C V Val → RS V Val → Exit → RS V Val →
       Run κ (.call e) s .panic ⟨σ, s'.K⟩
   | callAbrupt {e : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ e s t s') (ht : t.abrupt = true) :
       Run κ (.call e) s t s'
+  /-- A call of a function that returns `never` can only panic. -/
+  | callNever {e : C V Val} {s s' : RS V Val} {σ : Store V Val} (b₀ : Bool) (h : Run κ e s (.ofBool b₀) s')
+      (hk : ∀ x, (s'.K x ∧ ¬ κ.stable x) ∨ σ x = s'.σ x) (hD : ∀ x v, σ x = some v → σ x = s'.σ x ∨ κ.D x v) :
+      Run κ (.callNever e) s .panic ⟨σ, s'.K⟩
+  | callNeverAbrupt {e : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ e s t s') (ht : t.abrupt = true) :
+      Run κ (.callNever e) s t s'
   /-- Creating a closure changes no variable. From here on its captured variables can be assigned by a call. -/
   | lambda (caps L : V → Prop) (body : C V Val) (b : Bool) (s : RS V Val) :
       Run κ (.lambda caps L body) s (.ofBool b) ⟨s.σ, fun x => s.K x ∨ caps x⟩
@@ -214,6 +293,18 @@ def Nx (κ : Decl V Val) : C V Val → St V Val → Exit → St V Val
     | .tt => narrowT x U S
     | .ff => narrowF κ x U S
     | _ => bot
+  | .eqTest x c, S, t =>
+    match t with
+    | .tt => narrowEq κ x c S
+    | .ff => narrowF κ x (fun v => v = c ∧ κ.W.immut v) S
+    | _ => bot
+  | .member _ _ _, S, t => if t = .tt ∨ t = .ff ∨ t = .panic then S else bot
+  | .write _ _, S, t => if t = .done ∨ t = .panic then S else bot
+  | .args _ _, S, t => valAt S t
+  | .operand _ _ b, S, t => abr (Nx κ b S) t ⊔ (if t = .tt ∨ t = .ff then valueN (Nx κ b S) else bot)
+  | .lateOperand _ _ b, S, t => abr (Nx κ b S) t ⊔ (if t = .tt ∨ t = .ff then valueN (Nx κ b S) else bot)
+  | .fieldWrite _ _ _, S, t => if t = .done then S else bot
+  | .annot _, S, t => valAt S t
   | .lit b, S, t => if t = .ofBool b then S else bot
   | .other, S, t => valAt S t
   | .not a, S, t =>
@@ -251,6 +342,7 @@ def Nx (κ : Decl V Val) : C V Val → St V Val → Exit → St V Val
   | .panicStmt e, S, t => abr (Nx κ e S) t ⊔ (if t = .panic then normal (Nx κ e S) else bot)
   | .call e, S, t =>
     abr (Nx κ e S) t ⊔ (if t = .tt ∨ t = .ff ∨ t = .panic then valueN (Nx κ e S) else bot)
+  | .callNever e, S, t => abr (Nx κ e S) t ⊔ (if t = .panic then valueN (Nx κ e S) else bot)
   | .lambda caps _ _, S, t => valAt (addCaps caps S) t
   | .check e, S, t =>
     match t with
@@ -260,11 +352,22 @@ def Nx (κ : Decl V Val) : C V Val → St V Val → Exit → St V Val
 
 /-- What the compiler enforces. Each reference has a static type that contains the type narrowing gives the
 variable there. For a loop, the rule of the specification: an assignment to a variable narrowed outside the loop
-does not reach the end of the loop body or a `continue`. -/
+does not reach the end of the loop body or a `continue`.
+
+A type test needs a type that can be written, and a constant is immutable. A write is rejected when no value of the
+narrowed type can take it. An operand may be read late only if no later operand can assign it. -/
 def Checked (κ : Decl V Val) : C V Val → St V Val → Prop
   | .skip, _ => True
   | .ref x T, S => ∀ v, S.eff κ x v → T v
-  | .isTest _ _, _ => True
+  | .isTest _ U, _ => κ.W.Written U
+  | .eqTest _ c, _ => κ.W.immut c
+  | .member x K T, S => ∀ w, κ.W.memTy (S.eff κ x) K w → T w
+  | .write x k, S => (∃ v, S.eff κ x v) → ∃ v T, S.eff κ x v ∧ κ.W.cell v k = .rw T
+  | .args x A, S => ∀ f a, S.eff κ x f → A a → κ.W.accepts f a
+  | .operand x T b, S => (∀ v, S.eff κ x v → T v) ∧ Checked κ b S
+  | .lateOperand x T b, S => (∀ v, S.eff κ x v → T v) ∧ (κ.stable x ∨ Inert b) ∧ Checked κ b S
+  | .fieldWrite y k l, _ => κ.isSelf y → ¬ κ.finalField k ∧ (κ.isolated → l = true)
+  | .annot e, S => Checked κ e S
   | .lit _, _ => True
   | .other, _ => True
   | .not a, S => Checked κ a S
@@ -284,6 +387,7 @@ def Checked (κ : Decl V Val) : C V Val → St V Val → Prop
   | .returnStmt e, S => Checked κ e S
   | .panicStmt e, S => Checked κ e S
   | .call e, S => Checked κ e S
+  | .callNever e, S => Checked κ e S
   | .lambda _ L body, S => Checked κ body (bodyStart κ L S)
   | .check e, S => Checked κ e S
   | .onFail b h, S => Checked κ b S ∧ Checked κ h (Nx κ b S .fail)

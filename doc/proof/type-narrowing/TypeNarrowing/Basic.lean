@@ -19,9 +19,9 @@ under the License.
 /-!
 # Values, types, stores and static states
 
-A type is a set of values. `v is U` is membership in `U`, and `v == c` is membership in the singleton type of `c`:
-the runtime rules in `Constructs.lean` are written with membership, so these two facts are part of the model and
-not separate axioms.
+A type is a set of values. A value has members, and each member is a cell: it is either fixed for good, or open and
+then only its inherent type is fixed. What `v is U`, `v == c`, a member read, a member write and a call do is defined
+from the cells (`World`), so that membership in a type is a consequence of them and not an assumption.
 
 A store gives each variable its value, or nothing when it has none yet. A static state gives each variable the
 type narrowing has for it, and the set of variables that a closure may have captured.
@@ -55,6 +55,92 @@ inductive Exit where
   | wrong
   deriving DecidableEq, Repr
 
+/-- A member of a value. -/
+inductive Cell (Val : Type) where
+  /-- The value has no such member. -/
+  | absent
+  /-- An immutable member: it is `w` as long as the value exists. -/
+  | ro (w : Val)
+  /-- A mutable member: it may hold any value of `T` at any time. `T` is its inherent type and never changes. -/
+  | rw (T : Ty Val)
+
+namespace Cell
+
+variable {Val : Type}
+
+/-- `w` can be read from the member at some time. -/
+def holds : Cell Val → Val → Prop
+  | absent, _ => False
+  | ro w, v => v = w
+  | rw T, v => T v
+
+/-- The cell `a` is within the cell `b`. An immutable member is within another only if it is the same value. A
+mutable member holds what its inherent type allows. -/
+def within : Cell Val → Cell Val → Prop
+  | absent, absent => True
+  | ro w, ro w' => w = w'
+  | ro w, rw T => T w
+  | rw T, rw T' => ∀ v, T v → T' v
+  | _, _ => False
+
+theorem within_refl (c : Cell Val) : within c c := by
+  cases c <;> simp [within]
+
+end Cell
+
+/-- What the runtime knows of the values. Members are numbered: a number is an index of a list, or stands for the
+name of a field. -/
+structure World (Val : Type) where
+  /-- The basic type: list, mapping, error, function, int and so on. -/
+  kind : Val → Nat
+  /-- A value with no members, such as an int or a function. -/
+  simple : Val → Prop
+  /-- The members. Those of an error are the fields of its detail. -/
+  cell : Val → Nat → Cell Val
+  /-- The type the constructor of the value was given for a member. Only `is` could look at it, and must not. -/
+  built : Val → Nat → Ty Val
+  /-- The value belongs to `readonly`. -/
+  immut : Val → Prop
+  immut_cell : ∀ v k T, immut v → cell v k ≠ .rw T
+  /-- The arguments a function value accepts. -/
+  accepts : Val → Ty Val
+  /-- `v == c` can be true. It compares the members `v` has at that time. -/
+  eqv : Val → Val → Prop
+  eqv_refl : ∀ v, eqv v v
+  eqv_kind : ∀ v c, eqv v c → kind v = kind c
+  /-- An immutable value has no identity of its own, so two that are equal are the same value. -/
+  eqv_immut : ∀ v c, eqv v c → immut v → immut c → v = c
+
+namespace World
+
+variable {Val : Type}
+
+/-- `v'` is in the inherent type of `v`. The inherent type of an immutable member is the singleton type of its
+value, not the type it was constructed with. -/
+def Within (W : World Val) (v' v : Val) : Prop :=
+  W.kind v' = W.kind v ∧ (W.simple v → v' = v) ∧ ∀ k, Cell.within (W.cell v' k) (W.cell v k)
+
+theorem within_refl (W : World Val) (v : Val) : W.Within v v :=
+  ⟨rfl, fun _ => rfl, fun _ => Cell.within_refl _⟩
+
+/-- `v is U`: the inherent type of `v` is a subtype of `U`. -/
+def isT (W : World Val) (v : Val) (U : Ty Val) : Prop := ∀ v', W.Within v' v → U v'
+
+/-- `U` can be written as a type descriptor: with a value it has everything in the inherent type of that value. A
+narrowed type need not be one: `(int|string)[] - int[]` has the mutable lists of `int|string` but not every list
+in their inherent type. -/
+def Written (W : World Val) (U : Ty Val) : Prop := ∀ v v', U v → W.Within v' v → U v'
+
+/-- For a type that can be written, the test decides membership. -/
+theorem isT_iff (W : World Val) {U : Ty Val} (hU : W.Written U) (v : Val) : W.isT v U ↔ U v :=
+  ⟨fun h => h v (W.within_refl v), fun h v' hv => hU v v' h hv⟩
+
+/-- The type of the members of a value of `T` at the keys `K`. -/
+def memTy (W : World Val) (T : Ty Val) (K : Nat → Prop) : Ty Val :=
+  fun w => ∃ v k, T v ∧ K k ∧ (W.cell v k).holds w
+
+end World
+
 namespace Exit
 
 /-- The exit of a condition that evaluated to `b`. -/
@@ -74,21 +160,40 @@ def leaves : Exit → Bool
 
 end Exit
 
-/-- The declarations of a function: the declared type of each variable, and the variables that are never
-assigned once they have a value (parameters and `final` variables). With them, the read-only difference of the
+/-- The declarations of a function: the declared type of each variable, and what the compiler knows of each
+declaration. With them, the values (`W`) and the read-only difference of the
 language specification, written `T −ro U` there. The specification defines it by cases on the uniform types.
 The model takes it as given, with the two facts the specification states about it. -/
 structure Decl (V Val : Type) where
+  /-- The values. -/
+  W : World Val
   /-- The declared type. -/
   D : V → Ty Val
   /-- Parameters and `final` variables. -/
-  stable : V → Prop
+  fin : V → Prop
+  /-- The program has an assignment to the variable other than its initializer. -/
+  reassigned : V → Prop
+  /-- The variable a symbol stands for. Narrowing gives a variable a new symbol. -/
+  orig : V → V
+  /-- `self`, in a method. -/
+  self : V
+  /-- The `final` fields of the class. -/
+  finalField : Nat → Prop
+  /-- The class is isolated: its mutable fields are used only in a `lock`. -/
+  isolated : Prop
   /-- The read-only difference `T −ro U`. -/
   rodiff : Ty Val → Ty Val → Ty Val
   /-- "If a value x belongs to T but does not belong to S, then x belongs to T −ro S." -/
   rodiff_has : ∀ (T U : Ty Val) (v : Val), T v → ¬ U v → rodiff T U v
   /-- The read-only difference is a subtype of `T`. -/
   rodiff_sub : ∀ (T U : Ty Val) (v : Val), rodiff T U v → T v
+
+/-- The variables that are never assigned once they have a value: parameters, `final` variables, and variables the
+program assigns nowhere but in their initializer. -/
+def Decl.stable {V Val : Type} (κ : Decl V Val) (x : V) : Prop := κ.fin x ∨ ¬ κ.reassigned x
+
+/-- The symbol `y` is `self`, narrowed or not. -/
+def Decl.isSelf {V Val : Type} (κ : Decl V Val) (y : V) : Prop := κ.orig y = κ.self
 
 /-- A store: the value of each variable, if it has one. -/
 abbrev Store (V Val : Type) : Type := V → Option Val
@@ -151,6 +256,11 @@ def narrowT [DecidableEq V] (x : V) (U : Ty Val) (S : St V Val) : St V Val :=
 /-- The false outcome of `x is U`: the read-only difference. -/
 def narrowF [DecidableEq V] (κ : Decl V Val) (x : V) (U : Ty Val) (S : St V Val) : St V Val :=
   { S with nar := upd S.nar x (κ.rodiff (S.nar x) U) }
+
+/-- The true outcome of `x == c`: `x` is `c`, or a mutable value of the same basic type, which can have equal members
+without belonging to the type of `c`. -/
+def narrowEq [DecidableEq V] (κ : Decl V Val) (x : V) (c : Val) (S : St V Val) : St V Val :=
+  { S with nar := upd S.nar x (fun v => S.nar x v ∧ (v = c ∨ (¬ κ.W.immut v ∧ κ.W.kind v = κ.W.kind c))) }
 
 /-- After an assignment to `x`: its declared type. -/
 def setD [DecidableEq V] (κ : Decl V Val) (x : V) (S : St V Val) : St V Val :=

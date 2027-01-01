@@ -85,6 +85,14 @@ theorem agree_narrowF {s : RS V Val} {S : St V Val} {x : V} {U : Ty Val} {v : Va
     · exact Or.inl (by simp [narrowF, upd_other _ _ hy]; exact h0)
     · exact Or.inr h0
 
+/-- The true outcome of an equality test. -/
+theorem agree_narrowEq {s : RS V Val} {S : St V Val} {x : V} {c v : Val} (h : Agree κ s S)
+    (hv : s.σ x = some v) (hi : κ.W.immut c) (hc : κ.W.eqv v c) : Agree κ s (narrowEq κ x c S) := by
+  refine agree_narrowT (U := fun v => v = c ∨ (¬ κ.W.immut v ∧ κ.W.kind v = κ.W.kind c)) h hv ?_
+  by_cases hm : κ.W.immut v
+  · exact Or.inl (κ.W.eqv_immut v c hc hm hi)
+  · exact Or.inr ⟨hm, κ.W.eqv_kind v c hc⟩
+
 /-- After an assignment the variable has its declared type, which has whatever was stored. -/
 theorem agree_assign {s : RS V Val} {S : St V Val} (x : V) (v : Val) (h : Agree κ s S) :
     Agree κ ⟨upd s.σ x (some v), s.K⟩ (setD κ x S) := by
@@ -173,6 +181,28 @@ theorem Nx_frame (κ : Decl V Val) (c : C V Val) : ∀ (S : St V Val) (t : Exit)
       · subst hy; simp [narrowF] at h; exact κ.rodiff_sub _ _ _ h
       · simpa [narrowF, upd_other _ _ hy] using h
     cases t <;> first | exact hT | exact hF | exact Fr.bot S
+  | eqTest x c =>
+    intro S t
+    have hT : Fr S (narrowEq κ x c S) := by
+      intro y v h
+      refine ⟨Or.inr ?_, id⟩
+      by_cases hy : y = x
+      · subst hy; simp [narrowEq] at h; exact h.1
+      · simpa [narrowEq, upd_other _ _ hy] using h
+    have hF : Fr S (narrowF κ x (fun v => v = c ∧ κ.W.immut v) S) := by
+      intro y v h
+      refine ⟨Or.inr ?_, id⟩
+      by_cases hy : y = x
+      · subst hy; simp [narrowF] at h; exact κ.rodiff_sub _ _ _ h
+      · simpa [narrowF, upd_other _ _ hy] using h
+    cases t <;> first | exact hT | exact hF | exact Fr.bot S
+  | member x K T => intro S t; simp only [Nx]; exact fr_ite _ (Fr.refl S)
+  | write x k => intro S t; simp only [Nx]; exact fr_ite _ (Fr.refl S)
+  | args x A => intro S t; exact fr_valAt S t
+  | operand x T b ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_valueN (ih S)))
+  | lateOperand x T b ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_valueN (ih S)))
+  | fieldWrite y k l => intro S t; simp only [Nx]; exact fr_ite _ (Fr.refl S)
+  | annot e ih => intro S t; exact fr_valAt S t
   | lit b => intro S t; simp only [Nx]; exact fr_ite _ (Fr.refl S)
   | other => intro S t; exact fr_valAt S t
   | not a ih => intro S t; cases t <;> exact ih S _
@@ -222,6 +252,7 @@ theorem Nx_frame (κ : Decl V Val) (c : C V Val) : ∀ (S : St V Val) (t : Exit)
   | returnStmt e ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_normal (ih S)))
   | panicStmt e ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_normal (ih S)))
   | call e ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_valueN (ih S)))
+  | callNever e ih => intro S t; exact (fr_abr (ih S) t).join (fr_ite _ (fr_valueN (ih S)))
   | lambda caps L body _ =>
     intro S t
     cases t <;> first | exact Fr.bot S | exact fun _ _ h => ⟨Or.inr h, id⟩
@@ -241,6 +272,61 @@ theorem narrowing_lasts (κ : Decl V Val) (c : C V Val) (S : St V Val) (t : Exit
     (h : (Nx κ c S t).nar x v) (hx : ¬ (Nx κ c S t).asg x) : S.nar x v :=
   ((Nx_frame κ c S t x v h).1).resolve_left hx
 
+/-- A run never changes the value of a stable variable. -/
+theorem Run.keeps_stable {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
+    ∀ x v, κ.stable x → s.σ x = some v → s'.σ x = some v := by
+  induction h with
+  | assign b hr hD hs ih =>
+    intro y w hy hw
+    rename_i x v
+    have h1 := ih y w hy hw
+    by_cases hyx : y = x
+    · subst hyx
+      rw [hs hy] at h1
+      cases h1
+    · simp only [upd_other _ _ hyx]
+      exact h1
+  | call b₀ b hr hk hD ih =>
+    intro y w hy hw
+    have h1 := ih y w hy hw
+    rcases hk y with h2 | h2
+    · exact absurd hy h2.2
+    · simp only [h2]
+      exact h1
+  | callPanic b₀ hr hk hD ih =>
+    intro y w hy hw
+    have h1 := ih y w hy hw
+    rcases hk y with h2 | h2
+    · exact absurd hy h2.2
+    · simp only [h2]
+      exact h1
+  | callNever b₀ hr hk hD ih =>
+    intro y w hy hw
+    have h1 := ih y w hy hw
+    rcases hk y with h2 | h2
+    · exact absurd hy h2.2
+    · simp only [h2]
+      exact h1
+  | whileNext hr1 hr2 ht hr3 ih₁ ih₂ ih₃ =>
+    intro y w hy hw
+    exact ih₃ y w hy (ih₂ y w hy (ih₁ y w hy hw))
+  | _ => intro y w hy hw; first | exact hw | (rename_i ih; exact ih y w hy hw) |
+      (rename_i ih₁ ih₂; exact ih₂ y w hy (ih₁ y w hy hw))
+
+/-- A run of an inert expression changes no variable. -/
+theorem Run.keeps_inert {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') : Inert c → s'.σ = s.σ := by
+  induction h with
+  | _ =>
+    intro hi
+    first
+      | rfl
+      | exact hi.elim
+      | (rename_i ih; exact ih hi)
+      | (rename_i ih; exact ih hi.1)
+      | (rename_i ih₁ ih₂; exact (ih₂ hi.2).trans (ih₁ hi.1))
+      | (rename_i ih₁ ih₂; exact (ih₂ hi.2.1).trans (ih₁ hi.1))
+      | (rename_i ih₁ ih₂; exact (ih₂ hi.2.2).trans (ih₁ hi.1))
+
 /-- If the store agrees with the static state before a checked construct, then no run of it reads a value
 outside the static type of a reference, and after every run the store agrees with the static state the rules
 give for the exit the run took. -/
@@ -257,11 +343,79 @@ theorem sound {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
     intro S ha hd hc
     exact absurd (hc _ (ha.2 _ _ (hd _ _ hv) (Or.inl hv))) hT
   | isTrue hv hU =>
-    intro S ha hd _
-    exact ⟨by decide, by simpa [Nx] using agree_narrowT ha hv hU, hd⟩
+    intro S ha hd hc
+    exact ⟨by decide, by simpa [Nx] using agree_narrowT ha hv ((κ.W.isT_iff hc _).1 hU), hd⟩
   | isFalse hv hU =>
+    intro S ha hd hc
+    exact ⟨by decide, by simpa [Nx] using agree_narrowF ha hv (fun h => hU ((κ.W.isT_iff hc _).2 h)), hd⟩
+  | eqTrue hv he =>
+    intro S ha hd hc
+    exact ⟨by decide, by simpa [Nx] using agree_narrowEq ha hv hc he, hd⟩
+  | eqFalse hv he =>
+    intro S ha hd hc
+    refine ⟨by decide, ?_, hd⟩
+    have h := agree_narrowF (U := fun v => v = _ ∧ κ.W.immut v) ha hv (fun h => he ⟨h.1 ▸ κ.W.eqv_refl _, h.2⟩)
+    simpa [Nx] using h
+  | memberOk b hv hk hw hT =>
     intro S ha hd _
-    exact ⟨by decide, by simpa [Nx] using agree_narrowF ha hv hU, hd⟩
+    cases b <;> exact ⟨by decide, by simpa [Nx, Exit.ofBool] using ha, hd⟩
+  | memberWrong hv hk hw hT =>
+    intro S ha hd hc
+    exact absurd (hc _ ⟨_, _, ha.2 _ _ (hd _ _ hv) (Or.inl hv), hk, hw⟩) hT
+  | memberAbsent hv hk hw =>
+    intro S ha hd _
+    exact ⟨by decide, by simpa [Nx] using ha, hd⟩
+  | writeOk hv hw =>
+    intro S ha hd _
+    exact ⟨by decide, by simpa [Nx] using ha, hd⟩
+  | writePanic hv =>
+    intro S ha hd _
+    exact ⟨by decide, by simpa [Nx] using ha, hd⟩
+  | argsOk b hv hA h =>
+    intro S ha hd _
+    cases b <;> exact ⟨by decide, by simpa [Nx, valAt, Exit.ofBool] using ha, hd⟩
+  | argsWrong hv hA h =>
+    intro S ha hd hc
+    exact absurd (hc _ _ (ha.2 _ _ (hd _ _ hv) (Or.inl hv)) hA) h
+  | operandWrong hv hT =>
+    intro S ha hd hc
+    exact absurd (hc.1 _ (ha.2 _ _ (hd _ _ hv) (Or.inl hv))) hT
+  | operandOk r b₀ hv hT hr ih =>
+    intro S ha hd hc
+    obtain ⟨_, ha', hd'⟩ := ih S ha hd hc.2
+    cases r <;> exact ⟨by decide, by simpa [Nx, Exit.ofBool] using (agree_valueN b₀ ha').join_right _, hd'⟩
+  | operandAbrupt hr ht ih =>
+    intro S ha hd hc
+    obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc.2
+    exact ⟨hw, by simpa [Nx, abr, ht] using ha'.join_left _, hd'⟩
+  | lateWrong b₀ hv hr hv' hT ih =>
+    intro S ha hd hc
+    have hT' := hc.1 _ (ha.2 _ _ (hd _ _ hv) (Or.inl hv))
+    have hs := hc.2.1.elim (fun h => Run.keeps_stable hr _ _ h hv)
+      (fun h => (congrFun (Run.keeps_inert hr h) _).trans hv)
+    have hsame := Option.some.inj (hv'.symm.trans hs)
+    subst hsame
+    exact (hT.elim (fun h => h rfl) (fun h => h hT')).elim
+  | lateOk r b₀ hv hr hv' hT ih =>
+    intro S ha hd hc
+    obtain ⟨_, ha', hd'⟩ := ih S ha hd hc.2.2
+    cases r <;> exact ⟨by decide, by simpa [Nx, Exit.ofBool] using (agree_valueN b₀ ha').join_right _, hd'⟩
+  | lateAbrupt hr ht ih =>
+    intro S ha hd hc
+    obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc.2.2
+    exact ⟨hw, by simpa [Nx, abr, ht] using ha'.join_left _, hd'⟩
+  | fieldWriteOk =>
+    intro S ha hd _
+    exact ⟨by decide, by simpa [Nx] using ha, hd⟩
+  | fieldWriteWrong hy hk =>
+    intro S ha hd hc
+    have h := hc hy
+    rcases hk with hk | hk
+    · exact absurd hk h.1
+    · exact absurd (h.2 hk.1) (by simp [hk.2])
+  | annot e b s =>
+    intro S ha hd _
+    cases b <;> exact ⟨by decide, by simpa [Nx, valAt, Exit.ofBool] using ha, hd⟩
   | lit b s =>
     intro S ha hd _
     cases b <;> exact ⟨by decide, by simpa [Nx, Exit.ofBool] using ha, hd⟩
@@ -442,6 +596,15 @@ theorem sound {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
     intro S ha hd hc
     obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc
     exact ⟨hw, by simpa [Nx, abr, ht] using ha'.join_left _, hd'⟩
+  | callNever b₀ hr1 hk hD ih =>
+    intro S ha hd hc
+    obtain ⟨_, ha', hd'⟩ := ih S ha hd hc
+    exact ⟨by decide, by simpa [Nx] using (agree_call (agree_valueN b₀ ha') hk).join_right _,
+      inD_call hd' hD⟩
+  | callNeverAbrupt hr1 ht ih =>
+    intro S ha hd hc
+    obtain ⟨hw, ha', hd'⟩ := ih S ha hd hc
+    exact ⟨hw, by simpa [Nx, abr, ht] using ha'.join_left _, hd'⟩
   | lambda caps L body b s =>
     intro S ha hd _
     cases b <;> exact ⟨by decide, by simpa [Nx, valAt, Exit.ofBool] using agree_lambda caps ha, hd⟩
@@ -486,40 +649,6 @@ def start (κ : Decl V Val) : St V Val := ⟨κ.D, fun _ => False, fun _ => Fals
 /-- Every store of values of the declared types agrees with the starting state, before any closure exists. -/
 theorem agree_start {s : RS V Val} (hK : ∀ x, ¬ s.K x) : Agree κ s (start κ) :=
   ⟨fun x h => hK x h, fun _ _ hd _ => Or.inl hd⟩
-
-/-- A run never changes the value of a stable variable. -/
-theorem Run.keeps_stable {c : C V Val} {s s' : RS V Val} {t : Exit} (h : Run κ c s t s') :
-    ∀ x v, κ.stable x → s.σ x = some v → s'.σ x = some v := by
-  induction h with
-  | assign b hr hD hs ih =>
-    intro y w hy hw
-    rename_i x v
-    have h1 := ih y w hy hw
-    by_cases hyx : y = x
-    · subst hyx
-      rw [hs hy] at h1
-      cases h1
-    · simp only [upd_other _ _ hyx]
-      exact h1
-  | call b₀ b hr hk hD ih =>
-    intro y w hy hw
-    have h1 := ih y w hy hw
-    rcases hk y with h2 | h2
-    · exact absurd hy h2.2
-    · simp only [h2]
-      exact h1
-  | callPanic b₀ hr hk hD ih =>
-    intro y w hy hw
-    have h1 := ih y w hy hw
-    rcases hk y with h2 | h2
-    · exact absurd hy h2.2
-    · simp only [h2]
-      exact h1
-  | whileNext hr1 hr2 ht hr3 ih₁ ih₂ ih₃ =>
-    intro y w hy hw
-    exact ih₃ y w hy (ih₂ y w hy (ih₁ y w hy hw))
-  | _ => intro y w hy hw; first | exact hw | (rename_i ih; exact ih y w hy hw) |
-      (rename_i ih₁ ih₂; exact ih₂ y w hy (ih₁ y w hy hw))
 
 /-- A closure body is safe whenever it runs. The closure is created in the state `s₀`, which agrees with `S`,
 and its body is checked from `bodyStart κ L S`. It runs later from any state `s₁` in which the stable variables

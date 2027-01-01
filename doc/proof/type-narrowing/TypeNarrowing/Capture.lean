@@ -39,13 +39,13 @@ def progCap : C Var Val :=
 /-- The call runs the closure, which stores a string in `x`, and the reference then reads it as an `int`. -/
 theorem capture_reads_wrong : ∃ s', Run κ progCap (st .int) .wrong s' := by
   refine ⟨⟨upd (st .int).σ .x (some .str), fun z => False ∨ capX z⟩, ?_⟩
-  refine Run.ifTrue (Run.isTrue (v := .int) rfl int_isInt) ?_
+  refine Run.ifTrue (Run.isTrue (v := .int) rfl ((isT_W _ _).2 int_isInt)) ?_
   refine Run.seqNext (Run.valueVal true true (Run.lambda capX noCaps _ true _)) rfl ?_
   refine Run.seqNext (t₁ := .tt) (s₁ := ⟨upd (st .int).σ .x (some .str), fun z => False ∨ capX z⟩) ?_ rfl ?_
   · refine Run.valueVal true true (Run.call (σ := upd (st .int).σ .x (some .str)) true true (Run.other true _)
       (fun z => ?_) (fun _ _ _ => Or.inr trivial))
     cases z
-    · exact Or.inl ⟨Or.inr rfl, fun h => h⟩
+    · exact Or.inl ⟨Or.inr rfl, by simp [Decl.stable, κ]⟩
     · exact Or.inr rfl
   · exact Run.valueAbrupt (Run.refWrong (v := .str) rfl str_not_isInt) rfl
 
@@ -69,7 +69,7 @@ theorem before_capture_checked : Checked κ progBefore (start κ) := by
   rules
 
 /-- The declarations where `x` is `final`. -/
-def κfinal : Decl Var Val := { κ with stable := fun v => v = .x }
+def κfinal : Decl Var Val := { κ with fin := fun v => v = .x }
 
 /-- `if x is int { var f = function () returns int => x; f(); int y = x; }`. -/
 def progFinal : C Var Val :=
@@ -80,10 +80,10 @@ def progFinal : C Var Val :=
 
 /-- With `x` final the check accepts it, in the body and after the call: nothing can assign `x`. -/
 theorem final_capture_checked : Checked κfinal progFinal (start κfinal) := by
-  simp [progFinal, κfinal]
+  simp [progFinal, κfinal, κ]
   rules
 
-/-- With `x` not final the check rejects it: the body reads `x` at its declared type. This is the closure of the
+/-- With `x` not final, and assigned somewhere in the program, the check rejects it: the body reads `x` at its declared type. This is the closure of the
 upstream report on expression-bodied anonymous functions. -/
 theorem mutable_capture_not_checked : ¬ Checked κ progFinal (start κ) := by
   intro hc

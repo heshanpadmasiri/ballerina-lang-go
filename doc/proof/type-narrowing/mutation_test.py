@@ -17,15 +17,20 @@
 
 """Makes each rule wrong in turn, in a temporary copy of the project, and expects the build to fail."""
 
+import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 BASIC = "TypeNarrowing/Basic.lean"
 CONSTRUCTS = "TypeNarrowing/Constructs.lean"
+DERIVED = "TypeNarrowing/Derived.lean"
+MEMBER = "TypeNarrowing/Member.lean"
 
 LOOP_DONE = (
     "      withAsg S.asg (Nx κ e (clearAsg (addCaps caps S)) .ff ⊔\n"
@@ -123,37 +128,86 @@ MUTATIONS = [
      JOIN, JOIN.replace("S.cap x ∨ T.cap x", "S.cap x")),
     ("where paths merge the assignments of the second are lost", BASIC,
      JOIN, JOIN.replace("S.asg x ∨ T.asg x", "S.asg x")),
+    # The rules that had the reported bugs. The number is the upstream issue.
+    ("1044, 1299, 1214: a type test looks at the type an immutable member was constructed with", BASIC,
+     "∀ v', W.Within v' v → U v'",
+     "∀ v', W.kind v' = W.kind v → (W.simple v → v' = v) → (∀ k, Cell.within (W.cell v' k) "
+     "(match W.cell v k with | .ro _ => .rw (W.built v k) | c => c)) → U v'"),
+    ("1575: an operand is read after the later operands", CONSTRUCTS,
+     "(κ.stable x ∨ Inert b) ∧ Checked κ b S", "True ∧ Checked κ b S"),
+    ("1393: a constant pattern narrows a mutable value to the constant", BASIC,
+     "(v = c ∨ (¬ κ.W.immut v ∧ κ.W.kind v = κ.W.kind c))", "v = c"),
+    ("1785: a call of a function that returns never completes", CONSTRUCTS,
+     "| .callNever e, S, t => abr (Nx κ e S) t ⊔ (if t = .panic then", "| .callNever e, S, t => abr (Nx κ e S) t ⊔ "
+     "(if t = .tt ∨ t = .ff ∨ t = .panic then"),
+    ("1916: only parameters and final variables are stable", BASIC,
+     "Prop := κ.fin x ∨ ¬ κ.reassigned x", "Prop := κ.fin x"),
+    ("2160: limit and collect are checked from the true outcome of where", DERIVED,
+     ".seq coll (.seq (.whileStmt caps .other (.ifElse w row .continueStmt)) fin)",
+     ".seq coll (.whileStmt caps .other (.ifElse w (.seq row fin) .continueStmt))"),
+    ("1770: an excluded atom is avoided at the first member only", MEMBER,
+     "fun c => ∃ i, cellProj (without P N i) Ns k c", "cellProj (without P N 0) Ns k"),
+    ("2062: the difference of two members ignores that they are mutable", MEMBER,
+     "fun c => P i c ∧ ¬ N i c", "fun c => P i c ∧ ∀ w, c.holds w → ¬ ∃ d, N i d ∧ d.holds w"),
+    ("2098, 1493: a member type ignores the excluded atoms", MEMBER,
+     "fun c => ∃ i, cellProj (without P N i) Ns k c", "cellProj P Ns k"),
+    ("1682: a key that excludes names reaches no declared field and no rest type", MEMBER,
+     "  | except ns => names.filter (fun n => !ns.contains n)", "  | except _ => []"),
+    ("1682: a key that excludes names does not reach the rest type", MEMBER, "  | except _ => true", "  | except _ => false"),
+    ("2100: a write looks at the positive atoms only", MEMBER,
+     "¬ cellProj p.pos p.neg k (.rw T)", "¬ p.pos k (.rw T)"),
+    ("2141: an empty path restricts the parameters", MEMBER,
+     "p ∈ ps → (∃ f, p.has f) → ∃ A", "p ∈ ps → ∃ A"),
+    ("2106: a narrowed symbol of self is not self", BASIC, "Prop := κ.orig y = κ.self", "Prop := y = κ.self"),
+    ("1894: an annotation value is checked with the declared types", CONSTRUCTS,
+     "  | .annot e, S => Checked κ e S", "  | .annot e, S => Checked κ e { S with nar := κ.D }"),
 ]
 
 
-def build(directory: Path) -> bool:
+def build(directory: Path) -> tuple[bool, str]:
+    """Returns whether the project builds, and the first declaration that fails."""
     result = subprocess.run(["lake", "build"], cwd=directory, capture_output=True, text=True)
-    return result.returncode == 0
+    if result.returncode == 0:
+        return True, ""
+    error = re.search(r"error: (\S+\.lean):(\d+):", result.stdout + result.stderr)
+    if error is None:
+        return False, "?"
+    lines = Path(directory, error.group(1)).read_text(encoding="utf-8").splitlines()
+    for line in reversed(lines[: int(error.group(2))]):
+        declaration = re.match(r"(?:@\[\w+\] )?(?:theorem|def) (\S+)", line)
+        if declaration:
+            return False, declaration.group(1)
+    return False, "?"
+
+
+def run(base: Path, mutation: tuple[str, str, str, str]) -> bool:
+    """Builds a copy of base with the mutation and returns whether the build rejects it."""
+    name, file, old, new = mutation
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "proof"
+        shutil.copytree(base, work)
+        path = work / file
+        original = path.read_text(encoding="utf-8")
+        if old not in original:
+            print(f"NOT FOUND  {name}", flush=True)
+            return False
+        path.write_text(original.replace(old, new), encoding="utf-8")
+        builds, failed = build(work)
+    print(f"ACCEPTED   {name}" if builds else f"rejected   {name} (fails at {failed})", flush=True)
+    return not builds
 
 
 def main() -> int:
-    survivors = []
     with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp) / "proof"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(".lake"))
-        if not build(work):
+        base = Path(tmp) / "proof"
+        shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns(".lake"))
+        if not build(base)[0]:
             print("the unchanged project does not build")
             return 1
-        for name, file, old, new in MUTATIONS:
-            path = work / file
-            original = path.read_text(encoding="utf-8")
-            if old not in original:
-                print(f"NOT FOUND  {name}")
-                survivors.append(name)
-                continue
-            path.write_text(original.replace(old, new), encoding="utf-8")
-            rejected = not build(work)
-            path.write_text(original, encoding="utf-8")
-            print(f"{'rejected ' if rejected else 'ACCEPTED '}  {name}")
-            if not rejected:
-                survivors.append(name)
-    print(f"{len(MUTATIONS) - len(survivors)} of {len(MUTATIONS)} wrong rules rejected")
-    return 1 if survivors else 0
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+            rejected = sum(pool.map(lambda mutation: run(base, mutation), MUTATIONS))
+    print(f"{rejected} of {len(MUTATIONS)} wrong rules rejected")
+    return 0 if rejected == len(MUTATIONS) else 1
 
 
 if __name__ == "__main__":

@@ -38,10 +38,10 @@ def progFail : C Var Val :=
 /-- The clause reads a string as an `int`. -/
 theorem onFail_reads_wrong : ∃ s', Run κ progFail (st .int) .wrong s' := by
   refine ⟨⟨upd (st .int).σ .x (some .str), fun _ => False⟩, ?_⟩
-  refine Run.ifTrue (Run.isTrue (v := .int) rfl int_isInt) ?_
+  refine Run.ifTrue (Run.isTrue (v := .int) rfl ((isT_W _ _).2 int_isInt)) ?_
   refine Run.onFailHandle (s₁ := ⟨upd (st .int).σ .x (some .str), fun _ => False⟩) ?_ ?_
   · refine Run.seqNext (t₁ := .done) (Run.assign (v := .str) true (Run.other true _) trivial
-      (fun h => h.elim)) rfl ?_
+      (fun h => by simp [Decl.stable, κ] at h)) rfl ?_
     exact Run.valueAbrupt (Run.checkFail true (Run.other true _)) rfl
   · exact Run.valueAbrupt (Run.refWrong (v := .str) rfl str_not_isInt) rfl
 

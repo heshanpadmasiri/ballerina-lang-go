@@ -61,8 +61,8 @@ and B, leaving out a point that is unreachable.
 
 ### Captured variables
 
-A variable is **stable** if it is a parameter or is declared `final`. A stable variable is never assigned once it
-has a value.
+A variable is **stable** if it is a parameter, is declared `final`, or is a local variable whose declaration has an
+initializer and that no statement in the program assigns. A stable variable is never assigned once it has a value.
 
 A variable x is **captured** at a point if an anonymous function or a named worker that refers to x may have been
 created on some path to that point. Inside a loop, x is also captured if such a function is created anywhere in the
@@ -70,7 +70,8 @@ loop, because an earlier iteration may have created it.
 
 - A variable that is captured and not stable has its declared type. No test narrows it.
 
-The function may be called at any time and may assign x, so no narrowing of x can be relied on.
+The function may be called at any time and may assign x, so no narrowing of x can be relied on. This does not depend on
+what the function does with x: if any statement assigns x, a function that only reads x captures it too.
 
 Lean: `Decl.stable`, `St.cap`, `St.eff`, `addCaps` in
 [Basic.lean](../proof/type-narrowing/TypeNarrowing/Basic.lean); `capture_reads_wrong`, `capture_not_checked`,
@@ -99,8 +100,10 @@ function f() {
 - When E is false, the narrowed type of x is `Tx - T`.
 - Any other variable is unchanged.
 
-The test looks at the inherent type of a mutable value, which never changes. So a value for which the test is false
-does not belong to T, however the value is mutated later.
+The test is true if the inherent type of the value is a subtype of T. The inherent type of a mutable member never
+changes. An immutable member counts by the value it has and not by the type it was constructed with, so
+`readonly & [int|string] a = [1]` is `[int]`. So a value for which the test is false does not belong to T, however the
+value is mutated later.
 
 `x !is T` is `!(x is T)`.
 
@@ -113,6 +116,8 @@ Lean: `isTest`, `narrowT`, `narrowF`, `Decl.rodiff` in
 - `x == c` narrows as `x is T`, where T is the singleton type of c.
 - `x != c` is `!(x == c)`.
 
+For a constant of a structured type, `==` narrows nothing.
+
 ```ballerina
 function f(int? x) {
     if x != () {
@@ -121,7 +126,37 @@ function f(int? x) {
 }
 ```
 
-Lean: `isTest` with the singleton type.
+Lean: `eqTest`, `narrowEq` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean) and
+[Basic.lean](../proof/type-narrowing/TypeNarrowing/Basic.lean), which also cover a structured constant.
+
+### If E reads a member of x, as `x[k]`, `x.f` or `x.remove(0)`
+
+- The type of E has every value the member can have in a value of type `Tx`.
+
+When a test was false, `Tx` is a difference. It takes the excluded type out of an immutable member. A mutable member
+keeps its type, because its inherent type and not its value is what the test excluded.
+
+```ballerina
+function f(readonly & [boolean] x, int[] y) {
+    if x !is [true] {
+        false b = x[0];         // OK
+    }
+    if y !is readonly {
+        int i = y.remove(0);    // y still has ints
+    }
+}
+```
+
+In an assignment `x[E1] = E2` the order is E2, E1, x, and in `x[E1] op= E2` it is E1, x, E2. So if an anonymous function in E1 or E2 refers to x, and x is not
+stable, x is captured where it is used. The same holds for a variable in E1 and an anonymous function in E2.
+
+An assignment to a field of x is an error if the field is immutable in every value of type `Tx`. An assignment to a
+member of a list that is immutable panics instead. A call of x may pass
+the arguments that every function of type `Tx` accepts.
+
+Lean: `member`, `write`, `args` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean);
+`memProj_exact`, `memberImmutable_exact`, `params_exact` in
+[Member.lean](../proof/type-narrowing/TypeNarrowing/Member.lean).
 
 ### If E has the form `!E1`
 
@@ -187,9 +222,11 @@ Lean: `ifElse` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constr
 - The operands are evaluated in order, as in the last rule of this section.
 - No narrowed type changes. The call can assign only a variable that is captured and not stable, and such a variable
   already has its declared type.
+- If the static type of E is `never`, E does not complete. The type resolver uses this for an expression statement: see
+  section 3.
 
-Lean: `call` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean); `Run.keeps_stable` in
-[Sound.lean](../proof/type-narrowing/TypeNarrowing/Sound.lean).
+Lean: `call`, `callNever` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean);
+`Run.keeps_stable` in [Sound.lean](../proof/type-narrowing/TypeNarrowing/Sound.lean).
 
 ### If E is an anonymous function with body B
 
@@ -223,8 +260,30 @@ function f(int|string p) {
 - The narrowed types before E1 are those before E, and before Ei those after Ei-1.
 - The narrowed types after E are those after En.
 - When E is true and when E is false, the narrowed types are those after E. E narrows nothing.
+- E uses the value and the narrowed type each operand had when it was evaluated, also if a later operand assigns the
+  variable.
 
-Lean: `other`, `value`, `seq` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean).
+Lean: `other`, `value`, `seq`, `operand` in
+[Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean).
+
+### If E is a query expression
+
+- The narrowed types before the clauses are those after the first collection.
+- After `where E1`, what is evaluated for each row has the narrowed types when E1 is true.
+- The expressions after `limit` and `collect` are evaluated once, also when no row passed. For them a `where` clause
+  narrows only the variables the query declares.
+- The narrowed types after E are those before the clauses.
+
+Lean: `queryStmt`, `query_row_narrowed`, `query_fin_not_narrowed` in
+[Derived.lean](../proof/type-narrowing/TypeNarrowing/Derived.lean).
+
+### Annotations
+
+The value of an annotation on a local type descriptor, variable or anonymous function is checked with the narrowed types
+of the place where it is written. It changes no narrowed type.
+
+Lean: `annot`, `annot_exact` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Constructs.lean) and
+[Exact.lean](../proof/type-narrowing/TypeNarrowing/Exact.lean).
 
 ## 3. Statements
 
@@ -284,11 +343,15 @@ function f(int|string x) {
 
 The clauses are tried in order. For the clause `Pi if Gi => Bi`:
 
-- If E is a variable x and Pi **tests a type** T: Pi narrows as `x is T`. The narrowed types before Gi are those
-  when the test is true.
-- Otherwise Pi narrows nothing.
+- If E is a variable x and Pi is a constant c of a simple type: Pi narrows as `x == c`. If Pi is the wildcard `_`, it
+  narrows as `x is any`.
+- If E is a variable x and Pi is a constant c of a structured type: when Pi matches, the narrowed type of x is the union
+  of `Tx & T`, where T is the type of c, and the mutable values of `Tx` of the same basic type. When it does not match,
+  it is `Tx - T`.
+- If E is not a variable, Pi narrows nothing.
+- The narrowed types before Gi are those when Pi matches.
 - The narrowed types before Bi are those when Gi is true.
-- If the clause has no guard, the narrowed types before the next clause are those when the test of Pi is false.
+- If the clause has no guard, the narrowed types before the next clause are those when Pi does not match.
 - If the clause has a guard, the narrowed types before the next clause are those before this clause, together with
   what the false outcome of Gi captures.
 - The narrowed type of x after S is the union of the one after every Bi and, unless the clauses match every value,
@@ -301,12 +364,12 @@ the clause in place of the false outcome of the pattern, and still joins the fal
 `narrowF_le` shows that the state before a clause is wider than the false outcome of its pattern, so the result is
 wider than the Lean rule gives.
 
-A pattern tests the type T if a value matches it exactly when the value belongs to T. A constant pattern of a
-simple type tests its singleton type, and the wildcard `_` tests `any`. See section 7 for the constant patterns of
-a structured type.
+A constant pattern compares with `==`. A mutable list that has the members of c at that time matches, and can have
+others later, so the match says nothing about its type. The type of c is immutable, so the mutable values are not
+in `Tx & T`.
 
-Lean: `matchClauses`, `matchExhaustive`, `matchNonExhaustive`, `match_body_narrowed`, `match_guard_narrowed`,
-`match_rest_narrowed`, `match_body_not_narrowed`, `narrowF_le` in
+Lean: `eqTest`, `matchClauses`, `matchExhaustive`, `matchNonExhaustive`, `match_const_narrowed`,
+`match_body_narrowed`, `match_guard_narrowed`, `match_rest_narrowed`, `match_body_not_narrowed`, `narrowF_le` in
 [Derived.lean](../proof/type-narrowing/TypeNarrowing/Derived.lean).
 
 ```ballerina
@@ -397,7 +460,8 @@ Lean: `breakStmt`, `continueStmt`, `returnStmt`, `panicStmt` in
 ### Any other statement
 
 A local variable declaration `T v = E;` and an expression statement follow the last rule of section 2. The declared
-variable has its declared type after the statement.
+variable has its declared type after the statement. The point after an expression statement `E;` is unreachable if the
+static type of E is `never`, as for `checkpanic` of an error.
 
 ## 4. Failure: check and on fail
 
@@ -453,6 +517,9 @@ Lean: `Checked` in [Constructs.lean](../proof/type-narrowing/TypeNarrowing/Const
 - A variable that is not assigned in a construct and is not captured in it is at least as narrow after it as
   before (`narrowing_lasts`).
 
+- For references, member reads, member assignments and calls of function values, the rules reject only what can go wrong
+  ([Exact.lean](../proof/type-narrowing/TypeNarrowing/Exact.lean)).
+
 The proof does not depend on definite assignment. A variable with no value yet satisfies the claim trivially.
 
 It is not proved that the type resolver implements these rules. It was compared with them by reading it. See the
@@ -467,13 +534,5 @@ limits in the [proof README](../proof/type-narrowing/README.md#limits).
 | Condition of a singleton boolean type | No rule | The other outcome is unreachable |
 | Call, anonymous function | A narrowing ends where the variable may have been assigned | The rules for captured variables |
 | `on fail` | No rule | The union of the fail points |
-| `match` | A clause narrows the matched variable to the read-only intersection with the pattern's type (7.21.2) | The rule in section 3 |
-| `where` clause of a query | Narrows the following clauses | Not covered by the proof |
-
-### Known unsound case
-
-The type resolver narrows by every constant pattern, also a constant of a structured type such as `[1, 2]`. Such a
-pattern does not test a type: matching compares the members with `==`, so a mutable list of type `int[]` can match
-it. The resolver then gives the variable the type `[1, 2]` while the list can still grow. This is
-[issue 1393](https://github.com/ballerina-nutcracker/ballerina/issues/1393). The rule in section 3 does not narrow
-for such a pattern, and the proof covers only that rule.
+| `x == c` with a structured constant | The read-only intersection | No narrowing |
+| `where` clause of a query | Narrows the following clauses | Does not narrow a variable from outside the query for `limit` and `collect`, which are evaluated once |
