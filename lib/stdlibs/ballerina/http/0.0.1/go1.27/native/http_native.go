@@ -556,9 +556,8 @@ func initHttpModule(rt *runtime.Runtime) {
 	runtime.RegisterExternClassDef(rt, clientClassDef)
 
 	for _, accessor := range clientResourceAccessors {
-		runtime.RegisterExternFunction(rt, orgName, moduleName, runtime.ResourceFunctionKey("Client", accessor,
-			[]semtypes.ResourceSegment{{Param: pathParamType, Rest: true}}),
-			resourceMethod(accessor))
+		runtime.RegisterExternResourceMethod(rt, orgName, moduleName, "Client", accessor,
+			[]semtypes.ResourceSegment{{Param: pathParamType, Rest: true}}, resourceMethod(accessor))
 	}
 
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "parseHeader",
@@ -840,7 +839,7 @@ func initHttpModule(rt *runtime.Runtime) {
 			return nil, nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$get",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "get",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, "GET", args[1].(string), args[0].(*values.Object), nil, args[2], nil)
 			if errVal != nil {
@@ -849,12 +848,12 @@ func initHttpModule(rt *runtime.Runtime) {
 			return bindResponse(ctx, &types, resp, args[3]), nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$post",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "post",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "POST", args)
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$head",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "head",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, "HEAD", args[1].(string), args[0].(*values.Object), nil, args[2], nil)
 			if errVal != nil {
@@ -863,7 +862,7 @@ func initHttpModule(rt *runtime.Runtime) {
 			return resp, nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$options",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "options",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, "OPTIONS", args[1].(string), args[0].(*values.Object), nil, args[2], nil)
 			if errVal != nil {
@@ -872,23 +871,23 @@ func initHttpModule(rt *runtime.Runtime) {
 			return bindResponse(ctx, &types, resp, args[3]), nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$put",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "put",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "PUT", args)
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$patch",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "patch",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "PATCH", args)
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$delete",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "delete",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "DELETE", args)
 		})
 
 	// execute: args = [self, httpVerb, path, message, headers, mediaType, targetType]
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$execute",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "execute",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, args[1].(string), args[2].(string), args[0].(*values.Object),
 				args[3], args[4], args[5])
@@ -899,7 +898,7 @@ func initHttpModule(rt *runtime.Runtime) {
 		})
 
 	// forward: args = [self, path, request, targetType]
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$forward",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "forward",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			self := args[0].(*values.Object)
 			path := args[1].(string)

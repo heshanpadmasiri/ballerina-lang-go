@@ -21,6 +21,7 @@ import (
 	"sync"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
+	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/runtime/internal/exec"
@@ -264,11 +265,16 @@ func RegisterExternFunction(rt *Runtime, orgName string, moduleName string, func
 	rt.registry().RegisterExternFunction(orgName, moduleName, funcName, impl)
 }
 
-// ResourceFunctionKey returns the extern function name of the resource method of className with the given
-// accessor and path, for RegisterExternFunction. Each segment is either a literal segment, holding the name the
-// identifier denotes, or a path parameter with its type.
-func ResourceFunctionKey(className string, accessor string, path []semtypes.ResourceSegment) string {
-	return className + "." + semtypes.ResourceMemberName(accessor, path)
+// RegisterExternRemoteMethod registers the native implementation of a remote method of className.
+func RegisterExternRemoteMethod(rt *Runtime, orgName string, moduleName string, className string, methodName string, impl extern.NativeFunc) {
+	RegisterExternFunction(rt, orgName, moduleName, className+"."+model.RemoteMethodName(methodName), impl)
+}
+
+// RegisterExternResourceMethod registers the native implementation of the resource method of className with the
+// given accessor and path. Each segment is either a literal segment, holding the name the identifier denotes, or a
+// path parameter with its type.
+func RegisterExternResourceMethod(rt *Runtime, orgName string, moduleName string, className string, accessor string, path []semtypes.ResourceSegment, impl extern.NativeFunc) {
+	RegisterExternFunction(rt, orgName, moduleName, className+"."+semtypes.ResourceMemberName(accessor, path), impl)
 }
 
 // RegisterExternClassDef registers a synthetic BIRClassDef for a Go-declared class so

@@ -339,9 +339,9 @@ func stringSliceArg(v values.BalValue) []string {
 }
 
 func registerSearchFunctions(rt *runtime.Runtime, types ldapTypes) {
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$getEntry", getEntryExtern(types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$search", searchExtern(types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$searchWithType", searchWithTypeExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "getEntry", getEntryExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "search", searchExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "searchWithType", searchWithTypeExtern(types))
 }
 
 func entryNotFoundError(dn string) *values.Error {

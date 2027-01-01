@@ -67,11 +67,11 @@ func buildLdapResponse(types ldapTypes, ctx *extern.Context, operationType strin
 }
 
 func registerCrudFunctions(rt *runtime.Runtime, types ldapTypes) {
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$add", addExtern(types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$delete", deleteExtern(types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$modify", modifyExtern(types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$modifyDn", modifyDnExtern(types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$compare", compareExtern)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "add", addExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "delete", deleteExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "modify", modifyExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "modifyDn", modifyDnExtern(types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "compare", compareExtern)
 }
 
 func addExtern(types ldapTypes) extern.NativeFunc {

@@ -129,9 +129,9 @@ func registerClientFunctions(rt *runtime.Runtime, types udpTypes) {
 	}
 	runtime.RegisterExternClassDef(rt, clientClassDef)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.initClient", clientInit(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$sendDatagram", clientSendDatagram(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$receiveDatagram", clientReceiveDatagram(rt, types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$close", clientClose)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "sendDatagram", clientSendDatagram(rt))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "receiveDatagram", clientReceiveDatagram(rt, types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "close", clientClose)
 }
 
 func clientInit(rt *runtime.Runtime) extern.NativeFunc {
@@ -207,9 +207,9 @@ func registerConnectClientFunctions(rt *runtime.Runtime, types udpTypes) {
 	}
 	runtime.RegisterExternClassDef(rt, connectClientClassDef)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.initConnectClient", connectClientInit(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.$remote$writeBytes", connectClientWriteBytes)
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.$remote$readBytes", connectClientReadBytes(rt, types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.$remote$close", connectClientClose)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "ConnectClient", "writeBytes", connectClientWriteBytes)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "ConnectClient", "readBytes", connectClientReadBytes(rt, types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "ConnectClient", "close", connectClientClose)
 }
 
 func connectClientInit(rt *runtime.Runtime) extern.NativeFunc {

@@ -359,14 +359,14 @@ func TestDependentlyTypedMethod(t *testing.T) {
 func TestExternResourceMethod(t *testing.T) {
 	externs := []testharness.ExternRegistration{
 		{
-			Org: "testorg", Module: "externresourcemethod.api", FuncName: runtime.ResourceFunctionKey("Client", "get",
+			Org: "testorg", Module: "externresourcemethod.api", FuncName: "Client." + semtypes.ResourceMemberName("get",
 				[]semtypes.ResourceSegment{{Name: "items"}, {Param: semtypes.String}}),
 			Impl: func(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {
 				return "items/" + values.String(args[1], nil), nil
 			},
 		},
 		{
-			Org: "testorg", Module: "externresourcemethod.api", FuncName: runtime.ResourceFunctionKey("Client", "get",
+			Org: "testorg", Module: "externresourcemethod.api", FuncName: "Client." + semtypes.ResourceMemberName("get",
 				[]semtypes.ResourceSegment{{Name: "items"}, {Param: semtypes.String}, {Name: "sub"}, {Param: semtypes.Int}}),
 			Impl: func(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {
 				return args[2].(int64) * 2, nil
