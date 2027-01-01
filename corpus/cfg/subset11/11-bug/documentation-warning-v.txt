@@ -1,0 +1,17 @@
+(main
+  (bb0 () ()
+    (expression-stmt (position 21:5 21:23)
+      (invocation (position 21:5 21:22) io (position 21:5 21:7) println (position 21:8 21:15) (
+        (invocation (position 21:16 21:21) one (position 21:16 21:19) ()))))
+  )
+)
+(one
+  (bb0 () ()
+    (literal (position 25:31 25:32) 1)
+  )
+)
+(two
+  (bb0 () ()
+    (literal (position 29:31 29:32) 2)
+  )
+)

@@ -82,6 +82,18 @@ func (u *Unit) DiagnosticSites(n Node) iter.Seq[DiagnosticSite] {
 	}
 }
 
+// HasErrors tells if there is an error in n, and not only warnings.
+func (u *Unit) HasErrors(n Node) bool {
+	for site := range u.DiagnosticSites(n) {
+		for _, diagnostic := range site.Diagnostics {
+			if diagnostic.Code().Severity() != diagnostics.Warning {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (u *Unit) visitDiagnosticSites(n Node, yield func(DiagnosticSite) bool) bool {
 	if !n.IsPresent() || !n.HasDiagnostics() {
 		return true

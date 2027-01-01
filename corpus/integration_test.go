@@ -690,7 +690,7 @@ func compileModuleFromSource(env *context.CompilerEnvironment, project projects.
 		if err != nil {
 			return nil, fmt.Errorf("parsing %s: %v", relPath, err)
 		}
-		if cx.HasDiagnostics() {
+		if cx.HasErrors() {
 			return nil, fmt.Errorf("parsing %s produced diagnostics", relPath)
 		}
 		cu := nodebuilder.GetCompilationUnit(cx, cx.GetDefaultPackage(), st)
@@ -729,48 +729,48 @@ func compileModuleFromSource(env *context.CompilerEnvironment, project projects.
 		defaultOrg,
 		currentPackageName,
 	)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("symbol resolution failed")
 	}
 	pkg := nodebuilder.ToPackageFromCompilationUnits(cx, syntaxTrees)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("package assembly failed")
 	}
 	pkg.Imports = nil
 	pkg.PackageID = pkgID
 	pkg.Scope = pkgScope
 	semantics.ResolvePublicNodeTypes(cx, pkg, importedSymbols)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("top-level type resolution failed")
 	}
 
 	semantics.ResolvePrivateNodesTypes(cx, pkg, importedSymbols)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("local type resolution failed")
 	}
 
 	semantics.AnalyzeSemantics(cx, pkg, importedSymbols)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("semantic analysis failed")
 	}
 
 	semantics.AnalyzeDefiniteAssignment(cx, pkg)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("definite assignment analysis failed")
 	}
 
 	cfg := semantics.CreateControlFlowGraph(cx, pkg)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("CFG creation failed")
 	}
 
 	semantics.AnalyzeCFG(cx, pkg, cfg)
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("CFG analysis failed")
 	}
 
 	pkg = desugar.DesugarPackage(cx, pkg, importedSymbols, pkg.PackageID.PkgName.Value())
-	if cx.HasDiagnostics() {
+	if cx.HasErrors() {
 		return nil, fmt.Errorf("desugaring failed")
 	}
 

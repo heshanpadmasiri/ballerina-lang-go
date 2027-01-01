@@ -93,13 +93,13 @@ type moduleDriver struct {
 	exported    model.ExportedSymbolSpace
 	cfg         *semantics.PackageCFG
 
-	// parserDiagnosticCount captures diagnostics before symbol resolution.
+	// parserDiagnosticCount is the number of diagnostics before symbol resolution if one of them is an error.
 	// When nonzero, publishableDiagnostics omits later-stage diagnostics.
 	parserDiagnosticCount int
 }
 
 // publishableDiagnostics suppresses later-stage diagnostics when parsing
-// already reported diagnostics.
+// already reported errors.
 func (d *moduleDriver) publishableDiagnostics() []diagnostics.Diagnostic {
 	all := d.ctx.Diagnostics()
 	if d.parserDiagnosticCount > 0 && d.parserDiagnosticCount < len(all) {
@@ -177,7 +177,7 @@ func (d *moduleDriver) ensureParsed(module *projects.Module) {
 		if syntaxTree == nil {
 			continue
 		}
-		if syntaxTree.Root().HasDiagnostics() {
+		if syntaxTree.HasErrors(syntaxTree.Root()) {
 			units = append(units, nodebuilder.GetRecoveredCompilationUnit(d.ctx, pkgID, syntaxTree))
 			d.hasBadNodes = true
 			continue
@@ -206,7 +206,9 @@ func (d *moduleDriver) ensureSymbolResolved(module *projects.Module, input modul
 		return
 	}
 	diagnosticCount := len(d.ctx.Diagnostics())
-	d.parserDiagnosticCount = diagnosticCount
+	if d.ctx.HasErrors() {
+		d.parserDiagnosticCount = diagnosticCount
+	}
 	pkgScope, exported, imported := semantics.ResolveSymbols(
 		d.ctx,
 		*d.pkgID,
@@ -272,7 +274,7 @@ func (d *moduleDriver) ensureLocalTypeResolved(module *projects.Module, input mo
 	d.stage = stageLocalTypeResolved
 }
 
-// Semantic analysis is blocked by recovered AST nodes or any prior diagnostic.
+// Semantic analysis is blocked by recovered AST nodes or any prior error.
 func (d *moduleDriver) ensureSemanticAnalyzed(module *projects.Module, input moduleResolutionInput) {
 	if d.stage >= stageSemanticAnalyzed {
 		return
@@ -281,7 +283,7 @@ func (d *moduleDriver) ensureSemanticAnalyzed(module *projects.Module, input mod
 	if d.stage < stageLocalTypeResolved {
 		return
 	}
-	if d.hasBadNodes || d.ctx.HasDiagnostics() {
+	if d.hasBadNodes || d.ctx.HasErrors() {
 		return
 	}
 
@@ -297,7 +299,7 @@ func (d *moduleDriver) ensureDefiniteAssignmentAnalyzed(module *projects.Module,
 	if d.stage < stageSemanticAnalyzed {
 		return
 	}
-	if d.ctx.HasDiagnostics() {
+	if d.ctx.HasErrors() {
 		return
 	}
 
@@ -313,7 +315,7 @@ func (d *moduleDriver) ensureCFGBuilt(module *projects.Module, input moduleResol
 	if d.stage < stageDefiniteAssignmentAnalyzed {
 		return
 	}
-	if d.ctx.HasDiagnostics() {
+	if d.ctx.HasErrors() {
 		return
 	}
 
@@ -330,7 +332,7 @@ func (d *moduleDriver) ensureCFGAnalyzed(module *projects.Module, input moduleRe
 	if d.stage < stageCFGBuilt {
 		return
 	}
-	if d.ctx.HasDiagnostics() {
+	if d.ctx.HasErrors() {
 		return
 	}
 

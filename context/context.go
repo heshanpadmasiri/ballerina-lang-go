@@ -286,6 +286,10 @@ func (c *CompilerContext) SyntaxError(message string, pos diagnostics.Location) 
 	c.addDiagnostic("SYNTAX_ERROR", diagnostics.Error, message, pos)
 }
 
+func (c *CompilerContext) SyntaxWarning(message string, pos diagnostics.Location) {
+	c.addDiagnostic("SYNTAX_WARNING", diagnostics.Warning, message, pos)
+}
+
 func (c *CompilerContext) SemanticError(message string, pos diagnostics.Location) {
 	c.addDiagnostic("SEMANTIC_ERROR", diagnostics.Error, message, pos)
 }

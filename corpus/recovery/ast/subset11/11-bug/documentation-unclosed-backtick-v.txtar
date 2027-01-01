@@ -1,4 +1,4 @@
--- documentation-unclosed-backtick-e.bal --
+-- documentation-unclosed-backtick-v.bal --
 // Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
 //
 // WSO2 LLC. licenses this file to you under the Apache License,
@@ -16,11 +16,11 @@
 // under the License.
 
 # Returns `one
-function one() returns int => 1; // @error
+function one() returns int => 1;
 
 # Returns two.
 # + n - a `number
-function two(int n) returns int => n; // @error
+function two(int n) returns int => n;
 -- ast --
 (compilation-unit (position 1:1 1:1)
 (package-id $anon . 0.0.0)
@@ -49,15 +49,15 @@ function two(int n) returns int => n; // @error
     (expr-function-body (position 22:33 23:1)
       (simple-var-ref (position 22:36 22:37) n (position 22:36 22:37)))))
 -- stderr --
-error[SYNTAX_ERROR]: warning missing single backtick token
-  --> documentation-unclosed-backtick-e.bal:18:1
+warning[SYNTAX_WARNING]: missing single backtick token
+  --> documentation-unclosed-backtick-v.bal:18:1
    |
-18 | function one() returns int => 1; // @error
+18 | function one() returns int => 1;
    |
 
-error[SYNTAX_ERROR]: warning missing single backtick token
-  --> documentation-unclosed-backtick-e.bal:22:1
+warning[SYNTAX_WARNING]: missing single backtick token
+  --> documentation-unclosed-backtick-v.bal:22:1
    |
-22 | function two(int n) returns int => n; // @error
+22 | function two(int n) returns int => n;
    |
 -- trace --

@@ -272,7 +272,7 @@ func parseModule(moduleCtx *moduleContext) {
 		treatSourceAsTestable,
 	)
 
-	if compilerCtx.HasDiagnostics() || len(documents) == 0 {
+	if compilerCtx.HasErrors() || len(documents) == 0 {
 		return
 	}
 
@@ -298,7 +298,7 @@ func parseModule(moduleCtx *moduleContext) {
 // its symbols.
 func resolveSymbolsAndTypes(moduleCtx *moduleContext) {
 	compilerCtx := moduleCtx.compilerCtx
-	if moduleCtx.compilationUnits == nil || compilerCtx.HasDiagnostics() {
+	if moduleCtx.compilationUnits == nil || compilerCtx.HasErrors() {
 		return
 	}
 	compilationUnits := moduleCtx.compilationUnits

@@ -62,7 +62,7 @@ func benchmarkLanguageServiceFile(b *testing.B, name, inputPath string, expectEr
 			if err != nil {
 				b.Fatalf("language service benchmark failed for %s: %v", inputPath, err)
 			}
-			if cx.HasDiagnostics() {
+			if cx.HasErrors() {
 				b.Fatalf("language service benchmark produced diagnostics for %s", inputPath)
 			}
 		}

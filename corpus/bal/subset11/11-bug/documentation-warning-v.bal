@@ -1,4 +1,4 @@
-// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
 //
 // WSO2 LLC. licenses this file to you under the Apache License,
 // Version 2.0 (the "License"); you may not use this file except
@@ -14,6 +14,16 @@
 // specific language governing permissions and limitations
 // under the License.
 
-# Calls function `a b c` // @error
+import ballerina/io;
+
+# Calls function `a b c`
 public function main() {
+    io:println(one()); // @output 1
 }
+
+# Returns a `number.
+function one() returns int => 1;
+
+#
+# # Deprecated ``two
+function two() returns int => 2;
