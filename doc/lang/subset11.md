@@ -142,6 +142,7 @@
   - Supports `from`, `where`, `let`, `join` (including outer join), `order by`, `limit`, `on conflict` and `select` clauses
   - Supports `group by` and `collect` clauses
   - Supports `list` and `map` as `query-constructor-type`
+  - Currently the operand of a `from`, `join` or `collect` clause cannot be an action itself, as in `from int i in c->f()`. It can be an expression with an action in it, such as `check c->f()` or `<int[]>c->f()`
   - A word that is the keyword of a clause or a name, such as `limit`, can fit as both after a type, a type cast or an XML step that ends in `>` or `?`, after the condition of a conditional expression, and after `new`, `error` and `flush`. Then it is the keyword in `select (a)`, `select(a)`, `where (a)`, `where(a)`, `limit (a)`, `limit -a`, `select -a` and `select-a`, and a name in `limit(a)`, `limit-a` and `limit - a`
   - A [`rest-binding-pattern`](https://ballerina.io/spec/lang/master/#rest-binding-pattern) in a `from`, `join` or `let` clause has the same restrictions as in [local variable declarations](#statements)
 

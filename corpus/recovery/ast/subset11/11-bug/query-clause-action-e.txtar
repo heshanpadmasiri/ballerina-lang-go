@@ -1,0 +1,100 @@
+-- query-clause-action-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+client class C {
+    remote function nums(int a) returns int[] => [a];
+}
+
+function f(C c) {
+    int[] _ = from int i in [1]
+        join int j in c->nums(1 2) on i equals j // @error
+        select i;
+    int[] _ = from int _ in [1]
+        collect c->nums(1 +); // @error
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (class-definition (position 1:1 20:1) C (position 17:14 17:16)
+    (function (position 18:1 19:1) $remote$nums (position 18:21 18:25) (
+      (variable (position 18:26 18:31) a (position 18:30 18:31) (type
+        (value-type (position 18:26 18:30) int)))) (
+      (return-type-desc (position 18:41 18:47)
+        (array-type (position 18:41 18:47)
+          (value-type (position 18:41 18:44) int) dimensions: 1 ([]))))
+      (expr-function-body (position 18:47 19:1)
+        (list-constructor-expr (position 18:50 18:53)
+          (simple-var-ref (position 18:51 18:52) a (position 18:51 18:52))))))
+  (function (position 20:1 28:1) f (position 21:10 21:11) (
+    (variable (position 21:12 21:15) c (position 21:14 21:15) (type
+      (user-defined-type (position 21:12 21:14) C (position 21:12 21:14))))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 21:17 28:1)
+      (var-def (position 22:1 25:1)
+        (variable (position 22:1 25:1) _ (position 22:11 22:13) (type
+          (array-type (position 22:1 22:11)
+            (value-type (position 22:1 22:8) int) dimensions: 1 ([]))) (expr
+          (query-expr (position 22:15 24:17)
+            (from-clause (position 22:15 23:1)
+              (var-def (position 22:20 22:26)
+                (variable (position 22:20 22:26) i (position 22:24 22:26) (type
+                  (value-type (position 22:20 22:24) int))))
+              (list-constructor-expr (position 22:29 23:1)
+                (literal (position 22:30 22:31) 1)))
+            (join-clause (position 23:1 24:1)
+              (var-def (position 23:14 23:20)
+                (variable (position 23:14 23:20) j (position 23:18 23:20) (type
+                  (value-type (position 23:14 23:18) int))))
+              (bad-expr-or-action remote-method-call-action (position 23:23 23:36) (tokens ("->" 23:24 23:26) ("(" 23:30 23:31) (")" 23:34 23:35)))
+              (on-clause (position 23:36 24:1)
+                (simple-var-ref (position 23:39 23:41) i (position 23:39 23:41))
+                (simple-var-ref (position 23:48 24:1) j (position 23:48 24:1))))
+            (select-clause (position 24:1 24:17)
+              (simple-var-ref (position 24:16 24:17) i (position 24:16 24:17)))))))
+      (var-def (position 25:1 27:1)
+        (variable (position 25:1 27:1) _ (position 25:11 25:13) (type
+          (array-type (position 25:1 25:11)
+            (value-type (position 25:1 25:8) int) dimensions: 1 ([]))) (expr
+          (query-expr (position 25:15 26:29)
+            (from-clause (position 25:15 26:1)
+              (var-def (position 25:20 25:26)
+                (variable (position 25:20 25:26) _ (position 25:24 25:26) (type
+                  (value-type (position 25:20 25:24) int))))
+              (list-constructor-expr (position 25:29 26:1)
+                (literal (position 25:30 25:31) 1)))
+            (collect-clause (position 26:1 26:29)
+              (bad-expr-or-action remote-method-call-action (position 26:17 26:29) (tokens ("->" 26:18 26:20) ("(" 26:24 26:25) ("+" 26:27 26:28) (")" 26:28 26:29)))))))))))
+-- stderr --
+error[SYNTAX_ERROR]: missing comma token
+  --> query-clause-action-e.bal:23:33
+   |
+23 |         join int j in c->nums(1 2) on i equals j // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> query-clause-action-e.bal:26:28
+   |
+26 |         collect c->nums(1 +); // @error
+   |
+-- trace --
+23:33 "2" at EXPRESSION_RHS in ARG_LIST < JOIN_CLAUSE < QUERY_EXPRESSION < VAR_DECL_STMT
+  3 matched: COMMA
+  => insert COMMA
+26:28 ")" at TERMINAL_EXPRESSION in ARG_LIST < COLLECT_CLAUSE < QUERY_EXPRESSION < VAR_DECL_STMT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

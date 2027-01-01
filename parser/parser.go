@@ -8895,7 +8895,7 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 	case cst.SELECT_KEYWORD:
 		return b.parseSelectClause(isRhsExpr, allowActions)
 	case cst.JOIN_KEYWORD, cst.OUTER_KEYWORD:
-		return b.parseJoinClause(isRhsExpr)
+		return b.parseJoinClause(isRhsExpr, allowActions)
 	case cst.ORDER_KEYWORD,
 		cst.ASCENDING_KEYWORD,
 		cst.DESCENDING_KEYWORD:
@@ -8909,7 +8909,7 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 		return build.TransientNode{}
 	default:
 		if isKeywordMatch(b.builder, cst.COLLECT_KEYWORD, nextToken) {
-			return b.parseCollectClause(isRhsExpr)
+			return b.parseCollectClause(isRhsExpr, allowActions)
 		}
 		if isKeywordMatch(b.builder, cst.GROUP_KEYWORD, nextToken) {
 			return b.parseGroupByClause(isRhsExpr)
@@ -8919,10 +8919,10 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 	}
 }
 
-func (b *ballerinaParser) parseCollectClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseCollectClause(isRhsExpr bool, allowActions bool) build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_COLLECT_CLAUSE)
 	collectKeyword := b.parseCollectKeyword()
-	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
+	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
 	b.endContext()
 	return b.builder.CreateCollectClauseNode(collectKeyword, expression)
 }
@@ -9315,7 +9315,7 @@ func (b *ballerinaParser) parseLimitClause(isRhsExpr bool) build.TransientNode {
 	return b.builder.CreateLimitClauseNode(limitKeyword, expr)
 }
 
-func (b *ballerinaParser) parseJoinClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseJoinClause(isRhsExpr bool, allowActions bool) build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_JOIN_CLAUSE)
 	var outerKeyword build.TransientNode
 	nextToken := b.peek()
@@ -9327,7 +9327,7 @@ func (b *ballerinaParser) parseJoinClause(isRhsExpr bool) build.TransientNode {
 	joinKeyword := b.parseJoinKeyword()
 	typedBindingPattern := b.parseTypedBindingPatternWithContext(common.PARSER_RULE_CONTEXT_JOIN_CLAUSE)
 	inKeyword := b.parseInKeyword()
-	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
+	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
 	b.endContext()
 	onCondition := b.parseOnClause(isRhsExpr)
 	return b.builder.CreateJoinClauseNode(outerKeyword, joinKeyword, typedBindingPattern, inKeyword, expression,
