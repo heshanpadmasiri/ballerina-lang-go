@@ -12567,6 +12567,9 @@ func (b *ballerinaParser) mergeTypesWithIntersection(lhsTypeDesc build.Transient
 			return b.createUnionTypeDesc(b.builder.UnionTypeDescriptorLeftTypeDesc(lhsTypeDesc),
 				b.builder.UnionTypeDescriptorPipeToken(lhsTypeDesc), rhsTypeDesc)
 		}
+		rhsTypeDesc = b.createIntersectionTypeDesc(b.builder.UnionTypeDescriptorRightTypeDesc(lhsTypeDesc), bitwiseAndToken, rhsTypeDesc)
+		return b.createUnionTypeDesc(b.builder.UnionTypeDescriptorLeftTypeDesc(lhsTypeDesc),
+			b.builder.UnionTypeDescriptorPipeToken(lhsTypeDesc), rhsTypeDesc)
 	}
 	if rhsTypeDesc.Kind() == cst.UNION_TYPE_DESC {
 		return b.replaceLeftMostUnionWithAIntersection(lhsTypeDesc, bitwiseAndToken, rhsTypeDesc)
