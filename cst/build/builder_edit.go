@@ -114,15 +114,11 @@ func (b *Builder) withSkipped(host, skippedNode Ref, trailing bool, code diagnos
 			n.bits |= raw.BitSubtreeDiag
 		}
 	}
-	width := uint32(0)
-	if skipped.IsPresent() && !skipped.isZeroFull() {
-		width = skipped.fullEnd - skipped.fullStart
-	}
-	if width == 0 {
+	if !skipped.IsPresent() || skipped.isZeroFull() || skipped.fullStart == skipped.fullEnd {
 		return b.put(n)
 	}
-	// Widths add up, as minutiae widths did in the pointer-based tree, also where the parser
-	// attaches skipped tokens out of source order.
+	// The parser does not always attach skipped tokens in the order of the source, so the range is from the first of
+	// them to the last.
 	switch {
 	case n.isZeroFull():
 		n.bits &^= raw.BitZeroFull
@@ -133,14 +129,15 @@ func (b *Builder) withSkipped(host, skippedNode Ref, trailing bool, code diagnos
 			n.start, n.end = skipped.fullEnd, skipped.fullEnd
 		}
 	case trailing:
-		n.fullEnd += width
-	case n.start == n.end && skipped.fullStart >= n.start:
+		n.fullEnd = max(n.fullEnd, skipped.fullEnd)
+	case n.start == n.end:
 		// A token without text, such as a missing token, follows all its leading minutiae.
-		n.start += width
+		n.fullStart = min(n.fullStart, skipped.fullStart)
+		n.fullEnd = max(n.fullEnd, skipped.fullEnd)
+		n.start = max(n.start, skipped.fullEnd)
 		n.end = n.start
-		n.fullEnd += width
 	default:
-		n.fullStart -= width
+		n.fullStart = min(n.fullStart, skipped.fullStart)
 	}
 	return b.put(n)
 }
