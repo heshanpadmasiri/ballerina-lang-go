@@ -1,5 +1,5 @@
 -- regexp-template-following-e.bal --
-// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
 //
 // WSO2 LLC. licenses this file to you under the Apache License,
 // Version 2.0 (the "License"); you may not use this file except
@@ -77,34 +77,34 @@ public function main() {
             (template-string "y"))))))))
 -- stderr --
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-following-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-following-e.bal:17:25
+   |
+17 | final string:RegExp A = re `a+`; // @error
+   |                         ^^
 
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-following-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-following-e.bal:18:25
+   |
+18 | final string:RegExp B = re `b+`; // @error
+   |                         ^^
 
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-following-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-following-e.bal:21:23
+   |
+21 |     string:RegExp a = re `abc`; // @error
+   |                       ^^
 
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-following-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-following-e.bal:23:23
+   |
+23 |     string:RegExp b = re `[a-z]+`; // @error
+   |                       ^^
 
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-following-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-following-e.bal:26:23
+   |
+26 |     string:RegExp c = re `a${s}c`; // @error
+   |                       ^^
 
 fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
   --> regexp-template-following-e.bal:17:25

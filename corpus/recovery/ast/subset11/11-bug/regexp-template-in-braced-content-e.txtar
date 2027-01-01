@@ -1,5 +1,5 @@
 -- regexp-template-in-braced-content-e.bal --
-// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
 //
 // WSO2 LLC. licenses this file to you under the Apache License,
 // Version 2.0 (the "License"); you may not use this file except
@@ -58,10 +58,10 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-in-braced-content-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-in-braced-content-e.bal:18:33
+   |
+18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
+   |                                 ^^
 
 fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
   --> regexp-template-in-braced-content-e.bal:18:33
