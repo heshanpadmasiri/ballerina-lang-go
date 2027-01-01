@@ -14369,6 +14369,7 @@ func GetSyntaxTree(ctx *context.CompilerContext, fileName string, content string
 		ctx.InternalError(message, diagnostics.NewLocation(ctx.DiagnosticEnv(), fileName, 0, 0))
 		return nil, errors.New(message)
 	}
+	checkCodePoints(ctx, fileName, content)
 	parser := newSourceParser(ctx, fileName, content)
 	root := parser.Parse()
 	if root.Kind() != cst.MODULE_PART {
