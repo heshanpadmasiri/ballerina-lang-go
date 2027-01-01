@@ -20,6 +20,7 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
+	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
 
@@ -30,6 +31,7 @@ import (
 // per-instance field map. FieldCount pre-sizes that map. IsReadonly marks a
 // readonly class, whose fields may only be stored by the class's init method.
 type ClassTemplate struct {
+	Type        semtypes.SemType
 	MethodKeys  map[string]string
 	RTable      map[string][]values.ResourceEntry
 	Annotations values.AnnotationValues
@@ -86,6 +88,7 @@ func buildClassTemplate(def *bir.BIRClassDef) *ClassTemplate {
 		annotations = values.NewAnnotationValues()
 	}
 	return &ClassTemplate{
+		Type:        def.Type,
 		MethodKeys:  methodKeys,
 		RTable:      rtable,
 		Annotations: annotations,
@@ -150,25 +153,9 @@ func (r *Registry) RegisterExternFunction(orgName string, moduleName string, fun
 }
 
 // GetClassTemplate returns the shared, precomputed method/resource tables for a
-// class. The returned maps are read-only and shared across every instance.
+// class, or nil if there is none. The returned maps are read-only and shared across every instance.
 func (r *Registry) GetClassTemplate(lookupKey string) *ClassTemplate {
 	return r.classTemplates[lookupKey]
-}
-
-// RegisterExternClassDef registers a synthetic BIRClassDef so that execNewObject
-// can build method-key maps for Go-declared classes. VTable entries are intentionally
-// NOT added to birFunctions so that exec falls through to nativeFunctions for dispatch.
-func (r *Registry) RegisterExternClassDef(def *bir.BIRClassDef) {
-	r.classTemplates[def.LookupKey] = buildClassTemplate(def)
-	for _, fn := range def.VTable {
-		r.functionDescriptors[fn.FunctionLookupKey] = fn
-	}
-	for _, entries := range def.RTable {
-		for i := range entries {
-			fn := entries[i].Fn
-			r.functionDescriptors[fn.FunctionLookupKey] = fn
-		}
-	}
 }
 
 func (r *Registry) GetBIRFunction(funcName string) *bir.BIRFunction {

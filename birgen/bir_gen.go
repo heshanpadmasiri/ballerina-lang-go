@@ -2742,6 +2742,7 @@ func transformClassBody(
 	birClassDef := &bir.BIRClassDef{
 		Name:        className,
 		LookupKey:   classLookupKey,
+		Type:        ctx.CompilerContext.SymbolType(selfRef),
 		Annotations: values.NewAnnotationValues(),
 		VTable:      make(map[string]*bir.BIRFunction),
 		RTable:      make(map[string][]bir.BIRResourceMethod),

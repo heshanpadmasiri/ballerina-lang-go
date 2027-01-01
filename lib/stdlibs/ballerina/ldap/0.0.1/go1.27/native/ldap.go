@@ -18,7 +18,6 @@
 package native
 
 import (
-	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 )
@@ -54,26 +53,6 @@ func initLdapModule(rt *runtime.Runtime) {
 		mapArrTy:   mapArrBld.Define(env, nil, semtypes.ListRest(mapTy)),
 		entryArrTy: entryArrBld.Define(env, nil, semtypes.ListRest(entryTy)),
 	}
-
-	clientClassDef := &bir.BIRClassDef{
-		Name:      "Client",
-		LookupKey: "ballerina/ldap:Client",
-		VTable: map[string]*bir.BIRFunction{
-			"init":                   {FunctionLookupKey: "ballerina/ldap:Client.init"},
-			"initLdapConnection":     {FunctionLookupKey: "ballerina/ldap:Client.initLdapConnection"},
-			"$remote$add":            {FunctionLookupKey: "ballerina/ldap:Client.$remote$add"},
-			"$remote$delete":         {FunctionLookupKey: "ballerina/ldap:Client.$remote$delete"},
-			"$remote$modify":         {FunctionLookupKey: "ballerina/ldap:Client.$remote$modify"},
-			"$remote$modifyDn":       {FunctionLookupKey: "ballerina/ldap:Client.$remote$modifyDn"},
-			"$remote$compare":        {FunctionLookupKey: "ballerina/ldap:Client.$remote$compare"},
-			"$remote$getEntry":       {FunctionLookupKey: "ballerina/ldap:Client.$remote$getEntry"},
-			"$remote$search":         {FunctionLookupKey: "ballerina/ldap:Client.$remote$search"},
-			"$remote$searchWithType": {FunctionLookupKey: "ballerina/ldap:Client.$remote$searchWithType"},
-			"$remote$close":          {FunctionLookupKey: "ballerina/ldap:Client.$remote$close"},
-			"$remote$isConnected":    {FunctionLookupKey: "ballerina/ldap:Client.$remote$isConnected"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, clientClassDef)
 
 	registerClientFunctions(rt)
 	registerCrudFunctions(rt, types)

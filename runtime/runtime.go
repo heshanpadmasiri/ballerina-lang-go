@@ -108,6 +108,7 @@ func NewRuntime(platform pal.Platform, tyEnv semtypes.Env) *Runtime {
 		LookupResourceByPath: exec.LookupResourceMethodByPath,
 		Invoke:               exec.Invoke,
 		Start:                exec.StartMethod,
+		NewObject:            exec.NewObject,
 		LookupFunction: func(cx *extern.Context, org, module, name string) (any, bool) {
 			return exec.LookupFunction(cx.Env, org, module, name)
 		},
@@ -275,11 +276,4 @@ func RegisterExternRemoteMethod(rt *Runtime, orgName string, moduleName string, 
 // path parameter with its type.
 func RegisterExternResourceMethod(rt *Runtime, orgName string, moduleName string, className string, accessor string, path []semtypes.ResourceSegment, impl extern.NativeFunc) {
 	RegisterExternFunction(rt, orgName, moduleName, className+"."+semtypes.ResourceMemberName(accessor, path), impl)
-}
-
-// RegisterExternClassDef registers a synthetic BIRClassDef for a Go-declared class so
-// that execNewObject can resolve it. VTable entries have no BIR body; exec falls through
-// to nativeFunctions for method dispatch.
-func RegisterExternClassDef(rt *Runtime, def *bir.BIRClassDef) {
-	rt.registry().RegisterExternClassDef(def)
 }

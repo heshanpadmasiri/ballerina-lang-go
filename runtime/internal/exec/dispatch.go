@@ -57,6 +57,16 @@ func LookupFunction(env *extern.Env, org, module, name string) (any, bool) {
 	return nil, false
 }
 
+// NewObject creates an object of a class without running its init method.
+func NewObject(ctx *extern.Context, org, module, class string, fields map[string]values.BalValue) *values.Object {
+	key := org + "/" + module + ":" + class
+	tmpl := ctx.Env.Registry.(*modules.Registry).GetClassTemplate(key)
+	if tmpl == nil {
+		panic("class not found: " + key)
+	}
+	return values.NewObject(tmpl.Type, fields, tmpl.MethodKeys, tmpl.RTable, tmpl.Annotations, tmpl.IsReadonly)
+}
+
 // LookupResourceMethod resolves a resource method named resourceMethodName
 // on obj. The second return is false if no candidate matches or if more
 // than one candidate matches (ambiguous dispatch).

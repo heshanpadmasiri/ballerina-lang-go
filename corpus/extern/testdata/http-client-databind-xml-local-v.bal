@@ -60,14 +60,14 @@ service /db on new http:Listener(19222) {
         return r;
     }
 
-    // Proves getXmlPayload works on a natively built inbound request, which dispatches
-    // through requestMethodKeyCache rather than the class VTable.
+    // Proves getXmlPayload works on a natively built inbound request.
     resource function post echo(http:Request req) returns xml|error {
         return req.getXmlPayload();
     }
 
     resource function post ctype(http:Request req) returns string {
-        return req.getContentType();
+        any value = req;
+        return value is http:Request ? req.getContentType() : "not a request";
     }
 }
 
@@ -149,7 +149,7 @@ public function testMain() returns error? {
     string sentType = check c->post("/db/ctype", xml `<p>hi</p>`);
     io:println(sentType); // @output application/xml
 
-    // getXmlPayload on a client-returned response uses responseMethodKeyCache.
+    // getXmlPayload works on a natively built response.
     http:Response direct = check c->get("/db/elem");
     xml fromResponse = check direct.getXmlPayload();
     io:println(fromResponse); // @output <a><b>1</b></a>

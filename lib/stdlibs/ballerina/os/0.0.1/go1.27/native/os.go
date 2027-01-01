@@ -17,8 +17,6 @@
 package native
 
 import (
-	"github.com/ballerina-nutcracker/ballerina/bir"
-	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -31,19 +29,8 @@ const (
 	moduleName = "os"
 )
 
-func newProcessObject(handle pal.ProcessHandle) *values.Object {
-	return values.NewObject(
-		semtypes.Object,
-		map[string]values.BalValue{"$handle": handle},
-		map[string]string{
-			"waitForExit": "ballerina/os:Process.waitForExit",
-			"output":      "ballerina/os:Process.output",
-			"exit":        "ballerina/os:Process.exit",
-		},
-		nil,
-		nil,
-		false,
-	)
+func newProcessObject(ctx *extern.Context, handle pal.ProcessHandle) *values.Object {
+	return ctx.NewObject(orgName, moduleName, "Process", map[string]values.BalValue{"$handle": handle})
 }
 
 func getHandle(self *values.Object) pal.ProcessHandle {
@@ -56,17 +43,6 @@ func osError(msg string) values.BalValue {
 }
 
 func initOSModule(rt *runtime.Runtime) {
-	runtime.RegisterExternClassDef(rt, &bir.BIRClassDef{
-		Name:      model.Name("Process"),
-		LookupKey: "ballerina/os:Process",
-		Fields:    []bir.ObjectField{},
-		VTable: map[string]*bir.BIRFunction{
-			"waitForExit": {FunctionLookupKey: "ballerina/os:Process.waitForExit"},
-			"output":      {FunctionLookupKey: "ballerina/os:Process.output"},
-			"exit":        {FunctionLookupKey: "ballerina/os:Process.exit"},
-		},
-	})
-
 	env := rt.GetTypeEnv()
 	bld := semtypes.NewListDefinition()
 	byteArrTy := bld.Define(env, nil, semtypes.ListRest(semtypes.Byte))
@@ -125,7 +101,7 @@ func initOSModule(rt *runtime.Runtime) {
 		})
 
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "exec",
-		func(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {
+		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			cmdMap, _ := args[0].(*values.Map)
 			cmdVal, _ := cmdMap.Get("value")
 			command, _ := cmdVal.(string)
@@ -158,7 +134,7 @@ func initOSModule(rt *runtime.Runtime) {
 			if err != nil {
 				return osError("Failed to retrieve the process object: " + err.Error()), nil
 			}
-			return newProcessObject(handle), nil
+			return newProcessObject(ctx, handle), nil
 		})
 
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Process.waitForExit",
@@ -169,11 +145,6 @@ func initOSModule(rt *runtime.Runtime) {
 				return osError("Failed to wait for process to exit: " + err.Error()), nil
 			}
 			return int64(code), nil
-		})
-
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Process.output$default$0",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) {
-			return int64(1), nil
 		})
 
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Process.output",

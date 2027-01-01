@@ -21,7 +21,6 @@ import (
 	"fmt"
 	"net"
 
-	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
@@ -29,31 +28,18 @@ import (
 )
 
 // newCallerObject builds the udp:Caller passed to a handler for one received datagram.
-func newCallerObject(pc net.PacketConn, senderAddr net.Addr, remoteHost string, remotePort int64) *values.Object {
+func newCallerObject(ctx *extern.Context, pc net.PacketConn, senderAddr net.Addr, remoteHost string, remotePort int64) *values.Object {
 	fields := map[string]values.BalValue{
 		"remoteHost": remoteHost,
 		"remotePort": remotePort,
 	}
-	methodKeys := map[string]string{
-		"$remote$sendBytes":    "ballerina/udp:Caller.$remote$sendBytes",
-		"$remote$sendDatagram": "ballerina/udp:Caller.$remote$sendDatagram",
-	}
-	obj := values.NewObject(semtypes.Object, fields, methodKeys, nil, nil, false)
+	obj := ctx.NewObject(orgName, moduleName, "Caller", fields)
 	obj.Put("$pc", pc)
 	obj.Put("$addr", senderAddr)
 	return obj
 }
 
-func registerCallerClassDef(rt *runtime.Runtime) {
-	callerClassDef := &bir.BIRClassDef{
-		Name:      "Caller",
-		LookupKey: "ballerina/udp:Caller",
-		VTable: map[string]*bir.BIRFunction{
-			"$remote$sendBytes":    {FunctionLookupKey: "ballerina/udp:Caller.$remote$sendBytes"},
-			"$remote$sendDatagram": {FunctionLookupKey: "ballerina/udp:Caller.$remote$sendDatagram"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, callerClassDef)
+func registerCallerFunctions(rt *runtime.Runtime) {
 	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Caller", "sendBytes", callerSendBytes)
 	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Caller", "sendDatagram", callerSendDatagram(rt))
 }
@@ -172,7 +158,7 @@ func dispatchDatagram(rt *runtime.Runtime, types udpTypes, svcObj *values.Object
 	defer rt.ReleasePooledContext(ctx)
 
 	if handle, ok := ctx.LookupRemoteMethod(svcObj, "onBytes"); ok {
-		callerObj := newCallerObject(pc, senderAddr, remoteHost, remotePort)
+		callerObj := newCallerObject(ctx, pc, senderAddr, remoteHost, remotePort)
 		dataList := bytesToList(types, ctx, data, true)
 		if result, ok := invokeHandler(rt, ctx, handle, remoteMethodArgs(ctx, svcObj, handle, dataList, callerObj)); ok {
 			applyDispatchResult(rt, ctx, svcObj, pc, senderAddr, result)
@@ -180,7 +166,7 @@ func dispatchDatagram(rt *runtime.Runtime, types udpTypes, svcObj *values.Object
 	}
 
 	if handle, ok := ctx.LookupRemoteMethod(svcObj, "onDatagram"); ok {
-		callerObj := newCallerObject(pc, senderAddr, remoteHost, remotePort)
+		callerObj := newCallerObject(ctx, pc, senderAddr, remoteHost, remotePort)
 		datagram := newDatagram(types, ctx, remoteHost, remotePort, data, true)
 		if result, ok := invokeHandler(rt, ctx, handle, remoteMethodArgs(ctx, svcObj, handle, datagram, callerObj)); ok {
 			applyDispatchResult(rt, ctx, svcObj, pc, senderAddr, result)

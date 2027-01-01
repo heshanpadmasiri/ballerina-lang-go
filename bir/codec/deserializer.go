@@ -246,6 +246,7 @@ func (br *birReader) readClassDef(classDef *bir.BIRClassDef) {
 	classDef.Name = name
 	lookupKey := br.readStringCPEntry()
 	classDef.LookupKey = lookupKey.Value()
+	classDef.Type = br.readType()
 	classDef.Annotations = br.readAnnotationValues()
 
 	fieldCount := br.readLength()

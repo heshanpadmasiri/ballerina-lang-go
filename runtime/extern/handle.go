@@ -76,9 +76,10 @@ type TypeAnnotations struct {
 type DispatchHandles struct {
 	LookupObject         func(*Context, *values.Object, string) (any, bool)
 	LookupRemote         func(*Context, *values.Object, string) (any, bool)
-	LookupResource       func(*Context, *values.Object, string, []values.BalValue) (any, bool) // resourceMethodName, path
-	LookupResourceByPath func(*Context, *values.Object, string, []string) (any, int, bool)     // accessor, segments
-	LookupFunction       func(*Context, string, string, string) (any, bool)                    // org, module, name
+	LookupResource       func(*Context, *values.Object, string, []values.BalValue) (any, bool)             // resourceMethodName, path
+	LookupResourceByPath func(*Context, *values.Object, string, []string) (any, int, bool)                 // accessor, segments
+	LookupFunction       func(*Context, string, string, string) (any, bool)                                // org, module, name
+	NewObject            func(*Context, string, string, string, map[string]values.BalValue) *values.Object // org, module, class, fields
 	Invoke               func(*Context, any, []values.BalValue) (values.BalValue, error)
 	Start                func(*Context, any, []values.BalValue) (<-chan values.BalValue, error)
 }
@@ -161,6 +162,12 @@ func (c *Context) TypeAnnotations(td *values.TypeDesc) (TypeAnnotations, bool) {
 // into the handle; args is only the user-supplied call arguments.
 func (c *Context) InvokeMethod(h MethodHandle, args []values.BalValue) (values.BalValue, error) {
 	return c.Env.dispatch.Invoke(c, h.impl, args)
+}
+
+// NewObject creates an object of a class that is declared in Ballerina. It does not run the init method or the
+// initializers of the fields. fields can have more fields than the class declares.
+func (c *Context) NewObject(org, module, class string, fields map[string]values.BalValue) *values.Object {
+	return c.Env.dispatch.NewObject(c, org, module, class, fields)
 }
 
 // LookupFunction resolves a top-level BIR function by qualified name.

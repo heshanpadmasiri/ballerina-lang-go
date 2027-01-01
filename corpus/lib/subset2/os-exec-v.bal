@@ -53,4 +53,8 @@ public function main() returns error? {
     os:Process p3 = check os:exec({value: "echo", arguments: ["bye"]});
     p3.exit();
     io:println("exited");         // @output exited
+
+    // The object is a value of its class.
+    any value = p3;
+    io:println(value is os:Process);  // @output true
 }

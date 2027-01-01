@@ -115,6 +115,7 @@ func (bw *birWriter) writeClassDefs(buf *bytes.Buffer, pkg *bir.BIRPackage) {
 func (bw *birWriter) writeClassDef(buf *bytes.Buffer, classDef *bir.BIRClassDef) {
 	bw.writeStringCPEntry(buf, classDef.Name.Value())
 	bw.writeStringCPEntry(buf, classDef.LookupKey)
+	bw.writeType(buf, classDef.Type)
 	bw.writeAnnotationValues(buf, classDef.Annotations)
 	bw.writeLength(buf, len(classDef.Fields))
 	for _, field := range classDef.Fields {
