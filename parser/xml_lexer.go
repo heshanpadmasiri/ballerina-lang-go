@@ -322,11 +322,11 @@ func (l *xmlLexer) readTokenInXMLAttributes(isStartTag bool) build.TransientNode
 	case doubleQuote:
 		reader.Advance()
 		l.StartMode(parserModeXmlDoubleQuotedString)
-		return l.getXMLSyntaxTokenChecked(cst.DOUBLE_QUOTE_TOKEN, false, false)
+		return l.getXMLSyntaxTokenWithoutTrailingWS(cst.DOUBLE_QUOTE_TOKEN)
 	case singleQuote:
 		reader.Advance()
 		l.StartMode(parserModeXmlSingleQuotedString)
-		return l.getXMLSyntaxTokenChecked(cst.SINGLE_QUOTE_TOKEN, false, false)
+		return l.getXMLSyntaxTokenWithoutTrailingWS(cst.SINGLE_QUOTE_TOKEN)
 	}
 
 	reader.Advance()

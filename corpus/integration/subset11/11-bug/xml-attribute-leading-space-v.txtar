@@ -1,0 +1,7 @@
+-- stdout --
+true
+true
+y
+<a b=" 1"/>
+<a b=" x"/>
+-- stderr --
