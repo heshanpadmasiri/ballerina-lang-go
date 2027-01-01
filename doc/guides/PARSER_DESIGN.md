@@ -66,7 +66,7 @@ The old lexer allocated each token, its leading and trailing minutiae lists, and
 
 ## One post-order array
 
-The builder appends entries in the order the parser creates nodes. When the parser calls a `Create*` method with a node's children, the builder:
+`NewBuilder` sizes the entry array from the length of the source, so for most files it does not grow. The builder appends entries in the order the parser creates nodes. When the parser calls a `Create*` method with a node's children, the builder:
 
 1. appends the present children next to each other, in slot order;
 2. computes the parent's range and flags from them;

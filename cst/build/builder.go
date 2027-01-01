@@ -162,12 +162,27 @@ type storedRow struct {
 	head int32
 }
 
+const (
+	// bytesPerEntry is the length of the source for which NewBuilder makes room for one entry. Without license headers,
+	// half of the corpus files have 2.2 bytes or more for an entry, and 90% have 1.6 or more.
+	bytesPerEntry = 2
+	// maxInitialEntries bounds the memory that a large file with few entries wastes, such as one long string. The
+	// two arrays then take 6 MiB.
+	maxInitialEntries = 1 << 18
+)
+
 // NewBuilder returns a builder for the syntax tree of source, registered as fileName.
 func NewBuilder(fileName, source string) *Builder {
 	if len(source) > math.MaxUint32 {
 		panic(fmt.Sprintf("cst: %s is 4 GiB or larger; offsets are 32-bit", fileName)) //nolint:forbidigo // a precondition: 32-bit offsets cannot address such a source, and no caller can recover
 	}
-	return &Builder{fileName: fileName, source: source}
+	entries := min(len(source)/bytesPerEntry, maxInitialEntries)
+	return &Builder{
+		fileName: fileName,
+		source:   source,
+		entries:  make([]raw.Entry, 0, entries),
+		extents:  make([]extent, 0, entries),
+	}
 }
 
 // Token returns a token whose text range is [start, end), with the given minutiae widths.
