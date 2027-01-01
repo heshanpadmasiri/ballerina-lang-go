@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-name-pattern-without-name-e.bal:21:18
+   |
+21 |     xml _ = x.<p:>; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-name-pattern-without-name-e.bal:22:18
+   |
+22 |     xml _ = x/<p:|p:a>; // @error
+   |

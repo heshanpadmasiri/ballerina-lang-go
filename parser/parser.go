@@ -10687,11 +10687,13 @@ func (b *ballerinaParser) parseXMLAtomicNameIdentifier(identifier build.Ref) bui
 	token := b.peek()
 	if token.Kind() == cst.COLON_TOKEN {
 		colon := b.consume()
-		nextToken := b.peek()
-		if (nextToken.Kind() == cst.IDENTIFIER_TOKEN) || (nextToken.Kind() == cst.ASTERISK_TOKEN) {
-			endToken := b.consume()
-			return b.builder.CreateXMLAtomicNamePatternNode(identifier, colon, endToken)
+		name := b.peek()
+		if name.Kind() == cst.IDENTIFIER_TOKEN || name.Kind() == cst.ASTERISK_TOKEN {
+			name = b.consume()
+		} else {
+			name = b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_IDENTIFIER)
 		}
+		return b.builder.CreateXMLAtomicNamePatternNode(identifier, colon, name)
 	}
 	return b.builder.CreateSimpleNameReferenceNode(identifier)
 }
