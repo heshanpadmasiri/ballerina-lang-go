@@ -14171,19 +14171,20 @@ func (b *ballerinaParser) getTypeDescFromExpr(expression build.Ref) build.Ref {
 			rhsTypeDesc := b.getTypeDescFromExpr(b.builder.BinaryExpressionRhsExpr(expression))
 			return b.mergeTypes(lhsTypeDesc, b.builder.BinaryExpressionOperator(expression), rhsTypeDesc)
 		default:
-			break
+			return b.replaceByMissingTypeDesc(expression)
 		}
-		return expression
 	case cst.SIMPLE_NAME_REFERENCE,
 		cst.QUALIFIED_NAME_REFERENCE:
 		return expression
 	default:
-		var simpleTypeDescIdentifier build.Ref
-		simpleTypeDescIdentifier = b.builder.AddDiagnostic(b.builder.MissingToken(
-			cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_TYPE_DESC)
-		simpleTypeDescIdentifier = b.builder.WithTrailingSkipped(simpleTypeDescIdentifier, expression, nil)
-		return b.builder.CreateSimpleNameReferenceNode(simpleTypeDescIdentifier)
+		return b.replaceByMissingTypeDesc(expression)
 	}
+}
+
+// replaceByMissingTypeDesc returns a missing type with an error, in place of an expression that cannot be a type.
+func (b *ballerinaParser) replaceByMissingTypeDesc(expression build.Ref) build.Ref {
+	missing := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_TYPE_DESC)
+	return b.builder.CreateSimpleNameReferenceNode(b.builder.WithTrailingSkipped(missing, expression, nil))
 }
 
 func (b *ballerinaParser) getBindingPatternsList(ambibuousList []build.Ref, isListBP bool) []build.Ref {
