@@ -12437,7 +12437,7 @@ func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccessRhs(typeDescOrEx
 			return b.builder.CreateIndexedExpressionNode(typeDescOrExpr, openBracket, keyExpr, closeBracket)
 		}
 		return b.parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr, openBracket, member, closeBracket,
-			isTypedBindingPattern)
+			isTypedBindingPattern, context)
 	case cst.IN_KEYWORD:
 		if ((context != common.PARSER_RULE_CONTEXT_FOREACH_STMT) && (context != common.PARSER_RULE_CONTEXT_FROM_CLAUSE)) && (context != common.PARSER_RULE_CONTEXT_JOIN_CLAUSE) {
 			break
@@ -12515,20 +12515,20 @@ func (b *ballerinaParser) createTypedBindingPattern(typeDescOrExpr build.Transie
 	return b.builder.CreateTypedBindingPatternNode(typeDesc, bindingPattern)
 }
 
-func (b *ballerinaParser) parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr build.TransientNode, openBracket build.TransientNode, member build.TransientNode, closeBracket build.TransientNode, isTypedBindingPattern bool) build.TransientNode {
+func (b *ballerinaParser) parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr build.TransientNode, openBracket build.TransientNode, member build.TransientNode, closeBracket build.TransientNode, isTypedBindingPattern bool, context common.ParserRuleContext) build.TransientNode {
 	pipeOrAndToken := b.parseUnionOrIntersectionToken()
-	typedBindingPatternOrExpr := b.parseTypedBindingPatternOrExpr(false)
+	var typedBindingPatternOrExpr build.TransientNode
+	if isTypedBindingPattern {
+		typedBindingPatternOrExpr = b.parseTypedBindingPatternWithContext(context)
+	} else {
+		typedBindingPatternOrExpr = b.parseTypedBindingPatternOrExpr(false)
+	}
 	if typedBindingPatternOrExpr.Kind() == cst.TYPED_BINDING_PATTERN {
 		lhsTypeDesc := b.getTypeDescFromExpr(typeDescOrExpr)
 		lhsTypeDesc = b.getArrayTypeDesc(openBracket, member, closeBracket, lhsTypeDesc)
 		rhsTypeDesc := b.builder.TypedBindingPatternTypeDescriptor(typedBindingPatternOrExpr)
 		newTypeDesc := b.mergeTypes(lhsTypeDesc, pipeOrAndToken, rhsTypeDesc)
 		return b.builder.CreateTypedBindingPatternNode(newTypeDesc, b.builder.TypedBindingPatternBindingPattern(typedBindingPatternOrExpr))
-	}
-	if isTypedBindingPattern {
-		lhsTypeDesc := b.getTypeDescFromExpr(typeDescOrExpr)
-		lhsTypeDesc = b.getArrayTypeDesc(openBracket, member, closeBracket, lhsTypeDesc)
-		return b.createCaptureBPWithMissingVarName(lhsTypeDesc, pipeOrAndToken, typedBindingPatternOrExpr)
 	}
 	keyExpr := b.getKeyExpr(b.getExpression(member))
 	containerExpr := b.getExpression(typeDescOrExpr)

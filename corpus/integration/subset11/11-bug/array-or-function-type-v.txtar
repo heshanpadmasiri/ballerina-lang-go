@@ -1,0 +1,8 @@
+-- stdout --
+hello
+{"a":1}
+true
+b3
+hello
+1
+-- stderr --
