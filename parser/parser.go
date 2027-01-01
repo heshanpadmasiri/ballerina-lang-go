@@ -3315,9 +3315,9 @@ func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, m
 	} else if b.isTypeStartingToken(nextToken.Kind()) {
 		ty = b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD)
 	} else {
-		readOnlyQualifier = b.createBuiltinSimpleNameReference(readOnlyQualifier)
-		ty = b.parseComplexTypeDescriptor(readOnlyQualifier, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD, false)
-		readOnlyQualifier = build.TransientNode{}
+		ty = b.createBuiltinSimpleNameReference(readOnlyQualifier)
+		ty = b.parseComplexTypeDescriptor(ty, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD, false)
+		return b.parseFieldOrRestDescriptorRhs(metadata, ty)
 	}
 	return b.parseIndividualRecordField(metadata, readOnlyQualifier, ty)
 }
