@@ -1,0 +1,130 @@
+(afterL
+  (bb0 () (bb1 bb2)
+    (simple-var-ref (position 55:11 55:12) v (position 55:11 55:12))
+  )
+  (bb1 (bb0) ()
+    (return (position 57:13 57:22)
+      (literal (position 57:20 57:21) 1))
+  )
+  (bb2 (bb0) ()
+    (var-def (position 60:13 60:28)
+      (variable (position 60:13 60:28) first (position 60:15 60:20) (type
+        (finite-type (position 60:13 60:14)
+          (literal (position 60:13 60:14) 2))) (expr
+        (index-based-access (position 60:23 60:27)
+          (simple-var-ref (position 60:23 60:24) v (position 60:23 60:24))
+          (literal (position 60:25 60:26) 0)))))
+    (return (position 61:13 61:26)
+      (simple-var-ref (position 61:20 61:25) first (position 61:20 61:25)))
+  )
+)
+(grow
+  (bb0 () (bb1 bb4 bb5)
+    (simple-var-ref (position 25:11 25:12) v (position 25:11 25:12))
+  )
+  (bb1 (bb0) (bb2 bb3)
+    (type-test-expr is (position 27:16 27:29)
+      (simple-var-ref (position 27:16 27:17) v (position 27:16 27:17))
+      (value-type (position 27:21 27:29) readonly))
+  )
+  (bb2 (bb1) ()
+    (var-def (position 28:17 28:34)
+      (variable (position 28:17 28:34) exact (position 28:24 28:29) (type
+        (tuple-type (position 28:17 28:23)
+          (member (position 28:18 28:19)
+            (finite-type (position 28:18 28:19)
+              (literal (position 28:18 28:19) 1)))
+          (member (position 28:21 28:22)
+            (finite-type (position 28:21 28:22)
+              (literal (position 28:21 28:22) 2))))) (expr
+        (simple-var-ref (position 28:32 28:33) v (position 28:32 28:33)))))
+    (return (position 29:17 29:41)
+      (invocation (position 29:24 29:40) lang.value (position 29:24 29:40) toString (position 29:30 29:38) (
+        (simple-var-ref (position 29:24 29:29) exact (position 29:24 29:29)))))
+  )
+  (bb3 (bb1) ()
+    (expression-stmt (position 31:13 31:23)
+      (invocation (position 31:13 31:22) lang.array (position 31:13 31:22) push (position 31:15 31:19) (
+        (simple-var-ref (position 31:13 31:14) v (position 31:13 31:14))
+        (literal (position 31:20 31:21) 3))))
+    (return (position 32:13 32:22)
+      (simple-var-ref (position 32:20 32:21) v (position 32:20 32:21)))
+  )
+  (bb4 (bb0) ()
+    (return (position 35:13 35:22)
+      (simple-var-ref (position 35:20 35:21) v (position 35:20 35:21)))
+  )
+  (bb5 (bb0) ()
+    (return (position 38:13 38:28)
+      (literal (position 38:20 38:27) other))
+  )
+)
+(main
+  (bb0 () ()
+    (expression-stmt (position 67:5 67:30)
+      (invocation (position 67:5 67:29) io (position 67:5 67:7) println (position 67:8 67:15) (
+        (invocation (position 67:16 67:28) grow (position 67:16 67:20) (
+          (list-constructor-expr (position 67:21 67:27)
+            (literal (position 67:22 67:23) 1)
+            (literal (position 67:25 67:26) 2)))))))
+    (expression-stmt (position 68:5 68:25)
+      (invocation (position 68:5 68:24) io (position 68:5 68:7) println (position 68:8 68:15) (
+        (invocation (position 68:16 68:23) grow (position 68:16 68:20) (
+          (simple-var-ref (position 68:21 68:22) L (position 68:21 68:22)))))))
+    (expression-stmt (position 69:5 69:27)
+      (invocation (position 69:5 69:26) io (position 69:5 69:7) println (position 69:8 69:15) (
+        (invocation (position 69:16 69:25) grow (position 69:16 69:20) (
+          (list-constructor-expr (position 69:21 69:24)
+            (literal (position 69:22 69:23) 1)))))))
+    (expression-stmt (position 70:5 70:27)
+      (invocation (position 70:5 70:26) io (position 70:5 70:7) println (position 70:8 70:15) (
+        (invocation (position 70:16 70:25) grow (position 70:16 70:20) (
+          (literal (position 70:21 70:24) s))))))
+    (var-def (position 71:5 71:25)
+      (variable (position 71:5 71:25) m (position 71:14 71:15) (type
+        (constrained-type (position 71:5 71:13)
+          (builtin-ref-type (position 71:5 71:13) map)
+          (value-type (position 71:9 71:12) int))) (expr
+        (mapping-constructor-expr (position 71:18 71:24)
+          (key-value (position 71:19 71:23)
+            (key (position 71:19 71:20)
+              (literal (position 71:19 71:20) a))
+            (literal (position 71:22 71:23) 1))))))
+    (expression-stmt (position 72:5 72:15)
+      (invocation (position 72:5 72:14) update (position 72:5 72:11) (
+        (simple-var-ref (position 72:12 72:13) m (position 72:12 72:13)))))
+    (expression-stmt (position 73:5 73:19)
+      (invocation (position 73:5 73:18) io (position 73:5 73:7) println (position 73:8 73:15) (
+        (simple-var-ref (position 73:16 73:17) m (position 73:16 73:17)))))
+    (expression-stmt (position 74:5 74:53)
+      (invocation (position 74:5 74:52) io (position 74:5 74:7) println (position 74:8 74:15) (
+        (invocation (position 74:16 74:30) afterL (position 74:16 74:22) (
+          (list-constructor-expr (position 74:23 74:29)
+            (literal (position 74:24 74:25) 1)
+            (literal (position 74:27 74:28) 2))))
+        (literal (position 74:32 74:35)  )
+        (invocation (position 74:37 74:51) afterL (position 74:37 74:43) (
+          (list-constructor-expr (position 74:44 74:50)
+            (literal (position 74:45 74:46) 2)
+            (literal (position 74:48 74:49) 2)))))))
+  )
+)
+(update
+  (bb0 () (bb2 bb1)
+    (simple-var-ref (position 44:11 44:12) v (position 44:11 44:12))
+  )
+  (bb1 (bb4 bb0) ())
+  (bb2 (bb0) (bb3 bb4)
+    (type-test-expr !is (position 46:16 46:30)
+      (simple-var-ref (position 46:16 46:17) v (position 46:16 46:17))
+      (value-type (position 46:22 46:30) readonly))
+  )
+  (bb3 (bb2) (bb4)
+    (assignment (position 47:17 47:28)
+      (index-based-access (position 47:17 47:23)
+        (simple-var-ref (position 47:17 47:18) v (position 47:17 47:18))
+        (literal (position 47:19 47:22) a))
+      (literal (position 47:26 47:27) 5))
+  )
+  (bb4 (bb3 bb2) (bb1))
+)

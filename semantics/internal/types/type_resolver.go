@@ -10261,6 +10261,9 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 	} else {
 		remainingType = t.nodeType(stmt.Expr)
 	}
+	// unmatchedShapes is remainingType without the values that are equal to an earlier constant but do not have its
+	// type. They no longer reach a later clause, but the type of the subject cannot say so.
+	unmatchedShapes := remainingType
 	var bodyEffects []statementEffect
 
 	tyCtx := semtypes.ContextFrom(t.typeEnv())
@@ -10272,13 +10275,13 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 			t.semanticError("unreachable match clause", clause.GetPosition())
 		}
 
-		patternTy, ok := matchClausePatternType(t, chain, clause, remainingType)
+		patternTypes, ok := matchClausePatternTypes(t, chain, clause, remainingType, unmatchedShapes)
 		if !ok {
 			return defaultStmtEffect(chain), false
 		}
-		clauseAcceptedType := semtypes.Intersect(remainingType, patternTy)
+		clauseAcceptedType := semtypes.Intersect(remainingType, patternTypes.accepted)
 
-		clauseIsEmpty := semtypes.IsEmpty(tyCtx, clauseAcceptedType)
+		clauseIsEmpty := semtypes.IsEmpty(tyCtx, semtypes.Intersect(unmatchedShapes, patternTypes.shapes))
 		if clauseIsEmpty {
 			t.semanticError("unmatchable match clause", clause.GetPosition())
 		}
@@ -10315,7 +10318,8 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 		bodyEffects = append(bodyEffects, bodyEffect)
 
 		if clause.Guard == nil {
-			remainingType = semtypes.Diff(remainingType, clause.AcceptedType)
+			remainingType = semtypes.Diff(remainingType, patternTypes.covered)
+			unmatchedShapes = semtypes.Diff(unmatchedShapes, patternTypes.shapes)
 		}
 	}
 
@@ -10331,22 +10335,49 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 	return result, true
 }
 
-func matchClausePatternType(t typeResolver, chain *binding, clause *ast.BLangMatchClause, remainingType semtypes.SemType) (semtypes.SemType, bool) {
+// matchPatternTypes are the types a match pattern gives the values it is tested on. They differ for a structured
+// constant: a mutable value can match it without belonging to its type.
+type matchPatternTypes struct {
+	// accepted contains every value the pattern matches.
+	accepted semtypes.SemType
+	// covered contains only values the pattern matches.
+	covered semtypes.SemType
+	// shapes contains every value whose members are the ones the pattern matches, whether it is mutable or not. It
+	// tells whether the pattern can match at all.
+	shapes semtypes.SemType
+}
+
+func matchClausePatternTypes(t typeResolver, chain *binding, clause *ast.BLangMatchClause, remainingType, unmatchedShapes semtypes.SemType) (matchPatternTypes, bool) {
 	tyCtx := semtypes.ContextFrom(t.typeEnv())
-	acceptedTy := semtypes.Never
-	patternRemaining := remainingType
+	clauseTypes := matchPatternTypes{accepted: semtypes.Never, covered: semtypes.Never, shapes: semtypes.Never}
+	patternRemaining := unmatchedShapes
 	for i, pattern := range clause.Patterns {
-		patternTy, ok := resolveMatchPattern(t, chain, pattern, remainingType)
+		patternTypes, ok := resolveMatchPattern(t, chain, pattern, remainingType)
 		if !ok {
-			return semtypes.SemType{}, false
+			return matchPatternTypes{}, false
 		}
-		if i > 0 && semtypes.IsEmpty(tyCtx, semtypes.Intersect(patternTy, patternRemaining)) {
+		if i > 0 && semtypes.IsEmpty(tyCtx, semtypes.Intersect(patternTypes.shapes, patternRemaining)) {
 			t.semanticError("unmatchable match pattern", pattern.GetPosition())
 		}
-		patternRemaining = semtypes.Diff(patternRemaining, patternTy)
-		acceptedTy = semtypes.Union(acceptedTy, patternTy)
+		patternRemaining = semtypes.Diff(patternRemaining, patternTypes.shapes)
+		clauseTypes.accepted = semtypes.Union(clauseTypes.accepted, patternTypes.accepted)
+		clauseTypes.covered = semtypes.Union(clauseTypes.covered, patternTypes.covered)
+		clauseTypes.shapes = semtypes.Union(clauseTypes.shapes, patternTypes.shapes)
 	}
-	return acceptedTy, true
+	return clauseTypes, true
+}
+
+// constPatternTypes returns the types of the constant pattern expr, whose type is constTy. The pattern compares
+// with ==, which a mutable list or mapping satisfies when its members are equal to those of the constant. Such a
+// value does not have the type of the constant, which is immutable, and its members can change later, so its type is
+// not narrowed beyond the basic type (the read-only intersection of spec section 7.12).
+func constPatternTypes(t typeResolver, expr ast.BLangExpression, constTy semtypes.SemType) matchPatternTypes {
+	mutable := semtypes.Diff(semtypes.WidenToBasicTypes(constTy), semtypes.ValReadonly)
+	shapes := constTy
+	if constant, ok := constPatternSymbol(t, expr).(*model.ConstantValueSymbol); ok {
+		shapes = values.SemTypeForValue(constant.ConstantValue())
+	}
+	return matchPatternTypes{accepted: semtypes.Union(constTy, mutable), covered: constTy, shapes: shapes}
 }
 
 func resolveMatchGuard(t typeResolver, chain *binding, guard ast.BLangExpression) (expressionEffect, bool) {
@@ -10422,41 +10453,45 @@ func functionTypeTypedSignature(t typeResolver, chain *binding, fnType *ast.BLan
 	return model.TypedFunctionSignature{ParamTypes: paramTypes, ReturnType: returnType, RestParamType: restType, Flags: flags}, true
 }
 
-func isValidConstPatternExpr(t typeResolver, expr ast.BLangExpression) bool {
-	var ref model.SymbolRef
+// constPatternSymbol returns the symbol a constant pattern refers to, or nil for a literal.
+func constPatternSymbol(t typeResolver, expr ast.BLangExpression) model.Symbol {
 	switch e := expr.(type) {
 	case *ast.BLangVarRef:
-		ref = t.nodeSymbol(e)
+		return t.getSymbol(t.nodeSymbol(e))
 	case *ast.BLangConstRef:
-		ref = t.nodeSymbol(e)
+		return t.getSymbol(t.nodeSymbol(e))
 	default:
-		return true
+		return nil
 	}
-	sym := t.getSymbol(ref)
-	return sym != nil && sym.Kind() == model.SymbolKindConstant
 }
 
-func resolveMatchPattern(t typeResolver, chain *binding, pattern ast.BLangMatchPattern, expectedTy semtypes.SemType) (semtypes.SemType, bool) {
+func isValidConstPatternExpr(t typeResolver, expr ast.BLangExpression) bool {
+	sym := constPatternSymbol(t, expr)
+	return sym == nil || sym.Kind() == model.SymbolKindConstant
+}
+
+func resolveMatchPattern(t typeResolver, chain *binding, pattern ast.BLangMatchPattern, expectedTy semtypes.SemType) (matchPatternTypes, bool) {
 	switch p := pattern.(type) {
 	case *ast.BLangConstPattern:
 		tyResult, ok := resolveActionOrExpression(t, chain, p.Expr, expectedTy)
 		if !ok {
-			return semtypes.SemType{}, false
+			return matchPatternTypes{}, false
 		}
 		ty := tyResult.ty
 		if !isValidConstPatternExpr(t, p.Expr) {
 			t.semanticError("match pattern variable reference must refer to a constant", p.Expr.GetPosition())
-			return semtypes.SemType{}, false
+			return matchPatternTypes{}, false
 		}
-		p.SetAcceptedType(ty)
-		return ty, true
+		types := constPatternTypes(t, p.Expr, ty)
+		p.SetAcceptedType(types.accepted)
+		return types, true
 	case *ast.BLangWildCardMatchPattern:
 		ty := semtypes.Any
 		p.SetAcceptedType(ty)
-		return ty, true
+		return matchPatternTypes{accepted: ty, covered: ty, shapes: ty}, true
 	default:
 		t.internalError(fmt.Sprintf("unexpected match pattern type: %T", pattern), pattern.GetPosition())
-		return semtypes.Never, false
+		return matchPatternTypes{}, false
 	}
 }
 
