@@ -113,7 +113,7 @@ func (n *nodeBuilder) xmlNamespaceURI(value cst.Node) (uri string, ok bool) {
 		if !item.IsToken() {
 			return "", false
 		}
-		uri += expandXMLReferences(n.unit.Text(item), func(int, int) {})
+		uri += expandXMLReferences(n.unit.Text(item), normalizeAttributeSpace, func(int, int) {})
 	}
 	return uri, true
 }

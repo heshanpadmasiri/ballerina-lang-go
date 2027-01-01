@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: duplicate xml attribute '{u 1}b'
+  --> xml-attribute-namespace-white-space-e.bal:18:57
+   |
+18 |     xml _ = xml `<a xmlns:p="u 1" xmlns:q="u	1" p:b="1" q:b="2"/>`; // @error
+   |                                             	           ^^^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute '{u 1}b'
+  --> xml-attribute-namespace-white-space-e.bal:19:57
+   |
+19 |     xml _ = xml `<a xmlns:p="u 1" xmlns:q="u	1" p:b="1" q:b="2">${1}</a>`; // @error
+   |                                             	           ^^^^^^^

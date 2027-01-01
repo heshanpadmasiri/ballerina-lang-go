@@ -36,9 +36,10 @@ var xmlPredefinedEntities = map[string]rune{
 
 // decodeXMLReferences returns the text of an XML character data or attribute value token with its entity and
 // character references expanded, and reports each reference that is not well-formed. The token has no diagnostics.
-func (n *nodeBuilder) decodeXMLReferences(token cst.Node) string {
+// normalize changes the white space of the text between the references.
+func (n *nodeBuilder) decodeXMLReferences(token cst.Node, normalize func(string) string) string {
 	text := n.unit.Text(token)
-	return expandXMLReferences(text, func(start, end int) {
+	return expandXMLReferences(text, normalize, func(start, end int) {
 		tokenStart := n.unit.TextRange(token).StartOffset
 		pos := diagnostics.NewLocation(n.de(), n.unit.FileName(), tokenStart+start, tokenStart+end)
 		kind := "undefined xml entity"
@@ -51,21 +52,21 @@ func (n *nodeBuilder) decodeXMLReferences(token cst.Node) string {
 
 // expandXMLReferences replaces the entity and character references in the text by what they stand for (XML 1.0 §4.1,
 // §4.6). It keeps those that are not well-formed and calls invalid with their range. Each `&` in the text starts a
-// reference that ends at the next `;`.
-func expandXMLReferences(text string, invalid func(start, end int)) string {
+// reference that ends at the next `;`. normalize changes the text between the references.
+func expandXMLReferences(text string, normalize func(string) string, invalid func(start, end int)) string {
 	if strings.IndexByte(text, '&') < 0 {
-		return normalizeNewlines(text)
+		return normalize(text)
 	}
 	var b strings.Builder
 	b.Grow(len(text))
 	for i := 0; i < len(text); {
 		amp := strings.IndexByte(text[i:], '&')
 		if amp < 0 {
-			b.WriteString(normalizeNewlines(text[i:]))
+			b.WriteString(normalize(text[i:]))
 			break
 		}
 		amp += i
-		b.WriteString(normalizeNewlines(text[i:amp]))
+		b.WriteString(normalize(text[i:amp]))
 		end := amp + strings.IndexByte(text[amp:], ';') + 1
 		if r, ok := xmlReferenceValue(text[amp+1 : end-1]); ok {
 			b.WriteRune(r)

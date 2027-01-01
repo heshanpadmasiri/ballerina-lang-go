@@ -16,8 +16,7 @@
         (value-type (position 25:5 25:8) xml)) (expr
         (xml-element-literal (position 25:18 28:11) a
           (xml-attribute (position 25:21 26:3) b
-            (literal (position 25:23 26:3) c
-    d))
+            (literal (position 25:23 26:3) c d))
           (xml-text-literal (position 26:4 28:7) e
     f
     g)))))

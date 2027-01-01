@@ -4787,13 +4787,13 @@ func (n *nodeBuilder) flattenXMLTemplateContent(content cst.Node, kind ast.XMLTe
 
 type xmlTemplateYield = func(xmlTemplateToken, *xmlTemplateDiagnostic) bool
 
-func (n *nodeBuilder) yieldXMLTemplateText(token cst.Node, yield xmlTemplateYield) bool {
+func (n *nodeBuilder) yieldXMLTemplateText(token cst.Node, normalize func(string) string, yield xmlTemplateYield) bool {
 	if !n.expectSignificantToken(token) {
 		return yield(xmlTemplateToken{}, xmlTemplateFailure)
 	}
 	// The runtime XML parser expands the references; this only reports the ones that are not well-formed.
-	_ = n.decodeXMLReferences(token)
-	return yield(newXMLTemplateTextToken(n.multilineText(token)), nil)
+	_ = n.decodeXMLReferences(token, normalize)
+	return yield(newXMLTemplateTextToken(normalize(n.unit.Text(token))), nil)
 }
 
 // expectVerbatimNodes checks nodes that are copied verbatim (or rejected) rather than transformed: tokens,
@@ -4835,7 +4835,7 @@ func (n *nodeBuilder) flattenXMLTemplateNodeWithNamespace(
 ) bool {
 	switch x := node; cst.TypeOf(x.Kind()) {
 	case cst.TypeToken:
-		return n.yieldXMLTemplateText(x, yield)
+		return n.yieldXMLTemplateText(x, normalizeNewlines, yield)
 	case cst.TypeInterpolationNode:
 		expr, ok := n.transformInterpolation(x)
 		if !ok {
@@ -4846,7 +4846,7 @@ func (n *nodeBuilder) flattenXMLTemplateNodeWithNamespace(
 		if !n.expectNode(x) {
 			return yield(xmlTemplateToken{}, xmlTemplateFailure)
 		}
-		return n.yieldXMLTemplateText(cst.GetXMLTextContent(n.unit, x), yield)
+		return n.yieldXMLTemplateText(cst.GetXMLTextContent(n.unit, x), normalizeNewlines, yield)
 	case cst.TypeXMLElementNode:
 		return n.flattenXMLTemplateElement(x, namespaceInsertion, yield)
 	case cst.TypeXMLEmptyElementNode:
@@ -5108,7 +5108,7 @@ func (n *nodeBuilder) flattenXMLTemplateAttributeValue(
 			continue
 		}
 		if child.IsToken() {
-			if !n.yieldXMLTemplateText(child, yield) {
+			if !n.yieldXMLTemplateText(child, normalizeAttributeSpace, yield) {
 				return false
 			}
 			continue
@@ -5447,7 +5447,7 @@ func (n *nodeBuilder) transformXMLText(xMLTextNode cst.Node) (*ast.BLangXMLTextL
 	if !n.expectSignificantToken(content) {
 		return nil, false
 	}
-	text.Body = n.decodeXMLReferences(content)
+	text.Body = n.decodeXMLReferences(content, normalizeNewlines)
 	return text, true
 }
 
@@ -5490,7 +5490,7 @@ func (n *nodeBuilder) transformXMLAttributeValue(xMLAttributeValue cst.Node) (*a
 		if !n.expectSignificantToken(tok) {
 			return nil, false
 		}
-		b.WriteString(n.decodeXMLReferences(tok))
+		b.WriteString(n.decodeXMLReferences(tok, normalizeAttributeSpace))
 	}
 	if !n.expectToken(cst.GetXMLAttributeValueEndQuote(n.unit, xMLAttributeValue)) {
 		return nil, false
