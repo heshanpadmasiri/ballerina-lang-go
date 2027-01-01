@@ -1,0 +1,100 @@
+module $anon.. v 0.0.0;
+f(boolean,int|string) -> nil{
+  bb0 {
+    b ? bb1 : bb2;
+  }
+  bb1 {
+    %4 = x is string
+    %3 = %4;
+    GOTO bb3;
+  }
+  bb2 {
+    %5 = ConstantLoad true
+    %3 = %5;
+    GOTO bb3;
+  }
+  bb3 {
+    %6 = %3;
+    %7 = println(%6) -> bb4;
+  }
+  bb4 {
+    b ? bb5 : bb6;
+  }
+  bb5 {
+    %9 = x is boolean|string
+    %8 = %9;
+    GOTO bb7;
+  }
+  bb6 {
+    %10 = x is int
+    %8 = %10;
+    GOTO bb7;
+  }
+  bb7 {
+    %11 = %8;
+    %12 = println(%11) -> bb8;
+  }
+  bb8 {
+    return;
+  }
+}
+g(any,boolean) -> nil{
+  bb0 {
+    b ? bb1 : bb2;
+  }
+  bb1 {
+    %4 = x is function
+    %3 = %4;
+    GOTO bb3;
+  }
+  bb2 {
+    %5 = ConstantLoad true
+    %3 = %5;
+    GOTO bb3;
+  }
+  bb3 {
+    %6 = %3;
+    %7 = println(%6) -> bb4;
+  }
+  bb4 {
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad true
+    %2 = %1;
+    %3 = ConstantLoad 1
+    %4 = %3;
+    %5 = f(%2,%4) -> bb1;
+  }
+  bb1 {
+    %6 = ConstantLoad true
+    %7 = %6;
+    %8 = ConstantLoad a
+    %9 = f(%7,%8) -> bb2;
+  }
+  bb2 {
+    %10 = ConstantLoad false
+    %11 = %10;
+    %12 = ConstantLoad 1
+    %13 = %12;
+    %14 = f(%11,%13) -> bb3;
+  }
+  bb3 {
+    %15 = fp $anon/.:f
+    %16 = ConstantLoad true
+    %17 = %16;
+    %18 = g(%15,%17) -> bb4;
+  }
+  bb4 {
+    %19 = ConstantLoad 1
+    %20 = %19;
+    %21 = ConstantLoad true
+    %22 = %21;
+    %23 = g(%20,%22) -> bb5;
+  }
+  bb5 {
+    return;
+  }
+}

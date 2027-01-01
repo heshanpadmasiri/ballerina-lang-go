@@ -314,6 +314,8 @@ type ballerinaParser struct {
 	xmlParser           *xmlParser
 	documentationLexer  *documentationLexer
 	documentationParser *documentationParser
+	// openConditionals has the offset of the `?` of each conditional expression whose `:` is still to come.
+	openConditionals []int
 }
 
 func newBallerinaParserFromTokenReader(tokenReader *tokenReader) ballerinaParser {
@@ -2484,6 +2486,9 @@ func (b *ballerinaParser) parseQualifiedIdentWithTransactionPrefix(context commo
 
 func (b *ballerinaParser) parseQualifiedTypeRefOrTypeDesc(qualifiers []build.TransientNode, isInConditionalExpr bool) build.TransientNode {
 	preDeclaredPrefix := b.consume()
+	if b.isConditionalColon(preDeclaredPrefix) {
+		return b.parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix, qualifiers)
+	}
 	nextNextToken := b.getNextNextToken()
 	if (preDeclaredPrefix.Kind() == cst.TRANSACTION_KEYWORD) || (nextNextToken.Kind() == cst.IDENTIFIER_TOKEN) {
 		b.reportInvalidQualifierList(qualifiers)
@@ -2522,6 +2527,9 @@ func (b *ballerinaParser) parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix 
 	case cst.OBJECT_KEYWORD:
 		objectTypeQualifiers := b.createObjectTypeQualNodeList(qualifiers)
 		return b.parseObjectTypeDescriptor(preDeclaredPrefix, objectTypeQualifiers)
+	case cst.FUNCTION_KEYWORD:
+		nodes := b.createFuncTypeQualNodeList(qualifiers, preDeclaredPrefix, false)
+		return b.builder.CreateFunctionTypeDescriptorNode(nodes[0], nodes[1], build.TransientNode{})
 	case cst.STREAM_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
 		return b.parseStreamTypeDescriptor(preDeclaredPrefix)
@@ -2533,6 +2541,7 @@ func (b *ballerinaParser) parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix 
 			b.reportInvalidQualifierList(qualifiers)
 			return b.parseParameterizedTypeDescriptor(preDeclaredPrefix)
 		}
+		b.reportInvalidQualifierList(qualifiers)
 		return b.createBuiltinSimpleNameReference(preDeclaredPrefix)
 	}
 }
@@ -3371,7 +3380,8 @@ func (b *ballerinaParser) parseQualifiedIdentifierNode(identifier build.Transien
 	if nextToken.Kind() != cst.COLON_TOKEN {
 		return b.builder.CreateSimpleNameReferenceNode(identifier)
 	}
-	if isInConditionalExpr && (b.hasTrailingMinutiae(identifier) || b.hasTrailingMinutiae(nextToken)) {
+	isInConditionalExpr = isInConditionalExpr || len(b.openConditionals) > 0
+	if isInConditionalExpr && b.isConditionalColon(identifier) {
 		return b.getSimpleNameRefNode(identifier)
 	}
 	nextNextToken := b.peekN(2)
@@ -3389,9 +3399,6 @@ func (b *ballerinaParser) parseQualifiedIdentifierNode(identifier build.Transien
 			mapKeyword := b.consume()
 			refName := b.builder.WithoutDiagnostics(b.builder.Rekind(mapKeyword, cst.IDENTIFIER_TOKEN))
 			return b.createQualifiedNameReferenceNode(identifier, colon, refName)
-		}
-		if isInConditionalExpr {
-			return b.getSimpleNameRefNode(identifier)
 		}
 		colon := b.consume()
 		varOrFuncName := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
@@ -9984,6 +9991,7 @@ func (b *ballerinaParser) parseOptionalChainingToken() build.TransientNode {
 
 func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode, isInConditionalExpr bool) build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION)
+	b.openConditionals = append(b.openConditionals, b.builder.TextRange(b.peek()).StartOffset)
 	questionMark := b.parseQuestionMark()
 	middleExpr := b.parseExpressionWithConditional(operatorPrecedenceAnonFuncOrLet, true, false, true)
 	if b.peek().Kind() != cst.COLON_TOKEN {
@@ -9994,7 +10002,7 @@ func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode
 			if rightMostQNameRef.IsPresent() {
 				middleExpr = b.generateConditionalExprForRightMost(b.builder.ConditionalExpressionLhsExpression(innerConditionalExpr),
 					b.builder.ConditionalExpressionQuestionMarkToken(innerConditionalExpr), innerMiddleExpr, rightMostQNameRef)
-				b.endContext()
+				b.endConditional()
 				return b.builder.CreateConditionalExpressionNode(lhsExpr, questionMark, middleExpr,
 					b.builder.ConditionalExpressionColonToken(innerConditionalExpr), b.builder.ConditionalExpressionEndExpression(innerConditionalExpr))
 			}
@@ -10002,23 +10010,28 @@ func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode
 			if leftMostQNameRef.IsPresent() {
 				middleExpr = b.generateConditionalExprForLeftMost(b.builder.ConditionalExpressionLhsExpression(innerConditionalExpr),
 					b.builder.ConditionalExpressionQuestionMarkToken(innerConditionalExpr), innerMiddleExpr, leftMostQNameRef)
-				b.endContext()
+				b.endConditional()
 				return b.builder.CreateConditionalExpressionNode(lhsExpr, questionMark, middleExpr,
 					b.builder.ConditionalExpressionColonToken(innerConditionalExpr), b.builder.ConditionalExpressionEndExpression(innerConditionalExpr))
 			}
 		}
 		rightMostQNameRef := b.getQualifiedNameRefNode(middleExpr, false)
 		if rightMostQNameRef.IsPresent() {
-			b.endContext()
+			b.endConditional()
 			return b.generateConditionalExprForRightMost(lhsExpr, questionMark, middleExpr, rightMostQNameRef)
 		}
 		leftMostQNameRef := b.getQualifiedNameRefNode(middleExpr, true)
 		if leftMostQNameRef.IsPresent() {
-			b.endContext()
+			b.endConditional()
 			return b.generateConditionalExprForLeftMost(lhsExpr, questionMark, middleExpr, leftMostQNameRef)
 		}
 	}
 	return b.parseConditionalExprRhs(lhsExpr, questionMark, middleExpr, isInConditionalExpr)
+}
+
+func (b *ballerinaParser) endConditional() {
+	b.endContext()
+	b.openConditionals = b.openConditionals[:len(b.openConditionals)-1]
 }
 
 func (b *ballerinaParser) generateConditionalExprForRightMost(lhsExpr build.TransientNode, questionMark build.TransientNode, middleExpr build.TransientNode, rightMostQualifiedNameRef build.TransientNode) build.TransientNode {
@@ -10049,7 +10062,7 @@ func (b *ballerinaParser) generateConditionalExprForLeftMost(lhsExpr build.Trans
 
 func (b *ballerinaParser) parseConditionalExprRhs(lhsExpr build.TransientNode, questionMark build.TransientNode, middleExpr build.TransientNode, isInConditionalExpr bool) build.TransientNode {
 	colon := b.parseColon()
-	b.endContext()
+	b.endConditional()
 	endExpr := b.parseExpressionWithConditional(operatorPrecedenceAnonFuncOrLet, true, false,
 		isInConditionalExpr)
 	return b.builder.CreateConditionalExpressionNode(lhsExpr, questionMark, middleExpr, colon, endExpr)
