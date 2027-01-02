@@ -288,7 +288,7 @@ func lookupSelectedResourceMethod(ctx *extern.Context, receiver *values.Object, 
 		return handle
 	}
 	panic(fmt.Sprintf("internal error: object of type %s has no resource method %s",
-		semtypes.ToString(ctx.TypeCtx(), receiver.Type), call.MemberName))
+		semtypes.ToString(ctx.TypeCtx(), receiver.Type()), call.MemberName))
 }
 
 func resourceFnCandidates(ctx *extern.Context, receiver *values.Object, methodName string, pathVals []values.BalValue) []*values.ResourceEntry {

@@ -20,29 +20,13 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
-	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
-
-// ClassTemplate holds the per-class data that is identical for every instance
-// of a class and never mutated after construction: the method-key map and the
-// resource table. It is computed once when a class is registered and shared by
-// reference across all instances, so object creation only allocates the
-// per-instance field map. FieldCount pre-sizes that map. IsReadonly marks a
-// readonly class, whose fields may only be stored by the class's init method.
-type ClassTemplate struct {
-	Type        semtypes.SemType
-	MethodKeys  map[string]string
-	RTable      map[string][]values.ResourceEntry
-	Annotations values.AnnotationValues
-	FieldCount  int
-	IsReadonly  bool
-}
 
 type Registry struct {
 	birFunctions        map[string]*bir.BIRFunction
 	functionDescriptors map[string]*bir.BIRFunction
-	classTemplates      map[string]*ClassTemplate
+	classes             map[string]*values.ClassDef
 	nativeFunctions     map[string]*ExternFunction
 	runtimeBuiltins     map[string]extern.NativeFunc
 	modules             map[string]*BIRModule
@@ -52,16 +36,15 @@ func NewRegistry(builtins map[string]extern.NativeFunc) *Registry {
 	return &Registry{
 		birFunctions:        make(map[string]*bir.BIRFunction),
 		functionDescriptors: make(map[string]*bir.BIRFunction),
-		classTemplates:      make(map[string]*ClassTemplate),
+		classes:             make(map[string]*values.ClassDef),
 		nativeFunctions:     make(map[string]*ExternFunction),
 		runtimeBuiltins:     builtins,
 		modules:             make(map[string]*BIRModule),
 	}
 }
 
-// buildClassTemplate converts a class definition's methods, resources, and
-// annotations into the shared, read-only form used by every instance.
-func buildClassTemplate(def *bir.BIRClassDef) *ClassTemplate {
+// buildClass converts a class definition's methods, resources, and annotations into the form that its objects share.
+func buildClass(def *bir.BIRClassDef) *values.ClassDef {
 	methodKeys := make(map[string]string, len(def.VTable))
 	for methodName, method := range def.VTable {
 		methodKeys[methodName] = method.FunctionLookupKey
@@ -83,18 +66,7 @@ func buildClassTemplate(def *bir.BIRClassDef) *ClassTemplate {
 		}
 		rtable[methodName] = copied
 	}
-	annotations := def.Annotations
-	if annotations == nil {
-		annotations = values.NewAnnotationValues()
-	}
-	return &ClassTemplate{
-		Type:        def.Type,
-		MethodKeys:  methodKeys,
-		RTable:      rtable,
-		Annotations: annotations,
-		FieldCount:  len(def.Fields),
-		IsReadonly:  def.IsReadonly,
-	}
+	return values.NewClassDef(def.Type, methodKeys, rtable, def.Annotations, def.IsReadonly)
 }
 
 func moduleKey(pkgId *model.PackageID) string {
@@ -109,7 +81,7 @@ func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule 
 		}
 		for i := range m.Pkg.ClassDefs {
 			classDef := &m.Pkg.ClassDefs[i]
-			r.classTemplates[classDef.LookupKey] = buildClassTemplate(classDef)
+			r.classes[classDef.LookupKey] = buildClass(classDef)
 			for _, fn := range classDef.VTable {
 				r.registerFunctionDescriptor(fn)
 			}
@@ -152,10 +124,9 @@ func (r *Registry) RegisterExternFunction(orgName string, moduleName string, fun
 	r.nativeFunctions[funcName] = externFn
 }
 
-// GetClassTemplate returns the shared, precomputed method/resource tables for a
-// class, or nil if there is none. The returned maps are read-only and shared across every instance.
-func (r *Registry) GetClassTemplate(lookupKey string) *ClassTemplate {
-	return r.classTemplates[lookupKey]
+// Class returns the class with a lookup key, or nil if there is none.
+func (r *Registry) Class(lookupKey string) *values.ClassDef {
+	return r.classes[lookupKey]
 }
 
 func (r *Registry) GetBIRFunction(funcName string) *bir.BIRFunction {

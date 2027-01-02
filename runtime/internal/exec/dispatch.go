@@ -60,11 +60,11 @@ func LookupFunction(env *extern.Env, org, module, name string) (any, bool) {
 // NewObject creates an object of a class without running its init method.
 func NewObject(ctx *extern.Context, org, module, class string, fields map[string]values.BalValue) *values.Object {
 	key := org + "/" + module + ":" + class
-	tmpl := ctx.Env.Registry.(*modules.Registry).GetClassTemplate(key)
-	if tmpl == nil {
+	definition := ctx.Env.Registry.(*modules.Registry).Class(key)
+	if definition == nil {
 		panic("class not found: " + key)
 	}
-	return values.NewObject(tmpl.Type, fields, tmpl.MethodKeys, tmpl.RTable, tmpl.Annotations, tmpl.IsReadonly)
+	return values.NewObject(definition, fields)
 }
 
 // LookupResourceMethod resolves a resource method named resourceMethodName

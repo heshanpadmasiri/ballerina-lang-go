@@ -190,7 +190,7 @@ func SemTypeForValue(v BalValue) semtypes.SemType {
 	case *Function:
 		return v.Type
 	case *Object:
-		return v.Type
+		return v.Type()
 	case *Stream:
 		return v.Type
 	case *Future:

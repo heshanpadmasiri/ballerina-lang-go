@@ -133,13 +133,8 @@ func execNewError(ctx *extern.Context, newError *bir.NewError, frame *Frame) {
 }
 
 func execNewObject(ctx *extern.Context, newObject *bir.NewObject, frame *Frame) {
-	// The method-key and resource tables are identical for every instance of a
-	// class and never mutated after construction, so they are precomputed once
-	// per class and shared by reference (see modules.ClassTemplate). Only the
-	// per-instance field map is allocated here.
-	tmpl := ctx.Env.Registry.(*modules.Registry).GetClassTemplate(newObject.ClassDefRef)
-	fieldValues := make(map[string]values.BalValue, tmpl.FieldCount)
-	obj := values.NewObject(tmpl.Type, fieldValues, tmpl.MethodKeys, tmpl.RTable, tmpl.Annotations, tmpl.IsReadonly)
+	class := ctx.Env.Registry.(*modules.Registry).Class(newObject.ClassDefRef)
+	obj := values.NewObject(class, nil)
 	setOperandValue(ctx, newObject.GetLhsOperand(), frame, obj)
 }
 
@@ -311,7 +306,7 @@ func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *
 		return
 	}
 	fn := &values.Function{
-		Type:      semtypes.MethodValueType(ctx.TypeCtx(), obj.Type, load.Name),
+		Type:      semtypes.MethodValueType(ctx.TypeCtx(), obj.Type(), load.Name),
 		LookupKey: lookupKey,
 		Receiver:  obj,
 	}
