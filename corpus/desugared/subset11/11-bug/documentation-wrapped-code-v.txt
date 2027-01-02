@@ -1,0 +1,13 @@
+(package (position unknown)
+  (import-package (position 18:1 18:21) ballerina (position 18:8 18:18) io (position 18:18 18:20) (as io (position 18:18 18:20)))
+  (function (position 22:1 24:2) main (position 22:17 22:21)
+    (md-doc (position 20:1 21:22)
+      (doc-lines
+        (md-doc-line (position 20:1 21:22) "Prints the `private
+# key` of the client."))) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 22:24 24:2)
+      (expression-stmt (position 23:5 23:22)
+        (invocation (position 23:5 23:21) io (position 23:5 23:7) println (position 23:8 23:15) (
+          (literal (position 23:16 23:20) ok)))))))
