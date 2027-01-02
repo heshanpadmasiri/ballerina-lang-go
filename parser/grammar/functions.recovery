@@ -1,0 +1,314 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Function definitions, method declarations, anonymous functions and function type descriptors, with their
+# parameters, return types and bodies. compiler-tools/recovery-gen/README.md describes the format.
+
+# Tokens
+
+token FUNCTION_KEYWORD           = keyword FUNCTION_KEYWORD ;
+token RETURNS_KEYWORD            = keyword RETURNS_KEYWORD ;
+token EXTERNAL_KEYWORD           = keyword EXTERNAL_KEYWORD ;
+token FUNC_NAME                  = IDENTIFIER_TOKEN ;
+token VARIABLE_NAME              = IDENTIFIER_TOKEN ;
+token FUNC_DEF_FIRST_QUALIFIER   = ISOLATED_KEYWORD | TRANSACTIONAL_KEYWORD insert FUNCTION_KEYWORD ;
+token FUNC_DEF_SECOND_QUALIFIER  = ISOLATED_KEYWORD | TRANSACTIONAL_KEYWORD insert FUNCTION_KEYWORD ;
+token FUNC_TYPE_FIRST_QUALIFIER  = ISOLATED_KEYWORD | TRANSACTIONAL_KEYWORD insert FUNCTION_KEYWORD ;
+token FUNC_TYPE_SECOND_QUALIFIER = ISOLATED_KEYWORD | TRANSACTIONAL_KEYWORD insert FUNCTION_KEYWORD ;
+token OPEN_PARENTHESIS           = OPEN_PAREN_TOKEN ;
+token CLOSE_PARENTHESIS          = CLOSE_PAREN_TOKEN ;
+token OPEN_BRACE                 = OPEN_BRACE_TOKEN ;
+token CLOSE_BRACE                = CLOSE_BRACE_TOKEN ;
+token COMMA                      = COMMA_TOKEN ;
+token SEMICOLON                  = SEMICOLON_TOKEN ;
+token ASSIGN_OP                  = EQUAL_TOKEN ;
+token ELLIPSIS                   = ELLIPSIS_TOKEN ;
+token ASTERISK                   = ASTERISK_TOKEN ;
+token AT                         = AT_TOKEN ;
+token EXPR_FUNC_BODY_START       = RIGHT_DOUBLE_ARROW_TOKEN ;
+token INFERRED_TYPEDESC_DEFAULT_START_LT = LT_TOKEN ;
+token INFERRED_TYPEDESC_DEFAULT_END_GT   = GT_TOKEN ;
+
+# Where recovery makes up a token without a search, such as at the end of the file
+
+complete FUNC_DEF              = FUNCTION_KEYWORD ;
+complete FUNC_DEF_OR_FUNC_TYPE = FUNCTION_KEYWORD ;
+complete FUNC_TYPE_DESC        = FUNCTION_KEYWORD ;
+complete REQUIRED_PARAM        = IDENTIFIER_TOKEN ;
+complete DEFAULTABLE_PARAM     = IDENTIFIER_TOKEN ;
+complete REST_PARAM            = IDENTIFIER_TOKEN ;
+complete AFTER_PARAMETER_TYPE  = IDENTIFIER_TOKEN ;
+complete EXTERNAL_FUNC_BODY    = EQUAL_TOKEN ;
+complete FUNC_BODY_BLOCK       = OPEN_BRACE_TOKEN ;
+complete EXPRESSION_RHS        = PLUS_TOKEN ;
+complete FUNC_DEF_WITHOUT_FIRST_QUALIFIER => FUNC_DEF_OR_FUNC_TYPE ;
+
+# How an expression can continue
+
+choices in-list-expression-continues =
+    ! => BINARY_OPERATOR | => DOT | => ANNOT_CHAINING_TOKEN | => OPTIONAL_CHAINING_TOKEN
+  | => CONDITIONAL_EXPRESSION | => XML_NAVIGATE_EXPR | => MEMBER_ACCESS_KEY_EXPR ;
+
+choices statement-expression-continues =
+    ! => BINARY_OPERATOR | => IS_KEYWORD | => DOT | => ANNOT_CHAINING_TOKEN | => OPTIONAL_CHAINING_TOKEN
+  | => CONDITIONAL_EXPRESSION | => XML_NAVIGATE_EXPR | => MEMBER_ACCESS_KEY_EXPR | => RIGHT_ARROW
+  | => SYNC_SEND_TOKEN ;
+
+# Annotations
+
+fragment annotations =
+    ANNOTATIONS{ AT ANNOT_REFERENCE... ANNOTATION_END when( AT_TOKEN: => AT | else: ) } ;
+
+# Parameters
+
+fragment param-list =
+    push PARAM_LIST{ PARAM_LIST( CLOSE_PARENTHESIS | => REQUIRED_PARAM ) } ;
+
+# These are not part of param-list because a parameter can be on the context stack twice: the parser leaves it
+# there if it asks for recovery at the start of the next one.
+under * =
+    REQUIRED_PARAM{ param-type( parameter-start ) required-param-end } ;
+
+under * =
+    DEFAULTABLE_PARAM{ param-type( parameter-start ) defaultable-param-end } ;
+
+under * =
+    REST_PARAM{ param-type rest-param-end } ;
+
+fragment end-of-params =
+    CLOSE_PARENTHESIS <end> <end> => FUNC_OPTIONAL_RETURNS ;
+
+fragment param-type($entry) =
+    PARAM_START( | annotations )
+    $entry
+    TYPE_DESC_IN_PARAM{ TYPE_DESCRIPTOR... END_OF_TYPE_DESC }
+    AFTER_PARAMETER_TYPE ;
+
+# The parser asks for recovery at PARAMETER_START, the search goes through PARAM_START. Only the first knows
+# the `*` of an included record parameter.
+fragment parameter-start =
+    entry( PARAMETER_START( PARAMETER_START_WITHOUT_ANNOTATION( | ASTERISK ) | annotations ) ) ;
+
+fragment required-param-end =
+    optional-name-in-func-type(
+        PARAM_RHS(
+            VARIABLE_NAME entry( PARAMETER_NAME_RHS )
+            REQUIRED_PARAM_NAME_RHS( next-param-or-end | default-value )
+          | turns-into-rest-param
+        )
+    ) ;
+
+fragment defaultable-param-end =
+    optional-name-in-func-type(
+        PARAM_RHS( VARIABLE_NAME entry( PARAMETER_NAME_RHS ) default-value | turns-into-rest-param )
+        entry( next-param-or-end )
+    ) ;
+
+fragment rest-param-end =
+    ELLIPSIS VARIABLE_NAME next-param-or-end ;
+
+fragment turns-into-rest-param =
+    REST_PARAM_RHS <switch REST_PARAM> rest-param-end ;
+
+fragment next-param-or-end =
+    PARAM_END( COMMA again | ! end-of-params ) ;
+
+# A function type descriptor anywhere on the context stack makes the name optional, also for the parameters
+# of an anonymous function inside it.
+fragment optional-name-in-func-type($named) =
+    when( @insideFuncTypeDesc: FUNC_TYPE_PARAM_RHS( next-param-or-end | $named ) | else: $named ) ;
+
+fragment default-value =
+    ASSIGN_OP
+    EXPR_START_OR_INFERRED_TYPEDESC_DEFAULT_START(
+        EXPRESSION... EXPRESSION_RHS( end-of-params | in-list-expression-continues | COMMA again )
+      | INFERRED_TYPEDESC_DEFAULT_START_LT INFERRED_TYPEDESC_DEFAULT_END_GT
+        END_OF_PARAMS_OR_NEXT_PARAM_START( end-of-params | COMMA again )
+    ) ;
+
+# Signatures and bodies
+
+fragment signature =
+    OPEN_PARENTHESIS param-list
+    FUNC_OPTIONAL_RETURNS( RETURNS_KEYWORD return-type | ) ;
+
+fragment return-type =
+    TYPE_DESC_IN_RETURN_TYPE_DESC{ TYPE_DESCRIPTOR... END_OF_TYPE_DESC } ;
+
+fragment block-body =
+    FUNC_BODY_BLOCK{ OPEN_BRACE STATEMENT... CLOSE_BRACE } ;
+
+under * =
+    EXTERNAL_FUNC_BODY{
+        ASSIGN_OP EXTERNAL_FUNC_BODY_OPTIONAL_ANNOTS( annotations | ! ) EXTERNAL_KEYWORD SEMICOLON <end> after SEMICOLON
+    } ;
+
+fragment func-body =
+    FUNC_BODY( block-body after-definition | => EXTERNAL_FUNC_BODY ) ;
+
+fragment anon-func-body =
+    ANON_FUNC_BODY(
+        block-body
+      | ! EXPLICIT_ANON_FUNC_EXPR_BODY_START <end> EXPR_FUNC_BODY_START => EXPRESSION
+    ) ;
+
+# What comes after a definition
+
+# After an error, the search and the parser can be in a function definition inside another one that they have not
+# left. FUNC_DEF is even on the stack twice for the same definition if the parser asks for recovery at its start.
+# At the end they leave all of them.
+fragment after-definition =
+    <leave FUNC_DEF FUNC_DEF_OR_FUNC_TYPE>
+    when(
+        in COMP_UNIT:                      => OPTIONAL_TOP_LEVEL_SEMICOLON
+      | in CLASS_MEMBER, OBJECT_TYPE_MEMBER: => CLASS_MEMBER_OR_OBJECT_MEMBER_START
+      | in OBJECT_CONSTRUCTOR_MEMBER:      => OBJECT_CONSTRUCTOR_MEMBER_START
+      | else:                              <end> => EXPRESSION_RHS
+    ) ;
+
+fragment after-definition-semicolon =
+    <end> when( EOF_TOKEN: => EOF | else: after SEMICOLON ) ;
+
+# Function definitions and method declarations
+
+under * =
+    func-def( body: func-body ) ;
+
+under CLASS_MEMBER =
+    func-def( after-name: resource-path, body: func-body ) ;
+
+under OBJECT_CONSTRUCTOR_MEMBER =
+    func-def( after-name: resource-path, body: func-body ) ;
+
+# A method declaration in an object type has no body.
+under OBJECT_TYPE_MEMBER =
+    func-def( body: SEMICOLON after-definition-semicolon ) ;
+
+fragment func-def($after-name, $body) =
+    FUNC_DEF{
+        FUNC_DEF_START( FUNCTION_KEYWORD | FUNC_DEF_FIRST_QUALIFIER func-def-second-qualifier )
+        FUNC_NAME $after-name
+        signature
+        $body
+        # Only the parser gets to the body `=> expression;`, the search does not try it.
+        entry(
+            EXPR_FUNC_BODY_START EXPRESSION...
+            EXPRESSION_RHS( SEMICOLON after-definition-semicolon | statement-expression-continues )
+        )
+    } ;
+
+fragment func-def-second-qualifier =
+    FUNC_DEF_WITHOUT_FIRST_QUALIFIER( FUNCTION_KEYWORD | FUNC_DEF_SECOND_QUALIFIER FUNCTION_KEYWORD ) ;
+
+fragment resource-path =
+    OPTIONAL_RELATIVE_PATH( | RELATIVE_RESOURCE_PATH... ) ;
+
+# The parser can ask about a rest parameter after it has left the parameter list. The closing parenthesis then
+# ends the function definition too.
+under * =
+    entry( FUNC_OPTIONAL_RETURNS( => RETURNS_KEYWORD | => FUNC_BODY_OR_TYPE_DESC_RHS ) ) ;
+
+under * =
+    entry( block-body after-definition ) ;
+
+# `function` starts a definition, or a variable or field of a function type
+
+under * =
+    func-def-or-func-type( start-type: <start VAR_DECL_STMT> <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> ) ;
+
+under CLASS_MEMBER =
+    func-def-or-func-type( after-name: resource-path, start-type: <start TYPE_DESC_BEFORE_IDENTIFIER> ) ;
+
+under OBJECT_CONSTRUCTOR_MEMBER =
+    func-def-or-func-type( after-name: resource-path, start-type: <start TYPE_DESC_BEFORE_IDENTIFIER> ) ;
+
+under OBJECT_TYPE_MEMBER =
+    func-def-or-func-type( start-type: <start TYPE_DESC_BEFORE_IDENTIFIER> ) ;
+
+fragment func-def-or-func-type($after-name, $start-type) =
+    FUNC_DEF_OR_FUNC_TYPE{
+        FUNCTION_KEYWORD
+        FUNCTION_KEYWORD_RHS(
+            FUNC_NAME $after-name
+            entry(
+                FUNC_DEF_OR_TYPE_DESC_RHS(
+                  | RELATIVE_RESOURCE_PATH...
+                  | ! SEMICOLON after-definition-semicolon
+                  | ASSIGN_OP <switch VAR_DECL_STMT> => EXPRESSION
+                )
+            )
+            signature
+            FUNC_BODY_OR_TYPE_DESC_RHS(
+                func-body
+              | MODULE_LEVEL_AMBIGUOUS_FUNC_TYPE_DESC_RHS
+                <end> <start VAR_DECL_STMT> <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> => TYPE_DESC_RHS
+            )
+          | ! FUNC_TYPE_FUNC_KEYWORD_RHS <end> $start-type <start FUNC_TYPE_DESC> => FUNC_TYPE_FUNC_KEYWORD_RHS_START
+        )
+    } ;
+
+# A client resource access action has a method name that recovery takes for the name of a function.
+under * =
+    entry( FUNC_NAME => OPEN_PARENTHESIS ) ;
+
+# Anonymous functions and function type descriptors
+
+under * =
+    ANON_FUNC_EXPRESSION{
+        ANON_FUNC_EXPRESSION_START( FUNCTION_KEYWORD | func-type-qualifiers )
+        signature
+        anon-func-body
+    }
+    => EXPRESSION_RHS ;
+
+under * =
+    FUNC_TYPE_DESC{
+        FUNC_TYPE_DESC_START( FUNCTION_KEYWORD | func-type-qualifiers )
+        FUNC_TYPE_FUNC_KEYWORD_RHS_START(
+            FUNC_TYPE_DESC_END
+          | OPEN_PARENTHESIS param-list
+            FUNC_OPTIONAL_RETURNS( RETURNS_KEYWORD return-type | FUNC_TYPE_DESC_END )
+        )
+    }
+    => TYPE_DESC_RHS ;
+
+# `function (` at the start of a statement begins an anonymous function or the type of a variable.
+under * =
+    push FUNC_TYPE_DESC_OR_ANON_FUNC{
+        signature
+        FUNC_TYPE_DESC_RHS_OR_ANON_FUNC_BODY(
+            anon-func-body
+          | STMT_LEVEL_AMBIGUOUS_FUNC_TYPE_DESC_RHS
+            <end>
+            when(
+                @inTypeDesc: => TYPE_DESC_RHS
+              | else:        <switch VAR_DECL_STMT> <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> => TYPE_DESC_RHS
+            )
+        )
+    }
+    => EXPRESSION_RHS ;
+
+fragment func-type-qualifiers =
+    FUNC_TYPE_FIRST_QUALIFIER
+    FUNC_TYPE_DESC_START_WITHOUT_FIRST_QUAL( FUNCTION_KEYWORD | FUNC_TYPE_SECOND_QUALIFIER FUNCTION_KEYWORD ) ;
+
+# A named worker has a return type as well.
+under NAMED_WORKER_DECL =
+    entry( RETURNS_KEYWORD return-type => BLOCK_STMT ) ;
+
+# error_handler.go still says what comes after these contexts in the rest of the language. The tokens above hold
+# there too.
+shared OPEN_PARENTHESIS CLOSE_PARENTHESIS OPEN_BRACE CLOSE_BRACE COMMA SEMICOLON ASSIGN_OP ELLIPSIS ASTERISK
+       VARIABLE_NAME ANNOTATIONS ANNOTATION_END END_OF_TYPE_DESC EXPRESSION_RHS ;

@@ -1,0 +1,59 @@
+-- function-type-in-list-e.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+public function main() {
+    [function (int a) returns , string] v = g(); // @error
+    [function (;), string] w = g(); // @error
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 21:1) main (position 17:17 17:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:24 21:1)
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) v (position 18:41 18:43) (type
+          (tuple-type (position 18:1 18:41)
+            (member (position 18:6 18:31)
+              (function-type (position 18:6 18:31) (
+                (function-type-param (position 18:16 18:21) a (position 18:20 18:21)
+                  (value-type (position 18:16 18:20) int))) (
+                (bad-type simple-reference (position 18:31 18:31)))))
+            (member (position 18:33 18:39)
+              (value-type (position 18:33 18:39) string)))) (expr
+          (invocation (position 18:45 18:48) g (position 18:45 18:46) ()))))
+      (var-def (position 19:1 20:1)
+        (variable (position 19:1 20:1) w (position 19:28 19:30) (type
+          (tuple-type (position 19:1 19:28)
+            (member (position 19:6 19:18)
+              (bad-type function (position 19:6 19:18) (tokens ("function" 19:6 19:14) ("(" 19:15 19:16) (")" 19:17 19:18))))
+            (member (position 19:20 19:26)
+              (value-type (position 19:20 19:26) string)))) (expr
+          (invocation (position 19:32 19:35) g (position 19:32 19:33) ())))))))
+-- stderr --
+error[SYNTAX_ERROR]: invalid token
+  --> function-type-in-list-e.bal:19:16
+   |
+19 |     [function (;), string] w = g(); // @error
+   |                ^^
+
+error[SYNTAX_ERROR]: missing type desc
+  --> function-type-in-list-e.bal:18:31
+   |
+18 |     [function (int a) returns , string] v = g(); // @error
+   |

@@ -17,6 +17,8 @@
 // Package compilerpluginregistry registers compiler plugins linked into the compiler.
 package compilerpluginregistry
 
+//go:generate go run ../compiler-tools/plugin-gen -root .. -output compilerpluginregistry/plugins.go
+
 import "github.com/ballerina-nutcracker/ballerina/compilerplugin"
 
 // Register adds a linked compiler plugin implementation to the compiler registry.
