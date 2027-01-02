@@ -35,7 +35,7 @@ main() -> nil{
   }
   bb6 {
     %11 = current;
-    %12 = println(%11) -> bb10;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb10;
   }
   bb7 {
     %3 = ConstantLoad <nil>

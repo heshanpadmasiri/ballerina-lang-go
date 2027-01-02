@@ -31,30 +31,30 @@ main() -> nil{
     %28 = %27;
     %29 = ConstantLoad 42
     %30 = %29;
-    %31 = exactEq(%28,%30) -> bb1;
+    %31 = invoke-direct $anon/.:exactEq(%28,%30) -> bb1;
   }
   bb1 {
-    %32 = println(%31) -> bb2;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb2;
   }
   bb2 {
     %33 = ConstantLoad 1
     %34 = %33;
     %35 = ConstantLoad 2
     %36 = %35;
-    %37 = exactEq(%34,%36) -> bb3;
+    %37 = invoke-direct $anon/.:exactEq(%34,%36) -> bb3;
   }
   bb3 {
-    %38 = println(%37) -> bb4;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb4;
   }
   bb4 {
     %39 = ConstantLoad 0
     %40 = %39;
     %41 = ConstantLoad 0
     %42 = %41;
-    %43 = exactEq(%40,%42) -> bb5;
+    %43 = invoke-direct $anon/.:exactEq(%40,%42) -> bb5;
   }
   bb5 {
-    %44 = println(%43) -> bb6;
+    %44 = invoke-direct ballerina/io:println(%43) -> bb6;
   }
   bb6 {
     %45 = ConstantLoad 0
@@ -62,105 +62,105 @@ main() -> nil{
     %47 = ConstantLoad 0
     %48 = - %47;
     %49 = %48;
-    %50 = exactEq(%46,%49) -> bb7;
+    %50 = invoke-direct $anon/.:exactEq(%46,%49) -> bb7;
   }
   bb7 {
-    %51 = println(%50) -> bb8;
+    %51 = invoke-direct ballerina/io:println(%50) -> bb8;
   }
   bb8 {
     %52 = nan0;
     %53 = nan1;
-    %54 = exactEq(%52,%53) -> bb9;
+    %54 = invoke-direct $anon/.:exactEq(%52,%53) -> bb9;
   }
   bb9 {
-    %55 = println(%54) -> bb10;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb10;
   }
   bb10 {
     %56 = nan0;
     %57 = ConstantLoad 1
     %58 = %57;
-    %59 = exactEq(%56,%58) -> bb11;
+    %59 = invoke-direct $anon/.:exactEq(%56,%58) -> bb11;
   }
   bb11 {
-    %60 = println(%59) -> bb12;
+    %60 = invoke-direct ballerina/io:println(%59) -> bb12;
   }
   bb12 {
     %61 = nan0;
     %62 = nInf;
-    %63 = exactEq(%61,%62) -> bb13;
+    %63 = invoke-direct $anon/.:exactEq(%61,%62) -> bb13;
   }
   bb13 {
-    %64 = println(%63) -> bb14;
+    %64 = invoke-direct ballerina/io:println(%63) -> bb14;
   }
   bb14 {
     %65 = pInf;
     %66 = nInf;
-    %67 = exactEq(%65,%66) -> bb15;
+    %67 = invoke-direct $anon/.:exactEq(%65,%66) -> bb15;
   }
   bb15 {
-    %68 = println(%67) -> bb16;
+    %68 = invoke-direct ballerina/io:println(%67) -> bb16;
   }
   bb16 {
     %69 = nInf;
     %70 = pInf;
-    %71 = exactEq(%69,%70) -> bb17;
+    %71 = invoke-direct $anon/.:exactEq(%69,%70) -> bb17;
   }
   bb17 {
-    %72 = println(%71) -> bb18;
+    %72 = invoke-direct ballerina/io:println(%71) -> bb18;
   }
   bb18 {
     %73 = pInf;
     %74 = pInf;
-    %75 = exactEq(%73,%74) -> bb19;
+    %75 = invoke-direct $anon/.:exactEq(%73,%74) -> bb19;
   }
   bb19 {
-    %76 = println(%75) -> bb20;
+    %76 = invoke-direct ballerina/io:println(%75) -> bb20;
   }
   bb20 {
     %77 = nInf;
     %78 = nInf;
-    %79 = exactEq(%77,%78) -> bb21;
+    %79 = invoke-direct $anon/.:exactEq(%77,%78) -> bb21;
   }
   bb21 {
-    %80 = println(%79) -> bb22;
+    %80 = invoke-direct ballerina/io:println(%79) -> bb22;
   }
   bb22 {
     %81 = ConstantLoad not-float
     %82 = nInf;
-    %83 = exactEqAF(%81,%82) -> bb23;
+    %83 = invoke-direct $anon/.:exactEqAF(%81,%82) -> bb23;
   }
   bb23 {
-    %84 = println(%83) -> bb24;
+    %84 = invoke-direct ballerina/io:println(%83) -> bb24;
   }
   bb24 {
     %85 = ConstantLoad 1
     %86 = %85;
     %87 = ConstantLoad 1
     %88 = %87;
-    %89 = exactEqAF(%86,%88) -> bb25;
+    %89 = invoke-direct $anon/.:exactEqAF(%86,%88) -> bb25;
   }
   bb25 {
-    %90 = println(%89) -> bb26;
+    %90 = invoke-direct ballerina/io:println(%89) -> bb26;
   }
   bb26 {
     %91 = ConstantLoad 1
     %92 = %91;
     %93 = ConstantLoad 1
     %94 = %93;
-    %95 = exactEqFA(%92,%94) -> bb27;
+    %95 = invoke-direct $anon/.:exactEqFA(%92,%94) -> bb27;
   }
   bb27 {
-    %96 = println(%95) -> bb28;
+    %96 = invoke-direct ballerina/io:println(%95) -> bb28;
   }
   bb28 {
     %97 = ConstantLoad 8
     %98 = %97;
     %99 = ConstantLoad 8
     %100 = %99;
-    %101 = exactEqFA(%98,%100) -> bb29;
+    %101 = invoke-direct $anon/.:exactEqFA(%98,%100) -> bb29;
   }
   bb29 {
-    %102 = println(%101) -> bb30;
+    %102 = invoke-direct ballerina/io:println(%101) -> bb30;
   }
   bb30 {
     return;
@@ -170,19 +170,19 @@ exactEq(float,float) -> any{
   bb0 {
     %3 = f1;
     %4 = f2;
-    %5 = exactEqAF(%3,%4) -> bb1;
+    %5 = invoke-direct $anon/.:exactEqAF(%3,%4) -> bb1;
   }
   bb1 {
     b1 = %5;
     %7 = f1;
     %8 = f2;
-    %9 = exactEqFA(%7,%8) -> bb2;
+    %9 = invoke-direct $anon/.:exactEqFA(%7,%8) -> bb2;
   }
   bb2 {
     b2 = %9;
     %11 = f1;
     %12 = f2;
-    %13 = exactEqAA(%11,%12) -> bb3;
+    %13 = invoke-direct $anon/.:exactEqAA(%11,%12) -> bb3;
   }
   bb3 {
     b3 = %13;

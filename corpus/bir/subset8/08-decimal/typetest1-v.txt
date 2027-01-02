@@ -9,7 +9,7 @@ main() -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad float
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -25,7 +25,7 @@ main() -> nil{
   bb4 {
     PushScopeFrame 2
     %0 = ConstantLoad decimal
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -39,7 +39,7 @@ main() -> nil{
   bb7 {
     PushScopeFrame 2
     %0 = ConstantLoad decimal
-    %1 = println(%0) -> bb8;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb8;
   }
   bb8 {
     PopScopeFrame

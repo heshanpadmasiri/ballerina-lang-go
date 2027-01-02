@@ -1,10 +1,10 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = foo() -> bb1;
+    %1 = invoke-direct $anon/.:foo() -> bb1;
   }
   bb1 {
-    %2 = baz() -> bb2;
+    %2 = invoke-direct $anon/.:baz() -> bb2;
   }
   bb2 {
     return;
@@ -18,7 +18,7 @@ foo() -> nil{
     %4 = newMap {| string... |}{%2=%3}
     %5 = newXMLElement("bar:f", namespace="https:foo/bar", %1, (), %4)
     elem = %5;
-    %7 = println(elem) -> bb1;
+    %7 = invoke-direct ballerina/io:println(elem) -> bb1;
   }
   bb1 {
     return;
@@ -32,7 +32,7 @@ baz() -> nil{
     %4 = newMap {| string... |}{%2=%3}
     %5 = newXMLElement("bar:f", namespace="https:foo/baz", %1, (), %4)
     elem = %5;
-    %7 = println(elem) -> bb1;
+    %7 = invoke-direct ballerina/io:println(elem) -> bb1;
   }
   bb1 {
     return;

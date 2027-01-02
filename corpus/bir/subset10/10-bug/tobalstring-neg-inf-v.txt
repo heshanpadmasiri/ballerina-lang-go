@@ -7,27 +7,27 @@ main() -> nil{
     %4 = ConstantLoad NaN
     nan = %4;
     %6 = negInf;
-    %7 = toBalString(%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.value:toBalString(%6) -> bb1;
   }
   bb1 {
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %9 = ConstantLoad 1
     %10 = newArray [float, never...][%9]{negInf}
-    %11 = toBalString(%10) -> bb3;
+    %11 = invoke-direct ballerina/lang.value:toBalString(%10) -> bb3;
   }
   bb3 {
-    %12 = println(%11) -> bb4;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     %13 = ConstantLoad a
     %14 = newMap {| float... |}{%13=negInf}
     m = %14;
-    %16 = toBalString(m) -> bb5;
+    %16 = invoke-direct ballerina/lang.value:toBalString(m) -> bb5;
   }
   bb5 {
-    %17 = println(%16) -> bb6;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb6;
   }
   bb6 {
     %18 = ConstantLoad 1
@@ -37,20 +37,20 @@ main() -> nil{
     %22 = ConstantLoad 2
     %23 = newArray [anydata...][%22]{%19, %21}
     nested = %23;
-    %25 = toBalString(nested) -> bb7;
+    %25 = invoke-direct ballerina/lang.value:toBalString(nested) -> bb7;
   }
   bb7 {
-    %26 = println(%25) -> bb8;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb8;
   }
   bb8 {
     %27 = ConstantLoad x
     %28 = ConstantLoad 2
     %29 = newArray [float, string, never...][%28]{negInf, %27}
     tup = %29;
-    %31 = toBalString(tup) -> bb9;
+    %31 = invoke-direct ballerina/lang.value:toBalString(tup) -> bb9;
   }
   bb9 {
-    %32 = println(%31) -> bb10;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb10;
   }
   bb10 {
     %33 = ConstantLoad boom
@@ -61,42 +61,42 @@ main() -> nil{
     %38 = ConstantLoad 1
     %39 = newArray [nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|future|stream|list|mapping|table|xml|object...][%38]{e}
     errs = %39;
-    %41 = toBalString(errs) -> bb11;
+    %41 = invoke-direct ballerina/lang.value:toBalString(errs) -> bb11;
   }
   bb11 {
-    %42 = println(%41) -> bb12;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb12;
   }
   bb12 {
     %43 = - negInf;
     %44 = %43;
-    %45 = toBalString(%44) -> bb13;
+    %45 = invoke-direct ballerina/lang.value:toBalString(%44) -> bb13;
   }
   bb13 {
-    %46 = println(%45) -> bb14;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb14;
   }
   bb14 {
     %47 = - nan;
     %48 = %47;
-    %49 = toBalString(%48) -> bb15;
+    %49 = invoke-direct ballerina/lang.value:toBalString(%48) -> bb15;
   }
   bb15 {
-    %50 = println(%49) -> bb16;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb16;
   }
   bb16 {
     %51 = ConstantLoad 1.5
     %52 = - %51;
     %53 = %52;
-    %54 = toBalString(%53) -> bb17;
+    %54 = invoke-direct ballerina/lang.value:toBalString(%53) -> bb17;
   }
   bb17 {
-    %55 = println(%54) -> bb18;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb18;
   }
   bb18 {
     %56 = negInf;
-    %57 = toString(%56) -> bb19;
+    %57 = invoke-direct ballerina/lang.value:toString(%56) -> bb19;
   }
   bb19 {
-    %58 = println(%57) -> bb20;
+    %58 = invoke-direct ballerina/io:println(%57) -> bb20;
   }
   bb20 {
     return;

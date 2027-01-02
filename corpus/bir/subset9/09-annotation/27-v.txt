@@ -8,10 +8,10 @@ greet(@$anon/.:0.0.0:Header({"name":"X-Api-Key"}) string) -> string{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad k
-    %2 = greet(%1) -> bb1;
+    %2 = invoke-direct $anon/.:greet(%1) -> bb1;
   }
   bb1 {
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     return;

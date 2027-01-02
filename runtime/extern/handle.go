@@ -17,6 +17,8 @@
 package extern
 
 import (
+	"errors"
+
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -76,9 +78,10 @@ type TypeAnnotations struct {
 type DispatchHandles struct {
 	LookupObject         func(*Context, *values.Object, string) (any, bool)
 	LookupRemote         func(*Context, *values.Object, string) (any, bool)
-	LookupResource       func(*Context, *values.Object, string, []values.BalValue) (any, bool) // resourceMethodName, path
-	LookupResourceByPath func(*Context, *values.Object, string, []string) (any, int, bool)     // accessor, segments
-	LookupFunction       func(*Context, string, string, string) (any, bool)                    // org, module, name
+	LookupResource       func(*Context, *values.Object, string, []values.BalValue) (any, bool)             // resourceMethodName, path
+	LookupResourceByPath func(*Context, *values.Object, string, []string) (any, int, bool)                 // accessor, segments
+	LookupFunction       func(*Context, string, string, string) (any, bool)                                // org, module, name
+	NewObject            func(*Context, string, string, string, map[string]values.BalValue) *values.Object // org, module, class, fields
 	Invoke               func(*Context, any, []values.BalValue) (values.BalValue, error)
 	Start                func(*Context, any, []values.BalValue) (<-chan values.BalValue, error)
 }
@@ -163,6 +166,12 @@ func (c *Context) InvokeMethod(h MethodHandle, args []values.BalValue) (values.B
 	return c.Env.dispatch.Invoke(c, h.impl, args)
 }
 
+// NewObject creates an object of a class that is declared in Ballerina. It does not run the init method or the
+// initializers of the fields. fields can have more fields than the class declares.
+func (c *Context) NewObject(org, module, class string, fields map[string]values.BalValue) *values.Object {
+	return c.Env.dispatch.NewObject(c, org, module, class, fields)
+}
+
 // LookupFunction resolves a top-level BIR function by qualified name.
 // The second return is false if no such function is registered.
 func (c *Context) LookupFunction(org, module, name string) (FunctionHandle, bool) {
@@ -187,7 +196,10 @@ func (c *Context) FunctionMetadata(h FunctionHandle) (FunctionMetadata, bool) {
 
 // InvokeFunctionValue invokes a Ballerina function value on the current strand.
 func (c *Context) InvokeFunctionValue(fn *values.Function, args []values.BalValue) (values.BalValue, error) {
-	return c.Env.dispatch.Invoke(c, fn, args)
+	if fn == nil {
+		return nil, errors.New("nil function value")
+	}
+	return fn.Invoke(c, args)
 }
 
 // StartMethod is the non-blocking counterpart to InvokeMethod. It spawns a

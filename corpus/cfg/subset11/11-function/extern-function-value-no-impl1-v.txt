@@ -1,0 +1,34 @@
+(ext
+)
+(main
+  (bb0 () ()
+    (var-def (position 23:5 23:40)
+      (variable (position 23:5 23:40) f (position 23:32 23:33) (type
+        (function-type (position 23:5 23:31) (
+          (function-type-param (position 23:15 23:18)
+            (value-type (position 23:15 23:18) int))) (
+          (value-type (position 23:28 23:31) int)))) (expr
+        (simple-var-ref (position 23:36 23:39) ext (position 23:36 23:39)))))
+    (expression-stmt (position 24:5 24:49)
+      (invocation (position 24:5 24:48) io (position 24:5 24:7) println (position 24:8 24:15) (
+        (type-test-expr is (position 24:16 24:47)
+          (simple-var-ref (position 24:16 24:17) f (position 24:16 24:17))
+          (function-type (position 24:21 24:47) (
+            (function-type-param (position 24:31 24:34)
+              (value-type (position 24:31 24:34) int))) (
+            (value-type (position 24:44 24:47) int)))))))
+    (var-def (position 25:5 25:34)
+      (variable (position 25:5 25:34) result (position 25:15 25:21) (type
+        (union-type (position 25:5 25:14)
+          (value-type (position 25:5 25:8) int)
+          (error-type (position 25:9 25:14)))) (expr
+        (trap-expr (position 25:24 25:33)
+          (invocation (position 25:29 25:33) f (position 25:29 25:30) (
+            (literal (position 25:31 25:32) 1)))))))
+    (expression-stmt (position 26:5 26:33)
+      (invocation (position 26:5 26:32) io (position 26:5 26:7) println (position 26:8 26:15) (
+        (type-test-expr is (position 26:16 26:31)
+          (simple-var-ref (position 26:16 26:22) result (position 26:16 26:22))
+          (error-type (position 26:26 26:31))))))
+  )
+)

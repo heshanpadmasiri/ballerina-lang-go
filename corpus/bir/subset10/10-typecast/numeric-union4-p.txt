@@ -8,7 +8,7 @@ main() -> nil{
     %5 = <nil|int>(j)
     n = %5;
     %7 = n;
-    %8 = println(%7) -> bb1;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     return;

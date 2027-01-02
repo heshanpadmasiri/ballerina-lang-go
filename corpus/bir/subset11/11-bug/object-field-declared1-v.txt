@@ -94,7 +94,7 @@ readonlyN(readonly&object { int n }) -> int{
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:A
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:A.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -113,11 +113,11 @@ main() -> nil{
     %7 = ConstantLoad n
     %6 = t[%7];
     %8 = %6;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     %10 = newObject $anon/.:B
-    %11 = %10.init() -> bb6;
+    %11 = invoke-direct $anon/.:B.init(%10) -> bb6;
   }
   bb6 {
     %13 = %11 is nil
@@ -136,11 +136,11 @@ main() -> nil{
     %16 = ConstantLoad n
     %15 = x[%16];
     %17 = %15;
-    %18 = println(%17) -> bb10;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb10;
   }
   bb10 {
     %19 = newObject $anon/.:B
-    %20 = %19.init() -> bb11;
+    %20 = invoke-direct $anon/.:B.init(%19) -> bb11;
   }
   bb11 {
     %22 = %20 is nil
@@ -171,11 +171,11 @@ main() -> nil{
     %35 = ConstantLoad n
     %34 = b[%35];
     %36 = %34;
-    %37 = println(%32,%36) -> bb15;
+    %37 = invoke-direct ballerina/io:println(%32,%36) -> bb15;
   }
   bb15 {
     %38 = newObject $anon/.:D
-    %39 = %38.init() -> bb16;
+    %39 = invoke-direct $anon/.:D.init(%38) -> bb16;
   }
   bb16 {
     %41 = %39 is nil
@@ -194,11 +194,11 @@ main() -> nil{
     %44 = ConstantLoad n
     %43 = d[%44];
     %45 = %43;
-    %46 = println(%45) -> bb20;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb20;
   }
   bb20 {
     %47 = newObject $anon/.:RO
-    %48 = %47.init() -> bb21;
+    %48 = invoke-direct $anon/.:RO.init(%47) -> bb21;
   }
   bb21 {
     %50 = %48 is nil
@@ -217,11 +217,11 @@ main() -> nil{
     %53 = ConstantLoad n
     %52 = ro[%53];
     %54 = %52;
-    %55 = println(%54) -> bb25;
+    %55 = invoke-direct ballerina/io:println(%54) -> bb25;
   }
   bb25 {
     %56 = newObject $anon/.:D
-    %57 = %56.init() -> bb26;
+    %57 = invoke-direct $anon/.:D.init(%56) -> bb26;
   }
   bb26 {
     %59 = %57 is nil
@@ -240,11 +240,11 @@ main() -> nil{
     %62 = ConstantLoad n
     %61 = u[%62];
     %63 = %61;
-    %64 = println(%63) -> bb30;
+    %64 = invoke-direct ballerina/io:println(%63) -> bb30;
   }
   bb30 {
     %65 = newObject $anon/.:Q
-    %66 = %65.init() -> bb31;
+    %66 = invoke-direct $anon/.:Q.init(%65) -> bb31;
   }
   bb31 {
     %68 = %66 is nil
@@ -268,7 +268,7 @@ main() -> nil{
     %1 = ConstantLoad p
     %0 = (1, v)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb36;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb36;
   }
   bb36 {
     PopScopeFrame
@@ -279,7 +279,7 @@ main() -> nil{
     %1 = ConstantLoad n
     %0 = (1, v)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb38;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb38;
   }
   bb38 {
     PopScopeFrame

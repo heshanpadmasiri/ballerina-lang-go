@@ -3,7 +3,7 @@ main() -> nil{
   bb0 {
     %1 = newMap {| children: [{| children: ..., never... |}...], never... |}{} defaults{children=$anon/.:$default$0}
     node = %1;
-    %3 = println(node) -> bb1;
+    %3 = invoke-direct ballerina/io:println(node) -> bb1;
   }
   bb1 {
     return;

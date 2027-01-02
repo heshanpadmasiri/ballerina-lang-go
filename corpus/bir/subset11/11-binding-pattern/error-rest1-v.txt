@@ -10,15 +10,15 @@ main() -> nil{
     %7 = newError error<error&readonly&{| canRetry: boolean, code: int, never... |}>(%1, %6)
     failure = %7;
     $bp$0 = failure;
-    %10 = message($bp$0) -> bb1;
+    %10 = invoke-direct ballerina/lang.error:message($bp$0) -> bb1;
   }
   bb1 {
     message = %10;
-    %12 = cause($bp$0) -> bb2;
+    %12 = invoke-direct ballerina/lang.error:cause($bp$0) -> bb2;
   }
   bb2 {
     cause = %12;
-    %14 = errorDetail($bp$0) -> bb3;
+    %14 = invoke-direct ballerina/lang.__internal:errorDetail($bp$0) -> bb3;
   }
   bb3 {
     $desugar$0 = %14;
@@ -29,26 +29,26 @@ main() -> nil{
     %20 = ConstantLoad 1
     %21 = newArray [string...][%20]{%19}
     %22 = ConstantLoad typedesc
-    %23 = mappingRest($desugar$0,%21,%22) -> bb4;
+    %23 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$0,%21,%22) -> bb4;
   }
   bb4 {
     other = %23;
-    %25 = println(message) -> bb5;
+    %25 = invoke-direct ballerina/io:println(message) -> bb5;
   }
   bb5 {
     %26 = cause is nil
     %27 = %26;
-    %28 = println(%27) -> bb6;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb6;
   }
   bb6 {
     %29 = code;
-    %30 = println(%29) -> bb7;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb7;
   }
   bb7 {
     %32 = ConstantLoad canRetry
     %31 = other[%32];
     %33 = %31;
-    %34 = println(%33) -> bb8;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb8;
   }
   bb8 {
     return;

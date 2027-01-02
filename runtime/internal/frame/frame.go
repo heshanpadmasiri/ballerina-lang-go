@@ -19,6 +19,7 @@ package frame
 import (
 	"sync"
 
+	"github.com/ballerina-nutcracker/ballerina/runtime/internal/modules"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
 
@@ -31,10 +32,10 @@ var (
 )
 
 type Frame struct {
-	locals      []values.BalValue
-	functionKey string
-	parent      *Frame
-	escaped     bool
+	locals   []values.BalValue
+	function *modules.Function
+	parent   *Frame
+	escaped  bool
 }
 
 // New create a frame for holding numLocals. The backing memory may be reused from already
@@ -96,12 +97,21 @@ func (f *Frame) Parent() *Frame {
 	return f.parent
 }
 
-func (f *Frame) FunctionKey() string {
-	return f.functionKey
+// Function returns the function that runs in f. It is nil for the frame of a block inside a function.
+func (f *Frame) Function() *modules.Function {
+	return f.function
 }
 
-func (f *Frame) SetFunctionKey(functionKey string) {
-	f.functionKey = functionKey
+func (f *Frame) SetFunction(function *modules.Function) {
+	f.function = function
+}
+
+// FunctionKey returns the lookup key of the function that runs in f, or an empty string if there is none.
+func (f *Frame) FunctionKey() string {
+	if f.function == nil {
+		return ""
+	}
+	return f.function.LookupKey()
 }
 
 func (f *Frame) Local(idx int) values.BalValue {

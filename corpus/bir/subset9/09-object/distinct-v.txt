@@ -47,7 +47,7 @@ main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Person
     %2 = ConstantLoad John Smith
-    %3 = %1.init(%2) -> bb1;
+    %3 = invoke-direct $anon/.:Person.init(%1,%2) -> bb1;
   }
   bb1 {
     %5 = %3 is nil
@@ -65,12 +65,12 @@ main() -> nil{
     person = %4;
     %7 = person is object&object { public string name }
     %8 = %7;
-    %9 = println(%8) -> bb5;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb5;
   }
   bb5 {
     %10 = newObject $anon/.:DistinctPerson
     %11 = ConstantLoad Alice Johnson
-    %12 = %10.init(%11) -> bb6;
+    %12 = invoke-direct $anon/.:DistinctPerson.init(%10,%11) -> bb6;
   }
   bb6 {
     %14 = %12 is nil
@@ -88,12 +88,12 @@ main() -> nil{
     distinctPerson = %13;
     %16 = distinctPerson is object { public string name }
     %17 = %16;
-    %18 = println(%17) -> bb10;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb10;
   }
   bb10 {
     %19 = newObject $anon/.:SomeWhatDistinctPerson
     %20 = ConstantLoad Michael Brown
-    %21 = %19.init(%20) -> bb11;
+    %21 = invoke-direct $anon/.:SomeWhatDistinctPerson.init(%19,%20) -> bb11;
   }
   bb11 {
     %23 = %21 is nil
@@ -111,17 +111,17 @@ main() -> nil{
     someWhatDistinctPerson = %22;
     %25 = someWhatDistinctPerson is object&object { public string name }
     %26 = %25;
-    %27 = println(%26) -> bb15;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb15;
   }
   bb15 {
     %28 = distinctPerson is object&object { public string name }
     %29 = %28;
-    %30 = println(%29) -> bb16;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb16;
   }
   bb16 {
     %31 = newObject $anon/.:EvenMoreDistinctPerson
     %32 = ConstantLoad Sarah Wilson
-    %33 = %31.init(%32) -> bb17;
+    %33 = invoke-direct $anon/.:EvenMoreDistinctPerson.init(%31,%32) -> bb17;
   }
   bb17 {
     %35 = %33 is nil
@@ -139,12 +139,12 @@ main() -> nil{
     evenMoreDistinctPerson = %34;
     %37 = evenMoreDistinctPerson is object&object { public string name }
     %38 = %37;
-    %39 = println(%38) -> bb21;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb21;
   }
   bb21 {
     %40 = distinctPerson is object&object&object { public string name }
     %41 = %40;
-    %42 = println(%41) -> bb22;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb22;
   }
   bb22 {
     return;

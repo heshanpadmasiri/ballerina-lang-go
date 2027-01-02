@@ -12,7 +12,7 @@ nextPort() -> int{
 }
 main() -> nil{
   bb0 {
-    %1 = println(port) -> bb1;
+    %1 = invoke-direct ballerina/io:println(port) -> bb1;
   }
   bb1 {
     return;
@@ -20,7 +20,7 @@ main() -> nil{
 }
 $default$0() -> int{
   bb0 {
-    %1 = nextPort() -> bb1;
+    %1 = invoke-direct $anon/.:nextPort() -> bb1;
   }
   bb1 {
     %0 = %1;

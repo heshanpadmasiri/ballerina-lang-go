@@ -9,7 +9,7 @@ main() -> nil{
     %6 = ConstantLoad hi
     %7 = newMap {| x: int, y: string, never... |}{...src, %5=%6}
     target = %7;
-    %9 = println(target) -> bb1;
+    %9 = invoke-direct ballerina/io:println(target) -> bb1;
   }
   bb1 {
     %10 = ConstantLoad a
@@ -18,12 +18,12 @@ main() -> nil{
     ints = %12;
     %14 = newMap {| int|string... |}{...ints}
     wide = %14;
-    %16 = println(wide) -> bb2;
+    %16 = invoke-direct ballerina/io:println(wide) -> bb2;
   }
   bb2 {
     %17 = newMap {| x: int, never... |}{...src}
     closed = %17;
-    %19 = println(closed) -> bb3;
+    %19 = invoke-direct ballerina/io:println(closed) -> bb3;
   }
   bb3 {
     %20 = newMap {| never... |}{}
@@ -34,7 +34,7 @@ main() -> nil{
     %25 = ConstantLoad z
     %26 = newMap {| x: int, y: string, never... |}{...nothing, %22=%23, %24=%25}
     fromNever = %26;
-    %28 = println(fromNever) -> bb4;
+    %28 = invoke-direct ballerina/io:println(fromNever) -> bb4;
   }
   bb4 {
     %29 = ConstantLoad nested
@@ -45,7 +45,7 @@ main() -> nil{
     withContext = %33;
     %36 = ConstantLoad nested
     %35 = withContext[%36];
-    %37 = println(%35) -> bb5;
+    %37 = invoke-direct ballerina/io:println(%35) -> bb5;
   }
   bb5 {
     return;

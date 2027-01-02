@@ -26,19 +26,19 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 3
     %2 = %1;
-    %3 = bumpBy(%2) -> bb1;
+    %3 = invoke-direct $anon/.:bumpBy(%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad 4
     %5 = %4;
-    %6 = bumpBy(%5) -> bb2;
+    %6 = invoke-direct $anon/.:bumpBy(%5) -> bb2;
   }
   bb2 {
     lock-start "$anon/.:counter" GOTO bb3;
   }
   bb3 {
     PushScopeFrame 1
-    %0 = println(counter) -> bb4;
+    %0 = invoke-direct ballerina/io:println(counter) -> bb4;
   }
   bb4 {
     PopScopeFrame

@@ -16,7 +16,7 @@ main() -> nil{
     %14 = nan1;
     %12 = == %13 %14;
     %15 = %12;
-    %16 = println(%15) -> bb1;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb1;
   }
   bb1 {
     return;

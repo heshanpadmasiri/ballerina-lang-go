@@ -24,7 +24,10 @@ service class EchoService {
     *udp:Service;
 
     remote function onBytes(readonly & byte[] data, udp:Caller caller) returns byte[]|udp:Error? {
-        _ = caller.remoteHost;
+        any value = caller;
+        if !(value is udp:Caller) {
+            return "not a caller".toBytes();
+        }
         return data;
     }
 }

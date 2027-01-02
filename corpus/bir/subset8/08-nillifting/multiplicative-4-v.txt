@@ -6,13 +6,13 @@ x  nil|int;
 y  nil|int;
 main() -> nil{
   bb0 {
-    %1 = println(a) -> bb1;
+    %1 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
-    %2 = println(b) -> bb2;
+    %2 = invoke-direct ballerina/io:println(b) -> bb2;
   }
   bb2 {
-    %3 = println(c) -> bb3;
+    %3 = invoke-direct ballerina/io:println(c) -> bb3;
   }
   bb3 {
     return;

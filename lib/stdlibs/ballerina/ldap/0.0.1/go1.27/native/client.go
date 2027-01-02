@@ -135,8 +135,8 @@ func dialAndBind(rt *runtime.Runtime, hostName string, port int64, domainName, p
 
 func registerClientFunctions(rt *runtime.Runtime) {
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.initLdapConnection", initLdapConnectionExtern(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$close", closeExtern)
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$isConnected", isConnectedExtern)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "close", closeExtern)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "isConnected", isConnectedExtern)
 }
 
 func initLdapConnectionExtern(rt *runtime.Runtime) extern.NativeFunc {

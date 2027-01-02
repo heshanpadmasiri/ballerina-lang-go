@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = printComp() -> bb1;
+    %1 = invoke-direct $anon/.:printComp() -> bb1;
   }
   bb1 {
     return;
@@ -20,7 +20,7 @@ printComp() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame

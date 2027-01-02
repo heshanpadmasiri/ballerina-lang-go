@@ -4,7 +4,7 @@ main() -> nil{
     %1 = newHashTable readonly&table<{| id: string, v: never, never... |}> key(id) []
     e = %1;
     t = e;
-    %4 = println(t) -> bb1;
+    %4 = invoke-direct ballerina/io:println(t) -> bb1;
   }
   bb1 {
     return;

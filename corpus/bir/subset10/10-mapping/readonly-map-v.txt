@@ -13,13 +13,13 @@ main() -> nil{
     %9 = ConstantLoad 3
     %10 = ConstantLoad added
     m[%10] = %9;
-    %11 = println(m) -> bb1;
+    %11 = invoke-direct ballerina/io:println(m) -> bb1;
   }
   bb1 {
     %13 = ConstantLoad frozen
     %12 = m[%13];
     %14 = %12;
-    %15 = println(%14) -> bb2;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb2;
   }
   bb2 {
     %16 = ConstantLoad a
@@ -33,10 +33,10 @@ main() -> nil{
     %24 = ConstantLoad 2
     %25 = ConstantLoad a
     unmarked[%25] = %24;
-    %26 = println(marked) -> bb3;
+    %26 = invoke-direct ballerina/io:println(marked) -> bb3;
   }
   bb3 {
-    %27 = println(unmarked) -> bb4;
+    %27 = invoke-direct ballerina/io:println(unmarked) -> bb4;
   }
   bb4 {
     return;

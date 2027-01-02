@@ -15,7 +15,7 @@ endpoint() -> [string, int, never...]{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad :
-    %2 = println(host,%1,port) -> bb1;
+    %2 = invoke-direct ballerina/io:println(host,%1,port) -> bb1;
   }
   bb1 {
     return;

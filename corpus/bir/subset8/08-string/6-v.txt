@@ -2,13 +2,13 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad hello
-    %2 = greet(%1) -> bb1;
+    %2 = invoke-direct $anon/.:greet(%1) -> bb1;
   }
   bb1 {
-    %3 = greeting() -> bb2;
+    %3 = invoke-direct $anon/.:greeting() -> bb2;
   }
   bb2 {
-    %4 = println(%3) -> bb3;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb3;
   }
   bb3 {
     return;
@@ -16,7 +16,7 @@ main() -> nil{
 }
 greet(string) -> nil{
   bb0 {
-    %2 = println(s) -> bb1;
+    %2 = invoke-direct ballerina/io:println(s) -> bb1;
   }
   bb1 {
     return;

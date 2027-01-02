@@ -7,7 +7,7 @@ class Holder {
 
   init({| x: int, y: int, z: int, never... |}) -> nil{
     bb0 {
-      %3 = defaultPoint() -> bb1;
+      %3 = invoke-direct $anon/.:defaultPoint() -> bb1;
     }
     bb1 {
       %4 = ConstantLoad z
@@ -87,17 +87,17 @@ main() -> nil{
     %4 = ConstantLoad 2
     %5 = newMap {| x: int, y: int, never... |}{%1=%2, %3=%4}
     p = %5;
-    %7 = println(moduleSpread) -> bb1;
+    %7 = invoke-direct ballerina/io:println(moduleSpread) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad z
     %9 = ConstantLoad 10
     %10 = newMap {| x: int, y: int, z: int, never... |}{...p, %8=%9}
-    %11 = total(%10) -> bb2;
+    %11 = invoke-direct $anon/.:total(%10) -> bb2;
   }
   bb2 {
     %12 = %11;
-    %13 = println(%12) -> bb3;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb3;
   }
   bb3 {
     %14 = ConstantLoad 2
@@ -105,11 +105,11 @@ main() -> nil{
     %16 = ConstantLoad z
     %17 = ConstantLoad 11
     %18 = newMap {| x: int, y: int, z: int, never... |}{...p, %16=%17}
-    %19 = named(%15,%18) -> bb4;
+    %19 = invoke-direct $anon/.:named(%15,%18) -> bb4;
   }
   bb4 {
     %20 = %19;
-    %21 = println(%20) -> bb5;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb5;
   }
   bb5 {
     %22 = ConstantLoad 3
@@ -117,35 +117,35 @@ main() -> nil{
     %24 = ConstantLoad z
     %25 = ConstantLoad 12
     %26 = newMap {| x: int, y: int, z: int, never... |}{...p, %24=%25}
-    %27 = named(%23,%26) -> bb6;
+    %27 = invoke-direct $anon/.:named(%23,%26) -> bb6;
   }
   bb6 {
     %28 = %27;
-    %29 = println(%28) -> bb7;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb7;
   }
   bb7 {
-    %30 = returnsSpread(p) -> bb8;
+    %30 = invoke-direct $anon/.:returnsSpread(p) -> bb8;
   }
   bb8 {
-    %31 = println(%30) -> bb9;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb9;
   }
   bb9 {
-    %32 = returnsSpreadExpr(p) -> bb10;
+    %32 = invoke-direct $anon/.:returnsSpreadExpr(p) -> bb10;
   }
   bb10 {
-    %33 = println(%32) -> bb11;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb11;
   }
   bb11 {
     %34 = newMap {| base: {| x: int, y: int, never... |}, full: {| x: int, y: int, z: int, never... |}, never... |}{} defaults{base=$anon/.:$default$0, full=$anon/.:$default$1}
     defaulted = %34;
-    %36 = println(defaulted) -> bb12;
+    %36 = invoke-direct ballerina/io:println(defaulted) -> bb12;
   }
   bb12 {
     %37 = newObject $anon/.:Holder
     %38 = ConstantLoad z
     %39 = ConstantLoad 13
     %40 = newMap {| x: int, y: int, z: int, never... |}{...p, %38=%39}
-    %41 = %37.init(%40) -> bb13;
+    %41 = invoke-direct $anon/.:Holder.init(%37,%40) -> bb13;
   }
   bb13 {
     %43 = %41 is nil
@@ -163,12 +163,12 @@ main() -> nil{
     holder = %42;
     %46 = ConstantLoad initial
     %45 = holder[%46];
-    %47 = println(%45) -> bb17;
+    %47 = invoke-direct ballerina/io:println(%45) -> bb17;
   }
   bb17 {
     %49 = ConstantLoad assigned
     %48 = holder[%49];
-    %50 = println(%48) -> bb18;
+    %50 = invoke-direct ballerina/io:println(%48) -> bb18;
   }
   bb18 {
     %51 = ConstantLoad z
@@ -180,7 +180,7 @@ main() -> nil{
     %57 = ConstantLoad 2
     %58 = newArray [{| x: int, y: int, z: int, never... |}...][%57]{%53, %56}
     list = %58;
-    %60 = println(list) -> bb19;
+    %60 = invoke-direct ballerina/io:println(list) -> bb19;
   }
   bb19 {
     %61 = ConstantLoad a
@@ -189,26 +189,26 @@ main() -> nil{
     %64 = newMap {| x: int, y: int, z: int, never... |}{...p, %62=%63}
     %65 = newMap {| {| x: int, y: int, z: int, never... |}... |}{%61=%64}
     nested = %65;
-    %67 = println(nested) -> bb20;
+    %67 = invoke-direct ballerina/io:println(nested) -> bb20;
   }
   bb20 {
     %69 = ConstantLoad z
     %70 = ConstantLoad 17
     %71 = newMap {| x: int, y: int, z: int, never... |}{...p, %69=%70}
-    %72 = total(%71) -> bb21;
+    %72 = invoke-direct $anon/.:total(%71) -> bb21;
   }
   bb21 {
     %73 = %72;
     %74 = ConstantLoad z
     %75 = ConstantLoad 18
     %76 = newMap {| x: int, y: int, z: int, never... |}{...p, %74=%75}
-    %77 = total(%76) -> bb22;
+    %77 = invoke-direct $anon/.:total(%76) -> bb22;
   }
   bb22 {
     %78 = %77;
     %68 = + %73 %78;
     %79 = %68;
-    %80 = println(%79) -> bb23;
+    %80 = invoke-direct ballerina/io:println(%79) -> bb23;
   }
   bb23 {
     return;
@@ -216,7 +216,7 @@ main() -> nil{
 }
 $default$0() -> {| x: int, y: int, never... |}{
   bb0 {
-    %1 = defaultPoint() -> bb1;
+    %1 = invoke-direct $anon/.:defaultPoint() -> bb1;
   }
   bb1 {
     %2 = newMap {| x: int, y: int, never... |}{...%1}
@@ -226,7 +226,7 @@ $default$0() -> {| x: int, y: int, never... |}{
 }
 $default$1() -> {| x: int, y: int, z: int, never... |}{
   bb0 {
-    %1 = defaultPoint() -> bb1;
+    %1 = invoke-direct $anon/.:defaultPoint() -> bb1;
   }
   bb1 {
     %2 = ConstantLoad z

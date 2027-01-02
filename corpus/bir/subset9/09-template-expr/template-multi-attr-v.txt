@@ -7,22 +7,22 @@ main() -> nil{
     b = %3;
     %5 = ConstantLoad 42
     n = %5;
-    %7 = escapeXMLAttribute(a) -> bb1;
+    %7 = invoke-direct ballerina/lang.__internal:escapeXMLAttribute(a) -> bb1;
   }
   bb1 {
-    %8 = escapeXMLAttribute(b) -> bb2;
+    %8 = invoke-direct ballerina/lang.__internal:escapeXMLAttribute(b) -> bb2;
   }
   bb2 {
     %9 = n;
-    %10 = escapeXMLAttribute(%9) -> bb3;
+    %10 = invoke-direct ballerina/lang.__internal:escapeXMLAttribute(%9) -> bb3;
   }
   bb3 {
-    %11 = escapeXMLAttribute(a) -> bb4;
+    %11 = invoke-direct ballerina/lang.__internal:escapeXMLAttribute(a) -> bb4;
   }
   bb4 {
     %12 = evalTemplate[xml]("<elem first=\"", %7, "-", %8, "\" n=\"", %10, "\" mixed=\"lit-", %11, "\"/>")
     x = %12;
-    %14 = println(x) -> bb5;
+    %14 = invoke-direct ballerina/io:println(x) -> bb5;
   }
   bb5 {
     return;

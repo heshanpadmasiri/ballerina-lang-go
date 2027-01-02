@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %2 = newError() -> bb1;
+    %2 = invoke-direct $anon/.:newError() -> bb1;
   }
   bb1 {
     %3 = %2 is error
@@ -16,7 +16,7 @@ main() -> nil{
   }
   bb4 {
     %4 = ConstantLoad may not reach
-    %5 = println(%4) -> bb5;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb5;
   }
   bb5 {
     return;

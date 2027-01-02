@@ -24,12 +24,27 @@ import (
 )
 
 type Object struct {
-	Type        semtypes.SemType
-	fields      sync.Map // string -> BalValue
+	class  *ClassDef
+	fields sync.Map // string -> BalValue
+}
+
+// ClassDef is the definition of a class. All objects of the class share it.
+type ClassDef struct {
+	typ         semtypes.SemType
 	methodKeys  map[string]string
 	rtable      map[string][]ResourceEntry
 	annotations AnnotationValues
 	isReadonly  bool
+}
+
+// NewClassDef creates the definition of a class whose objects have the type typ. methodKeys has the lookup key of the
+// function for each method. The fields of an object of a readonly class may only be stored while the object is being
+// initialized.
+func NewClassDef(typ semtypes.SemType, methodKeys map[string]string, rtable map[string][]ResourceEntry, annotations AnnotationValues, isReadonly bool) *ClassDef {
+	if annotations == nil {
+		annotations = NewAnnotationValues()
+	}
+	return &ClassDef{typ: typ, methodKeys: methodKeys, rtable: rtable, annotations: annotations, isReadonly: isReadonly}
 }
 
 type ResourceEntry struct {
@@ -57,42 +72,30 @@ func LiteralPathSegment(seg ResourcePathSegmentDef) (string, bool) {
 	return s, ok
 }
 
-// NewObject creates an object that, when isReadonly is set, belongs to a readonly
-// class and so may only be stored while being initialized.
-func NewObject(typ semtypes.SemType, fieldValues map[string]BalValue, methodKeys map[string]string, rtable map[string][]ResourceEntry, annotations AnnotationValues, isReadonly bool) *Object {
-	if fieldValues == nil {
-		fieldValues = make(map[string]BalValue)
-	}
-	if methodKeys == nil {
-		methodKeys = make(map[string]string)
-	}
-	if rtable == nil {
-		rtable = make(map[string][]ResourceEntry)
-	}
-	if annotations == nil {
-		annotations = NewAnnotationValues()
-	}
-	o := &Object{
-		Type:        typ,
-		methodKeys:  methodKeys,
-		rtable:      rtable,
-		annotations: annotations,
-		isReadonly:  isReadonly,
-	}
+func NewObject(class *ClassDef, fieldValues map[string]BalValue) *Object {
+	o := &Object{class: class}
 	for field, value := range fieldValues {
 		o.Put(field, value)
 	}
 	return o
 }
 
+func (o *Object) ClassDef() *ClassDef {
+	return o.class
+}
+
+func (o *Object) Type() semtypes.SemType {
+	return o.class.typ
+}
+
 // AnnotationValues returns the runtime-visible annotations on the object's
 // class or service declaration.
 func (o *Object) AnnotationValues() AnnotationValues {
-	return o.annotations
+	return o.class.annotations
 }
 
 func (o *Object) ResourceEntries(methodName string) ([]ResourceEntry, bool) {
-	entries, ok := o.rtable[methodName]
+	entries, ok := o.class.rtable[methodName]
 	return entries, ok
 }
 
@@ -100,8 +103,8 @@ func (o *Object) ResourceEntries(methodName string) ([]ResourceEntry, bool) {
 // "default") for which this object declares at least one resource method.
 // The order is unspecified.
 func (o *Object) AllResourceMethodNames() []string {
-	names := make([]string, 0, len(o.rtable))
-	for name := range o.rtable {
+	names := make([]string, 0, len(o.class.rtable))
+	for name := range o.class.rtable {
 		names = append(names, name)
 	}
 	return names
@@ -113,7 +116,7 @@ func (o *Object) Put(field string, value BalValue) {
 
 // IsReadonly reports whether o belongs to a readonly class.
 func (o *Object) IsReadonly() bool {
-	return o.isReadonly
+	return o.class.isReadonly
 }
 
 func (o *Object) Get(field string) (BalValue, bool) {
@@ -121,14 +124,14 @@ func (o *Object) Get(field string) (BalValue, bool) {
 }
 
 func (o *Object) MethodLookupKey(name string) (string, bool) {
-	key, ok := o.methodKeys[name]
+	key, ok := o.class.methodKeys[name]
 	return key, ok
 }
 
 // HasRemoteMethods reports whether the object declares any remote methods.
 // Remote methods are recorded under "$remote$"-prefixed method keys.
 func (o *Object) HasRemoteMethods() bool {
-	for k := range o.methodKeys {
+	for k := range o.class.methodKeys {
 		if strings.HasPrefix(k, "$remote$") {
 			return true
 		}
@@ -140,7 +143,7 @@ func (o *Object) HasRemoteMethods() bool {
 // remote methods the object declares. The order is unspecified.
 func (o *Object) RemoteMethodNames() []string {
 	var names []string
-	for k := range o.methodKeys {
+	for k := range o.class.methodKeys {
 		if name, ok := strings.CutPrefix(k, "$remote$"); ok {
 			names = append(names, name)
 		}

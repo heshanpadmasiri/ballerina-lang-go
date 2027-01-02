@@ -12,11 +12,11 @@ main() -> nil{
     %9 = ConstantLoad 0
     %10 = newArray [string...][%9]{}
     %11 = ConstantLoad typedesc
-    %12 = mappingRest($desugar$0,%10,%11) -> bb1;
+    %12 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$0,%10,%11) -> bb1;
   }
   bb1 {
     m = %12;
-    %13 = println(m) -> bb2;
+    %13 = invoke-direct ballerina/io:println(m) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad c
@@ -38,13 +38,13 @@ main() -> nil{
     %29 = ConstantLoad 1
     %30 = newArray [string...][%29]{%28}
     %31 = ConstantLoad typedesc
-    %32 = mappingRest($desugar$1,%30,%31) -> bb3;
+    %32 = invoke-direct ballerina/lang.__internal:mappingRest($desugar$1,%30,%31) -> bb3;
   }
   bb3 {
     rest = %32;
     %33 = a;
     %34 = ConstantLoad  
-    %35 = println(%33,%34,rest) -> bb4;
+    %35 = invoke-direct ballerina/io:println(%33,%34,rest) -> bb4;
   }
   bb4 {
     return;

@@ -24,7 +24,7 @@ main() -> nil{
     $desugar$0 = errs;
     %22 = ConstantLoad 0
     $desugar$1 = %22;
-    %24 = length($desugar$0) -> bb1;
+    %24 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$2 = %24;
@@ -40,14 +40,14 @@ main() -> nil{
     PushScopeFrame 17
     %0 = (1, $desugar$0)[(1, $desugar$1)];
     $bp$0 = %0;
-    %2 = message($bp$0) -> bb5;
+    %2 = invoke-direct ballerina/lang.error:message($bp$0) -> bb5;
   }
   bb4 {
-    %29 = println(seen) -> bb9;
+    %29 = invoke-direct ballerina/io:println(seen) -> bb9;
   }
   bb5 {
     m = %2;
-    %4 = errorDetail($bp$0) -> bb6;
+    %4 = invoke-direct ballerina/lang.__internal:errorDetail($bp$0) -> bb6;
   }
   bb6 {
     $desugar$3 = %4;
@@ -55,11 +55,11 @@ main() -> nil{
     %6 = $desugar$3[%7];
     c = %6;
     %10 = c;
-    %11 = toString(%10) -> bb7;
+    %11 = invoke-direct ballerina/lang.value:toString(%10) -> bb7;
   }
   bb7 {
     %9 = + m %11;
-    %12 = push((1, seen),%9) -> bb8;
+    %12 = invoke-direct ballerina/lang.array:push((1, seen),%9) -> bb8;
   }
   bb8 {
     %14 = (1, $desugar$1);

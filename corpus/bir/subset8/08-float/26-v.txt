@@ -3,40 +3,40 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 3.5
     %2 = %1;
-    %3 = abs(%2) -> bb1;
+    %3 = invoke-direct ballerina/lang.float:abs(%2) -> bb1;
   }
   bb1 {
     %4 = %3;
-    %5 = println(%4) -> bb2;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     %6 = ConstantLoad 3.5
     %7 = - %6;
     %8 = %7;
-    %9 = abs(%8) -> bb3;
+    %9 = invoke-direct ballerina/lang.float:abs(%8) -> bb3;
   }
   bb3 {
     %10 = %9;
-    %11 = println(%10) -> bb4;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad 0
     %13 = %12;
-    %14 = abs(%13) -> bb5;
+    %14 = invoke-direct ballerina/lang.float:abs(%13) -> bb5;
   }
   bb5 {
     %15 = %14;
-    %16 = println(%15) -> bb6;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb6;
   }
   bb6 {
     %17 = ConstantLoad 0
     %18 = - %17;
     %19 = %18;
-    %20 = abs(%19) -> bb7;
+    %20 = invoke-direct ballerina/lang.float:abs(%19) -> bb7;
   }
   bb7 {
     %21 = %20;
-    %22 = println(%21) -> bb8;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb8;
   }
   bb8 {
     %24 = ConstantLoad 1
@@ -45,11 +45,11 @@ main() -> nil{
     %27 = %26;
     %23 = / %25 %27;
     %28 = %23;
-    %29 = abs(%28) -> bb9;
+    %29 = invoke-direct ballerina/lang.float:abs(%28) -> bb9;
   }
   bb9 {
     %30 = %29;
-    %31 = println(%30) -> bb10;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb10;
   }
   bb10 {
     %33 = ConstantLoad 1
@@ -59,11 +59,11 @@ main() -> nil{
     %37 = %36;
     %32 = / %35 %37;
     %38 = %32;
-    %39 = abs(%38) -> bb11;
+    %39 = invoke-direct ballerina/lang.float:abs(%38) -> bb11;
   }
   bb11 {
     %40 = %39;
-    %41 = println(%40) -> bb12;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb12;
   }
   bb12 {
     %43 = ConstantLoad 0
@@ -72,11 +72,11 @@ main() -> nil{
     %46 = %45;
     %42 = / %44 %46;
     %47 = %42;
-    %48 = abs(%47) -> bb13;
+    %48 = invoke-direct ballerina/lang.float:abs(%47) -> bb13;
   }
   bb13 {
     %49 = %48;
-    %50 = println(%49) -> bb14;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb14;
   }
   bb14 {
     return;

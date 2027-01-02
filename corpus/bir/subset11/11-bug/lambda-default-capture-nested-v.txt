@@ -20,16 +20,10 @@ class P {
       %6 = ConstantLoad 1
       $desugar$1 = %6;
       %8 = $desugar$1;
-      %9 = $desugar$0(%8) -> bb1;
+      %9 = invoke-indirect f(%8,_) as (a, b = $desugar$0) -> bb1;
     }
     bb1 {
-      $desugar$2 = %9;
-      %11 = $desugar$1;
-      %12 = $desugar$2;
-      %13 = f(%11,%12) -> bb2;
-    }
-    bb2 {
-      %0 = %13;
+      %0 = %9;
       return;
     }
   }
@@ -44,11 +38,11 @@ main() -> nil{
     add = %5;
     %7 = closure_fp $anon/.:$anonFunc$_2
     callAdd = %7;
-    %9 = callAdd() -> bb1;
+    %9 = invoke-indirect callAdd() -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     %13 = closure_fp $anon/.:$default$2
@@ -57,15 +51,15 @@ main() -> nil{
     typed = %14;
     %16 = closure_fp $anon/.:$anonFunc$_4
     callTyped = %16;
-    %18 = callTyped() -> bb3;
+    %18 = invoke-indirect callTyped() -> bb3;
   }
   bb3 {
     %19 = %18;
-    %20 = println(%19) -> bb4;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb4;
   }
   bb4 {
     %21 = newObject $anon/.:P
-    %22 = %21.init() -> bb5;
+    %22 = invoke-direct $anon/.:P.init(%21) -> bb5;
   }
   bb5 {
     %24 = %22 is nil
@@ -81,11 +75,11 @@ main() -> nil{
   }
   bb8 {
     p = %23;
-    %26 = p.m() -> bb9;
+    %26 = invoke-indirect p.m() -> bb9;
   }
   bb9 {
     %27 = %26;
-    %28 = println(%27) -> bb10;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb10;
   }
   bb10 {
     return;
@@ -114,16 +108,10 @@ $anonFunc$_2() -> int{
     %1 = ConstantLoad 1
     $desugar$0 = %1;
     %3 = $desugar$0;
-    %4 = (1, $desugar$0)(%3) -> bb1;
+    %4 = invoke-indirect (1, add)(%3,_) as (x, y = (1, $desugar$0)) -> bb1;
   }
   bb1 {
-    $desugar$1 = %4;
-    %6 = $desugar$0;
-    %7 = $desugar$1;
-    %8 = (1, add)(%6,%7) -> bb2;
-  }
-  bb2 {
-    %0 = %8;
+    %0 = %4;
     return;
   }
 }
@@ -141,16 +129,10 @@ $anonFunc$_4() -> int{
     %1 = ConstantLoad 2
     $desugar$0 = %1;
     %3 = $desugar$0;
-    %4 = (1, $desugar$1)(%3) -> bb1;
+    %4 = invoke-indirect (1, typed)(%3,_) as (x, y = (1, $desugar$1)) -> bb1;
   }
   bb1 {
-    $desugar$1 = %4;
-    %6 = $desugar$0;
-    %7 = $desugar$1;
-    %8 = (1, typed)(%6,%7) -> bb2;
-  }
-  bb2 {
-    %0 = %8;
+    %0 = %4;
     return;
   }
 }

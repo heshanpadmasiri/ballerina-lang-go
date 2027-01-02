@@ -7,7 +7,7 @@ isolatedWorker() -> nil{
 }
 startIndirectly() -> nil{
   bb0 {
-    %1 = start isolatedWorker() isolated=true -> bb1;
+    %1 = start invoke-direct $anon/.:isolatedWorker() isolated=true -> bb1;
   }
   bb1 {
     %2 = %1;
@@ -24,7 +24,7 @@ caller() -> nil{
     %2 = %1;
     %0 = + lockGuard %2;
     lockGuard = %0;
-    %3 = startIndirectly() -> bb2;
+    %3 = invoke-direct $anon/.:startIndirectly() -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -36,7 +36,7 @@ caller() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = caller() -> bb1;
+    %1 = invoke-direct $anon/.:caller() -> bb1;
   }
   bb1 {
     return;

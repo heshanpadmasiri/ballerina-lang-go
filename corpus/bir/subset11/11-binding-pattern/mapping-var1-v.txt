@@ -29,7 +29,7 @@ main() -> nil{
     %26 = ConstantLoad  
     %27 = years;
     %28 = ConstantLoad  
-    %29 = println(name,%26,%27,%28,city) -> bb1;
+    %29 = invoke-direct ballerina/io:println(name,%26,%27,%28,city) -> bb1;
   }
   bb1 {
     return;

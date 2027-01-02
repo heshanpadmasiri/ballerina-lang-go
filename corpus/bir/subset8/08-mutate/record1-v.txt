@@ -13,7 +13,7 @@ main() -> nil{
   bb1 {
     PushScopeFrame 2
     %0 = ConstantLoad yes
-    %1 = println(%0) -> bb2;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -22,7 +22,7 @@ main() -> nil{
   bb3 {
     PushScopeFrame 2
     %0 = ConstantLoad no
-    %1 = println(%0) -> bb4;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb4;
   }
   bb4 {
     PopScopeFrame

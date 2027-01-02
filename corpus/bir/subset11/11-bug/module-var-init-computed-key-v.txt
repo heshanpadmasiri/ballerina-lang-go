@@ -3,7 +3,7 @@ key  string;
 m  {| int... |};
 main() -> nil{
   bb0 {
-    %1 = println(m) -> bb1;
+    %1 = invoke-direct ballerina/io:println(m) -> bb1;
   }
   bb1 {
     return;

@@ -11,11 +11,11 @@ main() -> nil{
     %8 = newMap {| i: int, next: nil|{| i: int, next: nil|..., anydata... |}, anydata... |}{%4=%5, %6=%7}
     %9 = newMap {| i: int, next: nil|{| i: int, next: nil|..., anydata... |}, anydata... |}{%1=%2, %3=%8}
     l = %9;
-    %11 = sum(l) -> bb1;
+    %11 = invoke-direct $anon/.:sum(l) -> bb1;
   }
   bb1 {
     %12 = %11;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     return;

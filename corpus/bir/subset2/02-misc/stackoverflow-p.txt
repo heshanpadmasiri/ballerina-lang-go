@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = f() -> bb1;
+    %1 = invoke-direct $anon/.:f() -> bb1;
   }
   bb1 {
     return;
@@ -9,7 +9,7 @@ main() -> nil{
 }
 f() -> nil{
   bb0 {
-    %1 = f() -> bb1;
+    %1 = invoke-direct $anon/.:f() -> bb1;
   }
   bb1 {
     return;

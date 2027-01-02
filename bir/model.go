@@ -81,6 +81,7 @@ type (
 	BIRClassDef struct {
 		Name        model.Name
 		LookupKey   string
+		Type        semtypes.SemType
 		Annotations values.AnnotationValues
 		Fields      []ObjectField
 		VTable      map[string]*BIRFunction
@@ -247,10 +248,8 @@ const (
 	InstructionKindReturn
 	InstructionKindAsyncCall
 	InstructionKindWait
-	InstructionKindFPCall
 	InstructionKindLock
 	InstructionKindUnlock
-	InstructionKindResourceCall
 	InstructionKindAlternateWait
 	InstructionKindMove
 	InstructionKindConstLoad

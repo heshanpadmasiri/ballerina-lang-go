@@ -79,22 +79,23 @@ class Words {
       %4 = ConstantLoad data
       %3 = self[%4];
       %5 = ConstantLoad 2
-      %6 = %2.init(%3,%5) -> bb1;
+      %6 = %5;
+      %7 = invoke-direct $anon/.:WordIterator.init(%2,%3,%6) -> bb1;
     }
     bb1 {
-      %8 = %6 is nil
-      %8 ? bb2 : bb3;
+      %9 = %7 is nil
+      %9 ? bb2 : bb3;
     }
     bb2 {
-      %7 = %2;
+      %8 = %2;
       GOTO bb4;
     }
     bb3 {
-      %7 = %6;
+      %8 = %7;
       GOTO bb4;
     }
     bb4 {
-      %0 = %7;
+      %0 = %8;
       return;
     }
   }
@@ -102,7 +103,7 @@ class Words {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Words
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Words.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -119,7 +120,7 @@ main() -> nil{
   bb4 {
     w = %3;
     $desugar$0 = w;
-    %7 = $desugar$0.iterator() -> bb5;
+    %7 = invoke-indirect $desugar$0.iterator() -> bb5;
   }
   bb5 {
     $desugar$2 = %7;
@@ -131,7 +132,7 @@ main() -> nil{
   }
   bb7 {
     PushScopeFrame 7
-    %0 = (1, $desugar$2).next() -> bb9;
+    %0 = invoke-indirect (1, $desugar$2).next() -> bb9;
   }
   bb8 {
     return;
@@ -151,7 +152,7 @@ main() -> nil{
     %4 = ConstantLoad value
     %3 = $desugar$4[%4];
     word = %3;
-    %6 = println(word) -> bb12;
+    %6 = invoke-direct ballerina/io:println(word) -> bb12;
   }
   bb12 {
     PopScopeFrame

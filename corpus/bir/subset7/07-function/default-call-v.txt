@@ -45,16 +45,16 @@ main() -> nil{
     %6 = newArray [int...][%5]{%1, %2, %3, %4}
     values = %6;
     $desugar$0 = values;
-    %9 = $default$0($desugar$0) -> bb1;
+    %9 = invoke-direct $anon/.:$default$0($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %9;
     %11 = $desugar$1;
-    %12 = foo($desugar$0,%11) -> bb2;
+    %12 = invoke-direct $anon/.:foo($desugar$0,%11) -> bb2;
   }
   bb2 {
     %13 = %12;
-    %14 = println(%13) -> bb3;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb3;
   }
   bb3 {
     return;
@@ -62,7 +62,7 @@ main() -> nil{
 }
 $default$0([int...]) -> int{
   bb0 {
-    %2 = length(vals) -> bb1;
+    %2 = invoke-direct ballerina/lang.array:length(vals) -> bb1;
   }
   bb1 {
     %0 = %2;

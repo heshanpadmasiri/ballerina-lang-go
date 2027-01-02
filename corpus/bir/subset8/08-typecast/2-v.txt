@@ -9,7 +9,7 @@ main() -> nil{
     %7 = ConstantLoad value
     %8 = <{| any... |}>(y)
     %6 = %8[%7];
-    %9 = println(%6) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     return;

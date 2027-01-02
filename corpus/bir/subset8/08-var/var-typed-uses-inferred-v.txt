@@ -3,7 +3,7 @@ A  int;
 B  10;
 main() -> nil{
   bb0 {
-    %1 = println(A) -> bb1;
+    %1 = invoke-direct ballerina/io:println(A) -> bb1;
   }
   bb1 {
     return;

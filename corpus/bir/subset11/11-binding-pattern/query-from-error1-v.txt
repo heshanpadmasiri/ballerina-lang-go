@@ -19,7 +19,7 @@ main() -> nil{
     %16 = newArray [error<error&readonly&{| canRetry: boolean, code: int, never... |}>...][%15]{%7, %14}
     errs = %16;
     $desugar$0 = errs;
-    %19 = length($desugar$0) -> bb1;
+    %19 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %19;
@@ -40,15 +40,15 @@ main() -> nil{
     PushScopeFrame 12
     %0 = (1, $desugar$0)[(1, $desugar$3)];
     (1, $bp$0) = %0;
-    %1 = message((1, $bp$0)) -> bb5;
+    %1 = invoke-direct ballerina/lang.error:message((1, $bp$0)) -> bb5;
   }
   bb4 {
     r = $desugar$2;
-    %33 = println(r) -> bb10;
+    %33 = invoke-direct ballerina/io:println(r) -> bb10;
   }
   bb5 {
     (1, m) = %1;
-    %2 = errorDetail((1, $bp$0)) -> bb6;
+    %2 = invoke-direct ballerina/lang.__internal:errorDetail((1, $bp$0)) -> bb6;
   }
   bb6 {
     $desugar$4 = %2;
@@ -70,7 +70,7 @@ main() -> nil{
     GOTO bb2;
   }
   bb8 {
-    %7 = push((1, $desugar$2),(1, m)) -> bb9;
+    %7 = invoke-direct ballerina/lang.array:push((1, $desugar$2),(1, m)) -> bb9;
   }
   bb9 {
     %9 = (1, $desugar$3);

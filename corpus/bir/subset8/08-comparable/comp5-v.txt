@@ -35,32 +35,32 @@ main() -> nil{
     arr4 = %31;
     %33 = < arr1 arr2;
     %34 = %33;
-    %35 = println(%34) -> bb1;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb1;
   }
   bb1 {
     %36 = < arr1 arr3;
     %37 = %36;
-    %38 = println(%37) -> bb2;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb2;
   }
   bb2 {
     %39 = < arr1 arr4;
     %40 = %39;
-    %41 = println(%40) -> bb3;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb3;
   }
   bb3 {
     %42 = > arr1 arr2;
     %43 = %42;
-    %44 = println(%43) -> bb4;
+    %44 = invoke-direct ballerina/io:println(%43) -> bb4;
   }
   bb4 {
     %45 = > arr1 arr3;
     %46 = %45;
-    %47 = println(%46) -> bb5;
+    %47 = invoke-direct ballerina/io:println(%46) -> bb5;
   }
   bb5 {
     %48 = > arr1 arr4;
     %49 = %48;
-    %50 = println(%49) -> bb6;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb6;
   }
   bb6 {
     return;

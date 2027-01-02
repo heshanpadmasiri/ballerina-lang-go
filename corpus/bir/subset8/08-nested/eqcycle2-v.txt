@@ -13,7 +13,7 @@ main() -> nil{
     yang[%8] = yin;
     %9 = == yin yang;
     %10 = %9;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     %12 = ConstantLoad 0
@@ -33,12 +33,12 @@ main() -> nil{
     sprit[%23] = father;
     %24 = == father son;
     %25 = %24;
-    %26 = println(%25) -> bb2;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb2;
   }
   bb2 {
     %27 = == father yin;
     %28 = %27;
-    %29 = println(%28) -> bb3;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb3;
   }
   bb3 {
     return;

@@ -20,9 +20,9 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"slices"
 	"sync"
 
-	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -203,8 +203,9 @@ func listenerState(self *values.Object) *fileListenerState {
 // onCreate/onModify/onDelete, matching jBallerina's directory-listener
 // attach-time validation.
 func hasFileEventRemoteMethod(svcObj *values.Object) bool {
+	declared := svcObj.RemoteMethodNames()
 	for _, name := range fileEventRemoteMethodNames {
-		if _, ok := svcObj.MethodLookupKey(model.RemoteMethodName(name)); ok {
+		if slices.Contains(declared, name) {
 			return true
 		}
 	}

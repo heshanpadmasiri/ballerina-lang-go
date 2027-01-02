@@ -23,7 +23,6 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/values"
@@ -50,33 +49,14 @@ func listenerStateOf(self *values.Object) *listenerState {
 }
 
 func registerListenerFunctions(rt *runtime.Runtime, types udpTypes) {
-	listenerClassDef := &bir.BIRClassDef{
-		Name:      "Listener",
-		LookupKey: "ballerina/udp:Listener",
-		VTable: map[string]*bir.BIRFunction{
-			"init":          {FunctionLookupKey: "ballerina/udp:Listener.init"},
-			"initListener":  {FunctionLookupKey: "ballerina/udp:Listener.initListener"},
-			"attach":        {FunctionLookupKey: "ballerina/udp:Listener.attach"},
-			"detach":        {FunctionLookupKey: "ballerina/udp:Listener.detach"},
-			"start":         {FunctionLookupKey: "ballerina/udp:Listener.start"},
-			"gracefulStop":  {FunctionLookupKey: "ballerina/udp:Listener.gracefulStop"},
-			"immediateStop": {FunctionLookupKey: "ballerina/udp:Listener.immediateStop"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, listenerClassDef)
-	registerCallerClassDef(rt)
+	registerCallerFunctions(rt)
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Listener.attach$default$1", listenerAttachDefaultName)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Listener.initListener", listenerInit)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Listener.attach", listenerAttach(types))
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Listener.detach", listenerDetach)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Listener.start", listenerStart(rt, types))
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Listener.gracefulStop", listenerGracefulStop)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Listener.immediateStop", listenerImmediateStop)
-}
-
-func listenerAttachDefaultName(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) {
-	return nil, nil
 }
 
 func listenerInit(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {

@@ -61,7 +61,9 @@ func length(_ *extern.Context, args []values.BalValue) (values.BalValue, error) 
 func xmlIterator(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 	xmlValue := asXML(args[0])
 	iteratorTy := xmlIteratorType(ctx.TypeEnv(), semtypes.XMLItemType(xmlValue.Type()))
-	return values.NewObject(iteratorTy, map[string]values.BalValue{"items": xmlValue.IterItems(), "idx": int64(0)}, map[string]string{"next": orgName + "/" + moduleName + ":" + nextMethodName}, nil, nil, false), nil
+	methodKeys := map[string]string{"next": orgName + "/" + moduleName + ":" + nextMethodName}
+	class := values.NewClassDef(iteratorTy, methodKeys, nil, nil, false)
+	return values.NewObject(class, map[string]values.BalValue{"items": xmlValue.IterItems(), "idx": int64(0)}), nil
 }
 
 func xmlIteratorNext(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
@@ -73,7 +75,7 @@ func xmlIteratorNext(ctx *extern.Context, args []values.BalValue) (values.BalVal
 		return nil, nil
 	}
 	it.Put("idx", idx+1)
-	recordTy := xmlIteratorNextRecordType(ctx.TypeCtx(), it.Type)
+	recordTy := xmlIteratorNextRecordType(ctx.TypeCtx(), it.Type())
 	return values.NewMap(recordTy, semtypes.ToMappingAtomicType(ctx.TypeCtx(), recordTy), false, []values.MapEntry{{Key: "value", Value: items[idx]}}), nil
 }
 

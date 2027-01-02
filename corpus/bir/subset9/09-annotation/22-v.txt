@@ -28,7 +28,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, unaryValue)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb2;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -48,7 +48,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, logicalValue)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb5;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb5;
   }
   bb5 {
     PopScopeFrame
@@ -68,7 +68,7 @@ main() -> nil{
     %1 = ConstantLoad value
     %0 = (1, conversionValue)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb8;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb8;
   }
   bb8 {
     PopScopeFrame
@@ -90,7 +90,7 @@ main() -> nil{
     %2 = (1, listValue)[%3];
     %0 = %2[%1];
     %4 = %0;
-    %5 = println(%4) -> bb11;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb11;
   }
   bb11 {
     %7 = ConstantLoad 2
@@ -98,7 +98,7 @@ main() -> nil{
     %8 = (1, listValue)[%9];
     %6 = %8[%7];
     %10 = %6;
-    %11 = println(%10) -> bb12;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb12;
   }
   bb12 {
     PopScopeFrame
@@ -117,7 +117,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad value
     %0 = (1, templateValue)[%1];
-    %2 = println(%0) -> bb15;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb15;
   }
   bb15 {
     PopScopeFrame
@@ -136,7 +136,7 @@ main() -> nil{
     PushScopeFrame 3
     %1 = ConstantLoad value
     %0 = (1, stringAdditionValue)[%1];
-    %2 = println(%0) -> bb18;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb18;
   }
   bb18 {
     PopScopeFrame

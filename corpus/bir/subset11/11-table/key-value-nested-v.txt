@@ -17,7 +17,7 @@ main() -> nil{
     %14 = ConstantLoad 2
     %15 = newArray [table<{| id: float, never... |}> key(id), int, never...][%14]{%12, %13}
     x = %15;
-    %17 = println(x) -> bb1;
+    %17 = invoke-direct ballerina/io:println(x) -> bb1;
   }
   bb1 {
     %18 = ConstantLoad id
@@ -33,7 +33,7 @@ main() -> nil{
     %28 = ConstantLoad 2
     %29 = newArray [table<{| id: int, never... |}|{| id: decimal, s: string, never... |}> key(id), int, never...][%28]{%26, %27}
     y = %29;
-    %31 = println(y) -> bb2;
+    %31 = invoke-direct ballerina/io:println(y) -> bb2;
   }
   bb2 {
     %32 = ConstantLoad t
@@ -48,7 +48,7 @@ main() -> nil{
     %41 = newGenericTable table<{| id: int, never... |}|{| id: decimal, s: string, never... |}> key(id) [%35, %40]
     %42 = newMap {| t: table<{| id: int, never... |}|{| id: decimal, s: string, never... |}> key(id), never... |}{%32=%41}
     w = %42;
-    %44 = println(w) -> bb3;
+    %44 = invoke-direct ballerina/io:println(w) -> bb3;
   }
   bb3 {
     return;

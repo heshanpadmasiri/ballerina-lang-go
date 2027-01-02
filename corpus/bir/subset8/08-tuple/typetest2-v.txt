@@ -10,32 +10,32 @@ main() -> nil{
     v = si;
     %8 = v is [string, int...]
     %9 = %8;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %11 = v is [int|string...]
     %12 = %11;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     %14 = v is [anydata...]
     %15 = %14;
-    %16 = println(%15) -> bb3;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb3;
   }
   bb3 {
     %17 = v is anydata
     %18 = %17;
-    %19 = println(%18) -> bb4;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb4;
   }
   bb4 {
     %20 = v is [int...]
     %21 = %20;
-    %22 = println(%21) -> bb5;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb5;
   }
   bb5 {
     %23 = v is [string...]
     %24 = %23;
-    %25 = println(%24) -> bb6;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb6;
   }
   bb6 {
     return;

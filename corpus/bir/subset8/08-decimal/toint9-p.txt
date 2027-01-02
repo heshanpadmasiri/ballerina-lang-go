@@ -6,7 +6,7 @@ main() -> nil{
     d = %2;
     %4 = <int>(d)
     %5 = %4;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     return;

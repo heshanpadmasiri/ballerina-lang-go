@@ -7,7 +7,7 @@ main() -> nil{
     n = %3;
     %5 = evalTemplate[string]("inner=", name, "")
     %6 = evalTemplate[string]("outer[", %5, "/", n, "]")
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     return;

@@ -5,11 +5,11 @@ main() -> nil{
     %2 = %1;
     %3 = ConstantLoad 2
     %4 = %3;
-    %5 = div(%2,%4) -> bb1;
+    %5 = invoke-direct $anon/.:div(%2,%4) -> bb1;
   }
   bb1 {
     %6 = %5;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     return;

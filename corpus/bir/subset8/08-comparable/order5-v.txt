@@ -24,22 +24,22 @@ main() -> nil{
     b3 = %20;
     %22 = < b1 b2;
     %23 = %22;
-    %24 = println(%23) -> bb1;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb1;
   }
   bb1 {
     %25 = < b2 b3;
     %26 = %25;
-    %27 = println(%26) -> bb2;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb2;
   }
   bb2 {
     %28 = > b2 b3;
     %29 = %28;
-    %30 = println(%29) -> bb3;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb3;
   }
   bb3 {
     %31 = > b3 b1;
     %32 = %31;
-    %33 = println(%32) -> bb4;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb4;
   }
   bb4 {
     %34 = ConstantLoad a
@@ -65,22 +65,22 @@ main() -> nil{
     s3 = %53;
     %55 = > s2 s1;
     %56 = %55;
-    %57 = println(%56) -> bb5;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb5;
   }
   bb5 {
     %58 = < s2 s3;
     %59 = %58;
-    %60 = println(%59) -> bb6;
+    %60 = invoke-direct ballerina/io:println(%59) -> bb6;
   }
   bb6 {
     %61 = > s2 s3;
     %62 = %61;
-    %63 = println(%62) -> bb7;
+    %63 = invoke-direct ballerina/io:println(%62) -> bb7;
   }
   bb7 {
     %64 = < s1 s3;
     %65 = %64;
-    %66 = println(%65) -> bb8;
+    %66 = invoke-direct ballerina/io:println(%65) -> bb8;
   }
   bb8 {
     %67 = ConstantLoad 80
@@ -101,12 +101,12 @@ main() -> nil{
     f2 = %81;
     %83 = > f1 f2;
     %84 = %83;
-    %85 = println(%84) -> bb9;
+    %85 = invoke-direct ballerina/io:println(%84) -> bb9;
   }
   bb9 {
     %86 = > f2 f2;
     %87 = %86;
-    %88 = println(%87) -> bb10;
+    %88 = invoke-direct ballerina/io:println(%87) -> bb10;
   }
   bb10 {
     return;

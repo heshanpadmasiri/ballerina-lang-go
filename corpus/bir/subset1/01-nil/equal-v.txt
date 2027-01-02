@@ -1,11 +1,11 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %2 = makeNil() -> bb1;
+    %2 = invoke-direct $anon/.:makeNil() -> bb1;
   }
   bb1 {
     %3 = %2;
-    %4 = makeNil() -> bb2;
+    %4 = invoke-direct $anon/.:makeNil() -> bb2;
   }
   bb2 {
     %5 = %4;
@@ -16,7 +16,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb4 {
     PopScopeFrame

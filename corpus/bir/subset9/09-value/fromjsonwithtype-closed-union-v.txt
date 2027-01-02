@@ -6,7 +6,7 @@ main() -> nil|error{
     %3 = newMap {| json... |}{%1=%2}
     ageOnly = %3;
     %6 = ConstantLoad typedesc
-    %7 = fromJsonWithType(ageOnly,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.value:fromJsonWithType(ageOnly,%6) -> bb1;
   }
   bb1 {
     %8 = %7 is error
@@ -22,7 +22,7 @@ main() -> nil|error{
   }
   bb4 {
     ageOnlyPet = %5;
-    %10 = println(ageOnlyPet) -> bb5;
+    %10 = invoke-direct ballerina/io:println(ageOnlyPet) -> bb5;
   }
   bb5 {
     %11 = ConstantLoad pet_type
@@ -30,7 +30,7 @@ main() -> nil|error{
     %13 = newMap {| json... |}{%11=%12}
     typeOnly = %13;
     %16 = ConstantLoad typedesc
-    %17 = fromJsonWithType(typeOnly,%16) -> bb6;
+    %17 = invoke-direct ballerina/lang.value:fromJsonWithType(typeOnly,%16) -> bb6;
   }
   bb6 {
     %18 = %17 is error
@@ -46,7 +46,7 @@ main() -> nil|error{
   }
   bb9 {
     typeOnlyPet = %15;
-    %20 = println(typeOnlyPet) -> bb10;
+    %20 = invoke-direct ballerina/io:println(typeOnlyPet) -> bb10;
   }
   bb10 {
     %21 = ConstantLoad nickname
@@ -54,12 +54,12 @@ main() -> nil|error{
     %23 = newMap {| json... |}{%21=%22}
     petJson = %23;
     %25 = ConstantLoad typedesc
-    %26 = fromJsonWithType(petJson,%25) -> bb11;
+    %26 = invoke-direct ballerina/lang.value:fromJsonWithType(petJson,%25) -> bb11;
   }
   bb11 {
     %27 = %26 is error
     %28 = %27;
-    %29 = println(%28) -> bb12;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb12;
   }
   bb12 {
     %30 = ConstantLoad <nil>

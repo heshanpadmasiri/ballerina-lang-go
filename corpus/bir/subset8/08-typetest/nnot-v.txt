@@ -1,7 +1,7 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = foo() -> bb1;
+    %1 = invoke-direct $anon/.:foo() -> bb1;
   }
   bb1 {
     x = %1;
@@ -9,22 +9,22 @@ main() -> nil{
     z = %3;
     %5 = z !is int
     %6 = %5;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     %8 = z !is string
     %9 = %8;
-    %10 = println(%9) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     %11 = x !is int
     %12 = %11;
-    %13 = println(%12) -> bb4;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb4;
   }
   bb4 {
     %14 = x !is string
     %15 = %14;
-    %16 = println(%15) -> bb5;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb5;
   }
   bb5 {
     return;

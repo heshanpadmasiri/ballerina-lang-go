@@ -6,7 +6,7 @@ wrap() -> [[int...]...]{
   }
   bb1 {
     PushScopeFrame 6
-    %0 = clone(data) -> bb2;
+    %0 = invoke-direct ballerina/lang.value:clone(data) -> bb2;
   }
   bb2 {
     %1 = ConstantLoad 0
@@ -27,7 +27,7 @@ wrap() -> [[int...]...]{
 }
 main() -> nil{
   bb0 {
-    %1 = wrap() -> bb1;
+    %1 = invoke-direct $anon/.:wrap() -> bb1;
   }
   bb1 {
     wrapped = %1;
@@ -35,16 +35,16 @@ main() -> nil{
     %3 = wrapped[%4];
     %5 = ConstantLoad 3
     %6 = %5;
-    %7 = push(%3,%6) -> bb2;
+    %7 = invoke-direct ballerina/lang.array:push(%3,%6) -> bb2;
   }
   bb2 {
-    %8 = println(wrapped) -> bb3;
+    %8 = invoke-direct ballerina/io:println(wrapped) -> bb3;
   }
   bb3 {
-    %9 = wrap() -> bb4;
+    %9 = invoke-direct $anon/.:wrap() -> bb4;
   }
   bb4 {
-    %10 = println(%9) -> bb5;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb5;
   }
   bb5 {
     return;

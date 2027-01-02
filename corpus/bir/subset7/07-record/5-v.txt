@@ -10,7 +10,7 @@ main() -> nil{
     %8 = ConstantLoad value
     %7 = f[%8];
     %9 = %7;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     %11 = ConstantLoad hello
@@ -24,12 +24,12 @@ main() -> nil{
     %20 = ConstantLoad value
     %19 = f2[%20];
     %21 = %19;
-    %22 = println(%21) -> bb2;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb2;
   }
   bb2 {
     %24 = ConstantLoad name
     %23 = f2[%24];
-    %25 = println(%23) -> bb3;
+    %25 = invoke-direct ballerina/io:println(%23) -> bb3;
   }
   bb3 {
     %26 = closure_fp $anon/.:$default$3
@@ -43,12 +43,12 @@ main() -> nil{
     %35 = ConstantLoad value
     %34 = f3[%35];
     %36 = %34;
-    %37 = println(%36) -> bb4;
+    %37 = invoke-direct ballerina/io:println(%36) -> bb4;
   }
   bb4 {
     %39 = ConstantLoad name
     %38 = f3[%39];
-    %40 = println(%38) -> bb5;
+    %40 = invoke-direct ballerina/io:println(%38) -> bb5;
   }
   bb5 {
     %41 = closure_fp $anon/.:$default$5
@@ -60,13 +60,13 @@ main() -> nil{
     %48 = ConstantLoad x
     %47 = f4[%48];
     %49 = %47;
-    %50 = println(%49) -> bb6;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb6;
   }
   bb6 {
     %52 = ConstantLoad y
     %51 = f4[%52];
     %53 = %51;
-    %54 = println(%53) -> bb7;
+    %54 = invoke-direct ballerina/io:println(%53) -> bb7;
   }
   bb7 {
     %55 = closure_fp $anon/.:$default$6
@@ -80,18 +80,18 @@ main() -> nil{
     %64 = ConstantLoad x
     %63 = f5[%64];
     %65 = %63;
-    %66 = println(%65) -> bb8;
+    %66 = invoke-direct ballerina/io:println(%65) -> bb8;
   }
   bb8 {
     %68 = ConstantLoad y
     %67 = f5[%68];
     %69 = %67;
-    %70 = println(%69) -> bb9;
+    %70 = invoke-direct ballerina/io:println(%69) -> bb9;
   }
   bb9 {
     %72 = ConstantLoad name
     %71 = f5[%72];
-    %73 = println(%71) -> bb10;
+    %73 = invoke-direct ballerina/io:println(%71) -> bb10;
   }
   bb10 {
     %74 = closure_fp $anon/.:$default$8
@@ -109,18 +109,18 @@ main() -> nil{
     %87 = ConstantLoad x
     %86 = f6[%87];
     %88 = %86;
-    %89 = println(%88) -> bb11;
+    %89 = invoke-direct ballerina/io:println(%88) -> bb11;
   }
   bb11 {
     %91 = ConstantLoad y
     %90 = f6[%91];
     %92 = %90;
-    %93 = println(%92) -> bb12;
+    %93 = invoke-direct ballerina/io:println(%92) -> bb12;
   }
   bb12 {
     %95 = ConstantLoad name
     %94 = f6[%95];
-    %96 = println(%94) -> bb13;
+    %96 = invoke-direct ballerina/io:println(%94) -> bb13;
   }
   bb13 {
     return;

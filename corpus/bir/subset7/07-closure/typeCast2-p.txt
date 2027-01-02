@@ -7,7 +7,7 @@ main() -> nil{
     f = %3;
     %5 = <function(1|2) returns "a"|"b"&function(2|3) returns "b"|"c">(f)
     fx = %5;
-    %7 = println(fx) -> bb1;
+    %7 = invoke-direct ballerina/io:println(fx) -> bb1;
   }
   bb1 {
     return;

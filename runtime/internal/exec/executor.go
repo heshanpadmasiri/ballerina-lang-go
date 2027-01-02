@@ -22,6 +22,7 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	runtimeframe "github.com/ballerina-nutcracker/ballerina/runtime/internal/frame"
+	"github.com/ballerina-nutcracker/ballerina/runtime/internal/modules"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -31,8 +32,9 @@ const maxRecursionDepth = 5000
 // selfLocalIndex is the frame slot holding the receiver of a method.
 const selfLocalIndex = 1
 
-func executeFunction(ctx *extern.Context, birFunc *bir.BIRFunction, args []values.BalValue, parentFrame *Frame) values.BalValue {
-	frame := createFunctionFrame(ctx, birFunc, args, parentFrame)
+func executeFunction(ctx *extern.Context, fn *modules.Function, args []values.BalValue, parentFrame *Frame) values.BalValue {
+	birFunc := fn.Descriptor
+	frame := createFunctionFrame(ctx, fn, args, parentFrame)
 	bb := &birFunc.BasicBlocks[0]
 	if len(birFunc.ErrorTable) > 0 {
 		executeFunctionWithTrap(ctx, birFunc, bb, frame)
@@ -63,10 +65,10 @@ func getCallStack(ctx *extern.Context) *callStack {
 	return ctx.CallStack.(*callStack)
 }
 
-func createFunctionFrame(ctx *extern.Context, birFunc *bir.BIRFunction, args []values.BalValue, parentFrame *Frame) *Frame {
-	frame := runtimeframe.New(len(birFunc.LocalVars), parentFrame)
-	frame.SetFunctionKey(birFunc.FunctionLookupKey)
-	initLocalsForFunction(ctx, birFunc, args, frame)
+func createFunctionFrame(ctx *extern.Context, fn *modules.Function, args []values.BalValue, parentFrame *Frame) *Frame {
+	frame := runtimeframe.New(len(fn.Descriptor.LocalVars), parentFrame)
+	frame.SetFunction(fn)
+	initLocalsForFunction(ctx, fn.Descriptor, args, frame)
 	pushFrame(ctx, frame)
 	if callStackDepth(ctx) > maxRecursionDepth {
 		panic(values.NewError(semtypes.Error, "stack overflow", nil, "", nil))
@@ -340,14 +342,7 @@ func execTerminator(ctx *extern.Context, term bir.BIRTerminator, frame *Frame) *
 	case *bir.MultipleWaitAction:
 		return execMultipleWaitAction(ctx, v, frame)
 	case *bir.Call:
-		switch v.GetKind() {
-		case bir.InstructionKindCall:
-			return execCall(ctx, v, frame)
-		case bir.InstructionKindFPCall:
-			return execFpCall(ctx, v, frame)
-		default:
-			fmt.Printf("UNKNOWN_CALL_INSTRUCTION_KIND(%d)\n", v.GetKind())
-		}
+		return execCall(ctx, v, frame)
 	case *bir.Return:
 		return nil
 	case *bir.LockStart:
@@ -356,8 +351,6 @@ func execTerminator(ctx *extern.Context, term bir.BIRTerminator, frame *Frame) *
 	case *bir.LockEnd:
 		ctx.ReleaseLock()
 		return v.ThenBB
-	case *bir.ResourceFunctionCall:
-		return execResourceCall(ctx, v, frame)
 	default:
 		fmt.Printf("UNKNOWN_TERMINATOR_TYPE(%T)\n", term)
 	}

@@ -8,7 +8,7 @@ crash() -> nil{
 }
 main() -> nil|error{
   bb0 {
-    %1 = start crash() isolated=true -> bb1;
+    %1 = start invoke-direct $anon/.:crash() isolated=true -> bb1;
   }
   bb1 {
     f = %1;

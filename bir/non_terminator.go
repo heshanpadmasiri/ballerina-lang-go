@@ -17,6 +17,8 @@
 package bir
 
 import (
+	"sync/atomic"
+
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -143,9 +145,11 @@ type (
 
 	FPLoad struct {
 		birInstructionBase
-		FunctionLookupKey string
-		Type              semtypes.SemType
-		IsClosure         bool
+		Function  QualifiedName
+		Type      semtypes.SemType
+		IsClosure bool
+		// RuntimeData is for the use of the runtime. Strands that run the instruction share it.
+		RuntimeData atomic.Value
 	}
 
 	// MethodValueLoad evaluates `obj.name` where the member may be a method of
@@ -577,12 +581,12 @@ func (p *PopScopeFrame) GetLhsOperand() *BIROperand {
 	return nil
 }
 
-func NewFPLoad(functionLookupKey string, typ semtypes.SemType, lhsOp *BIROperand, pos Location) *FPLoad {
+func NewFPLoad(function QualifiedName, typ semtypes.SemType, lhsOp *BIROperand, pos Location) *FPLoad {
 	return &FPLoad{
-		Pos:               pos,
-		LhsOp:             lhsOp,
-		FunctionLookupKey: functionLookupKey,
-		Type:              typ,
+		Pos:      pos,
+		LhsOp:    lhsOp,
+		Function: function,
+		Type:     typ,
 	}
 }
 

@@ -12,30 +12,30 @@ main() -> nil{
     b = %1;
     %4 = ConstantLoad f
     %3 = b[%4];
-    %5 = println(%3) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad f
     %6 = b[%7];
-    %8 = isX(%6) -> bb2;
+    %8 = invoke-direct $anon/.:isX(%6) -> bb2;
   }
   bb2 {
     %9 = %8;
-    %10 = println(%9) -> bb3;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb3;
   }
   bb3 {
     %12 = ConstantLoad g
     %11 = b[%12];
-    %13 = println(%11) -> bb4;
+    %13 = invoke-direct ballerina/io:println(%11) -> bb4;
   }
   bb4 {
     %15 = ConstantLoad g
     %14 = b[%15];
-    %16 = isX(%14) -> bb5;
+    %16 = invoke-direct $anon/.:isX(%14) -> bb5;
   }
   bb5 {
     %17 = %16;
-    %18 = println(%17) -> bb6;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb6;
   }
   bb6 {
     return;

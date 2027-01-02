@@ -26,7 +26,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/decimal"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -114,24 +113,10 @@ func datagramFields(datagram *values.Map) (string, int64, []byte) {
 }
 
 func registerClientFunctions(rt *runtime.Runtime, types udpTypes) {
-	clientClassDef := &bir.BIRClassDef{
-		Name:      "Client",
-		LookupKey: "ballerina/udp:Client",
-		VTable: map[string]*bir.BIRFunction{
-			"init":                 {FunctionLookupKey: "ballerina/udp:Client.init"},
-			"initClient":           {FunctionLookupKey: "ballerina/udp:Client.initClient"},
-			"$remote$sendDatagram": {FunctionLookupKey: "ballerina/udp:Client.$remote$sendDatagram"},
-			"$remote$receiveDatagram": {
-				FunctionLookupKey: "ballerina/udp:Client.$remote$receiveDatagram",
-			},
-			"$remote$close": {FunctionLookupKey: "ballerina/udp:Client.$remote$close"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, clientClassDef)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.initClient", clientInit(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$sendDatagram", clientSendDatagram(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$receiveDatagram", clientReceiveDatagram(rt, types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$close", clientClose)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "sendDatagram", clientSendDatagram(rt))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "receiveDatagram", clientReceiveDatagram(rt, types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "close", clientClose)
 }
 
 func clientInit(rt *runtime.Runtime) extern.NativeFunc {
@@ -194,22 +179,10 @@ func clientClose(_ *extern.Context, args []values.BalValue) (values.BalValue, er
 }
 
 func registerConnectClientFunctions(rt *runtime.Runtime, types udpTypes) {
-	connectClientClassDef := &bir.BIRClassDef{
-		Name:      "ConnectClient",
-		LookupKey: "ballerina/udp:ConnectClient",
-		VTable: map[string]*bir.BIRFunction{
-			"init":               {FunctionLookupKey: "ballerina/udp:ConnectClient.init"},
-			"initConnectClient":  {FunctionLookupKey: "ballerina/udp:ConnectClient.initConnectClient"},
-			"$remote$writeBytes": {FunctionLookupKey: "ballerina/udp:ConnectClient.$remote$writeBytes"},
-			"$remote$readBytes":  {FunctionLookupKey: "ballerina/udp:ConnectClient.$remote$readBytes"},
-			"$remote$close":      {FunctionLookupKey: "ballerina/udp:ConnectClient.$remote$close"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, connectClientClassDef)
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.initConnectClient", connectClientInit(rt))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.$remote$writeBytes", connectClientWriteBytes)
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.$remote$readBytes", connectClientReadBytes(rt, types))
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "ConnectClient.$remote$close", connectClientClose)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "ConnectClient", "writeBytes", connectClientWriteBytes)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "ConnectClient", "readBytes", connectClientReadBytes(rt, types))
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "ConnectClient", "close", connectClientClose)
 }
 
 func connectClientInit(rt *runtime.Runtime) extern.NativeFunc {

@@ -25,7 +25,7 @@ main() -> nil{
     %15 = a;
     %16 = ConstantLoad  
     %17 = b;
-    %18 = println(%15,%16,%17) -> bb1;
+    %18 = invoke-direct ballerina/io:println(%15,%16,%17) -> bb1;
   }
   bb1 {
     %20 = ConstantLoad 3
@@ -49,10 +49,10 @@ main() -> nil{
     %36 = x;
     %37 = ConstantLoad  
     %38 = a;
-    %39 = println(%36,%37,%38) -> bb2;
+    %39 = invoke-direct ballerina/io:println(%36,%37,%38) -> bb2;
   }
   bb2 {
-    %41 = cond() -> bb3;
+    %41 = invoke-direct $anon/.:cond() -> bb3;
   }
   bb3 {
     %41 ? bb4 : bb5;
@@ -88,7 +88,7 @@ main() -> nil{
     %59 = a;
     %60 = ConstantLoad  
     %61 = b;
-    %62 = println(%59,%60,%61) -> bb7;
+    %62 = invoke-direct ballerina/io:println(%59,%60,%61) -> bb7;
   }
   bb7 {
     return;

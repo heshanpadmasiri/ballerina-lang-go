@@ -8,7 +8,7 @@ main() -> nil{
     intFuture = %4;
     unionFuture = intFuture;
     broadFuture = unionFuture;
-    %8 = useFuture(broadFuture) -> bb1;
+    %8 = invoke-direct $anon/.:useFuture(broadFuture) -> bb1;
   }
   bb1 {
     return;

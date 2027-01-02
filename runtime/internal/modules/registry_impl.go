@@ -23,43 +23,26 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
 
-// ClassTemplate holds the per-class data that is identical for every instance
-// of a class and never mutated after construction: the method-key map and the
-// resource table. It is computed once when a class is registered and shared by
-// reference across all instances, so object creation only allocates the
-// per-instance field map. FieldCount pre-sizes that map. IsReadonly marks a
-// readonly class, whose fields may only be stored by the class's init method.
-type ClassTemplate struct {
-	MethodKeys  map[string]string
-	RTable      map[string][]values.ResourceEntry
-	Annotations values.AnnotationValues
-	FieldCount  int
-	IsReadonly  bool
-}
-
 type Registry struct {
-	birFunctions        map[string]*bir.BIRFunction
-	functionDescriptors map[string]*bir.BIRFunction
-	classTemplates      map[string]*ClassTemplate
-	nativeFunctions     map[string]*ExternFunction
-	runtimeBuiltins     map[string]extern.NativeFunc
-	modules             map[string]*BIRModule
+	functions map[string]*Function
+	classes   map[string]*values.ClassDef
+	modules   map[string]*BIRModule
 }
 
 func NewRegistry(builtins map[string]extern.NativeFunc) *Registry {
-	return &Registry{
-		birFunctions:        make(map[string]*bir.BIRFunction),
-		functionDescriptors: make(map[string]*bir.BIRFunction),
-		classTemplates:      make(map[string]*ClassTemplate),
-		nativeFunctions:     make(map[string]*ExternFunction),
-		runtimeBuiltins:     builtins,
-		modules:             make(map[string]*BIRModule),
+	r := &Registry{
+		functions: make(map[string]*Function),
+		classes:   make(map[string]*values.ClassDef),
+		modules:   make(map[string]*BIRModule),
 	}
+	for lookupKey, impl := range builtins {
+		r.registerNative(lookupKey, impl)
+	}
+	return r
 }
 
-// buildClassTemplate converts a class definition's methods, resources, and
-// annotations into the shared, read-only form used by every instance.
-func buildClassTemplate(def *bir.BIRClassDef) *ClassTemplate {
+// buildClass converts a class definition's methods, resources, and annotations into the form that its objects share.
+func buildClass(def *bir.BIRClassDef) *values.ClassDef {
 	methodKeys := make(map[string]string, len(def.VTable))
 	for methodName, method := range def.VTable {
 		methodKeys[methodName] = method.FunctionLookupKey
@@ -81,17 +64,7 @@ func buildClassTemplate(def *bir.BIRClassDef) *ClassTemplate {
 		}
 		rtable[methodName] = copied
 	}
-	annotations := def.Annotations
-	if annotations == nil {
-		annotations = values.NewAnnotationValues()
-	}
-	return &ClassTemplate{
-		MethodKeys:  methodKeys,
-		RTable:      rtable,
-		Annotations: annotations,
-		FieldCount:  len(def.Fields),
-		IsReadonly:  def.IsReadonly,
-	}
+	return values.NewClassDef(def.Type, methodKeys, rtable, def.Annotations, def.IsReadonly)
 }
 
 func moduleKey(pkgId *model.PackageID) string {
@@ -100,19 +73,19 @@ func moduleKey(pkgId *model.PackageID) string {
 
 func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule {
 	if m.Pkg != nil {
+		m.functions = make([]*Function, len(m.Pkg.Functions))
 		for i := range m.Pkg.Functions {
-			fn := &m.Pkg.Functions[i]
-			r.registerFunctionDescriptor(fn)
+			m.functions[i] = r.registerFunction(m, &m.Pkg.Functions[i])
 		}
 		for i := range m.Pkg.ClassDefs {
 			classDef := &m.Pkg.ClassDefs[i]
-			r.classTemplates[classDef.LookupKey] = buildClassTemplate(classDef)
+			r.classes[classDef.LookupKey] = buildClass(classDef)
 			for _, fn := range classDef.VTable {
-				r.registerFunctionDescriptor(fn)
+				r.registerFunction(m, fn)
 			}
 			for _, entries := range classDef.RTable {
 				for i := range entries {
-					r.registerFunctionDescriptor(entries[i].Fn)
+					r.registerFunction(m, entries[i].Fn)
 				}
 			}
 		}
@@ -123,11 +96,26 @@ func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule 
 	return m
 }
 
-func (r *Registry) registerFunctionDescriptor(fn *bir.BIRFunction) {
-	r.functionDescriptors[fn.FunctionLookupKey] = fn
-	if !fn.Flags.Has(model.FlagNative) {
-		r.birFunctions[fn.FunctionLookupKey] = fn
+func (r *Registry) registerFunction(m *BIRModule, descriptor *bir.BIRFunction) *Function {
+	fn := r.functionFor(descriptor.FunctionLookupKey)
+	fn.Descriptor = descriptor
+	fn.module = m
+	return fn
+}
+
+func (r *Registry) registerNative(lookupKey string, impl extern.NativeFunc) {
+	r.functionFor(lookupKey).Native = impl
+}
+
+// functionFor returns the function with a lookup key, and creates it if this is the first time that a declaration
+// or an implementation of it is registered.
+func (r *Registry) functionFor(lookupKey string) *Function {
+	fn := r.functions[lookupKey]
+	if fn == nil {
+		fn = &Function{lookupKey: lookupKey}
+		r.functions[lookupKey] = fn
 	}
+	return fn
 }
 
 func (r *Registry) GetModule(pkgId *model.PackageID) *BIRModule {
@@ -139,50 +127,15 @@ func (r *Registry) GetModuleByName(orgName, moduleName string) *BIRModule {
 }
 
 func (r *Registry) RegisterExternFunction(orgName string, moduleName string, funcName string, impl extern.NativeFunc) {
-	externFn := &ExternFunction{
-		Name: funcName,
-		Impl: impl,
-	}
-	moduleKey := orgName + "/" + moduleName
-	qualifiedName := moduleKey + ":" + funcName
-	r.nativeFunctions[qualifiedName] = externFn
-	r.nativeFunctions[funcName] = externFn
+	r.registerNative(bir.QualifiedName{Org: orgName, Module: moduleName, Name: funcName}.String(), impl)
 }
 
-// GetClassTemplate returns the shared, precomputed method/resource tables for a
-// class. The returned maps are read-only and shared across every instance.
-func (r *Registry) GetClassTemplate(lookupKey string) *ClassTemplate {
-	return r.classTemplates[lookupKey]
+// Class returns the class with a lookup key, or nil if there is none.
+func (r *Registry) Class(lookupKey string) *values.ClassDef {
+	return r.classes[lookupKey]
 }
 
-// RegisterExternClassDef registers a synthetic BIRClassDef so that execNewObject
-// can build method-key maps for Go-declared classes. VTable entries are intentionally
-// NOT added to birFunctions so that exec falls through to nativeFunctions for dispatch.
-func (r *Registry) RegisterExternClassDef(def *bir.BIRClassDef) {
-	r.classTemplates[def.LookupKey] = buildClassTemplate(def)
-	for _, fn := range def.VTable {
-		r.functionDescriptors[fn.FunctionLookupKey] = fn
-	}
-	for _, entries := range def.RTable {
-		for i := range entries {
-			fn := entries[i].Fn
-			r.functionDescriptors[fn.FunctionLookupKey] = fn
-		}
-	}
-}
-
-func (r *Registry) GetBIRFunction(funcName string) *bir.BIRFunction {
-	return r.birFunctions[funcName]
-}
-
-func (r *Registry) GetFunctionDescriptor(funcName string) *bir.BIRFunction {
-	return r.functionDescriptors[funcName]
-}
-
-func (r *Registry) GetNativeFunction(funcName string) *ExternFunction {
-	return r.nativeFunctions[funcName]
-}
-
-func (r *Registry) GetRuntimeBuiltin(lookupKey string) extern.NativeFunc {
-	return r.runtimeBuiltins[lookupKey]
+// Function returns the function with a lookup key, or nil if there is none.
+func (r *Registry) Function(lookupKey string) *Function {
+	return r.functions[lookupKey]
 }

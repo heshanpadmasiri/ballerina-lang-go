@@ -6,7 +6,7 @@ main() -> nil{
     %3 = ConstantLoad 2
     %4 = newArray [int...][%3]{%1, %2}
     values = %4;
-    %6 = toStream(values) -> bb1;
+    %6 = invoke-direct ballerina/lang.array:toStream(values) -> bb1;
   }
   bb1 {
     valuesStream = %6;
@@ -14,7 +14,7 @@ main() -> nil{
     %9 = %8;
     %10 = ConstantLoad 0
     %11 = %10;
-    %12 = remove(values,%11) -> bb2;
+    %12 = invoke-direct ballerina/lang.array:remove(values,%11) -> bb2;
   }
   bb2 {
     %13 = %12;

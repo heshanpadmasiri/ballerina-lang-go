@@ -31,7 +31,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/decimal"
 	mimenative "github.com/ballerina-nutcracker/ballerina/lib/stdlibs/ballerina/mime/0.0.1/go1.27/native"
 	"github.com/ballerina-nutcracker/ballerina/model"
@@ -100,7 +99,7 @@ func init() {
 }
 
 // httpTypes holds the semtypes used by the http runtime. They are built once in initHttpModule and
-// captured by the handler closures; responseTy is filled lazily on the first client call.
+// captured by the handler closures.
 type httpTypes struct {
 	byteArrTy   semtypes.SemType
 	strArrTy    semtypes.SemType
@@ -108,23 +107,6 @@ type httpTypes struct {
 	jsonMapTy   semtypes.SemType
 	mapStringTy semtypes.SemType
 	anydataTy   semtypes.SemType
-
-	responseTyOnce sync.Once
-	responseTy     semtypes.SemType
-}
-
-// responseType returns the http:Response class type. A native cannot look up a class type by
-// name, so it is read off the declared Response|error return type of the client's head method.
-func (t *httpTypes) responseType(tc semtypes.Context, client *values.Object) semtypes.SemType {
-	t.responseTyOnce.Do(func() {
-		headTy := semtypes.ObjectMemberType(tc, semtypes.StringConst(model.RemoteMethodName("head")), client.Type)
-		retTy := semtypes.FunctionReturnType(tc, headTy, semtypes.FunctionParamListType(tc, headTy))
-		t.responseTy = semtypes.Intersect(retTy, semtypes.Object)
-		if semtypes.IsEmpty(tc, t.responseTy) {
-			t.responseTy = semtypes.Object
-		}
-	})
-	return t.responseTy
 }
 
 // 8 KB matches Netty's HttpObjectDecoder.maxChunkSize used by jBallerina's transport.
@@ -375,37 +357,6 @@ func goCtxOrBackground(_ *extern.Context) context.Context {
 	return context.Background()
 }
 
-// requestMethodKeys lists every public Request instance method (excluding initNative,
-// which only applies to `new http:Request()`), keyed by name, pointing at its qualified
-// BIR lookup key. Shared by requestClassDef's VTable and buildRequest (for inbound
-// requests built by the server) so both dispatch identically — a Request built natively
-// from an incoming HTTP request must support the exact same method set as one built via
-// `new http:Request()`, since Ballerina code can't tell them apart.
-// requestMethodKeyCache is the constant Request method→BIR-lookup-key map,
-// built once and shared read-only by every inbound Request object. values.Object
-// only reads methodKeys (never mutates it), so sharing one map is safe and
-// avoids re-allocating it on every request.
-var requestMethodKeyCache = makeMethodKeys("ballerina/http:Request.", []string{
-	"setTextPayload", "setJsonPayload", "setXmlPayload", "setBinaryPayload", "setBodyParts", "getBodyParts",
-	"setHeader", "addHeader", "removeHeader", "removeAllHeaders", "getHeaderNames",
-	"setContentType", "getContentType", "getTextPayload", "getJsonPayload", "getXmlPayload",
-	"getBinaryPayload",
-	"getHeader", "getHeaders", "hasHeader", "getQueryParams", "getQueryParamValue", "getQueryParamValues",
-	"setPayload", "getFormParams",
-})
-
-func requestMethodKeys() map[string]string { return requestMethodKeyCache }
-
-// makeMethodKeys builds a {method: "<prefix><method>"} lookup map. Used to
-// precompute the constant Request/Response method-key caches at package load.
-func makeMethodKeys(prefix string, names []string) map[string]string {
-	keys := make(map[string]string, len(names))
-	for _, n := range names {
-		keys[n] = prefix + n
-	}
-	return keys
-}
-
 // compressionModeOf reads the "$compression" field from a Client object.
 // Returns "AUTO" when the field is absent (safe default).
 func compressionModeOf(self *values.Object) string {
@@ -489,7 +440,7 @@ func initHttpModule(rt *runtime.Runtime) {
 		if err != nil {
 			return nil, values.NewError(semtypes.Error, err.Error(), nil, "", nil)
 		}
-		return buildResponse(ctx.TypeCtx(), types.responseType(ctx.TypeCtx(), self), statusCode, respHeaders, respBodyStream), nil
+		return buildResponse(ctx, statusCode, respHeaders, respBodyStream), nil
 	}
 
 	// execBody serves the remote post, put, patch and delete methods, whose parameter lists
@@ -529,36 +480,9 @@ func initHttpModule(rt *runtime.Runtime) {
 		}
 	}
 
-	// Client class def.
-	clientClassDef := &bir.BIRClassDef{
-		Name:      model.Name("Client"),
-		LookupKey: "ballerina/http:Client",
-		Fields: []bir.ObjectField{
-			{Name: "url", Ty: semtypes.String},
-			{Name: "timeout", Ty: semtypes.Decimal},
-			{Name: "followRedirects", Ty: semtypes.Union(semtypes.Mapping, semtypes.Nil)},
-			{Name: "httpVersion", Ty: semtypes.String},
-		},
-		VTable: map[string]*bir.BIRFunction{
-			"init":            {FunctionLookupKey: "ballerina/http:Client.init"},
-			"initNative":      {FunctionLookupKey: "ballerina/http:Client.initNative"},
-			"$remote$get":     {FunctionLookupKey: "ballerina/http:Client.$remote$get"},
-			"$remote$post":    {FunctionLookupKey: "ballerina/http:Client.$remote$post"},
-			"$remote$head":    {FunctionLookupKey: "ballerina/http:Client.$remote$head"},
-			"$remote$options": {FunctionLookupKey: "ballerina/http:Client.$remote$options"},
-			"$remote$put":     {FunctionLookupKey: "ballerina/http:Client.$remote$put"},
-			"$remote$patch":   {FunctionLookupKey: "ballerina/http:Client.$remote$patch"},
-			"$remote$delete":  {FunctionLookupKey: "ballerina/http:Client.$remote$delete"},
-			"$remote$execute": {FunctionLookupKey: "ballerina/http:Client.$remote$execute"},
-			"$remote$forward": {FunctionLookupKey: "ballerina/http:Client.$remote$forward"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, clientClassDef)
-
 	for _, accessor := range clientResourceAccessors {
-		runtime.RegisterExternFunction(rt, orgName, moduleName, runtime.ResourceFunctionKey("Client", accessor,
-			[]semtypes.ResourceSegment{{Param: pathParamType, Rest: true}}),
-			resourceMethod(accessor))
+		runtime.RegisterExternResourceMethod(rt, orgName, moduleName, "Client", accessor,
+			[]semtypes.ResourceSegment{{Param: pathParamType, Rest: true}}, resourceMethod(accessor))
 	}
 
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "parseHeader",
@@ -840,7 +764,7 @@ func initHttpModule(rt *runtime.Runtime) {
 			return nil, nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$get",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "get",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, "GET", args[1].(string), args[0].(*values.Object), nil, args[2], nil)
 			if errVal != nil {
@@ -849,12 +773,12 @@ func initHttpModule(rt *runtime.Runtime) {
 			return bindResponse(ctx, &types, resp, args[3]), nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$post",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "post",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "POST", args)
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$head",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "head",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, "HEAD", args[1].(string), args[0].(*values.Object), nil, args[2], nil)
 			if errVal != nil {
@@ -863,7 +787,7 @@ func initHttpModule(rt *runtime.Runtime) {
 			return resp, nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$options",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "options",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, "OPTIONS", args[1].(string), args[0].(*values.Object), nil, args[2], nil)
 			if errVal != nil {
@@ -872,23 +796,23 @@ func initHttpModule(rt *runtime.Runtime) {
 			return bindResponse(ctx, &types, resp, args[3]), nil
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$put",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "put",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "PUT", args)
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$patch",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "patch",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "PATCH", args)
 		})
 
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$delete",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "delete",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			return execBody(ctx, "DELETE", args)
 		})
 
 	// execute: args = [self, httpVerb, path, message, headers, mediaType, targetType]
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$execute",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "execute",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			resp, errVal := send(ctx, args[1].(string), args[2].(string), args[0].(*values.Object),
 				args[3], args[4], args[5])
@@ -899,7 +823,7 @@ func initHttpModule(rt *runtime.Runtime) {
 		})
 
 	// forward: args = [self, path, request, targetType]
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Client.$remote$forward",
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Client", "forward",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			self := args[0].(*values.Object)
 			path := args[1].(string)
@@ -963,43 +887,9 @@ func initHttpModule(rt *runtime.Runtime) {
 				return values.NewError(semtypes.Error, err.Error(), nil, "", nil),
 					nil
 			}
-			resp := buildResponse(ctx.TypeCtx(), types.responseType(ctx.TypeCtx(), self), statusCode, respHeaders, respBodyStream)
+			resp := buildResponse(ctx, statusCode, respHeaders, respBodyStream)
 			return bindResponse(ctx, &types, resp, args[3]), nil
 		})
-
-	// Default lambdas for Response header position params (return "LEADING").
-	leading := values.BalValue("LEADING")
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.hasHeader$default$1",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.getHeader$default$1",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.getHeaders$default$1",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.getHeaderNames$default$0",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.addHeader$default$2",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.removeHeader$default$1",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "$Response.removeAllHeaders$default$0",
-		func(_ *extern.Context, _ []values.BalValue) (values.BalValue, error) { return leading, nil })
-
-	// Response class def — registers `new http:Response()` constructor support.
-	responseVTable := map[string]*bir.BIRFunction{
-		"initNative": {FunctionLookupKey: "ballerina/http:Response.initNative"},
-	}
-	for name, key := range responseMethodKeys() {
-		responseVTable[name] = &bir.BIRFunction{FunctionLookupKey: key}
-	}
-	responseClassDef := &bir.BIRClassDef{
-		Name:      model.Name("Response"),
-		LookupKey: "ballerina/http:Response",
-		Fields: []bir.ObjectField{
-			{Name: "statusCode", Ty: semtypes.Int},
-		},
-		VTable: responseVTable,
-	}
-	runtime.RegisterExternClassDef(rt, responseClassDef)
 
 	// Response write methods.
 	// initNative initialises internal fields not covered by Ballerina field defaults:
@@ -1272,25 +1162,6 @@ func initHttpModule(rt *runtime.Runtime) {
 			}
 			return newTypedListValue(ctx.TypeEnv(), types.strArrTy, items), nil
 		})
-
-	// Request class def.
-	requestVTable := map[string]*bir.BIRFunction{
-		"initNative": {FunctionLookupKey: "ballerina/http:Request.initNative"},
-	}
-	for name, key := range requestMethodKeys() {
-		requestVTable[name] = &bir.BIRFunction{FunctionLookupKey: key}
-	}
-	requestClassDef := &bir.BIRClassDef{
-		Name:      model.Name("Request"),
-		LookupKey: "ballerina/http:Request",
-		Fields: []bir.ObjectField{
-			{Name: "rawPath", Ty: semtypes.String},
-			{Name: "method", Ty: semtypes.String},
-			{Name: "httpVersion", Ty: semtypes.String},
-		},
-		VTable: requestVTable,
-	}
-	runtime.RegisterExternClassDef(rt, requestClassDef)
 
 	runtime.RegisterExternFunction(rt, orgName, moduleName, "Request.initNative",
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
@@ -1861,29 +1732,11 @@ func mergeHeaderArgs(headers map[string][]string, hdrMap *values.Map) {
 	}
 }
 
-// responseMethodKeys lists every public Response instance method (excluding initNative,
-// which only applies to `new http:Response()`), keyed by name, pointing at its qualified
-// BIR lookup key. Shared by responseClassDef's VTable and buildResponse (for responses
-// received from a client call) so both dispatch identically — a Response built natively
-// from a client's HTTP transport must support the exact same method set as one built via
-// `new http:Response()`, since Ballerina code can't tell them apart.
-// responseMethodKeyCache mirrors requestMethodKeyCache for Response objects:
-// a constant map built once and shared read-only across all Response objects.
-var responseMethodKeyCache = makeMethodKeys("ballerina/http:Response.", []string{
-	"setTextPayload", "setJsonPayload", "setXmlPayload", "setBinaryPayload", "setBodyParts", "getBodyParts",
-	"setHeader", "addHeader", "removeHeader", "removeAllHeaders",
-	"setContentType", "getContentType", "getTextPayload", "getJsonPayload", "getXmlPayload",
-	"getBinaryPayload",
-	"hasHeader", "getHeader", "getHeaders", "getHeaderNames", "setPayload",
-})
-
-func responseMethodKeys() map[string]string { return responseMethodKeyCache }
-
 // buildResponse constructs a Ballerina Response object from HTTP response data.
 // All header values are stored as *values.List under the internal "$headers" key.
 // Content-Encoding (gzip/deflate) is transparently decoded, mirroring jBallerina's
 // Netty pipeline behaviour; the Content-Encoding header is removed from the response.
-func buildResponse(tc semtypes.Context, responseTy semtypes.SemType, statusCode int, respHeaders map[string][]string, bodyStream io.ReadCloser) *values.Object {
+func buildResponse(ctx *extern.Context, statusCode int, respHeaders map[string][]string, bodyStream io.ReadCloser) *values.Object {
 	bodyStream = decompressResponseBody(respHeaders, bodyStream)
 	headersMap := newMappingValue()
 	server := ""
@@ -1895,11 +1748,10 @@ func buildResponse(tc semtypes.Context, responseTy semtypes.SemType, statusCode 
 		for i, v := range vals {
 			items[i] = v
 		}
-		headersMap.Put(tc, strings.ToLower(k), newListValue(items))
+		headersMap.Put(ctx.TypeCtx(), strings.ToLower(k), newListValue(items))
 	}
 	holder := eagerBufferResponse(respHeaders, bodyStream)
-	return values.NewObject(
-		responseTy,
+	return ctx.NewObject(orgName, moduleName, "Response",
 		map[string]values.BalValue{
 			"statusCode":           int64(statusCode),
 			"reasonPhrase":         reasonPhrase(statusCode),
@@ -1907,12 +1759,7 @@ func buildResponse(tc semtypes.Context, responseTy semtypes.SemType, statusCode 
 			"resolvedRequestedURI": "",
 			"$headers":             headersMap,
 			"body":                 holder,
-		},
-		responseMethodKeys(),
-		nil,
-		nil,
-		false,
-	)
+		})
 }
 
 // responseHeaders returns the internal header map stored on a Response object.

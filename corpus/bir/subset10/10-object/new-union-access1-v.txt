@@ -55,7 +55,7 @@ main() -> nil|error{
     %2 = ConstantLoad 2
     %3 = ConstantLoad 2
     %4 = newArray [int, int, never...][%3]{%1, %2}
-    %5 = toStream(%4) -> bb1;
+    %5 = invoke-direct ballerina/lang.array:toStream(%4) -> bb1;
   }
   bb1 {
     s = %5;
@@ -120,7 +120,7 @@ main() -> nil|error{
   }
   bb9 {
     %1 = ConstantLoad a
-    %2 = get((1, $desugar$0),%1) -> bb10;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$0),%1) -> bb10;
   }
   bb10 {
     %0 = %2;
@@ -197,7 +197,7 @@ main() -> nil|error{
   }
   bb24 {
     %1 = ConstantLoad b
-    %2 = get((1, $desugar$3),%1) -> bb25;
+    %2 = invoke-direct ballerina/lang.map:get((1, $desugar$3),%1) -> bb25;
   }
   bb25 {
     %0 = %2;
@@ -259,30 +259,31 @@ main() -> nil|error{
     %42 = .@ td %41;
     %43 = xmlFilter(x, [{"", "a"}])
     %44 = ConstantLoad 1
-    %45 = %23.init(%24,%27,%42,%43,%44) -> bb38;
+    %45 = %44;
+    %46 = invoke-direct $anon/.:IntArgs.init(%23,%24,%27,%42,%43,%45) -> bb38;
   }
   bb38 {
-    %47 = %45 is nil
-    %47 ? bb39 : bb40;
+    %48 = %46 is nil
+    %48 ? bb39 : bb40;
   }
   bb39 {
-    %46 = %23;
+    %47 = %23;
     GOTO bb41;
   }
   bb40 {
-    %46 = %45;
+    %47 = %46;
     GOTO bb41;
   }
   bb41 {
-    a = %46;
-    %49 = a.kind() -> bb42;
+    a = %47;
+    %50 = invoke-indirect a.kind() -> bb42;
   }
   bb42 {
-    %50 = println(%49) -> bb43;
+    %51 = invoke-direct ballerina/io:println(%50) -> bb43;
   }
   bb43 {
-    %51 = a is object { nil|{| name: string, never... |} ann; xml filtered; function kind() returns string; json lax; nil|{| value: int, never... |} next }
-    %51 ? bb44 : bb46;
+    %52 = a is object { nil|{| name: string, never... |} ann; xml filtered; function kind() returns string; json lax; nil|{| value: int, never... |} next }
+    %52 ? bb44 : bb46;
   }
   bb44 {
     PushScopeFrame 12
@@ -297,7 +298,7 @@ main() -> nil|error{
     %8 = ConstantLoad  
     %10 = ConstantLoad filtered
     %9 = (1, a)[%10];
-    %11 = println(%0,%2,%3,%5,%6,%8,%9) -> bb45;
+    %11 = invoke-direct ballerina/io:println(%0,%2,%3,%5,%6,%8,%9) -> bb45;
   }
   bb45 {
     PopScopeFrame

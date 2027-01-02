@@ -9,15 +9,15 @@ main() -> nil{
     %6 = ConstantLoad world
     %7 = newXMLText(%6)
     b = %7;
-    %9 = println(a) -> bb1;
+    %9 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
     %10 = + a b;
     c = %10;
-    %12 = println(a) -> bb2;
+    %12 = invoke-direct ballerina/io:println(a) -> bb2;
   }
   bb2 {
-    %13 = println(c) -> bb3;
+    %13 = invoke-direct ballerina/io:println(c) -> bb3;
   }
   bb3 {
     return;

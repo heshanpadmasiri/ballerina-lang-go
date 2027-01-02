@@ -35,7 +35,7 @@ main() -> nil{
     %32 = newArray list[%31]{}
     $desugar$1 = %32;
     $desugar$2 = people;
-    %36 = length($desugar$2) -> bb1;
+    %36 = invoke-direct ballerina/lang.array:length($desugar$2) -> bb1;
   }
   bb1 {
     $desugar$3 = %36;
@@ -55,13 +55,13 @@ main() -> nil{
     (1, person) = %0;
     %1 = ConstantLoad 1
     %2 = newArray list[%1]{(1, person)}
-    %3 = push((1, $desugar$1),%2) -> bb5;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$1),%2) -> bb5;
   }
   bb4 {
     %44 = ConstantLoad 0
     %45 = newArray list[%44]{}
     $desugar$5 = %45;
-    %47 = length($desugar$1) -> bb6;
+    %47 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb6;
   }
   bb5 {
     %5 = (1, $desugar$4);
@@ -95,10 +95,10 @@ main() -> nil{
     %4 = (1, person)[%5];
     $desugar$9 = %4;
     $desugar$10 = (1, departments);
-    %8 = length($desugar$10) -> bb10;
+    %8 = invoke-direct ballerina/lang.array:length($desugar$10) -> bb10;
   }
   bb9 {
-    %54 = length($desugar$5) -> bb17;
+    %54 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb17;
   }
   bb10 {
     $desugar$11 = %8;
@@ -136,7 +136,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 2
     %1 = newArray list[%0]{(3, person), (3, dept)}
-    %2 = push((3, $desugar$5),%1) -> bb15;
+    %2 = invoke-direct ballerina/lang.array:push((3, $desugar$5),%1) -> bb15;
   }
   bb15 {
     PopScopeFrame
@@ -180,14 +180,14 @@ main() -> nil{
     %12 = ConstantLoad name
     %11 = (1, dept)[%12];
     %6 = + %7 %11;
-    %13 = push((1, $desugar$0),%6) -> bb21;
+    %13 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%6) -> bb21;
   }
   bb20 {
     %61 = ConstantLoad m
     %62 = ConstantLoad 1
     %63 = newMap {| m: int, v: [string...], never... |}{%27=$desugar$0, %61=%62}
     r = %63;
-    %65 = println(r) -> bb22;
+    %65 = invoke-direct ballerina/io:println(r) -> bb22;
   }
   bb21 {
     %15 = (1, $desugar$14);
@@ -201,7 +201,7 @@ main() -> nil{
   bb22 {
     %66 = r is {| m: int, v: [string...], never... |}
     %67 = %66;
-    %68 = println(%67) -> bb23;
+    %68 = invoke-direct ballerina/io:println(%67) -> bb23;
   }
   bb23 {
     return;

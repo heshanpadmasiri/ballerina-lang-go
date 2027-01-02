@@ -9,7 +9,7 @@ main() -> nil{
   }
   bb1 {
     PushScopeFrame 1
-    %0 = clone(arr) -> bb2;
+    %0 = invoke-direct ballerina/lang.value:clone(arr) -> bb2;
   }
   bb2 {
     (1, x) = %0;
@@ -17,7 +17,7 @@ main() -> nil{
     lock-end "$anon/.:arr" GOTO bb3;
   }
   bb3 {
-    %4 = println(x) -> bb4;
+    %4 = invoke-direct ballerina/io:println(x) -> bb4;
   }
   bb4 {
     return;

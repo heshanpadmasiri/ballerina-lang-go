@@ -28,13 +28,13 @@ main() -> nil{
     %25 = v is function(int) returns nil
     %26 = newMap {| x: boolean, never... |}{%22=%25}
     param = %26;
-    %28 = println(tested) -> bb1;
+    %28 = invoke-direct ballerina/io:println(tested) -> bb1;
   }
   bb1 {
-    %29 = println(cast) -> bb2;
+    %29 = invoke-direct ballerina/io:println(cast) -> bb2;
   }
   bb2 {
-    %30 = println(param) -> bb3;
+    %30 = invoke-direct ballerina/io:println(param) -> bb3;
   }
   bb3 {
     return;

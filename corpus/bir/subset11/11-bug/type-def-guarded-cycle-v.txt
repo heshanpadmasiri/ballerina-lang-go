@@ -12,7 +12,7 @@ main() -> nil{
     err = wrapper;
     %10 = err is error<readonly&{| error<readonly&...>... |}>
     %11 = %10;
-    %12 = println(%11) -> bb1;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb1;
   }
   bb1 {
     %13 = ConstantLoad t
@@ -23,7 +23,7 @@ main() -> nil{
     %17 = r[%18];
     %19 = %17 is nil
     %20 = %19;
-    %21 = println(%20) -> bb2;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb2;
   }
   bb2 {
     return;

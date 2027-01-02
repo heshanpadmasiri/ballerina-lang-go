@@ -15,28 +15,28 @@ main() -> nil{
     %3 = r[%4];
     %5 = %3 is {| x: string, never... |}
     %6 = %5;
-    %7 = println(%6) -> bb1;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb1;
   }
   bb1 {
     %9 = ConstantLoad g
     %8 = r[%9];
     %10 = %8 is {| x: string, never... |}
     %11 = %10;
-    %12 = println(%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad h
     %13 = r[%14];
     %15 = %13 is {| x: string, never... |}
     %16 = %15;
-    %17 = println(%16) -> bb3;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb3;
   }
   bb3 {
     %19 = ConstantLoad i
     %18 = r[%19];
     %20 = %18 is {| x: int, never... |}
     %21 = %20;
-    %22 = println(%21) -> bb4;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb4;
   }
   bb4 {
     return;
@@ -54,7 +54,7 @@ $default$0() -> {| x: int, never... |}|{| x: string, never... |}{
 $default$1() -> {| x: int, never... |}|{| x: string, never... |}{
   bb0 {
     %1 = ConstantLoad x
-    %2 = name() -> bb1;
+    %2 = invoke-direct $anon/.:name() -> bb1;
   }
   bb1 {
     %3 = newMap {| x: string, never... |}{%1=%2}

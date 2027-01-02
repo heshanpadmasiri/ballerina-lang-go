@@ -9,13 +9,13 @@ main() -> nil{
     b = %5;
     %7 = + a b;
     c = %7;
-    %9 = println(a) -> bb1;
+    %9 = invoke-direct ballerina/io:println(a) -> bb1;
   }
   bb1 {
-    %10 = println(b) -> bb2;
+    %10 = invoke-direct ballerina/io:println(b) -> bb2;
   }
   bb2 {
-    %11 = println(c) -> bb3;
+    %11 = invoke-direct ballerina/io:println(c) -> bb3;
   }
   bb3 {
     return;

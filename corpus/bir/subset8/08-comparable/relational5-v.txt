@@ -27,42 +27,42 @@ main() -> nil{
     a2 = %23;
     %25 = < x y;
     %26 = %25;
-    %27 = println(%26) -> bb1;
+    %27 = invoke-direct ballerina/io:println(%26) -> bb1;
   }
   bb1 {
     %28 = > x y;
     %29 = %28;
-    %30 = println(%29) -> bb2;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb2;
   }
   bb2 {
     %31 = <= y x;
     %32 = %31;
-    %33 = println(%32) -> bb3;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb3;
   }
   bb3 {
     %34 = >= y x;
     %35 = %34;
-    %36 = println(%35) -> bb4;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb4;
   }
   bb4 {
     %37 = >= y z;
     %38 = %37;
-    %39 = println(%38) -> bb5;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb5;
   }
   bb5 {
     %40 = <= y z;
     %41 = %40;
-    %42 = println(%41) -> bb6;
+    %42 = invoke-direct ballerina/io:println(%41) -> bb6;
   }
   bb6 {
     %43 = < a1 a2;
     %44 = %43;
-    %45 = println(%44) -> bb7;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb7;
   }
   bb7 {
     %46 = >= a1 a2;
     %47 = %46;
-    %48 = println(%47) -> bb8;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb8;
   }
   bb8 {
     return;

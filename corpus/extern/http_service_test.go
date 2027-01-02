@@ -17,13 +17,17 @@
 package extern_test
 
 import (
+	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	goruntime "runtime"
 	"testing"
+	"time"
 
 	"github.com/ballerina-nutcracker/ballerina/platform/palnative"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -312,6 +316,45 @@ func TestHttpServiceRequestReadFailure(t *testing.T) {
 			}},
 	}
 	runExtern(t, fileCase("http-service/http-svc-request-read-failure-v"), newHTTPPal(palnative.NewHTTPClient), externs)
+}
+
+// TestHttpServiceTruncatedBody covers the 400 response for a request whose small, eagerly read body ends before
+// its Content-Length, which an http:Client cannot produce.
+func TestHttpServiceTruncatedBody(t *testing.T) {
+	skipIfNoLoopback(t)
+	t.Parallel()
+	externs := []testharness.ExternRegistration{
+		{Org: "$anon", Module: "http-svc-truncated-body-v", FuncName: "postTruncatedBody", Impl: postTruncatedBody},
+	}
+	runExtern(t, fileCase("http-service/http-svc-truncated-body-v"), newHTTPPal(palnative.NewHTTPClient), externs)
+}
+
+func postTruncatedBody(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {
+	conn, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", args[0].(int64)))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = conn.Close() }()
+	if err := conn.SetDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		return nil, err
+	}
+	if _, err := fmt.Fprintf(conn, "POST %s HTTP/1.1\r\nHost: localhost\r\nContent-Length: 10\r\n\r\nhello", args[1].(string)); err != nil {
+		return nil, err
+	}
+	// The server sees the end of the body, and the connection can still receive the response.
+	if err := conn.(*net.TCPConn).CloseWrite(); err != nil {
+		return nil, err
+	}
+	response, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = response.Body.Close() }()
+	var payload struct{ Message string }
+	if err := json.NewDecoder(response.Body).Decode(&payload); err != nil {
+		return nil, err
+	}
+	return fmt.Sprintf("%d: %s", response.StatusCode, payload.Message), nil
 }
 
 // TestHttpServiceLargeBody covers the streaming (non-eager) request body path

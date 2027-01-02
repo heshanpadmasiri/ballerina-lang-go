@@ -9,29 +9,29 @@ main() -> nil{
     %4 = ConstantLoad port
     %3 = c[%4];
     %5 = %3;
-    %6 = println(%5) -> bb1;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb1;
   }
   bb1 {
     %8 = ConstantLoad host
     %7 = c[%8];
-    %9 = println(%7) -> bb2;
+    %9 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     %11 = ConstantLoad timeout
     %10 = c[%11];
     %12 = %10;
-    %13 = println(%12) -> bb3;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb3;
   }
   bb3 {
     %15 = ConstantLoad host
     %14 = config[%15];
-    %16 = println(%14) -> bb4;
+    %16 = invoke-direct ballerina/io:println(%14) -> bb4;
   }
   bb4 {
     %18 = ConstantLoad port
     %17 = config[%18];
     %19 = %17;
-    %20 = println(%19) -> bb5;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb5;
   }
   bb5 {
     return;

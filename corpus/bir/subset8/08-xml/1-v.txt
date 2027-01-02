@@ -18,7 +18,7 @@ main() -> nil{
     %15 = + %16 e2;
     %14 = + %15 text;
     sequence = %14;
-    %18 = println(sequence) -> bb1;
+    %18 = invoke-direct ballerina/io:println(sequence) -> bb1;
   }
   bb1 {
     return;

@@ -687,6 +687,12 @@ func walkInvocation(cx *functionContext, expr invocable) desugaredNode[ast.BLang
 }
 
 func walkInvocationArgs(cx *functionContext, expr invocable) []ast.StatementNode {
+	isIndirect := expr.Receiver() != nil || cx.getSymbol(expr.ResolvedSymbol()).Kind() != model.SymbolKindFunction
+	if isIndirect && shouldHoistArgs(expr.CallArgs()) {
+		initStmts, args := hoistIndirectCallArgs(cx, expr.CallArgs())
+		expr.SetCallArgs(args)
+		return initStmts
+	}
 	initStmts, args := walkCallArgs(cx, expr.CallArgs(), expr.GetPosition(), func() (model.UntypedFunctionSignature, bool) {
 		return cx.functionSignature(expr.ResolvedSymbol())
 	})
@@ -713,6 +719,15 @@ func walkCallArgs(cx *functionContext, args []ast.BLangExpression, pos diagnosti
 	return initStmts, walkedArgs
 }
 
+// defaultClosure returns the local variable that has the function of a default, or the function itself if there is
+// none.
+func defaultClosure(cx *functionContext, function model.SymbolRef) model.SymbolRef {
+	if localSym, ok := cx.defaultClosureVars[function]; ok {
+		return localSym
+	}
+	return function
+}
+
 // If you have default invocations you should hoist the other args to local declarations such that we don't
 // invoke operations (such as function calls) twice
 func shouldHoistArgs(args []ast.BLangExpression) bool {
@@ -724,6 +739,25 @@ func shouldHoistArgs(args []ast.BLangExpression) bool {
 	return false
 }
 
+// hoistIndirectCallArgs stores the given arguments in local variables, so that evaluating a later argument cannot
+// change an earlier one. It keeps the omitted arguments, because the runtime evaluates their defaults.
+func hoistIndirectCallArgs(cx *functionContext, args []ast.BLangExpression) ([]ast.StatementNode, []ast.BLangExpression) {
+	initStmts := make([]ast.StatementNode, 0, len(args))
+	hoistedArgs := make([]ast.BLangExpression, len(args))
+	for i, arg := range args {
+		if defaultArg, ok := arg.(*ast.BLangDefaultArg); ok {
+			defaultArg.DefaultClosure = defaultClosure(cx, defaultArg.DefaultClosure)
+			hoistedArgs[i] = defaultArg
+			continue
+		}
+		value := walkExpression(cx, arg).(ast.BLangExpression)
+		varDef, varRef := assignToLocal(cx, value, arg.GetPosition())
+		initStmts = append(initStmts, varDef)
+		hoistedArgs[i] = varRef
+	}
+	return initStmts, hoistedArgs
+}
+
 func hoistAndAddDefaultInvocations(cx *functionContext, args []ast.BLangExpression, fnSig model.UntypedFunctionSignature, pos diagnostics.Location) ([]ast.StatementNode, []ast.BLangExpression) {
 	fixedCount := fnSig.FixedParamCount()
 	hoistInit := make([]ast.StatementNode, 0, len(args))
@@ -732,10 +766,7 @@ func hoistAndAddDefaultInvocations(cx *functionContext, args []ast.BLangExpressi
 		arg := args[i]
 		if defaultArg, ok := arg.(*ast.BLangDefaultArg); ok {
 			defaultClosureSym := defaultArg.DefaultClosure
-			defaultCallSym := defaultClosureSym
-			if localSym, ok := cx.defaultClosureVars[defaultClosureSym]; ok {
-				defaultCallSym = localSym
-			}
+			defaultCallSym := defaultClosure(cx, defaultClosureSym)
 			defaultCall := &ast.BLangInvocation{}
 			defaultCall.Name = newIdentifier(cx.pkgCtx.compilerCtx.SymbolName(defaultCallSym))
 			closureParams := fnSig.DefaultClosureParams(i)

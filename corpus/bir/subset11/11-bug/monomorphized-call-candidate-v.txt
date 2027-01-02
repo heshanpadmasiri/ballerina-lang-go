@@ -13,25 +13,25 @@ class Holder {
 }
 main() -> nil|error{
   bb0 {
-    %1 = println(moduleVar) -> bb1;
+    %1 = invoke-direct ballerina/io:println(moduleVar) -> bb1;
   }
   bb1 {
     %2 = ConstantLoad a
     %3 = ConstantLoad 2
     %4 = %3;
-    %5 = clone(%4) -> bb2;
+    %5 = invoke-direct ballerina/lang.value:clone(%4) -> bb2;
   }
   bb2 {
     %6 = newMap {| a: int, never... |}{%2=%5}
     m1 = %6;
-    %8 = println(m1) -> bb3;
+    %8 = invoke-direct ballerina/io:println(m1) -> bb3;
   }
   bb3 {
     %9 = ConstantLoad a
     %11 = ConstantLoad 3
     %12 = %11;
     %13 = ConstantLoad typedesc
-    %14 = cloneWithType(%12,%13) -> bb4;
+    %14 = invoke-direct ballerina/lang.value:cloneWithType(%12,%13) -> bb4;
   }
   bb4 {
     %15 = %14 is error
@@ -48,24 +48,24 @@ main() -> nil|error{
   bb7 {
     %16 = newMap {| a: int, never... |}{%9=%10}
     m2 = %16;
-    %18 = println(m2) -> bb8;
+    %18 = invoke-direct ballerina/io:println(m2) -> bb8;
   }
   bb8 {
     %19 = ConstantLoad 4
     %20 = %19;
-    %21 = clone(%20) -> bb9;
+    %21 = invoke-direct ballerina/lang.value:clone(%20) -> bb9;
   }
   bb9 {
     %22 = ConstantLoad 1
     %23 = newArray [int, never...][%22]{%21}
     l1 = %23;
-    %25 = println(l1) -> bb10;
+    %25 = invoke-direct ballerina/io:println(l1) -> bb10;
   }
   bb10 {
     %27 = ConstantLoad 5
     %28 = %27;
     %29 = ConstantLoad typedesc
-    %30 = cloneWithType(%28,%29) -> bb11;
+    %30 = invoke-direct ballerina/lang.value:cloneWithType(%28,%29) -> bb11;
   }
   bb11 {
     %31 = %30 is error
@@ -83,76 +83,78 @@ main() -> nil|error{
     %32 = ConstantLoad 1
     %33 = newArray [int, never...][%32]{%26}
     l2 = %33;
-    %35 = println(l2) -> bb15;
+    %35 = invoke-direct ballerina/io:println(l2) -> bb15;
   }
   bb15 {
     %36 = newObject $anon/.:Holder
     %37 = ConstantLoad 6
     %38 = %37;
-    %39 = clone(%38) -> bb16;
+    %39 = invoke-direct ballerina/lang.value:clone(%38) -> bb16;
   }
   bb16 {
-    %40 = %36.init(%39) -> bb17;
+    %40 = %39;
+    %41 = invoke-direct $anon/.:Holder.init(%36,%40) -> bb17;
   }
   bb17 {
-    %42 = %40 is nil
-    %42 ? bb18 : bb19;
+    %43 = %41 is nil
+    %43 ? bb18 : bb19;
   }
   bb18 {
-    %41 = %36;
+    %42 = %36;
     GOTO bb20;
   }
   bb19 {
-    %41 = %40;
+    %42 = %41;
     GOTO bb20;
   }
   bb20 {
-    h1 = %41;
-    %45 = ConstantLoad val
-    %44 = h1[%45];
-    %46 = %44;
-    %47 = println(%46) -> bb21;
+    h1 = %42;
+    %46 = ConstantLoad val
+    %45 = h1[%46];
+    %47 = %45;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb21;
   }
   bb21 {
-    %48 = newObject $anon/.:Holder
-    %50 = ConstantLoad 7
-    %51 = %50;
-    %52 = ConstantLoad typedesc
-    %53 = cloneWithType(%51,%52) -> bb22;
+    %49 = newObject $anon/.:Holder
+    %51 = ConstantLoad 7
+    %52 = %51;
+    %53 = ConstantLoad typedesc
+    %54 = invoke-direct ballerina/lang.value:cloneWithType(%52,%53) -> bb22;
   }
   bb22 {
-    %54 = %53 is error
-    %54 ? bb23 : bb24;
+    %55 = %54 is error
+    %55 ? bb23 : bb24;
   }
   bb23 {
-    %0 = %53;
+    %0 = %54;
     return;
   }
   bb24 {
-    %49 = %53;
+    %50 = %54;
     GOTO bb25;
   }
   bb25 {
-    %55 = %48.init(%49) -> bb26;
+    %56 = %50;
+    %57 = invoke-direct $anon/.:Holder.init(%49,%56) -> bb26;
   }
   bb26 {
-    %57 = %55 is nil
-    %57 ? bb27 : bb28;
+    %59 = %57 is nil
+    %59 ? bb27 : bb28;
   }
   bb27 {
-    %56 = %48;
+    %58 = %49;
     GOTO bb29;
   }
   bb28 {
-    %56 = %55;
+    %58 = %57;
     GOTO bb29;
   }
   bb29 {
-    h2 = %56;
-    %60 = ConstantLoad val
-    %59 = h2[%60];
-    %61 = %59;
-    %62 = println(%61) -> bb30;
+    h2 = %58;
+    %62 = ConstantLoad val
+    %61 = h2[%62];
+    %63 = %61;
+    %64 = invoke-direct ballerina/io:println(%63) -> bb30;
   }
   bb30 {
     return;

@@ -18,7 +18,6 @@
 package native
 
 import (
-	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
@@ -50,7 +49,7 @@ func (m *mqttModule) registerClient() {
 	reg("Client.externInit", m.clientInit)
 	reg("Client.externPublish", m.clientPublish)
 	reg("Client.externSubscribe", m.clientSubscribe)
-	reg("Client."+model.RemoteMethodName("receive"), m.clientReceive)
+	runtime.RegisterExternRemoteMethod(m.rt, orgName, moduleName, "Client", "receive", m.clientReceive)
 	reg("Client.externClose", m.clientClose)
 	reg("Client.externIsConnected", m.clientIsConnected)
 	reg("Client.externDisconnect", m.clientDisconnect)

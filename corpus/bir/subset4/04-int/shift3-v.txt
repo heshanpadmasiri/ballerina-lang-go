@@ -6,11 +6,11 @@ main() -> nil{
     %3 = ConstantLoad 1
     %4 = %3;
     %5 = amount;
-    %6 = shift(%4,%5) -> bb1;
+    %6 = invoke-direct $anon/.:shift(%4,%5) -> bb1;
   }
   bb1 {
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

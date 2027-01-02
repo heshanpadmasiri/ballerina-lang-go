@@ -9,26 +9,26 @@ next() -> int{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad {"inner":{"x":5,"y":1},"k":0}
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad {"inner":{"x":5,"y":1},"k":0}
     %4 = %3 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %5 = %4;
-    %6 = println(%5) -> bb2;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad {"inner":{"x":7,"y":1},"k":0}
-    %8 = println(%7) -> bb3;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb3;
   }
   bb3 {
     %9 = newMap {| inner: {| x: int, y: int, never... |}, k: int, never... |}{} defaults{inner=$anon/.:$default$4, k=$anon/.:$default$5}
     o = %9;
-    %11 = println(o) -> bb4;
+    %11 = invoke-direct ballerina/io:println(o) -> bb4;
   }
   bb4 {
     %12 = ConstantLoad {"node":{"value":1,"next":null},"other":{"value":3,"next":null}}
-    %13 = println(%12) -> bb5;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb5;
   }
   bb5 {
     return;
@@ -36,7 +36,7 @@ main() -> nil{
 }
 $default$0() -> int{
   bb0 {
-    %1 = next() -> bb1;
+    %1 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     %0 = %1;

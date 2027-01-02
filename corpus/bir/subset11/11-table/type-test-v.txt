@@ -11,37 +11,37 @@ main() -> nil{
     x = a;
     %9 = x is table<{| id: int, name: string, never... |}> key(id)
     %10 = %9;
-    %11 = println(%10) -> bb1;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb1;
   }
   bb1 {
     %12 = x is table<{| id: int, name: string, never... |}> key<int>
     %13 = %12;
-    %14 = println(%13) -> bb2;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb2;
   }
   bb2 {
     %15 = x is table<{| id: int, name: string, never... |}>
     %16 = %15;
-    %17 = println(%16) -> bb3;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb3;
   }
   bb3 {
     %18 = x is table<{| id: int, name: string, never... |}> key<string>
     %19 = %18;
-    %20 = println(%19) -> bb4;
+    %20 = invoke-direct ballerina/io:println(%19) -> bb4;
   }
   bb4 {
     %21 = x is table<{| anydata... |}>
     %22 = %21;
-    %23 = println(%22) -> bb5;
+    %23 = invoke-direct ballerina/io:println(%22) -> bb5;
   }
   bb5 {
     %24 = x is {| anydata... |}
     %25 = %24;
-    %26 = println(%25) -> bb6;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb6;
   }
   bb6 {
     %27 = x is [anydata...]
     %28 = %27;
-    %29 = println(%28) -> bb7;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb7;
   }
   bb7 {
     %30 = newGenericTable table<{| id: int, name: string, never... |}> key() []
@@ -49,12 +49,12 @@ main() -> nil{
     y = k;
     %33 = y is table<{| id: int, name: string, never... |}> key(id)
     %34 = %33;
-    %35 = println(%34) -> bb8;
+    %35 = invoke-direct ballerina/io:println(%34) -> bb8;
   }
   bb8 {
     %36 = y is table<{| id: int, name: string, never... |}> key<int>
     %37 = %36;
-    %38 = println(%37) -> bb9;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb9;
   }
   bb9 {
     %39 = x is table<{| id: int, name: string, never... |}> key(id)
@@ -65,7 +65,7 @@ main() -> nil{
     %1 = ConstantLoad 1
     %0 = (1, x)[%1];
     r = %0;
-    %3 = println(r) -> bb11;
+    %3 = invoke-direct ballerina/io:println(r) -> bb11;
   }
   bb11 {
     PopScopeFrame
@@ -75,7 +75,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = <table<{| id: int, name: string, never... |}> key<int>>((1, x))
     c = %0;
-    %2 = println(c) -> bb13;
+    %2 = invoke-direct ballerina/io:println(c) -> bb13;
   }
   bb13 {
     PopScopeFrame

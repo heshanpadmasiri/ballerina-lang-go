@@ -11,7 +11,7 @@ main() -> nil{
     %5 = %7[%6] (fill);
     %9 = ConstantLoad k
     %5[%9] = %4;
-    %10 = println(grown) -> bb1;
+    %10 = invoke-direct ballerina/io:println(grown) -> bb1;
   }
   bb1 {
     %11 = newMap {| m: {| int... |}, never... |}{}
@@ -26,7 +26,7 @@ main() -> nil{
     %17 = %19[%18] (fill);
     %21 = ConstantLoad k
     %17[%21] = %16;
-    %22 = println(fixed) -> bb2;
+    %22 = invoke-direct ballerina/io:println(fixed) -> bb2;
   }
   bb2 {
     %23 = ConstantLoad 0
@@ -43,7 +43,7 @@ main() -> nil{
     %27 = %29[%28] (fill);
     %35 = ConstantLoad k
     %27[%35] = %26;
-    %36 = println(recursive) -> bb3;
+    %36 = invoke-direct ballerina/io:println(recursive) -> bb3;
   }
   bb3 {
     %37 = ConstantLoad 0
@@ -56,7 +56,7 @@ main() -> nil{
     %41 = %43[%42] (fill);
     %45 = ConstantLoad k
     %41[%45] = %40;
-    %46 = println(lists) -> bb4;
+    %46 = invoke-direct ballerina/io:println(lists) -> bb4;
   }
   bb4 {
     return;

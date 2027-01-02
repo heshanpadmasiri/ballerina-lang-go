@@ -134,27 +134,27 @@ sizeNotEqual(string) -> error|"large"|"medium"|"small"|"xlarge"{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad medium
-    %2 = size(%1) -> bb1;
+    %2 = invoke-direct $anon/.:size(%1) -> bb1;
   }
   bb1 {
     %3 = ConstantLoad  
     %4 = ConstantLoad xl
-    %5 = size(%4) -> bb2;
+    %5 = invoke-direct $anon/.:size(%4) -> bb2;
   }
   bb2 {
-    %6 = println(%2,%3,%5) -> bb3;
+    %6 = invoke-direct ballerina/io:println(%2,%3,%5) -> bb3;
   }
   bb3 {
     %7 = ConstantLoad large
-    %8 = sizeNotEqual(%7) -> bb4;
+    %8 = invoke-direct $anon/.:sizeNotEqual(%7) -> bb4;
   }
   bb4 {
     %9 = ConstantLoad  
     %10 = ConstantLoad xlarge
-    %11 = sizeNotEqual(%10) -> bb5;
+    %11 = invoke-direct $anon/.:sizeNotEqual(%10) -> bb5;
   }
   bb5 {
-    %12 = println(%8,%9,%11) -> bb6;
+    %12 = invoke-direct ballerina/io:println(%8,%9,%11) -> bb6;
   }
   bb6 {
     return;

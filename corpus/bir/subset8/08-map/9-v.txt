@@ -9,11 +9,11 @@ main() -> nil{
     %6 = ConstantLoad hello
     %7 = newMap {| any... |}{%1=%2, %3=%4, %5=%6}
     m = %7;
-    %9 = length(m) -> bb1;
+    %9 = invoke-direct ballerina/lang.map:length(m) -> bb1;
   }
   bb1 {
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     return;

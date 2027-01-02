@@ -5,33 +5,33 @@ main() -> nil{
     %2 = %1;
     %3 = ConstantLoad 9223372036854775806
     %4 = %3;
-    %5 = lt(%2,%4) -> bb1;
+    %5 = invoke-direct $anon/.:lt(%2,%4) -> bb1;
   }
   bb1 {
     %6 = %5;
-    %7 = printBoolean(%6) -> bb2;
+    %7 = invoke-direct $anon/.:printBoolean(%6) -> bb2;
   }
   bb2 {
     %8 = ConstantLoad 9223372036854775806
     %9 = %8;
     %10 = ConstantLoad 1
     %11 = %10;
-    %12 = lt(%9,%11) -> bb3;
+    %12 = invoke-direct $anon/.:lt(%9,%11) -> bb3;
   }
   bb3 {
     %13 = %12;
-    %14 = printBoolean(%13) -> bb4;
+    %14 = invoke-direct $anon/.:printBoolean(%13) -> bb4;
   }
   bb4 {
     %15 = ConstantLoad 9223372036854775806
     %16 = %15;
     %17 = ConstantLoad 0
     %18 = %17;
-    %19 = lt(%16,%18) -> bb5;
+    %19 = invoke-direct $anon/.:lt(%16,%18) -> bb5;
   }
   bb5 {
     %20 = %19;
-    %21 = printBoolean(%20) -> bb6;
+    %21 = invoke-direct $anon/.:printBoolean(%20) -> bb6;
   }
   bb6 {
     %22 = ConstantLoad 9223372036854775806
@@ -39,11 +39,11 @@ main() -> nil{
     %24 = ConstantLoad 1
     %25 = - %24;
     %26 = %25;
-    %27 = lt(%23,%26) -> bb7;
+    %27 = invoke-direct $anon/.:lt(%23,%26) -> bb7;
   }
   bb7 {
     %28 = %27;
-    %29 = printBoolean(%28) -> bb8;
+    %29 = invoke-direct $anon/.:printBoolean(%28) -> bb8;
   }
   bb8 {
     %30 = ConstantLoad 9223372036854775806
@@ -51,44 +51,44 @@ main() -> nil{
     %32 = ConstantLoad 9223372036854775806
     %33 = - %32;
     %34 = %33;
-    %35 = lt(%31,%34) -> bb9;
+    %35 = invoke-direct $anon/.:lt(%31,%34) -> bb9;
   }
   bb9 {
     %36 = %35;
-    %37 = printBoolean(%36) -> bb10;
+    %37 = invoke-direct $anon/.:printBoolean(%36) -> bb10;
   }
   bb10 {
     %38 = ConstantLoad 1
     %39 = %38;
     %40 = ConstantLoad 9223372036854775806
     %41 = %40;
-    %42 = lt(%39,%41) -> bb11;
+    %42 = invoke-direct $anon/.:lt(%39,%41) -> bb11;
   }
   bb11 {
     %43 = %42;
-    %44 = printBoolean(%43) -> bb12;
+    %44 = invoke-direct $anon/.:printBoolean(%43) -> bb12;
   }
   bb12 {
     %45 = ConstantLoad 1
     %46 = %45;
     %47 = ConstantLoad 1
     %48 = %47;
-    %49 = lt(%46,%48) -> bb13;
+    %49 = invoke-direct $anon/.:lt(%46,%48) -> bb13;
   }
   bb13 {
     %50 = %49;
-    %51 = printBoolean(%50) -> bb14;
+    %51 = invoke-direct $anon/.:printBoolean(%50) -> bb14;
   }
   bb14 {
     %52 = ConstantLoad 1
     %53 = %52;
     %54 = ConstantLoad 0
     %55 = %54;
-    %56 = lt(%53,%55) -> bb15;
+    %56 = invoke-direct $anon/.:lt(%53,%55) -> bb15;
   }
   bb15 {
     %57 = %56;
-    %58 = printBoolean(%57) -> bb16;
+    %58 = invoke-direct $anon/.:printBoolean(%57) -> bb16;
   }
   bb16 {
     %59 = ConstantLoad 1
@@ -96,11 +96,11 @@ main() -> nil{
     %61 = ConstantLoad 1
     %62 = - %61;
     %63 = %62;
-    %64 = lt(%60,%63) -> bb17;
+    %64 = invoke-direct $anon/.:lt(%60,%63) -> bb17;
   }
   bb17 {
     %65 = %64;
-    %66 = printBoolean(%65) -> bb18;
+    %66 = invoke-direct $anon/.:printBoolean(%65) -> bb18;
   }
   bb18 {
     %67 = ConstantLoad 1
@@ -108,44 +108,44 @@ main() -> nil{
     %69 = ConstantLoad 9223372036854775806
     %70 = - %69;
     %71 = %70;
-    %72 = lt(%68,%71) -> bb19;
+    %72 = invoke-direct $anon/.:lt(%68,%71) -> bb19;
   }
   bb19 {
     %73 = %72;
-    %74 = printBoolean(%73) -> bb20;
+    %74 = invoke-direct $anon/.:printBoolean(%73) -> bb20;
   }
   bb20 {
     %75 = ConstantLoad 0
     %76 = %75;
     %77 = ConstantLoad 9223372036854775806
     %78 = %77;
-    %79 = lt(%76,%78) -> bb21;
+    %79 = invoke-direct $anon/.:lt(%76,%78) -> bb21;
   }
   bb21 {
     %80 = %79;
-    %81 = printBoolean(%80) -> bb22;
+    %81 = invoke-direct $anon/.:printBoolean(%80) -> bb22;
   }
   bb22 {
     %82 = ConstantLoad 0
     %83 = %82;
     %84 = ConstantLoad 1
     %85 = %84;
-    %86 = lt(%83,%85) -> bb23;
+    %86 = invoke-direct $anon/.:lt(%83,%85) -> bb23;
   }
   bb23 {
     %87 = %86;
-    %88 = printBoolean(%87) -> bb24;
+    %88 = invoke-direct $anon/.:printBoolean(%87) -> bb24;
   }
   bb24 {
     %89 = ConstantLoad 0
     %90 = %89;
     %91 = ConstantLoad 0
     %92 = %91;
-    %93 = lt(%90,%92) -> bb25;
+    %93 = invoke-direct $anon/.:lt(%90,%92) -> bb25;
   }
   bb25 {
     %94 = %93;
-    %95 = printBoolean(%94) -> bb26;
+    %95 = invoke-direct $anon/.:printBoolean(%94) -> bb26;
   }
   bb26 {
     %96 = ConstantLoad 0
@@ -153,11 +153,11 @@ main() -> nil{
     %98 = ConstantLoad 1
     %99 = - %98;
     %100 = %99;
-    %101 = lt(%97,%100) -> bb27;
+    %101 = invoke-direct $anon/.:lt(%97,%100) -> bb27;
   }
   bb27 {
     %102 = %101;
-    %103 = printBoolean(%102) -> bb28;
+    %103 = invoke-direct $anon/.:printBoolean(%102) -> bb28;
   }
   bb28 {
     %104 = ConstantLoad 0
@@ -165,11 +165,11 @@ main() -> nil{
     %106 = ConstantLoad 9223372036854775806
     %107 = - %106;
     %108 = %107;
-    %109 = lt(%105,%108) -> bb29;
+    %109 = invoke-direct $anon/.:lt(%105,%108) -> bb29;
   }
   bb29 {
     %110 = %109;
-    %111 = printBoolean(%110) -> bb30;
+    %111 = invoke-direct $anon/.:printBoolean(%110) -> bb30;
   }
   bb30 {
     %112 = ConstantLoad 1
@@ -177,11 +177,11 @@ main() -> nil{
     %114 = %113;
     %115 = ConstantLoad 9223372036854775806
     %116 = %115;
-    %117 = lt(%114,%116) -> bb31;
+    %117 = invoke-direct $anon/.:lt(%114,%116) -> bb31;
   }
   bb31 {
     %118 = %117;
-    %119 = printBoolean(%118) -> bb32;
+    %119 = invoke-direct $anon/.:printBoolean(%118) -> bb32;
   }
   bb32 {
     %120 = ConstantLoad 1
@@ -189,11 +189,11 @@ main() -> nil{
     %122 = %121;
     %123 = ConstantLoad 1
     %124 = %123;
-    %125 = lt(%122,%124) -> bb33;
+    %125 = invoke-direct $anon/.:lt(%122,%124) -> bb33;
   }
   bb33 {
     %126 = %125;
-    %127 = printBoolean(%126) -> bb34;
+    %127 = invoke-direct $anon/.:printBoolean(%126) -> bb34;
   }
   bb34 {
     %128 = ConstantLoad 1
@@ -201,11 +201,11 @@ main() -> nil{
     %130 = %129;
     %131 = ConstantLoad 0
     %132 = %131;
-    %133 = lt(%130,%132) -> bb35;
+    %133 = invoke-direct $anon/.:lt(%130,%132) -> bb35;
   }
   bb35 {
     %134 = %133;
-    %135 = printBoolean(%134) -> bb36;
+    %135 = invoke-direct $anon/.:printBoolean(%134) -> bb36;
   }
   bb36 {
     %136 = ConstantLoad 1
@@ -214,11 +214,11 @@ main() -> nil{
     %139 = ConstantLoad 1
     %140 = - %139;
     %141 = %140;
-    %142 = lt(%138,%141) -> bb37;
+    %142 = invoke-direct $anon/.:lt(%138,%141) -> bb37;
   }
   bb37 {
     %143 = %142;
-    %144 = printBoolean(%143) -> bb38;
+    %144 = invoke-direct $anon/.:printBoolean(%143) -> bb38;
   }
   bb38 {
     %145 = ConstantLoad 1
@@ -227,11 +227,11 @@ main() -> nil{
     %148 = ConstantLoad 9223372036854775806
     %149 = - %148;
     %150 = %149;
-    %151 = lt(%147,%150) -> bb39;
+    %151 = invoke-direct $anon/.:lt(%147,%150) -> bb39;
   }
   bb39 {
     %152 = %151;
-    %153 = printBoolean(%152) -> bb40;
+    %153 = invoke-direct $anon/.:printBoolean(%152) -> bb40;
   }
   bb40 {
     %154 = ConstantLoad 9223372036854775806
@@ -239,11 +239,11 @@ main() -> nil{
     %156 = %155;
     %157 = ConstantLoad 9223372036854775806
     %158 = %157;
-    %159 = lt(%156,%158) -> bb41;
+    %159 = invoke-direct $anon/.:lt(%156,%158) -> bb41;
   }
   bb41 {
     %160 = %159;
-    %161 = printBoolean(%160) -> bb42;
+    %161 = invoke-direct $anon/.:printBoolean(%160) -> bb42;
   }
   bb42 {
     %162 = ConstantLoad 9223372036854775806
@@ -251,11 +251,11 @@ main() -> nil{
     %164 = %163;
     %165 = ConstantLoad 1
     %166 = %165;
-    %167 = lt(%164,%166) -> bb43;
+    %167 = invoke-direct $anon/.:lt(%164,%166) -> bb43;
   }
   bb43 {
     %168 = %167;
-    %169 = printBoolean(%168) -> bb44;
+    %169 = invoke-direct $anon/.:printBoolean(%168) -> bb44;
   }
   bb44 {
     %170 = ConstantLoad 9223372036854775806
@@ -263,11 +263,11 @@ main() -> nil{
     %172 = %171;
     %173 = ConstantLoad 0
     %174 = %173;
-    %175 = lt(%172,%174) -> bb45;
+    %175 = invoke-direct $anon/.:lt(%172,%174) -> bb45;
   }
   bb45 {
     %176 = %175;
-    %177 = printBoolean(%176) -> bb46;
+    %177 = invoke-direct $anon/.:printBoolean(%176) -> bb46;
   }
   bb46 {
     %178 = ConstantLoad 9223372036854775806
@@ -276,11 +276,11 @@ main() -> nil{
     %181 = ConstantLoad 1
     %182 = - %181;
     %183 = %182;
-    %184 = lt(%180,%183) -> bb47;
+    %184 = invoke-direct $anon/.:lt(%180,%183) -> bb47;
   }
   bb47 {
     %185 = %184;
-    %186 = printBoolean(%185) -> bb48;
+    %186 = invoke-direct $anon/.:printBoolean(%185) -> bb48;
   }
   bb48 {
     %187 = ConstantLoad 9223372036854775806
@@ -289,11 +289,11 @@ main() -> nil{
     %190 = ConstantLoad 9223372036854775806
     %191 = - %190;
     %192 = %191;
-    %193 = lt(%189,%192) -> bb49;
+    %193 = invoke-direct $anon/.:lt(%189,%192) -> bb49;
   }
   bb49 {
     %194 = %193;
-    %195 = printBoolean(%194) -> bb50;
+    %195 = invoke-direct $anon/.:printBoolean(%194) -> bb50;
   }
   bb50 {
     return;
@@ -316,7 +316,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 1
     %1 = %0;
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -326,7 +326,7 @@ printBoolean(boolean) -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 0
     %1 = %0;
-    %2 = println(%1) -> bb4;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb4;
   }
   bb4 {
     PopScopeFrame

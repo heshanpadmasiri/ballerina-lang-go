@@ -16,7 +16,7 @@ class Svc {
 main() -> nil{
   bb0 {
     %1 = newObject $anon/.:Svc
-    %2 = %1.init() -> bb1;
+    %2 = invoke-direct $anon/.:Svc.init(%1) -> bb1;
   }
   bb1 {
     %4 = %2 is nil
@@ -34,7 +34,7 @@ main() -> nil{
     svc = %3;
     %6 = svc is service object
     %7 = %6;
-    %8 = println(%7) -> bb5;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb5;
   }
   bb5 {
     return;

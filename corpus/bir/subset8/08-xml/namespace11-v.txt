@@ -6,7 +6,7 @@ main() -> nil{
     %3 = newMap {| string... |}{%1=%2}
     %4 = newXMLElement("bar:foo", namespace="https:foo/baz", (), (), %3)
     f = %4;
-    %6 = println(f) -> bb1;
+    %6 = invoke-direct ballerina/io:println(f) -> bb1;
   }
   bb1 {
     return;

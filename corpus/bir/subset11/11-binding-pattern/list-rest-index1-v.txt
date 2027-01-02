@@ -22,7 +22,7 @@ main() -> nil{
     %19 = ConstantLoad 3
     %20 = %19;
     %21 = ConstantLoad typedesc
-    %22 = listRest($bp$0,%20,%21) -> bb1;
+    %22 = invoke-direct ballerina/lang.__internal:listRest($bp$0,%20,%21) -> bb1;
   }
   bb1 {
     r = %22;
@@ -34,10 +34,10 @@ main() -> nil{
     %24 = + %28 %29;
     sum = %24;
     %31 = sum;
-    %32 = println(%31) -> bb2;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb2;
   }
   bb2 {
-    %33 = println(r) -> bb3;
+    %33 = invoke-direct ballerina/io:println(r) -> bb3;
   }
   bb3 {
     return;

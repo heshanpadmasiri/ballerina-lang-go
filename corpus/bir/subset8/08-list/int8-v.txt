@@ -10,12 +10,12 @@ main() -> nil{
     v = iv;
     %8 = <[int...]>(v)
     iv2 = %8;
-    %10 = println(iv2) -> bb1;
+    %10 = invoke-direct ballerina/io:println(iv2) -> bb1;
   }
   bb1 {
     %11 = === iv iv2;
     %12 = %11;
-    %13 = println(%12) -> bb2;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb2;
   }
   bb2 {
     return;

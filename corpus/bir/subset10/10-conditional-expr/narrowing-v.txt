@@ -40,10 +40,10 @@ classify(int|string) -> string{
     %3 ? bb1 : bb2;
   }
   bb1 {
-    %4 = acceptInt(value) -> bb4;
+    %4 = invoke-direct $anon/.:acceptInt(value) -> bb4;
   }
   bb2 {
-    %5 = acceptString(value) -> bb5;
+    %5 = invoke-direct $anon/.:acceptString(value) -> bb5;
   }
   bb3 {
     %0 = %2;
@@ -64,7 +64,7 @@ nested(boolean|int|string) -> string{
     %3 ? bb1 : bb2;
   }
   bb1 {
-    %4 = acceptInt(value) -> bb4;
+    %4 = invoke-direct $anon/.:acceptInt(value) -> bb4;
   }
   bb2 {
     %6 = value is string
@@ -79,7 +79,7 @@ nested(boolean|int|string) -> string{
     GOTO bb3;
   }
   bb5 {
-    %7 = acceptString(value) -> bb8;
+    %7 = invoke-direct $anon/.:acceptString(value) -> bb8;
   }
   bb6 {
     %8 = ConstantLoad boolean
@@ -99,7 +99,7 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad true
     %2 = %1;
-    %3 = getValue(%2) -> bb1;
+    %3 = invoke-direct $anon/.:getValue(%2) -> bb1;
   }
   bb1 {
     value = %3;
@@ -147,37 +147,37 @@ main() -> nil{
   bb10 {
     negated = %13;
     %18 = intValue;
-    %19 = println(%18) -> bb11;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb11;
   }
   bb11 {
-    %20 = println(stringValue) -> bb12;
+    %20 = invoke-direct ballerina/io:println(stringValue) -> bb12;
   }
   bb12 {
     %21 = negated;
-    %22 = println(%21) -> bb13;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb13;
   }
   bb13 {
     %23 = ConstantLoad 1
     %24 = %23;
-    %25 = classify(%24) -> bb14;
+    %25 = invoke-direct $anon/.:classify(%24) -> bb14;
   }
   bb14 {
-    %26 = println(%25) -> bb15;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb15;
   }
   bb15 {
     %27 = ConstantLoad one
-    %28 = classify(%27) -> bb16;
+    %28 = invoke-direct $anon/.:classify(%27) -> bb16;
   }
   bb16 {
-    %29 = println(%28) -> bb17;
+    %29 = invoke-direct ballerina/io:println(%28) -> bb17;
   }
   bb17 {
     %30 = ConstantLoad true
     %31 = %30;
-    %32 = nested(%31) -> bb18;
+    %32 = invoke-direct $anon/.:nested(%31) -> bb18;
   }
   bb18 {
-    %33 = println(%32) -> bb19;
+    %33 = invoke-direct ballerina/io:println(%32) -> bb19;
   }
   bb19 {
     %34 = ConstantLoad true
@@ -201,7 +201,7 @@ main() -> nil{
     PushScopeFrame 4
     narrowedByTernary = (1, value);
     %1 = ConstantLoad ternary condition
-    %2 = println(%1) -> bb24;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb24;
   }
   bb24 {
     %3 = narrowedByTernary;
@@ -307,7 +307,7 @@ main() -> nil{
   bb45 {
     singleton = %0;
     %4 = singleton;
-    %5 = println(%4) -> bb46;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb46;
   }
   bb46 {
     PopScopeFrame

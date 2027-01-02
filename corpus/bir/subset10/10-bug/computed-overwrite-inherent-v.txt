@@ -19,13 +19,13 @@ main() -> nil{
     %8 = ConstantLoad count
     %7 = valid[%8];
     %9 = %7;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     GOTO bb2;
   }
   bb2 {
-    %12 = invalidThenValid(key) -> bb3;
+    %12 = invoke-direct $anon/.:invalidThenValid(key) -> bb3;
   }
   bb3 {
     %11 = %12;
@@ -34,7 +34,7 @@ main() -> nil{
   bb4 {
     %13 = %11 is error
     %14 = %13;
-    %15 = println(%14) -> bb5;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb5;
   }
   bb5 {
     return;

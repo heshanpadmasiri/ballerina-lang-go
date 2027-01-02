@@ -10,17 +10,17 @@ main() -> nil{
     v = %6;
     %8 = ConstantLoad 5
     %9 = %8;
-    %10 = push(v,%9) -> bb1;
+    %10 = invoke-direct ballerina/lang.array:push(v,%9) -> bb1;
   }
   bb1 {
-    %11 = println(v) -> bb2;
+    %11 = invoke-direct ballerina/io:println(v) -> bb2;
   }
   bb2 {
-    %12 = length(v) -> bb3;
+    %12 = invoke-direct ballerina/lang.array:length(v) -> bb3;
   }
   bb3 {
     %13 = %12;
-    %14 = println(%13) -> bb4;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb4;
   }
   bb4 {
     return;

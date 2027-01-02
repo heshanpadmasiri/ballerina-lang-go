@@ -21,6 +21,7 @@ import (
 	"sync"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
+	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/platform/pal"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/runtime/internal/exec"
@@ -60,11 +61,7 @@ func (rt *Runtime) invokeOnGracefulStop(_ *extern.Context, args []values.BalValu
 	if !ok {
 		return nil, errors.New("lang.runtime:onGracefulStop expects a function")
 	}
-	handle, err := exec.NewFunctionValueHandle(rt.env, handler)
-	if err != nil {
-		return nil, err
-	}
-	if err := rt.registerGracefulStopHandler(handle); err != nil {
+	if err := rt.registerGracefulStopHandler(exec.NewFunctionValueHandle(handler)); err != nil {
 		return nil, err
 	}
 	return nil, nil
@@ -107,6 +104,7 @@ func NewRuntime(platform pal.Platform, tyEnv semtypes.Env) *Runtime {
 		LookupResourceByPath: exec.LookupResourceMethodByPath,
 		Invoke:               exec.Invoke,
 		Start:                exec.StartMethod,
+		NewObject:            exec.NewObject,
 		LookupFunction: func(cx *extern.Context, org, module, name string) (any, bool) {
 			return exec.LookupFunction(cx.Env, org, module, name)
 		},
@@ -132,16 +130,17 @@ func (rt *Runtime) registry() *modules.Registry {
 	return rt.env.Registry.(*modules.Registry)
 }
 
-// Init registers and initializes a single BIR package. Callers must invoke
-// Init in module-topological order. After every Init succeeds (or one
+// Init registers and initializes a single BIR package. The runtime keeps data
+// in the instructions of pkg, so no other runtime may use them. Callers must
+// invoke Init in module-topological order. After every Init succeeds (or one
 // fails), call Listen.
 func (rt *Runtime) Init(pkg bir.BIRPackage) error {
 	rt.transition(StateInitializing)
-	rt.registry().RegisterModule(pkg.PackageID, modules.NewBIRModule(semtypes.ContextFrom(rt.env.TypeEnv), &pkg, nil))
+	module := rt.registry().RegisterModule(pkg.PackageID, modules.NewBIRModule(semtypes.ContextFrom(rt.env.TypeEnv), &pkg, nil))
 	if err := rt.recordLifecycleHooks(&pkg); err != nil {
 		return rt.abortInitialization(err)
 	}
-	if err := exec.RunEntrypoints(pkg, rt.env); err != nil {
+	if err := exec.RunEntrypoints(module, rt.env); err != nil {
 		return rt.abortInitialization(err)
 	}
 	return nil
@@ -168,9 +167,9 @@ func (rt *Runtime) recordLifecycleHooks(pkg *bir.BIRPackage) error {
 	if pkg.StartFunction == nil || pkg.GracefulStopFunction == nil || pkg.ImmediateStopFunction == nil {
 		return errors.New("malformed package lifecycle hooks: $start/$gracefulStop/$immediateStop must be set together")
 	}
-	rt.startFns = append(rt.startFns, exec.NewBIRHandle(pkg.StartFunction))
-	rt.gracefulStopFns = append(rt.gracefulStopFns, exec.NewBIRHandle(pkg.GracefulStopFunction))
-	rt.immediateStopFns = append(rt.immediateStopFns, exec.NewBIRHandle(pkg.ImmediateStopFunction))
+	rt.startFns = append(rt.startFns, exec.NewFunctionHandle(rt.registry().Function(pkg.StartFunction.FunctionLookupKey)))
+	rt.gracefulStopFns = append(rt.gracefulStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.GracefulStopFunction.FunctionLookupKey)))
+	rt.immediateStopFns = append(rt.immediateStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.ImmediateStopFunction.FunctionLookupKey)))
 	return nil
 }
 
@@ -264,16 +263,14 @@ func RegisterExternFunction(rt *Runtime, orgName string, moduleName string, func
 	rt.registry().RegisterExternFunction(orgName, moduleName, funcName, impl)
 }
 
-// ResourceFunctionKey returns the extern function name of the resource method of className with the given
-// accessor and path, for RegisterExternFunction. Each segment is either a literal segment, holding the name the
-// identifier denotes, or a path parameter with its type.
-func ResourceFunctionKey(className string, accessor string, path []semtypes.ResourceSegment) string {
-	return className + "." + semtypes.ResourceMemberName(accessor, path)
+// RegisterExternRemoteMethod registers the native implementation of a remote method of className.
+func RegisterExternRemoteMethod(rt *Runtime, orgName string, moduleName string, className string, methodName string, impl extern.NativeFunc) {
+	RegisterExternFunction(rt, orgName, moduleName, className+"."+model.RemoteMethodName(methodName), impl)
 }
 
-// RegisterExternClassDef registers a synthetic BIRClassDef for a Go-declared class so
-// that execNewObject can resolve it. VTable entries have no BIR body; exec falls through
-// to nativeFunctions for method dispatch.
-func RegisterExternClassDef(rt *Runtime, def *bir.BIRClassDef) {
-	rt.registry().RegisterExternClassDef(def)
+// RegisterExternResourceMethod registers the native implementation of the resource method of className with the
+// given accessor and path. Each segment is either a literal segment, holding the name the identifier denotes, or a
+// path parameter with its type.
+func RegisterExternResourceMethod(rt *Runtime, orgName string, moduleName string, className string, accessor string, path []semtypes.ResourceSegment, impl extern.NativeFunc) {
+	RegisterExternFunction(rt, orgName, moduleName, className+"."+semtypes.ResourceMemberName(accessor, path), impl)
 }

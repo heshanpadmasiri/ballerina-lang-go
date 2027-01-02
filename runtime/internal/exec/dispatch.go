@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/decimal"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
@@ -46,15 +47,17 @@ func LookupRemoteMethod(ctx *extern.Context, obj *values.Object, methodName stri
 }
 
 func LookupFunction(env *extern.Env, org, module, name string) (any, bool) {
-	reg := env.Registry.(*modules.Registry)
-	key := org + "/" + module + ":" + name
-	if fn := reg.GetBIRFunction(key); fn != nil {
-		return NewBIRHandle(fn), true
+	return lookupByKey(env, bir.QualifiedName{Org: org, Module: module, Name: name}.String())
+}
+
+// NewObject creates an object of a class without running its init method.
+func NewObject(ctx *extern.Context, org, module, class string, fields map[string]values.BalValue) *values.Object {
+	key := bir.QualifiedName{Org: org, Module: module, Name: class}.String()
+	definition := ctx.Env.Registry.(*modules.Registry).Class(key)
+	if definition == nil {
+		panic("class not found: " + key)
 	}
-	if handle := nativeHandleFor(reg, key); handle != nil {
-		return handle, true
-	}
-	return nil, false
+	return values.NewObject(definition, fields)
 }
 
 // LookupResourceMethod resolves a resource method named resourceMethodName
@@ -119,7 +122,7 @@ func LookupResourceMethodByPath(ctx *extern.Context, obj *values.Object, accesso
 	if err != nil {
 		panic(err)
 	}
-	return handle, resourceExtraArgCount(ctx, matchEntry), true
+	return handle, resourceExtraArgCount(handle), true
 }
 
 // resourceExtraArgCount returns how many parameters of the resource function
@@ -129,15 +132,11 @@ func LookupResourceMethodByPath(ctx *extern.Context, obj *values.Object, accesso
 // RequiredParams as a single slot (see transformResourceMethodInner), so it
 // must be counted as path-bound here too, alongside the non-literal fixed
 // segments.
-func resourceExtraArgCount(ctx *extern.Context, entry *values.ResourceEntry) int {
-	fn := ctx.Env.Registry.(*modules.Registry).GetFunctionDescriptor(entry.FunctionLookupKey)
-	if fn == nil {
+func resourceExtraArgCount(handle *InvokableHandle) int {
+	if handle.descriptor == nil {
 		return 0
 	}
-	if extra := len(fn.RequiredParams) - resourcePathParamCount(entry); extra > 0 {
-		return extra
-	}
-	return 0
+	return max(0, len(handle.descriptor.RequiredParams)-handle.firstParam)
 }
 
 func resourcePathParamCount(entry *values.ResourceEntry) int {
@@ -237,21 +236,11 @@ func Invoke(ctx *extern.Context, h any, args []values.BalValue) (values.BalValue
 	if h == nil || h == (*InvokableHandle)(nil) {
 		return nil, fmt.Errorf("nil invokable handle")
 	}
-	if h == (*values.Function)(nil) {
-		return nil, fmt.Errorf("nil function value")
-	}
-	switch h := h.(type) {
-	case *InvokableHandle:
-		return h.invoke(ctx, args)
-	case *values.Function:
-		handle, err := NewFunctionValueHandle(ctx.Env, h)
-		if err != nil {
-			return nil, err
-		}
-		return handle.invoke(ctx, args)
-	default:
+	handle, ok := h.(*InvokableHandle)
+	if !ok {
 		return nil, fmt.Errorf("unsupported invokable handle: %T", h)
 	}
+	return handle.invoke(ctx, args)
 }
 
 func lookupByMethodName(ctx *extern.Context, obj *values.Object, methodName string) (any, bool) {
@@ -259,16 +248,13 @@ func lookupByMethodName(ctx *extern.Context, obj *values.Object, methodName stri
 	if !found {
 		return nil, false
 	}
-	return lookupByKey(ctx, lookupKey)
+	return lookupByKey(ctx.Env, lookupKey)
 }
 
-func lookupByKey(ctx *extern.Context, lookupKey string) (any, bool) {
-	reg := ctx.Env.Registry.(*modules.Registry)
-	if fn := reg.GetBIRFunction(lookupKey); fn != nil {
-		return NewBIRHandle(fn), true
+func lookupByKey(env *extern.Env, lookupKey string) (any, bool) {
+	fn, err := lookupFunction(env, lookupKey)
+	if err != nil {
+		return nil, false
 	}
-	if externFn := reg.GetNativeFunction(lookupKey); externFn != nil {
-		return newNativeHandle(externFn.Impl, reg.GetFunctionDescriptor(lookupKey)), true
-	}
-	return nil, false
+	return NewFunctionHandle(fn), true
 }

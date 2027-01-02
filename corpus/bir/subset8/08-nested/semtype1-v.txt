@@ -39,7 +39,7 @@ main() -> nil{
     semType = %35;
     %37 = semType is boolean|{| atom: int|{| atomicType: {| members: [int|{| all: int, some: int, subtypeDataList: [[{| max: int, min: int, never... |}...]|...|{| char: {| allowed: boolean, values: [string...], never... |}, nonChar: {| allowed: boolean, values: [string...], never... |}, never... |}|{| allowed: boolean, values: [float...], never... |}|{| value: boolean, never... |}|{| primitives: int, sequence: boolean|..., never... |}...], never... |}...], rest: int|{| all: int, some: int, subtypeDataList: [[{| max: int, min: int, never... |}...]|...|{| char: {| allowed: boolean, values: [string...], never... |}, nonChar: {| allowed: boolean, values: [string...], never... |}, never... |}|{| allowed: boolean, values: [float...], never... |}|{| value: boolean, never... |}|{| primitives: int, sequence: boolean|..., never... |}...], never... |}, never... |}|{| names: [string...], rest: int|{| all: int, some: int, subtypeDataList: [[{| max: int, min: int, never... |}...]|...|{| char: {| allowed: boolean, values: [string...], never... |}, nonChar: {| allowed: boolean, values: [string...], never... |}, never... |}|{| allowed: boolean, values: [float...], never... |}|{| value: boolean, never... |}|{| primitives: int, sequence: boolean|..., never... |}...], never... |}, types: [int|{| all: int, some: int, subtypeDataList: [[{| max: int, min: int, never... |}...]|...|{| char: {| allowed: boolean, values: [string...], never... |}, nonChar: {| allowed: boolean, values: [string...], never... |}, never... |}|{| allowed: boolean, values: [float...], never... |}|{| value: boolean, never... |}|{| primitives: int, sequence: boolean|..., never... |}...], never... |}...], never... |}, index: int, never... |}, left: boolean|..., middle: boolean|..., right: boolean|..., never... |}
     %38 = %37;
-    %39 = println(%38) -> bb1;
+    %39 = invoke-direct ballerina/io:println(%38) -> bb1;
   }
   bb1 {
     %40 = semType is {| all: int, some: int, subtypeDataList: [[{| max: int, min: int, never... |}...]|{| atom: int|{| atomicType: {| members: [int|......], rest: int|..., never... |}|{| names: [string...], rest: int|..., types: [int|......], never... |}, index: int, never... |}, left: boolean|..., middle: boolean|..., right: boolean|..., never... |}|{| char: {| allowed: boolean, values: [string...], never... |}, nonChar: {| allowed: boolean, values: [string...], never... |}, never... |}|{| allowed: boolean, values: [float...], never... |}|{| value: boolean, never... |}|{| primitives: int, sequence: boolean|{| atom: int|{| atomicType: {| members: [int|......], rest: int|..., never... |}|{| names: [string...], rest: int|..., types: [int|......], never... |}, index: int, never... |}, left: boolean|..., middle: boolean|..., right: boolean|..., never... |}, never... |}...], never... |}
@@ -48,7 +48,7 @@ main() -> nil{
   bb2 {
     PushScopeFrame 9
     %0 = ConstantLoad complex
-    %1 = println(%0) -> bb3;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb3;
   }
   bb3 {
     %3 = ConstantLoad subtypeDataList
@@ -63,7 +63,7 @@ main() -> nil{
   bb4 {
     PushScopeFrame 6
     %0 = ConstantLoad bdd
-    %1 = println(%0) -> bb5;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb5;
   }
   bb5 {
     %3 = ConstantLoad atom
@@ -77,7 +77,7 @@ main() -> nil{
     %1 = ConstantLoad index
     %0 = (1, atom)[%1];
     %2 = %0;
-    %3 = println(%2) -> bb7;
+    %3 = invoke-direct ballerina/io:println(%2) -> bb7;
   }
   bb7 {
     %5 = ConstantLoad atomicType
@@ -93,7 +93,7 @@ main() -> nil{
     names = %0;
     %4 = ConstantLoad 0
     %3 = names[%4];
-    %5 = println(%3) -> bb9;
+    %5 = invoke-direct ballerina/io:println(%3) -> bb9;
   }
   bb9 {
     PopScopeFrame

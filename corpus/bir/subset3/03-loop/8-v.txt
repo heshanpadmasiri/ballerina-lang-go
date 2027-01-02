@@ -1,12 +1,12 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = loop() -> bb1;
+    %1 = invoke-direct $anon/.:loop() -> bb1;
   }
   bb1 {
     i = %1;
     %3 = i;
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     return;

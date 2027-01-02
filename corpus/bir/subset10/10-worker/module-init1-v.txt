@@ -41,7 +41,7 @@ main() -> nil{
 }
 $worker:init:reader() -> int{
   bb0 {
-    %1 = waitOnLatch((1, $desugar$0)) -> bb1;
+    %1 = invoke-direct ballerina/lang.__internal:waitOnLatch((1, $desugar$0)) -> bb1;
   }
   bb1 {
     %0 = moduleValue;

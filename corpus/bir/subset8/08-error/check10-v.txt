@@ -1,10 +1,10 @@
 module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
-    %1 = passAlong() -> bb1;
+    %1 = invoke-direct $anon/.:passAlong() -> bb1;
   }
   bb1 {
-    %2 = println(%1) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb2;
   }
   bb2 {
     return;
@@ -12,7 +12,7 @@ main() -> nil{
 }
 passAlong() -> nil|error{
   bb0 {
-    %3 = alwaysErr() -> bb1;
+    %3 = invoke-direct $anon/.:alwaysErr() -> bb1;
   }
   bb1 {
     %4 = %3 is error

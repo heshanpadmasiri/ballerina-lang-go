@@ -12,11 +12,11 @@ main() -> nil{
     %9 = ConstantLoad 0
     x = %9;
     $desugar$0 = f;
-    %12 = message($desugar$0) -> bb1;
+    %12 = invoke-direct ballerina/lang.error:message($desugar$0) -> bb1;
   }
   bb1 {
     m = %12;
-    %13 = errorDetail($desugar$0) -> bb2;
+    %13 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$0) -> bb2;
   }
   bb2 {
     $desugar$1 = %13;
@@ -24,7 +24,7 @@ main() -> nil{
     %15 = $desugar$1[%16];
     x = %15;
     %17 = x;
-    %18 = println(m,%17) -> bb3;
+    %18 = invoke-direct ballerina/io:println(m,%17) -> bb3;
   }
   bb3 {
     %19 = ConstantLoad e
@@ -33,11 +33,11 @@ main() -> nil{
     %22 = newMap mapping{%20=%21}
     %23 = newError error<readonly&{| a: int, never... |}>(%19, %22)
     $desugar$2 = %23;
-    %25 = message($desugar$2) -> bb4;
+    %25 = invoke-direct ballerina/lang.error:message($desugar$2) -> bb4;
   }
   bb4 {
     m = %25;
-    %26 = errorDetail($desugar$2) -> bb5;
+    %26 = invoke-direct ballerina/lang.__internal:errorDetail($desugar$2) -> bb5;
   }
   bb5 {
     $desugar$3 = %26;
@@ -45,7 +45,7 @@ main() -> nil{
     %28 = $desugar$3[%29];
     x = %28;
     %30 = x;
-    %31 = println(m,%30) -> bb6;
+    %31 = invoke-direct ballerina/io:println(m,%30) -> bb6;
   }
   bb6 {
     return;

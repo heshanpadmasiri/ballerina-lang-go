@@ -82,7 +82,7 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 		if _, exists := seen[def.FieldName]; exists {
 			continue
 		}
-		fn := ctx.Env.Registry.(*modules.Registry).GetBIRFunction(def.FunctionLookupKey)
+		fn := ctx.Env.Registry.(*modules.Registry).Function(def.FunctionLookupKey)
 		val := executeFunction(ctx, fn, nil, frame)
 		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
 	}
@@ -133,14 +133,8 @@ func execNewError(ctx *extern.Context, newError *bir.NewError, frame *Frame) {
 }
 
 func execNewObject(ctx *extern.Context, newObject *bir.NewObject, frame *Frame) {
-	// The method-key and resource tables are identical for every instance of a
-	// class and never mutated after construction, so they are precomputed once
-	// per class and shared by reference (see modules.ClassTemplate). Only the
-	// per-instance field map is allocated here.
-	tmpl := ctx.Env.Registry.(*modules.Registry).GetClassTemplate(newObject.ClassDefRef)
-	fieldValues := make(map[string]values.BalValue, tmpl.FieldCount)
-	objType := newObject.GetLhsOperand().VariableDcl.GetType()
-	obj := values.NewObject(objType, fieldValues, tmpl.MethodKeys, tmpl.RTable, tmpl.Annotations, tmpl.IsReadonly)
+	class := ctx.Env.Registry.(*modules.Registry).Class(newObject.ClassDefRef)
+	obj := values.NewObject(class, nil)
 	setOperandValue(ctx, newObject.GetLhsOperand(), frame, obj)
 }
 
@@ -290,15 +284,21 @@ func execTypeCast(ctx *extern.Context, typeCast *bir.TypeCast, frame *Frame) {
 }
 
 func execFPLoad(ctx *extern.Context, fpLoad *bir.FPLoad, frame *Frame) {
-	fn := &values.Function{
-		Type:      fpLoad.Type,
-		LookupKey: fpLoad.FunctionLookupKey,
+	fn, found := fpLoad.RuntimeData.Load().(*modules.Function)
+	if !found {
+		fn = mustLookupFunction(ctx, fpLoad.Function.String())
+		fpLoad.RuntimeData.Store(fn)
 	}
+	var capturedFrame *Frame
 	if fpLoad.IsClosure {
 		frame.MarkEscaped()
-		fn.ParentFrame = frame
+		capturedFrame = frame
 	}
-	setOperandValue(ctx, fpLoad.LhsOp, frame, fn)
+	setOperandValue(ctx, fpLoad.LhsOp, frame, &values.Function{
+		Type:      fpLoad.Type,
+		LookupKey: fn.LookupKey(),
+		Invoke:    newClosure(fn, capturedFrame),
+	})
 }
 
 func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *Frame) {
@@ -311,12 +311,15 @@ func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *
 		setOperandValue(ctx, load.LhsOp, frame, value)
 		return
 	}
-	fn := &values.Function{
-		Type:      semtypes.MethodValueType(ctx.TypeCtx(), obj.Type, load.Name),
+	fn := mustLookupFunction(ctx, lookupKey)
+	setOperandValue(ctx, load.LhsOp, frame, &values.Function{
+		Type:      semtypes.MethodValueType(ctx.TypeCtx(), obj.Type(), load.Name),
 		LookupKey: lookupKey,
 		Receiver:  obj,
-	}
-	setOperandValue(ctx, load.LhsOp, frame, fn)
+		Invoke: func(ctx values.Context, args []values.BalValue) (values.BalValue, error) {
+			return invokeFunction(ctx.(*extern.Context), fn, append([]values.BalValue{obj}, args...), nil)
+		},
+	})
 }
 
 func execTypeTest(ctx *extern.Context, typeTest *bir.TypeTest, frame *Frame) {

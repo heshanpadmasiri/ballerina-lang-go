@@ -18,10 +18,10 @@ main() -> nil{
   bb2 {
     PushScopeFrame 6
     _ = (1, $desugar$0);
-    %1 = double((1, str)) -> bb4;
+    %1 = invoke-direct $anon/.:double((1, str)) -> bb4;
   }
   bb3 {
-    %10 = length(str) -> bb5;
+    %10 = invoke-direct ballerina/lang.string:length(str) -> bb5;
   }
   bb4 {
     (1, str) = %1;
@@ -35,7 +35,7 @@ main() -> nil{
   }
   bb5 {
     %11 = %10;
-    %12 = println(%11) -> bb6;
+    %12 = invoke-direct ballerina/io:println(%11) -> bb6;
   }
   bb6 {
     return;

@@ -6,30 +6,30 @@ main() -> nil{
     %3 = ConstantLoad a&b
     %4 = newXMLText(%3)
     a = %4;
-    %6 = escapeXMLContent(amp) -> bb1;
+    %6 = invoke-direct ballerina/lang.__internal:escapeXMLContent(amp) -> bb1;
   }
   bb1 {
     %7 = evalTemplate[xml]("a", %6, "b")
     b = %7;
     %9 = == a b;
     %10 = %9;
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
-    %12 = println(a) -> bb3;
+    %12 = invoke-direct ballerina/io:println(a) -> bb3;
   }
   bb3 {
-    %13 = println(b) -> bb4;
+    %13 = invoke-direct ballerina/io:println(b) -> bb4;
   }
   bb4 {
-    %14 = data(a) -> bb5;
+    %14 = invoke-direct ballerina/lang.xml:data(a) -> bb5;
   }
   bb5 {
-    %15 = length(%14) -> bb6;
+    %15 = invoke-direct ballerina/lang.string:length(%14) -> bb6;
   }
   bb6 {
     %16 = %15;
-    %17 = println(%16) -> bb7;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb7;
   }
   bb7 {
     return;

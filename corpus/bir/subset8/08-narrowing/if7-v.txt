@@ -5,7 +5,7 @@ main() -> nil{
     %2 = ConstantLoad true
     %3 = newMap {| b: boolean, never... |}{%1=%2}
     r = %3;
-    %5 = func(r) -> bb1;
+    %5 = invoke-direct $anon/.:func(r) -> bb1;
   }
   bb1 {
     return;
@@ -97,11 +97,11 @@ func({| b: boolean, never... |}) -> nil{
     fi = x;
     bi = y;
     %14 = fi;
-    %15 = println(%14) -> bb12;
+    %15 = invoke-direct ballerina/io:println(%14) -> bb12;
   }
   bb12 {
     %16 = bi;
-    %17 = println(%16) -> bb13;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb13;
   }
   bb13 {
     return;

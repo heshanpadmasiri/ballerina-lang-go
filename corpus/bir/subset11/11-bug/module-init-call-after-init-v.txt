@@ -22,7 +22,7 @@ class Reader {
 show() -> nil{
   bb0 {
     %1 = ConstantLoad  
-    %2 = println(value,%1,later) -> bb1;
+    %2 = invoke-direct ballerina/io:println(value,%1,later) -> bb1;
   }
   bb1 {
     return;
@@ -30,7 +30,7 @@ show() -> nil{
 }
 main() -> nil{
   bb0 {
-    %1 = show() -> bb1;
+    %1 = invoke-direct $anon/.:show() -> bb1;
   }
   bb1 {
     return;

@@ -21,8 +21,6 @@ import (
 	"fmt"
 	"net"
 
-	"github.com/ballerina-nutcracker/ballerina/bir"
-	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
@@ -30,33 +28,20 @@ import (
 )
 
 // newCallerObject builds the udp:Caller passed to a handler for one received datagram.
-func newCallerObject(pc net.PacketConn, senderAddr net.Addr, remoteHost string, remotePort int64) *values.Object {
+func newCallerObject(ctx *extern.Context, pc net.PacketConn, senderAddr net.Addr, remoteHost string, remotePort int64) *values.Object {
 	fields := map[string]values.BalValue{
 		"remoteHost": remoteHost,
 		"remotePort": remotePort,
 	}
-	methodKeys := map[string]string{
-		"$remote$sendBytes":    "ballerina/udp:Caller.$remote$sendBytes",
-		"$remote$sendDatagram": "ballerina/udp:Caller.$remote$sendDatagram",
-	}
-	obj := values.NewObject(semtypes.Object, fields, methodKeys, nil, nil, false)
+	obj := ctx.NewObject(orgName, moduleName, "Caller", fields)
 	obj.Put("$pc", pc)
 	obj.Put("$addr", senderAddr)
 	return obj
 }
 
-func registerCallerClassDef(rt *runtime.Runtime) {
-	callerClassDef := &bir.BIRClassDef{
-		Name:      "Caller",
-		LookupKey: "ballerina/udp:Caller",
-		VTable: map[string]*bir.BIRFunction{
-			"$remote$sendBytes":    {FunctionLookupKey: "ballerina/udp:Caller.$remote$sendBytes"},
-			"$remote$sendDatagram": {FunctionLookupKey: "ballerina/udp:Caller.$remote$sendDatagram"},
-		},
-	}
-	runtime.RegisterExternClassDef(rt, callerClassDef)
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Caller.$remote$sendBytes", callerSendBytes)
-	runtime.RegisterExternFunction(rt, orgName, moduleName, "Caller.$remote$sendDatagram", callerSendDatagram(rt))
+func registerCallerFunctions(rt *runtime.Runtime) {
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Caller", "sendBytes", callerSendBytes)
+	runtime.RegisterExternRemoteMethod(rt, orgName, moduleName, "Caller", "sendDatagram", callerSendDatagram(rt))
 }
 
 func callerSendBytes(_ *extern.Context, args []values.BalValue) (values.BalValue, error) {
@@ -149,16 +134,11 @@ func applyDispatchResult(rt *runtime.Runtime, ctx *extern.Context, svcObj *value
 // remoteMethodArgs binds each declared parameter by type, as jBallerina's
 // Dispatcher does: an object-typed parameter gets the Caller, anything else
 // gets dataValue. This allows the bare and Caller forms in either order.
-func remoteMethodArgs(ctx *extern.Context, svcObj *values.Object, methodName string, dataValue values.BalValue, callerObj *values.Object) []values.BalValue {
-	methodTy := semtypes.ObjectMemberType(ctx.TypeCtx(), semtypes.StringConst(model.RemoteMethodName(methodName)), svcObj.Type)
-	paramListTy := semtypes.FunctionParamListType(ctx.TypeCtx(), methodTy)
+func remoteMethodArgs(ctx *extern.Context, svcObj *values.Object, handle extern.MethodHandle, dataValue values.BalValue, callerObj *values.Object) []values.BalValue {
 	args := []values.BalValue{svcObj}
-	for i := 0; ; i++ {
-		paramTy := semtypes.ListMemberTypeInnerVal(ctx.TypeCtx(), paramListTy, semtypes.IntConst(int64(i)))
-		if semtypes.IsNever(paramTy) {
-			break
-		}
-		if semtypes.IsSubtype(ctx.TypeCtx(), paramTy, semtypes.Object) {
+	signature, _ := ctx.MethodSignature(handle)
+	for _, param := range signature.Params {
+		if semtypes.IsSubtype(ctx.TypeCtx(), param.Type, semtypes.Object) {
 			args = append(args, callerObj)
 		} else {
 			args = append(args, dataValue)
@@ -178,17 +158,17 @@ func dispatchDatagram(rt *runtime.Runtime, types udpTypes, svcObj *values.Object
 	defer rt.ReleasePooledContext(ctx)
 
 	if handle, ok := ctx.LookupRemoteMethod(svcObj, "onBytes"); ok {
-		callerObj := newCallerObject(pc, senderAddr, remoteHost, remotePort)
+		callerObj := newCallerObject(ctx, pc, senderAddr, remoteHost, remotePort)
 		dataList := bytesToList(types, ctx, data, true)
-		if result, ok := invokeHandler(rt, ctx, handle, remoteMethodArgs(ctx, svcObj, "onBytes", dataList, callerObj)); ok {
+		if result, ok := invokeHandler(rt, ctx, handle, remoteMethodArgs(ctx, svcObj, handle, dataList, callerObj)); ok {
 			applyDispatchResult(rt, ctx, svcObj, pc, senderAddr, result)
 		}
 	}
 
 	if handle, ok := ctx.LookupRemoteMethod(svcObj, "onDatagram"); ok {
-		callerObj := newCallerObject(pc, senderAddr, remoteHost, remotePort)
+		callerObj := newCallerObject(ctx, pc, senderAddr, remoteHost, remotePort)
 		datagram := newDatagram(types, ctx, remoteHost, remotePort, data, true)
-		if result, ok := invokeHandler(rt, ctx, handle, remoteMethodArgs(ctx, svcObj, "onDatagram", datagram, callerObj)); ok {
+		if result, ok := invokeHandler(rt, ctx, handle, remoteMethodArgs(ctx, svcObj, handle, datagram, callerObj)); ok {
 			applyDispatchResult(rt, ctx, svcObj, pc, senderAddr, result)
 		}
 	}

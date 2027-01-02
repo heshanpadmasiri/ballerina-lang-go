@@ -10,10 +10,10 @@ show(int|error) -> nil{
     GOTO bb3;
   }
   bb2 {
-    %5 = toString(v) -> bb4;
+    %5 = invoke-direct ballerina/lang.value:toString(v) -> bb4;
   }
   bb3 {
-    %6 = println(%2) -> bb5;
+    %6 = invoke-direct ballerina/io:println(%2) -> bb5;
   }
   bb4 {
     %2 = %5;
@@ -29,7 +29,7 @@ convert(anydata) -> int|error{
   }
   bb1 {
     %3 = ConstantLoad typedesc
-    %4 = cloneWithType(v,%3) -> bb2;
+    %4 = invoke-direct ballerina/lang.value:cloneWithType(v,%3) -> bb2;
   }
   bb2 {
     %2 = %4;
@@ -52,7 +52,7 @@ main() -> nil{
   }
   bb1 {
     %4 = ConstantLoad typedesc
-    %5 = cloneWithType(v,%4) -> bb2;
+    %5 = invoke-direct ballerina/lang.value:cloneWithType(v,%4) -> bb2;
   }
   bb2 {
     %3 = %5;
@@ -62,7 +62,7 @@ main() -> nil{
     a = %3;
     %7 = a is error
     %8 = %7;
-    %9 = println(%8) -> bb4;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb4;
   }
   bb4 {
     %10 = ConstantLoad 42
@@ -71,7 +71,7 @@ main() -> nil{
   }
   bb5 {
     %13 = ConstantLoad typedesc
-    %14 = cloneWithType(w,%13) -> bb6;
+    %14 = invoke-direct ballerina/lang.value:cloneWithType(w,%13) -> bb6;
   }
   bb6 {
     %12 = %14;
@@ -79,7 +79,7 @@ main() -> nil{
   }
   bb7 {
     b = %12;
-    %16 = println(b) -> bb8;
+    %16 = invoke-direct ballerina/io:println(b) -> bb8;
   }
   bb8 {
     GOTO bb9;
@@ -89,7 +89,7 @@ main() -> nil{
   }
   bb10 {
     %19 = ConstantLoad typedesc
-    %20 = cloneWithType(v,%19) -> bb11;
+    %20 = invoke-direct ballerina/lang.value:cloneWithType(v,%19) -> bb11;
   }
   bb11 {
     %18 = %20;
@@ -101,14 +101,14 @@ main() -> nil{
   }
   bb13 {
     c = %17;
-    %22 = println(c) -> bb14;
+    %22 = invoke-direct ballerina/io:println(c) -> bb14;
   }
   bb14 {
     GOTO bb15;
   }
   bb15 {
     %24 = ConstantLoad typedesc
-    %25 = cloneWithType(v,%24) -> bb16;
+    %25 = invoke-direct ballerina/lang.value:cloneWithType(v,%24) -> bb16;
   }
   bb16 {
     %23 = %25;
@@ -116,7 +116,7 @@ main() -> nil{
   }
   bb17 {
     d = %23;
-    %27 = println(d) -> bb18;
+    %27 = invoke-direct ballerina/io:println(d) -> bb18;
   }
   bb18 {
     %28 = ConstantLoad x
@@ -127,7 +127,7 @@ main() -> nil{
   }
   bb19 {
     %33 = ConstantLoad typedesc
-    %34 = cloneWithType(m,%33) -> bb20;
+    %34 = invoke-direct ballerina/lang.value:cloneWithType(m,%33) -> bb20;
   }
   bb20 {
     %32 = %34;
@@ -135,29 +135,29 @@ main() -> nil{
   }
   bb21 {
     r = %32;
-    %36 = println(r) -> bb22;
+    %36 = invoke-direct ballerina/io:println(r) -> bb22;
   }
   bb22 {
     GOTO bb23;
   }
   bb23 {
     %38 = ConstantLoad typedesc
-    %39 = cloneWithType(w,%38) -> bb24;
+    %39 = invoke-direct ballerina/lang.value:cloneWithType(w,%38) -> bb24;
   }
   bb24 {
     %37 = %39;
     GOTO bb25;
   }
   bb25 {
-    %40 = show(%37) -> bb26;
+    %40 = invoke-direct $anon/.:show(%37) -> bb26;
   }
   bb26 {
-    %41 = convert(v) -> bb27;
+    %41 = invoke-direct $anon/.:convert(v) -> bb27;
   }
   bb27 {
     %42 = %41 is error
     %43 = %42;
-    %44 = println(%43) -> bb28;
+    %44 = invoke-direct ballerina/io:println(%43) -> bb28;
   }
   bb28 {
     GOTO bb29;
@@ -178,7 +178,7 @@ main() -> nil{
     PushScopeFrame 3
     %0 = ConstantLoad 2
     %1 = %0;
-    %2 = push((1, l),%1) -> bb32;
+    %2 = invoke-direct ballerina/lang.array:push((1, l),%1) -> bb32;
   }
   bb32 {
     PopScopeFrame
@@ -186,7 +186,7 @@ main() -> nil{
   }
   bb33 {
     PushScopeFrame 38
-    %0 = println((1, l)) -> bb34;
+    %0 = invoke-direct ballerina/io:println((1, l)) -> bb34;
   }
   bb34 {
     GOTO bb35;
@@ -198,7 +198,7 @@ main() -> nil{
   }
   bb36 {
     f = %1;
-    %4 = println(f) -> bb37;
+    %4 = invoke-direct ballerina/io:println(f) -> bb37;
   }
   bb37 {
     GOTO bb38;
@@ -212,7 +212,7 @@ main() -> nil{
   }
   bb39 {
     mf = %5;
-    %10 = println(mf) -> bb40;
+    %10 = invoke-direct ballerina/io:println(mf) -> bb40;
   }
   bb40 {
     %11 = ConstantLoad true
@@ -238,7 +238,7 @@ main() -> nil{
   }
   bb45 {
     k = %13;
-    %18 = println(k) -> bb46;
+    %18 = invoke-direct ballerina/io:println(k) -> bb46;
   }
   bb46 {
     GOTO bb47;
@@ -249,7 +249,7 @@ main() -> nil{
     %22 = ConstantLoad 2
     %23 = newArray [int, int, never...][%22]{%20, %21}
     $desugar$0 = %23;
-    %25 = length($desugar$0) -> bb48;
+    %25 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb48;
   }
   bb48 {
     $desugar$1 = %25;
@@ -272,7 +272,7 @@ main() -> nil{
     (1, _) = %0;
     %1 = ConstantLoad 1
     %2 = %1;
-    %3 = push((1, $desugar$2),%2) -> bb52;
+    %3 = invoke-direct ballerina/lang.array:push((1, $desugar$2),%2) -> bb52;
   }
   bb51 {
     %19 = $desugar$2;
@@ -289,7 +289,7 @@ main() -> nil{
   }
   bb53 {
     q = %19;
-    %37 = println(q) -> bb54;
+    %37 = invoke-direct ballerina/io:println(q) -> bb54;
   }
   bb54 {
     PopScopeFrame

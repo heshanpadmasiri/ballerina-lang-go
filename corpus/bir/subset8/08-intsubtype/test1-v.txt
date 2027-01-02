@@ -3,110 +3,110 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad 0
     %2 = %1;
-    %3 = d(%2) -> bb1;
+    %3 = invoke-direct $anon/.:d(%2) -> bb1;
   }
   bb1 {
     %4 = ConstantLoad 1
     %5 = %4;
-    %6 = d(%5) -> bb2;
+    %6 = invoke-direct $anon/.:d(%5) -> bb2;
   }
   bb2 {
     %7 = ConstantLoad 127
     %8 = %7;
-    %9 = d(%8) -> bb3;
+    %9 = invoke-direct $anon/.:d(%8) -> bb3;
   }
   bb3 {
     %10 = ConstantLoad 128
     %11 = %10;
-    %12 = d(%11) -> bb4;
+    %12 = invoke-direct $anon/.:d(%11) -> bb4;
   }
   bb4 {
     %13 = ConstantLoad 1
     %14 = - %13;
     %15 = %14;
-    %16 = d(%15) -> bb5;
+    %16 = invoke-direct $anon/.:d(%15) -> bb5;
   }
   bb5 {
     %17 = ConstantLoad 127
     %18 = - %17;
     %19 = %18;
-    %20 = d(%19) -> bb6;
+    %20 = invoke-direct $anon/.:d(%19) -> bb6;
   }
   bb6 {
     %21 = ConstantLoad 128
     %22 = - %21;
     %23 = %22;
-    %24 = d(%23) -> bb7;
+    %24 = invoke-direct $anon/.:d(%23) -> bb7;
   }
   bb7 {
     %25 = ConstantLoad 129
     %26 = - %25;
     %27 = %26;
-    %28 = d(%27) -> bb8;
+    %28 = invoke-direct $anon/.:d(%27) -> bb8;
   }
   bb8 {
     %29 = ConstantLoad 255
     %30 = %29;
-    %31 = d(%30) -> bb9;
+    %31 = invoke-direct $anon/.:d(%30) -> bb9;
   }
   bb9 {
     %32 = ConstantLoad 32767
     %33 = %32;
-    %34 = d(%33) -> bb10;
+    %34 = invoke-direct $anon/.:d(%33) -> bb10;
   }
   bb10 {
     %35 = ConstantLoad 65535
     %36 = %35;
-    %37 = d(%36) -> bb11;
+    %37 = invoke-direct $anon/.:d(%36) -> bb11;
   }
   bb11 {
     %38 = ConstantLoad 65536
     %39 = %38;
-    %40 = d(%39) -> bb12;
+    %40 = invoke-direct $anon/.:d(%39) -> bb12;
   }
   bb12 {
     %41 = ConstantLoad 2147483647
     %42 = %41;
-    %43 = d(%42) -> bb13;
+    %43 = invoke-direct $anon/.:d(%42) -> bb13;
   }
   bb13 {
     %44 = ConstantLoad 2147483648
     %45 = %44;
-    %46 = d(%45) -> bb14;
+    %46 = invoke-direct $anon/.:d(%45) -> bb14;
   }
   bb14 {
     %47 = ConstantLoad 4294967295
     %48 = %47;
-    %49 = d(%48) -> bb15;
+    %49 = invoke-direct $anon/.:d(%48) -> bb15;
   }
   bb15 {
     %50 = ConstantLoad 4294967296
     %51 = %50;
-    %52 = d(%51) -> bb16;
+    %52 = invoke-direct $anon/.:d(%51) -> bb16;
   }
   bb16 {
     %53 = ConstantLoad 32768
     %54 = - %53;
     %55 = %54;
-    %56 = d(%55) -> bb17;
+    %56 = invoke-direct $anon/.:d(%55) -> bb17;
   }
   bb17 {
     %57 = ConstantLoad 32769
     %58 = - %57;
     %59 = %58;
-    %60 = d(%59) -> bb18;
+    %60 = invoke-direct $anon/.:d(%59) -> bb18;
   }
   bb18 {
     %61 = ConstantLoad 2147483648
     %62 = - %61;
     %63 = %62;
-    %64 = d(%63) -> bb19;
+    %64 = invoke-direct $anon/.:d(%63) -> bb19;
   }
   bb19 {
     %65 = ConstantLoad 2147483649
     %66 = - %65;
     %67 = %66;
-    %68 = d(%67) -> bb20;
+    %68 = invoke-direct $anon/.:d(%67) -> bb20;
   }
   bb20 {
     return;
@@ -207,7 +207,7 @@ d(int) -> nil{
   }
   bb14 {
     PushScopeFrame 1
-    %0 = println((7, s)) -> bb15;
+    %0 = invoke-direct ballerina/io:println((7, s)) -> bb15;
   }
   bb15 {
     PopScopeFrame

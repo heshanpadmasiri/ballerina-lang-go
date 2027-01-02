@@ -33,7 +33,7 @@ main() -> nil{
   }
   bb4 {
     %7 = c;
-    %8 = println(%7) -> bb5;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb5;
   }
   bb5 {
     PopScopeFrame

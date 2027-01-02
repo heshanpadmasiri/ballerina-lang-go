@@ -17,7 +17,7 @@ next() -> [int, int, never...]{
 }
 main() -> nil{
   bb0 {
-    %1 = next() -> bb1;
+    %1 = invoke-direct $anon/.:next() -> bb1;
   }
   bb1 {
     $bp$0 = %1;
@@ -30,10 +30,10 @@ main() -> nil{
     %9 = a;
     %10 = ConstantLoad  
     %11 = b;
-    %12 = println(%9,%10,%11) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%9,%10,%11) -> bb2;
   }
   bb2 {
-    %13 = println(calls) -> bb3;
+    %13 = invoke-direct ballerina/io:println(calls) -> bb3;
   }
   bb3 {
     return;

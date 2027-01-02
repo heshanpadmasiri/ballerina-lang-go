@@ -12,13 +12,13 @@ main() -> nil{
     PushScopeFrame 7
     %1 = ConstantLoad name
     %0 = (1, infoValue)[%1];
-    %2 = println(%0) -> bb2;
+    %2 = invoke-direct ballerina/io:println(%0) -> bb2;
   }
   bb2 {
     %4 = ConstantLoad code
     %3 = (1, infoValue)[%4];
     %5 = %3;
-    %6 = println(%5) -> bb3;
+    %6 = invoke-direct ballerina/io:println(%5) -> bb3;
   }
   bb3 {
     PopScopeFrame
@@ -36,7 +36,7 @@ main() -> nil{
   bb5 {
     PushScopeFrame 2
     %0 = (1, markerValue);
-    %1 = println(%0) -> bb6;
+    %1 = invoke-direct ballerina/io:println(%0) -> bb6;
   }
   bb6 {
     PopScopeFrame

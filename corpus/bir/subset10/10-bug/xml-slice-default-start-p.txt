@@ -7,13 +7,13 @@ main() -> nil{
     %4 = ConstantLoad 2
     $desugar$1 = %4;
     %6 = $desugar$1;
-    %7 = $default$0($desugar$0,%6) -> bb1;
+    %7 = invoke-direct ballerina/lang.xml:$default$0($desugar$0,%6) -> bb1;
   }
   bb1 {
     $desugar$2 = %7;
     %9 = $desugar$1;
     %10 = $desugar$2;
-    %11 = slice($desugar$0,%9,%10) -> bb2;
+    %11 = invoke-direct ballerina/lang.xml:slice($desugar$0,%9,%10) -> bb2;
   }
   bb2 {
     %12 = %11;

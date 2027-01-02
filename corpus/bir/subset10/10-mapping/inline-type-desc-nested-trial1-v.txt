@@ -25,10 +25,10 @@ main() -> nil{
     %22 = v is function({| y: int, never... |}|{| y: string, never... |}, [int, int, never...]|[int, string, never...]) returns nil
     %23 = newMap {| x: boolean, never... |}{%17=%22}
     p = %23;
-    %25 = println(r) -> bb1;
+    %25 = invoke-direct ballerina/io:println(r) -> bb1;
   }
   bb1 {
-    %26 = println(p) -> bb2;
+    %26 = invoke-direct ballerina/io:println(p) -> bb2;
   }
   bb2 {
     return;

@@ -23,7 +23,6 @@ import (
 
 	"github.com/eclipse/paho.golang/paho"
 
-	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/runtime"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/values"
@@ -104,8 +103,8 @@ func (m *mqttModule) registerListener() {
 	reg("Listener.externStart", m.listenerStart)
 	reg("Listener.gracefulStop", m.listenerGracefulStop)
 	reg("Listener.immediateStop", m.listenerImmediateStop)
-	reg("Caller."+model.RemoteMethodName("complete"), m.callerComplete)
-	reg("Caller."+model.RemoteMethodName("respond"), m.callerRespond)
+	runtime.RegisterExternRemoteMethod(m.rt, orgName, moduleName, "Caller", "complete", m.callerComplete)
+	runtime.RegisterExternRemoteMethod(m.rt, orgName, moduleName, "Caller", "respond", m.callerRespond)
 }
 
 func (m *mqttModule) listenerInit(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {

@@ -43,13 +43,8 @@
           (simple-var-ref (position 32:16 32:19) res (position 32:16 32:19)))))
       (assignment (position 33:5 33:21)
         (simple-var-ref (position 33:5 33:8) res (position 33:5 33:8))
-        (expression-thunk (position 33:11 33:20)
-        (var-def (position 33:11 33:20)
-          (variable (position 33:11 33:20) $desugar$0 (position <built-in>) (expr
-            (invocation (position 33:11 33:20) $default$0 (position <built-in>) ()))))
         (remote-method-call (position 33:11 33:20) getT (position 33:14 33:18) expr:
-          (simple-var-ref (position 33:11 33:12) c (position 33:11 33:12)) (
-          (simple-var-ref (position 33:11 33:20) $desugar$0 (position <built-in>))))))
+          (simple-var-ref (position 33:11 33:12) c (position 33:11 33:12)) ( <default> (position 33:11 33:20))))
       (expression-stmt (position 34:5 34:21)
         (invocation (position 34:5 34:20) io (position 34:5 34:7) println (position 34:8 34:15) (
           (simple-var-ref (position 34:16 34:19) res (position 34:16 34:19)))))))

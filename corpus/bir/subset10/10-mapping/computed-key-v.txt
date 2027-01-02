@@ -8,7 +8,7 @@ nextKey() -> string{
     %1 = + calls %3;
     calls = %1;
     %5 = ConstantLoad k
-    %6 = toString(calls) -> bb1;
+    %6 = invoke-direct ballerina/lang.value:toString(calls) -> bb1;
   }
   bb1 {
     %4 = + %5 %6;
@@ -30,7 +30,7 @@ main() -> nil{
     %10 = ConstantLoad 4
     %11 = newMap {| int... |}{[moduleKey]=%3, [localKey]=%4, [%5]=%8, %9=%10}
     m = %11;
-    %13 = println(m) -> bb1;
+    %13 = invoke-direct ballerina/io:println(m) -> bb1;
   }
   bb1 {
     %14 = ConstantLoad 5
@@ -38,12 +38,12 @@ main() -> nil{
     %16 = ConstantLoad x
     %17 = newMap {| name: string, int... |}{[localKey]=%14, %15=%16}
     inferred = %17;
-    %19 = println(inferred) -> bb2;
+    %19 = invoke-direct ballerina/io:println(inferred) -> bb2;
   }
   bb2 {
     %20 = inferred[localKey];
     b = %20;
-    %22 = println(b) -> bb3;
+    %22 = invoke-direct ballerina/io:println(b) -> bb3;
   }
   bb3 {
     %23 = ConstantLoad id
@@ -51,7 +51,7 @@ main() -> nil{
     %25 = ConstantLoad rest
     %26 = newMap {| id: int, anydata... |}{%23=%24, [localKey]=%25}
     r = %26;
-    %28 = println(r) -> bb4;
+    %28 = invoke-direct ballerina/io:println(r) -> bb4;
   }
   bb4 {
     %29 = ConstantLoad id
@@ -59,20 +59,20 @@ main() -> nil{
     %31 = ConstantLoad s
     %32 = newMap {| id: int, string... |}{%29=%30, [moduleKey]=%31}
     s = %32;
-    %34 = println(s) -> bb5;
+    %34 = invoke-direct ballerina/io:println(s) -> bb5;
   }
   bb5 {
-    %35 = nextKey() -> bb6;
+    %35 = invoke-direct $anon/.:nextKey() -> bb6;
   }
   bb6 {
     %36 = ConstantLoad 1
-    %37 = nextKey() -> bb7;
+    %37 = invoke-direct $anon/.:nextKey() -> bb7;
   }
   bb7 {
     %38 = ConstantLoad 2
     %39 = newMap {| int... |}{[%35]=%36, [%37]=%38}
     ordered = %39;
-    %41 = println(ordered) -> bb8;
+    %41 = invoke-direct ballerina/io:println(ordered) -> bb8;
   }
   bb8 {
     return;

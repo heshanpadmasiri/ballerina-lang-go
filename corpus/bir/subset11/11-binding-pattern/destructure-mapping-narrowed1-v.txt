@@ -11,7 +11,7 @@ assign({| a: int, b: int, never... |}|{| string... |}) -> nil{
     %2 = $desugar$0[%3];
     a = %2;
     %4 = a;
-    %5 = println(%4) -> bb2;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb2;
   }
   bb2 {
     PopScopeFrame
@@ -30,13 +30,13 @@ main() -> nil{
     %3 = ConstantLoad b
     %4 = ConstantLoad 2
     %5 = newMap {| a: int, b: int, never... |}{%1=%2, %3=%4}
-    %6 = assign(%5) -> bb1;
+    %6 = invoke-direct $anon/.:assign(%5) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad a
     %8 = ConstantLoad x
     %9 = newMap {| string... |}{%7=%8}
-    %10 = assign(%9) -> bb2;
+    %10 = invoke-direct $anon/.:assign(%9) -> bb2;
   }
   bb2 {
     return;

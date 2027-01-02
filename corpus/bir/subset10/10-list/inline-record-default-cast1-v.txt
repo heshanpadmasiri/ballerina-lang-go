@@ -13,10 +13,10 @@ main() -> nil{
     list = %9;
     %11 = list is [{| a: int, never... |}, int, never...]
     %12 = %11;
-    %13 = println(%12) -> bb1;
+    %13 = invoke-direct ballerina/io:println(%12) -> bb1;
   }
   bb1 {
-    %14 = println(list) -> bb2;
+    %14 = invoke-direct ballerina/io:println(list) -> bb2;
   }
   bb2 {
     return;

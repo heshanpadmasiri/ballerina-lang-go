@@ -8,7 +8,7 @@ explicitTypedesc() -> string{
     %1 = ConstantLoad 1
     %2 = %1;
     %3 = ConstantLoad typedesc
-    %4 = baz(%2,%3) -> bb1;
+    %4 = invoke-direct $anon/.:baz(%2,%3) -> bb1;
   }
   bb1 {
     %0 = %4;
@@ -20,7 +20,7 @@ inferredTypedesc() -> int{
     %1 = ConstantLoad 2
     %2 = %1;
     %3 = ConstantLoad typedesc
-    %4 = baz(%2,%3) -> bb1;
+    %4 = invoke-direct $anon/.:baz(%2,%3) -> bb1;
   }
   bb1 {
     value = %4;
@@ -31,7 +31,7 @@ inferredTypedesc() -> int{
 main() -> nil{
   bb0 {
     %1 = ConstantLoad declared
-    %2 = println(%1) -> bb1;
+    %2 = invoke-direct ballerina/io:println(%1) -> bb1;
   }
   bb1 {
     return;

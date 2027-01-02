@@ -6,7 +6,7 @@ main() -> nil{
     %3 = newArray list[%2]{%1}
     x = %3;
     y = x;
-    %6 = printEq(x,y) -> bb1;
+    %6 = invoke-direct $anon/.:printEq(x,y) -> bb1;
   }
   bb1 {
     %7 = ConstantLoad 1
@@ -14,7 +14,7 @@ main() -> nil{
     %9 = newArray list[%8]{%7}
     %10 = ConstantLoad 1
     %11 = %10;
-    %12 = printEq(%9,%11) -> bb2;
+    %12 = invoke-direct $anon/.:printEq(%9,%11) -> bb2;
   }
   bb2 {
     %13 = ConstantLoad 1
@@ -23,14 +23,14 @@ main() -> nil{
     %16 = ConstantLoad 1
     %17 = ConstantLoad 1
     %18 = newArray list[%17]{%16}
-    %19 = printEq(%15,%18) -> bb3;
+    %19 = invoke-direct $anon/.:printEq(%15,%18) -> bb3;
   }
   bb3 {
     %20 = ConstantLoad 0
     %21 = newArray list[%20]{}
     %22 = ConstantLoad 0
     %23 = newArray list[%22]{}
-    %24 = printEq(%21,%23) -> bb4;
+    %24 = invoke-direct $anon/.:printEq(%21,%23) -> bb4;
   }
   bb4 {
     %25 = ConstantLoad 1
@@ -39,7 +39,7 @@ main() -> nil{
     %28 = ConstantLoad 2
     %29 = ConstantLoad 1
     %30 = newArray list[%29]{%28}
-    %31 = printEq(%27,%30) -> bb5;
+    %31 = invoke-direct $anon/.:printEq(%27,%30) -> bb5;
   }
   bb5 {
     return;
@@ -49,12 +49,12 @@ printEq(any,any) -> nil{
   bb0 {
     %3 = === x y;
     %4 = %3;
-    %5 = println(%4) -> bb1;
+    %5 = invoke-direct ballerina/io:println(%4) -> bb1;
   }
   bb1 {
     %6 = !== x y;
     %7 = %6;
-    %8 = println(%7) -> bb2;
+    %8 = invoke-direct ballerina/io:println(%7) -> bb2;
   }
   bb2 {
     return;

@@ -18,7 +18,7 @@ make() -> [[int, int, never...], [int, int, never...], never...]{
 }
 main() -> nil{
   bb0 {
-    %1 = make() -> bb1;
+    %1 = invoke-direct $anon/.:make() -> bb1;
   }
   bb1 {
     a = %1;
@@ -26,7 +26,7 @@ main() -> nil{
     %3 = a[%4];
     %5 = %3 is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %6 = %5;
-    %7 = println(%6) -> bb2;
+    %7 = invoke-direct ballerina/io:println(%6) -> bb2;
   }
   bb2 {
     %8 = ConstantLoad 9
@@ -34,13 +34,13 @@ main() -> nil{
     %9 = a[%10] (fill);
     %11 = ConstantLoad 0
     %9[%11] = %8;
-    %12 = println(a) -> bb3;
+    %12 = invoke-direct ballerina/io:println(a) -> bb3;
   }
   bb3 {
-    %13 = make() -> bb4;
+    %13 = invoke-direct $anon/.:make() -> bb4;
   }
   bb4 {
-    %14 = println(%13) -> bb5;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb5;
   }
   bb5 {
     %15 = ConstantLoad 0
@@ -49,7 +49,7 @@ main() -> nil{
     %18 = ConstantLoad 5
     %19 = ConstantLoad 2
     grow[%19] = %18;
-    %20 = println(grow) -> bb6;
+    %20 = invoke-direct ballerina/io:println(grow) -> bb6;
   }
   bb6 {
     return;

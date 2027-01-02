@@ -10,7 +10,7 @@ main() -> nil{
     t = %6;
     %9 = ConstantLoad 1
     %8 = t[%9];
-    %10 = println(%8) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     %11 = ConstantLoad children
@@ -23,7 +23,7 @@ main() -> nil{
     %20 = ConstantLoad t
     %19 = n[%20];
     %17 = %19[%18];
-    %21 = println(%17) -> bb2;
+    %21 = invoke-direct ballerina/io:println(%17) -> bb2;
   }
   bb2 {
     return;

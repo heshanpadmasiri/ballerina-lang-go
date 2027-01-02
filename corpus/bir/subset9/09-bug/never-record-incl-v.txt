@@ -1,10 +1,10 @@
 module $anon.. v 0.0.0;
 foo(string,{| age: string, city: string, country: string, name: never, never... |}) -> nil{
   bb0 {
-    %3 = println(name) -> bb1;
+    %3 = invoke-direct ballerina/io:println(name) -> bb1;
   }
   bb1 {
-    %4 = println(config) -> bb2;
+    %4 = invoke-direct ballerina/io:println(config) -> bb2;
   }
   bb2 {
     return;
@@ -20,7 +20,7 @@ main() -> nil{
     %6 = ConstantLoad country
     %7 = ConstantLoad USA
     %8 = newMap {| age: string, city: string, country: string, name: never, never... |}{%2=%3, %4=%5, %6=%7}
-    %9 = foo(%1,%8) -> bb1;
+    %9 = invoke-direct $anon/.:foo(%1,%8) -> bb1;
   }
   bb1 {
     return;

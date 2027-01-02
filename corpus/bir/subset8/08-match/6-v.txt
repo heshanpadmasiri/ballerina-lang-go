@@ -2,48 +2,48 @@ module $anon.. v 0.0.0;
 main() -> nil{
   bb0 {
     %1 = ConstantLoad hello
-    %2 = foo(%1) -> bb1;
+    %2 = invoke-direct $anon/.:foo(%1) -> bb1;
   }
   bb1 {
     %3 = %2;
-    %4 = println(%3) -> bb2;
+    %4 = invoke-direct ballerina/io:println(%3) -> bb2;
   }
   bb2 {
     %5 = ConstantLoad 1
     %6 = %5;
-    %7 = foo(%6) -> bb3;
+    %7 = invoke-direct $anon/.:foo(%6) -> bb3;
   }
   bb3 {
     %8 = %7;
-    %9 = println(%8) -> bb4;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb4;
   }
   bb4 {
     %10 = ConstantLoad 2
     %11 = %10;
-    %12 = foo(%11) -> bb5;
+    %12 = invoke-direct $anon/.:foo(%11) -> bb5;
   }
   bb5 {
     %13 = %12;
-    %14 = println(%13) -> bb6;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb6;
   }
   bb6 {
     %15 = ConstantLoad 3
     %16 = %15;
-    %17 = foo(%16) -> bb7;
+    %17 = invoke-direct $anon/.:foo(%16) -> bb7;
   }
   bb7 {
     %18 = %17;
-    %19 = println(%18) -> bb8;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb8;
   }
   bb8 {
     %20 = ConstantLoad 4
     %21 = - %20;
     %22 = %21;
-    %23 = foo(%22) -> bb9;
+    %23 = invoke-direct $anon/.:foo(%22) -> bb9;
   }
   bb9 {
     %24 = %23;
-    %25 = println(%24) -> bb10;
+    %25 = invoke-direct ballerina/io:println(%24) -> bb10;
   }
   bb10 {
     return;

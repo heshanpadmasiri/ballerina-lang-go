@@ -15,19 +15,19 @@ main() -> nil{
     %5 = newMap {| id: int, name: string, never... |}{%1=%2, %3=%4}
     %6 = newHashTable table<readonly&{| id: int, name: string, never... |}> key(id) [%5]
     t = %6;
-    %8 = isReadonly(t) -> bb1;
+    %8 = invoke-direct $anon/.:isReadonly(t) -> bb1;
   }
   bb1 {
     %9 = %8;
-    %10 = println(%9) -> bb2;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
   }
   bb2 {
-    %12 = clone(t) -> bb3;
+    %12 = invoke-direct ballerina/lang.value:clone(t) -> bb3;
   }
   bb3 {
     %11 = === %12 t;
     %13 = %11;
-    %14 = println(%13) -> bb4;
+    %14 = invoke-direct ballerina/io:println(%13) -> bb4;
   }
   bb4 {
     %15 = ConstantLoad id
@@ -37,19 +37,19 @@ main() -> nil{
     %19 = newMap {| id: int, name: string, never... |}{%15=%16, %17=%18}
     %20 = newHashTable readonly&table<readonly&{| id: int, name: string, never... |}> key(id) [%19]
     r = %20;
-    %22 = isReadonly(r) -> bb5;
+    %22 = invoke-direct $anon/.:isReadonly(r) -> bb5;
   }
   bb5 {
     %23 = %22;
-    %24 = println(%23) -> bb6;
+    %24 = invoke-direct ballerina/io:println(%23) -> bb6;
   }
   bb6 {
-    %26 = clone(r) -> bb7;
+    %26 = invoke-direct ballerina/lang.value:clone(r) -> bb7;
   }
   bb7 {
     %25 = === %26 r;
     %27 = %25;
-    %28 = println(%27) -> bb8;
+    %28 = invoke-direct ballerina/io:println(%27) -> bb8;
   }
   bb8 {
     %29 = newHashTable table<readonly&{| id: int, name: string, never... |}> key(id) []
@@ -59,11 +59,11 @@ main() -> nil{
     fillers = %32;
     %35 = ConstantLoad 0
     %34 = fillers[%35];
-    %36 = isReadonly(%34) -> bb9;
+    %36 = invoke-direct $anon/.:isReadonly(%34) -> bb9;
   }
   bb9 {
     %37 = %36;
-    %38 = println(%37) -> bb10;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb10;
   }
   bb10 {
     %39 = newHashTable readonly&table<readonly&{| id: int, name: string, never... |}> key(id) []
@@ -73,11 +73,11 @@ main() -> nil{
     readonlyFillers = %42;
     %45 = ConstantLoad 0
     %44 = readonlyFillers[%45];
-    %46 = isReadonly(%44) -> bb11;
+    %46 = invoke-direct $anon/.:isReadonly(%44) -> bb11;
   }
   bb11 {
     %47 = %46;
-    %48 = println(%47) -> bb12;
+    %48 = invoke-direct ballerina/io:println(%47) -> bb12;
   }
   bb12 {
     return;

@@ -10,13 +10,13 @@ main() -> nil{
     t = %6;
     %8 = ConstantLoad 2
     %9 = %8;
-    %10 = remove(t,%9) -> bb1;
+    %10 = invoke-direct ballerina/lang.array:remove(t,%9) -> bb1;
   }
   bb1 {
-    %11 = println(%10) -> bb2;
+    %11 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
-    %12 = println(t) -> bb3;
+    %12 = invoke-direct ballerina/io:println(t) -> bb3;
   }
   bb3 {
     %13 = ConstantLoad 1
@@ -26,14 +26,14 @@ main() -> nil{
     u = %16;
     %18 = ConstantLoad 1
     %19 = %18;
-    %20 = remove(u,%19) -> bb4;
+    %20 = invoke-direct ballerina/lang.array:remove(u,%19) -> bb4;
   }
   bb4 {
     %21 = %20;
-    %22 = println(%21) -> bb5;
+    %22 = invoke-direct ballerina/io:println(%21) -> bb5;
   }
   bb5 {
-    %23 = println(u) -> bb6;
+    %23 = invoke-direct ballerina/io:println(u) -> bb6;
   }
   bb6 {
     %24 = ConstantLoad 10
@@ -44,21 +44,21 @@ main() -> nil{
     open = %28;
     %30 = ConstantLoad 1
     %31 = %30;
-    %32 = remove(open,%31) -> bb7;
+    %32 = invoke-direct ballerina/lang.array:remove(open,%31) -> bb7;
   }
   bb7 {
     %33 = %32;
-    %34 = println(%33) -> bb8;
+    %34 = invoke-direct ballerina/io:println(%33) -> bb8;
   }
   bb8 {
-    %35 = removeAll(open) -> bb9;
+    %35 = invoke-direct ballerina/lang.array:removeAll(open) -> bb9;
   }
   bb9 {
-    %36 = length(open) -> bb10;
+    %36 = invoke-direct ballerina/lang.array:length(open) -> bb10;
   }
   bb10 {
     %37 = %36;
-    %38 = println(%37) -> bb11;
+    %38 = invoke-direct ballerina/io:println(%37) -> bb11;
   }
   bb11 {
     return;

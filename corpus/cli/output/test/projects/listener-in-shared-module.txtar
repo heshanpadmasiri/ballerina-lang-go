@@ -1,0 +1,36 @@
+-- stdout --
+
+Running Tests
+
+	sharedpkg
+		[pass] testServedOwners
+
+
+		1 passing
+		0 failing
+		0 skipped
+
+		Test execution time : <DURATION>s
+
+	sharedpkg.other
+		[pass] testServedOwners
+
+
+		1 passing
+		0 failing
+		0 skipped
+
+		Test execution time : <DURATION>s
+
+	sharedpkg.shared
+		[pass] testServedOwners
+
+
+		1 passing
+		0 failing
+		0 skipped
+
+		Test execution time : <DURATION>s
+-- stderr --
+-- exitcode --
+0

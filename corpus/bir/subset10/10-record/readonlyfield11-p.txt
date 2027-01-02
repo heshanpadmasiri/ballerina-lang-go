@@ -10,12 +10,12 @@ main() -> nil{
     %7 = ConstantLoad value
     %8 = o[%7];
     %9 = %8;
-    %10 = println(%9) -> bb1;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb1;
   }
   bb1 {
     m = o;
     %12 = ConstantLoad value
-    %13 = remove(m,%12) -> bb2;
+    %13 = invoke-direct ballerina/lang.map:remove(m,%12) -> bb2;
   }
   bb2 {
     %14 = %13;

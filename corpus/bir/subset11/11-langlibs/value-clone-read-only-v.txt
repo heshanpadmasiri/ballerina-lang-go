@@ -11,21 +11,21 @@ main() -> nil{
     %8 = ConstantLoad 2
     %9 = newArray [[int...]...][%8]{%4, %7}
     nested = %9;
-    %11 = cloneReadOnly(nested) -> bb1;
+    %11 = invoke-direct ballerina/lang.value:cloneReadOnly(nested) -> bb1;
   }
   bb1 {
     nestedRo = %11;
-    %13 = println(nestedRo) -> bb2;
+    %13 = invoke-direct ballerina/io:println(nestedRo) -> bb2;
   }
   bb2 {
     %14 = == nestedRo nested;
     %15 = %14;
-    %16 = println(%15) -> bb3;
+    %16 = invoke-direct ballerina/io:println(%15) -> bb3;
   }
   bb3 {
     %17 = === nestedRo nested;
     %18 = %17;
-    %19 = println(%18) -> bb4;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb4;
   }
   bb4 {
     %22 = ConstantLoad 0
@@ -34,13 +34,13 @@ main() -> nil{
     %23 = nested[%24];
     %20 = === %21 %23;
     %25 = %20;
-    %26 = println(%25) -> bb5;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb5;
   }
   bb5 {
     a = nestedRo;
     %28 = a is readonly&[[int...]...]
     %29 = %28;
-    %30 = println(%29) -> bb6;
+    %30 = invoke-direct ballerina/io:println(%29) -> bb6;
   }
   bb6 {
     %32 = ConstantLoad 1
@@ -48,22 +48,22 @@ main() -> nil{
     inner = %31;
     %34 = inner is readonly&[int...]
     %35 = %34;
-    %36 = println(%35) -> bb7;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb7;
   }
   bb7 {
     %38 = ConstantLoad 0
     %37 = nested[%38];
     %39 = ConstantLoad 9
     %40 = %39;
-    %41 = push(%37,%40) -> bb8;
+    %41 = invoke-direct ballerina/lang.array:push(%37,%40) -> bb8;
   }
   bb8 {
-    %42 = println(nestedRo) -> bb9;
+    %42 = invoke-direct ballerina/io:println(nestedRo) -> bb9;
   }
   bb9 {
     %43 = nested is nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly
     %44 = %43;
-    %45 = println(%44) -> bb10;
+    %45 = invoke-direct ballerina/io:println(%44) -> bb10;
   }
   bb10 {
     %46 = ConstantLoad k
@@ -72,21 +72,21 @@ main() -> nil{
     %49 = newArray [string...][%48]{%47}
     %50 = newMap {| [string...]... |}{%46=%49}
     m = %50;
-    %52 = cloneReadOnly(m) -> bb11;
+    %52 = invoke-direct ballerina/lang.value:cloneReadOnly(m) -> bb11;
   }
   bb11 {
     mRo = %52;
     am = mRo;
     %55 = am is readonly&{| [string...]... |}
     %56 = %55;
-    %57 = println(%56) -> bb12;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb12;
   }
   bb12 {
     %59 = ConstantLoad k
     %58 = mRo[%59];
     %60 = %58 is readonly&[string...]
     %61 = %60;
-    %62 = println(%61) -> bb13;
+    %62 = invoke-direct ballerina/io:println(%61) -> bb13;
   }
   bb13 {
     %63 = ConstantLoad x
@@ -97,21 +97,21 @@ main() -> nil{
     %68 = newArray [int...][%67]{%66}
     %69 = newMap {| tags: [int...], x: int, never... |}{%63=%64, %65=%68}
     p = %69;
-    %71 = cloneReadOnly(p) -> bb14;
+    %71 = invoke-direct ballerina/lang.value:cloneReadOnly(p) -> bb14;
   }
   bb14 {
     pRo = %71;
     ap = pRo;
     %74 = ap is readonly&{| tags: [int...], x: int, never... |}
     %75 = %74;
-    %76 = println(%75) -> bb15;
+    %76 = invoke-direct ballerina/io:println(%75) -> bb15;
   }
   bb15 {
     %78 = ConstantLoad tags
     %77 = pRo[%78];
     %79 = %77 is readonly&[int...]
     %80 = %79;
-    %81 = println(%80) -> bb16;
+    %81 = invoke-direct ballerina/io:println(%80) -> bb16;
   }
   bb16 {
     %82 = ConstantLoad 1
@@ -121,17 +121,17 @@ main() -> nil{
     %86 = ConstantLoad 2
     %87 = newArray [int, [string...], never...][%86]{%82, %85}
     tup = %87;
-    %89 = cloneReadOnly(tup) -> bb17;
+    %89 = invoke-direct ballerina/lang.value:cloneReadOnly(tup) -> bb17;
   }
   bb17 {
     tupRo = %89;
     at = tupRo;
     %92 = at is readonly&[int, [string...], never...]
     %93 = %92;
-    %94 = println(%93) -> bb18;
+    %94 = invoke-direct ballerina/io:println(%93) -> bb18;
   }
   bb18 {
-    %95 = println(tupRo) -> bb19;
+    %95 = invoke-direct ballerina/io:println(tupRo) -> bb19;
   }
   bb19 {
     return;

@@ -3,7 +3,7 @@ main() -> nil{
   bb0 {
     %1 = ConstantLoad XmL
     %2 = ConstantLoad content
-    %3 = createProcessingInstruction(%1,%2) -> bb1;
+    %3 = invoke-direct ballerina/lang.xml:createProcessingInstruction(%1,%2) -> bb1;
   }
   bb1 {
     %4 = %3;

@@ -9,19 +9,19 @@ main() -> nil{
     v = %5;
     %8 = ConstantLoad 2
     %7 = v[%8];
-    %9 = println(%7) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%7) -> bb1;
   }
   bb1 {
     %11 = ConstantLoad 1
     %10 = v[%11];
-    %12 = println(%10) -> bb2;
+    %12 = invoke-direct ballerina/io:println(%10) -> bb2;
   }
   bb2 {
     %14 = ConstantLoad 0
     %13 = v[%14];
     %15 = ConstantLoad 1
     %16 = newArray list[%15]{%13}
-    %17 = println(%16) -> bb3;
+    %17 = invoke-direct ballerina/io:println(%16) -> bb3;
   }
   bb3 {
     return;

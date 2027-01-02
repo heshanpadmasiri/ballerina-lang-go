@@ -9,7 +9,7 @@ main() -> nil{
     %7 = d2;
     %5 = % %6 %7;
     %8 = %5;
-    %9 = println(%8) -> bb1;
+    %9 = invoke-direct ballerina/io:println(%8) -> bb1;
   }
   bb1 {
     return;

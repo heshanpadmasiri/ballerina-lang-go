@@ -17,7 +17,7 @@ main() -> nil{
     %14 = newArray [[int, int, never...]...][%13]{%4, %8, %12}
     xs = %14;
     $desugar$0 = xs;
-    %17 = length($desugar$0) -> bb1;
+    %17 = invoke-direct ballerina/lang.array:length($desugar$0) -> bb1;
   }
   bb1 {
     $desugar$1 = %17;
@@ -42,13 +42,13 @@ main() -> nil{
     %43 = ConstantLoad 0
     %44 = newArray list[%43]{}
     $desugar$8 = %44;
-    %46 = push($desugar$8,$desugar$5) -> bb2;
+    %46 = invoke-direct ballerina/lang.array:push($desugar$8,$desugar$5) -> bb2;
   }
   bb2 {
-    %47 = push($desugar$8,$desugar$6) -> bb3;
+    %47 = invoke-direct ballerina/lang.array:push($desugar$8,$desugar$6) -> bb3;
   }
   bb3 {
-    %48 = push($desugar$8,$desugar$7) -> bb4;
+    %48 = invoke-direct ballerina/lang.array:push($desugar$8,$desugar$7) -> bb4;
   }
   bb4 {
     %49 = ConstantLoad 0
@@ -83,33 +83,33 @@ main() -> nil{
     %12 = ConstantLoad 1
     %13 = %12;
     %14 = ConstantLoad typedesc
-    %15 = listRest((1, $bp$1),%13,%14) -> bb8;
+    %15 = invoke-direct ballerina/lang.__internal:listRest((1, $bp$1),%13,%14) -> bb8;
   }
   bb7 {
     %54 = ConstantLoad false
     %55 = ConstantLoad 1
     %56 = newArray list[%55]{%54}
-    %57 = querySort($desugar$3,%56,$desugar$4,$desugar$8) -> bb14;
+    %57 = invoke-direct ballerina/lang.__internal:querySort($desugar$3,%56,$desugar$4,$desugar$8) -> bb14;
   }
   bb8 {
     (1, r) = %15;
     %16 = ConstantLoad 1
     %17 = newArray list[%16]{(1, c)}
-    %18 = push((1, $desugar$3),%17) -> bb9;
+    %18 = invoke-direct ballerina/lang.array:push((1, $desugar$3),%17) -> bb9;
   }
   bb9 {
     %19 = (1, $desugar$9);
-    %20 = push((1, $desugar$4),%19) -> bb10;
+    %20 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%19) -> bb10;
   }
   bb10 {
-    %21 = push((1, $desugar$5),(1, $bp$1)) -> bb11;
+    %21 = invoke-direct ballerina/lang.array:push((1, $desugar$5),(1, $bp$1)) -> bb11;
   }
   bb11 {
     %22 = (1, c);
-    %23 = push((1, $desugar$6),%22) -> bb12;
+    %23 = invoke-direct ballerina/lang.array:push((1, $desugar$6),%22) -> bb12;
   }
   bb12 {
-    %24 = push((1, $desugar$7),(1, r)) -> bb13;
+    %24 = invoke-direct ballerina/lang.array:push((1, $desugar$7),(1, r)) -> bb13;
   }
   bb13 {
     %26 = (1, $desugar$9);
@@ -121,7 +121,7 @@ main() -> nil{
     GOTO bb5;
   }
   bb14 {
-    %58 = length($desugar$4) -> bb15;
+    %58 = invoke-direct ballerina/lang.array:length($desugar$4) -> bb15;
   }
   bb15 {
     $desugar$10 = %58;
@@ -156,19 +156,19 @@ main() -> nil{
     %10 = newArray [int...][%9]{}
     $desugar$12 = %10;
     %12 = (1, a);
-    %13 = push($desugar$12,%12) -> bb19;
+    %13 = invoke-direct ballerina/lang.array:push($desugar$12,%12) -> bb19;
   }
   bb18 {
     ordered = $desugar$2;
-    %66 = println(ordered) -> bb27;
+    %66 = invoke-direct ballerina/io:println(ordered) -> bb27;
   }
   bb19 {
     %14 = (1, c);
-    %15 = push($desugar$12,%14) -> bb20;
+    %15 = invoke-direct ballerina/lang.array:push($desugar$12,%14) -> bb20;
   }
   bb20 {
     $desugar$13 = (1, r);
-    %17 = length($desugar$13) -> bb21;
+    %17 = invoke-direct ballerina/lang.array:length($desugar$13) -> bb21;
   }
   bb21 {
     $desugar$14 = %17;
@@ -186,10 +186,10 @@ main() -> nil{
     PushScopeFrame 7
     %0 = (1, $desugar$13)[(1, $desugar$15)];
     %1 = %0;
-    %2 = push((1, $desugar$12),%1) -> bb25;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$12),%1) -> bb25;
   }
   bb24 {
-    %24 = push((1, $desugar$2),$desugar$12) -> bb26;
+    %24 = invoke-direct ballerina/lang.array:push((1, $desugar$2),$desugar$12) -> bb26;
   }
   bb25 {
     %4 = (1, $desugar$15);
