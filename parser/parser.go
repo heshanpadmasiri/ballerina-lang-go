@@ -8279,15 +8279,18 @@ func (b *ballerinaParser) parseTemplateContentAsXML() build.TransientNode {
 		nextToken = b.peek()
 	}
 	if b.xmlParser == nil {
-		xl := newXMLLexer(b.tokenReader.ctx, b.tokenReader.fileName, b.builder)
-		b.xmlLexer = xl
-		b.xmlParser = newXMLParser(createTokenReader(b.tokenReader.ctx, b.tokenReader.fileName, xl, b.builder))
+		b.createXMLParser()
 	}
 	b.xmlLexer.reset(text.CharReaderFromText(xmlStringBuilder.String()), offsetMap{segments: segments})
 	b.xmlParser.reset(expressions)
 	content := b.xmlParser.Parse()
 	b.builder.Release(expressions)
 	return content
+}
+
+func (b *ballerinaParser) createXMLParser() {
+	b.xmlLexer = newXMLLexer(b.tokenReader.ctx, b.tokenReader.fileName, b.builder)
+	b.xmlParser = newXMLParser(createTokenReader(b.tokenReader.ctx, b.tokenReader.fileName, b.xmlLexer, b.builder))
 }
 
 // appendXMLSegment appends the segment of an XML template item that starts at offset reader of

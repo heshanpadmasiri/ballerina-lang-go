@@ -40,6 +40,7 @@ func TestRecoverySearchEndsAtMaxSteps(t *testing.T) {
 	if got := search(); got == actionRemove {
 		t.Errorf("a search with steps left ends in %v", got)
 	}
+	handler.memo.reset()
 	handler.budget.steps = maxSearchSteps
 	if got := search(); got != actionRemove {
 		t.Errorf("a search without steps left ends in %v, want %v", got, actionRemove)
