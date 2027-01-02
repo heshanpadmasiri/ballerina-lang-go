@@ -105,6 +105,8 @@ make fuzz SEED=<seed>     # the program of one seed
 
 Each failure is written to standard error with the seed and the program that caused it. Failures with the same cause are written once.
 
+Half of the programs use the whole grammar and half leave out constructs the compiler does not implement yet. A run ends with the share of each half that stopped at each stage.
+
 ### Benchmarks
 
 ```bash

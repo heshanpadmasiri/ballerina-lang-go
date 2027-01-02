@@ -23,6 +23,7 @@ package corpus
 import (
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -80,12 +81,15 @@ type fuzzGen struct {
 	enums   []string
 	inLoop  bool
 	ret     string
+	// implementedOnly skips the options marked as not implemented by the compiler yet.
+	implementedOnly bool
 }
 
-// fuzzModule generates one Ballerina module from tape. The same tape always gives the same
-// module.
-func fuzzModule(tape []byte) string {
-	g := &fuzzGen{budget: nodeBudget}
+// fuzzModule generates one Ballerina module from tape. The same tape always gives the same module. With
+// implementedOnly the generator skips the options marked as not implemented by the compiler yet, so that more of
+// the module reaches the stages after the syntax tree.
+func fuzzModule(tape []byte, implementedOnly bool) string {
+	g := &fuzzGen{budget: nodeBudget, implementedOnly: implementedOnly}
 	g.tape.data = tape
 	g.module()
 	return g.out.String()
@@ -97,6 +101,20 @@ func (g *fuzzGen) intn(n int) int {
 	}
 	g.budget--
 	return g.tape.intn(n)
+}
+
+// choice is intn(n) without the options the compiler does not implement yet, which are given in ascending order.
+func (g *fuzzGen) choice(n int, unimplemented ...int) int {
+	if !g.implementedOnly {
+		return g.intn(n)
+	}
+	option := g.intn(n - len(unimplemented))
+	for _, skipped := range unimplemented {
+		if option >= skipped {
+			option++
+		}
+	}
+	return option
 }
 
 func (g *fuzzGen) flip() bool { return g.intn(2) == 1 }
@@ -364,7 +382,7 @@ func (g *fuzzGen) stmt(depth int) {
 		g.simpleStmt()
 		return
 	}
-	switch g.intn(11) {
+	switch g.choice(11, 5) {
 	case 0:
 		g.simpleStmt()
 	case 1:
@@ -435,7 +453,7 @@ func (g *fuzzGen) matchStmt(depth int) {
 	g.indent++
 	for range 1 + g.intn(3) {
 		var pattern string
-		switch g.intn(5) {
+		switch g.choice(5, 1, 3, 4) {
 		case 0:
 			pattern = g.simpleLiteral()
 		case 1:
@@ -461,7 +479,7 @@ func (g *fuzzGen) matchStmt(depth int) {
 }
 
 func (g *fuzzGen) controlStmt() {
-	switch g.intn(5) {
+	switch g.choice(5, 4) {
 	case 0:
 		if g.inLoop || !g.flip() {
 			g.line("break;")
@@ -686,7 +704,7 @@ func (g *fuzzGen) expr(depth int) string {
 		return g.literal()
 	}
 	d := depth + 1
-	switch g.intn(25) {
+	switch g.choice(25, 14, 19, 21) {
 	case 0:
 		return g.literal()
 	case 1:
@@ -789,8 +807,12 @@ func (g *fuzzGen) expr(depth int) string {
 	case 22:
 		return fmt.Sprintf("%s ?: %s", g.expr(d), g.expr(d))
 	case 23:
-		return g.pick([]string{"int:MAX_VALUE", "int:MIN_VALUE", "float:NaN", "float:Infinity", "int:abs(-1)",
-			"string:length(\"a\")", "xml `<a>x</a>`", "table [{a: 1}]", "re `a+`"})
+		values := []string{"int:MAX_VALUE", "int:MIN_VALUE", "float:NaN", "float:Infinity", "int:abs(-1)",
+			"string:length(\"a\")", "xml `<a>x</a>`", "table [{a: 1}]", "re `a+`"}
+		if g.implementedOnly {
+			values = values[:len(values)-1]
+		}
+		return g.pick(values)
 	default:
 		return "(" + g.expr(d) + ")"
 	}
@@ -864,8 +886,8 @@ func randomTape(random *rand.Rand, size int) []byte {
 func TestFuzzEmptyTapeGivesSmallestModule(t *testing.T) {
 	t.Parallel()
 	const smallest = "\npublic function main() {\n}\n"
-	if got := fuzzModule(nil); got != smallest {
-		t.Errorf("fuzzModule(nil) = %q, want %q", got, smallest)
+	if got := fuzzModule(nil, false); got != smallest {
+		t.Errorf("fuzzModule(nil, false) = %q, want %q", got, smallest)
 	}
 }
 
@@ -874,7 +896,7 @@ func TestFuzzSameTapeGivesSameModule(t *testing.T) {
 	random := rand.New(rand.NewPCG(1, 2))
 	for range 50 {
 		tape := randomTape(random, random.IntN(2048))
-		if first, second := fuzzModule(tape), fuzzModule(tape); first != second {
+		if first, second := fuzzModule(tape, false), fuzzModule(tape, false); first != second {
 			t.Fatalf("tape %x gave two different modules:\n%s\n---\n%s", tape, first, second)
 		}
 	}
@@ -887,7 +909,7 @@ func TestFuzzModuleSizeIsBounded(t *testing.T) {
 	random := rand.New(rand.NewPCG(3, 4))
 	for range 200 {
 		tape := randomTape(random, 1<<16)
-		if lines := strings.Count(fuzzModule(tape), "\n"); lines > maxLines {
+		if lines := strings.Count(fuzzModule(tape, false), "\n"); lines > maxLines {
 			t.Fatalf("tape %x gave %d lines, want at most %d", tape[:32], lines, maxLines)
 		}
 	}
@@ -899,7 +921,7 @@ func TestFuzzShorterTapeGivesSmallerModule(t *testing.T) {
 	t.Parallel()
 	random := rand.New(rand.NewPCG(5, 6))
 	tape := randomTape(random, 4096)
-	full, short := fuzzModule(tape), fuzzModule(tape[:8])
+	full, short := fuzzModule(tape, false), fuzzModule(tape[:8], false)
 	if len(short) >= len(full) {
 		t.Errorf("8 decisions gave %d bytes, every decision %d", len(short), len(full))
 	}
@@ -927,5 +949,24 @@ func TestFuzzChoicesAreEquallyLikely(t *testing.T) {
 		if got := answers.intn(n); got != 0 {
 			t.Errorf("of %d options, the exhausted tape picked %d, want 0", n, got)
 		}
+	}
+}
+
+// TestFuzzImplementedOnlyLeavesOutOptions checks that a choice among implemented options picks each of them equally
+// often and never one that is left out.
+func TestFuzzImplementedOnlyLeavesOutOptions(t *testing.T) {
+	t.Parallel()
+	everyByte := make([]byte, 256)
+	for i := range everyByte {
+		everyByte[i] = byte(i)
+	}
+	g := &fuzzGen{budget: len(everyByte), implementedOnly: true}
+	g.tape.data = everyByte
+	counts := make([]int, 6)
+	for range len(everyByte) {
+		counts[g.choice(6, 1, 4)]++
+	}
+	if want := []int{64, 0, 64, 64, 0, 64}; !slices.Equal(counts, want) {
+		t.Errorf("options were picked %v times, want %v", counts, want)
 	}
 }

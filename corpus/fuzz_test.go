@@ -23,6 +23,7 @@ import (
 	"os"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -38,14 +39,46 @@ var (
 const fuzzMaxTapeLength = 1024
 
 // fuzzProgram returns the program of a seed. The seed decides a tape of random bytes, which the generator reads its
-// choices from; tapes differ in length because a short one gives a small program.
+// choices from; tapes differ in length because a short one gives a small program. An odd seed gives a program of
+// implemented constructs only, an even seed one of the whole grammar.
 func fuzzProgram(seed uint64) string {
 	random := rand.New(rand.NewPCG(seed, 0))
 	tape := make([]byte, random.IntN(fuzzMaxTapeLength+1))
 	for i := range tape {
 		tape[i] = byte(random.UintN(256))
 	}
-	return fuzzModule(tape)
+	return fuzzModule(tape, fuzzImplementedOnly(seed))
+}
+
+// fuzzImplementedOnly reports whether the program of seed has implemented constructs only.
+func fuzzImplementedOnly(seed uint64) bool {
+	return seed%2 == 1
+}
+
+// fuzzStages are the places a compilation can stop at, in the order fuzzStage looks for them.
+var fuzzStages = []string{"failure", "syntax error", "not implemented", "semantic error", "compiled"}
+
+// fuzzStage returns where the compilation behind result stopped. It shows how much of the frontend the generated
+// programs exercise.
+func fuzzStage(result fuzzResult) string {
+	if len(result.Failures) > 0 {
+		return "failure"
+	}
+	stage := "compiled"
+	for _, diagnostic := range result.Diagnostics {
+		switch code, _, _ := strings.Cut(diagnostic, ":"); code {
+		case "SYNTAX_ERROR":
+			return "syntax error"
+		case "UNIMPLEMENTED_ERROR":
+			stage = "not implemented"
+		case "WARNING":
+		default:
+			if stage == "compiled" {
+				stage = "semantic error"
+			}
+		}
+	}
+	return stage
 }
 
 // TestFuzzFrontend checks that the frontend keeps its properties on programs generated from the grammar: whatever
@@ -84,11 +117,11 @@ func TestFuzzFrontend(t *testing.T) {
 	first := rand.Uint64()
 	deadline := time.Now().Add(*fuzzTime)
 	var (
-		next    atomic.Uint64
-		checked atomic.Uint64
-		mu      sync.Mutex
-		seen    = map[string]bool{}
-		wg      sync.WaitGroup
+		next   atomic.Uint64
+		mu     sync.Mutex
+		seen   = map[string]bool{}
+		stages = map[bool]map[string]int{false: {}, true: {}}
+		wg     sync.WaitGroup
 	)
 	for range runtime.GOMAXPROCS(0) {
 		wg.Go(func() {
@@ -100,8 +133,8 @@ func TestFuzzFrontend(t *testing.T) {
 					t.Errorf("seed %d: %v", seed, err)
 					return
 				}
-				checked.Add(1)
 				mu.Lock()
+				stages[fuzzImplementedOnly(seed)][fuzzStage(result)]++
 				fresh := false
 				for _, failure := range result.Failures {
 					if !seen[failure.Bucket] {
@@ -118,8 +151,67 @@ func TestFuzzFrontend(t *testing.T) {
 		})
 	}
 	wg.Wait()
-	fmt.Fprintf(os.Stderr, "checked %d programs from seed %d on\n", checked.Load(), first)
+	if t.Failed() {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "checked the programs from seed %d on\n", first)
+	for _, implementedOnly := range []bool{false, true} {
+		name := "whole grammar"
+		if implementedOnly {
+			name = "implemented constructs only"
+		}
+		total := 0
+		for _, count := range stages[implementedOnly] {
+			total += count
+		}
+		fmt.Fprintf(os.Stderr, "%s: %d programs", name, total)
+		for _, stage := range fuzzStages {
+			if total > 0 {
+				fmt.Fprintf(os.Stderr, ", %.1f%% %s", 100*float64(stages[implementedOnly][stage])/float64(total), stage)
+			}
+		}
+		fmt.Fprintln(os.Stderr)
+	}
 	if len(seen) > 0 {
 		t.Errorf("%d distinct failures, each written above with its seed and program", len(seen))
+	}
+}
+
+func TestFuzzStage(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		result fuzzResult
+		want   string
+	}{
+		{name: "no diagnostics", want: "compiled"},
+		{name: "warnings only", result: fuzzResult{Diagnostics: []string{"WARNING: unused variable"}}, want: "compiled"},
+		{name: "semantic error", result: fuzzResult{Diagnostics: []string{"SEMANTIC_ERROR: x"}}, want: "semantic error"},
+		{
+			name:   "unimplemented construct beside a semantic error",
+			result: fuzzResult{Diagnostics: []string{"SEMANTIC_ERROR: x", "UNIMPLEMENTED_ERROR: y"}},
+			want:   "not implemented",
+		},
+		{
+			name:   "syntax error beside an unimplemented construct",
+			result: fuzzResult{Diagnostics: []string{"UNIMPLEMENTED_ERROR: y", "SYNTAX_ERROR: z"}},
+			want:   "syntax error",
+		},
+		{
+			name: "failure",
+			result: fuzzResult{
+				Failures:    []fuzzFailure{{Bucket: "internal:x"}},
+				Diagnostics: []string{"SYNTAX_ERROR: z"},
+			},
+			want: "failure",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			if got := fuzzStage(test.result); got != test.want {
+				t.Errorf("fuzzStage = %q, want %q", got, test.want)
+			}
+		})
 	}
 }
