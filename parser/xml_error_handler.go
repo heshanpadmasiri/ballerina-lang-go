@@ -188,6 +188,8 @@ func (p *xmlParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext,
 		common.PARSER_RULE_CONTEXT_XML_ATTRIBUTES,
 		common.PARSER_RULE_CONTEXT_XML_PI:
 		p.StartContext(currentCtx)
+	default:
+		// The other rules have no context of their own.
 	}
 
 	switch currentCtx {
@@ -203,9 +205,10 @@ func (p *xmlParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext,
 			return common.PARSER_RULE_CONTEXT_XML_NAME
 		case common.PARSER_RULE_CONTEXT_XML_END_TAG:
 			return common.PARSER_RULE_CONTEXT_SLASH
+		default:
+			abandonPath("< cannot exist in: " + parent.String())
+			return common.PARSER_RULE_CONTEXT_EOF
 		}
-		abandonPath("< cannot exist in: " + parent.String())
-		return common.PARSER_RULE_CONTEXT_EOF
 	case common.PARSER_RULE_CONTEXT_GT_TOKEN,
 		common.PARSER_RULE_CONTEXT_XML_PI_END:
 		p.EndContext()
@@ -221,9 +224,10 @@ func (p *xmlParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext,
 			return common.PARSER_RULE_CONTEXT_ASSIGN_OP
 		case common.PARSER_RULE_CONTEXT_XML_PI:
 			return common.PARSER_RULE_CONTEXT_XML_PI_TARGET_RHS
+		default:
+			abandonPath("XML name cannot exist in: " + parent.String())
+			return common.PARSER_RULE_CONTEXT_EOF
 		}
-		abandonPath("XML name cannot exist in: " + parent.String())
-		return common.PARSER_RULE_CONTEXT_EOF
 	case common.PARSER_RULE_CONTEXT_SLASH:
 		parent := p.GetParentContext()
 		switch parent {
@@ -234,9 +238,10 @@ func (p *xmlParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext,
 			return common.PARSER_RULE_CONTEXT_GT_TOKEN
 		case common.PARSER_RULE_CONTEXT_XML_END_TAG:
 			return common.PARSER_RULE_CONTEXT_XML_NAME
+		default:
+			abandonPath("slash cannot exist in: " + parent.String())
+			return common.PARSER_RULE_CONTEXT_EOF
 		}
-		abandonPath("slash cannot exist in: " + parent.String())
-		return common.PARSER_RULE_CONTEXT_EOF
 	case common.PARSER_RULE_CONTEXT_ASSIGN_OP:
 		return common.PARSER_RULE_CONTEXT_XML_QUOTE_START
 	case common.PARSER_RULE_CONTEXT_XML_ATTRIBUTE:
@@ -265,9 +270,10 @@ func (p *xmlParserErrorHandler) GetNextRule(currentCtx common.ParserRuleContext,
 		return common.PARSER_RULE_CONTEXT_XML_CDATA_END
 	case common.PARSER_RULE_CONTEXT_XML_CDATA_END:
 		return common.PARSER_RULE_CONTEXT_XML_CONTENT
+	default:
+		abandonPath("cannot find the next rule for: " + currentCtx.String())
+		return common.PARSER_RULE_CONTEXT_EOF
 	}
-	abandonPath("cannot find the next rule for: " + currentCtx.String())
-	return common.PARSER_RULE_CONTEXT_EOF
 }
 
 func (p *xmlParserErrorHandler) GetInsertSolution(ctx common.ParserRuleContext) *solution {
@@ -317,8 +323,9 @@ func (p *xmlParserErrorHandler) GetExpectedTokenKind(ctx common.ParserRuleContex
 		return cst.DOUBLE_QUOTE_TOKEN
 	case common.PARSER_RULE_CONTEXT_XML_CDATA_END:
 		return cst.XML_CDATA_END_TOKEN
+	default:
+		return cst.NONE
 	}
-	return cst.NONE
 }
 
 var (

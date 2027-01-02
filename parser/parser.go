@@ -2967,10 +2967,12 @@ func (b *ballerinaParser) getOpPrecedence(binaryOpKind cst.SyntaxKind) operatorP
 	}
 }
 
-func (b *ballerinaParser) getBinaryOperatorKindToInsert(opPrecedenceLevel operatorPrecedence) cst.SyntaxKind {
+// missingBinaryOperator returns the operator to insert between two operands of the given precedence, and the
+// rule that names it in the diagnostic.
+func (b *ballerinaParser) missingBinaryOperator(opPrecedenceLevel operatorPrecedence) (cst.SyntaxKind, common.ParserRuleContext) {
 	switch opPrecedenceLevel {
 	case operatorPrecedenceMultiplicative:
-		return cst.ASTERISK_TOKEN
+		return cst.ASTERISK_TOKEN, common.PARSER_RULE_CONTEXT_ASTERISK
 	case operatorPrecedenceDefault,
 		operatorPrecedenceUnary,
 		operatorPrecedenceAction,
@@ -2980,70 +2982,30 @@ func (b *ballerinaParser) getBinaryOperatorKindToInsert(opPrecedenceLevel operat
 		operatorPrecedenceQuery,
 		operatorPrecedenceTrap,
 		operatorPrecedenceAdditive:
-		return cst.PLUS_TOKEN
+		return cst.PLUS_TOKEN, common.PARSER_RULE_CONTEXT_PLUS_TOKEN
 	case operatorPrecedenceShift:
-		return cst.DOUBLE_LT_TOKEN
+		return cst.DOUBLE_LT_TOKEN, common.PARSER_RULE_CONTEXT_DOUBLE_LT
 	case operatorPrecedenceRange:
-		return cst.ELLIPSIS_TOKEN
+		return cst.ELLIPSIS_TOKEN, common.PARSER_RULE_CONTEXT_ELLIPSIS
 	case operatorPrecedenceBinaryCompare:
-		return cst.LT_TOKEN
+		return cst.LT_TOKEN, common.PARSER_RULE_CONTEXT_LT_TOKEN
 	case operatorPrecedenceEquality:
-		return cst.DOUBLE_EQUAL_TOKEN
+		return cst.DOUBLE_EQUAL_TOKEN, common.PARSER_RULE_CONTEXT_DOUBLE_EQUAL
 	case operatorPrecedenceBitwiseAnd:
-		return cst.BITWISE_AND_TOKEN
+		return cst.BITWISE_AND_TOKEN, common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR
 	case operatorPrecedenceBitwiseXor:
-		return cst.BITWISE_XOR_TOKEN
+		return cst.BITWISE_XOR_TOKEN, common.PARSER_RULE_CONTEXT_BITWISE_XOR
 	case operatorPrecedenceBitwiseOr:
-		return cst.PIPE_TOKEN
+		return cst.PIPE_TOKEN, common.PARSER_RULE_CONTEXT_PIPE
 	case operatorPrecedenceLogicalAnd:
-		return cst.LOGICAL_AND_TOKEN
+		return cst.LOGICAL_AND_TOKEN, common.PARSER_RULE_CONTEXT_LOGICAL_AND
 	case operatorPrecedenceLogicalOr:
-		return cst.LOGICAL_OR_TOKEN
+		return cst.LOGICAL_OR_TOKEN, common.PARSER_RULE_CONTEXT_LOGICAL_OR
 	case operatorPrecedenceElvisConditional:
-		return cst.ELVIS_TOKEN
+		return cst.ELVIS_TOKEN, common.PARSER_RULE_CONTEXT_ELVIS
 	default:
 		b.internalError("Unsupported operator precedence level")
-		return cst.NONE
-	}
-}
-
-func (b *ballerinaParser) getMissingBinaryOperatorContext(opPrecedenceLevel operatorPrecedence) common.ParserRuleContext {
-	switch opPrecedenceLevel {
-	case operatorPrecedenceMultiplicative:
-		return common.PARSER_RULE_CONTEXT_ASTERISK
-	case operatorPrecedenceDefault,
-		operatorPrecedenceUnary,
-		operatorPrecedenceAction,
-		operatorPrecedenceExpressionAction,
-		operatorPrecedenceRemoteCallAction,
-		operatorPrecedenceAnonFuncOrLet,
-		operatorPrecedenceQuery,
-		operatorPrecedenceTrap,
-		operatorPrecedenceAdditive:
-		return common.PARSER_RULE_CONTEXT_PLUS_TOKEN
-	case operatorPrecedenceShift:
-		return common.PARSER_RULE_CONTEXT_DOUBLE_LT
-	case operatorPrecedenceRange:
-		return common.PARSER_RULE_CONTEXT_ELLIPSIS
-	case operatorPrecedenceBinaryCompare:
-		return common.PARSER_RULE_CONTEXT_LT_TOKEN
-	case operatorPrecedenceEquality:
-		return common.PARSER_RULE_CONTEXT_DOUBLE_EQUAL
-	case bitwiseAnd:
-		return common.PARSER_RULE_CONTEXT_BITWISE_AND_OPERATOR
-	case bitwiseXor:
-		return common.PARSER_RULE_CONTEXT_BITWISE_XOR
-	case operatorPrecedenceBitwiseOr:
-		return common.PARSER_RULE_CONTEXT_PIPE
-	case operatorPrecedenceLogicalAnd:
-		return common.PARSER_RULE_CONTEXT_LOGICAL_AND
-	case operatorPrecedenceLogicalOr:
-		return common.PARSER_RULE_CONTEXT_LOGICAL_OR
-	case operatorPrecedenceElvisConditional:
-		return common.PARSER_RULE_CONTEXT_ELVIS
-	default:
-		b.internalError("Unsupported operator precedence level")
-		return common.ParserRuleContext{}
+		return cst.NONE, common.PARSER_RULE_CONTEXT_NONE
 	}
 }
 
@@ -4648,9 +4610,7 @@ func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPr
 			isInConditionalExpr)
 	}
 	if solution.Ctx == common.PARSER_RULE_CONTEXT_BINARY_OPERATOR {
-		binaryOpKind := b.getBinaryOperatorKindToInsert(currentPrecedenceLevel)
-		binaryOpContext := b.getMissingBinaryOperatorContext(currentPrecedenceLevel)
-		b.insertToken(binaryOpKind, binaryOpContext)
+		b.insertToken(b.missingBinaryOperator(currentPrecedenceLevel))
 	}
 	return b.parseExpressionRhsInternal(currentPrecedenceLevel, lhsExpr, isRhsExpr, allowActions, isInMatchGuard,
 		isInConditionalExpr)
