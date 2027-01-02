@@ -42,6 +42,7 @@ F needs the check, since the rules for a loop hold only if the error for an assi
 | [Runtime.lean](TypeNarrowing/Runtime.lean) | The constructs, and G. |
 | [Rules.lean](TypeNarrowing/Rules.lean) | F, and the check. |
 | [Sound.lean](TypeNarrowing/Sound.lean) | The proof. |
+| [Grammar.lean](TypeNarrowing/Grammar.lean) | A constructor for each production of the specification's grammar that has code, and the theorems for all of them. |
 | [Shapes.lean](TypeNarrowing/Shapes.lean) | The read-only difference of the specification compared with the difference used here. |
 | [Examples.lean](TypeNarrowing/Examples.lean) | Programs that the check accepts, and programs with a run that reads a value of the wrong type. |
 
@@ -49,8 +50,10 @@ Run `lake build` in this directory to check the proofs.
 
 ## From the grammar to the constructs
 
-`Expr` and `Stmt` have a constructor for each construct that the rules treat in its own way. Its comment names the
-production. The other constructs are written with these:
+`Expr` and `Stmt` have a constructor for each construct that the rules treat in its own way. [Grammar.lean](TypeNarrowing/Grammar.lean)
+has a constructor for each production of the specification's grammar, and `core` writes it with these. `expression_sound`,
+`statement_sound` and `declaration_sound` are F < G for all of the grammar, and `operation_identity` says for which
+productions F is the identity. The tables below are a summary of `core`:
 
 | Ballerina | Construct |
 |---|---|
@@ -58,14 +61,16 @@ production. The other constructs are written with these:
 | A reference to a module variable, a function, a worker, or a constant that is not simple or a string, `transactional`, a byte array literal | `atom` |
 | `e !is T`, `a != b` | `!(e is T)`, `!(a == b)` |
 | `x op= e` | `x =` an `operation` on `e` and then `x` |
-| `x.f = e`, `x[i] = e`, and an assignment to a module variable | `expr` of an `operation`. It mutates a value. |
+| `x[i] = e`, `x.f = e`, and an assignment to a module variable | `expr` of an `operation` on `e`, then `i`, then `x`. It mutates a value. |
 | `var [x, y] = e`, `[x, y] = e`, and a binding pattern in `foreach`, `from` or `on fail` | A new variable holds the value, then `x` and `y` are declared or assigned in order |
-| An anonymous function, a method of an object constructor, a named worker, a `fork`, a default of a parameter or a field, a query that constructs a stream | `closure` |
-| `do { s }`, `lock { s }`, `transaction { s }`, `retry transaction { s }` | `s`, or `retry` of `s` |
+| An anonymous function, a method, a named worker, a `fork`, a default of a parameter or a field, a query that constructs a stream | `closure` |
+| `do { s }` | `s` |
+| `lock { s }`, `transaction { s }`, `retry transaction { s }` | `transaction` of `s`, or `retry` of that |
 | An `else if`, `on fail { h }` without a variable | An `if` in the `else` block, `onFail` with a variable that `h` does not use |
 | `final T x;` and then `x = e;` | `declNoInit`, and `decl` where the assignment is |
 | `xmlns` | nothing |
 | `e.<p>`, `e/<p>` | `operation`. The steps after `e/<p>`, such as `.get(i)`, run once for each item, as the body of a `foreach`. |
+| `object { T f = e; function m() { s } }` | The field initializers, the methods as `closure`, and an `operation` for `init`, in an `onFail`, since the value of the expression is the error if an initializer fails |
 | An annotation | its expression |
 
 The clauses of a query are nested in the order in which they are written:
@@ -77,7 +82,7 @@ The clauses of a query are nested in the order in which they are written:
 | `where e` and the clauses after it | `if e { ... }` |
 | `let T x = e` | `decl` |
 | `order by e`, `group by e` and the clauses after it | `e`, then a second loop over the frames, in the place of the clause. All the frames are made before the first one goes on, and each of them has come through the clauses before this one, so the variables that a frame binds keep the types that they have there. After `group by`, such a variable that is not a grouping key is declared again as a sequence of values of that type. |
-| `limit e` | `expr` of an `operation` on `e`, before the first `from`. It runs before a frame is asked for. |
+| `limit e` and the clauses after it | `expr` of an `operation` on `e`, before the first `from`, since it runs before a frame is asked for. Then, in the place of the clause, an `if` of an unknown condition around the clauses after it. There is another around the whole loop, since with `limit 0` the clauses before it do not run. |
 | `select e`, `do { s }` | `expr e`, or `s` |
 | `on conflict e` | `expr e` in an `if` of an unknown condition |
 | `collect e` | `expr e` after the loops. It does not run if a clause completes early with an error. A variable that a frame binds is declared again in it, as a sequence of values of the type that it has after the clauses. |
@@ -128,6 +133,7 @@ The check rejects these programs, since each has a run that reads `"s"` as an `i
 |---|---|
 | `if x is int { while c { y = x; x = "s"; } }` | `loopAssigns_rejected` |
 | `if x is int { f = function () { x = "s"; }; y = x; }`, where other code calls `f` before `y = x` | `captured_rejected` |
+| `if x is int { b[x] = run(function () { x = "s"; }); }` | `memberTarget_rejected` |
 | `if x is int { retry { y = x; x = "s"; fail e; } }` | `retried_rejected` |
 | `y = from ... where x is int collect x;` | `collected_rejected` |
 

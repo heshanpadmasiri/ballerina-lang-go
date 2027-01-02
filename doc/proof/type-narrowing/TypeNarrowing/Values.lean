@@ -51,6 +51,8 @@ inductive Shape where
   | xml (n : Nat)
   | regexp (n : Nat)
   | list (members : List Shape)
+  /-- A list whose shape is infinite, such as one that is a member of itself. -/
+  | cyclicList (n : Nat)
   | mapping (n : Nat)
   | table (n : Nat)
   | error (n : Nat)
@@ -71,7 +73,7 @@ def Shape.basic : Shape → Basic
   | .string _ => .string
   | .xml _ => .xml
   | .regexp _ => .regexp
-  | .list _ => .list
+  | .list _ | .cyclicList _ => .list
   | .mapping _ => .mapping
   | .table _ => .table
   | .error _ => .error

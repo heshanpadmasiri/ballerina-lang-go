@@ -94,6 +94,7 @@ def Stmt.mentions : Stmt V → V → Prop
   | .match e cs, x => e.mentions x ∨ cs.mentions x
   | .onFail s _ h, x => s.mentions x ∨ h.mentions x
   | .retry args s, x => args.mentions x ∨ s.mentions x
+  | .transaction s, x => s.mentions x
 def Clauses.mentions : Clauses V → V → Prop
   | .nil, _ => False
   | .clause _ _ s rest, x => s.mentions x ∨ rest.mentions x
@@ -122,6 +123,7 @@ def Stmt.captures : Stmt V → V → Prop
   | .match e cs, x => e.captures x ∨ cs.captures x
   | .onFail s _ h, x => s.captures x ∨ h.captures x
   | .retry args s, x => args.captures x ∨ s.captures x
+  | .transaction s, x => s.captures x
 def Clauses.captures : Clauses V → V → Prop
   | .nil, _ => False
   | .clause _ _ s rest, x => s.captures x ∨ rest.captures x
@@ -355,6 +357,7 @@ noncomputable def FS : Stmt V → Env V → SOut V
     let W := fun x => a.after.assigned x ∨ (b.jump .fail).assigned x
     ⟨b.normal.addAssigned W,
       joinJumps a.jump fun j => (addJump (addJump b.jump .panic Δ) .panic (b.jump .fail) j).addAssigned W⟩
+  | .transaction s, Γ => FS s Γ
 
 /-- The rules for the clauses of `match e { ... }`, where `T` is the static type of `e` and `N` is the shapes that the
 patterns of the unguarded clauses before this one match. -/
@@ -438,6 +441,7 @@ def CheckS : Stmt V → Env V → Prop
   | .retry args s, Γ =>
     let Δ := (FArgs D A args Γ).after.loopStart A s.captures
     CheckArgs args Γ ∧ CheckS s Δ ∧ GoesRound D Δ ((FS D A s Δ).jump .fail)
+  | .transaction s, Γ => CheckS s Γ
 def CheckClauses (e : Expr V) (T : Ty) : Clauses V → (Shape → Prop) → Env V → Prop
   | .nil, _, _ => True
   | .clause P xs s rest, N, Γ =>

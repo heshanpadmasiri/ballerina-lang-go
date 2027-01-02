@@ -56,6 +56,7 @@ theorem Stmt.mentions_of_assigns : (s : Stmt V) → ∀ x, s.assigns x → s.men
   | .match e cs, x, h => h.imp (e.mentions_of_assigns x) (cs.mentions_of_assigns x)
   | .onFail s _ t, x, h => h.imp (s.mentions_of_assigns x) (t.mentions_of_assigns x)
   | .retry args s, x, h => h.imp (args.mentions_of_assigns x) (s.mentions_of_assigns x)
+  | .transaction s, x, h => s.mentions_of_assigns x h
 theorem Clauses.mentions_of_assigns : (c : Clauses V) → ∀ x, c.assigns x → c.mentions x
   | .nil, _, h => h.elim
   | .clause _ _ s rest, x, h => h.imp (s.mentions_of_assigns x) (rest.mentions_of_assigns x)
@@ -889,6 +890,14 @@ theorem sound_retry {args : Args V} {s : Stmt V} (iha : SoundArgs D A args) (ihs
         have i₂ := i.other ho
         exact ih (hi₀.again i₂ hl hc'.2.2) (hk₀.next i₂ fun x hx => .inr hx)
 
+theorem sound_transaction {s : Stmt V} (ih : SoundS D A s) : SoundS D A (.transaction s) := by
+  rintro Γ B σ r τ hf hc hi ⟨σ₁, σ₂, ho, h, ho'⟩
+  have i := ih Γ B _ _ _ hf hc (hi.other ho) h
+  cases r with
+  | normal => exact Inv.other i ho'
+  | jump j => exact Inv.other i ho'
+  | wrongType => exact i
+
 /-! ### `match` -/
 
 /-- The clauses `cs` of `match e { ... }`, where the target is the value `v`. -/
@@ -1003,6 +1012,7 @@ theorem soundS : (s : Stmt V) → SoundS D A s
   | .fail e => fun _ _ _ _ _ hf hc hi h => okJump (soundE e) hf hc hi h
   | .onFail s _ h => sound_onFail (soundS s) (soundS h)
   | .retry args s => sound_retry (soundArgs args) (soundS s)
+  | .transaction s => sound_transaction (soundS s)
 theorem soundClauses : (cs : Clauses V) → SoundClauses D A cs
   | .nil => sound_noClause
   | .clause _ _ s rest => sound_clause (soundS s) (soundClauses rest)

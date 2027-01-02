@@ -15,7 +15,7 @@ KIND, either express or implied.  See the License for the
 specific language governing permissions and limitations
 under the License.
 -/
-import TypeNarrowing.Sound
+import TypeNarrowing.Grammar
 
 /-!
 # Examples
@@ -117,6 +117,37 @@ theorem captured_rejected : ¬ Accepted captured := by
     by_cases h : x = "x"
     · subst h; exact .inr ⟨.inr (.inl rfl), s_x⟩
     · exact .inl (by show Mutated (if x = "x" then _ else _) (if x = "x" then _ else _); rw [if_neg h, if_neg h]; exact .refl _)
+
+/-- A call that returns `true`. -/
+def callOp : Op := ⟨fun _ w => w = .ofBool true, fun _ => .boolean, fun _ _ _ _ h => ⟨true, h⟩⟩
+/-- The store of an assignment to a member. -/
+def mutate : Op := ⟨fun _ w => w = .nil, fun _ => .nil, fun _ _ _ _ h => h⟩
+
+/-- `b[x] = run(function () { x = "s"; });` in `if x is int { ... }`. The right side is evaluated first, and the call runs the
+function, so the left side reads `"s"`. -/
+def memberTarget : Statement String :=
+  .ifElse (.isType (.localVariable "x" (D "x")) int)
+    (.assignMember mutate (.cons (.localVariable "x" int) (.cons (.moduleVariable .boolean) .nil))
+      (.functionCall callOp (.moduleVariable .boolean)
+        (.cons (.explicitAnonymousFunction "t" .nil .boolean [] (.assignVariable "x" (.literal s rfl))) .nil)))
+    (.block .nil)
+
+theorem memberTarget_wrong : GoesWrong memberTarget.core := by
+  let σ : State String := ⟨(st one true).val, fun x => False ∨ x = "x" ∨ False⟩
+  let τ : State String := ⟨(st s true).val, σ.shared⟩
+  have hm : OtherCode D σ τ := by
+    refine ⟨rfl, fun x => ?_⟩
+    by_cases h : x = "x"
+    · subst h; exact .inr ⟨.inr (.inl rfl), s_x⟩
+    · exact .inl (by show Mutated (if x = "x" then _ else _) (if x = "x" then _ else _); rw [if_neg h, if_neg h]; exact .refl _)
+  have hb : Value.ofBool true ∈ Ty.boolean := ⟨true, rfl⟩
+  refine ⟨one, true, τ, one_x, .inr (.inr (.inl ⟨_, isInt, .inr (.inl ⟨.inr (.inl ⟨?_, rfl⟩), rfl⟩)⟩))⟩
+  refine .inr (.inr ⟨.ofBool true, τ, .inr (.inr ⟨[.ofBool true, .ofBool true], σ, .inr (.inr ⟨_, st one true,
+    ⟨other _, _, hb, rfl⟩, .inr (.inr ⟨[.ofBool true], ?_, rfl⟩)⟩), hm, .inr ⟨_, rfl, rfl⟩⟩), .inr (.inl ⟨?_, rfl⟩)⟩)
+  · exact .inr (.inr ⟨_, σ, .inl ⟨_, _, hb, other _, rfl, rfl⟩, .inr (.inr ⟨[], ⟨rfl, rfl⟩, rfl⟩)⟩)
+  · exact .inr (.inl ⟨⟨other _, .inr ⟨s_not_int, rfl⟩⟩, rfl⟩)
+
+theorem memberTarget_rejected : ¬ Accepted memberTarget.core := not_accepted memberTarget_wrong
 
 /-- `if x is int { retry { y = x; x = "s"; fail error(""); } }`. The second attempt reads `"s"`. -/
 def retried : Stmt String :=

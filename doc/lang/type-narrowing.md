@@ -24,8 +24,11 @@ For each expression `E` and statement `S` the rules give the narrowed type of `x
 A rule that does not mention a variable leaves its narrowed type as it is. At a point that execution does not reach,
 every variable has type `never`. Where two paths meet, a variable has the union of its types on the two paths.
 
-In code that execution does not reach, the compiler keeps the last type of a variable instead of `never`, so that the code
-gets no misleading type errors. No value is there, so any type is sound. Such a path still adds nothing where paths meet.
+Whether a statement is reachable is not part of narrowing. The reachability analysis runs after it, uses the static types
+that it gives, and reports the "unreachable code" errors. Narrowing needs only what the specification uses in its own
+rules: if a statement cannot complete normally, such as `return`, it adds nothing where paths meet. For a reference inside
+code that is not reached, the compiler keeps the last type of the variable instead of `never`. No value is there, so any
+type is sound.
 
 The rules use these letters: `D` is the declared type of `x`, or the type inferred for it when it is declared with `var`.
 `Tx` is the narrowed type of `x` before the construct. `E1`, `E2` are the parts of an expression, `B`, `B1`, `B2`
@@ -120,14 +123,22 @@ after `E1`, which gives the same type.
 - If the static type of `E` is `never`, `E` does not complete normally. *Not in the specification for these two, see
   [#1029](https://github.com/ballerina-platform/ballerina-spec/issues/1029).*
 
-Lean: `FE`, `EOut.of`, `Ty.whenEqual`, `Ty.whenNotEqual`, `Ty.IsSingleton`, `Ty.results`, `Env.narrow`,
-`Env.narrowIfKept`.
+Lean: `FE`, `EOut.of`, `Ty.whenEqual`, `Ty.whenNotEqual`, `Ty.IsSingleton`, `Ty.results`, `Env.narrow`.
 
 ## 4. Assignment and capture
 
 ### `x = E`, `T x = E`, `T x`
 
 - After it, `x` has type `D`. The narrowing of `x` ends, whatever the type of `E`.
+
+In `x op= E`, the type of `x` as an operand is `D`, as the specification says for the left side of an assignment.
+
+### `x[E1] = E2`, `x.f = E2`
+
+- `E2` is evaluated first, and then the expressions on the left. So if a function in `E2` captures a variable that is assigned
+  somewhere, the variable is not narrowed on the left. This does not assign `x`, so the narrowing of `x` goes on.
+- If a function on the left captures such a variable, the compiler does not narrow the variable in `E2` either.
+- On the left, `x` has its narrowed type. *The specification gives it its declared type.*
 
 ### A function that runs later
 
@@ -145,13 +156,18 @@ initializer does not count.
 variable is `final` or could have been. Here a variable that is not `final`, and is declared without an initializer and then
 assigned once, counts as assigned.*
 
+Mutation is not assignment. A closure can mutate the list or mapping that `x` holds, but a mutable value belongs to a type
+only if it still does after every mutation that it allows, so this cannot take it out of the narrowed type of `x`. The
+member types of `x` are not narrowed: `x[0] is int` narrows nothing.
+
 Lean: `Env.assign`, `Env.declare`, `Env.capture`, `Env.later`, `Env.typeOf`.
 
 ## 5. Statements
 
 ### `{ S1 ... Sn }`, `do B`, `lock B`, `transaction B`
 
-- Before each statement, a variable has its type after the one before. After the block, its type after `Sn`.
+- Before each statement, a variable has its type after the one before. After the block, its type after `Sn`. *The
+  specification gives `Tx` after `lock B` and `transaction B`.*
 
 ### `if E B1 else B2`
 
@@ -168,7 +184,7 @@ Lean: `Env.assign`, `Env.declare`, `Env.capture`, `Env.later`, `Env.typeOf`.
 ### `foreach T y in E B`
 
 - Before `B`, a variable has its type after `E`, or `D` if a function in the loop captures it and it is assigned somewhere.
-- After it, the union of that type and its type at each `break`.
+- After it, the union of that type and its type at each `break`. *The specification gives `Tx`.*
 
 ### Assignment in a loop
 
@@ -213,7 +229,7 @@ before it match. A clause is unguarded if it has no guard, or if the static type
 ### `retry B`
 
 - Before `B`, a variable has type `Tx`, or `D` if a function in `B` captures it and it is assigned somewhere.
-- After it, its type after `B`.
+- After it, its type after `B`. *The specification gives `Tx`.*
 - It is an error if `x` is narrowed where `B` starts, and can have been assigned where a failure leaves `B`, since `B` then
   runs again. *Not in the specification.*
 
@@ -227,7 +243,8 @@ constructs a stream runs later, so the rule for a function that runs later appli
 
 - After `where E`, a variable has its type after `E` is true, in the clauses that run for each frame.
 - The expression of `limit`, the expression after `in` of a `join`, and the expression after its `equals` are evaluated
-  whether or not a frame reaches the clause. In them a variable has its type before the query.
+  whether or not a frame reaches the clause. In them a variable has its type before the query. The compiler evaluates the first
+  `from` before them, so a function there that captures `x` ends its narrowing in them too.
 - `collect` also runs when there is no frame. In it, a variable of the function has its type after the loops. A variable
   that the query binds is a sequence of values that came through all the clauses, so its members have the type that it has
   after them.

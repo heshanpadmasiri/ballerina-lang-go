@@ -129,6 +129,9 @@ inductive Stmt (V : Type) where
   | onFail (s : Stmt V) (x : V) (h : Stmt V)
   /-- `retry-stmt` `retry<M>(args) s`. -/
   | retry (args : Args V) (s : Stmt V)
+  /-- `transaction-stmt` `transaction s`, or `lock-stmt` `lock s`. Other code can run before and after `s`: another strand
+  while this one waits for the lock, and the commit and rollback handlers of a transaction. -/
+  | transaction (s : Stmt V)
 /-- The clauses of a `match-stmt`. `P` is the shapes that the `match-pattern-list` matches, and `xs`
 the variables that it declares, such as `n` in `var n`. -/
 inductive Clauses (V : Type) where
@@ -163,6 +166,7 @@ def Stmt.assigns : Stmt V → V → Prop
   | .match e cs, x => e.assigns x ∨ cs.assigns x
   | .onFail s _ h, x => s.assigns x ∨ h.assigns x
   | .retry args s, x => args.assigns x ∨ s.assigns x
+  | .transaction s, x => s.assigns x
 def Clauses.assigns : Clauses V → V → Prop
   | .nil, _ => False
   | .clause _ _ s rest, x => s.assigns x ∨ rest.assigns x
@@ -381,6 +385,7 @@ def GS : Stmt V → State V → SRes → State V → Prop
     (∃ j, GArgs args σ (.jump j) τ ∧ r = .jump j) ∨ (GArgs args σ .wrongType τ ∧ r = .wrongType) ∨
     ∃ vs σ₁ σ₂, GArgs args σ (.vals vs) σ₁ ∧ OtherCode D σ₁ σ₂ ∧
       (r = .jump .panic ∧ τ = σ₂ ∨ RetryRun D (GS s) σ₂ r τ)
+  | .transaction s, σ, r, τ => ∃ σ₁ σ₂, OtherCode D σ σ₁ ∧ GS s σ₁ r σ₂ ∧ OtherCode D σ₂ τ
 
 /-- The runs of the clauses of a `match-stmt` whose target has the shape `t`. The clauses are tried in order. The
 specification restricts the calls in a guard so that they do not mutate the target, and its rules take the shape
