@@ -1,0 +1,33 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad m
+    %2 = ConstantLoad code
+    %3 = ConstantLoad 1
+    %4 = newMap mapping{%2=%3}
+    %5 = newError error(%1, %4)
+    e = %5;
+    %7 = e is error<readonly&{| code: int, never... |}>
+    %8 = %7;
+    %9 = println(%8) -> bb1;
+  }
+  bb1 {
+    %10 = e is error<readonly&{| code: int, anydata... |}>
+    %11 = %10;
+    %12 = println(%11) -> bb2;
+  }
+  bb2 {
+    %13 = ConstantLoad m
+    %14 = ConstantLoad code
+    %15 = ConstantLoad x
+    %16 = newMap mapping{%14=%15}
+    %17 = newError error(%13, %16)
+    e2 = %17;
+    %19 = e2 is error<readonly&{| code: int, never... |}>
+    %20 = %19;
+    %21 = println(%20) -> bb3;
+  }
+  bb3 {
+    return;
+  }
+}

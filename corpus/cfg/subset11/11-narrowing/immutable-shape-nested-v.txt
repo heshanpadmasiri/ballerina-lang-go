@@ -1,0 +1,64 @@
+(main
+  (bb0 () (bb1)
+    (var-def (position 26:5 26:14)
+      (variable (position 26:5 26:14) v (position 26:7 26:8) (type
+        (user-defined-type (position 26:5 26:6) J (position 26:5 26:6))) (expr
+        (literal (position 26:11 26:13) <nil>))))
+  )
+  (bb1 (bb0 bb2) (bb2 bb3)
+    (binary-expr (position 27:22 27:30) ...
+      (literal (position 27:22 27:23) 1)
+      (literal (position 27:28 27:30) 40))
+    (var-def (position 27:13 27:18)
+      (variable (position 27:13 27:18) _ (position 27:17 27:18) (type
+        (value-type (position 27:13 27:16) int))))
+  )
+  (bb2 (bb1) (bb1)
+    (var-def (position 28:9 28:17)
+      (variable (position 28:9 28:17) w (position 28:11 28:12) (type
+        (user-defined-type (position 28:9 28:10) J (position 28:9 28:10))) (expr
+        (simple-var-ref (position 28:15 28:16) v (position 28:15 28:16)))))
+    (assignment (position 29:9 29:22)
+      (simple-var-ref (position 29:9 29:10) v (position 29:9 29:10))
+      (list-constructor-expr (position 29:13 29:21)
+        (simple-var-ref (position 29:14 29:15) w (position 29:14 29:15))
+        (literal (position 29:17 29:20) s)))
+  )
+  (bb3 (bb1) (bb4)
+    (expression-stmt (position 31:5 31:24)
+      (invocation (position 31:5 31:23) io (position 31:5 31:7) println (position 31:8 31:15) (
+        (type-test-expr is (position 31:16 31:22)
+          (simple-var-ref (position 31:16 31:17) v (position 31:16 31:17))
+          (user-defined-type (position 31:21 31:22) T (position 31:21 31:22))))))
+    (var-def (position 32:5 32:13)
+      (variable (position 32:5 32:13) s (position 32:7 32:8) (type
+        (user-defined-type (position 32:5 32:6) J (position 32:5 32:6))) (expr
+        (literal (position 32:11 32:12) 1))))
+  )
+  (bb4 (bb3 bb5) (bb5 bb6)
+    (binary-expr (position 33:22 33:30) ...
+      (literal (position 33:22 33:23) 1)
+      (literal (position 33:28 33:30) 40))
+    (var-def (position 33:13 33:18)
+      (variable (position 33:13 33:18) _ (position 33:17 33:18) (type
+        (value-type (position 33:13 33:16) int))))
+  )
+  (bb5 (bb4) (bb4)
+    (var-def (position 34:9 34:17)
+      (variable (position 34:9 34:17) w (position 34:11 34:12) (type
+        (user-defined-type (position 34:9 34:10) J (position 34:9 34:10))) (expr
+        (simple-var-ref (position 34:15 34:16) s (position 34:15 34:16)))))
+    (assignment (position 35:9 35:20)
+      (simple-var-ref (position 35:9 35:10) s (position 35:9 35:10))
+      (list-constructor-expr (position 35:13 35:19)
+        (simple-var-ref (position 35:14 35:15) w (position 35:14 35:15))
+        (simple-var-ref (position 35:17 35:18) w (position 35:17 35:18))))
+  )
+  (bb6 (bb4) ()
+    (expression-stmt (position 37:5 37:24)
+      (invocation (position 37:5 37:23) io (position 37:5 37:7) println (position 37:8 37:15) (
+        (type-test-expr is (position 37:16 37:22)
+          (simple-var-ref (position 37:16 37:17) s (position 37:16 37:17))
+          (user-defined-type (position 37:21 37:22) P (position 37:21 37:22))))))
+  )
+)

@@ -1,0 +1,36 @@
+(main
+  (bb0 () ()
+    (var-def (position 22:5 22:36)
+      (variable (position 22:5 22:36) e (position 22:11 22:12) (type
+        (error-type (position 22:5 22:10))) (expr
+        (error-constructor-expr (position 22:15 22:35) (
+          (literal (position 22:21 22:24) m)) (
+          (named-arg (position 22:26 22:34) code (position 22:26 22:30)
+            (literal (position 22:33 22:34) 1)))))))
+    (expression-stmt (position 23:5 23:32)
+      (invocation (position 23:5 23:31) io (position 23:5 23:7) println (position 23:8 23:15) (
+        (type-test-expr is (position 23:16 23:30)
+          (simple-var-ref (position 23:16 23:17) e (position 23:16 23:17))
+          (user-defined-type (position 23:21 23:30) CodeError (position 23:21 23:30))))))
+    (expression-stmt (position 24:5 24:50)
+      (invocation (position 24:5 24:49) io (position 24:5 24:7) println (position 24:8 24:15) (
+        (type-test-expr is (position 24:16 24:48)
+          (simple-var-ref (position 24:16 24:17) e (position 24:16 24:17))
+          (error-type (position 24:21 24:48)
+            (record-type (position 24:27 24:47)
+              (field (position 24:36 24:45) code
+                (value-type (position 24:36 24:39) int))))))))
+    (var-def (position 25:5 25:39)
+      (variable (position 25:5 25:39) e2 (position 25:11 25:13) (type
+        (error-type (position 25:5 25:10))) (expr
+        (error-constructor-expr (position 25:16 25:38) (
+          (literal (position 25:22 25:25) m)) (
+          (named-arg (position 25:27 25:37) code (position 25:27 25:31)
+            (literal (position 25:34 25:37) x)))))))
+    (expression-stmt (position 26:5 26:33)
+      (invocation (position 26:5 26:32) io (position 26:5 26:7) println (position 26:8 26:15) (
+        (type-test-expr is (position 26:16 26:31)
+          (simple-var-ref (position 26:16 26:18) e2 (position 26:16 26:18))
+          (user-defined-type (position 26:22 26:31) CodeError (position 26:22 26:31))))))
+  )
+)

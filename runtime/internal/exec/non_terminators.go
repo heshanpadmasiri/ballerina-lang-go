@@ -87,7 +87,7 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
 	}
 	for _, entry := range computedEntries {
-		if !semtypes.IsSubtype(ctx.TypeCtx(), values.SemTypeForValue(entry.Value), atomic.FieldInnerVal(entry.Key)) {
+		if !values.BelongsTo(ctx.TypeCtx(), entry.Value, atomic.FieldInnerVal(entry.Key)) {
 			panic(values.NewError(semtypes.Error, "inherent type violation", nil, "", nil))
 		}
 		entries = append(entries, entry)
@@ -268,9 +268,7 @@ func execFPLoad(ctx *extern.Context, fpLoad *bir.FPLoad, frame *Frame) {
 
 func execTypeTest(ctx *extern.Context, typeTest *bir.TypeTest, frame *Frame) {
 	sourceValue := getOperandValue(ctx, typeTest.RhsOp, frame)
-	valueType := values.SemTypeForValue(sourceValue)
-	typeCtx := ctx.TypeCtx()
-	matches := semtypes.IsSubtype(typeCtx, valueType, typeTest.Type) != typeTest.IsNegation
+	matches := values.BelongsTo(ctx.TypeCtx(), sourceValue, typeTest.Type) != typeTest.IsNegation
 	setOperandValue(ctx, typeTest.LhsOp, frame, matches)
 }
 

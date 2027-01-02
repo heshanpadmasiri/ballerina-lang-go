@@ -192,8 +192,7 @@ func (l *List) checkMutable() {
 
 func (l *List) checkMemberType(tc semtypes.Context, idx int, value BalValue) {
 	memberTy := l.atomic.MemberAtInnerVal(idx)
-	valueTy := SemTypeForValue(value)
-	if !semtypes.IsSubtype(tc, valueTy, memberTy) {
+	if !BelongsTo(tc, value, memberTy) {
 		panic(NewError(semtypes.Error, "inherent type violation", nil, "", nil))
 	}
 }
