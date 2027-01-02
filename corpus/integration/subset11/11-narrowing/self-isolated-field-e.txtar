@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: mutable field access within isolated object must be inside a lock statement
+  --> self-isolated-field-e.bal:26:20
+   |
+26 |             return self.n; // @error
+   |                    ^^^^^^
