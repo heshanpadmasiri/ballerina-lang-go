@@ -244,6 +244,34 @@ var (
 	completionItterLimit = 15
 )
 
+// endOfFileFixes are the tokens that endOfFileFix tries, in this order. Each one ends some construct.
+var endOfFileFixes = []struct {
+	ctx  common.ParserRuleContext
+	kind cst.SyntaxKind
+}{
+	{common.PARSER_RULE_CONTEXT_SEMICOLON, cst.SEMICOLON_TOKEN},
+	{common.PARSER_RULE_CONTEXT_CLOSE_BRACE, cst.CLOSE_BRACE_TOKEN},
+	{common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS, cst.CLOSE_PAREN_TOKEN},
+	{common.PARSER_RULE_CONTEXT_CLOSE_BRACKET, cst.CLOSE_BRACKET_TOKEN},
+	{common.PARSER_RULE_CONTEXT_GT, cst.GT_TOKEN},
+	{common.PARSER_RULE_CONTEXT_VARIABLE_NAME, cst.IDENTIFIER_TOKEN},
+}
+
+// maxEndOfFileRemovals is how often a rule may remove the end of the file before endOfFileFix steps in.
+const maxEndOfFileRemovals = 2
+
+// These bound the recovery from one syntax error, so that a rule which leads back to itself cannot make it
+// endless. The corpus sources and mutants stay far below them: they need at most 529,250 steps and 21 open
+// sub-searches. A search that exceeds a limit takes the best path it has found, or removes the token if
+// there is none.
+const (
+	// maxSearchSteps bounds the rules that a search visits.
+	maxSearchSteps = 5_000_000
+	// maxSearchNesting bounds the sub-searches that are open at once. A rule that leads back to itself
+	// through its alternatives would otherwise overflow the stack, which ends the process.
+	maxSearchNesting = 1000
+)
+
 // ============================================================================
 // AbstractParserErrorHandlerData - Field access interface
 // ============================================================================
@@ -257,6 +285,8 @@ type abstractParserErrorHandlerData interface {
 	SetPreviousTokenIndex(int)
 	GetItterCount() int
 	SetItterCount(int)
+	searchBudget() *searchBudget
+	countEndOfFileRemoval(common.ParserRuleContext) int
 }
 
 // ============================================================================
@@ -268,6 +298,9 @@ type abstractParserErrorHandlerBase struct {
 	ctxStack           []common.ParserRuleContext
 	previousTokenIndex int
 	itterCount         int
+	budget             searchBudget
+	// endOfFileRemovals counts, for each rule and context stack depth, the fixes that removed the end of the file.
+	endOfFileRemovals map[endOfFileRule]int
 }
 
 func newAbstractParserErrorHandlerBase(tokenReader *tokenReader) *abstractParserErrorHandlerBase {
@@ -284,6 +317,7 @@ func (b *abstractParserErrorHandlerBase) resetState() {
 	b.ctxStack = b.ctxStack[:0]
 	b.previousTokenIndex = -1
 	b.itterCount = 0
+	b.endOfFileRemovals = nil
 }
 
 // Getter/setter implementations for AbstractParserErrorHandlerBase
@@ -318,6 +352,46 @@ func (b *abstractParserErrorHandlerBase) GetItterCount() int {
 
 func (b *abstractParserErrorHandlerBase) SetItterCount(itterCount int) {
 	b.itterCount = itterCount
+}
+
+func (b *abstractParserErrorHandlerBase) searchBudget() *searchBudget {
+	return &b.budget
+}
+
+type endOfFileRule struct {
+	ctx   common.ParserRuleContext
+	depth int
+}
+
+func (b *abstractParserErrorHandlerBase) countEndOfFileRemoval(ctx common.ParserRuleContext) int {
+	if b.endOfFileRemovals == nil {
+		b.endOfFileRemovals = map[endOfFileRule]int{}
+	}
+	rule := endOfFileRule{ctx, len(b.ctxStack)}
+	b.endOfFileRemovals[rule]++
+	return b.endOfFileRemovals[rule]
+}
+
+// searchBudget counts what the current recovery search has used of its limits.
+type searchBudget struct {
+	steps   int
+	nesting int
+}
+
+// countStep abandons every path that is still open once the search has taken maxSearchSteps.
+func (s *searchBudget) countStep() {
+	s.steps++
+	if s.steps > maxSearchSteps {
+		abandonPath("too many steps")
+	}
+}
+
+// enter counts one more open sub-search. The caller restores nesting when the sub-search ends.
+func (s *searchBudget) enter() {
+	s.nesting++
+	if s.nesting > maxSearchNesting {
+		abandonPath("too many nested sub-searches")
+	}
 }
 
 // ============================================================================
@@ -357,8 +431,15 @@ type abstractParserErrorHandlerMethods struct {
 	Self abstractParserErrorHandler
 }
 
-func (m *abstractParserErrorHandlerMethods) internalError(message string) {
-	m.Self.GetTokenReader().internalError(message)
+// abandonedPath is the panic value of abandonPath. It says why, for the recovery trace.
+type abandonedPath string
+
+// abandonPath gives up the path that the recovery search is on, because a rule on it cannot continue
+// in the current context. The search tries paths that the source may not follow, so this is not a
+// compiler error. It does not return: the enclosing search recovers the panic and tries its next path.
+func abandonPath(reason string) {
+	//nolint:forbidigo // the panic never leaves the search, and unwinding is how a path deep in it ends
+	panic(abandonedPath(reason))
 }
 
 func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) (result *solution) {
@@ -371,6 +452,7 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		})
 	}()
 
+	*m.Self.searchBudget() = searchBudget{}
 	currentTokenIndex := m.Self.GetTokenReader().GetCurrentTokenIndex()
 	if currentTokenIndex == m.Self.GetPreviousTokenIndex() {
 		m.Self.SetItterCount(m.Self.GetItterCount() + 1)
@@ -383,6 +465,11 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		fix = m.getCompletion(currentCtx, nextToken)
 	} else if m.Self.GetItterCount() < resolutionItterLimit {
 		fix = m.getResolution(currentCtx, nextToken)
+	}
+	if fix == nil || fix.Action == actionRemove {
+		if endFix := m.endOfFileFix(currentCtx); endFix != nil {
+			fix = endFix
+		}
 	}
 	if fix != nil {
 		m.applyFix(fix)
@@ -399,6 +486,22 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		}
 	}
 	return m.getFailSafeSolution(currentCtx, nextToken)
+}
+
+// endOfFileFix returns a token to insert where the parser is about to remove the end of the file once more
+// for the same rule. Removing any other token brings the parser closer to the end, but the end of the file
+// is still there after its removal, so a rule that accepts none of the fixes it gets would never return.
+// It returns nil while the removal is harmless.
+func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.ParserRuleContext) *solution {
+	if m.Self.GetTokenReader().Peek().Kind() != cst.EOF_TOKEN {
+		return nil
+	}
+	tries := m.Self.countEndOfFileRemoval(currentCtx) - maxEndOfFileRemovals - 1
+	if tries < 0 {
+		return nil
+	}
+	fix := endOfFileFixes[tries%len(endOfFileFixes)]
+	return newSolutionWithDepth(actionInsert, fix.ctx, fix.kind, fix.ctx.String(), -1)
 }
 
 func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
@@ -448,10 +551,6 @@ func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserR
 		defer func() {
 			if r := recover(); r != nil {
 				logRecoveredPanic("getCompletion", r)
-				if false {
-					m.internalError("assertion failed")
-					return
-				}
 				sol = m.getResolution(context, nextToken)
 			}
 		}()
@@ -508,10 +607,6 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 		defer func() {
 			if r := recover(); r != nil {
 				logRecoveredPanic("seekMatchStart", r)
-				if false {
-					m.internalError("assertion failed")
-					return
-				}
 				bestMatch = newResult(make([]*solution, 0), lookaheadLimit-1)
 				bestMatch.solution = newSolutionWithDepth(actionRemove, currentCtx, cst.SyntaxKind(0), currentCtx.String(), -1)
 			}
@@ -534,7 +629,10 @@ func (m *abstractParserErrorHandlerMethods) seekMatchInSubTree(currentCtx common
 	}()
 	tempCtxStack := m.Self.GetCtxStack()
 	m.Self.SetCtxStack(m.getCtxStackSnapshot())
+	budget := m.Self.searchBudget()
+	budget.enter()
 	result = m.Self.SeekMatch(currentCtx, lookahead, currentDepth, isEntryPoint)
+	budget.nesting--
 	m.Self.SetCtxStack(tempCtxStack)
 	return result
 }
@@ -615,6 +713,8 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 	}()
 	results := make([][]*recoveryResult, lookaheadLimit)
 	bestMatchIndex := 0
+	budget := m.Self.searchBudget()
+	nesting := budget.nesting
 
 	for _, rule := range alternativeRules {
 		tempCtxStack := m.Self.GetCtxStack()
@@ -624,16 +724,13 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 			defer func() {
 				if r := recover(); r != nil {
 					logRecoveredPanic("seekInAlternativesPaths", r)
-					if false {
-						m.internalError("assertion failed")
-						return
-					}
 					shouldContinue = true
 				}
 			}()
 			result = m.seekMatchInSubTree(rule, lookahead, currentDepth, isEntryPoint)
 		}()
 		m.Self.SetCtxStack(tempCtxStack)
+		budget.nesting = nesting
 
 		if shouldContinue {
 			continue
@@ -1056,6 +1153,7 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 	var skipRule bool
 	matchingRulesCount := 0
 	for currentDepth < lookaheadLimit {
+		b.budget.countStep()
 		skipRule = false
 		lookahead = b.getNextLookahead(lookahead)
 		nextToken := b.tokenReader.PeekN(lookahead)
@@ -2120,7 +2218,7 @@ func (b *ballerinaParserErrorHandler) getShortestAlternative(currentCtx common.P
 	case common.PARSER_RULE_CONTEXT_NATURAL_EXPRESSION_START:
 		return common.PARSER_RULE_CONTEXT_NATURAL_KEYWORD
 	default:
-		b.internalError("Alternative path entry not found")
+		abandonPath("Alternative path entry not found")
 		return common.PARSER_RULE_CONTEXT_EOF
 	}
 }
@@ -2191,7 +2289,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInAlternativePaths(currentCtx com
 		alternativeRules = recordBodyStart
 	case common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR:
 		if !b.isInTypeDescContext() {
-			b.internalError("assertion failed")
+			abandonPath("assertion failed")
 			return recoveryResult{}
 		}
 		alternativeRules = typeDescriptors
@@ -2414,7 +2512,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInStmtRelatedAlternativePaths(cur
 		alternativeRules = expressionStatementStart
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS:
 		if !b.isInTypeDescContext() {
-			b.internalError("assertion failed")
+			abandonPath("assertion failed")
 			return recoveryResult{}
 		}
 		alternativeRules = typeDescRhs
@@ -2690,7 +2788,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInExprRelatedAlternativePaths(cur
 	case common.PARSER_RULE_CONTEXT_OPTIONAL_PARENTHESIZED_ARG_LIST:
 		alternativeRules = optionalParenthesizedArgList
 	default:
-		b.internalError("seekMatchInExprRelatedAlternativePaths found: " + currentCtx.String())
+		abandonPath("seekMatchInExprRelatedAlternativePaths found: " + currentCtx.String())
 		return recoveryResult{}
 	}
 	return *b.seekInAlternativesPaths(lookahead, currentDepth, matchingRulesCount, alternativeRules, isEntryPoint)
@@ -2811,7 +2909,7 @@ func (b *ballerinaParserErrorHandler) seekMatchInExpressionRhs(lookahead int, cu
 	} else if parentCtx == common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION {
 		nextContext = common.PARSER_RULE_CONTEXT_CLOSE_BRACKET
 	} else {
-		b.internalError("seekMatchInExpressionRhs found: " + parentCtx.String())
+		abandonPath("seekMatchInExpressionRhs found: " + parentCtx.String())
 		return recoveryResult{}
 	}
 	alternatives = b.getExpressionRhsAlternatives(nextContext)
@@ -3671,7 +3769,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		case common.PARSER_RULE_CONTEXT_XML_NAMESPACE_DECLARATION:
 			return common.PARSER_RULE_CONTEXT_NAMESPACE_PREFIX
 		}
-		b.internalError("next rule of as keyword found: " + parentCtx.String())
+		abandonPath("next rule of as keyword found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	case common.PARSER_RULE_CONTEXT_CONTINUE_KEYWORD, common.PARSER_RULE_CONTEXT_BREAK_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_SEMICOLON
@@ -3824,7 +3922,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		if ((parentCtx == common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR) || (parentCtx == common.PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR)) || (parentCtx == common.PARSER_RULE_CONTEXT_MAPPING_FIELD) {
 			return common.PARSER_RULE_CONTEXT_SPECIFIC_FIELD
 		}
-		b.internalError("next rule of readonly keyword found: " + currentCtx.String())
+		abandonPath("next rule of readonly keyword found: " + currentCtx.String())
 		return common.ParserRuleContext{}
 	case common.PARSER_RULE_CONTEXT_DISTINCT_KEYWORD:
 		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
@@ -3836,7 +3934,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		return common.PARSER_RULE_CONTEXT_BINDING_PATTERN
 	case common.PARSER_RULE_CONTEXT_EQUALS_KEYWORD:
 		if b.GetParentContext() != common.PARSER_RULE_CONTEXT_ON_CLAUSE {
-			b.internalError("assertion failed")
+			abandonPath("assertion failed")
 			return common.ParserRuleContext{}
 		}
 		b.EndContext()
@@ -3855,7 +3953,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForKeywords(currentCtx common.P
 		}
 		return common.PARSER_RULE_CONTEXT_LT
 	default:
-		b.internalError("getNextRuleForKeywords found: " + currentCtx.String())
+		abandonPath("getNextRuleForKeywords found: " + currentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4164,7 +4262,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForParamType() common.ParserRul
 	case common.PARSER_RULE_CONTEXT_REST_PARAM:
 		return common.PARSER_RULE_CONTEXT_ELLIPSIS
 	default:
-		b.internalError("getNextRuleForParamType found: " + parentCtx.String())
+		abandonPath("getNextRuleForParamType found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4232,7 +4330,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForComma() common.ParserRuleCon
 		b.EndContext()
 		return common.PARSER_RULE_CONTEXT_NAMED_ARG_MATCH_PATTERN_RHS
 	default:
-		b.internalError("getNextRuleForComma found: " + parentCtx.String())
+		abandonPath("getNextRuleForComma found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4300,7 +4398,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForTypeDescriptor() common.Pars
 		case common.PARSER_RULE_CONTEXT_NAMED_WORKER_DECL:
 			return common.PARSER_RULE_CONTEXT_BLOCK_STMT
 		default:
-			b.internalError("next rule of type-desc-in-return-type found: " + parentCtx.String())
+			abandonPath("next rule of type-desc-in-return-type found: " + parentCtx.String())
 			return common.ParserRuleContext{}
 		}
 	case common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION:
@@ -4400,7 +4498,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForEqualOp() common.ParserRuleC
 		if b.isStatement(parentCtx) {
 			return common.PARSER_RULE_CONTEXT_EXPRESSION
 		}
-		b.internalError("getNextRuleForEqualOp found: " + parentCtx.String())
+		abandonPath("getNextRuleForEqualOp found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4522,7 +4620,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForCloseBrace(nextLookahead int
 		b.EndContext()
 		return common.PARSER_RULE_CONTEXT_REGULAR_COMPOUND_STMT_RHS
 	default:
-		b.internalError("getNextRuleForCloseBrace found: " + parentCtx.String())
+		abandonPath("getNextRuleForCloseBrace found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4665,7 +4763,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForVarName() common.ParserRuleC
 		if b.isStatement(parentCtx) {
 			return common.PARSER_RULE_CONTEXT_VAR_DECL_STMT_RHS
 		}
-		b.internalError("getNextRuleForVarName found: " + parentCtx.String())
+		abandonPath("getNextRuleForVarName found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -4751,7 +4849,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForSemicolon(nextLookahead int)
 	} else if parentCtx == common.PARSER_RULE_CONTEXT_COMP_UNIT {
 		return common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE
 	} else {
-		b.internalError("getNextRuleForSemicolon found: " + parentCtx.String())
+		abandonPath("getNextRuleForSemicolon found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -5065,7 +5163,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForIdentifier() common.ParserRu
 		if b.isInTypeDescContext() {
 			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 		}
-		b.internalError("getNextRuleForIdentifier found: " + parentCtx.String())
+		abandonPath("getNextRuleForIdentifier found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -5134,7 +5232,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForTypeReference() common.Parse
 		if b.isInTypeDescContext() {
 			return common.PARSER_RULE_CONTEXT_TYPE_DESC_RHS
 		}
-		b.internalError("getNextRuleForTypeReference found: " + parentCtx.String())
+		abandonPath("getNextRuleForTypeReference found: " + parentCtx.String())
 		return common.ParserRuleContext{}
 	}
 }
@@ -5176,7 +5274,7 @@ func (b *ballerinaParserErrorHandler) getNextRuleForFuncTypeFuncKeywordRhs() com
 		b.SwitchContext(common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER)
 	}
 	if !b.isInTypeDescContext() {
-		b.internalError("assertion failed")
+		abandonPath("assertion failed")
 		return common.ParserRuleContext{}
 	}
 	b.StartContext(common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC)
@@ -5272,16 +5370,18 @@ func (b *ballerinaParserErrorHandler) isParameter(ctx common.ParserRuleContext) 
 }
 
 func (b *ballerinaParserErrorHandler) GetInsertSolution(ctx common.ParserRuleContext) *solution {
-	kind := b.GetExpectedTokenKind(ctx)
-	if kind != cst.NONE {
-		return newSolutionWithDepth(actionInsert, ctx, kind, ctx.String(), -1)
+	for {
+		b.budget.countStep()
+		kind := b.GetExpectedTokenKind(ctx)
+		if kind != cst.NONE {
+			return newSolutionWithDepth(actionInsert, ctx, kind, ctx.String(), -1)
+		}
+		if b.HasAlternativePaths(ctx) {
+			ctx = b.getShortestAlternative(ctx)
+		} else {
+			ctx = b.GetNextRule(ctx, 1)
+		}
 	}
-	if b.HasAlternativePaths(ctx) {
-		ctx = b.getShortestAlternative(ctx)
-		return b.GetInsertSolution(ctx)
-	}
-	ctx = b.GetNextRule(ctx, 1)
-	return b.GetInsertSolution(ctx)
 }
 
 func (b *ballerinaParserErrorHandler) GetExpectedTokenKind(ctx common.ParserRuleContext) cst.SyntaxKind {

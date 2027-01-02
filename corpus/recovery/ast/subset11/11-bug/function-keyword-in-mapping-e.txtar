@@ -1,0 +1,158 @@
+-- function-keyword-in-mapping-e.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+public function main() {
+    var x = {function a: 1, b: {v: 1}}; // @error
+    f(g(x)); // @error
+} // @error
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 18:38) main (position 17:17 17:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:24 18:38)
+      (var-def (position 18:1 18:14)
+        (variable (position 18:1 18:14) x (position 18:9 18:11) (expr
+          (mapping-constructor-expr (position 18:13 18:14)))))
+      (var-def (position 18:14 18:29)
+        (variable (position 18:14 18:29) (bad-identifier) (position 18:23 18:26) (type
+          (function-type (position 18:14 18:23) () ())) (expr
+          (literal (position 18:26 18:27) 1))))
+      (var-def (position 18:29 18:37)
+        (variable (position 18:29 18:37) $bp$0 (position 18:32 18:36) (type
+          (bad-type qualified-reference (position 18:29 18:32) (tokens (":" 18:30 18:31)))) (expr
+          (literal (position 18:36 18:37) 1)))
+        (mapping-binding-pattern (position 18:32 18:36)
+          (field-binding-pattern (position 18:33 18:36) v (position 18:33 18:34)
+            (capture-binding-pattern (position 18:36 18:36)
+              (variable (position 18:36 18:36) (bad-identifier) (position 18:36 18:36))))))))
+  (var-def (position 18:38 19:1)
+    (variable (position 18:38 19:1) (bad-identifier) (position 18:38 18:39) (type
+      (bad-type simple-reference (position 18:38 18:38)))))
+  (function (position 19:1 21:1) f (position 19:1 19:6) (
+    (variable (position 19:7 19:8) (bad-identifier) (position 19:8 19:8) (type
+      (user-defined-type (position 19:7 19:8) g (position 19:7 19:8))))
+    (variable (position 19:8 19:11) (bad-identifier) (position 19:11 19:11) (type
+      (user-defined-type (position 19:9 19:10) x (position 19:9 19:10))))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 19:12 21:1))))
+-- stderr --
+error[SYNTAX_ERROR]: field binding pattern inside list binding pattern
+  --> function-keyword-in-mapping-e.bal:18:23
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |                       ^^^
+
+error[SYNTAX_ERROR]: intervening whitespaces are not allowed
+  --> function-keyword-in-mapping-e.bal:18:30
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |                              ^^
+
+error[SYNTAX_ERROR]: invalid token
+  --> function-keyword-in-mapping-e.bal:18:27
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |                           ^^
+
+error[SYNTAX_ERROR]: invalid token
+  --> function-keyword-in-mapping-e.bal:18:38
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |                                      ^
+
+error[SYNTAX_ERROR]: invalid token
+  --> function-keyword-in-mapping-e.bal:19:12
+   |
+19 |     f(g(x)); // @error
+   |            ^^^^^^^^^^^
+20 | } // @error
+   |
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> function-keyword-in-mapping-e.bal:18:14
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> function-keyword-in-mapping-e.bal:18:36
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing comma token
+  --> function-keyword-in-mapping-e.bal:19:8
+   |
+19 |     f(g(x)); // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> function-keyword-in-mapping-e.bal:18:26
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> function-keyword-in-mapping-e.bal:18:36
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing function keyword
+  --> function-keyword-in-mapping-e.bal:19:1
+   |
+19 |     f(g(x)); // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> function-keyword-in-mapping-e.bal:18:36
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> function-keyword-in-mapping-e.bal:19:11
+   |
+19 |     f(g(x)); // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> function-keyword-in-mapping-e.bal:19:8
+   |
+19 |     f(g(x)); // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> function-keyword-in-mapping-e.bal:18:14
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing semicolon token
+  --> function-keyword-in-mapping-e.bal:18:37
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> function-keyword-in-mapping-e.bal:18:38
+   |
+18 |     var x = {function a: 1, b: {v: 1}}; // @error
+   |

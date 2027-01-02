@@ -1,0 +1,50 @@
+-- function-keyword-after-array-type-e.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+public function main() {
+    int[]function] v; // @error
+    int y = 1;
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 21:1) main (position 17:17 17:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:24 21:1)
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) (bad-identifier) (position 18:18 18:21) (type
+          (union-type (position 18:1 18:18)
+            (array-type (position 18:1 18:10)
+              (value-type (position 18:1 18:8) int) dimensions: 1 ([]))
+            (function-type (position 18:10 18:18) () ())))))
+      (var-def (position 19:1 20:1)
+        (variable (position 19:1 20:1) y (position 19:9 19:11) (type
+          (value-type (position 19:1 19:9) int)) (expr
+          (literal (position 19:13 19:14) 1)))))))
+-- stderr --
+error[SYNTAX_ERROR]: invalid token
+  --> function-keyword-after-array-type-e.bal:18:18
+   |
+18 |     int[]function] v; // @error
+   |                  ^^^
+
+error[SYNTAX_ERROR]: missing pipe token
+  --> function-keyword-after-array-type-e.bal:18:10
+   |
+18 |     int[]function] v; // @error
+   |
