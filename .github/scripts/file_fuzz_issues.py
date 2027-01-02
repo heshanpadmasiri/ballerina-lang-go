@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Open an issue for each distinct failure in the output of `make fuzz`.
+
+The frontend fuzzer writes every failure with its bucket, which names the cause,
+and the seed and program that showed it. A bucket that already has an open issue
+is skipped.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from typing import Protocol, TextIO
+
+TITLE_PREFIX = "Frontend fuzzer: "
+# GitHub rejects a longer title.
+MAX_TITLE = 256
+# Keeps the body within the 65536 characters GitHub accepts.
+MAX_DETAIL = 20000
+
+SEED_RE = re.compile(r"seed: (\d+)")
+BUCKET_RE = re.compile(r"bucket: (.+)")
+PROGRAM_RE = re.compile(r"program of seed (\d+):")
+# The line a run ends with unless a worker process broke.
+FINISHED_PREFIX = "checked the programs from seed "
+STAGE_PREFIXES = ("whole grammar: ", "implemented constructs only: ")
+
+
+@dataclass
+class Failure:
+    seed: str
+    bucket: str
+    detail: str = ""
+    program: str = ""
+
+
+@dataclass
+class Run:
+    failures: list[Failure]
+    stages: list[str]
+    finished: bool
+
+
+def parse(log: str) -> Run:
+    """Read the failures and the closing lines from the fuzzer's output."""
+    failures: list[Failure] = []
+    stages: list[str] = []
+    finished = False
+    seed: str | None = None
+    current: Failure | None = None
+    program_of: list[Failure] = []
+    for line in log.splitlines():
+        if finished:
+            if line.startswith(STAGE_PREFIXES):
+                stages.append(line)
+            continue
+        if line.startswith(FINISHED_PREFIX):
+            finished = True
+        elif match := SEED_RE.fullmatch(line):
+            seed, current, program_of = match[1], None, []
+        elif seed is not None and current is None and (match := BUCKET_RE.fullmatch(line)):
+            current = Failure(seed, match[1])
+            failures.append(current)
+        elif match := PROGRAM_RE.fullmatch(line):
+            program_of = [failure for failure in failures if failure.seed == match[1]]
+            seed, current = None, None
+        elif current is not None:
+            current.detail += line + "\n"
+        else:
+            for failure in program_of:
+                failure.program += line + "\n"
+    for failure in failures:
+        failure.detail = failure.detail.strip("\n")
+        failure.program = failure.program.strip("\n")
+    return Run(failures, stages, finished)
+
+
+def issue_title(bucket: str) -> str:
+    return (TITLE_PREFIX + bucket)[:MAX_TITLE]
+
+
+def issue_body(failure: Failure, sha: str) -> str:
+    detail = failure.detail
+    if len(detail) > MAX_DETAIL:
+        detail = detail[:MAX_DETAIL] + "\n..."
+    return "\n".join(
+        [
+            f"The frontend fuzzer found this failure on `{sha}`.",
+            "",
+            f"Bucket: `{failure.bucket}`",
+            f"Seed: `{failure.seed}`",
+            "",
+            "To reproduce:",
+            "",
+            "```bash",
+            f"make fuzz SEED={failure.seed}",
+            "```",
+            "",
+            "Program:",
+            "",
+            "```ballerina",
+            failure.program,
+            "```",
+            "",
+            "Failure:",
+            "",
+            "```",
+            detail,
+            "```",
+            "",
+        ]
+    )
+
+
+class GitHub(Protocol):
+    def open_issue_titles(self) -> set[str]: ...
+
+    def create_issue(self, title: str, body: str) -> None: ...
+
+
+class GhCli:
+    """GitHub access through the `gh` CLI."""
+
+    def __init__(self, repo: str) -> None:
+        self.repo = repo
+
+    def _gh(self, args: list[str], stdin: str | None = None) -> str:
+        return subprocess.run(
+            ["gh", *args], input=stdin, capture_output=True, text=True, check=True
+        ).stdout
+
+    def open_issue_titles(self) -> set[str]:
+        out = self._gh(
+            [
+                "issue", "list", "--repo", self.repo, "--state", "open",
+                "--search", f'"{TITLE_PREFIX.strip()}" in:title',
+                "--limit", "1000", "--json", "title",
+            ]
+        )
+        return {issue["title"] for issue in json.loads(out)}
+
+    def create_issue(self, title: str, body: str) -> None:
+        self._gh(
+            ["issue", "create", "--repo", self.repo, "--title", title, "--body-file", "-"],
+            stdin=body,
+        )
+
+
+def run(github: GitHub, log: str, sha: str, dry_run: bool, out: TextIO) -> int:
+    parsed = parse(log)
+    for stage in parsed.stages:
+        out.write(f"{stage}\n\n")
+    titles = github.open_issue_titles() if parsed.failures else set()
+    for failure in parsed.failures:
+        title = issue_title(failure.bucket)
+        if title in titles:
+            out.write(f"Already reported: {title}\n\n")
+            continue
+        titles.add(title)
+        body = issue_body(failure, sha)
+        if dry_run:
+            out.write(f"{title}\n\n{body}\n")
+        else:
+            github.create_issue(title, body)
+            out.write(f"Reported: {title}\n\n")
+    if not parsed.finished:
+        print("the fuzz run did not finish", file=sys.stderr)
+        return 1
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("log", help="file with the output of `make fuzz`")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="print the issues instead of creating them"
+    )
+    args = parser.parse_args(argv)
+    with open(args.log, encoding="utf-8", errors="replace") as file:
+        log = file.read()
+    try:
+        return run(
+            GhCli(os.environ["GITHUB_REPOSITORY"]),
+            log,
+            os.environ.get("GITHUB_SHA", "unknown"),
+            args.dry_run,
+            sys.stdout,
+        )
+    except subprocess.CalledProcessError as error:
+        print(error, file=sys.stderr)
+        if error.stderr:
+            print(error.stderr.rstrip(), file=sys.stderr)
+        return error.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

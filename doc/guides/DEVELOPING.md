@@ -107,6 +107,8 @@ Each failure is written to standard error with the seed and the program that cau
 
 Half of the programs use the whole grammar and half leave out constructs the compiler does not implement yet. A run ends with the share of each half that stopped at each stage.
 
+The [Nightly Frontend Fuzz workflow](../../.github/workflows/nightly-fuzz.yml) fuzzes for 30 minutes on the default branch and opens an issue for each distinct failure that has no open issue.
+
 ### Benchmarks
 
 ```bash
