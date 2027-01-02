@@ -1,0 +1,25 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing error message in error constructor
+  --> error-constructor-rest-arg-first-e.bal:19:21
+   |
+19 |     error e = error(...m); // @error
+   |                     ^^^^
+
+error[SYNTAX_ERROR]: missing error message in error constructor
+  --> error-constructor-rest-arg-first-e.bal:21:15
+   |
+21 |     _ = error(...m).message(); // @error
+   |               ^^^^
+
+error[SYNTAX_ERROR]: rest arg in error constructor
+  --> error-constructor-rest-arg-first-e.bal:19:21
+   |
+19 |     error e = error(...m); // @error
+   |                     ^^^^
+
+error[SYNTAX_ERROR]: rest arg in error constructor
+  --> error-constructor-rest-arg-first-e.bal:21:15
+   |
+21 |     _ = error(...m).message(); // @error
+   |               ^^^^

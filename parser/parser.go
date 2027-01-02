@@ -1906,7 +1906,7 @@ func (b *ballerinaParser) getUpdatedParamList(parameters build.TransientNode, in
 	newIndex := 0
 	newParams := b.builder.Scratch()
 	for ; newIndex < index; newIndex++ {
-		newParams = append(newParams, b.builder.ListAt(parameters, index))
+		newParams = append(newParams, b.builder.ListAt(parameters, newIndex))
 	}
 	for ; newIndex < paramCount; newIndex++ {
 		param := b.builder.ListAt(parameters, newIndex)
@@ -2018,6 +2018,15 @@ func (b *ballerinaParser) parseParamList(isParamNameOptional bool) build.Transie
 			break
 		}
 		b.endContext()
+		next := b.peek().Kind()
+		if prevParamKind != cst.REQUIRED_PARAM && (next == cst.COMMA_TOKEN || b.isEndOfParametersList(next)) {
+			// After a defaultable or rest parameter, a missing parameter would be one in the wrong place, and an
+			// error of a skipped missing node gets lost. An included record parameter is handled the same way.
+			b.startContext(common.PARSER_RULE_CONTEXT_REQUIRED_PARAM)
+			b.updateLastNodeInListWithInvalidNode(paramsList, paramEnd, &common.ERROR_INVALID_TOKEN)
+			token = b.peek()
+			continue
+		}
 		if prevParamKind == cst.DEFAULTABLE_PARAM {
 			b.startContext(common.PARSER_RULE_CONTEXT_DEFAULTABLE_PARAM)
 		} else {
@@ -3517,6 +3526,9 @@ func (b *ballerinaParser) validateStatement(statement build.TransientNode) bool 
 	case cst.CONST_DECLARATION:
 		b.addInvalidNodeToNextToken(statement, &common.ERROR_LOCAL_CONST_DECL_NOT_ALLOWED)
 		return true
+	case cst.ANNOTATION_DECLARATION:
+		b.addInvalidNodeToNextToken(statement, &common.ERROR_LOCAL_ANNOTATION_DECL_NOT_ALLOWED)
+		return true
 	default:
 		return false
 	}
@@ -3923,13 +3935,8 @@ func (b *ballerinaParser) createMissingSimpleObjectFieldInner(metadata build.Tra
 	objectFieldQualifiers, qualifiers := b.extractObjectFieldQualifiers(qualifiers, isObjectTypeDesc)
 	objectFieldQualNodeList := b.builder.List(objectFieldQualifiers)
 	simpleNameRef = b.modifyNodeWithInvalidTokenList(qualifiers, simpleNameRef)
-	metadataNode, ok := metadata, cst.TypeOf(metadata.Kind()) == cst.TypeMetadataNode
-	if !ok {
-		b.internalError("expected STMetadataNode")
-		return build.TransientNode{}, nil
-	}
 	if metadata.IsPresent() {
-		metadata = b.addMetadataNotAttachedDiagnostic(metadataNode)
+		metadata = b.addMetadataNotAttachedDiagnostic(metadata)
 	}
 	return b.builder.CreateObjectFieldNode(metadata, emptyNode, objectFieldQualNodeList,
 		simpleNameRef, identifier, emptyNode, emptyNode, semicolon), qualifiers
@@ -4555,6 +4562,9 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 	if currentPrecedenceLevel.isHigherThanOrEqual(nextOperatorPrecedence, allowActions) {
 		return lhsExpr
 	}
+	if nextOperatorPrecedence == operatorPrecedenceBinaryCompare && b.isRelationalExpr(lhsExpr) && !lhsExpr.HasDiagnostics() {
+		lhsExpr = b.builder.AddDiagnostic(lhsExpr, &common.ERROR_RELATIONAL_OPERATORS_CANNOT_BE_CHAINED)
+	}
 	var newLhsExpr build.TransientNode
 	var operator build.TransientNode
 	switch nextTokenKind {
@@ -4605,6 +4615,20 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 			rhsExpr)
 	}
 	return b.parseExpressionRhsInternal(currentPrecedenceLevel, newLhsExpr, isRhsExpr, allowActions, isInMatchGuard)
+}
+
+// isRelationalExpr tells if expr, without parentheses, is a comparison such as `a < b` or a type test. They are not
+// associative: `a < b < c` is an error.
+func (b *ballerinaParser) isRelationalExpr(expr build.TransientNode) bool {
+	switch expr.Kind() {
+	case cst.TYPE_TEST_EXPRESSION:
+		return true
+	case cst.BINARY_EXPRESSION:
+		operator := b.builder.BinaryExpressionOperator(expr).Kind()
+		return b.getOpPrecedence(operator) == operatorPrecedenceBinaryCompare
+	default:
+		return false
+	}
 }
 
 func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPrecedence, lhsExpr build.TransientNode, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.TransientNode {
@@ -10789,17 +10813,23 @@ func isMappingBody(src string, pos int) bool {
 func (b *ballerinaParser) parseMatchPatternList() build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_MATCH_PATTERN)
 	matchClauses := b.builder.Scratch()
-	for !b.isEndOfMatchPattern(b.peek().Kind()) {
-		clause := b.parseMatchPattern()
-		if !clause.IsPresent() {
+	for hasPattern := !b.isEndOfMatchPattern(b.peek().Kind()); hasPattern; {
+		var pattern build.TransientNode
+		if len(matchClauses) > 0 && b.isEndOfMatchPattern(b.peek().Kind()) { // after a `|`
+			pattern = b.builder.CreateSimpleNameReferenceNode(b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
+				&common.ERROR_MISSING_MATCH_PATTERN))
+		} else {
+			pattern = b.parseMatchPattern()
+		}
+		if !pattern.IsPresent() {
 			break
 		}
-		matchClauses = append(matchClauses, clause)
-		seperator := b.parseMatchPatternListMemberRhs()
-		if !seperator.IsPresent() {
-			break
+		matchClauses = append(matchClauses, pattern)
+		separator := b.parseMatchPatternListMemberRhs()
+		if separator.IsPresent() {
+			matchClauses = append(matchClauses, separator)
 		}
-		matchClauses = append(matchClauses, seperator)
+		hasPattern = separator.IsPresent()
 	}
 	b.endContext()
 	matchClausesList := b.builder.List(matchClauses)
@@ -11524,6 +11554,7 @@ func (b *ballerinaParser) parseTypedDescOrExprStartsWithOpenParenthesis() build.
 	}
 	typeDescNode := b.getTypeDescFromExpr(typeOrExpr)
 	typeDescNode = b.parseComplexTypeDescriptor(typeDescNode, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PARENTHESIS, false)
+	typeDescNode = b.validateForUsageOfVar(typeDescNode)
 	closeParen := b.parseCloseParenthesis()
 	return b.builder.CreateParenthesisedTypeDescriptorNode(openParen, typeDescNode, closeParen)
 }
