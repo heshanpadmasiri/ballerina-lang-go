@@ -1,0 +1,89 @@
+module $anon.. v 0.0.0;
+class Box {
+  v int
+
+  init() -> nil{
+    bb0 {
+      %2 = ConstantLoad 2
+      %3 = ConstantLoad v
+      self[%3] = %2;
+      return;
+    }
+  }
+
+  join(string) -> string{
+    bb0 {
+      %5 = ConstantLoad a
+      %4 = + %5 sep;
+      %6 = ConstantLoad b
+      %3 = + %4 %6;
+      %0 = %3;
+      return;
+    }
+  }
+
+  map(int) -> int{
+    bb0 {
+      %5 = ConstantLoad v
+      %4 = self[%5];
+      %6 = %4;
+      %7 = k;
+      %3 = * %6 %7;
+      %0 = %3;
+      return;
+    }
+  }
+
+  start() -> string{
+    bb0 {
+      %2 = ConstantLoad go
+      %0 = %2;
+      return;
+    }
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = newObject $anon/.:Box
+    %2 = %1.init() -> bb1;
+  }
+  bb1 {
+    %4 = %2 is nil
+    %4 ? bb2 : bb3;
+  }
+  bb2 {
+    %3 = %1;
+    GOTO bb4;
+  }
+  bb3 {
+    %3 = %2;
+    GOTO bb4;
+  }
+  bb4 {
+    b = %3;
+    %6 = ConstantLoad -
+    %7 = b.join(%6) -> bb5;
+  }
+  bb5 {
+    %8 = println(%7) -> bb6;
+  }
+  bb6 {
+    %9 = b.start() -> bb7;
+  }
+  bb7 {
+    %10 = println(%9) -> bb8;
+  }
+  bb8 {
+    m = b;
+    %12 = ConstantLoad 4
+    %13 = %12;
+    %14 = m.map(%13) -> bb9;
+  }
+  bb9 {
+    %15 = %14;
+    %16 = println(%15) -> bb10;
+  }
+  bb10 {
+    return;
+  }
+}

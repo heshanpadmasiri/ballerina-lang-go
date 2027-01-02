@@ -41,12 +41,6 @@ import (
 //
 // The return type of a function type is not covered: the `?` in `x is function () returns T?` always belongs to it.
 
-// The lexer has no keyword for these two: they are names outside of a query.
-const (
-	groupWord   = "group"
-	collectWord = "collect"
-)
-
 // isConditionalColon tells if the next token is the `:` of a conditional expression and not of a qualified name that
 // starts with prefix, the token before it.
 func (b *ballerinaParser) isConditionalColon(prefix build.TransientNode) bool {
@@ -90,7 +84,7 @@ func (b *ballerinaParser) isConditionalQuestionMark() bool {
 			}
 		default:
 		}
-		return b.isValidExprStart(kind)
+		return isValidExprStart(kind)
 	}
 }
 
@@ -162,11 +156,19 @@ func (b *ballerinaParser) hasConditionalColons(src string, pos, count int) bool 
 		case sourceEqual:
 			inType = false
 		case sourceName:
-			switch {
-			case isMember:
-			case src[start:next] == groupWord:
+			if isMember {
+				break
+			}
+			switch clauseWordAt(src, start, next) {
+			case cst.JOIN_KEYWORD:
+				inList, declares, inType = false, true, true
+			case cst.GROUP_KEYWORD:
 				declares = true
-			case src[start:next] == collectWord:
+			case cst.ORDER_KEYWORD:
+				declares = false
+			case cst.BY_KEYWORD:
+				inList, inType = true, declares
+			case cst.WHERE_KEYWORD, cst.LIMIT_KEYWORD, cst.SELECT_KEYWORD, cst.COLLECT_KEYWORD:
 				inList, inType = false, false
 			default:
 				next = afterQualifier(src, next)
@@ -177,13 +179,9 @@ func (b *ballerinaParser) hasConditionalColons(src string, pos, count int) bool 
 			}
 			keyword := keywordKind(src[start:next])
 			switch keyword {
-			case cst.LET_KEYWORD, cst.FROM_KEYWORD, cst.JOIN_KEYWORD:
+			case cst.LET_KEYWORD, cst.FROM_KEYWORD:
 				inList, declares, inType = keyword == cst.LET_KEYWORD, true, true
-			case cst.ORDER_KEYWORD:
-				declares = false
-			case cst.BY_KEYWORD:
-				inList, inType = true, declares
-			case cst.IN_KEYWORD, cst.WHERE_KEYWORD, cst.LIMIT_KEYWORD, cst.SELECT_KEYWORD:
+			case cst.IN_KEYWORD:
 				inList, inType = false, false
 			default:
 				if isPredeclaredPrefix(keyword) {
@@ -193,7 +191,7 @@ func (b *ballerinaParser) hasConditionalColons(src string, pos, count int) bool 
 		case sourceErrorKeyword:
 			next = afterQualifier(src, next)
 		case sourceQuestion:
-			if !inType && b.canStartExpression(src, next) {
+			if !inType && canStartExpression(src, next) {
 				inner++
 			}
 		case sourceColon:
@@ -210,18 +208,18 @@ func (b *ballerinaParser) hasConditionalColons(src string, pos, count int) bool 
 }
 
 // canStartExpression tells if the token at or after pos can be the first one of an expression.
-func (b *ballerinaParser) canStartExpression(src string, pos int) bool {
+func canStartExpression(src string, pos int) bool {
 	start := skipMinutiae(src, pos)
 	switch token, next := sourceTokenAt(src, start); token {
 	case sourceName:
-		return src[start:next] != groupWord && src[start:next] != collectWord
+		return clauseWordAt(src, start, next) == cst.IDENTIFIER_TOKEN
 	case sourceErrorKeyword, sourceOpenBrace, sourceOpenBracket, sourceOpenParen:
 		return true
 	case sourceOperator:
 		return src[start] == lt || src[start] == plus || src[start] == minus
 	case sourceOther:
 		if isIdentifierInitialChar(rune(src[start])) {
-			return b.isValidExprStart(keywordKind(src[start:next]))
+			return isValidExprStart(keywordKind(src[start:next]))
 		}
 		return true
 	default:

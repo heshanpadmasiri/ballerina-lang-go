@@ -83,7 +83,7 @@ func MatchBracket(source string, open int) (close int, ok bool) {
 // that it does not tell from it.
 func SourceTokenIs(source string, pos int, kind cst.SyntaxKind, text string) bool {
 	want, ok := sourceTokenKinds[kind]
-	if !ok || kind == cst.IDENTIFIER_TOKEN && keywordKind(text) != kind {
+	if !ok || kind == cst.IDENTIFIER_TOKEN && keywordKind(text) != clauseWord(text) {
 		want = sourceOther // The tree has `xml` as an identifier if it is a prefix.
 	}
 	got, _ := sourceTokenAt(source, pos)
@@ -97,6 +97,14 @@ var sourceTokenKinds = map[cst.SyntaxKind]sourceToken{
 	cst.UNDERSCORE_KEYWORD: sourceName,
 	cst.GROUP_KEYWORD:      sourceName,
 	cst.COLLECT_KEYWORD:    sourceName,
+	cst.WHERE_KEYWORD:      sourceName,
+	cst.LIMIT_KEYWORD:      sourceName,
+	cst.SELECT_KEYWORD:     sourceName,
+	cst.JOIN_KEYWORD:       sourceName,
+	cst.OUTER_KEYWORD:      sourceName,
+	cst.ORDER_KEYWORD:      sourceName,
+	cst.BY_KEYWORD:         sourceName,
+	cst.CONFLICT_KEYWORD:   sourceName,
 	cst.SLASH_LT_TOKEN:     sourceOperator,
 
 	cst.ERROR_KEYWORD:           sourceErrorKeyword,

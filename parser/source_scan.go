@@ -176,7 +176,7 @@ func skipOpaque(src string, pos int) (next int, open int) {
 		return skipEscape(src, pos), 0
 	case 'n':
 		if isNaturalExpression(src, pos) {
-			return skipNatural(src, pos+len(natural)), 0
+			return skipNatural(src, pos), 0
 		}
 	}
 	return pos + 1, 0
@@ -196,22 +196,83 @@ func isNaturalExpression(src string, pos int) bool {
 	return !isMethod && !strings.HasSuffix(before, "function") && !strings.HasSuffix(before, "worker")
 }
 
-// skipNatural returns the offset after the arguments and the prompt that can follow the word natural before pos. A
-// prompt is text up to a `}`, except for its interpolations.
+// isBodyAfterNatural tells if the `{` at pos starts the body of a statement and not a prompt. Before it there is the word
+// natural in the head of the statement. After a prompt comes the body, or the rest of an expression. Both ends are
+// found by counting braces only, to read each of them once.
+func isBodyAfterNatural(src string, pos int) bool {
+	return !isInExpressionAt(src, bracesEnd(src, pos, false)) || !isInExpressionAt(src, bracesEnd(src, pos, true))
+}
+
+// isInExpressionAt tells if what follows pos can come after a prompt in the head of a statement.
+func isInExpressionAt(src string, pos int) bool {
+	pos = skipMinutiae(src, pos)
+	switch token, next := sourceTokenAt(src, pos); token {
+	case sourceOpenBrace, sourceOpenBracket, sourceAccess, sourceOperator, sourcePipeOrAnd, sourceQuestion:
+		return true
+	default:
+		return strings.HasPrefix(src[pos:next], "..") // a range operator
+	}
+}
+
+// bracesEnd returns the offset after the brace that closes the one at pos. If all is false, a `{` in between counts only
+// in an interpolation, as in a prompt.
+func bracesEnd(src string, pos int, all bool) int {
+	open := 0
+	for ; pos < len(src); pos++ {
+		switch src[pos] {
+		case openBrace:
+			if all || open != 1 || src[pos-1] == dollar {
+				open++
+			}
+		case closeBrace:
+			if open--; open == 0 {
+				return pos + 1
+			}
+		default:
+		}
+	}
+	return pos
+}
+
+// isInStatementHeadAt tells if what is before pos, back to the last brace or semicolon, is the head of a statement.
+func isInStatementHeadAt(src string, pos int) bool {
+	start := skipMinutiae(src, strings.LastIndexAny(src[:pos], "{};")+1)
+	end := nameEnd(src, start)
+	if keywordKind(src[start:end]) == cst.ELSE_KEYWORD {
+		start = skipMinutiae(src, end)
+		end = nameEnd(src, start)
+	}
+	switch keywordKind(src[start:end]) {
+	case cst.IF_KEYWORD, cst.WHILE_KEYWORD, cst.FOREACH_KEYWORD, cst.MATCH_KEYWORD:
+		return true
+	default:
+		return false
+	}
+}
+
+// skipNatural returns the offset after the arguments and the prompt that can follow the word natural, which starts at
+// pos.
 func skipNatural(src string, pos int) int {
-	token, next := sourceTokenAt(src, pos)
+	after := pos + len(natural)
+	token, next := sourceTokenAt(src, after)
 	if token == sourceOpenParen {
 		group, ok := matchBracket(src, next-1)
 		if !ok {
 			return len(src)
 		}
-		pos = group.close + 1
-		token, next = sourceTokenAt(src, pos)
+		after = group.close + 1
+		token, next = sourceTokenAt(src, after)
 	}
-	if token != sourceOpenBrace {
-		return pos
+	if token != sourceOpenBrace || isInStatementHeadAt(src, pos) && isBodyAfterNatural(src, next-1) {
+		return after
 	}
-	for pos = next; pos < len(src); {
+	return skipPrompt(src, next)
+}
+
+// skipPrompt returns the offset after the prompt whose text starts at pos. It is text up to a `}`, except for its
+// interpolations.
+func skipPrompt(src string, pos int) int {
+	for pos < len(src) {
 		switch {
 		case src[pos] == closeBrace:
 			return pos + 1
@@ -443,12 +504,12 @@ func sourceTokenAt(src string, pos int) (kind sourceToken, next int) {
 		literalEnd, _ := skipOpaque(src, pos)
 		return sourceOther, max(next, literalEnd)
 	}
-	switch keywordKind(src[pos:next]) {
-	case cst.IDENTIFIER_TOKEN:
-		return sourceName, next
-	case cst.ERROR_KEYWORD:
+	switch kind := keywordKind(src[pos:next]); {
+	case kind == cst.IDENTIFIER_TOKEN, canBeName(kind):
+		return sourceName, next // for the latter see clauseWordAt
+	case kind == cst.ERROR_KEYWORD:
 		return sourceErrorKeyword, next
-	case cst.IS_KEYWORD:
+	case kind == cst.IS_KEYWORD:
 		return sourceOperator, next
 	default:
 		return sourceOther, next

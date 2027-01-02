@@ -1,0 +1,105 @@
+(empty
+  (bb0 () ()
+    (var-def (position 53:5 53:20)
+      (variable (position 53:5 53:20) key (position 53:16 53:19) (type
+        (table-type (position 53:5 53:15)
+          (user-defined-type (position 53:11 53:14) Row (position 53:11 53:14))))))
+    (assignment (position 54:5 54:20)
+      (simple-var-ref (position 54:5 54:8) key (position 54:5 54:8))
+      (table-constructor-expr (position 54:11 54:19)))
+    (return (position 55:5 55:16)
+      (simple-var-ref (position 55:12 55:15) key (position 55:12 55:15)))
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 30:5 30:47)
+      (variable (position 30:5 30:47) key (position 30:16 30:19) (type
+        (table-type (position 30:5 30:15)
+          (user-defined-type (position 30:11 30:14) Row (position 30:11 30:14)))) (expr
+        (table-constructor-expr (position 30:22 30:46)
+          (mapping-constructor-expr (position 30:29 30:36)
+            (key-value (position 30:30 30:35)
+              (key (position 30:30 30:32)
+                (literal (position 30:30 30:32) id))
+              (literal (position 30:34 30:35) 1)))
+          (mapping-constructor-expr (position 30:38 30:45)
+            (key-value (position 30:39 30:44)
+              (key (position 30:39 30:41)
+                (literal (position 30:39 30:41) id))
+              (literal (position 30:43 30:44) 2)))))))
+    (expression-stmt (position 31:5 31:27)
+      (invocation (position 31:5 31:26) io (position 31:5 31:7) println (position 31:8 31:15) (
+        (invocation (position 31:16 31:25) same (position 31:16 31:20) (
+          (simple-var-ref (position 31:21 31:24) key (position 31:21 31:24)))))))
+    (var-def (position 32:5 32:55)
+      (variable (position 32:5 32:55) rows (position 32:24 32:28) (type
+        (table-type (position 32:5 32:23)
+          (user-defined-type (position 32:11 32:14) Row (position 32:11 32:14))
+          (key-specifier id))) (expr
+        (table-constructor-expr (position 32:31 32:54)
+          (key-specifier id)
+          (mapping-constructor-expr (position 32:46 32:53)
+            (key-value (position 32:47 32:52)
+              (key (position 32:47 32:49)
+                (literal (position 32:47 32:49) id))
+              (literal (position 32:51 32:52) 3)))))))
+    (expression-stmt (position 33:5 33:22)
+      (invocation (position 33:5 33:21) io (position 33:5 33:7) println (position 33:8 33:15) (
+        (simple-var-ref (position 33:16 33:20) rows (position 33:16 33:20)))))
+    (var-def (position 34:5 34:27)
+      (variable (position 34:5 34:27) tables (position 34:12 34:18) (type
+        (user-defined-type (position 34:5 34:11) Tables (position 34:5 34:11))) (expr
+        (mapping-constructor-expr (position 34:21 34:26)
+          (key-value (position 34:22 34:25)
+            (key (position 34:22 34:25)
+              (literal (position 34:22 34:25) key))
+            (simple-var-ref (position 34:22 34:25) key (position 34:22 34:25)))))))
+    (expression-stmt (position 35:5 35:29)
+      (invocation (position 35:5 35:28) io (position 35:5 35:7) println (position 35:8 35:15) (
+        (optional-field-based-access (position 35:16 35:27) key (position 35:24 35:27)
+          (simple-var-ref (position 35:16 35:22) tables (position 35:16 35:22))))))
+    (expression-stmt (position 36:5 36:30)
+      (invocation (position 36:5 36:29) printAll (position 36:5 36:13) (
+        (list-constructor-expr (position 36:14 36:25)
+          (simple-var-ref (position 36:15 36:18) key (position 36:15 36:18))
+          (simple-var-ref (position 36:20 36:24) rows (position 36:20 36:24)))
+        (literal (position 36:27 36:28) 2))))
+    (expression-stmt (position 39:5 39:19)
+      (invocation (position 39:5 39:18) print (position 39:5 39:10) (
+        (simple-var-ref (position 39:11 39:14) key (position 39:11 39:14))
+        (literal (position 39:16 39:17) 1))))
+  )
+)
+(print
+  (bb0 () ()
+    (expression-stmt (position 49:5 49:29)
+      (invocation (position 49:5 49:28) io (position 49:5 49:7) println (position 49:8 49:15) (
+        (simple-var-ref (position 49:16 49:17) n (position 49:16 49:17))
+        (literal (position 49:19 49:22)  )
+        (simple-var-ref (position 49:24 49:27) key (position 49:24 49:27)))))
+  )
+)
+(printAll
+  (bb0 () (bb1))
+  (bb1 (bb0 bb2) (bb2 bb3)
+    (simple-var-ref (position 43:31 43:37) tables (position 43:31 43:37))
+    (var-def (position 43:13 43:27)
+      (variable (position 43:13 43:27) key (position 43:24 43:27) (type
+        (table-type (position 43:13 43:23)
+          (user-defined-type (position 43:19 43:22) Row (position 43:19 43:22))))))
+  )
+  (bb2 (bb1) (bb1)
+    (expression-stmt (position 44:9 44:33)
+      (invocation (position 44:9 44:32) io (position 44:9 44:11) println (position 44:12 44:19) (
+        (simple-var-ref (position 44:20 44:21) n (position 44:20 44:21))
+        (literal (position 44:23 44:26)  )
+        (simple-var-ref (position 44:28 44:31) key (position 44:28 44:31)))))
+  )
+  (bb3 (bb1) ())
+)
+(same
+  (bb0 () ()
+    (simple-var-ref (position 27:53 27:56) key (position 27:53 27:56))
+  )
+)

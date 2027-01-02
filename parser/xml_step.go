@@ -49,7 +49,7 @@ func (b *ballerinaParser) isXMLChildrenStep() bool {
 			return true // no type has it
 		case token == sourceOperator && src[start] == gt:
 			next = skipMinutiae(src, next)
-			return !b.canStartOperand(src, next) || b.canFollowStep(src, next)
+			return !canStartOperand(src, next) || b.canFollowStep(src, next)
 		default:
 			return false
 		}
@@ -143,10 +143,10 @@ func hasTypeCastAt(src string, pos int) bool {
 
 // canStartOperand tells if the token at pos can be the first one of the right operand of a division. A keyword cannot be
 // if it starts a declaration or a statement, which happens where a `;` is missing.
-func (b *ballerinaParser) canStartOperand(src string, pos int) bool {
+func canStartOperand(src string, pos int) bool {
 	token, next := sourceTokenAt(src, pos)
 	if token != sourceErrorKeyword && (token != sourceOther || !isIdentifierInitialChar(rune(src[pos]))) {
-		return b.canStartExpression(src, pos)
+		return canStartExpression(src, pos)
 	}
 	keyword := keywordKind(src[pos:next])
 	after, next := sourceTokenAt(src, skipMinutiae(src, next))
@@ -162,10 +162,10 @@ func (b *ballerinaParser) canStartOperand(src string, pos int) bool {
 		return false
 	case keyword == cst.TABLE_KEYWORD:
 		return after == sourceOpenBracket || after == sourceName // table key(k)
-	case b.isSimpleTypeInExpression(keyword), isTypeWithParameters(keyword):
+	case isSimpleTypeInExpression(keyword), isTypeWithParameters(keyword):
 		return after == sourceOther // a template, or the `from` of a query
 	default:
-		return b.canStartExpression(src, pos)
+		return canStartExpression(src, pos)
 	}
 }
 
