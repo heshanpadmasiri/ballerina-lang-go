@@ -22,6 +22,7 @@ import ballerina/io;
 class Counter {
     function run() {
         int|string x = 1;
+        x = 1;
         function () returns int getter = function () returns int {
             return x is int ? 1 : 2;
         };

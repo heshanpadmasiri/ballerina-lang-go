@@ -21,6 +21,7 @@ import ballerina/io;
 // the lambda captures the local the default refers to.
 public function main() {
     int|string x = 1;
+    x = 1;
     function (int) returns int f = function (int a = x is int ? 1 : 2) returns int {
         return a;
     };

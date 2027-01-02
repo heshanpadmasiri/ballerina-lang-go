@@ -291,6 +291,7 @@ type (
 
 	BLangTrapExpr struct {
 		bLangExpressionBase
+		captureOwnerBase
 		// jBallerina accepts action operands such as `trap wait f`, despite the
 		// language spec defining the operand as an expression; check expressions
 		// receive the same compatibility treatment.

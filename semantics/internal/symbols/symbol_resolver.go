@@ -332,7 +332,7 @@ func newBlockSymbolResolverWithBlockScope(parent symbolResolver, node ast.BLangN
 }
 
 // newAccumBlockResolver creates a block resolver whose children accumulate their
-// captures into owner's group (a loop or a query).
+// captures into owner's group (a loop, a query or a trap).
 //
 //shallow:allow named scope constructor selects an accumulating capture region
 func newAccumBlockResolver(parent symbolResolver, owner ast.CaptureGroupOwner) *blockSymbolResolver {
@@ -2535,6 +2535,7 @@ func resolveAssignment(r *blockSymbolResolver, n *ast.BLangAssignment) bool {
 	ok := true
 	if n.VarRef != nil {
 		ok = resolveLExpr(r, n.VarRef) && ok
+		recordAssignment(r, n.VarRef)
 	}
 	if n.Expr != nil {
 		ok = resolveExpr(r, n.Expr) && ok
@@ -2546,11 +2547,20 @@ func resolveCompoundAssignment(r *blockSymbolResolver, n *ast.BLangCompoundAssig
 	ok := true
 	if n.VarRef != nil {
 		ok = resolveLExpr(r, n.VarRef) && ok
+		recordAssignment(r, n.VarRef)
 	}
 	if n.Expr != nil {
 		ok = resolveExpr(r, n.Expr) && ok
 	}
 	return ok
+}
+
+// recordAssignment records the variable that an assignment to lexpr assigns. Assigning a field or a member mutates a
+// value and assigns no variable.
+func recordAssignment(r *blockSymbolResolver, lexpr ast.LExpr) {
+	if ref, ok := lexpr.(*ast.BLangVarRef); ok && ast.SymbolIsSet(ref) {
+		r.GetCtx().SetVariableAssigned(ref.Symbol())
+	}
 }
 
 func resolveLExpr(r *blockSymbolResolver, lexpr ast.LExpr) bool {
@@ -2842,7 +2852,8 @@ func resolveExpr(r symbolResolver, expr ast.BLangActionOrExpression) bool {
 	case *ast.BLangCheckPanickedExpr:
 		return resolveOptionalExpr(r, n.Expr)
 	case *ast.BLangTrapExpr:
-		return resolveOptionalExpr(r, n.Expr)
+		// The operand may stop at a panic after it made a capture, so the trap records every capture in it.
+		return resolveOptionalExpr(newAccumBlockResolver(r, n), n.Expr)
 	case *ast.BLangGroupExpr:
 		return resolveOptionalExpr(r, n.Expression)
 	case *ast.BLangIndexBasedAccess:

@@ -24,6 +24,9 @@ For each expression `E` and statement `S` the rules give the narrowed type of `x
 A rule that does not mention a variable leaves its narrowed type as it is. At a point that execution does not reach,
 every variable has type `never`. Where two paths meet, a variable has the union of its types on the two paths.
 
+In code that execution does not reach, the compiler keeps the last type of a variable instead of `never`, so that the code
+gets no misleading type errors. No value is there, so any type is sound. Such a path still adds nothing where paths meet.
+
 The rules use these letters: `D` is the declared type of `x`, or the type inferred for it when it is declared with `var`.
 `Tx` is the narrowed type of `x` before the construct. `E1`, `E2` are the parts of an expression, `B`, `B1`, `B2`
 blocks, and `T` a type.

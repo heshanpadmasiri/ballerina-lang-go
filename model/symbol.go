@@ -103,6 +103,7 @@ const (
 	valueSymbolFlagConfigurable
 	valueSymbolFlagListener
 	valueSymbolFlagTopLevel
+	valueSymbolFlagAssigned
 )
 
 // CaptureGroupRef identifies a capture group in the compiler environment. Zero means no group.
@@ -1375,6 +1376,11 @@ func (vs *VariableSymbol) SetListener() { vs.setFlag(valueSymbolFlagListener) }
 func (vs *VariableSymbol) IsTopLevel() bool { return vs.hasFlag(valueSymbolFlagTopLevel) }
 
 func (vs *VariableSymbol) SetTopLevel() { vs.setFlag(valueSymbolFlagTopLevel) }
+
+// IsAssigned reports whether an assignment statement assigns the variable after its declaration.
+func (vs *VariableSymbol) IsAssigned() bool { return vs.hasFlag(valueSymbolFlagAssigned) }
+
+func (vs *VariableSymbol) SetAssigned() { vs.setFlag(valueSymbolFlagAssigned) }
 
 func (vs *VariableSymbol) hasFlag(flag valueSymbolFlags) bool { return vs.flags&flag != 0 }
 

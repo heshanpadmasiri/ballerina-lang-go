@@ -1,0 +1,5 @@
+-- stdout --
+one
+int 2
+string a
+-- stderr --

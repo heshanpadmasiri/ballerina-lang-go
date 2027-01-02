@@ -1,0 +1,82 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (type-definition (position 19:1 19:48) IntBox (position 19:6 19:12)
+    (intersection-type (position 19:13 19:47)
+      (value-type (position 19:13 19:21) readonly)
+      (record-type (position 19:24 19:47)
+        (field (position 19:34 19:44) value
+          (value-type (position 19:34 19:37) int)))))
+  (type-definition (position 20:1 20:51) StrBox (position 20:6 20:12)
+    (intersection-type (position 20:13 20:50)
+      (value-type (position 20:13 20:21) readonly)
+      (record-type (position 20:24 20:50)
+        (field (position 20:34 20:47) value
+          (value-type (position 20:34 20:40) string)))))
+  (type-definition (position 21:1 21:56) WideBox (position 21:6 21:13)
+    (intersection-type (position 21:14 21:55)
+      (value-type (position 21:14 21:22) readonly)
+      (record-type (position 21:25 21:55)
+        (field (position 21:35 21:52) value
+          (union-type (position 21:35 21:45)
+            (value-type (position 21:35 21:38) int)
+            (value-type (position 21:39 21:45) string))))))
+  (function (position 23:1 30:2) f (position 23:10 23:11) (
+    (variable (position 23:12 23:27) x (position 23:26 23:27) (type
+      (union-type (position 23:12 23:25)
+        (user-defined-type (position 23:12 23:18) IntBox (position 23:12 23:18))
+        (user-defined-type (position 23:19 23:25) StrBox (position 23:19 23:25)))))) (
+    (return-type-desc (position 23:37 23:43)
+      (value-type (position 23:37 23:43) string)))
+    (block-function-body (position 23:44 30:2)
+      (if (position 24:5 29:6)
+        (type-test-expr is (position 24:8 24:19)
+          (simple-var-ref (position 24:8 24:9) x (position 24:8 24:9))
+          (user-defined-type (position 24:13 24:19) IntBox (position 24:13 24:19)))
+        (block-stmt (position 24:20 26:6)
+          (return (position 25:9 25:25)
+            (literal (position 25:16 25:24) IntBox))) (
+        (block-stmt (position 26:12 29:6)
+          (var-def (position 27:9 27:28)
+            (variable (position 27:9 27:28) s (position 27:16 27:17) (type
+              (value-type (position 27:9 27:15) string)) (expr
+              (field-based-access (position 27:20 27:27) value (position 27:22 27:27)
+                (simple-var-ref (position 27:20 27:21) x (position 27:20 27:21))))))
+          (return (position 28:9 28:18)
+            (simple-var-ref (position 28:16 28:17) s (position 28:16 28:17))))))))
+  (function (position 32:1 39:2) main (position 32:17 32:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 32:24 39:2)
+      (var-def (position 33:5 33:28)
+        (variable (position 33:5 33:28) w (position 33:13 33:14) (type
+          (user-defined-type (position 33:5 33:12) WideBox (position 33:5 33:12))) (expr
+          (mapping-constructor-expr (position 33:17 33:27)
+            (key-value (position 33:18 33:26)
+              (key (position 33:18 33:23)
+                (literal (position 33:18 33:23) value))
+              (literal (position 33:25 33:26) 1))))))
+      (expression-stmt (position 34:5 34:29)
+        (invocation (position 34:5 34:28) io (position 34:5 34:7) println (position 34:8 34:15) (
+          (type-test-expr is (position 34:16 34:27)
+            (simple-var-ref (position 34:16 34:17) w (position 34:16 34:17))
+            (user-defined-type (position 34:21 34:27) IntBox (position 34:21 34:27))))))
+      (var-def (position 35:5 35:21)
+        (variable (position 35:5 35:21) s (position 35:12 35:13) (type
+          (value-type (position 35:5 35:11) string)) (expr
+          (invocation (position 35:16 35:20) f (position 35:16 35:17) (
+            (simple-var-ref (position 35:18 35:19) w (position 35:18 35:19)))))))
+      (var-def (position 36:5 36:15)
+        (variable (position 36:5 36:15) a (position 36:9 36:10) (type
+          (value-type (position 36:5 36:8) any)) (expr
+          (simple-var-ref (position 36:13 36:14) s (position 36:13 36:14)))))
+      (expression-stmt (position 37:5 37:29)
+        (invocation (position 37:5 37:28) io (position 37:5 37:7) println (position 37:8 37:15) (
+          (type-test-expr is (position 37:16 37:27)
+            (simple-var-ref (position 37:16 37:17) a (position 37:16 37:17))
+            (value-type (position 37:21 37:27) string)))))
+      (expression-stmt (position 38:5 38:26)
+        (invocation (position 38:5 38:25) io (position 38:5 38:7) println (position 38:8 38:15) (
+          (type-test-expr is (position 38:16 38:24)
+            (simple-var-ref (position 38:16 38:17) a (position 38:16 38:17))
+            (value-type (position 38:21 38:24) int))))))))

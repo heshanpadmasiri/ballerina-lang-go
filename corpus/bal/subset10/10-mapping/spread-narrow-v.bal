@@ -35,19 +35,19 @@ type ReadonlyInt readonly & record {|
 public function main() {
     WithX|WithY value = {y: "a"};
     if value is WithY {
-        var narrowed = {x: 1, ...value}; // @error future: spread of a narrowed mapping type
+        var narrowed = {x: 1, ...value};
         io:println(narrowed); // @output {"x":1,"y":"a"}
         io:println(narrowed is record {| int x; string y; |}); // @output true
     }
     ReadonlyMixed mixed = {m: "a"};
     if !(mixed is ReadonlyInt) {
         // Excluding the int alternative leaves 'm' with string values only.
-        record {|string m;|} narrowedMember = {...mixed}; // @error future: spread of a narrowed mapping type
+        record {|string m;|} narrowedMember = {...mixed};
         io:println(narrowedMember); // @output {"m":"a"}
     }
     WithX|WithY other = {x: 2};
     if !(other is WithY) {
-        var narrowed = {...other, y: "b"}; // @error future: spread of a narrowed mapping type
+        var narrowed = {...other, y: "b"};
         io:println(narrowed); // @output {"x":2,"y":"b"}
     }
 }

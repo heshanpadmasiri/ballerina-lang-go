@@ -171,10 +171,12 @@ func listProjExcludeInnerVal(cx Context, indices []int, keyIndices []int, member
 			}
 		}
 		for i := range memberTypes {
-			d := Diff(CellInnerVal(memberTypes[i]), listMemberAtInnerVal(nt.members, nt.rest, indices[i]))
-			if !IsEmpty(cx, d) {
+			negMemberType := listMemberAt(nt.members, nt.rest, indices[i])
+			if !IsSubtype(cx, memberTypes[i], negMemberType) {
 				t := append([]SemType(nil), memberTypes...)
-				t[i] = cellContaining(cx.Env(), d)
+				if restricted, ok := immutableCellDiff(cx, memberTypes[i], negMemberType); ok {
+					t[i] = restricted
+				}
 				var maxVal int
 				if nRequired > (i + 1) {
 					maxVal = nRequired

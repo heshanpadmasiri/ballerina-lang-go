@@ -21,6 +21,7 @@ import ballerina/io;
 // worker body or in the default worker statements after the workers.
 function narrowedInOwnBody(int|string arg) returns int {
     int|string v = arg;
+    v = arg;
     worker w returns int {
         if v is int {
             return v; // @error v is captured by this worker
@@ -46,6 +47,7 @@ function narrowedInSiblingBody(int|string arg) returns int {
 
 function narrowedAfterWorkers(int|string arg) returns int {
     int|string v = arg;
+    v = arg;
     worker w {
         io:println(v);
     }

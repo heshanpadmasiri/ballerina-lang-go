@@ -1,0 +1,42 @@
+(main
+  (bb0 () (bb1 bb2)
+    (var-def (position 22:5 22:16)
+      (variable (position 22:5 22:16) k (position 22:10 22:11) (type
+        (union-type (position 22:5 22:9)
+          (value-type (position 22:5 22:8) int)
+          (value-type (position 22:8 22:9) null))) (expr
+        (literal (position 22:14 22:15) 5))))
+    (type-test-expr is (position 23:8 23:16)
+      (simple-var-ref (position 23:8 23:9) k (position 23:8 23:9))
+      (value-type (position 23:13 23:16) int))
+  )
+  (bb1 (bb0) (bb2)
+    (var-def (position 24:9 24:50)
+      (variable (position 24:9 24:50) r (position 24:39 24:40) (type
+        (record-type (position 24:9 24:38)
+          (field (position 24:19 24:35) b
+            (annotation-attachment (position 24:19 24:28) P (position 24:20 24:21)
+              (mapping-constructor-expr (position 24:22 24:28)
+                (key-value (position 24:23 24:27)
+                  (key (position 24:23 24:24)
+                    (literal (position 24:23 24:24) x))
+                  (simple-var-ref (position 24:26 24:27) k (position 24:26 24:27)))))
+            (value-type (position 24:29 24:32) int)))) (expr
+        (mapping-constructor-expr (position 24:43 24:49)
+          (key-value (position 24:44 24:48)
+            (key (position 24:44 24:45)
+              (literal (position 24:44 24:45) b))
+            (simple-var-ref (position 24:47 24:48) k (position 24:47 24:48)))))))
+    (var-def (position 25:9 25:19)
+      (variable (position 25:9 25:19) n (position 25:13 25:14) (type
+        (value-type (position 25:9 25:12) int)) (expr
+        (simple-var-ref (position 25:17 25:18) k (position 25:17 25:18)))))
+    (expression-stmt (position 26:9 26:33)
+      (invocation (position 26:9 26:32) io (position 26:9 26:11) println (position 26:12 26:19) (
+        (field-based-access (position 26:20 26:23) b (position 26:22 26:23)
+          (simple-var-ref (position 26:20 26:21) r (position 26:20 26:21)))
+        (literal (position 26:25 26:28)  )
+        (simple-var-ref (position 26:30 26:31) n (position 26:30 26:31)))))
+  )
+  (bb2 (bb1 bb0) ())
+)

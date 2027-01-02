@@ -21,6 +21,7 @@ import ballerina/io;
 // it is, so the nested lambda captures the outer lambda's local.
 function () returns int moduleFn = function () returns int {
     int|string x = 1;
+    x = 1;
     function () returns int nested = function () returns int {
         return x is int ? 1 : 2;
     };

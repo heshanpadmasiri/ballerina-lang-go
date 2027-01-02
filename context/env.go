@@ -447,6 +447,17 @@ func (c *CompilerEnvironment) ValueSymbolMetadata(symbol model.SymbolRef) (Value
 	}, true
 }
 
+func (c *CompilerEnvironment) setVariableAssigned(symbol model.SymbolRef) {
+	if variable, ok := c.GetSymbol(symbol).(*model.VariableSymbol); ok && !variable.IsTopLevel() {
+		variable.SetAssigned()
+	}
+}
+
+func (c *CompilerEnvironment) variableIsAssigned(symbol model.SymbolRef) bool {
+	variable, ok := c.GetSymbol(symbol).(*model.VariableSymbol)
+	return ok && variable.IsAssigned()
+}
+
 func (c *CompilerEnvironment) newCaptureGroup() model.CaptureGroupRef {
 	return c.captureGroups.Allocate()
 }

@@ -173,10 +173,14 @@ func validateLeafExpr(cx scope.Context, e ast.BLangActionOrExpression, expected 
 func validateVarRef(cx scope.Context, ref *ast.BLangVarRef, expected semtypes.SemType) (scope.Facts, bool) {
 	f := scope.FactsOfType(cx, ref)
 	scope.ApplyVarRef(cx, ref)
-	if !scope.ReferenceWorker(cx, ref) || !validateResolvedType(cx, ref, expected) {
+	if !scope.ReferenceWorker(cx, ref) {
 		return f, false
 	}
-	return f, true
+	if semtypes.IsNever(ref.Type()) {
+		// A variable narrowed to never has no value here, and never belongs to every expected type.
+		return f, true
+	}
+	return f, validateResolvedType(cx, ref, expected)
 }
 
 func validateFieldAccess(cx scope.Context, access *ast.BLangFieldBaseAccess, expected semtypes.SemType) (scope.Facts, bool) {
@@ -291,7 +295,9 @@ func validateRefEqualityExpr(cx scope.Context, e *ast.BLangBinaryExpr) bool {
 		return false
 	}
 	tyCtx := cx.TyCtx()
-	if semtypes.IsEmpty(tyCtx, semtypes.Intersect(e.LhsExpr.Type(), e.RhsExpr.Type())) {
+	lhsTy := semtypes.IncludeExcludedShapes(tyCtx, e.LhsExpr.Type())
+	rhsTy := semtypes.IncludeExcludedShapes(tyCtx, e.RhsExpr.Type())
+	if semtypes.IsEmpty(tyCtx, semtypes.Intersect(lhsTy, rhsTy)) {
 		cx.SemanticErr(strings.Join([]string{"incompatible types for ", string(e.GetOperatorKind())}, ""), e.GetPosition())
 		return false
 	}

@@ -167,6 +167,15 @@ func (c *CompilerContext) ValueSymbolMetadata(symbol model.SymbolRef) (ValueSymb
 	return c.env.ValueSymbolMetadata(symbol)
 }
 
+// SetVariableAssigned records that an assignment statement assigns the local variable symbol.
+func (c *CompilerContext) SetVariableAssigned(symbol model.SymbolRef) {
+	c.env.setVariableAssigned(symbol)
+}
+
+func (c *CompilerContext) VariableIsAssigned(symbol model.SymbolRef) bool {
+	return c.env.variableIsAssigned(symbol)
+}
+
 func (c *CompilerContext) NewCaptureGroup() model.CaptureGroupRef {
 	return c.env.newCaptureGroup()
 }

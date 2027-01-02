@@ -19,12 +19,12 @@
     (unary-expr (position 28:8 28:11) !
       (simple-var-ref (position 28:9 28:11) ok (position 28:9 28:11)))
   )
-  (bb1 (bb0) (bb2)
+  (bb1 (bb0) ()
     (expression-stmt (position 29:9 29:30)
       (invocation (position 29:9 29:29) abort (position 29:9 29:14) (
         (literal (position 29:15 29:28) unreachable))))
   )
-  (bb2 (bb1 bb0) ()
+  (bb2 (bb0) ()
     (expression-stmt (position 31:5 31:24)
       (invocation (position 31:5 31:23) io (position 31:5 31:7) println (position 31:8 31:15) (
         (literal (position 31:16 31:22) done))))

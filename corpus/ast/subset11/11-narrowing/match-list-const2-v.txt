@@ -1,0 +1,40 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (const (position 19:1 19:24) C (position 19:13 19:14) (
+    (array-type (position 19:7 19:12)
+      (value-type (position 19:7 19:10) int) dimensions: 1 ([]))) (
+    (list-constructor-expr (position 19:17 19:23)
+      (literal (position 19:18 19:19) 1)
+      (literal (position 19:21 19:22) 2))))
+  (function (position 21:1 32:2) main (position 21:17 21:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 21:24 32:2)
+      (var-def (position 22:5 22:22)
+        (variable (position 22:5 22:22) a (position 22:11 22:12) (type
+          (array-type (position 22:5 22:10)
+            (value-type (position 22:5 22:8) int) dimensions: 1 ([]))) (expr
+          (list-constructor-expr (position 22:15 22:21)
+            (literal (position 22:16 22:17) 1)
+            (literal (position 22:19 22:20) 2)))))
+      (match (position 23:5 31:6)
+        (simple-var-ref (position 23:11 23:12) a (position 23:11 23:12))
+        (match-clause (position 24:9 27:10)
+          (const-pattern (position 24:9 24:10)
+            (simple-var-ref (position 24:9 24:10) C (position 24:9 24:10)))
+          (block-stmt (position 24:14 27:10)
+            (expression-stmt (position 25:13 25:23)
+              (invocation (position 25:13 25:22) push (position 25:15 25:19) expr:
+                (simple-var-ref (position 25:13 25:14) a (position 25:13 25:14)) (
+                (literal (position 25:20 25:21) 3))))
+            (expression-stmt (position 26:13 26:36)
+              (invocation (position 26:13 26:35) io (position 26:13 26:15) println (position 26:16 26:23) (
+                (invocation (position 26:24 26:34) length (position 26:26 26:32) expr:
+                  (simple-var-ref (position 26:24 26:25) a (position 26:24 26:25)) ()))))))
+        (match-clause (position 28:9 30:10)
+          (wildcard-match-pattern (position 28:9 28:10))
+          (block-stmt (position 28:14 30:10)
+            (expression-stmt (position 29:13 29:33)
+              (invocation (position 29:13 29:32) io (position 29:13 29:15) println (position 29:16 29:23) (
+                (literal (position 29:24 29:31) other))))))))))

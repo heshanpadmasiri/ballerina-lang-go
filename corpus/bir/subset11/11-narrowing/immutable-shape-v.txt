@@ -1,0 +1,55 @@
+module $anon.. v 0.0.0;
+f(readonly&{| value: int, never... |}|readonly&{| value: string, never... |}) -> string{
+  bb0 {
+    %2 = x is readonly&{| value: int, never... |}
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 1
+    %0 = ConstantLoad IntBox
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 3
+    %1 = ConstantLoad value
+    %0 = (1, x)[%1];
+    s = %0;
+    (1, %0) = s;
+    PopScopeFrame
+    return;
+  }
+  bb3 {
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad value
+    %2 = ConstantLoad 1
+    %3 = newMap {| value: int|string, never... |}{%1=%2}
+    w = %3;
+    %5 = w is readonly&{| value: int, never... |}
+    %6 = %5;
+    %7 = println(%6) -> bb1;
+  }
+  bb1 {
+    %8 = f(w) -> bb2;
+  }
+  bb2 {
+    s = %8;
+    a = s;
+    %11 = a is string
+    %12 = %11;
+    %13 = println(%12) -> bb3;
+  }
+  bb3 {
+    %14 = a is int
+    %15 = %14;
+    %16 = println(%15) -> bb4;
+  }
+  bb4 {
+    return;
+  }
+}

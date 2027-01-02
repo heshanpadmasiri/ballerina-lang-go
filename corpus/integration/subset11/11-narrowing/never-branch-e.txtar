@@ -1,0 +1,25 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: unreachable code
+  --> never-branch-e.bal:25:9
+   |
+25 |         boolean b = x; // @error the type test above it is always true or always false
+   |         ^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: unreachable code
+  --> never-branch-e.bal:26:9
+   |
+26 |         return b ? 3 : 4; // @error
+   |         ^^^^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: unreachable code
+  --> never-branch-e.bal:32:9
+   |
+32 |         boolean b = x; // @error the type test above it is always true or always false
+   |         ^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: unreachable code
+  --> never-branch-e.bal:33:9
+   |
+33 |         return b ? 1 : 2; // @error
+   |         ^^^^^^^^^^^^^^^^^

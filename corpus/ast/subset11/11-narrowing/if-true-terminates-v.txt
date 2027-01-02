@@ -1,0 +1,72 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (function (position 19:1 27:2) g (position 19:10 19:11) (
+    (variable (position 19:12 19:18) x (position 19:17 19:18) (type
+      (union-type (position 19:12 19:16)
+        (value-type (position 19:12 19:15) int)
+        (value-type (position 19:15 19:16) null))))) (
+    (return-type-desc (position 19:28 19:31)
+      (value-type (position 19:28 19:31) int)))
+    (block-function-body (position 19:32 27:2)
+      (if (position 20:5 24:6)
+        (type-test-expr is (position 20:8 20:15)
+          (simple-var-ref (position 20:8 20:9) x (position 20:8 20:9))
+          (value-type (position 20:13 20:15) null))
+        (block-stmt (position 20:16 24:6)
+          (if (position 21:9 23:10)
+            (literal (position 21:12 21:16) true)
+            (block-stmt (position 21:17 23:10)
+              (return (position 22:13 22:22)
+                (literal (position 22:20 22:21) 0))) ())
+          (block-stmt (position 21:9 24:6))) ())
+      (block-stmt (position 25:5 27:2)
+        (var-def (position 25:5 25:15)
+          (variable (position 25:5 25:15) y (position 25:9 25:10) (type
+            (value-type (position 25:5 25:8) int)) (expr
+            (simple-var-ref (position 25:13 25:14) x (position 25:13 25:14)))))
+        (return (position 26:5 26:14)
+          (simple-var-ref (position 26:12 26:13) y (position 26:12 26:13))))))
+  (function (position 29:1 37:2) h (position 29:10 29:11) (
+    (variable (position 29:12 29:18) x (position 29:17 29:18) (type
+      (union-type (position 29:12 29:16)
+        (value-type (position 29:12 29:15) int)
+        (value-type (position 29:15 29:16) null))))) (
+    (return-type-desc (position 29:28 29:31)
+      (value-type (position 29:28 29:31) int)))
+    (block-function-body (position 29:32 37:2)
+      (if (position 30:5 34:6)
+        (type-test-expr is (position 30:8 30:15)
+          (simple-var-ref (position 30:8 30:9) x (position 30:8 30:9))
+          (value-type (position 30:13 30:15) null))
+        (block-stmt (position 30:16 34:6)
+          (if (position 31:9 33:10)
+            (literal (position 31:12 31:16) true)
+            (block-stmt (position 31:17 33:10)
+              (panic (position 32:13 32:30)
+                (error-constructor-expr (position 32:19 32:29) (
+                  (literal (position 32:25 32:28) e))))) ())
+          (block-stmt (position 31:9 34:6))) ())
+      (block-stmt (position 35:5 37:2)
+        (var-def (position 35:5 35:15)
+          (variable (position 35:5 35:15) y (position 35:9 35:10) (type
+            (value-type (position 35:5 35:8) int)) (expr
+            (simple-var-ref (position 35:13 35:14) x (position 35:13 35:14)))))
+        (return (position 36:5 36:14)
+          (simple-var-ref (position 36:12 36:13) y (position 36:12 36:13))))))
+  (function (position 39:1 43:2) main (position 39:17 39:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 39:24 43:2)
+      (expression-stmt (position 40:5 40:22)
+        (invocation (position 40:5 40:21) io (position 40:5 40:7) println (position 40:8 40:15) (
+          (invocation (position 40:16 40:20) g (position 40:16 40:17) (
+            (literal (position 40:18 40:19) 4))))))
+      (expression-stmt (position 41:5 41:23)
+        (invocation (position 41:5 41:22) io (position 41:5 41:7) println (position 41:8 41:15) (
+          (invocation (position 41:16 41:21) g (position 41:16 41:17) (
+            (literal (position 41:18 41:20) <nil>))))))
+      (expression-stmt (position 42:5 42:22)
+        (invocation (position 42:5 42:21) io (position 42:5 42:7) println (position 42:8 42:15) (
+          (invocation (position 42:16 42:20) h (position 42:16 42:17) (
+            (literal (position 42:18 42:19) 7)))))))))

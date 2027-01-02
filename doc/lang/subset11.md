@@ -46,6 +46,10 @@
 - [If/else](https://ballerina.io/spec/lang/master/#section_7.18)
   - A branch made unreachable by a constant condition (e.g. the false branch of `if true`) does not contribute to narrowing where the branches merge ([spec#1029](https://github.com/ballerina-platform/ballerina-spec/issues/1029)).
 - [While](https://ballerina.io/spec/lang/master/#while-stmt)
+  - After the loop a variable has the union of its types where the condition is false and at each `break` ([spec#1019](https://github.com/ballerina-platform/ballerina-spec/issues/1019)).
+- [Conditional variable type narrowing](https://ballerina.io/spec/lang/master/#conditional_variable_type_narrowing) follows [type-narrowing.md](type-narrowing.md)
+  - A function that captures a local variable ends the narrowing of the variable only if some assignment statement assigns it ([spec#1043](https://github.com/ballerina-platform/ballerina-spec/issues/1043)).
+  - The `where` clause of a query does not narrow variables declared outside the query in a `limit` clause, in the `in` and `equals` expressions of a `join` clause, or in a `collect` clause, because these are evaluated even if no frame passes the `where` clause. The specification says it narrows in every following clause.
 - [Local variable declarations](https://ballerina.io/spec/lang/master/#local-var-decl-stmt)
 - [Return](https://ballerina.io/spec/lang/master/#return-stmt)
 - [Panic](https://ballerina.io/spec/lang/master/#panic-stmt)
@@ -99,7 +103,7 @@
 - [Mapping constructor](https://ballerina.io/spec/lang/master/#mapping-constructor-expr)
   - When selecting among multiple candidate inherent types, resolving the field values has the same restrictions as resolving the arguments of a new expression that selects among candidate object types (see New expression above).
   - [spread-field](https://ballerina.io/spec/lang/master/#spread-field) is supported
-  - Currently a spread-field operand whose static type is not a single mapping type (e.g. a union of mapping types such as `A|B`, or a type narrowed by a negative type test such as `!is`) is not supported
+  - Currently a spread-field operand whose static type is not a single mapping type (e.g. a union of mapping types such as `A|B`) is not supported
   - XML templates are not supported in a constant expression; a record field default that uses one is evaluated at runtime
   - A record field default that is a constant expression but fails to evaluate, such as `int x = 1 / 0`, is a compile error even if every use supplies the field
     - The compile-time evaluation stops at the first part that is not constant, such as an omitted field whose default is evaluated at runtime, or a spread operand that turns out not to supply a field; a failure or a default cycle after that part is not reported at compile time

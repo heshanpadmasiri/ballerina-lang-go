@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: incompatible type: expected string, got int|string
+  --> two-member-difference-e.bal:30:20
+   |
+30 |         string a = p.a; // @error a can be an int when b is a string
+   |                    ^^^
