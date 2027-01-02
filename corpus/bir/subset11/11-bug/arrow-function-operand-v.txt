@@ -1,0 +1,989 @@
+module $anon.. v 0.0.0;
+id(int) -> int{
+  bb0 {
+    %0 = v;
+    return;
+  }
+}
+no(int) -> {| int... |}{
+  bb0 {
+    %2 = ConstantLoad a
+    %4 = i;
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %3 = - %4 %6;
+    %7 = newMap {| int... |}{%2=%3}
+    %0 = %7;
+    return;
+  }
+}
+call(function(int) returns {| int... |}) -> boolean{
+  bb0 {
+    %3 = ConstantLoad 1
+    %4 = %3;
+    %5 = f(%4) -> bb1;
+  }
+  bb1 {
+    %6 = ConstantLoad a
+    %7 = ConstantLoad 1
+    %8 = newMap {| a: int, never... |}{%6=%7}
+    %2 = == %5 %8;
+    %0 = %2;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad true
+    b = %1;
+    b ? bb1 : bb2;
+  }
+  bb1 {
+    %4 = fp $anon/.:$anonFunc$_0
+    %3 = %4;
+    GOTO bb3;
+  }
+  bb2 {
+    %5 = fp $anon/.:id
+    %3 = %5;
+    GOTO bb3;
+  }
+  bb3 {
+    f = %3;
+    %7 = ConstantLoad 3
+    %8 = %7;
+    %9 = f(%8) -> bb4;
+  }
+  bb4 {
+    %10 = %9;
+    %11 = println(%10) -> bb5;
+  }
+  bb5 {
+    %13 = ! b;
+    %13 ? bb6 : bb7;
+  }
+  bb6 {
+    %14 = fp $anon/.:id
+    %12 = %14;
+    GOTO bb8;
+  }
+  bb7 {
+    %15 = fp $anon/.:$anonFunc$_1
+    %12 = %15;
+    GOTO bb8;
+  }
+  bb8 {
+    f = %12;
+    %16 = ConstantLoad 3
+    %17 = %16;
+    %18 = f(%17) -> bb9;
+  }
+  bb9 {
+    %19 = %18;
+    %20 = println(%19) -> bb10;
+  }
+  bb10 {
+    %21 = ConstantLoad <nil>
+    maybe = %21;
+    %24 = maybe is nil
+    %24 ? bb11 : bb12;
+  }
+  bb11 {
+    %25 = fp $anon/.:$anonFunc$_2
+    %23 = %25;
+    GOTO bb13;
+  }
+  bb12 {
+    %23 = maybe;
+    GOTO bb13;
+  }
+  bb13 {
+    f = %23;
+    %26 = ConstantLoad 3
+    %27 = %26;
+    %28 = f(%27) -> bb14;
+  }
+  bb14 {
+    %29 = %28;
+    %30 = println(%29) -> bb15;
+  }
+  bb15 {
+    b ? bb16 : bb17;
+  }
+  bb16 {
+    %32 = fp $anon/.:$anonFunc$_3
+    %31 = %32;
+    GOTO bb18;
+  }
+  bb17 {
+    %33 = fp $anon/.:id
+    %31 = %33;
+    GOTO bb18;
+  }
+  bb18 {
+    f = %31;
+    %34 = ConstantLoad 3
+    %35 = %34;
+    %36 = f(%35) -> bb19;
+  }
+  bb19 {
+    %37 = %36;
+    %38 = ConstantLoad  
+    %39 = ConstantLoad 1
+    %40 = %39;
+    %41 = f(%40) -> bb20;
+  }
+  bb20 {
+    %42 = %41;
+    %43 = println(%37,%38,%42) -> bb21;
+  }
+  bb21 {
+    %45 = ! b;
+    %45 ? bb22 : bb23;
+  }
+  bb22 {
+    %46 = fp $anon/.:$anonFunc$_4
+    %44 = %46;
+    GOTO bb24;
+  }
+  bb23 {
+    %48 = ! b;
+    %48 ? bb25 : bb26;
+  }
+  bb24 {
+    f = %44;
+    %51 = ConstantLoad 3
+    %52 = %51;
+    %53 = f(%52) -> bb28;
+  }
+  bb25 {
+    %49 = fp $anon/.:id
+    %47 = %49;
+    GOTO bb27;
+  }
+  bb26 {
+    %50 = fp $anon/.:$anonFunc$_5
+    %47 = %50;
+    GOTO bb27;
+  }
+  bb27 {
+    %44 = %47;
+    GOTO bb24;
+  }
+  bb28 {
+    %54 = %53;
+    %55 = println(%54) -> bb29;
+  }
+  bb29 {
+    b ? bb30 : bb31;
+  }
+  bb30 {
+    %57 = fp $anon/.:$anonFunc$_6
+    %56 = %57;
+    GOTO bb32;
+  }
+  bb31 {
+    %58 = fp $anon/.:$anonFunc$_7
+    %56 = %58;
+    GOTO bb32;
+  }
+  bb32 {
+    g = %56;
+    %60 = g() -> bb33;
+  }
+  bb33 {
+    %61 = %60;
+    %62 = println(%61) -> bb34;
+  }
+  bb34 {
+    %64 = ! b;
+    %64 ? bb35 : bb36;
+  }
+  bb35 {
+    %65 = fp $anon/.:$anonFunc$_8
+    %63 = %65;
+    GOTO bb37;
+  }
+  bb36 {
+    %66 = fp $anon/.:$anonFunc$_9
+    %63 = %66;
+    GOTO bb37;
+  }
+  bb37 {
+    h = %63;
+    %68 = ConstantLoad 1
+    %69 = %68;
+    %70 = ConstantLoad 2
+    %71 = %70;
+    %72 = h(%69,%71) -> bb38;
+  }
+  bb38 {
+    %73 = %72;
+    %74 = println(%73) -> bb39;
+  }
+  bb39 {
+    %75 = ConstantLoad 3
+    %76 = %75;
+    %77 = f(%76) -> bb40;
+  }
+  bb40 {
+    %78 = ConstantLoad 2
+    %79 = == %77 %78;
+    %79 ? bb44 : bb43;
+  }
+  bb41 {
+    %81 = ConstantLoad <nil>
+    none = %81;
+    %83 = ConstantLoad 3
+    %84 = %83;
+    %85 = f(%84) -> bb49;
+  }
+  bb42 {
+    PushScopeFrame 2
+    %0 = ConstantLoad guard
+    %1 = println(%0) -> bb48;
+  }
+  bb43 {
+    GOTO bb41;
+  }
+  bb44 {
+    b ? bb45 : bb46;
+  }
+  bb45 {
+    %80 = b;
+    GOTO bb47;
+  }
+  bb46 {
+    %80 = b;
+    GOTO bb47;
+  }
+  bb47 {
+    %80 ? bb42 : bb43;
+  }
+  bb48 {
+    PopScopeFrame
+    GOTO bb41;
+  }
+  bb49 {
+    %86 = ConstantLoad 2
+    %87 = == %85 %86;
+    %87 ? bb53 : bb52;
+  }
+  bb50 {
+    b ? bb58 : bb59;
+  }
+  bb51 {
+    PushScopeFrame 2
+    %0 = ConstantLoad guard
+    %1 = println(%0) -> bb57;
+  }
+  bb52 {
+    GOTO bb50;
+  }
+  bb53 {
+    %89 = none is nil
+    %89 ? bb54 : bb55;
+  }
+  bb54 {
+    %88 = b;
+    GOTO bb56;
+  }
+  bb55 {
+    %88 = none;
+    GOTO bb56;
+  }
+  bb56 {
+    %88 ? bb51 : bb52;
+  }
+  bb57 {
+    PopScopeFrame
+    GOTO bb50;
+  }
+  bb58 {
+    %91 = fp $anon/.:id
+    %90 = %91;
+    GOTO bb60;
+  }
+  bb59 {
+    %92 = fp $anon/.:$anonFunc$_10
+    %90 = %92;
+    GOTO bb60;
+  }
+  bb60 {
+    f = %90;
+    %93 = ConstantLoad 3
+    %94 = %93;
+    %95 = f(%94) -> bb61;
+  }
+  bb61 {
+    %96 = %95;
+    %97 = println(%96) -> bb62;
+  }
+  bb62 {
+    %99 = ! b;
+    %99 ? bb63 : bb64;
+  }
+  bb63 {
+    %100 = fp $anon/.:id
+    %98 = %100;
+    GOTO bb65;
+  }
+  bb64 {
+    %101 = fp $anon/.:$anonFunc$_11
+    %98 = %101;
+    GOTO bb65;
+  }
+  bb65 {
+    f = %98;
+    %102 = ConstantLoad 3
+    %103 = %102;
+    %104 = f(%103) -> bb66;
+  }
+  bb66 {
+    %105 = %104;
+    %106 = println(%105) -> bb67;
+  }
+  bb67 {
+    %107 = ConstantLoad 1
+    %108 = ConstantLoad 1
+    %109 = == %107 %108;
+    %109 ? bb71 : bb70;
+  }
+  bb68 {
+    %112 = ConstantLoad 1
+    %113 = ConstantLoad 1
+    %114 = == %112 %113;
+    %114 ? bb79 : bb78;
+  }
+  bb69 {
+    PushScopeFrame 2
+    %0 = ConstantLoad guard
+    %1 = println(%0) -> bb75;
+  }
+  bb70 {
+    GOTO bb68;
+  }
+  bb71 {
+    %111 = ! b;
+    %111 ? bb72 : bb73;
+  }
+  bb72 {
+    %110 = b;
+    GOTO bb74;
+  }
+  bb73 {
+    %110 = b;
+    GOTO bb74;
+  }
+  bb74 {
+    %110 ? bb69 : bb70;
+  }
+  bb75 {
+    PopScopeFrame
+    GOTO bb68;
+  }
+  bb76 {
+    %122 = ConstantLoad 1
+    %123 = ConstantLoad 1
+    %124 = == %122 %123;
+    %124 ? bb93 : bb92;
+  }
+  bb77 {
+    PushScopeFrame 2
+    %0 = ConstantLoad arrow in guard
+    %1 = println(%0) -> bb89;
+  }
+  bb78 {
+    GOTO bb76;
+  }
+  bb79 {
+    %116 = none is nil
+    %116 ? bb80 : bb81;
+  }
+  bb80 {
+    b ? bb82 : bb83;
+  }
+  bb81 {
+    %115 = none;
+    GOTO bb88;
+  }
+  bb82 {
+    %119 = fp $anon/.:$anonFunc$_12
+    %118 = %119;
+    GOTO bb84;
+  }
+  bb83 {
+    %120 = fp $anon/.:no
+    %118 = %120;
+    GOTO bb84;
+  }
+  bb84 {
+    %121 = call(%118) -> bb85;
+  }
+  bb85 {
+    %117 = %121;
+    %121 ? bb86 : bb87;
+  }
+  bb86 {
+    %117 = b;
+    GOTO bb87;
+  }
+  bb87 {
+    %115 = %117;
+    GOTO bb88;
+  }
+  bb88 {
+    %115 ? bb77 : bb78;
+  }
+  bb89 {
+    PopScopeFrame
+    GOTO bb76;
+  }
+  bb90 {
+    %128 = ConstantLoad 1
+    %129 = ConstantLoad 1
+    %130 = == %128 %129;
+    %130 ? bb102 : bb101;
+  }
+  bb91 {
+    PushScopeFrame 2
+    %0 = ConstantLoad arrow before the end
+    %1 = println(%0) -> bb98;
+  }
+  bb92 {
+    GOTO bb90;
+  }
+  bb93 {
+    %126 = fp $anon/.:$anonFunc$_13
+    %127 = call(%126) -> bb94;
+  }
+  bb94 {
+    %127 ? bb95 : bb96;
+  }
+  bb95 {
+    %125 = b;
+    GOTO bb97;
+  }
+  bb96 {
+    %125 = b;
+    GOTO bb97;
+  }
+  bb97 {
+    %125 ? bb91 : bb92;
+  }
+  bb98 {
+    PopScopeFrame
+    GOTO bb90;
+  }
+  bb99 {
+    b ? bb108 : bb109;
+  }
+  bb100 {
+    PushScopeFrame 2
+    %0 = ConstantLoad nested guard
+    %1 = println(%0) -> bb107;
+  }
+  bb101 {
+    GOTO bb99;
+  }
+  bb102 {
+    %132 = closure_fp $anon/.:$anonFunc$_14
+    %133 = call(%132) -> bb103;
+  }
+  bb103 {
+    %133 ? bb104 : bb105;
+  }
+  bb104 {
+    %131 = b;
+    GOTO bb106;
+  }
+  bb105 {
+    %131 = b;
+    GOTO bb106;
+  }
+  bb106 {
+    %131 ? bb100 : bb101;
+  }
+  bb107 {
+    PopScopeFrame
+    GOTO bb99;
+  }
+  bb108 {
+    %135 = fp $anon/.:$anonFunc$_15
+    %134 = %135;
+    GOTO bb110;
+  }
+  bb109 {
+    %136 = fp $anon/.:id
+    %134 = %136;
+    GOTO bb110;
+  }
+  bb110 {
+    f = %134;
+    %137 = ConstantLoad 3
+    %138 = %137;
+    %139 = f(%138) -> bb111;
+  }
+  bb111 {
+    %140 = %139;
+    %141 = println(%140) -> bb112;
+  }
+  bb112 {
+    %142 = ConstantLoad x
+    s = %142;
+    b ? bb113 : bb114;
+  }
+  bb113 {
+    %145 = closure_fp $anon/.:$anonFunc$_16
+    %144 = %145;
+    GOTO bb115;
+  }
+  bb114 {
+    %146 = fp $anon/.:id
+    %144 = %146;
+    GOTO bb115;
+  }
+  bb115 {
+    f = %144;
+    %147 = ConstantLoad 3
+    %148 = %147;
+    %149 = f(%148) -> bb116;
+  }
+  bb116 {
+    %150 = %149;
+    %151 = println(%150) -> bb117;
+  }
+  bb117 {
+    %152 = ConstantLoad 1
+    %153 = ConstantLoad 1
+    %154 = == %152 %153;
+    %154 ? bb121 : bb120;
+  }
+  bb118 {
+    %160 = ConstantLoad 1
+    %161 = %160;
+    %162 = id(%161) -> bb129;
+  }
+  bb119 {
+    PushScopeFrame 2
+    %0 = ConstantLoad qualified name
+    %1 = println(%0) -> bb128;
+  }
+  bb120 {
+    GOTO bb118;
+  }
+  bb121 {
+    %156 = ! b;
+    %156 ? bb122 : bb123;
+  }
+  bb122 {
+    b ? bb125 : bb126;
+  }
+  bb123 {
+    %159 = ConstantLoad RSA
+    %158 = != s %159;
+    %155 = %158;
+    GOTO bb124;
+  }
+  bb124 {
+    %155 ? bb119 : bb120;
+  }
+  bb125 {
+    %157 = b;
+    GOTO bb127;
+  }
+  bb126 {
+    %157 = b;
+    GOTO bb127;
+  }
+  bb127 {
+    %155 = %157;
+    GOTO bb124;
+  }
+  bb128 {
+    PopScopeFrame
+    GOTO bb118;
+  }
+  bb129 {
+    %163 = ConstantLoad 1
+    %164 = == %162 %163;
+    %164 ? bb133 : bb132;
+  }
+  bb130 {
+    %168 = ConstantLoad 1
+    %169 = %168;
+    %170 = id(%169) -> bb141;
+  }
+  bb131 {
+    PushScopeFrame 2
+    %0 = ConstantLoad first clause
+    %1 = println(%0) -> bb137;
+  }
+  bb132 {
+    %166 = ConstantLoad 2
+    %167 = == %162 %166;
+    %167 ? bb138 : bb139;
+  }
+  bb133 {
+    b ? bb134 : bb135;
+  }
+  bb134 {
+    %165 = b;
+    GOTO bb136;
+  }
+  bb135 {
+    %165 = b;
+    GOTO bb136;
+  }
+  bb136 {
+    %165 ? bb131 : bb132;
+  }
+  bb137 {
+    PopScopeFrame
+    GOTO bb130;
+  }
+  bb138 {
+    PushScopeFrame 2
+    %0 = ConstantLoad second clause
+    %1 = println(%0) -> bb140;
+  }
+  bb139 {
+    GOTO bb130;
+  }
+  bb140 {
+    PopScopeFrame
+    GOTO bb130;
+  }
+  bb141 {
+    %171 = ConstantLoad 1
+    %172 = == %170 %171;
+    %172 ? bb145 : bb144;
+  }
+  bb142 {
+    %179 = ConstantLoad 1
+    %180 = %179;
+    %181 = id(%180) -> bb153;
+  }
+  bb143 {
+    PushScopeFrame 2
+    %0 = ConstantLoad mapping before the end
+    %1 = println(%0) -> bb149;
+  }
+  bb144 {
+    %177 = ConstantLoad 1
+    %178 = == %170 %177;
+    %178 ? bb150 : bb151;
+  }
+  bb145 {
+    b ? bb146 : bb147;
+  }
+  bb146 {
+    %175 = fp $anon/.:no
+    %176 = fp $anon/.:$anonFunc$_17
+    %174 = !== %175 %176;
+    %173 = %174;
+    GOTO bb148;
+  }
+  bb147 {
+    %173 = b;
+    GOTO bb148;
+  }
+  bb148 {
+    %173 ? bb143 : bb144;
+  }
+  bb149 {
+    PopScopeFrame
+    GOTO bb142;
+  }
+  bb150 {
+    PushScopeFrame 2
+    %0 = ConstantLoad positive
+    %1 = println(%0) -> bb152;
+  }
+  bb151 {
+    GOTO bb142;
+  }
+  bb152 {
+    PopScopeFrame
+    GOTO bb142;
+  }
+  bb153 {
+    %182 = ConstantLoad 1
+    %183 = == %181 %182;
+    %183 ? bb157 : bb156;
+  }
+  bb154 {
+    return;
+  }
+  bb155 {
+    PushScopeFrame 2
+    %0 = ConstantLoad before a sign
+    %1 = println(%0) -> bb161;
+  }
+  bb156 {
+    %185 = ConstantLoad 1
+    %186 = - %185;
+    %187 = == %181 %186;
+    %187 ? bb162 : bb163;
+  }
+  bb157 {
+    b ? bb158 : bb159;
+  }
+  bb158 {
+    %184 = b;
+    GOTO bb160;
+  }
+  bb159 {
+    %184 = b;
+    GOTO bb160;
+  }
+  bb160 {
+    %184 ? bb155 : bb156;
+  }
+  bb161 {
+    PopScopeFrame
+    GOTO bb154;
+  }
+  bb162 {
+    PushScopeFrame 2
+    %0 = ConstantLoad negative
+    %1 = println(%0) -> bb164;
+  }
+  bb163 {
+    GOTO bb154;
+  }
+  bb164 {
+    PopScopeFrame
+    GOTO bb154;
+  }
+}
+$anonFunc$_0(int) -> int{
+  bb0 {
+    %3 = x;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_1(int) -> int{
+  bb0 {
+    %3 = x;
+    %4 = ConstantLoad 2
+    %5 = %4;
+    %2 = * %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_2(int) -> int{
+  bb0 {
+    %3 = x;
+    %4 = ConstantLoad 5
+    %5 = %4;
+    %2 = * %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_3(int) -> int{
+  bb0 {
+    %4 = x;
+    %5 = ConstantLoad 2
+    %6 = %5;
+    %3 = > %4 %6;
+    %3 ? bb1 : bb2;
+  }
+  bb1 {
+    %2 = x;
+    GOTO bb3;
+  }
+  bb2 {
+    %7 = ConstantLoad 0
+    %2 = %7;
+    GOTO bb3;
+  }
+  bb3 {
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_4(int) -> int{
+  bb0 {
+    %0 = x;
+    return;
+  }
+}
+$anonFunc$_5(int) -> int{
+  bb0 {
+    %3 = x;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = - %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_6() -> 7{
+  bb0 {
+    %1 = ConstantLoad 7
+    %0 = %1;
+    return;
+  }
+}
+$anonFunc$_7() -> 8{
+  bb0 {
+    %1 = ConstantLoad 8
+    %0 = %1;
+    return;
+  }
+}
+$anonFunc$_8(int,int) -> int{
+  bb0 {
+    %4 = x;
+    %5 = y;
+    %3 = - %4 %5;
+    %0 = %3;
+    return;
+  }
+}
+$anonFunc$_9(int,int) -> int{
+  bb0 {
+    %4 = x;
+    %5 = y;
+    %3 = + %4 %5;
+    %0 = %3;
+    return;
+  }
+}
+$anonFunc$_10(int) -> int{
+  bb0 {
+    %3 = x;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_11(int) -> int{
+  bb0 {
+    %3 = x;
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_12(int) -> {| int... |}{
+  bb0 {
+    %2 = ConstantLoad a
+    %3 = newMap {| int... |}{%2=x}
+    %0 = %3;
+    return;
+  }
+}
+$anonFunc$_13(int) -> {| int... |}{
+  bb0 {
+    %2 = ConstantLoad a
+    %3 = newMap {| int... |}{%2=x}
+    %0 = %3;
+    return;
+  }
+}
+$anonFunc$_14(int) -> {| int... |}{
+  bb0 {
+    %2 = ConstantLoad 1
+    %3 = == i %2;
+    %3 ? bb4 : bb3;
+  }
+  bb1 {
+    %6 = newMap {| int... |}{}
+    %0 = %6;
+    return;
+  }
+  bb2 {
+    PushScopeFrame 2
+    %0 = ConstantLoad a
+    %1 = newMap {| int... |}{%0=(1, i)}
+    (1, %0) = %1;
+    PopScopeFrame
+    return;
+  }
+  bb3 {
+    GOTO bb1;
+  }
+  bb4 {
+    %5 = (1, none) is nil
+    %5 ? bb5 : bb6;
+  }
+  bb5 {
+    %4 = (1, b);
+    GOTO bb7;
+  }
+  bb6 {
+    %4 = (1, none);
+    GOTO bb7;
+  }
+  bb7 {
+    %4 ? bb2 : bb3;
+  }
+}
+$anonFunc$_15(int) -> int:Signed32{
+  bb0 {
+    %4 = i;
+    %5 = ConstantLoad 0
+    %6 = %5;
+    %3 = < %4 %6;
+    %3 ? bb1 : bb2;
+  }
+  bb1 {
+    %7 = ConstantLoad 1
+    %2 = %7;
+    GOTO bb3;
+  }
+  bb2 {
+    %8 = ConstantLoad 7
+    %2 = %8;
+    GOTO bb3;
+  }
+  bb3 {
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_16(int) -> int{
+  bb0 {
+    %2 = ConstantLoad RSA
+    %3 = == (1, s) %2;
+    %3 ? bb2 : bb3;
+  }
+  bb1 {
+    %5 = i;
+    %6 = ConstantLoad 3
+    %7 = %6;
+    %4 = + %5 %7;
+    %0 = %4;
+    return;
+  }
+  bb2 {
+    PushScopeFrame 1
+    %0 = ConstantLoad 5
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb3 {
+    GOTO bb1;
+  }
+}
+$anonFunc$_17(int) -> {| int... |}{
+  bb0 {
+    %2 = ConstantLoad a
+    %3 = newMap {| int... |}{%2=i}
+    %0 = %3;
+    return;
+  }
+}

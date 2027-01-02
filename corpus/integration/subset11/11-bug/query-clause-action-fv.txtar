@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: an action in this clause is not yet supported
+  --> query-clause-action-fv.bal:23:29
+   |
+23 |     int[] _ = from int i in c->nums() // @error future: an action in a clause
+   |                             ^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: an action in this clause is not yet supported
+  --> query-clause-action-fv.bal:26:23
+   |
+26 |         join int j in c->nums() on i equals j // @error future: an action in a clause
+   |                       ^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: an action in this clause is not yet supported
+  --> query-clause-action-fv.bal:29:17
+   |
+29 |         collect c->nums(); // @error future: an action in a clause
+   |                 ^^^^^^^^^

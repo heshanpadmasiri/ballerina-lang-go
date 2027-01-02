@@ -316,6 +316,7 @@ type ballerinaParser struct {
 	documentationParser *documentationParser
 	// openConditionals has the offset of the `?` of each conditional expression whose `:` is still to come.
 	openConditionals []int
+	matchGuard       matchGuard
 }
 
 func newBallerinaParserFromTokenReader(tokenReader *tokenReader) ballerinaParser {
@@ -326,6 +327,7 @@ func newBallerinaParserFromTokenReader(tokenReader *tokenReader) ballerinaParser
 		builder:              tokenReader.builder,
 		ctx:                  tokenReader.ctx,
 		location:             tokenReader.location,
+		matchGuard:           matchGuard{start: -1},
 	}
 	this.errorHandler = newBallerinaParserErrorHandlerFromTokenReader(this.tokenReader)
 	return this
@@ -4590,7 +4592,12 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 		default:
 			operator = b.parseBinaryOperator()
 		}
-		rhsExpr := b.parseExpressionWithPrecedence(nextOperatorPrecedence, isRhsExpr, false)
+		var rhsExpr build.TransientNode
+		if nextTokenKind == cst.ELVIS_TOKEN {
+			rhsExpr = b.parseConditionalOperand(nextOperatorPrecedence, isRhsExpr)
+		} else {
+			rhsExpr = b.parseExpressionWithPrecedence(nextOperatorPrecedence, isRhsExpr, false)
+		}
 		newLhsExpr = b.builder.CreateBinaryExpressionNode(cst.BINARY_EXPRESSION, lhsExpr, operator,
 			rhsExpr)
 	}
@@ -8888,7 +8895,7 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 	case cst.SELECT_KEYWORD:
 		return b.parseSelectClause(isRhsExpr, allowActions)
 	case cst.JOIN_KEYWORD, cst.OUTER_KEYWORD:
-		return b.parseJoinClause(isRhsExpr)
+		return b.parseJoinClause(isRhsExpr, allowActions)
 	case cst.ORDER_KEYWORD,
 		cst.ASCENDING_KEYWORD,
 		cst.DESCENDING_KEYWORD:
@@ -8902,7 +8909,7 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 		return build.TransientNode{}
 	default:
 		if isKeywordMatch(b.builder, cst.COLLECT_KEYWORD, nextToken) {
-			return b.parseCollectClause(isRhsExpr)
+			return b.parseCollectClause(isRhsExpr, allowActions)
 		}
 		if isKeywordMatch(b.builder, cst.GROUP_KEYWORD, nextToken) {
 			return b.parseGroupByClause(isRhsExpr)
@@ -8912,10 +8919,10 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 	}
 }
 
-func (b *ballerinaParser) parseCollectClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseCollectClause(isRhsExpr bool, allowActions bool) build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_COLLECT_CLAUSE)
 	collectKeyword := b.parseCollectKeyword()
-	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
+	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
 	b.endContext()
 	return b.builder.CreateCollectClauseNode(collectKeyword, expression)
 }
@@ -9243,9 +9250,17 @@ func (b *ballerinaParser) parseGroupingKey(isRhsExpr bool) build.TransientNode {
 	return b.parseGroupingKey(isRhsExpr)
 }
 
+// isPossibleGroupingKeyVarDeclaration tells if the next token, a name, starts the type of a variable and is not a key.
 func (b *ballerinaParser) isPossibleGroupingKeyVarDeclaration() bool {
-	nextNextTokenKind := b.getNextNextToken().Kind()
-	return ((nextNextTokenKind == cst.EQUAL_TOKEN) || ((nextNextTokenKind == cst.IDENTIFIER_TOKEN) && (b.peekN(3).Kind() == cst.EQUAL_TOKEN)))
+	switch b.getNextNextToken().Kind() {
+	case cst.EQUAL_TOKEN, cst.COLON_TOKEN, cst.QUESTION_MARK_TOKEN, cst.OPEN_BRACKET_TOKEN, cst.PIPE_TOKEN,
+		cst.BITWISE_AND_TOKEN:
+		return true
+	case cst.IDENTIFIER_TOKEN:
+		return b.peekN(3).Kind() == cst.EQUAL_TOKEN
+	default:
+		return false
+	}
 }
 
 func (b *ballerinaParser) parseOrderKey(isRhsExpr bool) build.TransientNode {
@@ -9308,7 +9323,7 @@ func (b *ballerinaParser) parseLimitClause(isRhsExpr bool) build.TransientNode {
 	return b.builder.CreateLimitClauseNode(limitKeyword, expr)
 }
 
-func (b *ballerinaParser) parseJoinClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseJoinClause(isRhsExpr bool, allowActions bool) build.TransientNode {
 	b.startContext(common.PARSER_RULE_CONTEXT_JOIN_CLAUSE)
 	var outerKeyword build.TransientNode
 	nextToken := b.peek()
@@ -9320,7 +9335,7 @@ func (b *ballerinaParser) parseJoinClause(isRhsExpr bool) build.TransientNode {
 	joinKeyword := b.parseJoinKeyword()
 	typedBindingPattern := b.parseTypedBindingPatternWithContext(common.PARSER_RULE_CONTEXT_JOIN_CLAUSE)
 	inKeyword := b.parseInKeyword()
-	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
+	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
 	b.endContext()
 	onCondition := b.parseOnClause(isRhsExpr)
 	return b.builder.CreateJoinClauseNode(outerKeyword, joinKeyword, typedBindingPattern, inKeyword, expression,
@@ -9765,6 +9780,10 @@ func (b *ballerinaParser) isEndOfWaitFutureExprList(nextTokenKind cst.SyntaxKind
 
 func (b *ballerinaParser) parseWaitFutureExpr() build.TransientNode {
 	waitFutureExpr := b.parseExpressionWithPrecedence(operatorPrecedenceBitwiseOr, true, true)
+	if b.peek().Kind() != cst.PIPE_TOKEN {
+		// An operator with a lower precedence than the `|` between the operands of wait, as in `wait c ? f : g`.
+		waitFutureExpr = b.parseExpressionRhsInner(operatorPrecedenceAnonFuncOrLet, waitFutureExpr, true, true, false)
+	}
 	if waitFutureExpr.Kind() == cst.MAPPING_CONSTRUCTOR {
 		waitFutureExpr = b.builder.AddDiagnostic(waitFutureExpr, &common.ERROR_MAPPING_CONSTRUCTOR_EXPR_AS_A_WAIT_EXPR)
 	} else if b.isAction(waitFutureExpr) {
@@ -9921,7 +9940,7 @@ func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode
 	b.startContext(common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION)
 	b.openConditionals = append(b.openConditionals, b.builder.TextRange(b.peek()).StartOffset)
 	questionMark := b.parseQuestionMark()
-	middleExpr := b.parseExpressionWithPrecedence(operatorPrecedenceAnonFuncOrLet, true, false)
+	middleExpr := b.parseConditionalOperand(operatorPrecedenceAnonFuncOrLet, true)
 	if b.peek().Kind() != cst.COLON_TOKEN {
 		if middleExpr.Kind() == cst.CONDITIONAL_EXPRESSION {
 			innerConditionalExpr := middleExpr
@@ -9955,6 +9974,20 @@ func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode
 		}
 	}
 	return b.parseConditionalExprRhs(lhsExpr, questionMark, middleExpr)
+}
+
+// parseConditionalOperand parses an operand after `?`, `:` or `?:`. It can be an anonymous function without types, such as
+// `x => x + 1`, although `=>` has a lower precedence: in `c ? x => x + 1 : f` no operator can take the `x` from it.
+func (b *ballerinaParser) parseConditionalOperand(precedenceLevel operatorPrecedence, isRhsExpr bool) build.TransientNode {
+	expr := b.parseTerminalExpression(isRhsExpr, false)
+	if arrow := b.peek(); arrow.Kind() == cst.RIGHT_DOUBLE_ARROW_TOKEN && !b.isMatchGuardEnd(arrow) {
+		switch expr.Kind() {
+		case cst.SIMPLE_NAME_REFERENCE, cst.BRACED_EXPRESSION, cst.NIL_LITERAL:
+			expr = b.parseImplicitAnonFuncWithParams(expr, isRhsExpr)
+		default:
+		}
+	}
+	return b.parseExpressionRhsInner(precedenceLevel, expr, isRhsExpr, false, false)
 }
 
 func (b *ballerinaParser) endConditional() {
@@ -9991,7 +10024,7 @@ func (b *ballerinaParser) generateConditionalExprForLeftMost(lhsExpr build.Trans
 func (b *ballerinaParser) parseConditionalExprRhs(lhsExpr build.TransientNode, questionMark build.TransientNode, middleExpr build.TransientNode) build.TransientNode {
 	colon := b.parseColon()
 	b.endConditional()
-	endExpr := b.parseExpressionWithPrecedence(operatorPrecedenceAnonFuncOrLet, true, false)
+	endExpr := b.parseConditionalOperand(operatorPrecedenceAnonFuncOrLet, true)
 	return b.builder.CreateConditionalExpressionNode(lhsExpr, questionMark, middleExpr, colon, endExpr)
 }
 
@@ -10667,13 +10700,85 @@ func (b *ballerinaParser) parseMatchGuard() build.TransientNode {
 	switch nextToken.Kind() {
 	case cst.IF_KEYWORD:
 		ifKeyword := b.parseIfKeyword()
+		outerGuard := b.matchGuard
+		b.matchGuard = matchGuard{start: b.builder.TextRange(b.peek()).StartOffset}
 		expr := b.parseExpressionWithMatchGuard(defaultOpPrecedence, true, false, true)
+		b.matchGuard = outerGuard
 		return b.builder.CreateMatchGuardNode(ifKeyword, expr)
 	case cst.RIGHT_DOUBLE_ARROW_TOKEN:
 		return build.TransientNode{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_OPTIONAL_MATCH_GUARD)
 		return b.parseMatchGuard()
+	}
+}
+
+// matchGuard is the match guard that is being parsed.
+type matchGuard struct {
+	// start is the offset of its expression, or -1 outside of a guard.
+	start int
+	// end is the offset of the `=>` after it. It is 0 until isMatchGuardEnd needs it.
+	end int
+}
+
+// isMatchGuardEnd tells if arrow, a `=>`, is the one after the match guard and not that of an anonymous function in it.
+func (b *ballerinaParser) isMatchGuardEnd(arrow build.TransientNode) bool {
+	if b.matchGuard.start < 0 {
+		return false
+	}
+	if b.matchGuard.end == 0 {
+		b.matchGuard.end = matchGuardEnd(b.builder.Source(), b.matchGuard.start)
+	}
+	return b.builder.TextRange(arrow).StartOffset == b.matchGuard.end
+}
+
+// matchGuardEnd returns the offset of the `=>` after the match guard that starts at pos: the first one with a `{` after
+// it, which is that of the next clause if the body of this one is missing. Without such a `{` it is the last `=>` in
+// the statement, or -1 if there is none. A `(`, `[`, `)` or `]` without its counterpart is skipped.
+//
+// The `=>` of `function () returns map<int> => {a: 1} : c` is not the end, which the token after the mapping tells.
+func matchGuardEnd(src string, pos int) int {
+	last := -1
+	for {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, start)
+		if closed, ok := afterOpeningBracket(src, start, token); ok {
+			pos = closed
+			continue
+		}
+		switch token {
+		case sourceClose:
+			if src[start] != ')' && src[start] != ']' {
+				return last
+			}
+		case sourceOpenBrace, sourceSemicolon, sourceEOF:
+			return last
+		case sourceOperator:
+			if src[start:next] != "=>" {
+				break
+			}
+			last = start
+			if body, _ := sourceTokenAt(src, next); body == sourceOpenBrace && !isMappingBody(src, skipMinutiae(src, next)) {
+				return last
+			}
+		default:
+		}
+		pos = next
+	}
+}
+
+// isMappingBody tells if the braces at pos, after a `=>`, are a mapping in the middle of an expression. After the body
+// of a match clause comes the next pattern, which can start with a sign but with no other operator.
+func isMappingBody(src string, pos int) bool {
+	next, ok := afterBracket(src, pos)
+	if !ok {
+		return false
+	}
+	switch byteAt(src, skipMinutiae(src, next)) {
+	case '+', '-':
+		return false
+	default:
+		return isMappingInCondition(src, pos)
 	}
 }
 

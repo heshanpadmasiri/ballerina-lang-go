@@ -53,7 +53,15 @@ func (b *ballerinaParser) isConditionalColon(prefix build.TransientNode) bool {
 		return isInSameBrackets(b.builder.Source(), open, b.builder.TextRange(colon).StartOffset)
 	}
 	switch b.peekN(2).Kind() {
-	case cst.IDENTIFIER_TOKEN, cst.COLON_TOKEN:
+	case cst.IDENTIFIER_TOKEN:
+		// `c ? a:x => x`: a qualified name cannot be the parameter of an anonymous function. Deeper in the operand
+		// it can be a return type or a match pattern before a `=>`.
+		if b.errorHandler.GetParentContext() != common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION {
+			return false
+		}
+		next := b.peekN(3)
+		return next.Kind() == cst.RIGHT_DOUBLE_ARROW_TOKEN && !b.isMatchGuardEnd(next)
+	case cst.COLON_TOKEN:
 		return false
 	case cst.MAP_KEYWORD:
 		return b.peekN(3).Kind() == cst.LT_TOKEN

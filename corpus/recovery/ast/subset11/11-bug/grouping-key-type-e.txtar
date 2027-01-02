@@ -1,0 +1,106 @@
+-- grouping-key-type-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+function f(int[] xs) {
+    _ = from int i in xs
+        group by m: k = i // @error
+        select k;
+    _ = from int i in xs
+        group by T[ k = i // @error
+        select k;
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 25:1) f (position 17:10 17:11) (
+    (variable (position 17:12 17:20) xs (position 17:18 17:20) (type
+      (array-type (position 17:12 17:18)
+        (value-type (position 17:12 17:15) int) dimensions: 1 ([]))))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:22 25:1)
+      (assignment (position 18:1 21:1)
+        (wildcard-binding-pattern (position 18:1 18:7))
+        (query-expr (position 18:9 20:17)
+          (from-clause (position 18:9 19:1)
+            (var-def (position 18:14 18:20)
+              (variable (position 18:14 18:20) i (position 18:18 18:20) (type
+                (value-type (position 18:14 18:18) int))))
+            (simple-var-ref (position 18:23 19:1) xs (position 18:23 19:1)))
+          (group-by-clause (position 19:1 20:1)
+            (grouping-key (position 19:18 20:1)
+              (var-def (position 19:18 20:1)
+                (variable (position 19:18 20:1) (bad-identifier) (position 19:23 19:23) (type
+                  (bad-type qualified-reference (position 19:18 19:23) (tokens (":" 19:19 19:20)))) (expr
+                  (simple-var-ref (position 19:25 20:1) i (position 19:25 20:1)))))))
+          (select-clause (position 20:1 20:17)
+            (simple-var-ref (position 20:16 20:17) k (position 20:16 20:17)))))
+      (assignment (position 21:1 24:1)
+        (wildcard-binding-pattern (position 21:1 21:7))
+        (query-expr (position 21:9 23:17)
+          (from-clause (position 21:9 22:1)
+            (var-def (position 21:14 21:20)
+              (variable (position 21:14 21:20) i (position 21:18 21:20) (type
+                (value-type (position 21:14 21:18) int))))
+            (simple-var-ref (position 21:23 22:1) xs (position 21:23 22:1)))
+          (group-by-clause (position 22:1 23:1)
+            (grouping-key (position 22:18 23:1)
+              (var-def (position 22:18 23:1)
+                (variable (position 22:18 23:1) (bad-identifier) (position 22:23 22:23) (type
+                  (array-type (position 22:18 22:23)
+                    (user-defined-type (position 22:18 22:19) T (position 22:18 22:19)) dimensions: 1 ([
+                    (simple-var-ref (position 22:21 22:23) k (position 22:21 22:23))]))) (expr
+                  (simple-var-ref (position 22:25 23:1) i (position 22:25 23:1)))))))
+          (select-clause (position 23:1 23:17)
+            (simple-var-ref (position 23:16 23:17) k (position 23:16 23:17))))))))
+-- stderr --
+error[SYNTAX_ERROR]: intervening whitespaces are not allowed
+  --> grouping-key-type-e.bal:19:19
+   |
+19 |         group by m: k = i // @error
+   |                   ^^
+
+error[SYNTAX_ERROR]: missing close bracket token
+  --> grouping-key-type-e.bal:22:23
+   |
+22 |         group by T[ k = i // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> grouping-key-type-e.bal:19:23
+   |
+19 |         group by m: k = i // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> grouping-key-type-e.bal:22:23
+   |
+22 |         group by T[ k = i // @error
+   |
+-- trace --
+19:23 "=" at VARIABLE_NAME in BINDING_PATTERN_STARTING_IDENTIFIER < GROUP_BY_CLAUSE < QUERY_EXPRESSION < ASSIGNMENT_STMT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+22:23 "=" at CLOSE_BRACKET in ARRAY_TYPE_DESCRIPTOR < TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY < GROUP_BY_CLAUSE < QUERY_EXPRESSION
+  2 matched: insert CLOSE_BRACKET
+  1 matched, 1 removed: remove
+  => insert CLOSE_BRACKET
+22:23 "=" at VARIABLE_NAME in BINDING_PATTERN_STARTING_IDENTIFIER < GROUP_BY_CLAUSE < QUERY_EXPRESSION < ASSIGNMENT_STMT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
