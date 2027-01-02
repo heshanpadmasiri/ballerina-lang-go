@@ -18,6 +18,7 @@ package projects
 
 import (
 	"fmt"
+	"runtime/debug"
 	"slices"
 	"sync"
 
@@ -214,17 +215,33 @@ func (c *PackageCompilation) compileModulesInternal() {
 	c.diagnosticResult = NewDiagnosticResult(allDiagnostics)
 }
 
+// ModulePanic is the value a compilation panics with when compiling one of its modules panicked. The module is
+// compiled on another goroutine, so the stack of the panic that reaches the caller does not show where it happened;
+// Stack does.
+type ModulePanic struct {
+	// Value is the module's own panic value.
+	Value any
+	// Stack is the stack of the goroutine that panicked, taken while the panicking frames were still live.
+	Stack []byte
+}
+
+// Error returns the message of the module's own panic value.
+func (p *ModulePanic) Error() string {
+	return fmt.Sprint(p.Value)
+}
+
 // runPerModule runs fn once per module, in parallel when concurrent is true. A panic in
-// one module doesn't stop the others; the first one is re-raised after all finish.
+// one module doesn't stop the others; the first one is re-raised as a *ModulePanic after all finish.
 func runPerModule(modules []*moduleContext, concurrent bool, fn func(*moduleContext)) {
 	var wg sync.WaitGroup
 	var panicsMu sync.Mutex
-	var panics []any
+	var panics []*ModulePanic
 	run := func(m *moduleContext) {
 		defer func() {
 			if r := recover(); r != nil {
+				modulePanic := &ModulePanic{Value: r, Stack: debug.Stack()}
 				panicsMu.Lock()
-				panics = append(panics, r)
+				panics = append(panics, modulePanic)
 				panicsMu.Unlock()
 			}
 		}()

@@ -31,7 +31,7 @@ LINT_MODULE_TARGETS := $(addprefix lint-module/,$(LINT_MODULES))
 TEST_RUNNER = .github/scripts/run_native_tests.py
 
 .PHONY: build vet lint lint-configs lint-walks lint-node-bases lint-func-usage lint-shallow lint-symbol-keys lint-corpus-names lint-langlib-deps lint-repo-policy force test test-coverage test-race check update-testdata update-fixture release install-hooks \
-	test-wasm test-wasm-corpus-light test-wasm-corpus-integration benchmark-corpus
+	test-wasm test-wasm-corpus-light test-wasm-corpus-integration benchmark-corpus fuzz
 
 force:
 
@@ -167,3 +167,8 @@ test-wasm-corpus-integration:
 
 benchmark-corpus:
 	go test -run='^$$' -bench=. -benchtime=1x -timeout 2h ./corpus
+
+# Fuzz the frontend with generated programs for FUZZTIME, or check the program of one seed: make fuzz SEED=<seed>
+FUZZTIME ?= 10m
+fuzz:
+	go test ./corpus -run='^TestFuzzFrontend$$' -v -count=1 -timeout=0 -fuzz-time=$(FUZZTIME) $(if $(SEED),-fuzz-seed=$(SEED))
