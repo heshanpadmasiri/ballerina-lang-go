@@ -1,0 +1,49 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (function (position 19:1 32:2) main (position 19:17 19:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 19:24 32:2)
+      (var-def (position 20:5 20:47)
+        (variable (position 20:5 20:47) x (position 20:9 20:10) (type
+          (value-type (position 20:5 20:8) xml)) (expr
+          (xml-element-literal (position 20:18 20:45) r
+            (xml-sequence-literal (position 20:18 20:45)
+              (xml-element-literal (position 20:21 20:29) a
+                (xml-text-literal (position 20:24 20:25) 1))
+              (xml-element-literal (position 20:29 20:33) b)
+              (xml-element-literal (position 20:33 20:41) a
+                (xml-text-literal (position 20:36 20:37) 2)))))))
+      (foreach (position 21:5 23:6)
+        (var-def (position 21:13 21:18)
+          (variable (position 21:13 21:18) e (position 21:17 21:18)))
+        (xml-step-expression (position 21:22 21:27)
+          (simple-var-ref (position 21:22 21:23) x (position 21:22 21:23))
+          (xml-step-element-children (position 21:23 21:27)
+            (xml-name-pattern-identifier a (position 21:25 21:26))))
+        (block-stmt (position 21:28 23:6)
+          (expression-stmt (position 22:9 22:23)
+            (invocation (position 22:9 22:22) io (position 22:9 22:11) println (position 22:12 22:19) (
+              (simple-var-ref (position 22:20 22:21) e (position 22:20 22:21)))))))
+      (if (position 26:5 28:6)
+        (type-test-expr is (position 26:8 26:28)
+          (xml-step-expression (position 26:8 26:13)
+            (simple-var-ref (position 26:8 26:9) x (position 26:8 26:9))
+            (xml-step-element-children (position 26:9 26:13)
+              (xml-name-pattern-identifier b (position 26:11 26:12))))
+          (user-defined-type (position 26:17 26:28) xml (position 26:17 26:20) Element (position 26:21 26:28)))
+        (block-stmt (position 26:29 28:6)
+          (expression-stmt (position 27:9 27:29)
+            (invocation (position 27:9 27:28) io (position 27:9 27:11) println (position 27:12 27:19) (
+              (literal (position 27:20 27:27) one b))))) ())
+      (block-stmt (position 29:5 32:2)
+        (while (position 29:5 31:6)
+          (binary-expr (position 29:11 29:21) ==
+            (simple-var-ref (position 29:11 29:12) x (position 29:11 29:12))
+            (xml-step-expression (position 29:16 29:21)
+              (simple-var-ref (position 29:16 29:17) x (position 29:16 29:17))
+              (xml-step-element-children (position 29:17 29:21)
+                (xml-name-pattern-identifier a (position 29:19 29:20)))))
+          (block-stmt (position 29:22 31:6)
+            (break (position 30:9 30:15))))))))
