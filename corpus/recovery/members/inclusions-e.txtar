@@ -166,3 +166,4 @@ error[SEMANTIC_ERROR]: undefined member 'missingClassReadValue'
    |
 29 |     function read() returns int => self.inheritedValue + self.missingClassReadValue; // @error
    |                                                               ^^^^^^^^^^^^^^^^^^^^^
+-- trace --

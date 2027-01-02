@@ -135,3 +135,4 @@ fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
    |
 26 |     string:RegExp c = re `a${s}c`; // @error
    |                       ^^^^^^^^^^^
+-- trace --

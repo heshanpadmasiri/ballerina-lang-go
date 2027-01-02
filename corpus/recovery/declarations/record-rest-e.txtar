@@ -60,3 +60,16 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 24 | |}; // @error missing semicolon is reported at the closing delimiter
    |
+-- trace --
+19:5 "..." at RECORD_FIELD_OR_RECORD_END in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  2 matched, 2 removed: RECORD_BODY_END
+  1 matched: RECORD_FIELD
+  => remove for RECORD_BODY_END
+19:8 ";" at RECORD_FIELD_OR_RECORD_END in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched, 1 removed: RECORD_BODY_END
+  2 matched: RECORD_FIELD
+  => remove for RECORD_BODY_END
+24:1 "|}" at SEMICOLON in RECORD_FIELD < RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION
+  3 matched: insert SEMICOLON
+  2 matched, 2 removed: remove
+  => insert SEMICOLON

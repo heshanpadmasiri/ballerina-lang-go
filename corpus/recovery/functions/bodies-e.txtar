@@ -196,3 +196,16 @@ error[SYNTAX_ERROR]: missing identifier
    |
 26 |     var block = function() returns int { int broken = ; return 1; }; // @error
    |
+-- trace --
+18:18 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+23:45 ";" at TERMINAL_EXPRESSION in FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+25:49 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+26:55 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < ANON_FUNC_EXPRESSION < VAR_DECL_STMT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

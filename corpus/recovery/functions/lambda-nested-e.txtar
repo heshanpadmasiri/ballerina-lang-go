@@ -116,3 +116,4 @@ error[SEMANTIC_ERROR]: Unknown symbol: missingNested
    |
 26 |                 consumeFunction(function() returns int => before + missingNested); // @error
    |                                                                    ^^^^^^^^^^^^^
+-- trace --

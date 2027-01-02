@@ -89,3 +89,4 @@ error[SEMANTIC_ERROR]: Unknown type: Unknown
    |
 26 |     Unknown unavailable; // @error
    |     ^^^^^^^^
+-- trace --

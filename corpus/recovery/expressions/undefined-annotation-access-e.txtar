@@ -45,3 +45,4 @@ error[SEMANTIC_ERROR]: Unknown annotation: missing
    |
 21 |     _ = t.@missing; // @error undefined annotation must not panic
    |         ^^^^^^^^^^
+-- trace --

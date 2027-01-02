@@ -149,3 +149,30 @@ fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
   |
 1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
   |
+-- trace --
+19:13 "=" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched, 1 removed: RE_KEYWORD
+  2 matched, 1 removed: 9 others
+  1 matched: 11 others
+  1 matched, 1 removed: XML_KEYWORD, STRING_KEYWORD, BASE16_KEYWORD, BASE64_KEYWORD, MAPPING_CONSTRUCTOR
+  0 matched: 6 others
+  => remove for RE_KEYWORD
+25:13 "=" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched, 1 removed: BRACED_EXPRESSION, LIST_CONSTRUCTOR, TEMPLATE_START, START_KEYWORD, WAIT_KEYWORD, TYPEOF_EXPRESSION, TRAP_KEYWORD, UNARY_EXPRESSION, CHECKING_KEYWORD, RE_KEYWORD
+  1 matched: 11 others
+  1 matched, 1 removed: XML_KEYWORD, STRING_KEYWORD, BASE16_KEYWORD, BASE64_KEYWORD, MAPPING_CONSTRUCTOR
+  0 matched: 6 others
+  => remove for BRACED_EXPRESSION (without inserting OPEN_PARENTHESIS first)
+30:13 "=" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched, 1 removed: BRACED_EXPRESSION, LIST_CONSTRUCTOR, TEMPLATE_START, START_KEYWORD, WAIT_KEYWORD, TYPEOF_EXPRESSION, TRAP_KEYWORD, UNARY_EXPRESSION, CHECKING_KEYWORD, RE_KEYWORD
+  1 matched: 11 others
+  1 matched, 1 removed: XML_KEYWORD, STRING_KEYWORD, BASE16_KEYWORD, BASE64_KEYWORD, MAPPING_CONSTRUCTOR
+  0 matched: 6 others
+  => remove for BRACED_EXPRESSION (without inserting OPEN_PARENTHESIS first)
+35:13 "=" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched, 1 removed: RE_KEYWORD
+  2 matched, 1 removed: 9 others
+  1 matched: 11 others
+  1 matched, 1 removed: XML_KEYWORD, STRING_KEYWORD, BASE16_KEYWORD, BASE64_KEYWORD, MAPPING_CONSTRUCTOR
+  0 matched: 6 others
+  => remove for RE_KEYWORD

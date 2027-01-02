@@ -40,3 +40,4 @@ error[SYNTAX_ERROR]: '_' is a keyword, and may not be used as an identifier
    |
 19 |     function _() {} // @error
    |              ^
+-- trace --

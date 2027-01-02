@@ -46,3 +46,18 @@ fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
    |
 18 |     string:RegExp r = re `a${ { x: string `q` } }b`; // @error
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+-- trace --
+18:46 " } }b" at EXPRESSION_RHS in MAPPING_CONSTRUCTOR < INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK
+  1 matched, 1 removed: CLOSE_BRACE, COMMA, BINARY_OPERATOR, CONDITIONAL_EXPRESSION, XML_NAVIGATE_EXPR, MEMBER_ACCESS_KEY_EXPR
+  0 matched: DOT, ANNOT_CHAINING_TOKEN, OPTIONAL_CHAINING_TOKEN
+  => insert CLOSE_BRACE
+18:46 " } }b" at EXPRESSION_RHS in INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched, 1 removed: CLOSE_BRACE
+  1 matched, 1 removed: BINARY_OPERATOR, CONDITIONAL_EXPRESSION, XML_NAVIGATE_EXPR, MEMBER_ACCESS_KEY_EXPR, RIGHT_ARROW
+  0 matched: IS_KEYWORD, DOT, ANNOT_CHAINING_TOKEN, OPTIONAL_CHAINING_TOKEN, SYNC_SEND_TOKEN
+  => remove for CLOSE_BRACE (without inserting CLOSE_BRACE first)
+18:51 "`" at EXPRESSION_RHS in INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: CLOSE_BRACE
+  2 matched: XML_NAVIGATE_EXPR
+  1 matched: 9 others
+  => insert CLOSE_BRACE

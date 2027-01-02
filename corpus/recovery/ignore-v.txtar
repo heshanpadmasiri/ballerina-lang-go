@@ -43,3 +43,4 @@ function valid() {}
       (value-type (position <built-in>) null)))
     (block-function-body (position 22:18 23:1))))
 -- stderr --
+-- trace --

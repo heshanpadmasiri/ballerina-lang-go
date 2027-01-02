@@ -30,3 +30,7 @@ error[SYNTAX_ERROR]: only type reference allowed as type inclusions
    |
 18 |     *distinct; // @error
    |      ^^^^^^^^
+-- trace --
+18:14 ";" at TYPE_DESCRIPTOR in TYPE_REFERENCE_IN_TYPE_INCLUSION < TYPE_REFERENCE_IN_TYPE_INCLUSION < OBJECT_TYPE_MEMBER < OBJECT_TYPE_DESCRIPTOR
+  3 matched: SIMPLE_TYPE_DESC_IDENTIFIER
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER

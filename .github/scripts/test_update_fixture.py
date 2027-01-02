@@ -49,7 +49,7 @@ class SelectTest(unittest.TestCase):
             ("corpus/lib/subset1/io-v.bal", ["TestLibIntegration"], "lib/subset1/io-v.bal"),
             ("corpus/project/a-e", ["TestProjectIntegration"], "a-e"),
             ("corpus/workspace/a-v", ["TestWorkspaceIntegration"], "a-v"),
-            ("corpus/recovery/ast/a-e.txtar", ["TestRecovery"], "ast/a-e"),
+            ("corpus/recovery/ast/a-e.txtar", ["TestRecovery", "TestRecoveryTraces"], "ast/a-e"),
         ):
             with self.subTest(fixture=fixture):
                 self.assertEqual(self.select(fixture), (drivers, name))
@@ -103,8 +103,9 @@ class ProblemsTest(unittest.TestCase):
 
 class DriversTest(unittest.TestCase):
     def test_drivers_exist(self):
-        corpus = ["TestIntegration", "TestLibIntegration", "TestRecovery", *update_fixture.PROJECT_DRIVERS.values()]
-        drivers = update_fixture.STAGE_DRIVERS | dict.fromkeys(corpus, update_fixture.CORPUS)
+        corpus = ["TestIntegration", "TestLibIntegration", *update_fixture.PROJECT_DRIVERS.values()]
+        drivers = update_fixture.STAGE_DRIVERS | update_fixture.RECOVERY_DRIVERS
+        drivers |= dict.fromkeys(corpus, update_fixture.CORPUS)
         for driver, package in drivers.items():
             with self.subTest(driver=driver):
                 sources = (update_fixture.ROOT / package).glob("*_test.go")

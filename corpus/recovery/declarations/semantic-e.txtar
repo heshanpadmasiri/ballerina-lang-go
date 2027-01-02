@@ -131,3 +131,4 @@ error[SYNTAX_ERROR]: var-declared module variable must have an initializer expre
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 20 | 
    |
+-- trace --

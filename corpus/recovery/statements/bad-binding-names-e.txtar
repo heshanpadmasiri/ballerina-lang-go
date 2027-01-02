@@ -38,3 +38,4 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
    |
 18 |     foreach int ' in [1] { // @error
    |                 ^^
+-- trace --

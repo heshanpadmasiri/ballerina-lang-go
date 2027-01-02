@@ -43,3 +43,11 @@ error[SYNTAX_ERROR]: missing identifier
    |
 18 | annotation on function; // @error
    |
+-- trace --
+17:14 "=" at VARIABLE_NAME in LISTENER_DECL < COMP_UNIT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+18:12 "on" at ANNOT_DECL_OPTIONAL_TYPE in ANNOTATION_DECL < COMP_UNIT
+  3 matched: ANNOTATION_TAG
+  => insert ANNOTATION_TAG

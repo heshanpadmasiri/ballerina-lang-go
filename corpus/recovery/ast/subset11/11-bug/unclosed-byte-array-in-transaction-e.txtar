@@ -73,3 +73,11 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 20 |     check commit; // @error
    |
+-- trace --
+19:33 ";" at CLOSE_BRACE in MAPPING_CONSTRUCTOR < ANNOTATIONS < BLOCK_STMT < TRANSACTION_STMT
+  2 matched: insert CLOSE_BRACE
+  2 matched, 1 removed: remove
+  => insert CLOSE_BRACE
+20:5 "check" at EXPRESSION_RHS in EXPRESSION_STATEMENT < BLOCK_STMT < TRANSACTION_STMT < FUNC_BODY_BLOCK
+  3 matched: SEMICOLON
+  => insert SEMICOLON

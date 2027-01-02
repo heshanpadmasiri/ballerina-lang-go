@@ -77,3 +77,4 @@ error[SEMANTIC_ERROR]: unused variable 'unresolved'
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 18 | function independent() returns int {
    |
+-- trace --

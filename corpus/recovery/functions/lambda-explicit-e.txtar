@@ -133,3 +133,4 @@ error[SEMANTIC_ERROR]: Unknown symbol: missingBlock
    |
 27 |             consume(missingBlock); // @error
    |                     ^^^^^^^^^^^^
+-- trace --

@@ -61,3 +61,12 @@ error[SYNTAX_ERROR]: missing bitwise xor token
    |
 22 |     int e2 = a ^ b c; // @error
    |
+-- trace --
+21:20 "c" at VARIABLE_REF_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BINARY_OPERATOR
+  3 matched, 1 removed: SEMICOLON
+  => insert BINARY_OPERATOR
+22:20 "c" at VARIABLE_REF_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BINARY_OPERATOR
+  3 matched, 1 removed: SEMICOLON
+  => insert BINARY_OPERATOR

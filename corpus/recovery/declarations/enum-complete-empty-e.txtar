@@ -59,3 +59,4 @@ error[SYNTAX_ERROR]: missing enum member
    | ^^^^^^^^^^^^^^^^^^^^^^^
 18 | 
    |
+-- trace --

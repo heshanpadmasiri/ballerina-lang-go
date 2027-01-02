@@ -37,3 +37,6 @@ error[SYNTAX_ERROR]: missing close brace token
    |
 18 | // @error
    |
+-- trace --
+19:1 end of file at ENUM_MEMBER_RHS in ENUM_MEMBER_LIST < MODULE_ENUM_DECLARATION < COMP_UNIT
+  => insert CLOSE_BRACE (not searched)

@@ -131,7 +131,8 @@ update-testdata:
 	while IFS= read -r dir; do \
 		case "$$dir" in */compiler-tools/*) continue ;; esac; \
 		(cd "$$dir" && go test ./... -update) || true; \
-	done < <($(LIST_WORKSPACE_MODULES))
+	done < <($(LIST_WORKSPACE_MODULES)); \
+	go test -tags debug ./parser -run TestRecoveryTraces -update || true
 
 # Regenerate and verify the goldens of one corpus fixture: make update-fixture F=<path to fixture>
 # The recipe reads F from the environment so the shell never parses the path.

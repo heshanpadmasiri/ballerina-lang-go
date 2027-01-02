@@ -51,3 +51,4 @@ error[SEMANTIC_ERROR]: resource methods are only allowed in client or service cl
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 19 |     function surviving(int value) returns int => value;
    |
+-- trace --

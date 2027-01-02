@@ -1665,3 +1665,4 @@ error[SEMANTIC_ERROR]: unused variable 'value'
    |     ^^^^^^^^^^^^^^^^^
 95 |     int bad = 1 + "bad"; // @error
    |
+-- trace --

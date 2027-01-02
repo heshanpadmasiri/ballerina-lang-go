@@ -77,6 +77,7 @@ After an intentional change that affects many fixtures, refresh all of their gol
 
 ```bash
 go test ./nodebuilder ./semantics/internal/cfg ./desugar ./birgen ./corpus -update
+go test -tags debug ./parser -run TestRecoveryTraces -update
 ```
 
 Some of these tests fail whenever they write a golden, so rerun the command without `-update` to check the result. Then review `git diff` and `git status --short`, and revert any change you did not intend.

@@ -197,3 +197,19 @@ error[SYNTAX_ERROR]: missing identifier
    |
 22 | function defaults(int x = ) {} // @error
    |
+-- trace --
+20:22 ")" at AFTER_PARAMETER_TYPE in REQUIRED_PARAM < PARAM_LIST < FUNC_DEF < COMP_UNIT
+  3 matched: VARIABLE_NAME
+  => insert VARIABLE_NAME
+22:27 ")" at EXPR_START_OR_INFERRED_TYPEDESC_DEFAULT_START in DEFAULTABLE_PARAM < PARAM_LIST < FUNC_DEF < COMP_UNIT
+  3 matched: EXPRESSION
+  => insert BASIC_LITERAL for EXPRESSION
+25:8 "public" at TOP_LEVEL_NODE_WITHOUT_MODIFIER in COMP_UNIT
+  3 matched, 1 removed: FUNC_DEF
+  2 matched: MODULE_VAR_DECL
+  2 matched, 1 removed: LISTENER_DECL, CONSTANT_DECL, ANNOTATION_DECL
+  1 matched: MODULE_CLASS_DEFINITION, SERVICE_DECL, XML_NAMESPACE_DECLARATION, IMPORT_DECL
+  1 matched, 1 removed: MODULE_TYPE_DEFINITION
+  1 matched, 2 removed: MODULE_ENUM_DECLARATION
+  0 matched: EOF
+  => remove for FUNC_DEF

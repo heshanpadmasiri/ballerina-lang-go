@@ -54,5 +54,6 @@ error[SYNTAX_ERROR]: '_' is a keyword, and may not be used as an identifier
    |
 19 |     int? x = value?.mod:_; // @error
    |                         ^
+-- trace --
 -- diagnostic-counts --
 1 '_' is a keyword, and may not be used as an identifier

@@ -157,5 +157,27 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 41 |     return s + g(z); // @error
    |
+-- trace --
+36:5 "obj" at EXPRESSION_RHS in AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: SEMICOLON
+  => insert SEMICOLON
+37:5 "int" at EXPR_STMT_RHS in AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: SEMICOLON
+  => insert SEMICOLON
+38:5 "string" at SEMICOLON in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert SEMICOLON
+  2 matched, 1 removed: remove
+  => insert SEMICOLON
+39:5 "int" at SEMICOLON in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert SEMICOLON
+  2 matched, 1 removed: remove
+  => insert SEMICOLON
+40:5 "int" at SEMICOLON in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert SEMICOLON
+  2 matched, 1 removed: remove
+  => insert SEMICOLON
+41:5 "return" at VARIABLE_REF_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: SEMICOLON
+  => insert SEMICOLON
 -- diagnostic-counts --
 6 missing semicolon token

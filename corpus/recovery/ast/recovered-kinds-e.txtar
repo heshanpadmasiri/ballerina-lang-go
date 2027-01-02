@@ -183,3 +183,44 @@ fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
    |
 35 |     int x = a ->> b; // @error
    |             ^^^^^^^
+-- trace --
+17:18 ";" at IMPORT_MODULE_NAME in IMPORT_DECL < COMP_UNIT
+  3 matched: insert IMPORT_MODULE_NAME
+  1 matched, 1 removed: remove
+  => insert IMPORT_MODULE_NAME
+18:11 "=" at VARIABLE_NAME in CONSTANT_DECL < COMP_UNIT
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME
+19:23 ";" at TERMINAL_EXPRESSION in LISTENER_DECL < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+20:19 ";" at ANNOTATION_TAG in ANNOTATION_DECL < COMP_UNIT
+  3 matched: insert ANNOTATION_TAG
+  1 matched, 1 removed: remove
+  => insert ANNOTATION_TAG
+21:24 ";" at NAMESPACE_PREFIX in XML_NAMESPACE_DECLARATION < COMP_UNIT
+  3 matched: insert NAMESPACE_PREFIX
+  1 matched, 1 removed: remove
+  => insert NAMESPACE_PREFIX
+25:6 ";" at TYPE_DESCRIPTOR in TYPE_REFERENCE_IN_TYPE_INCLUSION < CLASS_MEMBER < MODULE_CLASS_DEFINITION < COMP_UNIT
+  3 matched: SIMPLE_TYPE_DESC_IDENTIFIER
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER
+26:39 "{" at TYPE_DESCRIPTOR in TYPE_DESC_IN_RETURN_TYPE_DESC < FUNC_DEF < CLASS_MEMBER < MODULE_CLASS_DEFINITION
+  3 matched: SIMPLE_TYPE_DESC_IDENTIFIER
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER
+29:29 ";" at CLOSE_PARENTHESIS in KEY_SPECIFIER < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert CLOSE_PARENTHESIS
+  1 matched, 1 removed: remove
+  => insert CLOSE_PARENTHESIS
+34:12 ")" at TERMINAL_EXPRESSION in ARG_LIST < AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+36:26 "]" at VAR_KEYWORD in REST_MATCH_PATTERN < LIST_MATCH_PATTERN < MATCH_PATTERN < MATCH_BODY
+  2 matched: insert VAR_KEYWORD
+  0 matched, 1 removed: remove
+  => insert VAR_KEYWORD
+36:26 "]" at VARIABLE_NAME in REST_MATCH_PATTERN < LIST_MATCH_PATTERN < MATCH_PATTERN < MATCH_BODY
+  3 matched: insert VARIABLE_NAME
+  1 matched, 1 removed: remove
+  => insert VARIABLE_NAME

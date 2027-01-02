@@ -206,6 +206,8 @@ type abstractParserErrorHandlerBase struct {
 	previousTokenIndex int
 	itterCount         int
 	budget             searchBudget
+	// trace records the decisions for RecoveryTrace. It is empty in a release build.
+	trace searchTrace
 	// searchStack holds the context stacks of the search: a sub-search works on a copy of its caller's
 	// stack, right above it.
 	searchStack []common.ParserRuleContext
@@ -348,18 +350,22 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 		m.itterCount = 0
 		m.previousTokenIndex = currentTokenIndex
 	}
+	m.trace.start(m.tokenReader, currentCtx, nextToken, m.ctxStack)
 	var fix *solution
 	if isCompletion && (m.itterCount < completionItterLimit) {
 		fix = m.getCompletion(currentCtx, nextToken)
+		m.trace.skipSearch()
 	} else if m.itterCount < resolutionItterLimit {
 		fix = m.getResolution(currentCtx, nextToken)
 	}
 	if fix == nil || fix.Action == actionRemove {
 		if endFix := m.endOfFileFix(currentCtx); endFix != nil {
 			fix = endFix
+			m.trace.keepEndOfFile()
 		}
 	}
 	if fix != nil {
+		m.trace.choose(fix)
 		chosen := *fix
 		chosen.next = nil
 		m.applyFix(&chosen)
@@ -377,7 +383,10 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 			debugcommon.DebugWriteLazy(debugcommon.DEBUG_ERROR_RECOVERY, func() string { return "fail safe reached" })
 		}
 	}
-	result = m.getFailSafeSolution(currentCtx, nextToken)
+	fix = m.getFailSafeSolution(currentCtx, nextToken)
+	m.trace.giveUp(m.itterCount >= resolutionItterLimit)
+	m.trace.choose(fix)
+	result = fix
 	m.logEnd("Recover", result, currentCtx, nextToken, isCompletion)
 	return result
 }
@@ -436,6 +445,7 @@ func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recovery
 	bestMatch.pushFix(firstFix)
 	if (secondFix.Action == actionRemove) && (secondFix.Depth == 1) {
 		bestMatch.solution = secondFix
+		m.trace.skipInsertion(firstFix)
 	}
 }
 
@@ -504,6 +514,7 @@ func (m *abstractParserErrorHandlerMethods) seekMatchStart(currentCtx common.Par
 				logRecoveredPanic("seekMatchStart", r)
 				bestMatch = m.newResult(lookaheadLimit - 1)
 				bestMatch.solution = m.newSolution(actionRemove, currentCtx, cst.SyntaxKind(0), currentCtx.String(), -1)
+				m.trace.endSearch(r, m.budget.steps > m.maxSteps)
 			}
 		}()
 		bestMatch = m.seekMatchInSubTree(currentCtx, 1, 0, true)
@@ -623,6 +634,7 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 		m.ctxStack = tempCtxStack
 		m.budget.nesting, m.needed = nesting, needed
 
+		m.trace.tryAlternative(nesting, rule, result)
 		if result == nil {
 			// What the abandoned search has used is lost.
 			m.stackUse = use
@@ -630,12 +642,14 @@ func (m *abstractParserErrorHandlerMethods) seekInAlternativesPaths(lookahead in
 			continue
 		}
 		if m.hasFoundBestAlternative(result) {
+			m.trace.takeAlternative(nesting, rule)
 			result = m.getFinalResult(currentMatches, result)
 			m.logEnd("seekInAlternativesPaths", result, lookahead, currentDepth, currentMatches, alternativeRules, isEntryPoint)
 			return result
 		}
 		if bestMatch == nil || isBetterMatch(result, bestMatch) {
 			bestMatch = result
+			m.trace.takeAlternative(nesting, rule)
 		}
 	}
 	if bestMatch == nil {
@@ -719,6 +733,7 @@ func (m *abstractParserErrorHandlerMethods) fixAndContinueCore(currentCtx common
 	deletionResult := m.seekMatchInSubTree(currentCtx, lookahead+1, currentDepth+1, false)
 	nextCtx := m.Self.GetNextRule(currentCtx, lookahead)
 	insertionResult := m.seekMatchInSubTree(nextCtx, lookahead, currentDepth+1, false)
+	m.trace.tryFixes(m.budget.nesting, currentCtx, insertionResult, deletionResult)
 	var action *solution
 
 	if (insertionResult.matches == 0) && (deletionResult.matches == 0) {

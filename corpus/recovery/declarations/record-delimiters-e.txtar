@@ -44,3 +44,18 @@ error[SYNTAX_ERROR]: invalid token
    |
 18 | type MissingCloseBar record {| int a; }; // @error
    |                                       ^
+-- trace --
+17:37 "|}" at CLOSE_BRACE in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  2 matched, 1 removed: insert CLOSE_BRACE, remove
+  => remove (without inserting CLOSE_BRACE first)
+17:39 ";" at CLOSE_BRACE in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert CLOSE_BRACE
+  1 matched, 1 removed: remove
+  => insert CLOSE_BRACE
+18:39 "}" at CLOSED_RECORD_BODY_END in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  2 matched, 1 removed: insert CLOSED_RECORD_BODY_END, remove
+  => remove (without inserting CLOSED_RECORD_BODY_END first)
+18:40 ";" at CLOSED_RECORD_BODY_END in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert CLOSED_RECORD_BODY_END
+  1 matched, 1 removed: remove
+  => insert CLOSED_RECORD_BODY_END

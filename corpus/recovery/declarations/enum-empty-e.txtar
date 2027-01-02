@@ -36,3 +36,6 @@ error[SYNTAX_ERROR]: missing expression
    |
 17 | enum Colour { G = } // @error
    |
+-- trace --
+17:19 "}" at TERMINAL_EXPRESSION in ENUM_MEMBER_LIST < MODULE_ENUM_DECLARATION < COMP_UNIT
+  => insert TERMINAL_EXPRESSION (not searched)

@@ -55,3 +55,8 @@ error[SYNTAX_ERROR]: missing identifier
    |
 17 | enum Colour { R, , B } // @error
    |
+-- trace --
+17:18 "," at ENUM_MEMBER_NAME in ENUM_MEMBER_LIST < MODULE_ENUM_DECLARATION < COMP_UNIT
+  3 matched: insert ENUM_MEMBER_NAME
+  3 matched, 1 removed: remove
+  => insert ENUM_MEMBER_NAME

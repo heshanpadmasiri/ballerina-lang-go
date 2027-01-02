@@ -46,6 +46,7 @@ STAGE_DRIVERS = {
     "TestBIRGeneration": "./birgen",
 }
 CORPUS = "./corpus"
+RECOVERY_DRIVERS = {"TestRecovery": CORPUS, "TestRecoveryTraces": "./parser"}
 PROJECT_DRIVERS = {
     "project": "TestProjectIntegration",
     "workspace": "TestWorkspaceIntegration",
@@ -69,7 +70,7 @@ def select(fixture, root=ROOT):
     kind, name = (parts[0], "/".join(parts[1:])) if len(parts) > 1 else ("", "")
 
     if kind == "recovery" and path.is_file() and path.suffix == ".txtar":
-        return {"TestRecovery": CORPUS}, name.removesuffix(".txtar")
+        return RECOVERY_DRIVERS, name.removesuffix(".txtar")
 
     if kind in ("bal", "lib") and path.is_file() and path.suffix == ".bal":
         outcome = OUTCOME_RE.search(path.stem)
@@ -99,7 +100,11 @@ def run_pattern(drivers, name):
 
 def go_test(drivers, name, *flags):
     """Runs the selection; returns the exit status, {test: final action} and the output."""
-    command = ["go", "test", "-json", "-count=1", "-run", run_pattern(drivers, name), *drivers.values(), *flags]
+    if "TestRecoveryTraces" in drivers:
+        # Only debug builds record traces. Both drivers write the same file, so they must not run at once.
+        flags = ("-tags=debug", "-p=1", *flags)
+    packages = dict.fromkeys(drivers.values())
+    command = ["go", "test", "-json", "-count=1", "-run", run_pattern(drivers, name), *packages, *flags]
     process = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, text=True, encoding="utf-8")
     actions, output = {}, []
     for line in process.stdout.splitlines():

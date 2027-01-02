@@ -99,3 +99,4 @@ error[SEMANTIC_ERROR]: xml type constraint must be a subtype of xml
    |
 23 |     resource function get second() returns xml<int> {} // @error independently resolved resource signature
    |                                            ^^^^^^^^^
+-- trace --

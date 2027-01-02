@@ -47,3 +47,4 @@ function access(xml value) {
         (field-based-access (position 21:9 21:19) lang (position 21:15 21:19)
           (simple-var-ref (position 21:9 21:14) value (position 21:9 21:14)))))))
 -- stderr --
+-- trace --

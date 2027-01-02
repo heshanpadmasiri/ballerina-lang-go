@@ -41,3 +41,13 @@ fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
    |
 18 |     string:RegExp r = re `a${ {`; // @error
    |                       ^^^^^^^^^^
+-- trace --
+18:32 "`" at FIRST_MAPPING_FIELD in MAPPING_CONSTRUCTOR < INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK
+  2 matched: CLOSE_BRACE
+  1 matched: MAPPING_FIELD
+  => insert CLOSE_BRACE
+18:32 "`" at EXPRESSION_RHS in INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: CLOSE_BRACE
+  2 matched: XML_NAVIGATE_EXPR
+  1 matched: 9 others
+  => insert CLOSE_BRACE

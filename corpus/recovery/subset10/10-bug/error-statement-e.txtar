@@ -31,6 +31,14 @@ error[SYNTAX_ERROR]: missing equal token
    |
 18 |     error(); // @error
    |
+-- trace --
+18:12 ";" at ASSIGN_OP in ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched: insert ASSIGN_OP
+  1 matched, 1 removed: remove
+  => insert ASSIGN_OP
+18:12 ";" at TERMINAL_EXPRESSION in ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
 -- diagnostic-counts --
 1 missing equal token
 0 binding-pattern assignment is not implemented

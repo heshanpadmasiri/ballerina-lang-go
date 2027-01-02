@@ -1,0 +1,72 @@
+-- space-in-record-delimiter-e.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+type A record { | | }; // @error
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (type-definition (position 1:1 18:1) A (position 17:6 17:8)
+    (union-type (position 17:8 17:22)
+      (union-type (position 17:8 17:19)
+        (record-type (position 17:8 17:17))
+        (bad-type simple-reference (position 17:19 17:19)))
+      (object-type (position 17:21 17:22)))))
+-- stderr --
+error[SYNTAX_ERROR]: missing close brace token
+  --> space-in-record-delimiter-e.bal:17:17
+   |
+17 | type A record { | | }; // @error
+   |
+
+error[SYNTAX_ERROR]: missing object keyword
+  --> space-in-record-delimiter-e.bal:17:21
+   |
+17 | type A record { | | }; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open brace token
+  --> space-in-record-delimiter-e.bal:17:21
+   |
+17 | type A record { | | }; // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> space-in-record-delimiter-e.bal:17:19
+   |
+17 | type A record { | | }; // @error
+   |
+-- trace --
+17:17 "|" at RECORD_FIELD_OR_RECORD_END in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  2 matched: RECORD_BODY_END, RECORD_FIELD
+  => insert CLOSED_RECORD_BODY_END for RECORD_BODY_END
+17:17 "|" after inserted "|}" at CLOSE_BRACE in RECORD_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  2 matched: insert CLOSE_BRACE
+  2 matched, 2 removed: remove
+  => insert CLOSE_BRACE
+17:19 "|" at TYPE_DESCRIPTOR in TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  1 matched: SIMPLE_TYPE_DESC_IDENTIFIER, TYPE_REFERENCE, SIMPLE_TYPE_DESCRIPTOR, OBJECT_TYPE_DESCRIPTOR, RECORD_TYPE_DESCRIPTOR, MAP_TYPE_DESCRIPTOR, PARAMETERIZED_TYPE, TUPLE_TYPE_DESC_START, STREAM_KEYWORD, TABLE_KEYWORD, FUNC_TYPE_DESC, CONSTANT_EXPRESSION, PARENTHESISED_TYPE_DESC_START
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER
+17:21 "}" at TYPE_DESCRIPTOR in TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  2 matched: OBJECT_TYPE_DESCRIPTOR, RECORD_TYPE_DESCRIPTOR
+  2 matched, 1 removed: 6 others
+  1 matched: TUPLE_TYPE_DESC_START, PARENTHESISED_TYPE_DESC_START
+  0 matched: MAP_TYPE_DESCRIPTOR, STREAM_KEYWORD, TABLE_KEYWORD
+  => insert OBJECT_KEYWORD for OBJECT_TYPE_DESCRIPTOR
+17:21 "}" at OPEN_BRACE in OBJECT_TYPE_DESCRIPTOR < TYPE_DESC_IN_TYPE_DEF < MODULE_TYPE_DEFINITION < COMP_UNIT
+  3 matched: insert OPEN_BRACE
+  1 matched, 1 removed: remove
+  => insert OPEN_BRACE

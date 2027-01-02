@@ -43,3 +43,8 @@ error[SYNTAX_ERROR]: missing identifier
    |
 17 | enum { R, B } // @error
    |
+-- trace --
+17:6 "{" at MODULE_ENUM_NAME in MODULE_ENUM_DECLARATION < COMP_UNIT
+  3 matched: insert MODULE_ENUM_NAME
+  1 matched, 1 removed: remove
+  => insert MODULE_ENUM_NAME

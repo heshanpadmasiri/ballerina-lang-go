@@ -14254,6 +14254,13 @@ func (b *ballerinaParser) isSpecialMethodName(token build.TransientNode) bool {
 	return (((token.Kind() == cst.MAP_KEYWORD) || (token.Kind() == cst.START_KEYWORD)) || (token.Kind() == cst.JOIN_KEYWORD))
 }
 
+// newSourceParser returns a parser for content, a source file.
+func newSourceParser(ctx *context.CompilerContext, fileName string, content string) ballerinaParser {
+	builder := build.NewBuilder(fileName, content)
+	lexer := newLexer(ctx, fileName, text.CharReaderFromText(content), builder)
+	return newBallerinaParserFromTokenReader(createTokenReader(ctx, fileName, lexer, builder))
+}
+
 // GetSyntaxTree parses content into a syntax tree, attributing it to fileName
 // (used for diagnostics and the syntax tree's source).
 func GetSyntaxTree(ctx *context.CompilerContext, fileName string, content string) (*cst.Unit, error) {
@@ -14266,17 +14273,14 @@ func GetSyntaxTree(ctx *context.CompilerContext, fileName string, content string
 		ctx.InternalError(message, diagnostics.NewLocation(ctx.DiagnosticEnv(), fileName, 0, 0))
 		return nil, errors.New(message)
 	}
-	builder := build.NewBuilder(fileName, content)
-	lexer := newLexer(ctx, fileName, text.CharReaderFromText(content), builder)
-	tokenReader := createTokenReader(ctx, fileName, lexer, builder)
-	ballerinaParser := newBallerinaParserFromTokenReader(tokenReader)
-	root := ballerinaParser.Parse()
+	parser := newSourceParser(ctx, fileName, content)
+	root := parser.Parse()
 	if root.Kind() != cst.MODULE_PART {
 		const message = "parser root is not a MODULE_PART"
 		ctx.InternalError(message, diagnostics.NewLocation(ctx.DiagnosticEnv(), fileName, 0, 0))
 		return nil, errors.New(message)
 	}
-	unit := builder.Finish(root)
+	unit := parser.builder.Finish(root)
 	debugcommon.DebugWriteLazy(debugcommon.DUMP_ST, func() string {
 		out, err := cst.GenerateJSON(unit, kindName)
 		if err != nil {

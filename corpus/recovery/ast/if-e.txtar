@@ -107,3 +107,11 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 28 |         int a = 1 int b = 2; // @error
    |
+-- trace --
+20:12 "2" at EXPRESSION_RHS in ARG_LIST < IF_BLOCK < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: COMMA
+  => insert COMMA
+28:19 "int" at SEMICOLON in VAR_DECL_STMT < BLOCK_STMT < IF_BLOCK < FUNC_BODY_BLOCK
+  3 matched: insert SEMICOLON
+  2 matched, 1 removed: remove
+  => insert SEMICOLON

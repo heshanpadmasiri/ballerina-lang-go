@@ -39,3 +39,4 @@ error[SYNTAX_ERROR]: leading zeros in numeric literals
    |
 17 | function foo() { x = 1 + 02; } // @error original parser diagnostic only
    |                          ^^
+-- trace --

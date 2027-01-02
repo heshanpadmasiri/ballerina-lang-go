@@ -32,3 +32,7 @@ fatal[UNIMPLEMENTED_ERROR]: anonymous distinct types not supported
    |
 17 | service distinct on new L(1) { // @error
    |         ^^^^^^^^^
+-- trace --
+17:18 "on" at TYPE_DESCRIPTOR in TYPE_DESC_IN_SERVICE < TYPE_DESC_IN_SERVICE < SERVICE_DECL < COMP_UNIT
+  3 matched: SIMPLE_TYPE_DESC_IDENTIFIER
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER

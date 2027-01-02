@@ -81,6 +81,14 @@ error[SYNTAX_ERROR]: missing close paren token
    |
 18 |     fail error("x" ; // @error
    |
+-- trace --
+18:20 ";" at ARG_LIST_CLOSE_PAREN in ERROR_CONSTRUCTOR < FAIL_STATEMENT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: insert ARG_LIST_CLOSE_PAREN
+  1 matched, 1 removed: remove
+  => insert ARG_LIST_CLOSE_PAREN
+22:22 "=" at LIST_BINDING_PATTERN_MEMBER_END in LIST_BINDING_PATTERN < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: CLOSE_BRACKET
+  => insert CLOSE_BRACKET
 -- diagnostic-counts --
 0 transformFailStatement unimplemented
 0 binding pattern is not implemented

@@ -56,6 +56,10 @@ error[SYNTAX_ERROR]: missing semicolon token
    |
 22 |     return s; // @error missing semicolon of the previous line
    |
+-- trace --
+22:5 "return" at EXPRESSION_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: SEMICOLON
+  => insert SEMICOLON
 -- diagnostic-counts --
 1 missing semicolon token
 1 incompatible type: expected string, got int
