@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: remote method call is only allowed on client objects
+  --> binary-member-access-action-e.bal:21:5
+   |
+21 |     a | c[0] | b->f(); // @error not a client object
+   |     ^^^^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: remote method call is only allowed on client objects
+  --> binary-member-access-action-e.bal:22:5
+   |
+22 |     c[a - 1] | b->f(); // @error not a client object
+   |     ^^^^^^^^^^^^^^^^^

@@ -1,0 +1,78 @@
+(main
+  (bb0 () (bb1)
+    (var-def (position 26:5 26:23)
+      (variable (position 26:5 26:23) a (position 26:17 26:18) (type
+        (union-type (position 26:5 26:16)
+          (user-defined-type (position 26:5 26:6) T (position 26:5 26:6))
+          (intersection-type (position 26:7 26:16)
+            (array-type (position 26:7 26:10)
+              (user-defined-type (position 26:7 26:8) U (position 26:7 26:8)) dimensions: 1 ([]))
+            (array-type (position 26:13 26:16)
+              (user-defined-type (position 26:13 26:14) U (position 26:13 26:14)) dimensions: 1 ([]))))) (expr
+        (literal (position 26:21 26:22) 2))))
+    (var-def (position 27:5 27:28)
+      (variable (position 27:5 27:28) b (position 27:22 27:23) (type
+        (union-type (position 27:5 27:21)
+          (union-type (position 27:5 27:10)
+            (array-type (position 27:5 27:8)
+              (user-defined-type (position 27:5 27:6) U (position 27:5 27:6)) dimensions: 1 ([]))
+            (user-defined-type (position 27:9 27:10) T (position 27:9 27:10)))
+          (intersection-type (position 27:11 27:21)
+            (array-type (position 27:11 27:15)
+              (user-defined-type (position 27:11 27:12) U (position 27:11 27:12)) dimensions: 1 ([
+              (literal (position 27:13 27:14) 2)]))
+            (array-type (position 27:18 27:21)
+              (user-defined-type (position 27:18 27:19) U (position 27:18 27:19)) dimensions: 1 ([]))))) (expr
+        (literal (position 27:26 27:27) 3))))
+    (var-def (position 28:5 28:33)
+      (variable (position 28:5 28:33) c (position 28:26 28:27) (type
+        (union-type (position 28:5 28:25)
+          (value-type (position 28:5 28:7) null)
+          (intersection-type (position 28:8 28:25)
+            (array-type (position 28:8 28:13)
+              (value-type (position 28:8 28:11) int) dimensions: 1 ([]))
+            (array-type (position 28:16 28:25)
+              (value-type (position 28:16 28:23) anydata) dimensions: 1 ([]))))) (expr
+        (literal (position 28:30 28:32) <nil>))))
+    (var-def (position 29:5 29:27)
+      (variable (position 29:5 29:27) d (position 29:21 29:22) (type
+        (union-type (position 29:5 29:20)
+          (value-type (position 29:5 29:8) int)
+          (intersection-type (position 29:9 29:20)
+            (intersection-type (position 29:9 29:16)
+              (user-defined-type (position 29:9 29:10) T (position 29:9 29:10))
+              (value-type (position 29:13 29:16) int))
+            (user-defined-type (position 29:19 29:20) T (position 29:19 29:20))))) (expr
+        (literal (position 29:25 29:26) 4))))
+    (expression-stmt (position 30:5 30:31)
+      (invocation (position 30:5 30:30) io (position 30:5 30:7) println (position 30:8 30:15) (
+        (simple-var-ref (position 30:16 30:17) g (position 30:16 30:17))
+        (simple-var-ref (position 30:19 30:20) a (position 30:19 30:20))
+        (simple-var-ref (position 30:22 30:23) b (position 30:22 30:23))
+        (simple-var-ref (position 30:25 30:26) c (position 30:25 30:26))
+        (simple-var-ref (position 30:28 30:29) d (position 30:28 30:29)))))
+  )
+  (bb1 (bb0 bb2) (bb2 bb3)
+    (list-constructor-expr (position 31:35 31:38)
+      (literal (position 31:36 31:37) 5))
+    (var-def (position 31:13 31:31)
+      (variable (position 31:13 31:31) e (position 31:30 31:31) (type
+        (union-type (position 31:13 31:29)
+          (union-type (position 31:13 31:18)
+            (array-type (position 31:13 31:16)
+              (user-defined-type (position 31:13 31:14) U (position 31:13 31:14)) dimensions: 1 ([]))
+            (user-defined-type (position 31:17 31:18) T (position 31:17 31:18)))
+          (intersection-type (position 31:19 31:29)
+            (array-type (position 31:19 31:23)
+              (user-defined-type (position 31:19 31:20) U (position 31:19 31:20)) dimensions: 1 ([
+              (literal (position 31:21 31:22) 2)]))
+            (array-type (position 31:26 31:29)
+              (user-defined-type (position 31:26 31:27) U (position 31:26 31:27)) dimensions: 1 ([])))))))
+  )
+  (bb2 (bb1) (bb1)
+    (expression-stmt (position 32:9 32:23)
+      (invocation (position 32:9 32:22) io (position 32:9 32:11) println (position 32:12 32:19) (
+        (simple-var-ref (position 32:20 32:21) e (position 32:20 32:21)))))
+  )
+  (bb3 (bb1) ())
+)

@@ -1,0 +1,86 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = - %1;
+    a = %2;
+    %4 = a;
+    %5 = println(%4) -> bb1;
+  }
+  bb1 {
+    %6 = ConstantLoad <nil>
+    b = %6;
+    %8 = b is nil
+    %9 = %8;
+    %10 = println(%9) -> bb2;
+  }
+  bb2 {
+    %11 = ConstantLoad 1
+    %12 = - %11;
+    %13 = ConstantLoad 1
+    %14 = - %13;
+    %15 = ConstantLoad 2
+    %16 = newArray [-1...][%15]{%12, %14}
+    c = %16;
+    %18 = println(c) -> bb3;
+  }
+  bb3 {
+    %19 = ConstantLoad 2
+    %20 = ConstantLoad 1
+    %21 = newArray [2...][%20]{%19}
+    d = %21;
+    %23 = println(d) -> bb4;
+  }
+  bb4 {
+    %24 = ConstantLoad s
+    e = %24;
+    %26 = println(e) -> bb5;
+  }
+  bb5 {
+    %27 = ConstantLoad 1
+    f = %27;
+    %29 = println(f) -> bb6;
+  }
+  bb6 {
+    %30 = ConstantLoad 1
+    %31 = - %30;
+    g = %31;
+    %33 = g;
+    %34 = println(%33) -> bb7;
+  }
+  bb7 {
+    %35 = ConstantLoad 1.5
+    %36 = - %35;
+    %37 = ConstantLoad 1
+    %38 = newArray [-1.5...][%37]{%36}
+    j = %38;
+    %40 = println(j) -> bb8;
+  }
+  bb8 {
+    %41 = ConstantLoad 3
+    %42 = - %41;
+    k = %42;
+    %44 = k;
+    %45 = println(%44) -> bb9;
+  }
+  bb9 {
+    %46 = ConstantLoad 31
+    %47 = - %46;
+    h = %47;
+    %49 = h;
+    %50 = println(%49) -> bb10;
+  }
+  bb10 {
+    %51 = ConstantLoad 1
+    %52 = - %51;
+    %53 = ConstantLoad 1
+    %54 = - %53;
+    %55 = ConstantLoad 2
+    %56 = newArray [-1, -1, never...][%55]{%52, %54}
+    i = %56;
+    %58 = println(i) -> bb11;
+  }
+  bb11 {
+    return;
+  }
+}
