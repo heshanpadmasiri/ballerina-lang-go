@@ -6,7 +6,7 @@ The design rests on three ideas:
 
 1. **Tokens are not objects.** The lexer writes a token to the array of the builder and returns a handle of 8 bytes. Lookahead keeps the handles in a fixed ring inside the token reader. Lexing allocates nothing per token.
 2. **The tree is one array.** In a finished tree, the children of a node are next to each other. The array contains no pointers, so the garbage collector never scans it.
-3. **A node is an entry from the moment it is created.** The builder writes a token, node or list to its own array at once and returns an 8-byte handle, `build.TransientNode`. A parent names its children in a child table. At the end, `Finish` copies what the root reaches into the array of the tree.
+3. **A node is an entry from the moment it is created.** The builder writes a token, node or list to its own array at once and returns an 8-byte handle, `build.Ref`. A parent names its children in a child table. At the end, `Finish` copies what the root reaches into the array of the tree.
 
 [The last section](#how-a-node-is-represented) covers how an entry encodes a node, and how a reader goes from a node to its children, text and position.
 
@@ -23,7 +23,7 @@ The design rests on three ideas:
 ```mermaid
 flowchart LR
     src["source<br/>(one Go string)"] --> lexer
-    lexer -- "TransientNode<br/>(handle of a token)" --> ring["token ring<br/>20 slots"]
+    lexer -- "Ref<br/>(handle of a token)" --> ring["token ring<br/>20 slots"]
     ring -- "Read / Peek" --> parser
     parser -- "children<br/>(handles)" --> builder["build.Builder"]
     builder -- "parent<br/>(handle)" --> parser
@@ -37,7 +37,7 @@ Only the parser builds a `Unit`. The builder is package `cst/build`, and a depgu
 
 The parser, the storage and the readers each have their own form of a token or node:
 
-| | `build.TransientNode` | `raw.Entry` (internal) | `cst.Node` |
+| | `build.Ref` | `raw.Entry` (internal) | `cst.Node` |
 | --- | --- | --- | --- |
 | Size | 8 bytes | 16 bytes | 12 bytes |
 | Used by | Lexer, token reader, parser | Nobody directly; it is the storage | Node builder and other readers |
@@ -50,7 +50,7 @@ The parser, the storage and the readers each have their own form of a token or n
 The parser reads tokens through `tokenReader` (`parser/tokenizer.go`):
 
 - `Read()` takes the oldest token parked in the ring, or lexes one directly when the ring is empty.
-- `Peek()` and `PeekN(n)` lex ahead and park the tokens in `tokens [20]build.TransientNode`, an array inside the reader. `PeekN(n)` with `n` of 20 or more is an internal error.
+- `Peek()` and `PeekN(n)` lex ahead and park the tokens in `tokens [20]build.Ref`, an array inside the reader. `PeekN(n)` with `n` of 20 or more is an internal error.
 
 A token is an entry of the builder, and the ring holds its handle. Its text and minutiae are offsets into the source, so lexing a token allocates nothing unless the entry array grows. A parked token was lexed in the lexer mode active when it was peeked. The lexer itself switches mode at a template's backticks and interpolations. Where only the parser knows the mode (import declarations, `natural` expression prompts and regexp templates), it switches before peeking at the content. The XML and documentation sub-parsers each have their own `tokenReader`, created the first time the file needs it and reset between uses.
 

@@ -41,14 +41,14 @@ func newDocumentationParser(tokenReader *tokenReader) *documentationParser {
 func (p *documentationParser) reset() {
 	p.tokenReader.reset()
 	p.invalidNodeInfoStack = p.invalidNodeInfoStack[:0]
-	p.insertedToken = build.TransientNode{}
+	p.insertedToken = build.Ref{}
 }
 
-func (p *documentationParser) Parse() build.TransientNode {
+func (p *documentationParser) Parse() build.Ref {
 	return p.parseDocumentationLines()
 }
 
-func (p *documentationParser) parseDocumentationLines() build.TransientNode {
+func (p *documentationParser) parseDocumentationLines() build.Ref {
 	docLines := p.builder.Scratch()
 	nextToken := p.peek()
 	for nextToken.IsPresent() && nextToken.Kind() == cst.HASH_TOKEN {
@@ -60,7 +60,7 @@ func (p *documentationParser) parseDocumentationLines() build.TransientNode {
 	return docLinesList
 }
 
-func (p *documentationParser) parseSingleDocumentationLine() build.TransientNode {
+func (p *documentationParser) parseSingleDocumentationLine() build.Ref {
 	hashToken := p.consume()
 	nextToken := p.peek()
 	if !nextToken.IsPresent() {
@@ -79,7 +79,7 @@ func (p *documentationParser) parseSingleDocumentationLine() build.TransientNode
 	}
 }
 
-func (p *documentationParser) parseCodeBlockOrInlineCodeRef(startLineHash build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseCodeBlockOrInlineCodeRef(startLineHash build.Ref) build.Ref {
 	startBacktick := p.consume()
 	nextToken := p.peek()
 	if !nextToken.IsPresent() || !p.isInlineCodeRef(nextToken.Kind()) {
@@ -87,7 +87,7 @@ func (p *documentationParser) parseCodeBlockOrInlineCodeRef(startLineHash build.
 	}
 
 	inlineCodeNode := p.parseInlineCode(startBacktick)
-	docElements := []build.TransientNode{inlineCodeNode}
+	docElements := []build.Ref{inlineCodeNode}
 	p.parseDocElements(&docElements)
 	docElementList := p.builder.List(docElements)
 	return p.createMarkdownReferenceDocumentationLineNode(startLineHash, docElementList)
@@ -108,15 +108,15 @@ func (p *documentationParser) isInlineCodeRef(nextTokenKind cst.SyntaxKind) bool
 	}
 }
 
-func (p *documentationParser) parseDeprecationDocumentationLine(hashToken build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseDeprecationDocumentationLine(hashToken build.Ref) build.Ref {
 	deprecationLiteral := p.consume()
 	docElements := p.parseDocumentationElements()
-	docElements = append([]build.TransientNode{deprecationLiteral}, docElements...)
+	docElements = append([]build.Ref{deprecationLiteral}, docElements...)
 	docElementList := p.builder.List(docElements)
 	return p.createMarkdownDeprecationDocumentationLineNode(hashToken, docElementList)
 }
 
-func (p *documentationParser) parseDocumentationLine(hashToken build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseDocumentationLine(hashToken build.Ref) build.Ref {
 	docElements := p.parseDocumentationElements()
 	docElementList := p.builder.List(docElements)
 
@@ -135,15 +135,15 @@ func (p *documentationParser) parseDocumentationLine(hashToken build.TransientNo
 	}
 }
 
-func (p *documentationParser) parseDocumentationElements() []build.TransientNode {
-	docElements := make([]build.TransientNode, 0)
+func (p *documentationParser) parseDocumentationElements() []build.Ref {
+	docElements := make([]build.Ref, 0)
 	p.parseDocElements(&docElements)
 	return docElements
 }
 
-func (p *documentationParser) parseDocElements(docElements *[]build.TransientNode) {
-	var docElement build.TransientNode
-	var referenceType build.TransientNode
+func (p *documentationParser) parseDocElements(docElements *[]build.Ref) {
+	var docElement build.Ref
+	var referenceType build.Ref
 
 	nextToken := p.peek()
 	for nextToken.IsPresent() && !p.isEndOfIntermediateDocumentation(nextToken.Kind()) {
@@ -156,7 +156,7 @@ func (p *documentationParser) parseDocElements(docElements *[]build.TransientNod
 		case cst.DOUBLE_BACKTICK_TOKEN, cst.TRIPLE_BACKTICK_TOKEN:
 			docElement = p.parseInlineCode(p.consume())
 		case cst.BACKTICK_TOKEN:
-			referenceType = build.TransientNode{}
+			referenceType = build.Ref{}
 			docElement = p.parseBallerinaNameRefOrInlineCodeRef(referenceType)
 		default:
 			if p.isDocumentReferenceType(nextToken.Kind()) {
@@ -175,21 +175,21 @@ func (p *documentationParser) parseDocElements(docElements *[]build.TransientNod
 	}
 }
 
-func (p *documentationParser) convertToDocDescriptionToken(token build.TransientNode) build.TransientNode {
+func (p *documentationParser) convertToDocDescriptionToken(token build.Ref) build.Ref {
 	return p.builder.WithoutDiagnostics(p.builder.Rekind(token, cst.DOCUMENTATION_DESCRIPTION))
 }
 
-func (p *documentationParser) convertToCodeContentToken(token build.TransientNode) build.TransientNode {
+func (p *documentationParser) convertToCodeContentToken(token build.Ref) build.Ref {
 	return p.builder.WithoutDiagnostics(p.builder.Rekind(token, cst.CODE_CONTENT))
 }
 
-func (p *documentationParser) parseInlineCode(startBacktick build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseInlineCode(startBacktick build.Ref) build.Ref {
 	codeDescription := p.parseInlineCodeContentToken()
 	endBacktick := p.parseCodeEndBacktick(startBacktick.Kind())
 	return p.createInlineCodeReferenceNode(startBacktick, codeDescription, endBacktick)
 }
 
-func (p *documentationParser) parseInlineCodeContentToken() build.TransientNode {
+func (p *documentationParser) parseInlineCodeContentToken() build.Ref {
 	token := p.peek()
 	if !token.IsPresent() {
 		return p.createMissingTokenWithDiagnostics(cst.CODE_CONTENT)
@@ -205,7 +205,7 @@ func (p *documentationParser) parseInlineCodeContentToken() build.TransientNode 
 	}
 }
 
-func (p *documentationParser) parseCodeBlock(startLineHash build.TransientNode, startBacktick build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseCodeBlock(startLineHash build.Ref, startBacktick build.Ref) build.Ref {
 	langAttribute := p.parseOptionalLangAttributeToken()
 	codeLines := p.parseCodeLines()
 	endLineHash := p.parseHashToken()
@@ -220,16 +220,16 @@ func (p *documentationParser) parseCodeBlock(startLineHash build.TransientNode, 
 	return p.createMarkdownCodeBlockNode(startLineHash, startBacktick, langAttribute, codeLines, endLineHash, endBacktick)
 }
 
-func (p *documentationParser) parseOptionalLangAttributeToken() build.TransientNode {
+func (p *documentationParser) parseOptionalLangAttributeToken() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.CODE_CONTENT {
 		return p.consume()
 	} else {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 }
 
-func (p *documentationParser) parseCodeLines() build.TransientNode {
+func (p *documentationParser) parseCodeLines() build.Ref {
 	codeLineList := p.builder.Scratch()
 	for !p.isEndOfCodeLines() {
 		codeLineNode := p.parseCodeLine()
@@ -240,9 +240,9 @@ func (p *documentationParser) parseCodeLines() build.TransientNode {
 	return codeLineListList
 }
 
-func (p *documentationParser) parseCodeLine() build.TransientNode {
+func (p *documentationParser) parseCodeLine() build.Ref {
 	hash := p.parseHashToken()
-	var codeDescription build.TransientNode
+	var codeDescription build.Ref
 	nextToken := p.peek()
 	if nextToken.IsPresent() && nextToken.Kind() == cst.HASH_TOKEN {
 		// We reach here, when the code line is empty
@@ -253,11 +253,11 @@ func (p *documentationParser) parseCodeLine() build.TransientNode {
 	return p.createMarkdownCodeLineNode(hash, codeDescription)
 }
 
-func (p *documentationParser) createEmptyCodeContentToken() build.TransientNode {
+func (p *documentationParser) createEmptyCodeContentToken() build.Ref {
 	return p.builder.Token(cst.CODE_CONTENT, 0, 0, 0, 0)
 }
 
-func (p *documentationParser) parseHashToken() build.TransientNode {
+func (p *documentationParser) parseHashToken() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.HASH_TOKEN {
 		return p.consume()
@@ -266,7 +266,7 @@ func (p *documentationParser) parseHashToken() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) parseCodeEndBacktick(backtickKind cst.SyntaxKind) build.TransientNode {
+func (p *documentationParser) parseCodeEndBacktick(backtickKind cst.SyntaxKind) build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == backtickKind {
 		return p.consume()
@@ -295,10 +295,10 @@ func (p *documentationParser) isEndOfCodeLines() bool {
 	return true
 }
 
-func (p *documentationParser) parseBallerinaNameRefOrInlineCodeRef(referenceType build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseBallerinaNameRefOrInlineCodeRef(referenceType build.Ref) build.Ref {
 	startBacktick := p.parseBacktickToken()
 	isCodeRef := false
-	var contentToken build.TransientNode
+	var contentToken build.Ref
 	referenceGenre := p.getReferenceGenre(referenceType)
 	if p.isBallerinaNameRefTokenSequence(referenceGenre) {
 		contentToken = p.parseNameReferenceContent()
@@ -444,7 +444,7 @@ func (p *documentationParser) isDocumentReferenceType(kind cst.SyntaxKind) bool 
 	}
 }
 
-func (p *documentationParser) parseParameterDocumentationLine(hashToken build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseParameterDocumentationLine(hashToken build.Ref) build.Ref {
 	plusToken := p.consume()
 	parameterName := p.parseParameterName()
 	dashToken := p.parseMinusToken()
@@ -479,7 +479,7 @@ func (p *documentationParser) isEndOfIntermediateDocumentation(kind cst.SyntaxKi
 	}
 }
 
-func (p *documentationParser) parseParameterName() build.TransientNode {
+func (p *documentationParser) parseParameterName() build.Ref {
 	token := p.peek()
 	if !token.IsPresent() {
 		return p.createMissingTokenWithDiagnostics(cst.PARAMETER_NAME)
@@ -492,7 +492,7 @@ func (p *documentationParser) parseParameterName() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) parseMinusToken() build.TransientNode {
+func (p *documentationParser) parseMinusToken() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.MINUS_TOKEN {
 		return p.consume()
@@ -501,7 +501,7 @@ func (p *documentationParser) parseMinusToken() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) parseBacktickToken() build.TransientNode {
+func (p *documentationParser) parseBacktickToken() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.BACKTICK_TOKEN {
 		return p.consume()
@@ -510,7 +510,7 @@ func (p *documentationParser) parseBacktickToken() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) getReferenceGenre(referenceType build.TransientNode) referenceGenre {
+func (p *documentationParser) getReferenceGenre(referenceType build.Ref) referenceGenre {
 	if !referenceType.IsPresent() || referenceType.Kind() == cst.NONE {
 		return referenceGenreNoKey
 	}
@@ -520,12 +520,12 @@ func (p *documentationParser) getReferenceGenre(referenceType build.TransientNod
 	return referenceGenreSpecialKey
 }
 
-func (p *documentationParser) combineAndCreateCodeContentToken() build.TransientNode {
+func (p *documentationParser) combineAndCreateCodeContentToken() build.Ref {
 	if !p.peek().IsPresent() || !p.isBacktickExprToken(p.peek().Kind()) {
 		return p.createMissingTokenWithDiagnostics(cst.CODE_CONTENT)
 	}
 
-	var first build.TransientNode
+	var first build.Ref
 	for p.peekN(2).IsPresent() && p.isBacktickExprToken(p.peekN(2).Kind()) {
 		token := p.consume()
 		if !first.IsPresent() {
@@ -556,7 +556,7 @@ func (p *documentationParser) isBacktickExprToken(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (p *documentationParser) parseNameReferenceContent() build.TransientNode {
+func (p *documentationParser) parseNameReferenceContent() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.IDENTIFIER_TOKEN {
 		identifier := p.consume()
@@ -566,7 +566,7 @@ func (p *documentationParser) parseNameReferenceContent() build.TransientNode {
 	return p.parseBacktickExpr(identifier)
 }
 
-func (p *documentationParser) parseBacktickExpr(identifier build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseBacktickExpr(identifier build.Ref) build.Ref {
 	referenceName := p.parseQualifiedIdentifier(identifier)
 
 	nextToken := p.peek()
@@ -585,7 +585,7 @@ func (p *documentationParser) parseBacktickExpr(identifier build.TransientNode) 
 	}
 }
 
-func (p *documentationParser) parseQualifiedIdentifier(identifier build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseQualifiedIdentifier(identifier build.Ref) build.Ref {
 	nextToken := p.peek()
 	if nextToken.IsPresent() && nextToken.Kind() == cst.COLON_TOKEN {
 		colon := p.consume()
@@ -594,12 +594,12 @@ func (p *documentationParser) parseQualifiedIdentifier(identifier build.Transien
 	return p.builder.CreateSimpleNameReferenceNode(identifier)
 }
 
-func (p *documentationParser) parseQualifiedIdentifierWithColon(identifier build.TransientNode, colon build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseQualifiedIdentifierWithColon(identifier build.Ref, colon build.Ref) build.Ref {
 	refName := p.parseIdentifier()
 	return p.builder.CreateQualifiedNameReferenceNode(identifier, colon, refName)
 }
 
-func (p *documentationParser) parseIdentifier() build.TransientNode {
+func (p *documentationParser) parseIdentifier() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.IDENTIFIER_TOKEN {
 		return p.consume()
@@ -608,14 +608,14 @@ func (p *documentationParser) parseIdentifier() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) parseFuncCall(referenceName build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseFuncCall(referenceName build.Ref) build.Ref {
 	openParen := p.parseOpenParenthesis()
 	args := p.builder.EmptyList()
 	closeParen := p.parseCloseParenthesis()
 	return p.builder.CreateFunctionCallExpressionNode(referenceName, openParen, args, closeParen)
 }
 
-func (p *documentationParser) parseMethodCall(referenceName build.TransientNode, dotToken build.TransientNode) build.TransientNode {
+func (p *documentationParser) parseMethodCall(referenceName build.Ref, dotToken build.Ref) build.Ref {
 	methodName := p.parseSimpleNameReference()
 	openParen := p.parseOpenParenthesis()
 	args := p.builder.EmptyList()
@@ -623,12 +623,12 @@ func (p *documentationParser) parseMethodCall(referenceName build.TransientNode,
 	return p.builder.CreateMethodCallExpressionNode(referenceName, dotToken, methodName, openParen, args, closeParen)
 }
 
-func (p *documentationParser) parseSimpleNameReference() build.TransientNode {
+func (p *documentationParser) parseSimpleNameReference() build.Ref {
 	identifier := p.parseIdentifier()
 	return p.builder.CreateSimpleNameReferenceNode(identifier)
 }
 
-func (p *documentationParser) parseOpenParenthesis() build.TransientNode {
+func (p *documentationParser) parseOpenParenthesis() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.OPEN_PAREN_TOKEN {
 		return p.consume()
@@ -637,7 +637,7 @@ func (p *documentationParser) parseOpenParenthesis() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) parseCloseParenthesis() build.TransientNode {
+func (p *documentationParser) parseCloseParenthesis() build.Ref {
 	token := p.peek()
 	if token.IsPresent() && token.Kind() == cst.CLOSE_PAREN_TOKEN {
 		return p.consume()
@@ -646,7 +646,7 @@ func (p *documentationParser) parseCloseParenthesis() build.TransientNode {
 	}
 }
 
-func (p *documentationParser) createMissingTokenWithDiagnostics(expectedKind cst.SyntaxKind) build.TransientNode {
+func (p *documentationParser) createMissingTokenWithDiagnostics(expectedKind cst.SyntaxKind) build.Ref {
 	warningCode := p.getDocWarningCode(expectedKind)
 	return p.builder.AddDiagnostic(p.builder.MissingToken(expectedKind), warningCode)
 }
@@ -680,34 +680,34 @@ func (p *documentationParser) getDocWarningCode(expectedKind cst.SyntaxKind) dia
 	return code
 }
 
-func (p *documentationParser) createMarkdownDocumentationLineNode(hashToken build.TransientNode, documentationElements build.TransientNode) build.TransientNode {
+func (p *documentationParser) createMarkdownDocumentationLineNode(hashToken build.Ref, documentationElements build.Ref) build.Ref {
 	return p.builder.CreateMarkdownDocumentationLineNode(cst.MARKDOWN_DOCUMENTATION_LINE, hashToken, documentationElements)
 }
 
-func (p *documentationParser) createMarkdownDeprecationDocumentationLineNode(hashToken build.TransientNode, documentationElements build.TransientNode) build.TransientNode {
+func (p *documentationParser) createMarkdownDeprecationDocumentationLineNode(hashToken build.Ref, documentationElements build.Ref) build.Ref {
 	return p.builder.CreateMarkdownDocumentationLineNode(cst.MARKDOWN_DEPRECATION_DOCUMENTATION_LINE, hashToken, documentationElements)
 }
 
-func (p *documentationParser) createMarkdownReferenceDocumentationLineNode(hashToken build.TransientNode, documentationElements build.TransientNode) build.TransientNode {
+func (p *documentationParser) createMarkdownReferenceDocumentationLineNode(hashToken build.Ref, documentationElements build.Ref) build.Ref {
 	return p.builder.CreateMarkdownDocumentationLineNode(cst.MARKDOWN_REFERENCE_DOCUMENTATION_LINE, hashToken, documentationElements)
 }
 
-func (p *documentationParser) createMarkdownParameterDocumentationLineNode(kind cst.SyntaxKind, hashToken build.TransientNode, plusToken build.TransientNode, parameterName build.TransientNode, dashToken build.TransientNode, docElementList build.TransientNode) build.TransientNode {
+func (p *documentationParser) createMarkdownParameterDocumentationLineNode(kind cst.SyntaxKind, hashToken build.Ref, plusToken build.Ref, parameterName build.Ref, dashToken build.Ref, docElementList build.Ref) build.Ref {
 	return p.builder.CreateMarkdownParameterDocumentationLineNode(kind, hashToken, plusToken, parameterName, dashToken, docElementList)
 }
 
-func (p *documentationParser) createInlineCodeReferenceNode(startBacktick build.TransientNode, codeReference build.TransientNode, endBacktick build.TransientNode) build.TransientNode {
+func (p *documentationParser) createInlineCodeReferenceNode(startBacktick build.Ref, codeReference build.Ref, endBacktick build.Ref) build.Ref {
 	return p.builder.CreateInlineCodeReferenceNode(startBacktick, codeReference, endBacktick)
 }
 
-func (p *documentationParser) createBallerinaNameReferenceNode(referenceType build.TransientNode, startBacktick build.TransientNode, nameReference build.TransientNode, endBacktick build.TransientNode) build.TransientNode {
+func (p *documentationParser) createBallerinaNameReferenceNode(referenceType build.Ref, startBacktick build.Ref, nameReference build.Ref, endBacktick build.Ref) build.Ref {
 	return p.builder.CreateBallerinaNameReferenceNode(referenceType, startBacktick, nameReference, endBacktick)
 }
 
-func (p *documentationParser) createMarkdownCodeBlockNode(startLineHashToken build.TransientNode, startBacktick build.TransientNode, langAttribute build.TransientNode, codeLines build.TransientNode, endLineHashToken build.TransientNode, endBacktick build.TransientNode) build.TransientNode {
+func (p *documentationParser) createMarkdownCodeBlockNode(startLineHashToken build.Ref, startBacktick build.Ref, langAttribute build.Ref, codeLines build.Ref, endLineHashToken build.Ref, endBacktick build.Ref) build.Ref {
 	return p.builder.CreateMarkdownCodeBlockNode(startLineHashToken, startBacktick, langAttribute, codeLines, endLineHashToken, endBacktick)
 }
 
-func (p *documentationParser) createMarkdownCodeLineNode(hashToken build.TransientNode, codeDescription build.TransientNode) build.TransientNode {
+func (p *documentationParser) createMarkdownCodeLineNode(hashToken build.Ref, codeDescription build.Ref) build.Ref {
 	return p.builder.CreateMarkdownCodeLineNode(hashToken, codeDescription)
 }

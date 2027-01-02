@@ -32,14 +32,14 @@ import (
 // AddDiagnostic adds a diagnostic to a transient node and returns the updated node. When the
 // diagnostic names a token the parser discarded, discarded is that token: its text range becomes
 // the diagnostic's Range.
-func (b *Builder) AddDiagnostic(n TransientNode, code diagnostics.DiagnosticCode, discarded ...TransientNode) TransientNode {
+func (b *Builder) AddDiagnostic(n Ref, code diagnostics.DiagnosticCode, discarded ...Ref) Ref {
 	v := b.load(n)
 	v.diags = b.appendDiagnostic(v.diags, b.newDiagnostic(code, discarded))
 	v.bits |= raw.BitOwnDiag | raw.BitSubtreeDiag
 	return b.put(v)
 }
 
-func (b *Builder) newDiagnostic(code diagnostics.DiagnosticCode, discarded []TransientNode) raw.Diagnostic {
+func (b *Builder) newDiagnostic(code diagnostics.DiagnosticCode, discarded []Ref) raw.Diagnostic {
 	if len(discarded) == 0 {
 		return raw.Diagnostic{Code: code, Start: raw.NoRange, End: raw.NoRange}
 	}
@@ -68,7 +68,7 @@ func (b *Builder) appendDiagnostics(list, more int32) int32 {
 // nil, goes on the first record of a token of skipped only. The width of skipped is added to the
 // leading width of that token. On a node, the first token is found as firstToken finds it, and
 // the node is updated as Replace updates it.
-func (b *Builder) WithLeadingSkipped(n, skipped TransientNode, code diagnostics.DiagnosticCode, discarded ...TransientNode) TransientNode {
+func (b *Builder) WithLeadingSkipped(n, skipped Ref, code diagnostics.DiagnosticCode, discarded ...Ref) Ref {
 	if raw.IsTokenKind(n.rawKind()) {
 		return b.withSkipped(n, skipped, false, code, discarded)
 	}
@@ -78,7 +78,7 @@ func (b *Builder) WithLeadingSkipped(n, skipped TransientNode, code diagnostics.
 
 // WithTrailingSkipped is WithLeadingSkipped for the trailing minutiae of the last token of n,
 // after the records already there.
-func (b *Builder) WithTrailingSkipped(n, skipped TransientNode, code diagnostics.DiagnosticCode, discarded ...TransientNode) TransientNode {
+func (b *Builder) WithTrailingSkipped(n, skipped Ref, code diagnostics.DiagnosticCode, discarded ...Ref) Ref {
 	if raw.IsTokenKind(n.rawKind()) {
 		return b.withSkipped(n, skipped, true, code, discarded)
 	}
@@ -86,7 +86,7 @@ func (b *Builder) WithTrailingSkipped(n, skipped TransientNode, code diagnostics
 	return b.Replace(n, last, b.withSkipped(last, skipped, true, code, discarded))
 }
 
-func (b *Builder) withSkipped(host, skippedNode TransientNode, trailing bool, code diagnostics.DiagnosticCode, discarded []TransientNode) TransientNode {
+func (b *Builder) withSkipped(host, skippedNode Ref, trailing bool, code diagnostics.DiagnosticCode, discarded []Ref) Ref {
 	n, skipped := b.load(host), b.load(skippedNode)
 	var added skippedList
 	own := b.appendSkippedTokens(&added, skipped, trailing, code != nil)
@@ -279,7 +279,7 @@ func (b *Builder) skippedHaveDiagnostics(list int32) bool {
 
 // Rekind returns a transient token with kind in place of its kind. Its range, minutiae widths, skipped
 // tokens and diagnostics stay.
-func (b *Builder) Rekind(token TransientNode, kind cst.SyntaxKind) TransientNode {
+func (b *Builder) Rekind(token Ref, kind cst.SyntaxKind) Ref {
 	if token.ref() == 0 {
 		return b.stamp(makeHandle(0, uint16(kind), token.flags()), 0)
 	}
@@ -290,7 +290,7 @@ func (b *Builder) Rekind(token TransientNode, kind cst.SyntaxKind) TransientNode
 
 // WithoutDiagnostics returns a transient node without its own diagnostics. The diagnostics of its
 // skipped tokens and descendants stay.
-func (b *Builder) WithoutDiagnostics(n TransientNode) TransientNode {
+func (b *Builder) WithoutDiagnostics(n Ref) Ref {
 	if n.flags()&raw.BitOwnDiag == 0 || !n.IsPresent() {
 		return n
 	}
@@ -315,7 +315,7 @@ func (b *Builder) WithoutDiagnostics(n TransientNode) TransientNode {
 // start of first to the end of last, it has the leading minutiae and leading skipped tokens of
 // first and the trailing minutiae and trailing skipped tokens of last, and no diagnostics.
 // Minutiae and skipped tokens between the parts are dropped.
-func (b *Builder) Merge(kind cst.SyntaxKind, firstToken, lastToken TransientNode) TransientNode {
+func (b *Builder) Merge(kind cst.SyntaxKind, firstToken, lastToken Ref) Ref {
 	first, last := b.load(firstToken), b.load(lastToken)
 	n := value{
 		kind: kind, bits: raw.BitValid,
@@ -337,7 +337,7 @@ func (b *Builder) Merge(kind cst.SyntaxKind, firstToken, lastToken TransientNode
 // WithLeadingOf returns a transient token with the leading minutiae of from, a token the parser
 // discards, before its own: the leading width and leading skipped tokens of from come first, and
 // the diagnostics of from go before the token's own.
-func (b *Builder) WithLeadingOf(tokenNode, fromNode TransientNode) TransientNode {
+func (b *Builder) WithLeadingOf(tokenNode, fromNode Ref) Ref {
 	token, from := b.load(tokenNode), b.load(fromNode)
 	var records skippedList
 	b.appendSkipped(&records, from.skipped, true, false)
@@ -374,7 +374,7 @@ func (b *Builder) WithLeadingOf(tokenNode, fromNode TransientNode) TransientNode
 //
 // The slot that named target names replacement afterwards. The entry of target is not changed,
 // so a handle of it reads what it read before. The entries that hold it are recomputed in place.
-func (b *Builder) Replace(root, target, replacement TransientNode) TransientNode {
+func (b *Builder) Replace(root, target, replacement Ref) Ref {
 	b.verifyReplace(root, target)
 	if root.v == target.v {
 		return replacement

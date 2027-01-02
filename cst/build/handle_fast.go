@@ -21,8 +21,8 @@ package build
 // checkData is what a handle carries besides its word: nothing.
 type checkData struct{}
 
-func (b *Builder) stamp(n TransientNode, _ uint32) TransientNode { return n }
+func (b *Builder) stamp(n Ref, _ uint32) Ref { return n }
 
-func (b *Builder) verify(TransientNode) {}
+func (b *Builder) verify(Ref) {}
 
-func (b *Builder) verifyReplace(_, _ TransientNode) {}
+func (b *Builder) verifyReplace(_, _ Ref) {}

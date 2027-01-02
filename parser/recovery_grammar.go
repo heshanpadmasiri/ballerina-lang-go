@@ -69,13 +69,13 @@ func (b *ballerinaParserErrorHandler) isEndOfLetVariables(nextLookahead int) boo
 }
 
 // isImportPrefix reports whether token can be the prefix of an import. The parser has the list of predeclared prefixes.
-func (b *ballerinaParserErrorHandler) isImportPrefix(token build.TransientNode) bool {
+func (b *ballerinaParserErrorHandler) isImportPrefix(token build.Ref) bool {
 	return token.Kind() == cst.IDENTIFIER_TOKEN || isPredeclaredPrefix(token.Kind())
 }
 
 // isSimpleTypeName reports whether token is a type, or the start of a type, that a type descriptor may consist of. The
 // parser has the list of simple types.
-func (b *ballerinaParserErrorHandler) isSimpleTypeName(token build.TransientNode) bool {
+func (b *ballerinaParserErrorHandler) isSimpleTypeName(token build.Ref) bool {
 	switch token.Kind() {
 	case cst.ERROR_KEYWORD, cst.STREAM_KEYWORD, cst.TYPEDESC_KEYWORD:
 		return true

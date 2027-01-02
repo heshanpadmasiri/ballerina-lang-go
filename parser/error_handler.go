@@ -54,23 +54,23 @@ type solution struct {
 // solutionNodes holds the nodes of an applied solution: the token it removed, and the token it
 // inserted or the token after the removed one.
 type solutionNodes struct {
-	recoveredNode, removedToken build.TransientNode
+	recoveredNode, removedToken build.Ref
 }
 
 // RecoveredNode returns the token an applied solution inserted, or the token after the one it
-// removed; it returns the zero TransientNode for a solution that was not applied.
-func (s *solution) RecoveredNode() build.TransientNode {
+// removed; it returns the zero Ref for a solution that was not applied.
+func (s *solution) RecoveredNode() build.Ref {
 	if s.nodes == nil {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	return s.nodes.recoveredNode
 }
 
-// RemovedToken returns the token an applied solution removed; it returns the zero TransientNode for a
+// RemovedToken returns the token an applied solution removed; it returns the zero Ref for a
 // solution that removed none.
-func (s *solution) RemovedToken() build.TransientNode {
+func (s *solution) RemovedToken() build.Ref {
 	if s.nodes == nil {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	return s.nodes.removedToken
 }
@@ -336,7 +336,7 @@ func (m *abstractParserErrorHandlerMethods) newResult(matches int) *recoveryResu
 }
 
 // Recover finds and applies the fix for a syntax error at nextToken, where currentCtx was expected.
-func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.TransientNode, isCompletion bool) (result *solution) {
+func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRuleContext, nextToken build.Ref, isCompletion bool) (result *solution) {
 	m.logStart("Recover", currentCtx, nextToken, isCompletion)
 
 	m.budget = searchBudget{}
@@ -415,7 +415,7 @@ func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.Parse
 	return m.newSolution(actionInsert, fix.ctx, fix.kind, fix.ctx.String(), -1)
 }
 
-func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
+func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.ParserRuleContext, nextToken build.Ref) *solution {
 	m.logStart("getResolution", currentCtx, nextToken)
 	bestMatch := m.seekMatchStart(currentCtx)
 	m.validateSolution(bestMatch, currentCtx, nextToken)
@@ -426,7 +426,7 @@ func (m *abstractParserErrorHandlerMethods) getResolution(currentCtx common.Pars
 	return sol
 }
 
-func (m *abstractParserErrorHandlerMethods) getFailSafeSolution(currentCtx common.ParserRuleContext, nextToken build.TransientNode) *solution {
+func (m *abstractParserErrorHandlerMethods) getFailSafeSolution(currentCtx common.ParserRuleContext, nextToken build.Ref) *solution {
 	return &solution{
 		Action:    actionRemove,
 		Ctx:       currentCtx,
@@ -437,7 +437,7 @@ func (m *abstractParserErrorHandlerMethods) getFailSafeSolution(currentCtx commo
 	}
 }
 
-func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recoveryResult, currentCtx common.ParserRuleContext, nextToken build.TransientNode) {
+func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recoveryResult, currentCtx common.ParserRuleContext, nextToken build.Ref) {
 	sol := bestMatch.solution
 	if (sol == nil) || (sol.Action == actionRemove) {
 		return
@@ -457,7 +457,7 @@ func (m *abstractParserErrorHandlerMethods) validateSolution(bestMatch *recovery
 	}
 }
 
-func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserRuleContext, nextToken build.TransientNode) *solution {
+func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserRuleContext, nextToken build.Ref) *solution {
 	tempCtxStack := m.ctxStack
 	m.ctxStack = m.getCtxStackSnapshot()
 	var sol *solution
@@ -476,7 +476,7 @@ func (m *abstractParserErrorHandlerMethods) getCompletion(context common.ParserR
 	return sol
 }
 
-func (m *abstractParserErrorHandlerMethods) ConsumeInvalidToken() (result build.TransientNode) {
+func (m *abstractParserErrorHandlerMethods) ConsumeInvalidToken() (result build.Ref) {
 	m.logStart("ConsumeInvalidToken")
 	result = m.tokenReader.Read()
 	m.logEnd("ConsumeInvalidToken", result)
@@ -496,7 +496,7 @@ func (m *abstractParserErrorHandlerMethods) applyFix(fix *solution) {
 	}
 }
 
-func (m *abstractParserErrorHandlerMethods) handleMissingToken(fix *solution) build.TransientNode {
+func (m *abstractParserErrorHandlerMethods) handleMissingToken(fix *solution) build.Ref {
 	return m.tokenReader.builder.AddDiagnostic(m.tokenReader.builder.MissingToken(fix.TokenKind), fix.Ctx.GetErrorCode())
 }
 

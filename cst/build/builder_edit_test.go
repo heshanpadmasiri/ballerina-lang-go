@@ -69,7 +69,7 @@ func TestGettersReadHeldNodes(t *testing.T) {
 	if b.Text(b.AssignmentStatementEqualsToken(stmt)) != "=" {
 		t.Errorf("equals token text: %q", b.Text(b.AssignmentStatementEqualsToken(stmt)))
 	}
-	list := b.List([]TransientNode{lhs, eq, rhs})
+	list := b.List([]Ref{lhs, eq, rhs})
 	if b.ListLen(list) != 3 || b.ListAt(list, 1).Kind() != cst.EQUAL_TOKEN || b.TextRange(b.ListAt(list, 2)) != textRange(4, 5) {
 		t.Errorf("list: len %d, [1] %s, [2] %v", b.ListLen(list), b.ListAt(list, 1).Kind(), b.TextRange(b.ListAt(list, 2)))
 	}
@@ -88,9 +88,9 @@ func TestFirstAndLastTokenPassOverAbsentSlotsAndEmptyLists(t *testing.T) {
 	first := tok(b, 0, 1)
 	last := tok(b, 2, 3)
 	inner := b.CreateListConstructorExpressionNode(b.MissingToken(cst.OPEN_BRACKET_TOKEN), b.EmptyList(), last)
-	outer := b.CreateMetadataNode(TransientNode{}, b.List([]TransientNode{first, b.CreateListConstructorExpressionNode(TransientNode{}, b.EmptyList(), TransientNode{}), inner}))
+	outer := b.CreateMetadataNode(Ref{}, b.List([]Ref{first, b.CreateListConstructorExpressionNode(Ref{}, b.EmptyList(), Ref{}), inner}))
 	_ = outer
-	n := b.CreateBracedExpressionNode(cst.BRACED_EXPRESSION, TransientNode{}, b.List([]TransientNode{first, inner}), TransientNode{})
+	n := b.CreateBracedExpressionNode(cst.BRACED_EXPRESSION, Ref{}, b.List([]Ref{first, inner}), Ref{})
 	if got := b.firstToken(n); b.TextRange(got) != textRange(0, 1) {
 		t.Errorf("first token at %v", b.TextRange(got))
 	}
@@ -111,7 +111,7 @@ func TestSourceTextOfHeldNode(t *testing.T) {
 	b := NewBuilder("source.bal", source)
 	a := b.Token(cst.IDENTIFIER_TOKEN, 1, 2, 1, 1)
 	bb := b.Token(cst.IDENTIFIER_TOKEN, 9, 10, 6, 1)
-	n := b.List([]TransientNode{a, b.MissingToken(cst.SEMICOLON_TOKEN), bb})
+	n := b.List([]Ref{a, b.MissingToken(cst.SEMICOLON_TOKEN), bb})
 	if got := b.SourceText(n); got != " a ;/*c*/ b\n" {
 		t.Errorf("SourceText = %q", got)
 	}
@@ -196,7 +196,7 @@ func TestReplaceUpdatesTheStoredDescendantAndThePath(t *testing.T) {
 	open := b.Token(cst.OPEN_BRACKET_TOKEN, 0, 1, 0, 0)
 	length := b.CreateBasicLiteralNode(cst.NUMERIC_LITERAL, b.Token(cst.DECIMAL_INTEGER_LITERAL_TOKEN, 1, 2, 0, 0))
 	closeBracket := b.Token(cst.CLOSE_BRACKET_TOKEN, 2, 3, 0, 1)
-	desc := b.CreateArrayTypeDescriptorNode(b.CreateSimpleNameReferenceNode(TransientNode{}), b.List([]TransientNode{
+	desc := b.CreateArrayTypeDescriptorNode(b.CreateSimpleNameReferenceNode(Ref{}), b.List([]Ref{
 		b.CreateArrayDimensionNode(open, length, closeBracket),
 	}))
 	dims := b.ArrayTypeDescriptorDimensions(desc)
@@ -227,7 +227,7 @@ func TestSkippedNodeOnNodeHost(t *testing.T) {
 	source := "a b c"
 	b := NewBuilder("skip.bal", source)
 	host := b.CreateSimpleNameReferenceNode(b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, 1))
-	skipped := b.List([]TransientNode{
+	skipped := b.List([]Ref{
 		b.MissingToken(cst.COMMA_TOKEN),
 		b.Token(cst.IDENTIFIER_TOKEN, 2, 3, 0, 1),
 		b.AddDiagnostic(b.Token(cst.IDENTIFIER_TOKEN, 4, 5, 0, 0), testCode{}),
@@ -257,7 +257,7 @@ func b2leading(t *testing.T) cst.TextRange {
 	t.Helper()
 	b := NewBuilder("lead.bal", "x y z")
 	host := b.CreateSimpleNameReferenceNode(b.Token(cst.IDENTIFIER_TOKEN, 4, 5, 0, 0))
-	host = b.WithLeadingSkipped(host, b.List([]TransientNode{b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, 1), b.Token(cst.IDENTIFIER_TOKEN, 2, 3, 0, 1)}), nil)
+	host = b.WithLeadingSkipped(host, b.List([]Ref{b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, 1), b.Token(cst.IDENTIFIER_TOKEN, 2, 3, 0, 1)}), nil)
 	u := finish(b, host)
 	r := u.TextRangeWithMinutiae(members(u)[0])
 	return cst.TextRange{StartOffset: r.StartOffset, EndOffset: r.EndOffset - 1}
@@ -288,7 +288,7 @@ func TestSlotsYieldsEverySlotOfAHeldNode(t *testing.T) {
 	b := NewBuilder("slots.bal", "[a]")
 	open := b.Token(cst.OPEN_BRACKET_TOKEN, 0, 1, 0, 0)
 	closeBracket := b.Token(cst.CLOSE_BRACKET_TOKEN, 2, 3, 0, 0)
-	list := b.CreateListConstructorExpressionNode(open, b.List([]TransientNode{tok(b, 1, 2)}), closeBracket)
+	list := b.CreateListConstructorExpressionNode(open, b.List([]Ref{tok(b, 1, 2)}), closeBracket)
 	var kinds []cst.SyntaxKind
 	for slot := range b.Slots(list) {
 		kinds = append(kinds, slot.Kind())
@@ -297,16 +297,16 @@ func TestSlotsYieldsEverySlotOfAHeldNode(t *testing.T) {
 		t.Errorf("slots of a list constructor: %v", kinds)
 	}
 	kinds = nil
-	for slot := range b.Slots(b.CreateMetadataNode(TransientNode{}, b.EmptyList())) {
+	for slot := range b.Slots(b.CreateMetadataNode(Ref{}, b.EmptyList())) {
 		kinds = append(kinds, slot.Kind())
 	}
 	if !slices.Equal(kinds, []cst.SyntaxKind{cst.NONE, cst.LIST}) {
-		t.Errorf("an absent slot must be yielded as the zero TransientNode: %v", kinds)
+		t.Errorf("an absent slot must be yielded as the zero Ref: %v", kinds)
 	}
 	for range b.Slots(open) {
 		t.Errorf("a token has no slots")
 	}
-	for range b.Slots(b.List([]TransientNode{open})) {
+	for range b.Slots(b.List([]Ref{open})) {
 		t.Errorf("a list has no slots; ListAt reads its elements")
 	}
 }

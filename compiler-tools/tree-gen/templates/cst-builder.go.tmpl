@@ -29,13 +29,13 @@ var slotCounts = [cst.NONE + 1]uint8{
 }
 {{- range .CSTNodes}}
 // {{.Constructor}} creates a {{.Name}}.
-func (b *Builder) {{.Constructor}}({{if not .Kind}}kind cst.SyntaxKind, {{end}}{{range $i, $p := .Params}}{{if $i}}, {{end}}{{$p.Name}}{{end}} TransientNode) TransientNode {
+func (b *Builder) {{.Constructor}}({{if not .Kind}}kind cst.SyntaxKind, {{end}}{{range $i, $p := .Params}}{{if $i}}, {{end}}{{$p.Name}}{{end}} Ref) Ref {
 	return b.node({{if .Kind}}cst.{{.Kind}}{{else}}kind{{end}}, cst.{{.TypeConst}}{{range .Params}}, {{.Name}}{{end}})
 }
 {{end}}
 {{- range .CSTNodes}}{{$n := .}}{{range .Attributes}}
 // {{$n.Short}}{{.Name}} returns slot {{.Index}} of a transient {{$n.Name}}.
-func (b *Builder) {{$n.Short}}{{.Name}}(n TransientNode) TransientNode {
+func (b *Builder) {{$n.Short}}{{.Name}}(n Ref) Ref {
 	assertBuilderType(n, cst.{{$n.TypeConst}})
 	return b.child(n, {{.Index}})
 }

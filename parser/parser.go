@@ -104,14 +104,14 @@ type parserErrorHandler interface {
 	GetParentContext() common.ParserRuleContext
 	EndContext()
 	StartContext(context common.ParserRuleContext)
-	Recover(currentCtx common.ParserRuleContext, token build.TransientNode, isCompletion bool) *solution
+	Recover(currentCtx common.ParserRuleContext, token build.Ref, isCompletion bool) *solution
 	GetContextStack() []common.ParserRuleContext
 	GetGrandParentContext() common.ParserRuleContext
-	ConsumeInvalidToken() build.TransientNode
+	ConsumeInvalidToken() build.Ref
 }
 
 type invalidNodeInfo struct {
-	node           build.TransientNode
+	node           build.Ref
 	diagnosticCode diagnostics.DiagnosticCode
 }
 
@@ -119,7 +119,7 @@ type abstractParser struct {
 	errorHandler         parserErrorHandler
 	tokenReader          *tokenReader
 	invalidNodeInfoStack []invalidNodeInfo
-	insertedToken        build.TransientNode
+	insertedToken        build.Ref
 	builder              *build.Builder
 	ctx                  *context.CompilerContext
 	location             diagnostics.Location
@@ -129,7 +129,7 @@ func (a *abstractParser) internalError(message string) {
 	a.ctx.InternalError(message, a.location)
 }
 
-func (a *abstractParser) unimplemented(message string, node build.TransientNode) {
+func (a *abstractParser) unimplemented(message string, node build.Ref) {
 	textRange := a.builder.TextRange(node)
 	env := a.ctx.DiagnosticEnv()
 	a.ctx.Unimplemented(message, diagnostics.NewLocation(env, env.FileName(a.location), textRange.StartOffset, textRange.EndOffset))
@@ -138,7 +138,7 @@ func (a *abstractParser) unimplemented(message string, node build.TransientNode)
 func newAbstractParserFromTokenReader(tokenReader *tokenReader) abstractParser {
 	this := abstractParser{}
 	this.invalidNodeInfoStack = make([]invalidNodeInfo, 0)
-	this.insertedToken = build.TransientNode{}
+	this.insertedToken = build.Ref{}
 	// Default field initializations
 
 	this.tokenReader = tokenReader
@@ -149,14 +149,14 @@ func newAbstractParserFromTokenReader(tokenReader *tokenReader) abstractParser {
 	return this
 }
 
-func (a *abstractParser) peek() build.TransientNode {
+func (a *abstractParser) peek() build.Ref {
 	if a.insertedToken.IsPresent() {
 		return a.insertedToken
 	}
 	return a.tokenReader.Peek()
 }
 
-func (a *abstractParser) peekN(n int) build.TransientNode {
+func (a *abstractParser) peekN(n int) build.Ref {
 	if !a.insertedToken.IsPresent() {
 		return a.tokenReader.PeekN(n)
 	}
@@ -169,10 +169,10 @@ func (a *abstractParser) peekN(n int) build.TransientNode {
 	return a.tokenReader.PeekN(n)
 }
 
-func (a *abstractParser) consume() build.TransientNode {
+func (a *abstractParser) consume() build.Ref {
 	if a.insertedToken.IsPresent() {
 		nextToken := a.insertedToken
-		a.insertedToken = build.TransientNode{}
+		a.insertedToken = build.Ref{}
 		return a.consumeWithInvalidNodesWithToken(nextToken)
 	}
 	if len(a.invalidNodeInfoStack) == 0 {
@@ -181,12 +181,12 @@ func (a *abstractParser) consume() build.TransientNode {
 	return a.consumeWithInvalidNodes()
 }
 
-func (a *abstractParser) consumeWithInvalidNodes() build.TransientNode {
+func (a *abstractParser) consumeWithInvalidNodes() build.Ref {
 	token := a.tokenReader.Read()
 	return a.consumeWithInvalidNodesWithToken(token)
 }
 
-func (a *abstractParser) consumeWithInvalidNodesWithToken(token build.TransientNode) build.TransientNode {
+func (a *abstractParser) consumeWithInvalidNodesWithToken(token build.Ref) build.Ref {
 	newToken := token
 	for len(a.invalidNodeInfoStack) > 0 {
 		invalidNodeInfo := a.invalidNodeInfoStack[len(a.invalidNodeInfoStack)-1]
@@ -197,7 +197,7 @@ func (a *abstractParser) consumeWithInvalidNodesWithToken(token build.TransientN
 	return newToken
 }
 
-func (a *abstractParser) recover(token build.TransientNode, currentCtx common.ParserRuleContext, isCompletion bool) *solution {
+func (a *abstractParser) recover(token build.Ref, currentCtx common.ParserRuleContext, isCompletion bool) *solution {
 	isCompletion = isCompletion || token.Kind() == cst.EOF_TOKEN
 	sol := a.errorHandler.Recover(currentCtx, token, isCompletion)
 	if sol == nil {
@@ -205,7 +205,7 @@ func (a *abstractParser) recover(token build.TransientNode, currentCtx common.Pa
 	}
 	switch sol.Action {
 	case actionRemove:
-		a.insertedToken = build.TransientNode{}
+		a.insertedToken = build.Ref{}
 		a.addInvalidTokenToNextToken(sol.RemovedToken())
 	case actionInsert:
 		a.insertedToken = (sol.RecoveredNode())
@@ -220,7 +220,7 @@ func (a *abstractParser) insertToken(kind cst.SyntaxKind, context common.ParserR
 }
 
 func (a *abstractParser) removeInsertedToken() {
-	a.insertedToken = build.TransientNode{}
+	a.insertedToken = build.Ref{}
 }
 
 func (a *abstractParser) isInvalidNodeStackEmpty() bool {
@@ -243,11 +243,11 @@ func (a *abstractParser) switchContext(context common.ParserRuleContext) {
 	a.errorHandler.SwitchContext(context)
 }
 
-func (a *abstractParser) getNextNextToken() build.TransientNode {
+func (a *abstractParser) getNextNextToken() build.Ref {
 	return a.peekN(2)
 }
 
-func (a *abstractParser) isNodeListEmpty(node build.TransientNode) bool {
+func (a *abstractParser) isNodeListEmpty(node build.Ref) bool {
 	nodeList, ok := node, node.Kind() == cst.LIST
 	if !ok {
 		a.internalError("node is not a STNodeList")
@@ -256,14 +256,14 @@ func (a *abstractParser) isNodeListEmpty(node build.TransientNode) bool {
 	return (a.builder.ListLen(nodeList) == 0)
 }
 
-func (a *abstractParser) cloneWithDiagnosticIfListEmpty(nodeList build.TransientNode, target build.TransientNode, diagnosticCode diagnostics.DiagnosticCode) build.TransientNode {
+func (a *abstractParser) cloneWithDiagnosticIfListEmpty(nodeList build.Ref, target build.Ref, diagnosticCode diagnostics.DiagnosticCode) build.Ref {
 	if a.isNodeListEmpty(nodeList) {
 		return a.builder.AddDiagnostic(target, diagnosticCode)
 	}
 	return target
 }
 
-func (a *abstractParser) updateLastNodeInListWithInvalidNode(nodeList []build.TransientNode, invalidParam build.TransientNode, diagnosticCode diagnostics.DiagnosticCode) []build.TransientNode {
+func (a *abstractParser) updateLastNodeInListWithInvalidNode(nodeList []build.Ref, invalidParam build.Ref, diagnosticCode diagnostics.DiagnosticCode) []build.Ref {
 	prevNode := nodeList[len(nodeList)-1]
 	nodeList = nodeList[:len(nodeList)-1]
 	newNode := a.builder.WithTrailingSkipped(prevNode, invalidParam, diagnosticCode)
@@ -271,17 +271,17 @@ func (a *abstractParser) updateLastNodeInListWithInvalidNode(nodeList []build.Tr
 	return nodeList
 }
 
-func (a *abstractParser) updateFirstNodeInListWithLeadingInvalidNode(nodeList []build.TransientNode, invalidParam build.TransientNode, diagnosticCode diagnostics.DiagnosticCode) {
+func (a *abstractParser) updateFirstNodeInListWithLeadingInvalidNode(nodeList []build.Ref, invalidParam build.Ref, diagnosticCode diagnostics.DiagnosticCode) {
 	a.updateANodeInListWithLeadingInvalidNode(nodeList, 0, invalidParam, diagnosticCode)
 }
 
-func (a *abstractParser) updateANodeInListWithLeadingInvalidNode(nodeList []build.TransientNode, indexOfTheNode int, invalidParam build.TransientNode, diagnosticCode diagnostics.DiagnosticCode) {
+func (a *abstractParser) updateANodeInListWithLeadingInvalidNode(nodeList []build.Ref, indexOfTheNode int, invalidParam build.Ref, diagnosticCode diagnostics.DiagnosticCode) {
 	node := nodeList[indexOfTheNode]
 	newNode := a.builder.WithLeadingSkipped(node, invalidParam, diagnosticCode)
 	nodeList[indexOfTheNode] = newNode
 }
 
-func (a *abstractParser) invalidateRestAndAddToTrailingMinutiae(node build.TransientNode) build.TransientNode {
+func (a *abstractParser) invalidateRestAndAddToTrailingMinutiae(node build.Ref) build.Ref {
 	node = a.addInvalidNodeStackToTrailingMinutiae(node)
 	for a.peek().Kind() != cst.EOF_TOKEN {
 		invalidToken := a.consume()
@@ -290,7 +290,7 @@ func (a *abstractParser) invalidateRestAndAddToTrailingMinutiae(node build.Trans
 	return node
 }
 
-func (a *abstractParser) addInvalidNodeStackToTrailingMinutiae(node build.TransientNode) build.TransientNode {
+func (a *abstractParser) addInvalidNodeStackToTrailingMinutiae(node build.Ref) build.Ref {
 	for len(a.invalidNodeInfoStack) != 0 {
 		invalidNodeInfo := a.invalidNodeInfoStack[len(a.invalidNodeInfoStack)-1]
 		a.invalidNodeInfoStack = a.invalidNodeInfoStack[:len(a.invalidNodeInfoStack)-1]
@@ -299,11 +299,11 @@ func (a *abstractParser) addInvalidNodeStackToTrailingMinutiae(node build.Transi
 	return node
 }
 
-func (a *abstractParser) addInvalidNodeToNextToken(invalidNode build.TransientNode, diagnosticCode diagnostics.DiagnosticCode) {
+func (a *abstractParser) addInvalidNodeToNextToken(invalidNode build.Ref, diagnosticCode diagnostics.DiagnosticCode) {
 	a.invalidNodeInfoStack = append(a.invalidNodeInfoStack, invalidNodeInfo{node: invalidNode, diagnosticCode: diagnosticCode})
 }
 
-func (a *abstractParser) addInvalidTokenToNextToken(invalidNode build.TransientNode) {
+func (a *abstractParser) addInvalidTokenToNextToken(invalidNode build.Ref) {
 	a.invalidNodeInfoStack = append(a.invalidNodeInfoStack, invalidNodeInfo{node: invalidNode, diagnosticCode: &common.ERROR_INVALID_TOKEN})
 }
 
@@ -325,7 +325,7 @@ func newBallerinaParserFromTokenReader(tokenReader *tokenReader) ballerinaParser
 	this := ballerinaParser{
 		tokenReader:          tokenReader,
 		invalidNodeInfoStack: make([]invalidNodeInfo, 0),
-		insertedToken:        build.TransientNode{},
+		insertedToken:        build.Ref{},
 		builder:              tokenReader.builder,
 		ctx:                  tokenReader.ctx,
 		location:             tokenReader.location,
@@ -344,7 +344,7 @@ func isParameterizedTypeToken(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) createBuiltinSimpleNameReference(token build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createBuiltinSimpleNameReference(token build.Ref) build.Ref {
 	typeKind := b.getBuiltinTypeSyntaxKind(token.Kind())
 	return b.builder.CreateBuiltinSimpleNameReferenceNode(typeKind, token)
 }
@@ -367,7 +367,7 @@ func isCompoundBinaryOperator(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func isTypeStartingToken(nextTokenKind cst.SyntaxKind, nextNextToken build.TransientNode) bool {
+func isTypeStartingToken(nextTokenKind cst.SyntaxKind, nextNextToken build.Ref) bool {
 	switch nextTokenKind {
 	case cst.IDENTIFIER_TOKEN,
 		cst.SERVICE_KEYWORD,
@@ -477,15 +477,15 @@ func (b *ballerinaParser) getBuiltinTypeSyntaxKind(typeKeyword cst.SyntaxKind) c
 	}
 }
 
-func isKeyKeyword(builder *build.Builder, token build.TransientNode) bool {
+func isKeyKeyword(builder *build.Builder, token build.Ref) bool {
 	return ((token.Kind() == cst.IDENTIFIER_TOKEN) && key == builder.Text(token))
 }
 
-func isNaturalKeyword(builder *build.Builder, token build.TransientNode) bool {
+func isNaturalKeyword(builder *build.Builder, token build.Ref) bool {
 	return ((token.Kind() == cst.IDENTIFIER_TOKEN) && natural == (builder.Text(token)))
 }
 
-func isEndOfLetVarDeclarations(builder *build.Builder, nextToken build.TransientNode, nextNextToken build.TransientNode) bool {
+func isEndOfLetVarDeclarations(builder *build.Builder, nextToken build.Ref, nextNextToken build.Ref) bool {
 	tokenKind := nextToken.Kind()
 	switch tokenKind {
 	case cst.COMMA_TOKEN, cst.AT_TOKEN:
@@ -497,15 +497,15 @@ func isEndOfLetVarDeclarations(builder *build.Builder, nextToken build.Transient
 	}
 }
 
-func isGroupOrCollectKeyword(builder *build.Builder, nextToken build.TransientNode) bool {
+func isGroupOrCollectKeyword(builder *build.Builder, nextToken build.Ref) bool {
 	return (isKeywordMatch(builder, cst.COLLECT_KEYWORD, nextToken) || isKeywordMatch(builder, cst.GROUP_KEYWORD, nextToken))
 }
 
-func isKeywordMatch(builder *build.Builder, syntaxKind cst.SyntaxKind, token build.TransientNode) bool {
+func isKeywordMatch(builder *build.Builder, syntaxKind cst.SyntaxKind, token build.Ref) bool {
 	return ((token.Kind() == cst.IDENTIFIER_TOKEN) && syntaxKind.StrValue() == (builder.Text(token)))
 }
 
-func isSingletonTypeDescStart(tokenKind cst.SyntaxKind, nextNextToken build.TransientNode) bool {
+func isSingletonTypeDescStart(tokenKind cst.SyntaxKind, nextNextToken build.Ref) bool {
 	switch tokenKind {
 	case cst.STRING_LITERAL_TOKEN,
 		cst.DECIMAL_INTEGER_LITERAL_TOKEN,
@@ -523,7 +523,7 @@ func isSingletonTypeDescStart(tokenKind cst.SyntaxKind, nextNextToken build.Tran
 	}
 }
 
-func isIntOrFloat(token build.TransientNode) bool {
+func isIntOrFloat(token build.Ref) bool {
 	switch token.Kind() {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN,
 		cst.HEX_INTEGER_LITERAL_TOKEN,
@@ -615,15 +615,15 @@ func isDigit(c rune) bool {
 	return (('0' <= c) && (c <= '9'))
 }
 
-func (b *ballerinaParser) Parse() build.TransientNode {
+func (b *ballerinaParser) Parse() build.Ref {
 	return b.parseCompUnit()
 }
 
-func (b *ballerinaParser) ParseImports() build.TransientNode {
+func (b *ballerinaParser) ParseImports() build.Ref {
 	return b.parseCompUnitImports()
 }
 
-func (b *ballerinaParser) ParseAsStatement() build.TransientNode {
+func (b *ballerinaParser) ParseAsStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_DEF)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_BODY_BLOCK)
@@ -643,7 +643,7 @@ func (b *ballerinaParser) ParseAsStatement() build.TransientNode {
 	return stmt
 }
 
-func (b *ballerinaParser) ParseAsBlockStatement() build.TransientNode {
+func (b *ballerinaParser) ParseAsBlockStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_DEF)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_BODY_BLOCK)
@@ -653,20 +653,20 @@ func (b *ballerinaParser) ParseAsBlockStatement() build.TransientNode {
 	return blockStmtNode
 }
 
-func (b *ballerinaParser) ParseAsStatements() build.TransientNode {
+func (b *ballerinaParser) ParseAsStatements() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_BODY_BLOCK)
 	stmtsNode := b.parseStatements()
 	stmtNodeList, ok := stmtsNode, stmtsNode.Kind() == cst.LIST
 	if !ok {
 		b.internalError("stmtsNode is not a STNodeList")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	stmts := b.builder.Scratch()
 	for i := 0; i < (b.builder.ListLen(stmtNodeList) - 1); i++ {
 		stmts = append(stmts, b.builder.ListAt(stmtNodeList, i))
 	}
-	var lastStmt build.TransientNode
+	var lastStmt build.Ref
 	if b.builder.ListLen(stmtNodeList) == 0 {
 		lastStmt = b.createMissingSimpleVarDecl(false)
 	} else {
@@ -679,7 +679,7 @@ func (b *ballerinaParser) ParseAsStatements() build.TransientNode {
 	return stmtsList
 }
 
-func (b *ballerinaParser) ParseAsExpression() build.TransientNode {
+func (b *ballerinaParser) ParseAsExpression() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	expr := b.parseExpression()
@@ -687,7 +687,7 @@ func (b *ballerinaParser) ParseAsExpression() build.TransientNode {
 	return expr
 }
 
-func (b *ballerinaParser) ParseAsActionOrExpression() build.TransientNode {
+func (b *ballerinaParser) ParseAsActionOrExpression() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_DEF)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_BODY_BLOCK)
@@ -697,7 +697,7 @@ func (b *ballerinaParser) ParseAsActionOrExpression() build.TransientNode {
 	return actionOrExpr
 }
 
-func (b *ballerinaParser) ParseAsModuleMemberDeclaration() build.TransientNode {
+func (b *ballerinaParser) ParseAsModuleMemberDeclaration() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	topLevelNode := b.parseTopLevelNode()
 	if !topLevelNode.IsPresent() {
@@ -712,14 +712,14 @@ func (b *ballerinaParser) ParseAsModuleMemberDeclaration() build.TransientNode {
 	return topLevelNode
 }
 
-func (b *ballerinaParser) ParseAsImportDeclaration() build.TransientNode {
+func (b *ballerinaParser) ParseAsImportDeclaration() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	importDecl := b.parseImportDecl()
 	importDecl = b.invalidateRestAndAddToTrailingMinutiae(importDecl)
 	return importDecl
 }
 
-func (b *ballerinaParser) ParseAsTypeDescriptor() build.TransientNode {
+func (b *ballerinaParser) ParseAsTypeDescriptor() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_MODULE_TYPE_DEFINITION)
 	typeDesc := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_DEF)
@@ -727,7 +727,7 @@ func (b *ballerinaParser) ParseAsTypeDescriptor() build.TransientNode {
 	return typeDesc
 }
 
-func (b *ballerinaParser) ParseAsBindingPattern() build.TransientNode {
+func (b *ballerinaParser) ParseAsBindingPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	bindingPattern := b.parseBindingPattern()
@@ -735,7 +735,7 @@ func (b *ballerinaParser) ParseAsBindingPattern() build.TransientNode {
 	return bindingPattern
 }
 
-func (b *ballerinaParser) ParseAsFunctionBodyBlock() build.TransientNode {
+func (b *ballerinaParser) ParseAsFunctionBodyBlock() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_DEF)
 	funcBodyBlock := b.parseFunctionBodyBlock(false)
@@ -743,7 +743,7 @@ func (b *ballerinaParser) ParseAsFunctionBodyBlock() build.TransientNode {
 	return funcBodyBlock
 }
 
-func (b *ballerinaParser) ParseAsObjectMember() build.TransientNode {
+func (b *ballerinaParser) ParseAsObjectMember() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_SERVICE_DECL)
 	b.startContext(common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_MEMBER)
@@ -755,13 +755,13 @@ func (b *ballerinaParser) ParseAsObjectMember() build.TransientNode {
 	return objectMember
 }
 
-func (b *ballerinaParser) ParseAsIntermediateClause(allowActions bool) build.TransientNode {
+func (b *ballerinaParser) ParseAsIntermediateClause(allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_DEF)
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_BODY_BLOCK)
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	b.startContext(common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION)
-	var intermediateClause build.TransientNode
+	var intermediateClause build.Ref
 	if !b.isEndOfIntermediateClause(b.peek().Kind()) {
 		intermediateClause = b.parseIntermediateClause(true, allowActions)
 	}
@@ -777,7 +777,7 @@ func (b *ballerinaParser) ParseAsIntermediateClause(allowActions bool) build.Tra
 	return intermediateClause
 }
 
-func (b *ballerinaParser) ParseAsLetVarDeclaration(allowActions bool) build.TransientNode {
+func (b *ballerinaParser) ParseAsLetVarDeclaration(allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	b.switchContext(common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION)
@@ -787,7 +787,7 @@ func (b *ballerinaParser) ParseAsLetVarDeclaration(allowActions bool) build.Tran
 	return letVarDeclaration
 }
 
-func (b *ballerinaParser) ParseAsAnnotation() build.TransientNode {
+func (b *ballerinaParser) ParseAsAnnotation() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	b.startContext(common.PARSER_RULE_CONTEXT_ANNOTATIONS)
 	annotation := b.parseAnnotation()
@@ -795,7 +795,7 @@ func (b *ballerinaParser) ParseAsAnnotation() build.TransientNode {
 	return annotation
 }
 
-func (b *ballerinaParser) ParseAsMarkdownDocumentation() build.TransientNode {
+func (b *ballerinaParser) ParseAsMarkdownDocumentation() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	markdownDoc := b.parseMarkdownDocumentation()
 	if b.builder.SourceText(markdownDoc) == "" {
@@ -803,13 +803,13 @@ func (b *ballerinaParser) ParseAsMarkdownDocumentation() build.TransientNode {
 			&common.WARNING_MISSING_HASH_TOKEN)
 		docLine := b.builder.CreateMarkdownDocumentationLineNode(cst.MARKDOWN_DOCUMENTATION_LINE,
 			missingHash, b.builder.EmptyList())
-		markdownDoc = b.builder.CreateMarkdownDocumentationNode(b.builder.List([]build.TransientNode{docLine}))
+		markdownDoc = b.builder.CreateMarkdownDocumentationNode(b.builder.List([]build.Ref{docLine}))
 	}
 	markdownDoc = b.invalidateRestAndAddToTrailingMinutiae(markdownDoc)
 	return markdownDoc
 }
 
-func (b *ballerinaParser) ParseWithContext(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) ParseWithContext(context common.ParserRuleContext) build.Ref {
 	switch context {
 	case common.PARSER_RULE_CONTEXT_COMP_UNIT:
 		return b.parseCompUnit()
@@ -826,13 +826,13 @@ func (b *ballerinaParser) ParseWithContext(context common.ParserRuleContext) bui
 		return b.parseExpression()
 	default:
 		b.internalError("Cannot start parsing from: " + context.String())
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 }
 
-func (b *ballerinaParser) parseCompUnit() build.TransientNode {
+func (b *ballerinaParser) parseCompUnit() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
-	var otherDecls []build.TransientNode
+	var otherDecls []build.Ref
 	importDecls := b.builder.Scratch()
 	processImports := true
 	token := b.peek()
@@ -864,7 +864,7 @@ func (b *ballerinaParser) parseCompUnit() build.TransientNode {
 	return b.builder.CreateModulePartNode(importDeclsList, b.builder.List(otherDecls), eof)
 }
 
-func (b *ballerinaParser) parseCompUnitImports() build.TransientNode {
+func (b *ballerinaParser) parseCompUnitImports() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	importDecls := b.builder.Scratch()
 	for b.peek().Kind() == cst.IMPORT_KEYWORD {
@@ -880,12 +880,12 @@ func (b *ballerinaParser) parseCompUnitImports() build.TransientNode {
 	)
 }
 
-func (b *ballerinaParser) parseTopLevelNode() build.TransientNode {
+func (b *ballerinaParser) parseTopLevelNode() build.Ref {
 	nextToken := b.peek()
-	var metadata build.TransientNode
+	var metadata build.Ref
 	switch nextToken.Kind() {
 	case cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.DOCUMENTATION_STRING, cst.AT_TOKEN:
 		metadata = b.parseMetaData()
 		return b.parseTopLevelNodeWithMetadata(metadata)
@@ -907,24 +907,24 @@ func (b *ballerinaParser) parseTopLevelNode() build.TransientNode {
 		cst.READONLY_KEYWORD,
 		cst.CONFIGURABLE_KEYWORD,
 		cst.SERVICE_KEYWORD:
-		metadata = build.TransientNode{}
+		metadata = build.Ref{}
 	case cst.RESOURCE_KEYWORD, cst.REMOTE_KEYWORD:
 		b.reportInvalidQualifier(b.consume())
 		return b.parseTopLevelNode()
 	case cst.IDENTIFIER_TOKEN:
 		if b.isModuleVarDeclStart(1) || nextToken.IsMissing() {
-			return b.parseModuleVarDecl(build.TransientNode{})
+			return b.parseModuleVarDecl(build.Ref{})
 		}
 		fallthrough
 	default:
 		if isTypeStartingToken(nextToken.Kind(), b.getNextNextToken()) && (nextToken.Kind() != cst.IDENTIFIER_TOKEN) {
-			metadata = build.TransientNode{}
+			metadata = build.Ref{}
 			break
 		}
 		token := b.peek()
 		solution := b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE)
 		if solution.Action == actionKeep {
-			metadata = build.TransientNode{}
+			metadata = build.Ref{}
 			break
 		}
 		return b.parseTopLevelNode()
@@ -932,21 +932,21 @@ func (b *ballerinaParser) parseTopLevelNode() build.TransientNode {
 	return b.parseTopLevelNodeWithMetadata(metadata)
 }
 
-func (b *ballerinaParser) parseTopLevelNodeWithMetadata(metadata build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTopLevelNodeWithMetadata(metadata build.Ref) build.Ref {
 	nextToken := b.peek()
-	var publicQualifier build.TransientNode
+	var publicQualifier build.Ref
 	switch nextToken.Kind() {
 	case cst.EOF_TOKEN:
 		if metadata.IsPresent() {
 			metadaNode, ok := metadata, cst.TypeOf(metadata.Kind()) == cst.TypeMetadataNode
 			if !ok {
 				b.internalError("metadata is not a STMetadataNode")
-				return build.TransientNode{}
+				return build.Ref{}
 			}
 			metadata = b.addMetadataNotAttachedDiagnostic(metadaNode)
 			return b.createMissingSimpleVarDeclInner(metadata, true)
 		}
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.PUBLIC_KEYWORD:
 		publicQualifier = b.consume()
 	case cst.FUNCTION_KEYWORD,
@@ -982,7 +982,7 @@ func (b *ballerinaParser) parseTopLevelNodeWithMetadata(metadata build.Transient
 		token := b.peek()
 		solution := b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_TOP_LEVEL_NODE_WITHOUT_METADATA)
 		if solution.Action == actionKeep {
-			publicQualifier = build.TransientNode{}
+			publicQualifier = build.Ref{}
 			break
 		}
 		return b.parseTopLevelNodeWithMetadata(metadata)
@@ -990,7 +990,7 @@ func (b *ballerinaParser) parseTopLevelNodeWithMetadata(metadata build.Transient
 	return b.parseTopLevelNodeWithQualifiers(metadata, publicQualifier)
 }
 
-func (b *ballerinaParser) addMetadataNotAttachedDiagnostic(metadata build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) addMetadataNotAttachedDiagnostic(metadata build.Ref) build.Ref {
 	docString := b.builder.MetadataDocumentationString(metadata)
 	if docString.IsPresent() {
 		docString = b.builder.AddDiagnostic(docString, &common.ERROR_DOCUMENTATION_NOT_ATTACHED_TO_A_CONSTRUCT)
@@ -998,13 +998,13 @@ func (b *ballerinaParser) addMetadataNotAttachedDiagnostic(metadata build.Transi
 	annotList, ok := b.builder.MetadataAnnotations(metadata), b.builder.MetadataAnnotations(metadata).Kind() == cst.LIST
 	if !ok {
 		b.internalError("annotations is not a STNodeList")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	annotations := b.addAnnotNotAttachedDiagnostic(annotList)
 	return b.builder.CreateMetadataNode(docString, annotations)
 }
 
-func (b *ballerinaParser) addAnnotNotAttachedDiagnostic(annotList build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) addAnnotNotAttachedDiagnostic(annotList build.Ref) build.Ref {
 	annotations := b.builder.Scratch()
 	for i := range b.builder.ListLen(annotList) {
 		annotation := b.builder.ListAt(annotList, i)
@@ -1056,7 +1056,7 @@ func (b *ballerinaParser) isModuleVarDeclStart(lookahead int) bool {
 	}
 }
 
-func (b *ballerinaParser) parseImportDecl() build.TransientNode {
+func (b *ballerinaParser) parseImportDecl() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_IMPORT_DECL)
 	b.tokenReader.StartMode(parserModeImportMode)
 	importKeyword := b.parseImportKeyword()
@@ -1067,7 +1067,7 @@ func (b *ballerinaParser) parseImportDecl() build.TransientNode {
 	return importDecl
 }
 
-func (b *ballerinaParser) parseImportKeyword() build.TransientNode {
+func (b *ballerinaParser) parseImportKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IMPORT_KEYWORD {
 		return b.consume()
@@ -1077,7 +1077,7 @@ func (b *ballerinaParser) parseImportKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseIdentifier(currentCtx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseIdentifier(currentCtx common.ParserRuleContext) build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -1090,11 +1090,11 @@ func (b *ballerinaParser) parseIdentifier(currentCtx common.ParserRuleContext) b
 	}
 }
 
-func (b *ballerinaParser) parseImportDeclWithIdentifier(importKeyword build.TransientNode, identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseImportDeclWithIdentifier(importKeyword build.Ref, identifier build.Ref) build.Ref {
 	nextToken := b.peek()
-	var orgName build.TransientNode
-	var moduleName build.TransientNode
-	var alias build.TransientNode
+	var orgName build.Ref
+	var moduleName build.Ref
+	var alias build.Ref
 	switch nextToken.Kind() {
 	case cst.SLASH_TOKEN:
 		slash := b.parseSlashToken()
@@ -1102,13 +1102,13 @@ func (b *ballerinaParser) parseImportDeclWithIdentifier(importKeyword build.Tran
 		moduleName = b.parseModuleName()
 		alias = b.parseImportPrefixDecl()
 	case cst.DOT_TOKEN, cst.AS_KEYWORD:
-		orgName = build.TransientNode{}
+		orgName = build.Ref{}
 		moduleName = b.parseModuleNameInner(identifier)
 		alias = b.parseImportPrefixDecl()
 	case cst.SEMICOLON_TOKEN:
-		orgName = build.TransientNode{}
+		orgName = build.Ref{}
 		moduleName = b.parseModuleNameInner(identifier)
-		alias = build.TransientNode{}
+		alias = build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_IMPORT_DECL_ORG_OR_MODULE_NAME_RHS)
 		return b.parseImportDeclWithIdentifier(importKeyword, identifier)
@@ -1117,7 +1117,7 @@ func (b *ballerinaParser) parseImportDeclWithIdentifier(importKeyword build.Tran
 	return b.builder.CreateImportDeclarationNode(importKeyword, orgName, moduleName, alias, semicolon)
 }
 
-func (b *ballerinaParser) parseSlashToken() build.TransientNode {
+func (b *ballerinaParser) parseSlashToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SLASH_TOKEN {
 		return b.consume()
@@ -1127,7 +1127,7 @@ func (b *ballerinaParser) parseSlashToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseDotToken() build.TransientNode {
+func (b *ballerinaParser) parseDotToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.DOT_TOKEN {
 		return b.consume()
@@ -1137,12 +1137,12 @@ func (b *ballerinaParser) parseDotToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseModuleName() build.TransientNode {
+func (b *ballerinaParser) parseModuleName() build.Ref {
 	moduleNameStart := b.parseIdentifier(common.PARSER_RULE_CONTEXT_IMPORT_MODULE_NAME)
 	return b.parseModuleNameInner(moduleNameStart)
 }
 
-func (b *ballerinaParser) parseModuleNameInner(moduleNameStart build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseModuleNameInner(moduleNameStart build.Ref) build.Ref {
 	moduleNameParts := b.builder.Scratch()
 	moduleNameParts = append(moduleNameParts, moduleNameStart)
 	nextToken := b.peek()
@@ -1161,19 +1161,19 @@ func (b *ballerinaParser) parseModuleNameInner(moduleNameStart build.TransientNo
 	return moduleNamePartsList
 }
 
-func (b *ballerinaParser) parseModuleNameRhs() build.TransientNode {
+func (b *ballerinaParser) parseModuleNameRhs() build.Ref {
 	switch b.peek().Kind() {
 	case cst.DOT_TOKEN:
 		return b.consume()
 	case cst.AS_KEYWORD, cst.SEMICOLON_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_AFTER_IMPORT_MODULE_NAME)
 		return b.parseModuleNameRhs()
 	}
 }
 
-func (b *ballerinaParser) isEndOfImportDecl(nextToken build.TransientNode) bool {
+func (b *ballerinaParser) isEndOfImportDecl(nextToken build.Ref) bool {
 	switch nextToken.Kind() {
 	case cst.SEMICOLON_TOKEN,
 		cst.PUBLIC_KEYWORD,
@@ -1193,7 +1193,7 @@ func (b *ballerinaParser) isEndOfImportDecl(nextToken build.TransientNode) bool 
 	}
 }
 
-func (b *ballerinaParser) parseDecimalIntLiteral(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseDecimalIntLiteral(context common.ParserRuleContext) build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.DECIMAL_INTEGER_LITERAL_TOKEN {
 		return b.consume()
@@ -1203,7 +1203,7 @@ func (b *ballerinaParser) parseDecimalIntLiteral(context common.ParserRuleContex
 	}
 }
 
-func (b *ballerinaParser) parseImportPrefixDecl() build.TransientNode {
+func (b *ballerinaParser) parseImportPrefixDecl() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.AS_KEYWORD:
@@ -1211,17 +1211,17 @@ func (b *ballerinaParser) parseImportPrefixDecl() build.TransientNode {
 		prefix := b.parseImportPrefix()
 		return b.builder.CreateImportPrefixNode(asKeyword, prefix)
 	case cst.SEMICOLON_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if b.isEndOfImportDecl(nextToken) {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_IMPORT_PREFIX_DECL)
 		return b.parseImportPrefixDecl()
 	}
 }
 
-func (b *ballerinaParser) parseAsKeyword() build.TransientNode {
+func (b *ballerinaParser) parseAsKeyword() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.AS_KEYWORD {
 		return b.consume()
@@ -1231,7 +1231,7 @@ func (b *ballerinaParser) parseAsKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseImportPrefix() build.TransientNode {
+func (b *ballerinaParser) parseImportPrefix() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.IDENTIFIER_TOKEN {
 		identifier := b.consume()
@@ -1248,12 +1248,12 @@ func (b *ballerinaParser) parseImportPrefix() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTopLevelNodeWithQualifiers(metadata, publicQualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTopLevelNodeWithQualifiers(metadata, publicQualifier build.Ref) build.Ref {
 	res, _ := b.parseTopLevelNodeInner(metadata, publicQualifier, nil)
 	return res
 }
 
-func (b *ballerinaParser) parseTopLevelNodeInner(metadata, publicQualifier build.TransientNode, qualifiers []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseTopLevelNodeInner(metadata, publicQualifier build.Ref, qualifiers []build.Ref) (build.Ref, []build.Ref) {
 	qualifiers = b.parseTopLevelQualifiers(qualifiers)
 	nextToken := b.peek()
 	switch nextToken.Kind() {
@@ -1274,7 +1274,7 @@ func (b *ballerinaParser) parseTopLevelNodeInner(metadata, publicQualifier build
 		return b.parseConstantDeclaration(metadata, publicQualifier), qualifiers
 	case cst.ANNOTATION_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
-		constKeyword := build.TransientNode{}
+		constKeyword := build.Ref{}
 		return b.parseAnnotationDeclaration(metadata, publicQualifier, constKeyword), qualifiers
 	case cst.IMPORT_KEYWORD:
 		b.reportInvalidMetaData(metadata)
@@ -1313,21 +1313,21 @@ func (b *ballerinaParser) parseTopLevelNodeInner(metadata, publicQualifier build
 	}
 }
 
-func (b *ballerinaParser) parseModuleVarDecl(metadata build.TransientNode) build.TransientNode {
-	var emptyList []build.TransientNode
-	publicQualifier := build.TransientNode{}
+func (b *ballerinaParser) parseModuleVarDecl(metadata build.Ref) build.Ref {
+	var emptyList []build.Ref
+	publicQualifier := build.Ref{}
 	res, _ := b.parseVariableDeclInner(metadata, publicQualifier, emptyList, emptyList, true)
 	return res
 }
 
-func (b *ballerinaParser) parseModuleVarDeclInner(metadata build.TransientNode, publicQualifier build.TransientNode, topLevelQualifiers []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseModuleVarDeclInner(metadata build.Ref, publicQualifier build.Ref, topLevelQualifiers []build.Ref) (build.Ref, []build.Ref) {
 	varDeclQuals, topLevelQualifiers := b.extractVarDeclQualifiers(topLevelQualifiers, true)
 	res, _ := b.parseVariableDeclInner(metadata, publicQualifier, varDeclQuals, topLevelQualifiers, true)
 	return res, topLevelQualifiers
 }
 
-func (b *ballerinaParser) extractVarDeclQualifiers(qualifiers []build.TransientNode, isModuleVar bool) ([]build.TransientNode, []build.TransientNode) {
-	var varDeclQualList []build.TransientNode
+func (b *ballerinaParser) extractVarDeclQualifiers(qualifiers []build.Ref, isModuleVar bool) ([]build.Ref, []build.Ref) {
+	var varDeclQualList []build.Ref
 	initialListSize := len(qualifiers)
 	configurableQualIndex := (-1)
 	i := 0
@@ -1357,7 +1357,7 @@ func (b *ballerinaParser) extractVarDeclQualifiers(qualifiers []build.TransientN
 					b.getInvalidQualifierError(invalidQual.Kind()))
 			}
 		}
-		varDeclQualList = []build.TransientNode{configurableQual}
+		varDeclQualList = []build.Ref{configurableQual}
 	}
 	return varDeclQualList, qualifiers
 }
@@ -1378,35 +1378,35 @@ func (b *ballerinaParser) isModuleVarDeclQualifier(tokenKind cst.SyntaxKind) boo
 	}
 }
 
-func (b *ballerinaParser) reportInvalidQualifier(qualifier build.TransientNode) {
+func (b *ballerinaParser) reportInvalidQualifier(qualifier build.Ref) {
 	if (qualifier.IsPresent()) && (qualifier.Kind() != cst.NONE) {
 		b.addInvalidNodeToNextToken(qualifier, &common.ERROR_INVALID_QUALIFIER)
 	}
 }
 
-func (b *ballerinaParser) reportInvalidMetaData(metadata build.TransientNode) {
+func (b *ballerinaParser) reportInvalidMetaData(metadata build.Ref) {
 	if (metadata.IsPresent()) && (metadata.Kind() != cst.NONE) {
 		b.addInvalidNodeToNextToken(metadata, &common.ERROR_INVALID_METADATA)
 	}
 }
 
-func (b *ballerinaParser) reportInvalidQualifierList(qualifiers []build.TransientNode) {
+func (b *ballerinaParser) reportInvalidQualifierList(qualifiers []build.Ref) {
 	for _, qual := range qualifiers {
 		b.addInvalidNodeToNextToken(qual, &common.ERROR_QUALIFIER_NOT_ALLOWED)
 	}
 }
 
-func (b *ballerinaParser) reportInvalidStatementAnnots(annots build.TransientNode, qualifiers []build.TransientNode) {
+func (b *ballerinaParser) reportInvalidStatementAnnots(annots build.Ref, qualifiers []build.Ref) {
 	diagnosticErrorCode := common.ERROR_ANNOTATIONS_ATTACHED_TO_STATEMENT
 	b.reportInvalidAnnotations(annots, qualifiers, diagnosticErrorCode)
 }
 
-func (b *ballerinaParser) reportInvalidExpressionAnnots(annots build.TransientNode, qualifiers []build.TransientNode) {
+func (b *ballerinaParser) reportInvalidExpressionAnnots(annots build.Ref, qualifiers []build.Ref) {
 	diagnosticErrorCode := common.ERROR_ANNOTATIONS_ATTACHED_TO_EXPRESSION
 	b.reportInvalidAnnotations(annots, qualifiers, diagnosticErrorCode)
 }
 
-func (b *ballerinaParser) reportInvalidAnnotations(annots build.TransientNode, qualifiers []build.TransientNode, errorCode common.DiagnosticErrorCode) {
+func (b *ballerinaParser) reportInvalidAnnotations(annots build.Ref, qualifiers []build.Ref, errorCode common.DiagnosticErrorCode) {
 	if b.isNodeListEmpty(annots) {
 		return
 	}
@@ -1418,7 +1418,7 @@ func (b *ballerinaParser) reportInvalidAnnotations(annots build.TransientNode, q
 }
 
 func (b *ballerinaParser) isTopLevelQualifier(tokenKind cst.SyntaxKind) bool {
-	var nextNextToken build.TransientNode
+	var nextNextToken build.Ref
 	switch tokenKind {
 	case cst.FINAL_KEYWORD, // final-qualifier
 		cst.CONFIGURABLE_KEYWORD:
@@ -1495,7 +1495,7 @@ func (b *ballerinaParser) isExprQualifier(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseTopLevelQualifiers(qualifiers []build.TransientNode) []build.TransientNode {
+func (b *ballerinaParser) parseTopLevelQualifiers(qualifiers []build.Ref) []build.Ref {
 	for b.isTopLevelQualifier(b.peek().Kind()) {
 		qualifier := b.consume()
 		qualifiers = append(qualifiers, qualifier)
@@ -1503,7 +1503,7 @@ func (b *ballerinaParser) parseTopLevelQualifiers(qualifiers []build.TransientNo
 	return qualifiers
 }
 
-func (b *ballerinaParser) parseTypeDescQualifiers(qualifiers []build.TransientNode) []build.TransientNode {
+func (b *ballerinaParser) parseTypeDescQualifiers(qualifiers []build.Ref) []build.Ref {
 	for b.isTypeDescQualifier(b.peek().Kind()) {
 		qualifier := b.consume()
 		qualifiers = append(qualifiers, qualifier)
@@ -1511,7 +1511,7 @@ func (b *ballerinaParser) parseTypeDescQualifiers(qualifiers []build.TransientNo
 	return qualifiers
 }
 
-func (b *ballerinaParser) parseObjectMemberQualifiers(qualifiers []build.TransientNode) []build.TransientNode {
+func (b *ballerinaParser) parseObjectMemberQualifiers(qualifiers []build.Ref) []build.Ref {
 	for b.isObjectMemberQualifier(b.peek().Kind()) {
 		qualifier := b.consume()
 		qualifiers = append(qualifiers, qualifier)
@@ -1519,7 +1519,7 @@ func (b *ballerinaParser) parseObjectMemberQualifiers(qualifiers []build.Transie
 	return qualifiers
 }
 
-func (b *ballerinaParser) parseExprQualifiers(qualifiers []build.TransientNode) []build.TransientNode {
+func (b *ballerinaParser) parseExprQualifiers(qualifiers []build.Ref) []build.Ref {
 	for b.isExprQualifier(b.peek().Kind()) {
 		qualifier := b.consume()
 		qualifiers = append(qualifiers, qualifier)
@@ -1527,8 +1527,8 @@ func (b *ballerinaParser) parseExprQualifiers(qualifiers []build.TransientNode) 
 	return qualifiers
 }
 
-func (b *ballerinaParser) parseOptionalRelativePath(isObjectMember bool) build.TransientNode {
-	var resourcePath build.TransientNode
+func (b *ballerinaParser) parseOptionalRelativePath(isObjectMember bool) build.Ref {
+	var resourcePath build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.DOT_TOKEN, cst.IDENTIFIER_TOKEN, cst.OPEN_BRACKET_TOKEN:
@@ -1546,7 +1546,7 @@ func (b *ballerinaParser) parseOptionalRelativePath(isObjectMember bool) build.T
 	return resourcePath
 }
 
-func (b *ballerinaParser) parseFuncDefOrFuncTypeDesc(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFuncDefOrFuncTypeDesc(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, isObjectMember bool, isObjectTypeDesc bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_DEF_OR_FUNC_TYPE)
 	functionKeyword := b.parseFunctionKeyword()
 	funcDefOrType := b.parseFunctionKeywordRhs(metadata, visibilityQualifier, qualifiers, functionKeyword,
@@ -1554,7 +1554,7 @@ func (b *ballerinaParser) parseFuncDefOrFuncTypeDesc(metadata build.TransientNod
 	return funcDefOrType
 }
 
-func (b *ballerinaParser) parseFunctionDefinition(metadata build.TransientNode, visibilityQualifier build.TransientNode, resourcePath build.TransientNode, qualifiers []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFunctionDefinition(metadata build.Ref, visibilityQualifier build.Ref, resourcePath build.Ref, qualifiers []build.Ref, functionKeyword build.Ref, name build.Ref, isObjectMember bool, isObjectTypeDesc bool) build.Ref {
 	b.switchContext(common.PARSER_RULE_CONTEXT_FUNC_DEF)
 	funcSignature := b.parseFuncSignature(false)
 	funcDef := b.parseFuncDefOrMethodDeclEnd(metadata, visibilityQualifier, qualifiers, functionKeyword, name,
@@ -1563,7 +1563,7 @@ func (b *ballerinaParser) parseFunctionDefinition(metadata build.TransientNode, 
 	return funcDef
 }
 
-func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, functionKeyword build.Ref, name build.Ref, isObjectMember bool, isObjectTypeDesc bool) build.Ref {
 	switch b.peek().Kind() {
 	case cst.OPEN_PAREN_TOKEN,
 		cst.DOT_TOKEN,
@@ -1578,7 +1578,7 @@ func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.Transient
 		extractQualifiersList, qualifiers := b.extractVarDeclOrObjectFieldQualifiers(qualifiers, isObjectMember,
 			isObjectTypeDesc)
 		typeDesc := b.createFunctionTypeDescriptor(qualifiers, functionKeyword,
-			build.TransientNode{}, false)
+			build.Ref{}, false)
 		if isObjectMember {
 			objectFieldQualNodeList := b.builder.List(extractQualifiersList)
 			return b.parseObjectFieldRhs(metadata, visibilityQualifier, objectFieldQualNodeList, typeDesc, name,
@@ -1589,7 +1589,7 @@ func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.Transient
 		refNode, ok := funcTypeName, cst.TypeOf(funcTypeName.Kind()) == cst.TypeSimpleNameReferenceNode
 		if !ok {
 			b.internalError("expected STSimpleNameReferenceNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		bindingPattern := b.createCaptureOrWildcardBP(b.builder.SimpleNameReferenceName(refNode))
 		typedBindingPattern := b.builder.CreateTypedBindingPatternNode(typeDesc, bindingPattern)
@@ -1603,7 +1603,7 @@ func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.Transient
 	}
 }
 
-func (b *ballerinaParser) parseFunctionKeywordRhs(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, functionKeyword build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFunctionKeywordRhs(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, functionKeyword build.Ref, isObjectMember bool, isObjectTypeDesc bool) build.Ref {
 	nextToken := b.peek()
 	if isObjectMember && isSpecialMethodName(nextToken) && b.peekN(2).Kind() == cst.OPEN_PAREN_TOKEN {
 		name := b.builder.Rekind(b.consume(), cst.IDENTIFIER_TOKEN)
@@ -1628,7 +1628,7 @@ func (b *ballerinaParser) parseFunctionKeywordRhs(metadata build.TransientNode, 
 		token := b.peek()
 		if b.isValidTypeContinuationToken(token) || b.isBindingPatternsStartToken(token.Kind()) {
 			return b.parseVarDeclWithFunctionType(metadata, visibilityQualifier, qualifiers, functionKeyword,
-				build.TransientNode{}, isObjectMember,
+				build.Ref{}, isObjectMember,
 				isObjectTypeDesc, false)
 		}
 		b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_FUNCTION_KEYWORD_RHS)
@@ -1649,7 +1649,7 @@ func (b *ballerinaParser) isBindingPatternsStartToken(tokenKind cst.SyntaxKind) 
 	}
 }
 
-func (b *ballerinaParser) parseFuncDefOrMethodDeclEnd(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, resourcePath build.TransientNode, funcSignature build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFuncDefOrMethodDeclEnd(metadata build.Ref, visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref, name build.Ref, resourcePath build.Ref, funcSignature build.Ref, isObjectMember bool, isObjectTypeDesc bool) build.Ref {
 	if !isObjectMember {
 		return b.createFunctionDefinition(metadata, visibilityQualifier, qualifierList, functionKeyword, name,
 			funcSignature)
@@ -1683,8 +1683,8 @@ func (b *ballerinaParser) parseFuncDefOrMethodDeclEnd(metadata build.TransientNo
 	}
 }
 
-func (b *ballerinaParser) createFunctionDefinition(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, funcSignature build.TransientNode) build.TransientNode {
-	var validatedList []build.TransientNode
+func (b *ballerinaParser) createFunctionDefinition(metadata build.Ref, visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref, name build.Ref, funcSignature build.Ref) build.Ref {
+	var validatedList []build.Ref
 	i := 0
 	for ; i < len(qualifierList); i++ {
 		qualifier := qualifierList[i]
@@ -1707,7 +1707,7 @@ func (b *ballerinaParser) createFunctionDefinition(metadata build.TransientNode,
 		}
 	}
 	if visibilityQualifier.IsPresent() {
-		validatedList = append([]build.TransientNode{visibilityQualifier}, validatedList...)
+		validatedList = append([]build.Ref{visibilityQualifier}, validatedList...)
 	}
 	qualifiers := b.builder.List(validatedList)
 	resourcePath := b.builder.EmptyList()
@@ -1718,8 +1718,8 @@ func (b *ballerinaParser) createFunctionDefinition(metadata build.TransientNode,
 
 // validateMemberFuncQualifiers keeps the regular function qualifiers and the given member qualifier,
 // attaching the rest as invalid nodes. It reports whether the member qualifier was present.
-func (b *ballerinaParser) validateMemberFuncQualifiers(qualifierList []build.TransientNode, functionKeyword build.TransientNode, memberQualifierKind cst.SyntaxKind) ([]build.TransientNode, bool, build.TransientNode) {
-	var validatedList []build.TransientNode
+func (b *ballerinaParser) validateMemberFuncQualifiers(qualifierList []build.Ref, functionKeyword build.Ref, memberQualifierKind cst.SyntaxKind) ([]build.Ref, bool, build.Ref) {
+	var validatedList []build.Ref
 	hasMemberQual := false
 	for i, qualifier := range qualifierList {
 		nextIndex := i + 1
@@ -1748,20 +1748,20 @@ func (b *ballerinaParser) validateMemberFuncQualifiers(qualifierList []build.Tra
 	return validatedList, hasMemberQual, functionKeyword
 }
 
-func (b *ballerinaParser) validateMethodQualifiers(visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode) (build.TransientNode, build.TransientNode) {
+func (b *ballerinaParser) validateMethodQualifiers(visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref) (build.Ref, build.Ref) {
 	validatedList, hasRemoteQual, functionKeyword := b.validateMemberFuncQualifiers(qualifierList, functionKeyword, cst.REMOTE_KEYWORD)
 	if visibilityQualifier.IsPresent() {
 		if hasRemoteQual {
 			b.updateFirstNodeInListWithLeadingInvalidNode(validatedList, visibilityQualifier,
 				&common.ERROR_REMOTE_METHOD_HAS_A_VISIBILITY_QUALIFIER)
 		} else {
-			validatedList = append([]build.TransientNode{visibilityQualifier}, validatedList...)
+			validatedList = append([]build.Ref{visibilityQualifier}, validatedList...)
 		}
 	}
 	return b.builder.List(validatedList), functionKeyword
 }
 
-func (b *ballerinaParser) createMethodDefinition(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, funcSignature build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createMethodDefinition(metadata build.Ref, visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref, name build.Ref, funcSignature build.Ref) build.Ref {
 	qualifiers, functionKeyword := b.validateMethodQualifiers(visibilityQualifier, qualifierList, functionKeyword)
 	resourcePath := b.builder.EmptyList()
 	body := b.parseFunctionBody()
@@ -1769,7 +1769,7 @@ func (b *ballerinaParser) createMethodDefinition(metadata build.TransientNode, v
 		functionKeyword, name, resourcePath, funcSignature, body)
 }
 
-func (b *ballerinaParser) createMethodDeclaration(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, funcSignature build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createMethodDeclaration(metadata build.Ref, visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref, name build.Ref, funcSignature build.Ref) build.Ref {
 	qualifiers, functionKeyword := b.validateMethodQualifiers(visibilityQualifier, qualifierList, functionKeyword)
 	resourcePath := b.builder.EmptyList()
 	semicolon := b.parseSemicolon()
@@ -1777,7 +1777,7 @@ func (b *ballerinaParser) createMethodDeclaration(metadata build.TransientNode, 
 		functionKeyword, name, resourcePath, funcSignature, semicolon)
 }
 
-func (b *ballerinaParser) createResourceAccessorDefnOrDecl(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode, name build.TransientNode, resourcePath build.TransientNode, funcSignature build.TransientNode, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) createResourceAccessorDefnOrDecl(metadata build.Ref, visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref, name build.Ref, resourcePath build.Ref, funcSignature build.Ref, isObjectTypeDesc bool) build.Ref {
 	validatedList, hasResourceQual, functionKeyword := b.validateMemberFuncQualifiers(qualifierList, functionKeyword, cst.RESOURCE_KEYWORD)
 	if !hasResourceQual {
 		validatedList = append(validatedList, b.builder.MissingToken(cst.RESOURCE_KEYWORD))
@@ -1799,7 +1799,7 @@ func (b *ballerinaParser) createResourceAccessorDefnOrDecl(metadata build.Transi
 	}
 }
 
-func (b *ballerinaParser) parseFuncSignature(isParamNameOptional bool) build.TransientNode {
+func (b *ballerinaParser) parseFuncSignature(isParamNameOptional bool) build.Ref {
 	openParenthesis := b.parseOpenParenthesis()
 	parameters := b.parseParamList(isParamNameOptional)
 	closeParenthesis := b.parseCloseParenthesis()
@@ -1808,7 +1808,7 @@ func (b *ballerinaParser) parseFuncSignature(isParamNameOptional bool) build.Tra
 	return b.builder.CreateFunctionSignatureNode(openParenthesis, parameters, closeParenthesis, returnTypeDesc)
 }
 
-func (b *ballerinaParser) parseFunctionTypeDescRhs(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, functionKeyword build.TransientNode, funcSignature build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFunctionTypeDescRhs(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, functionKeyword build.Ref, funcSignature build.Ref, isObjectMember bool, isObjectTypeDesc bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACE_TOKEN, cst.EQUAL_TOKEN:
@@ -1825,7 +1825,7 @@ func (b *ballerinaParser) parseFunctionTypeDescRhs(metadata build.TransientNode,
 	fnSig, ok := funcSignature, cst.TypeOf(funcSignature.Kind()) == cst.TypeFunctionSignatureNode
 	if !ok {
 		b.internalError("expected STFunctionSignatureNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	funcSignature = b.validateAndGetFuncParams(fnSig)
 	resourcePath := b.builder.EmptyList()
@@ -1835,21 +1835,21 @@ func (b *ballerinaParser) parseFunctionTypeDescRhs(metadata build.TransientNode,
 	return funcDef
 }
 
-func (b *ballerinaParser) extractVarDeclOrObjectFieldQualifiers(qualifierList []build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) ([]build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) extractVarDeclOrObjectFieldQualifiers(qualifierList []build.Ref, isObjectMember bool, isObjectTypeDesc bool) ([]build.Ref, []build.Ref) {
 	if isObjectMember {
 		return b.extractObjectFieldQualifiers(qualifierList, isObjectTypeDesc)
 	}
 	return b.extractVarDeclQualifiers(qualifierList, false)
 }
 
-func (b *ballerinaParser) createFunctionTypeDescriptor(qualifierList []build.TransientNode, functionKeyword build.TransientNode, funcSignature build.TransientNode, hasFuncSignature bool) build.TransientNode {
+func (b *ballerinaParser) createFunctionTypeDescriptor(qualifierList []build.Ref, functionKeyword build.Ref, funcSignature build.Ref, hasFuncSignature bool) build.Ref {
 	nodes := b.createFuncTypeQualNodeList(qualifierList, functionKeyword, hasFuncSignature)
 	qualifierNodeList := nodes[0]
 	functionKeyword = nodes[1]
 	return b.builder.CreateFunctionTypeDescriptorNode(qualifierNodeList, functionKeyword, funcSignature)
 }
 
-func (b *ballerinaParser) parseVarDeclWithFunctionType(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifierList []build.TransientNode, functionKeyword build.TransientNode, funcSignature build.TransientNode, isObjectMember bool, isObjectTypeDesc bool, hasFuncSignature bool) build.TransientNode {
+func (b *ballerinaParser) parseVarDeclWithFunctionType(metadata build.Ref, visibilityQualifier build.Ref, qualifierList []build.Ref, functionKeyword build.Ref, funcSignature build.Ref, isObjectMember bool, isObjectTypeDesc bool, hasFuncSignature bool) build.Ref {
 	b.switchContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	extractQualifiersList, qualifierList := b.extractVarDeclOrObjectFieldQualifiers(qualifierList, isObjectMember,
 		isObjectTypeDesc)
@@ -1868,7 +1868,7 @@ func (b *ballerinaParser) parseVarDeclWithFunctionType(metadata build.TransientN
 	return res
 }
 
-func (b *ballerinaParser) validateAndGetFuncParams(signature build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) validateAndGetFuncParams(signature build.Ref) build.Ref {
 	parameters := b.builder.FunctionSignatureParameters(signature)
 	paramCount := b.builder.ListLen(parameters)
 	index := 0
@@ -1903,7 +1903,7 @@ func (b *ballerinaParser) validateAndGetFuncParams(signature build.TransientNode
 		b.builder.FunctionSignatureCloseParenToken(signature), b.builder.FunctionSignatureReturnTypeDesc(signature))
 }
 
-func (b *ballerinaParser) getUpdatedParamList(parameters build.TransientNode, index int) build.TransientNode {
+func (b *ballerinaParser) getUpdatedParamList(parameters build.Ref, index int) build.Ref {
 	paramCount := b.builder.ListLen(parameters)
 	newIndex := 0
 	newParams := b.builder.Scratch()
@@ -1941,11 +1941,11 @@ func (b *ballerinaParser) getUpdatedParamList(parameters build.TransientNode, in
 	return newParamsList
 }
 
-func (b *ballerinaParser) isEmpty(node build.TransientNode) bool {
+func (b *ballerinaParser) isEmpty(node build.Ref) bool {
 	return !node.IsPresent()
 }
 
-func (b *ballerinaParser) parseFunctionKeyword() build.TransientNode {
+func (b *ballerinaParser) parseFunctionKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FUNCTION_KEYWORD {
 		return b.consume()
@@ -1955,7 +1955,7 @@ func (b *ballerinaParser) parseFunctionKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFunctionName() build.TransientNode {
+func (b *ballerinaParser) parseFunctionName() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -1965,15 +1965,15 @@ func (b *ballerinaParser) parseFunctionName() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseArgListOpenParenthesis() build.TransientNode {
+func (b *ballerinaParser) parseArgListOpenParenthesis() build.Ref {
 	return b.parseOpenParenthesisInner(common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN)
 }
 
-func (b *ballerinaParser) parseOpenParenthesis() build.TransientNode {
+func (b *ballerinaParser) parseOpenParenthesis() build.Ref {
 	return b.parseOpenParenthesisInner(common.PARSER_RULE_CONTEXT_OPEN_PARENTHESIS)
 }
 
-func (b *ballerinaParser) parseOpenParenthesisInner(ctx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseOpenParenthesisInner(ctx common.ParserRuleContext) build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.OPEN_PAREN_TOKEN {
 		return b.consume()
@@ -1983,15 +1983,15 @@ func (b *ballerinaParser) parseOpenParenthesisInner(ctx common.ParserRuleContext
 	}
 }
 
-func (b *ballerinaParser) parseArgListCloseParenthesis() build.TransientNode {
+func (b *ballerinaParser) parseArgListCloseParenthesis() build.Ref {
 	return b.parseCloseParenthesisInner(common.PARSER_RULE_CONTEXT_ARG_LIST_CLOSE_PAREN)
 }
 
-func (b *ballerinaParser) parseCloseParenthesis() build.TransientNode {
+func (b *ballerinaParser) parseCloseParenthesis() build.Ref {
 	return b.parseCloseParenthesisInner(common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS)
 }
 
-func (b *ballerinaParser) parseCloseParenthesisInner(ctx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseCloseParenthesisInner(ctx common.ParserRuleContext) build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CLOSE_PAREN_TOKEN {
 		return b.consume()
@@ -2001,13 +2001,13 @@ func (b *ballerinaParser) parseCloseParenthesisInner(ctx common.ParserRuleContex
 	}
 }
 
-func (b *ballerinaParser) parseParamList(isParamNameOptional bool) build.TransientNode {
+func (b *ballerinaParser) parseParamList(isParamNameOptional bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_PARAM_LIST)
 	token := b.peek()
 	if b.isEndOfParametersList(token.Kind()) {
 		return b.builder.EmptyList()
 	}
-	var paramsList []build.TransientNode
+	var paramsList []build.Ref
 	b.startContext(common.PARSER_RULE_CONTEXT_REQUIRED_PARAM)
 	firstParam := b.parseParameterInner(cst.REQUIRED_PARAM, isParamNameOptional)
 	prevParamKind := firstParam.Kind()
@@ -2056,7 +2056,7 @@ func (b *ballerinaParser) parseParamList(isParamNameOptional bool) build.Transie
 	return b.builder.List(paramsList)
 }
 
-func (b *ballerinaParser) validateParamOrder(param build.TransientNode, prevParamKind cst.SyntaxKind) diagnostics.DiagnosticCode {
+func (b *ballerinaParser) validateParamOrder(param build.Ref, prevParamKind cst.SyntaxKind) diagnostics.DiagnosticCode {
 	if prevParamKind == cst.REST_PARAM {
 		return &common.ERROR_PARAMETER_AFTER_THE_REST_PARAMETER
 	} else if (prevParamKind == cst.DEFAULTABLE_PARAM) && (param.Kind() == cst.REQUIRED_PARAM) {
@@ -2065,7 +2065,7 @@ func (b *ballerinaParser) validateParamOrder(param build.TransientNode, prevPara
 	return nil
 }
 
-func (b *ballerinaParser) isSyntaxKindInList(nodeList []build.TransientNode, kind cst.SyntaxKind) bool {
+func (b *ballerinaParser) isSyntaxKindInList(nodeList []build.Ref, kind cst.SyntaxKind) bool {
 	for _, node := range nodeList {
 		if node.Kind() == kind {
 			return true
@@ -2074,7 +2074,7 @@ func (b *ballerinaParser) isSyntaxKindInList(nodeList []build.TransientNode, kin
 	return false
 }
 
-func (b *ballerinaParser) isPossibleServiceDecl(nodeList []build.TransientNode) bool {
+func (b *ballerinaParser) isPossibleServiceDecl(nodeList []build.Ref) bool {
 	if len(nodeList) == 0 {
 		return false
 	}
@@ -2089,33 +2089,33 @@ func (b *ballerinaParser) isPossibleServiceDecl(nodeList []build.TransientNode) 
 	}
 }
 
-func (b *ballerinaParser) parseParameterRhs() build.TransientNode {
+func (b *ballerinaParser) parseParameterRhs() build.Ref {
 	return b.parseParameterRhsInner(b.peek().Kind())
 }
 
-func (b *ballerinaParser) parseParameterRhsInner(tokenKind cst.SyntaxKind) build.TransientNode {
+func (b *ballerinaParser) parseParameterRhsInner(tokenKind cst.SyntaxKind) build.Ref {
 	switch tokenKind {
 	case cst.COMMA_TOKEN:
 		return b.consume()
 	case cst.CLOSE_PAREN_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_PARAM_END)
 		return b.parseParameterRhs()
 	}
 }
 
-func (b *ballerinaParser) parseParameter(annots build.TransientNode, prevParamKind cst.SyntaxKind, isParamNameOptional bool) build.TransientNode {
-	var inclusionSymbol build.TransientNode
+func (b *ballerinaParser) parseParameter(annots build.Ref, prevParamKind cst.SyntaxKind, isParamNameOptional bool) build.Ref {
+	var inclusionSymbol build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ASTERISK_TOKEN:
 		inclusionSymbol = b.consume()
 	case cst.IDENTIFIER_TOKEN:
-		inclusionSymbol = build.TransientNode{}
+		inclusionSymbol = build.Ref{}
 	default:
 		if b.isTypeStartingToken(nextToken.Kind()) {
-			inclusionSymbol = build.TransientNode{}
+			inclusionSymbol = build.Ref{}
 			break
 		}
 		token := b.peek()
@@ -2130,8 +2130,8 @@ func (b *ballerinaParser) parseParameter(annots build.TransientNode, prevParamKi
 	return b.parseAfterParamType(prevParamKind, annots, inclusionSymbol, ty, isParamNameOptional)
 }
 
-func (b *ballerinaParser) parseParameterInner(prevParamKind cst.SyntaxKind, isParamNameOptional bool) build.TransientNode {
-	var annots build.TransientNode
+func (b *ballerinaParser) parseParameterInner(prevParamKind cst.SyntaxKind, isParamNameOptional bool) build.Ref {
+	var annots build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.AT_TOKEN:
@@ -2154,8 +2154,8 @@ func (b *ballerinaParser) parseParameterInner(prevParamKind cst.SyntaxKind, isPa
 	return b.parseParameter(annots, prevParamKind, isParamNameOptional)
 }
 
-func (b *ballerinaParser) parseAfterParamType(prevParamKind cst.SyntaxKind, annots build.TransientNode, inclusionSymbol build.TransientNode, ty build.TransientNode, isParamNameOptional bool) build.TransientNode {
-	var paramName build.TransientNode
+func (b *ballerinaParser) parseAfterParamType(prevParamKind cst.SyntaxKind, annots build.Ref, inclusionSymbol build.Ref, ty build.Ref, isParamNameOptional bool) build.Ref {
+	var paramName build.Ref
 	token := b.peek()
 	switch token.Kind() {
 	case cst.ELLIPSIS_TOKEN:
@@ -2166,7 +2166,7 @@ func (b *ballerinaParser) parseAfterParamType(prevParamKind cst.SyntaxKind, anno
 		b.switchContext(common.PARSER_RULE_CONTEXT_REST_PARAM)
 		ellipsis := b.parseEllipsis()
 		if isParamNameOptional && (b.peek().Kind() != cst.IDENTIFIER_TOKEN) {
-			paramName = build.TransientNode{}
+			paramName = build.Ref{}
 		} else {
 			paramName = b.parseVariableName()
 		}
@@ -2178,20 +2178,20 @@ func (b *ballerinaParser) parseAfterParamType(prevParamKind cst.SyntaxKind, anno
 		if !isParamNameOptional {
 			break
 		}
-		paramName = build.TransientNode{}
+		paramName = build.Ref{}
 		return b.parseParameterRhsWithAnnots(prevParamKind, annots, inclusionSymbol, ty, paramName)
 	default:
 		if !isParamNameOptional {
 			break
 		}
-		paramName = build.TransientNode{}
+		paramName = build.Ref{}
 		return b.parseParameterRhsWithAnnots(prevParamKind, annots, inclusionSymbol, ty, paramName)
 	}
 	b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_AFTER_PARAMETER_TYPE)
 	return b.parseAfterParamType(prevParamKind, annots, inclusionSymbol, ty, false)
 }
 
-func (b *ballerinaParser) parseEllipsis() build.TransientNode {
+func (b *ballerinaParser) parseEllipsis() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ELLIPSIS_TOKEN {
 		return b.consume()
@@ -2201,7 +2201,7 @@ func (b *ballerinaParser) parseEllipsis() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseParameterRhsWithAnnots(prevParamKind cst.SyntaxKind, annots build.TransientNode, inclusionSymbol build.TransientNode, ty build.TransientNode, paramName build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseParameterRhsWithAnnots(prevParamKind cst.SyntaxKind, annots build.Ref, inclusionSymbol build.Ref, ty build.Ref, paramName build.Ref) build.Ref {
 	nextToken := b.peek()
 	if b.isEndOfParameter(nextToken.Kind()) {
 		if inclusionSymbol.IsPresent() {
@@ -2226,7 +2226,7 @@ func (b *ballerinaParser) parseParameterRhsWithAnnots(prevParamKind cst.SyntaxKi
 	}
 }
 
-func (b *ballerinaParser) parseComma() build.TransientNode {
+func (b *ballerinaParser) parseComma() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.COMMA_TOKEN {
 		return b.consume()
@@ -2236,12 +2236,12 @@ func (b *ballerinaParser) parseComma() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFuncReturnTypeDescriptor(isFuncTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseFuncReturnTypeDescriptor(isFuncTypeDesc bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACE_TOKEN,
 		cst.EQUAL_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.RETURNS_KEYWORD:
 		break
 	case cst.IDENTIFIER_TOKEN:
@@ -2254,7 +2254,7 @@ func (b *ballerinaParser) parseFuncReturnTypeDescriptor(isFuncTypeDesc bool) bui
 		if nextNextToken.Kind() == cst.RETURNS_KEYWORD {
 			break
 		}
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	returnsKeyword := b.parseReturnsKeyword()
 	annot := b.parseOptionalAnnotations()
@@ -2288,7 +2288,7 @@ func (b *ballerinaParser) isSafeMissingReturnsParseCtx(ctx common.ParserRuleCont
 	}
 }
 
-func (b *ballerinaParser) parseReturnsKeyword() build.TransientNode {
+func (b *ballerinaParser) parseReturnsKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.RETURNS_KEYWORD {
 		return b.consume()
@@ -2298,39 +2298,39 @@ func (b *ballerinaParser) parseReturnsKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTypeDescriptor(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptor(context common.ParserRuleContext) build.Ref {
 	return b.parseTypeDescriptorWithinContext(nil, context, false, typePrecedenceDefault)
 }
 
-func (b *ballerinaParser) parseTypeDescriptorWithPrecedence(context common.ParserRuleContext, precedence typePrecedence) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorWithPrecedence(context common.ParserRuleContext, precedence typePrecedence) build.Ref {
 	return b.parseTypeDescriptorWithinContext(nil, context, false, precedence)
 }
 
-func (b *ballerinaParser) parseTypeDescriptorWithQualifier(qualifiers []build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorWithQualifier(qualifiers []build.Ref, context common.ParserRuleContext) build.Ref {
 	return b.parseTypeDescriptorWithinContext(qualifiers, context, false, typePrecedenceDefault)
 }
 
-func (b *ballerinaParser) parseTypeDescriptorInExpression() build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorInExpression() build.Ref {
 	return b.parseTypeDescriptorWithinContext(nil, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION, false, typePrecedenceDefault)
 }
 
-func (b *ballerinaParser) parseTypeDescriptorWithoutQualifiers(context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorWithoutQualifiers(context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.Ref {
 	return b.parseTypeDescriptorWithinContext(nil, context, isTypedBindingPattern, precedence)
 }
 
-func (b *ballerinaParser) parseTypeDescriptorWithinContext(qualifiers []build.TransientNode, context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorWithinContext(qualifiers []build.Ref, context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.Ref {
 	b.startContext(context)
 	typeDesc := b.parseTypeDescriptorInner(qualifiers, context, isTypedBindingPattern, precedence)
 	b.endContext()
 	return typeDesc
 }
 
-func (b *ballerinaParser) parseTypeDescriptorInner(qualifiers []build.TransientNode, context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorInner(qualifiers []build.Ref, context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.Ref {
 	typeDesc := b.parseTypeDescriptorInternal(qualifiers, context)
 	// var is parsed as a built-in simple type. However, since var is not allowed everywhere,
 	// validate it here. This is done to give better error messages.
 	if ((typeDesc.Kind() == cst.VAR_TYPE_DESC) && (context != common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN)) && (context != common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY) {
-		var missingToken build.TransientNode
+		var missingToken build.Ref
 		missingToken = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 		missingToken = b.builder.WithLeadingSkipped(missingToken, typeDesc,
 			&common.ERROR_INVALID_USAGE_OF_VAR)
@@ -2339,7 +2339,7 @@ func (b *ballerinaParser) parseTypeDescriptorInner(qualifiers []build.TransientN
 	return b.parseComplexTypeDescriptorInternal(typeDesc, context, isTypedBindingPattern, precedence)
 }
 
-func (b *ballerinaParser) parseComplexTypeDescriptor(typeDesc build.TransientNode, context common.ParserRuleContext, isTypedBindingPattern bool) build.TransientNode {
+func (b *ballerinaParser) parseComplexTypeDescriptor(typeDesc build.Ref, context common.ParserRuleContext, isTypedBindingPattern bool) build.Ref {
 	b.startContext(context)
 	complexTypeDesc := b.parseComplexTypeDescriptorInternal(typeDesc, context, isTypedBindingPattern,
 		typePrecedenceDefault)
@@ -2347,7 +2347,7 @@ func (b *ballerinaParser) parseComplexTypeDescriptor(typeDesc build.TransientNod
 	return complexTypeDesc
 }
 
-func (b *ballerinaParser) parseComplexTypeDescriptorInternal(typeDesc build.TransientNode, context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.TransientNode {
+func (b *ballerinaParser) parseComplexTypeDescriptorInternal(typeDesc build.Ref, context common.ParserRuleContext, isTypedBindingPattern bool, precedence typePrecedence) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.QUESTION_MARK_TOKEN:
@@ -2385,7 +2385,7 @@ func (b *ballerinaParser) parseComplexTypeDescriptorInternal(typeDesc build.Tran
 	}
 }
 
-func (b *ballerinaParser) isValidTypeContinuationToken(token build.TransientNode) bool {
+func (b *ballerinaParser) isValidTypeContinuationToken(token build.Ref) bool {
 	switch token.Kind() {
 	case cst.QUESTION_MARK_TOKEN, cst.OPEN_BRACKET_TOKEN, cst.PIPE_TOKEN, cst.BITWISE_AND_TOKEN:
 		return true
@@ -2394,18 +2394,18 @@ func (b *ballerinaParser) isValidTypeContinuationToken(token build.TransientNode
 	}
 }
 
-func (b *ballerinaParser) validateForUsageOfVar(typeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) validateForUsageOfVar(typeDesc build.Ref) build.Ref {
 	if typeDesc.Kind() != cst.VAR_TYPE_DESC {
 		return typeDesc
 	}
-	var missingToken build.TransientNode
+	var missingToken build.Ref
 	missingToken = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 	missingToken = b.builder.WithLeadingSkipped(missingToken, typeDesc,
 		&common.ERROR_INVALID_USAGE_OF_VAR)
 	return b.builder.CreateSimpleNameReferenceNode(missingToken)
 }
 
-func (b *ballerinaParser) parseTypeDescriptorInternal(qualifiers []build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescriptorInternal(qualifiers []build.Ref, context common.ParserRuleContext) build.Ref {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
 	nextToken := b.peek()
 	if b.isQualifiedIdentifierPredeclaredPrefix(nextToken.Kind()) {
@@ -2468,7 +2468,7 @@ func (b *ballerinaParser) parseTypeDescriptorInternal(qualifiers []build.Transie
 	return b.parseTypeDescriptorInternal(qualifiers, context)
 }
 
-func (b *ballerinaParser) getTypeDescRecoveryCtx(qualifiers []build.TransientNode) common.ParserRuleContext {
+func (b *ballerinaParser) getTypeDescRecoveryCtx(qualifiers []build.Ref) common.ParserRuleContext {
 	if len(qualifiers) == 0 {
 		return common.PARSER_RULE_CONTEXT_TYPE_DESCRIPTOR
 	}
@@ -2483,7 +2483,7 @@ func (b *ballerinaParser) getTypeDescRecoveryCtx(qualifiers []build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseQualifiedIdentWithTransactionPrefix(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentWithTransactionPrefix(context common.ParserRuleContext) build.Ref {
 	transactionKeyword := b.consume()
 	identifier := b.builder.WithoutDiagnostics(b.builder.Rekind(transactionKeyword, cst.IDENTIFIER_TOKEN))
 	colon := b.builder.AddDiagnostic(b.builder.MissingToken(cst.COLON_TOKEN),
@@ -2492,7 +2492,7 @@ func (b *ballerinaParser) parseQualifiedIdentWithTransactionPrefix(context commo
 	return b.createQualifiedNameReferenceNode(identifier, colon, varOrFuncName)
 }
 
-func (b *ballerinaParser) parseQualifiedTypeRefOrTypeDesc(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedTypeRefOrTypeDesc(qualifiers []build.Ref) build.Ref {
 	preDeclaredPrefix := b.consume()
 	if b.isConditionalColon(preDeclaredPrefix) {
 		return b.parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix, qualifiers)
@@ -2527,7 +2527,7 @@ func (b *ballerinaParser) parseQualifiedTypeRefOrTypeDesc(qualifiers []build.Tra
 	return b.parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix, qualifiers)
 }
 
-func (b *ballerinaParser) parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix build.Ref, qualifiers []build.Ref) build.Ref {
 	switch preDeclaredPrefix.Kind() {
 	case cst.MAP_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
@@ -2537,7 +2537,7 @@ func (b *ballerinaParser) parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix 
 		return b.parseObjectTypeDescriptor(preDeclaredPrefix, objectTypeQualifiers)
 	case cst.FUNCTION_KEYWORD:
 		nodes := b.createFuncTypeQualNodeList(qualifiers, preDeclaredPrefix, false)
-		return b.builder.CreateFunctionTypeDescriptorNode(nodes[0], nodes[1], build.TransientNode{})
+		return b.builder.CreateFunctionTypeDescriptorNode(nodes[0], nodes[1], build.Ref{})
 	case cst.STREAM_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
 		return b.parseStreamTypeDescriptor(preDeclaredPrefix)
@@ -2554,23 +2554,23 @@ func (b *ballerinaParser) parseTypeDescStartWithPredeclPrefix(preDeclaredPrefix 
 	}
 }
 
-func (b *ballerinaParser) parseQualifiedIdentifierWithPredeclPrefix(preDeclaredPrefix build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentifierWithPredeclPrefix(preDeclaredPrefix build.Ref) build.Ref {
 	identifier := b.builder.WithoutDiagnostics(b.builder.Rekind(preDeclaredPrefix, cst.IDENTIFIER_TOKEN))
 	return b.parseQualifiedIdentifierNode(identifier)
 }
 
-func (b *ballerinaParser) parseDistinctTypeDesc(distinctKeyword build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseDistinctTypeDesc(distinctKeyword build.Ref, context common.ParserRuleContext) build.Ref {
 	typeDesc := b.parseTypeDescriptorWithPrecedence(context, typePrecedenceDistinct)
 	return b.builder.CreateDistinctTypeDescriptorNode(distinctKeyword, typeDesc)
 }
 
-func (b *ballerinaParser) parseNilOrParenthesisedTypeDesc() build.TransientNode {
+func (b *ballerinaParser) parseNilOrParenthesisedTypeDesc() build.Ref {
 	openParen := b.parseOpenParenthesis()
 	return b.parseNilOrParenthesisedTypeDescRhs(openParen)
 }
 
-func (b *ballerinaParser) parseNilOrParenthesisedTypeDescRhs(openParen build.TransientNode) build.TransientNode {
-	var closeParen build.TransientNode
+func (b *ballerinaParser) parseNilOrParenthesisedTypeDescRhs(openParen build.Ref) build.Ref {
+	var closeParen build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.CLOSE_PAREN_TOKEN:
@@ -2587,14 +2587,14 @@ func (b *ballerinaParser) parseNilOrParenthesisedTypeDescRhs(openParen build.Tra
 	}
 }
 
-func (b *ballerinaParser) parseSimpleTypeInTerminalExpr() build.TransientNode {
+func (b *ballerinaParser) parseSimpleTypeInTerminalExpr() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_EXPRESSION)
 	simpleTypeDescriptor := b.parseSimpleTypeDescriptor()
 	b.endContext()
 	return simpleTypeDescriptor
 }
 
-func (b *ballerinaParser) parseSimpleTypeDescriptor() build.TransientNode {
+func (b *ballerinaParser) parseSimpleTypeDescriptor() build.Ref {
 	nextToken := b.peek()
 	if isSimpleType(nextToken.Kind()) {
 		token := b.consume()
@@ -2605,7 +2605,7 @@ func (b *ballerinaParser) parseSimpleTypeDescriptor() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFunctionBody() build.TransientNode {
+func (b *ballerinaParser) parseFunctionBody() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.EQUAL_TOKEN:
@@ -2620,13 +2620,13 @@ func (b *ballerinaParser) parseFunctionBody() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFunctionBodyBlock(isAnonFunc bool) build.TransientNode {
+func (b *ballerinaParser) parseFunctionBodyBlock(isAnonFunc bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_BODY_BLOCK)
 	openBrace := b.parseOpenBrace()
 	token := b.peek()
-	firstStmtList := make([]build.TransientNode, 0)
+	firstStmtList := make([]build.Ref, 0)
 	workers := b.builder.Scratch()
-	secondStmtList := make([]build.TransientNode, 0)
+	secondStmtList := make([]build.Ref, 0)
 	currentCtx := common.PARSER_RULE_CONTEXT_DEFAULT_WORKER_INIT
 	hasNamedWorkers := false
 	for !b.isEndOfFuncBodyBlock(token.Kind(), isAnonFunc) {
@@ -2666,8 +2666,8 @@ func (b *ballerinaParser) parseFunctionBodyBlock(isAnonFunc bool) build.Transien
 		}
 		token = b.peek()
 	}
-	var namedWorkersList build.TransientNode
-	var statements build.TransientNode
+	var namedWorkersList build.Ref
+	var statements build.Ref
 	if hasNamedWorkers {
 		workerInitStatements := b.builder.List(firstStmtList)
 		namedWorkers := b.builder.List(workers)
@@ -2675,13 +2675,13 @@ func (b *ballerinaParser) parseFunctionBodyBlock(isAnonFunc bool) build.Transien
 		namedWorkersList = b.builder.CreateNamedWorkerDeclarator(workerInitStatements, namedWorkers)
 		statements = b.builder.List(secondStmtList)
 	} else {
-		namedWorkersList = build.TransientNode{}
+		namedWorkersList = build.Ref{}
 		statements = b.builder.List(firstStmtList)
 	}
 	closeBrace := b.parseCloseBrace()
-	var semicolon build.TransientNode
+	var semicolon build.Ref
 	if isAnonFunc {
-		semicolon = build.TransientNode{}
+		semicolon = build.Ref{}
 	} else {
 		semicolon = b.parseOptionalSemicolon()
 	}
@@ -2783,11 +2783,11 @@ func (b *ballerinaParser) isEndOfParametersList(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseStatementStartIdentifier() build.TransientNode {
+func (b *ballerinaParser) parseStatementStartIdentifier() build.Ref {
 	return b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_TYPE_NAME_OR_VAR_NAME)
 }
 
-func (b *ballerinaParser) parseVariableName() build.TransientNode {
+func (b *ballerinaParser) parseVariableName() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -2797,7 +2797,7 @@ func (b *ballerinaParser) parseVariableName() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOpenBrace() build.TransientNode {
+func (b *ballerinaParser) parseOpenBrace() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.OPEN_BRACE_TOKEN {
 		return b.consume()
@@ -2807,7 +2807,7 @@ func (b *ballerinaParser) parseOpenBrace() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseCloseBrace() build.TransientNode {
+func (b *ballerinaParser) parseCloseBrace() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CLOSE_BRACE_TOKEN {
 		return b.consume()
@@ -2817,14 +2817,14 @@ func (b *ballerinaParser) parseCloseBrace() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseExternalFunctionBody() build.TransientNode {
+func (b *ballerinaParser) parseExternalFunctionBody() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_EXTERNAL_FUNC_BODY)
 	assign := b.parseAssignOp()
 	return b.parseExternalFuncBodyRhs(assign)
 }
 
-func (b *ballerinaParser) parseExternalFuncBodyRhs(assign build.TransientNode) build.TransientNode {
-	var annotation build.TransientNode
+func (b *ballerinaParser) parseExternalFuncBodyRhs(assign build.Ref) build.Ref {
+	var annotation build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.AT_TOKEN:
@@ -2841,7 +2841,7 @@ func (b *ballerinaParser) parseExternalFuncBodyRhs(assign build.TransientNode) b
 	return b.builder.CreateExternalFunctionBodyNode(assign, annotation, externalKeyword, semicolon)
 }
 
-func (b *ballerinaParser) parseSemicolon() build.TransientNode {
+func (b *ballerinaParser) parseSemicolon() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SEMICOLON_TOKEN {
 		return b.consume()
@@ -2851,15 +2851,15 @@ func (b *ballerinaParser) parseSemicolon() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOptionalSemicolon() build.TransientNode {
+func (b *ballerinaParser) parseOptionalSemicolon() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SEMICOLON_TOKEN {
 		return b.consume()
 	}
-	return build.TransientNode{}
+	return build.Ref{}
 }
 
-func (b *ballerinaParser) parseExternalKeyword() build.TransientNode {
+func (b *ballerinaParser) parseExternalKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.EXTERNAL_KEYWORD {
 		return b.consume()
@@ -2869,7 +2869,7 @@ func (b *ballerinaParser) parseExternalKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseAssignOp() build.TransientNode {
+func (b *ballerinaParser) parseAssignOp() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.EQUAL_TOKEN {
 		return b.consume()
@@ -2879,7 +2879,7 @@ func (b *ballerinaParser) parseAssignOp() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseBinaryOperator() build.TransientNode {
+func (b *ballerinaParser) parseBinaryOperator() build.Ref {
 	token := b.peek()
 	if b.isBinaryOperator(token.Kind()) {
 		return b.consume()
@@ -3026,7 +3026,7 @@ func (b *ballerinaParser) missingBinaryOperator(opPrecedenceLevel operatorPreced
 	}
 }
 
-func (b *ballerinaParser) parseModuleTypeDefinition(metadata build.TransientNode, qualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseModuleTypeDefinition(metadata build.Ref, qualifier build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MODULE_TYPE_DEFINITION)
 	typeKeyword := b.parseTypeKeyword()
 	typeName := b.parseTypeName()
@@ -3037,7 +3037,7 @@ func (b *ballerinaParser) parseModuleTypeDefinition(metadata build.TransientNode
 		semicolon)
 }
 
-func (b *ballerinaParser) parseClassDefinition(metadata build.TransientNode, qualifier build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseClassDefinition(metadata build.Ref, qualifier build.Ref, qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MODULE_CLASS_DEFINITION)
 	classTypeQualifiers := b.createClassTypeQualNodeList(qualifiers)
 	classKeyword := b.parseClassKeyword()
@@ -3078,16 +3078,16 @@ func (b *ballerinaParser) isObjectNetworkQual(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) createClassTypeQualNodeList(qualifierList []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createClassTypeQualNodeList(qualifierList []build.Ref) build.Ref {
 	return b.createTypeQualNodeList(qualifierList, b.isClassTypeQual)
 }
 
-func (b *ballerinaParser) createObjectTypeQualNodeList(qualifierList []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createObjectTypeQualNodeList(qualifierList []build.Ref) build.Ref {
 	return b.createTypeQualNodeList(qualifierList, b.isObjectTypeQual)
 }
 
-func (b *ballerinaParser) createTypeQualNodeList(qualifierList []build.TransientNode, isTypeQual func(cst.SyntaxKind) bool) build.TransientNode {
-	var validatedList []build.TransientNode
+func (b *ballerinaParser) createTypeQualNodeList(qualifierList []build.Ref, isTypeQual func(cst.SyntaxKind) bool) build.Ref {
+	var validatedList []build.Ref
 	hasNetworkQual := false
 	i := 0
 	for ; i < len(qualifierList); i++ {
@@ -3122,7 +3122,7 @@ func (b *ballerinaParser) createTypeQualNodeList(qualifierList []build.Transient
 	return b.builder.List(validatedList)
 }
 
-func (b *ballerinaParser) parseClassKeyword() build.TransientNode {
+func (b *ballerinaParser) parseClassKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CLASS_KEYWORD {
 		return b.consume()
@@ -3132,7 +3132,7 @@ func (b *ballerinaParser) parseClassKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTypeKeyword() build.TransientNode {
+func (b *ballerinaParser) parseTypeKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.TYPE_KEYWORD {
 		return b.consume()
@@ -3142,7 +3142,7 @@ func (b *ballerinaParser) parseTypeKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTypeName() build.TransientNode {
+func (b *ballerinaParser) parseTypeName() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -3152,7 +3152,7 @@ func (b *ballerinaParser) parseTypeName() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseClassName() build.TransientNode {
+func (b *ballerinaParser) parseClassName() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -3162,12 +3162,12 @@ func (b *ballerinaParser) parseClassName() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRecordTypeDescriptor() build.TransientNode {
+func (b *ballerinaParser) parseRecordTypeDescriptor() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_RECORD_TYPE_DESCRIPTOR)
 	recordKeyword := b.parseRecordKeyword()
 	bodyStartDelimiter := b.parseRecordBodyStartDelimiter()
-	var recordFields []build.TransientNode
-	recordRestDescriptor := build.TransientNode{}
+	var recordFields []build.Ref
+	recordRestDescriptor := build.Ref{}
 	for !b.isEndOfRecordTypeNode() {
 		field := b.parseFieldOrRestDescriptor()
 		if !field.IsPresent() {
@@ -3203,7 +3203,7 @@ func (b *ballerinaParser) parseRecordTypeDescriptor() build.TransientNode {
 		recordRestDescriptor, bodyEndDelimiter)
 }
 
-func (b *ballerinaParser) parseRecordBodyStartDelimiter() build.TransientNode {
+func (b *ballerinaParser) parseRecordBodyStartDelimiter() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACE_PIPE_TOKEN:
@@ -3216,7 +3216,7 @@ func (b *ballerinaParser) parseRecordBodyStartDelimiter() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseClosedRecordBodyStart() build.TransientNode {
+func (b *ballerinaParser) parseClosedRecordBodyStart() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.OPEN_BRACE_PIPE_TOKEN {
 		return b.consume()
@@ -3226,14 +3226,14 @@ func (b *ballerinaParser) parseClosedRecordBodyStart() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRecordBodyCloseDelimiter(startingDelimeter cst.SyntaxKind) build.TransientNode {
+func (b *ballerinaParser) parseRecordBodyCloseDelimiter(startingDelimeter cst.SyntaxKind) build.Ref {
 	if startingDelimeter == cst.OPEN_BRACE_PIPE_TOKEN {
 		return b.parseClosedRecordBodyEnd()
 	}
 	return b.parseCloseBrace()
 }
 
-func (b *ballerinaParser) parseClosedRecordBodyEnd() build.TransientNode {
+func (b *ballerinaParser) parseClosedRecordBodyEnd() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CLOSE_BRACE_PIPE_TOKEN {
 		return b.consume()
@@ -3243,7 +3243,7 @@ func (b *ballerinaParser) parseClosedRecordBodyEnd() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRecordKeyword() build.TransientNode {
+func (b *ballerinaParser) parseRecordKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.RECORD_KEYWORD {
 		return b.consume()
@@ -3253,12 +3253,12 @@ func (b *ballerinaParser) parseRecordKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFieldOrRestDescriptor() build.TransientNode {
+func (b *ballerinaParser) parseFieldOrRestDescriptor() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.CLOSE_BRACE_TOKEN,
 		cst.CLOSE_BRACE_PIPE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.ASTERISK_TOKEN:
 		b.startContext(common.PARSER_RULE_CONTEXT_RECORD_FIELD)
 		asterisk := b.consume()
@@ -3278,7 +3278,7 @@ func (b *ballerinaParser) parseFieldOrRestDescriptor() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRecordField() build.TransientNode {
+func (b *ballerinaParser) parseRecordField() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_RECORD_FIELD)
 	metadata := b.parseMetaData()
 	fieldOrRestDesc := b.parseRecordFieldInner(b.peek(), metadata)
@@ -3286,17 +3286,17 @@ func (b *ballerinaParser) parseRecordField() build.TransientNode {
 	return fieldOrRestDesc
 }
 
-func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, metadata build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseRecordFieldInner(nextToken build.Ref, metadata build.Ref) build.Ref {
 	if b.startsUnfinishedName() {
 		ty, fieldName := b.parseUnfinishedNameAsType()
-		return b.parseFieldDescriptorRhs(metadata, build.TransientNode{}, ty, fieldName)
+		return b.parseFieldDescriptorRhs(metadata, build.Ref{}, ty, fieldName)
 	}
 	if nextToken.Kind() != cst.READONLY_KEYWORD {
 		ty := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_RECORD_FIELD)
 		return b.parseFieldOrRestDescriptorRhs(metadata, ty)
 	}
-	var ty build.TransientNode
-	var readOnlyQualifier build.TransientNode
+	var ty build.Ref
+	var readOnlyQualifier build.Ref
 	readOnlyQualifier = b.parseReadonlyKeyword()
 	if b.startsUnfinishedName() {
 		unfinishedType, fieldName := b.parseUnfinishedNameAsType()
@@ -3315,11 +3315,11 @@ func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, m
 			switch {
 			case isFieldName:
 				ty = b.createBuiltinSimpleNameReference(readOnlyQualifier)
-				readOnlyQualifier = build.TransientNode{}
+				readOnlyQualifier = build.Ref{}
 				nameNode, ok := fieldNameOrTypeDesc, cst.TypeOf(fieldNameOrTypeDesc.Kind()) == cst.TypeSimpleNameReferenceNode
 				if !ok {
 					b.internalError("expected STSimpleNameReferenceNode")
-					return build.TransientNode{}
+					return build.Ref{}
 				}
 				fieldName := b.builder.SimpleNameReferenceName(nameNode)
 				return b.parseFieldDescriptorRhs(metadata, readOnlyQualifier, ty, fieldName)
@@ -3341,12 +3341,12 @@ func (b *ballerinaParser) parseRecordFieldInner(nextToken build.TransientNode, m
 	return b.parseIndividualRecordField(metadata, readOnlyQualifier, ty)
 }
 
-func (b *ballerinaParser) parseIndividualRecordField(metadata build.TransientNode, readOnlyQualifier build.TransientNode, ty build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseIndividualRecordField(metadata build.Ref, readOnlyQualifier build.Ref, ty build.Ref) build.Ref {
 	fieldName := b.parseVariableName()
 	return b.parseFieldDescriptorRhs(metadata, readOnlyQualifier, ty, fieldName)
 }
 
-func (b *ballerinaParser) parseTypeReferenceInTypeInclusion() build.TransientNode {
+func (b *ballerinaParser) parseTypeReferenceInTypeInclusion() build.Ref {
 	typeReference := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_REFERENCE_IN_TYPE_INCLUSION)
 	if typeReference.Kind() == cst.SIMPLE_NAME_REFERENCE {
 		if typeReference.HasDiagnostics() {
@@ -3364,13 +3364,13 @@ func (b *ballerinaParser) parseTypeReferenceInTypeInclusion() build.TransientNod
 	return emptyNameReference
 }
 
-func (b *ballerinaParser) parseTypeReference() build.TransientNode {
+func (b *ballerinaParser) parseTypeReference() build.Ref {
 	return b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_TYPE_REFERENCE)
 }
 
-func (b *ballerinaParser) parseQualifiedIdentifier(currentCtx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentifier(currentCtx common.ParserRuleContext) build.Ref {
 	token := b.peek()
-	var typeRefOrPkgRef build.TransientNode
+	var typeRefOrPkgRef build.Ref
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		typeRefOrPkgRef = b.consume()
 	} else if b.isQualifiedIdentifierPredeclaredPrefix(token.Kind()) {
@@ -3387,7 +3387,7 @@ func (b *ballerinaParser) parseQualifiedIdentifier(currentCtx common.ParserRuleC
 	return b.parseQualifiedIdentifierNode(typeRefOrPkgRef)
 }
 
-func (b *ballerinaParser) parseQualifiedIdentifierNode(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentifierNode(identifier build.Ref) build.Ref {
 	nextToken := b.peekN(1)
 	if nextToken.Kind() != cst.COLON_TOKEN {
 		return b.builder.CreateSimpleNameReferenceNode(identifier)
@@ -3441,13 +3441,13 @@ func (b *ballerinaParser) endsUnfinishedName(n int) bool {
 
 // parseUnfinishedNameAsType parses the type of a declaration for which startsUnfinishedName is true. It makes up the
 // name and the semicolon that end the declaration. They have no error, as the type has one.
-func (b *ballerinaParser) parseUnfinishedNameAsType() (ty, name build.TransientNode) {
+func (b *ballerinaParser) parseUnfinishedNameAsType() (ty, name build.Ref) {
 	ty = b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_TYPE_REFERENCE)
 	b.insertedToken = b.builder.MissingToken(cst.SEMICOLON_TOKEN)
 	return ty, b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 }
 
-func (b *ballerinaParser) parseQualifiedIdentifierWithoutName(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentifierWithoutName(identifier build.Ref) build.Ref {
 	atEnd := b.endsUnfinishedName(1)
 	colon := b.consume()
 	name := b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
@@ -3460,14 +3460,14 @@ func (b *ballerinaParser) parseQualifiedIdentifierWithoutName(identifier build.T
 	return b.createQualifiedNameReferenceNode(identifier, colon, name)
 }
 
-func (b *ballerinaParser) createQualifiedNameReferenceNode(identifier build.TransientNode, colon build.TransientNode, varOrFuncName build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createQualifiedNameReferenceNode(identifier build.Ref, colon build.Ref, varOrFuncName build.Ref) build.Ref {
 	if b.hasTrailingMinutiae(identifier) || b.hasTrailingMinutiae(colon) {
 		colon = b.builder.AddDiagnostic(colon, &common.ERROR_INTERVENING_WHITESPACES_ARE_NOT_ALLOWED)
 	}
 	return b.builder.CreateQualifiedNameReferenceNode(identifier, colon, varOrFuncName)
 }
 
-func (b *ballerinaParser) parseFieldOrRestDescriptorRhs(metadata build.TransientNode, ty build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFieldOrRestDescriptorRhs(metadata build.Ref, ty build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ELLIPSIS_TOKEN:
@@ -3476,7 +3476,7 @@ func (b *ballerinaParser) parseFieldOrRestDescriptorRhs(metadata build.Transient
 		semicolonToken := b.parseSemicolon()
 		return b.builder.CreateRecordRestDescriptorNode(ty, ellipsis, semicolonToken)
 	case cst.IDENTIFIER_TOKEN:
-		readonlyQualifier := build.TransientNode{}
+		readonlyQualifier := build.Ref{}
 		return b.parseIndividualRecordField(metadata, readonlyQualifier, ty)
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_FIELD_OR_REST_DESCIPTOR_RHS)
@@ -3484,11 +3484,11 @@ func (b *ballerinaParser) parseFieldOrRestDescriptorRhs(metadata build.Transient
 	}
 }
 
-func (b *ballerinaParser) parseFieldDescriptorRhs(metadata build.TransientNode, readonlyQualifier build.TransientNode, ty build.TransientNode, fieldName build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFieldDescriptorRhs(metadata build.Ref, readonlyQualifier build.Ref, ty build.Ref, fieldName build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.SEMICOLON_TOKEN:
-		questionMarkToken := build.TransientNode{}
+		questionMarkToken := build.Ref{}
 		semicolonToken := b.parseSemicolon()
 		return b.builder.CreateRecordFieldNode(metadata, readonlyQualifier, ty, fieldName,
 			questionMarkToken, semicolonToken)
@@ -3509,7 +3509,7 @@ func (b *ballerinaParser) parseFieldDescriptorRhs(metadata build.TransientNode, 
 	}
 }
 
-func (b *ballerinaParser) parseQuestionMark() build.TransientNode {
+func (b *ballerinaParser) parseQuestionMark() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.QUESTION_MARK_TOKEN {
 		return b.consume()
@@ -3519,11 +3519,11 @@ func (b *ballerinaParser) parseQuestionMark() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseStatements() build.TransientNode {
+func (b *ballerinaParser) parseStatements() build.Ref {
 	return b.parseStatementsInner(nil)
 }
 
-func (b *ballerinaParser) parseStatementsInner(stmts []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStatementsInner(stmts []build.Ref) build.Ref {
 	for {
 		b.tokenReader.StartStatement()
 		if b.isEndOfStatements() {
@@ -3545,12 +3545,12 @@ func (b *ballerinaParser) parseStatementsInner(stmts []build.TransientNode) buil
 	return b.builder.List(stmts)
 }
 
-func (b *ballerinaParser) parseStatement() build.TransientNode {
+func (b *ballerinaParser) parseStatement() build.Ref {
 	nextToken := b.peek()
 	annots := b.builder.EmptyList()
 	switch nextToken.Kind() {
 	case cst.CLOSE_BRACE_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.SEMICOLON_TOKEN:
 		b.addInvalidTokenToNextToken(b.errorHandler.ConsumeInvalidToken())
 		return b.parseStatement()
@@ -3570,7 +3570,7 @@ func (b *ballerinaParser) parseStatement() build.TransientNode {
 	return b.parseStatementWithAnnotataions(annots)
 }
 
-func (b *ballerinaParser) validateStatement(statement build.TransientNode) bool {
+func (b *ballerinaParser) validateStatement(statement build.Ref) bool {
 	switch statement.Kind() {
 	case cst.LOCAL_TYPE_DEFINITION_STATEMENT:
 		b.addInvalidNodeToNextToken(statement, &common.ERROR_LOCAL_TYPE_DEFINITION_NOT_ALLOWED)
@@ -3586,14 +3586,14 @@ func (b *ballerinaParser) validateStatement(statement build.TransientNode) bool 
 	}
 }
 
-func (b *ballerinaParser) getAnnotations(nullbaleAnnot build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getAnnotations(nullbaleAnnot build.Ref) build.Ref {
 	if nullbaleAnnot.IsPresent() {
 		return nullbaleAnnot
 	}
 	return b.builder.EmptyList()
 }
 
-func (b *ballerinaParser) parseStatementWithAnnotataions(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStatementWithAnnotataions(annots build.Ref) build.Ref {
 	result, _ := b.parseStatementInner(annots, nil)
 	if b.isNodeListEmpty(b.getAnnotations(annots)) || strings.HasPrefix(b.builder.SourceText(result), b.builder.SourceText(annots)) {
 		return result
@@ -3602,7 +3602,7 @@ func (b *ballerinaParser) parseStatementWithAnnotataions(annots build.TransientN
 	return b.builder.WithLeadingSkipped(result, annots, &common.ERROR_ANNOTATIONS_ATTACHED_TO_STATEMENT)
 }
 
-func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualifiers []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseStatementInner(annots build.Ref, qualifiers []build.Ref) (build.Ref, []build.Ref) {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
 	if statement, ok := b.parseStatementByReading(annots, qualifiers); ok {
 		return statement, qualifiers
@@ -3614,7 +3614,7 @@ func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualif
 	switch nextToken.Kind() {
 	case cst.CLOSE_BRACE_TOKEN,
 		cst.EOF_TOKEN:
-		publicQualifier := build.TransientNode{}
+		publicQualifier := build.Ref{}
 		return b.createMissingSimpleVarDeclInnerWithQualifiers(b.getAnnotations(annots), publicQualifier, qualifiers, false), qualifiers
 	case cst.SEMICOLON_TOKEN:
 		b.addInvalidTokenToNextToken(b.errorHandler.ConsumeInvalidToken())
@@ -3660,7 +3660,7 @@ func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualif
 		return b.parseLocalTypeDefinitionStatement(b.getAnnotations(annots)), qualifiers
 	case cst.CONST_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
-		return b.parseConstantDeclaration(annots, build.TransientNode{}), qualifiers
+		return b.parseConstantDeclaration(annots, build.Ref{}), qualifiers
 	case cst.LOCK_KEYWORD:
 		b.reportInvalidStatementAnnots(annots, qualifiers)
 		b.reportInvalidQualifierList(qualifiers)
@@ -3733,7 +3733,7 @@ func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualif
 			return b.parseStatementStartWithExpr(b.getAnnotations(annots)), qualifiers
 		}
 		if b.isTypeStartingToken(nextToken.Kind()) {
-			publicQualifier := build.TransientNode{}
+			publicQualifier := build.Ref{}
 			res, _ := b.parseVariableDeclInner(b.getAnnotations(annots), publicQualifier, nil, qualifiers,
 				false)
 			return res, qualifiers
@@ -3742,26 +3742,26 @@ func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualif
 		solution := b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_STATEMENT_WITHOUT_ANNOTS)
 		if solution.Action == actionKeep {
 			b.reportInvalidQualifierList(qualifiers)
-			finalKeyword := build.TransientNode{}
+			finalKeyword := build.Ref{}
 			return b.parseVariableDecl(b.getAnnotations(annots), finalKeyword), qualifiers
 		}
 		return b.parseStatementInner(annots, qualifiers)
 	}
 }
 
-func (b *ballerinaParser) parseVariableDecl(annots build.TransientNode, finalKeyword build.TransientNode) build.TransientNode {
-	var typeDescQualifiers []build.TransientNode
-	var varDecQualifiers []build.TransientNode
+func (b *ballerinaParser) parseVariableDecl(annots build.Ref, finalKeyword build.Ref) build.Ref {
+	var typeDescQualifiers []build.Ref
+	var varDecQualifiers []build.Ref
 	if finalKeyword.IsPresent() {
 		varDecQualifiers = append(varDecQualifiers, finalKeyword)
 	}
-	publicQualifier := build.TransientNode{}
+	publicQualifier := build.Ref{}
 	res, _ := b.parseVariableDeclInner(annots, publicQualifier, varDecQualifiers, typeDescQualifiers, false)
 	return res
 }
 
 // Return result, and modified varDeclQuals
-func (b *ballerinaParser) parseVariableDeclInner(annots build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typeDescQualifiers []build.TransientNode, isModuleVar bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseVariableDeclInner(annots build.Ref, publicQualifier build.Ref, varDeclQuals []build.Ref, typeDescQualifiers []build.Ref, isModuleVar bool) (build.Ref, []build.Ref) {
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	if b.startsUnfinishedName() {
 		b.reportInvalidQualifierList(typeDescQualifiers)
@@ -3775,14 +3775,14 @@ func (b *ballerinaParser) parseVariableDeclInner(annots build.TransientNode, pub
 }
 
 // Return result, and modified qualifiers
-func (b *ballerinaParser) parseVarDeclTypeDescRhs(typeDesc build.TransientNode, metadata build.TransientNode, qualifiers []build.TransientNode, isTypedBindingPattern bool, isModuleVar bool) (build.TransientNode, []build.TransientNode) {
-	publicQualifier := build.TransientNode{}
+func (b *ballerinaParser) parseVarDeclTypeDescRhs(typeDesc build.Ref, metadata build.Ref, qualifiers []build.Ref, isTypedBindingPattern bool, isModuleVar bool) (build.Ref, []build.Ref) {
+	publicQualifier := build.Ref{}
 	return b.parseVarDeclTypeDescRhsInner(typeDesc, metadata, publicQualifier, qualifiers, isTypedBindingPattern,
 		isModuleVar)
 }
 
 // Return result, and modified qualifiers
-func (b *ballerinaParser) parseVarDeclTypeDescRhsInner(typeDesc build.TransientNode, metadata build.TransientNode, publicQual build.TransientNode, qualifiers []build.TransientNode, isTypedBindingPattern bool, isModuleVar bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseVarDeclTypeDescRhsInner(typeDesc build.Ref, metadata build.Ref, publicQual build.Ref, qualifiers []build.Ref, isTypedBindingPattern bool, isModuleVar bool) (build.Ref, []build.Ref) {
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 	typeDesc = b.parseComplexTypeDescriptor(typeDesc,
 		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN, isTypedBindingPattern)
@@ -3792,16 +3792,16 @@ func (b *ballerinaParser) parseVarDeclTypeDescRhsInner(typeDesc build.TransientN
 }
 
 // Return result, and modified varDeclQuals
-func (b *ballerinaParser) parseVarDeclRhs(metadata build.TransientNode, typedBindingPattern build.TransientNode) (build.TransientNode, []build.TransientNode) {
-	publicQualifier := build.TransientNode{}
+func (b *ballerinaParser) parseVarDeclRhs(metadata build.Ref, typedBindingPattern build.Ref) (build.Ref, []build.Ref) {
+	publicQualifier := build.Ref{}
 	return b.parseVarDeclRhsInner(metadata, publicQualifier, nil, typedBindingPattern, false)
 }
 
 // Return result, and modified varDeclQuals
-func (b *ballerinaParser) parseVarDeclRhsInner(metadata build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typedBindingPattern build.TransientNode, isModuleVar bool) (build.TransientNode, []build.TransientNode) {
-	var assign build.TransientNode
-	var expr build.TransientNode
-	var semicolon build.TransientNode
+func (b *ballerinaParser) parseVarDeclRhsInner(metadata build.Ref, publicQualifier build.Ref, varDeclQuals []build.Ref, typedBindingPattern build.Ref, isModuleVar bool) (build.Ref, []build.Ref) {
+	var assign build.Ref
+	var expr build.Ref
+	var semicolon build.Ref
 	hasVarInit := false
 	isConfigurable := isModuleVar && b.isSyntaxKindInList(varDeclQuals, cst.CONFIGURABLE_KEYWORD)
 
@@ -3821,8 +3821,8 @@ func (b *ballerinaParser) parseVarDeclRhsInner(metadata build.TransientNode, pub
 		semicolon = b.parseSemicolon()
 		hasVarInit = true
 	case cst.SEMICOLON_TOKEN:
-		assign = build.TransientNode{}
-		expr = build.TransientNode{}
+		assign = build.Ref{}
+		expr = build.Ref{}
 		semicolon = b.parseSemicolon()
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_VAR_DECL_STMT_RHS)
@@ -3833,7 +3833,7 @@ func (b *ballerinaParser) parseVarDeclRhsInner(metadata build.TransientNode, pub
 		typedBindingPatternNode, ok := typedBindingPattern, cst.TypeOf(typedBindingPattern.Kind()) == cst.TypeTypedBindingPatternNode
 		if !ok {
 			b.internalError("expected STTypedBindingPatternNode")
-			return build.TransientNode{}, nil
+			return build.Ref{}, nil
 		}
 		bindingPatternKind := b.builder.TypedBindingPatternBindingPattern(typedBindingPatternNode).Kind()
 		if bindingPatternKind != cst.CAPTURE_BINDING_PATTERN {
@@ -3847,22 +3847,22 @@ func (b *ballerinaParser) parseVarDeclRhsInner(metadata build.TransientNode, pub
 		return b.createModuleVarDeclaration(metadata, publicQualifier, varDeclQuals, typedBindingPattern, assign,
 			expr, semicolon, isConfigurable, hasVarInit)
 	}
-	var finalKeyword build.TransientNode
+	var finalKeyword build.Ref
 	if len(varDeclQuals) == 0 {
-		finalKeyword = build.TransientNode{}
+		finalKeyword = build.Ref{}
 	} else {
 		finalKeyword = varDeclQuals[0]
 	}
 	if metadata.Kind() != cst.LIST {
 		b.internalError("assertion failed")
-		return build.TransientNode{}, nil
+		return build.Ref{}, nil
 	}
 	return b.builder.CreateVariableDeclarationNode(metadata, finalKeyword, typedBindingPattern, assign,
 		expr, semicolon), varDeclQuals
 }
 
-func (b *ballerinaParser) parseConfigurableVarDeclRhs() build.TransientNode {
-	var expr build.TransientNode
+func (b *ballerinaParser) parseConfigurableVarDeclRhs() build.Ref {
+	var expr build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.QUESTION_MARK_TOKEN:
@@ -3878,7 +3878,7 @@ func (b *ballerinaParser) parseConfigurableVarDeclRhs() build.TransientNode {
 	return expr
 }
 
-func (b *ballerinaParser) createModuleVarDeclaration(metadata build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typedBindingPattern build.TransientNode, assign build.TransientNode, expr build.TransientNode, semicolon build.TransientNode, isConfigurable bool, hasVarInit bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) createModuleVarDeclaration(metadata build.Ref, publicQualifier build.Ref, varDeclQuals []build.Ref, typedBindingPattern build.Ref, assign build.Ref, expr build.Ref, semicolon build.Ref, isConfigurable bool, hasVarInit bool) (build.Ref, []build.Ref) {
 	if hasVarInit || len(varDeclQuals) == 0 {
 		return b.createModuleVarDeclarationInner(metadata, publicQualifier, varDeclQuals, typedBindingPattern, assign,
 			expr, semicolon), varDeclQuals
@@ -3897,8 +3897,8 @@ func (b *ballerinaParser) createModuleVarDeclaration(metadata build.TransientNod
 		semicolon), varDeclQuals
 }
 
-func (b *ballerinaParser) createConfigurableModuleVarDeclWithMissingInitializer(metadata build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typedBindingPattern build.TransientNode, semicolon build.TransientNode) build.TransientNode {
-	var assign build.TransientNode
+func (b *ballerinaParser) createConfigurableModuleVarDeclWithMissingInitializer(metadata build.Ref, publicQualifier build.Ref, varDeclQuals []build.Ref, typedBindingPattern build.Ref, semicolon build.Ref) build.Ref {
+	var assign build.Ref
 	assign = b.builder.MissingToken(cst.EQUAL_TOKEN)
 	if !semicolon.IsMissing() || semicolon.HasDiagnostics() { // else the declaration ended at an unfinished name
 		assign = b.builder.AddDiagnostic(assign, &common.ERROR_CONFIGURABLE_VARIABLE_MUST_BE_INITIALIZED_OR_REQUIRED)
@@ -3909,12 +3909,12 @@ func (b *ballerinaParser) createConfigurableModuleVarDeclWithMissingInitializer(
 		semicolon)
 }
 
-func (b *ballerinaParser) createModuleVarDeclarationInner(metadata build.TransientNode, publicQualifier build.TransientNode, varDeclQuals []build.TransientNode, typedBindingPattern build.TransientNode, assign build.TransientNode, expr build.TransientNode, semicolon build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createModuleVarDeclarationInner(metadata build.Ref, publicQualifier build.Ref, varDeclQuals []build.Ref, typedBindingPattern build.Ref, assign build.Ref, expr build.Ref, semicolon build.Ref) build.Ref {
 	if publicQualifier.IsPresent() {
 		typedBindingPatternNode, ok := typedBindingPattern, cst.TypeOf(typedBindingPattern.Kind()) == cst.TypeTypedBindingPatternNode
 		if !ok {
 			b.internalError("expected STTypedBindingPatternNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		if b.builder.TypedBindingPatternTypeDescriptor(typedBindingPatternNode).Kind() == cst.VAR_TYPE_DESC {
 			if len(varDeclQuals) != 0 {
@@ -3924,11 +3924,11 @@ func (b *ballerinaParser) createModuleVarDeclarationInner(metadata build.Transie
 				typedBindingPattern = b.builder.WithLeadingSkipped(typedBindingPattern,
 					publicQualifier, &common.ERROR_VARIABLE_DECLARED_WITH_VAR_CANNOT_BE_PUBLIC)
 			}
-			publicQualifier = build.TransientNode{}
+			publicQualifier = build.Ref{}
 		} else if b.isSyntaxKindInList(varDeclQuals, cst.ISOLATED_KEYWORD) {
 			b.updateFirstNodeInListWithLeadingInvalidNode(varDeclQuals, publicQualifier,
 				&common.ERROR_ISOLATED_VAR_CANNOT_BE_DECLARED_AS_PUBLIC)
-			publicQualifier = build.TransientNode{}
+			publicQualifier = build.Ref{}
 		}
 	}
 	varDeclQualifiersNode := b.builder.List(varDeclQuals)
@@ -3936,23 +3936,23 @@ func (b *ballerinaParser) createModuleVarDeclarationInner(metadata build.Transie
 		typedBindingPattern, assign, expr, semicolon)
 }
 
-func (b *ballerinaParser) createMissingSimpleVarDecl(isModuleVar bool) build.TransientNode {
-	var metadata build.TransientNode
+func (b *ballerinaParser) createMissingSimpleVarDecl(isModuleVar bool) build.Ref {
+	var metadata build.Ref
 	if isModuleVar {
-		metadata = build.TransientNode{}
+		metadata = build.Ref{}
 	} else {
 		metadata = b.builder.EmptyList()
 	}
 	return b.createMissingSimpleVarDeclInner(metadata, isModuleVar)
 }
 
-func (b *ballerinaParser) createMissingSimpleVarDeclInner(metadata build.TransientNode, isModuleVar bool) build.TransientNode {
-	publicQualifier := build.TransientNode{}
+func (b *ballerinaParser) createMissingSimpleVarDeclInner(metadata build.Ref, isModuleVar bool) build.Ref {
+	publicQualifier := build.Ref{}
 	return b.createMissingSimpleVarDeclInnerWithQualifiers(metadata, publicQualifier, nil, isModuleVar)
 }
 
-func (b *ballerinaParser) createMissingSimpleVarDeclInnerWithQualifiers(metadata build.TransientNode, publicQualifier build.TransientNode, qualifiers []build.TransientNode, isModuleVar bool) build.TransientNode {
-	emptyNode := build.TransientNode{}
+func (b *ballerinaParser) createMissingSimpleVarDeclInnerWithQualifiers(metadata build.Ref, publicQualifier build.Ref, qualifiers []build.Ref, isModuleVar bool) build.Ref {
+	emptyNode := build.Ref{}
 	simpleTypeDescIdentifier := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
 		&common.ERROR_MISSING_TYPE_DESC)
 	identifier := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
@@ -3978,7 +3978,7 @@ func (b *ballerinaParser) createMissingSimpleVarDeclInnerWithQualifiers(metadata
 		emptyNode, semicolon)
 }
 
-func (b *ballerinaParser) createMissingWhereClause() build.TransientNode {
+func (b *ballerinaParser) createMissingWhereClause() build.Ref {
 	whereKeyword := b.builder.AddDiagnostic(b.builder.MissingToken(cst.WHERE_KEYWORD),
 		&common.ERROR_MISSING_WHERE_KEYWORD)
 	missingIdentifier := b.builder.AddDiagnostic(b.builder.MissingToken(
@@ -3987,8 +3987,8 @@ func (b *ballerinaParser) createMissingWhereClause() build.TransientNode {
 	return b.builder.CreateWhereClauseNode(whereKeyword, missingExpr)
 }
 
-func (b *ballerinaParser) createMissingSimpleObjectFieldInner(metadata build.TransientNode, qualifiers []build.TransientNode, isObjectTypeDesc bool) (build.TransientNode, []build.TransientNode) {
-	emptyNode := build.TransientNode{}
+func (b *ballerinaParser) createMissingSimpleObjectFieldInner(metadata build.Ref, qualifiers []build.Ref, isObjectTypeDesc bool) (build.Ref, []build.Ref) {
+	emptyNode := build.Ref{}
 	simpleTypeDescIdentifier := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
 		&common.ERROR_MISSING_TYPE_DESC)
 	simpleNameRef := b.builder.CreateSimpleNameReferenceNode(simpleTypeDescIdentifier)
@@ -4006,13 +4006,13 @@ func (b *ballerinaParser) createMissingSimpleObjectFieldInner(metadata build.Tra
 		simpleNameRef, identifier, emptyNode, emptyNode, semicolon), qualifiers
 }
 
-func (b *ballerinaParser) createMissingSimpleObjectField() build.TransientNode {
-	metadata := build.TransientNode{}
+func (b *ballerinaParser) createMissingSimpleObjectField() build.Ref {
+	metadata := build.Ref{}
 	res, _ := b.createMissingSimpleObjectFieldInner(metadata, nil, false)
 	return res
 }
 
-func (b *ballerinaParser) modifyNodeWithInvalidTokenList(qualifiers []build.TransientNode, node build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) modifyNodeWithInvalidTokenList(qualifiers []build.Ref, node build.Ref) build.Ref {
 	i := (len(qualifiers) - 1)
 	for ; i >= 0; i-- {
 		qualifier := qualifiers[i]
@@ -4021,11 +4021,11 @@ func (b *ballerinaParser) modifyNodeWithInvalidTokenList(qualifiers []build.Tran
 	return node
 }
 
-func (b *ballerinaParser) modifyTypedBindingPatternWithIsolatedQualifier(typedBindingPattern build.TransientNode, isolatedQualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) modifyTypedBindingPatternWithIsolatedQualifier(typedBindingPattern build.Ref, isolatedQualifier build.Ref) build.Ref {
 	typedBindingPatternNode, ok := typedBindingPattern, cst.TypeOf(typedBindingPattern.Kind()) == cst.TypeTypedBindingPatternNode
 	if !ok {
 		b.internalError("expected STTypedBindingPatternNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	typeDescriptor := b.builder.TypedBindingPatternTypeDescriptor(typedBindingPatternNode)
 	bindingPattern := b.builder.TypedBindingPatternBindingPattern(typedBindingPatternNode)
@@ -4041,17 +4041,17 @@ func (b *ballerinaParser) modifyTypedBindingPatternWithIsolatedQualifier(typedBi
 	return b.builder.CreateTypedBindingPatternNode(typeDescriptor, bindingPattern)
 }
 
-func (b *ballerinaParser) modifyObjectTypeDescWithALeadingQualifier(objectTypeDesc build.TransientNode, newQualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) modifyObjectTypeDescWithALeadingQualifier(objectTypeDesc build.Ref, newQualifier build.Ref) build.Ref {
 	objectTypeDescriptorNode, ok := objectTypeDesc, cst.TypeOf(objectTypeDesc.Kind()) == cst.TypeObjectTypeDescriptorNode
 	if !ok {
 		b.internalError("expected STObjectTypeDescriptorNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 
 	qualifierList, ok := b.builder.ObjectTypeDescriptorObjectTypeQualifiers(objectTypeDescriptorNode), b.builder.ObjectTypeDescriptorObjectTypeQualifiers(objectTypeDescriptorNode).Kind() == cst.LIST
 	if !ok {
 		b.internalError("expected STNodeList")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	newObjectTypeQualifiers := b.modifyNodeListWithALeadingQualifier(qualifierList, newQualifier)
 	return b.builder.CreateObjectTypeDescriptorNode(newObjectTypeQualifiers, b.builder.ObjectTypeDescriptorObjectKeyword(objectTypeDescriptorNode),
@@ -4059,11 +4059,11 @@ func (b *ballerinaParser) modifyObjectTypeDescWithALeadingQualifier(objectTypeDe
 		b.builder.ObjectTypeDescriptorCloseBrace(objectTypeDescriptorNode))
 }
 
-func (b *ballerinaParser) modifyFuncTypeDescWithALeadingQualifier(funcTypeDesc build.TransientNode, newQualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) modifyFuncTypeDescWithALeadingQualifier(funcTypeDesc build.Ref, newQualifier build.Ref) build.Ref {
 	funcTypeDescriptorNode, ok := funcTypeDesc, cst.TypeOf(funcTypeDesc.Kind()) == cst.TypeFunctionTypeDescriptorNode
 	if !ok {
 		b.internalError("expected STFunctionTypeDescriptorNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	qualifierList := b.builder.FunctionTypeDescriptorQualifierList(funcTypeDescriptorNode)
 	newfuncTypeQualifiers := b.modifyNodeListWithALeadingQualifier(qualifierList, newQualifier)
@@ -4071,13 +4071,13 @@ func (b *ballerinaParser) modifyFuncTypeDescWithALeadingQualifier(funcTypeDesc b
 		b.builder.FunctionTypeDescriptorFunctionSignature(funcTypeDescriptorNode))
 }
 
-func (b *ballerinaParser) modifyNodeListWithALeadingQualifier(qualifiers build.TransientNode, newQualifier build.TransientNode) build.TransientNode {
-	var newQualifierList []build.TransientNode
+func (b *ballerinaParser) modifyNodeListWithALeadingQualifier(qualifiers build.Ref, newQualifier build.Ref) build.Ref {
+	var newQualifierList []build.Ref
 	newQualifierList = append(newQualifierList, newQualifier)
 	qualifierNodeList, ok := qualifiers, qualifiers.Kind() == cst.LIST
 	if !ok {
 		b.internalError("expected STNodeList")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	i := 0
 	for ; i < b.builder.ListLen(qualifierNodeList); i++ {
@@ -4092,7 +4092,7 @@ func (b *ballerinaParser) modifyNodeListWithALeadingQualifier(qualifiers build.T
 	return b.builder.List(newQualifierList)
 }
 
-func (b *ballerinaParser) parseAssignmentStmtRhs(lvExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAssignmentStmtRhs(lvExpr build.Ref) build.Ref {
 	assign := b.parseAssignOp()
 	expr := b.parseActionOrExpression()
 	semicolon := b.parseSemicolon()
@@ -4116,23 +4116,23 @@ func (b *ballerinaParser) parseAssignmentStmtRhs(lvExpr build.TransientNode) bui
 	return b.builder.CreateAssignmentStatementNode(lvExpr, assign, expr, semicolon)
 }
 
-func (b *ballerinaParser) parseExpression() build.TransientNode {
+func (b *ballerinaParser) parseExpression() build.Ref {
 	return b.parseExpressionWithPrecedence(operatorPrecedenceDefault, true, false)
 }
 
-func (b *ballerinaParser) parseActionOrExpression() build.TransientNode {
+func (b *ballerinaParser) parseActionOrExpression() build.Ref {
 	return b.parseExpressionWithPrecedence(operatorPrecedenceDefault, true, true)
 }
 
-func (b *ballerinaParser) parseActionOrExpressionInLhs(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseActionOrExpressionInLhs(annots build.Ref) build.Ref {
 	return b.parseExpressionInner(operatorPrecedenceDefault, annots, false, true)
 }
 
-func (b *ballerinaParser) parseExpressionPossibleRhsExpr() build.TransientNode {
+func (b *ballerinaParser) parseExpressionPossibleRhsExpr() build.Ref {
 	return b.parseExpressionWithPrecedence(operatorPrecedenceDefault, false, false)
 }
 
-func (b *ballerinaParser) isValidLVExpr(expression build.TransientNode) bool {
+func (b *ballerinaParser) isValidLVExpr(expression build.Ref) bool {
 	switch expression.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE,
 		cst.QUALIFIED_NAME_REFERENCE,
@@ -4150,7 +4150,7 @@ func (b *ballerinaParser) isValidLVExpr(expression build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) isValidLVMemberExpr(expression build.TransientNode) bool {
+func (b *ballerinaParser) isValidLVMemberExpr(expression build.Ref) bool {
 	switch expression.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE,
 		cst.QUALIFIED_NAME_REFERENCE:
@@ -4166,28 +4166,28 @@ func (b *ballerinaParser) isValidLVMemberExpr(expression build.TransientNode) bo
 	}
 }
 
-func (b *ballerinaParser) parseExpressionWithPrecedence(precedenceLevel operatorPrecedence, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionWithPrecedence(precedenceLevel operatorPrecedence, isRhsExpr bool, allowActions bool) build.Ref {
 	return b.parseExpressionWithMatchGuard(precedenceLevel, isRhsExpr, allowActions, false)
 }
 
-func (b *ballerinaParser) parseExpressionWithMatchGuard(precedenceLevel operatorPrecedence, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionWithMatchGuard(precedenceLevel operatorPrecedence, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.Ref {
 	expr := b.parseTerminalExpression(isRhsExpr, allowActions)
 	return b.parseExpressionRhsInner(precedenceLevel, expr, isRhsExpr, allowActions, isInMatchGuard)
 }
 
-func (b *ballerinaParser) invalidateActionAndGetMissingExpr(node build.TransientNode) build.TransientNode {
-	var identifier build.TransientNode
+func (b *ballerinaParser) invalidateActionAndGetMissingExpr(node build.Ref) build.Ref {
+	var identifier build.Ref
 	identifier = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 	identifier = b.builder.WithTrailingSkipped(identifier, node, &common.ERROR_EXPRESSION_EXPECTED_ACTION_FOUND)
 	return b.builder.CreateSimpleNameReferenceNode(identifier)
 }
 
-func (b *ballerinaParser) parseExpressionInner(precedenceLevel operatorPrecedence, annots build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionInner(precedenceLevel operatorPrecedence, annots build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	expr := b.parseTerminalExpressionWithAnnotations(annots, isRhsExpr, allowActions)
 	return b.parseExpressionRhsInner(precedenceLevel, expr, isRhsExpr, allowActions, false)
 }
 
-func (b *ballerinaParser) parseTerminalExpression(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTerminalExpression(isRhsExpr bool, allowActions bool) build.Ref {
 	annots := b.builder.EmptyList()
 	if b.peek().Kind() == cst.AT_TOKEN {
 		annots = b.parseOptionalAnnotations()
@@ -4195,11 +4195,11 @@ func (b *ballerinaParser) parseTerminalExpression(isRhsExpr bool, allowActions b
 	return b.parseTerminalExpressionWithAnnotations(annots, isRhsExpr, allowActions)
 }
 
-func (b *ballerinaParser) parseTerminalExpressionWithAnnotations(annots build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTerminalExpressionWithAnnotations(annots build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	return b.parseTerminalExpressionInner(annots, nil, isRhsExpr, allowActions)
 }
 
-func (b *ballerinaParser) parseTerminalExpressionInner(annots build.TransientNode, qualifiers []build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTerminalExpressionInner(annots build.Ref, qualifiers []build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	qualifiers = b.parseExprQualifiers(qualifiers)
 	nextToken := b.peek()
 	annotNodeList := annots
@@ -4299,13 +4299,13 @@ func (b *ballerinaParser) parseTerminalExpressionInner(annots build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseNaturalExpression() build.TransientNode {
+func (b *ballerinaParser) parseNaturalExpression() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_NATURAL_EXPRESSION)
-	var optionalConstKeyword build.TransientNode
+	var optionalConstKeyword build.Ref
 	if b.peek().Kind() == cst.CONST_KEYWORD {
 		optionalConstKeyword = b.consume()
 	} else {
-		optionalConstKeyword = build.TransientNode{}
+		optionalConstKeyword = build.Ref{}
 	}
 	naturalKeyword := b.parseNaturalKeyword()
 	optionalParenthesizedArgList := b.parseOptionalParenthesizedArgList()
@@ -4314,7 +4314,7 @@ func (b *ballerinaParser) parseNaturalExpression() build.TransientNode {
 
 // isPromptStart tells if token, after the word natural and its arguments, is the `{` of a prompt. In the condition of a
 // statement it can also be that of the body: then natural is a name.
-func (b *ballerinaParser) isPromptStart(token build.TransientNode) bool {
+func (b *ballerinaParser) isPromptStart(token build.Ref) bool {
 	if token.Kind() != cst.OPEN_BRACE_TOKEN {
 		return false
 	}
@@ -4324,7 +4324,7 @@ func (b *ballerinaParser) isPromptStart(token build.TransientNode) bool {
 	return !isBodyAfterNatural(b.builder.Source(), b.builder.TextRange(token).StartOffset)
 }
 
-func (b *ballerinaParser) parseNaturalExprBody(optionalConstKeyword build.TransientNode, naturalKeyword build.TransientNode, optionalParenthesizedArgList build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseNaturalExprBody(optionalConstKeyword build.Ref, naturalKeyword build.Ref, optionalParenthesizedArgList build.Ref) build.Ref {
 	openBrace := b.parseOpenBrace()
 	if openBrace.IsMissing() {
 		b.endContext()
@@ -4342,7 +4342,7 @@ func (b *ballerinaParser) parseNaturalExprBody(optionalConstKeyword build.Transi
 		optionalParenthesizedArgList, openBrace, prompt, closeBrace)
 }
 
-func (b *ballerinaParser) createMissingNaturalExpressionNode(optionalConstKeyword build.TransientNode, naturalKeyword build.TransientNode, optionalParenthesizedArgList build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createMissingNaturalExpressionNode(optionalConstKeyword build.Ref, naturalKeyword build.Ref, optionalParenthesizedArgList build.Ref) build.Ref {
 	openBrace := b.builder.MissingToken(cst.OPEN_BRACE_TOKEN)
 	closeBrace := b.builder.MissingToken(cst.CLOSE_BRACE_TOKEN)
 	prompt := b.builder.EmptyList()
@@ -4352,14 +4352,14 @@ func (b *ballerinaParser) createMissingNaturalExpressionNode(optionalConstKeywor
 	return naturalExpr
 }
 
-func (b *ballerinaParser) parseOptionalParenthesizedArgList() build.TransientNode {
+func (b *ballerinaParser) parseOptionalParenthesizedArgList() build.Ref {
 	if b.peek().Kind() == cst.OPEN_PAREN_TOKEN {
 		return b.parseParenthesizedArgList()
 	}
-	return build.TransientNode{}
+	return build.Ref{}
 }
 
-func (b *ballerinaParser) parsePromptContent() build.TransientNode {
+func (b *ballerinaParser) parsePromptContent() build.Ref {
 	items := b.builder.Scratch()
 	nextToken := b.peek()
 	for !b.isEndOfPromptContent(nextToken.Kind()) {
@@ -4381,7 +4381,7 @@ func (b *ballerinaParser) isEndOfPromptContent(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parsePromptItem() build.TransientNode {
+func (b *ballerinaParser) parsePromptItem() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.INTERPOLATION_START_TOKEN {
 		return b.parseInterpolation()
@@ -4393,18 +4393,18 @@ func (b *ballerinaParser) parsePromptItem() build.TransientNode {
 	return b.consume()
 }
 
-func (b *ballerinaParser) createMissingObjectConstructor(annots build.TransientNode, qualifierNodeList build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createMissingObjectConstructor(annots build.Ref, qualifierNodeList build.Ref) build.Ref {
 	objectKeyword := b.builder.MissingToken(cst.OBJECT_KEYWORD)
 	openBrace := b.builder.MissingToken(cst.OPEN_BRACE_TOKEN)
 	closeBrace := b.builder.MissingToken(cst.CLOSE_BRACE_TOKEN)
 	objConstructor := b.builder.CreateObjectConstructorExpressionNode(annots, qualifierNodeList,
-		objectKeyword, build.TransientNode{}, openBrace, b.builder.EmptyList(),
+		objectKeyword, build.Ref{}, openBrace, b.builder.EmptyList(),
 		closeBrace)
 	objConstructor = b.builder.AddDiagnostic(objConstructor, &common.ERROR_MISSING_OBJECT_CONSTRUCTOR_EXPRESSION)
 	return objConstructor
 }
 
-func (b *ballerinaParser) parseQualifiedIdentifierOrExpression(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentifierOrExpression(isRhsExpr bool, allowActions bool) build.Ref {
 	preDeclaredPrefix := b.consume()
 	nextNextToken := b.getNextNextToken()
 	if (nextNextToken.Kind() == cst.IDENTIFIER_TOKEN) && (!isKeyKeyword(b.builder, nextNextToken)) {
@@ -4429,9 +4429,9 @@ func (b *ballerinaParser) parseQualifiedIdentifierOrExpression(isRhsExpr bool, a
 		return b.parseErrorConstructorExpr(preDeclaredPrefix)
 	}
 	b.startContext(common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION)
-	var tableOrQuery build.TransientNode
+	var tableOrQuery build.Ref
 	if preDeclaredPrefix.Kind() == cst.STREAM_KEYWORD {
-		queryConstructType := b.parseQueryConstructType(preDeclaredPrefix, build.TransientNode{})
+		queryConstructType := b.parseQueryConstructType(preDeclaredPrefix, build.Ref{})
 		tableOrQuery = b.parseQueryExprRhs(queryConstructType, isRhsExpr, allowActions)
 	} else {
 		tableOrQuery = b.parseTableConstructorOrQueryWithKeyword(preDeclaredPrefix, isRhsExpr, allowActions)
@@ -4440,7 +4440,7 @@ func (b *ballerinaParser) parseQualifiedIdentifierOrExpression(isRhsExpr bool, a
 	return tableOrQuery
 }
 
-func (b *ballerinaParser) validateExprAnnotsAndQualifiers(nextToken build.TransientNode, annots build.TransientNode, qualifiers []build.TransientNode) {
+func (b *ballerinaParser) validateExprAnnotsAndQualifiers(nextToken build.Ref, annots build.Ref, qualifiers []build.Ref) {
 	switch nextToken.Kind() {
 	case cst.START_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
@@ -4454,7 +4454,7 @@ func (b *ballerinaParser) validateExprAnnotsAndQualifiers(nextToken build.Transi
 	}
 }
 
-func (b *ballerinaParser) isAnnotAllowedExprStart(nextToken build.TransientNode) bool {
+func (b *ballerinaParser) isAnnotAllowedExprStart(nextToken build.Ref) bool {
 	switch nextToken.Kind() {
 	case cst.START_KEYWORD, cst.FUNCTION_KEYWORD, cst.OBJECT_KEYWORD:
 		return true
@@ -4520,12 +4520,12 @@ func isValidExprStart(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseNewExpression() build.TransientNode {
+func (b *ballerinaParser) parseNewExpression() build.Ref {
 	new := b.parseNewKeyword()
 	return b.parseNewKeywordRhs(new)
 }
 
-func (b *ballerinaParser) parseNewKeyword() build.TransientNode {
+func (b *ballerinaParser) parseNewKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.NEW_KEYWORD {
 		return b.consume()
@@ -4535,7 +4535,7 @@ func (b *ballerinaParser) parseNewKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseNewKeywordRhs(new build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseNewKeywordRhs(new build.Ref) build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.OPEN_PAREN_TOKEN {
 		return b.parseImplicitNewExpr(new)
@@ -4543,22 +4543,22 @@ func (b *ballerinaParser) parseNewKeywordRhs(new build.TransientNode) build.Tran
 	if b.isClassDescriptorStartToken(nextToken.Kind()) {
 		return b.parseExplicitNewExpr(new)
 	}
-	return b.createImplicitNewExpr(new, build.TransientNode{})
+	return b.createImplicitNewExpr(new, build.Ref{})
 }
 
 func (b *ballerinaParser) isClassDescriptorStartToken(tokenKind cst.SyntaxKind) bool {
 	return ((tokenKind == cst.STREAM_KEYWORD) || b.isPredeclaredIdentifier(tokenKind))
 }
 
-func (b *ballerinaParser) parseExplicitNewExpr(new build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseExplicitNewExpr(new build.Ref) build.Ref {
 	typeDescriptor := b.parseClassDescriptor()
 	parenthesizedArgsList := b.parseParenthesizedArgList()
 	return b.builder.CreateExplicitNewExpressionNode(new, typeDescriptor, parenthesizedArgsList)
 }
 
-func (b *ballerinaParser) parseClassDescriptor() build.TransientNode {
+func (b *ballerinaParser) parseClassDescriptor() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_CLASS_DESCRIPTOR_IN_NEW_EXPR)
-	var classDescriptor build.TransientNode
+	var classDescriptor build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.STREAM_KEYWORD:
@@ -4575,27 +4575,27 @@ func (b *ballerinaParser) parseClassDescriptor() build.TransientNode {
 	return classDescriptor
 }
 
-func (b *ballerinaParser) parseImplicitNewExpr(new build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseImplicitNewExpr(new build.Ref) build.Ref {
 	parenthesizedArgList := b.parseParenthesizedArgList()
 	return b.createImplicitNewExpr(new, parenthesizedArgList)
 }
 
-func (b *ballerinaParser) createImplicitNewExpr(new build.TransientNode, parenthesizedArgList build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createImplicitNewExpr(new build.Ref, parenthesizedArgList build.Ref) build.Ref {
 	return b.builder.CreateImplicitNewExpressionNode(new, parenthesizedArgList)
 }
 
-func (b *ballerinaParser) parseParenthesizedArgList() build.TransientNode {
+func (b *ballerinaParser) parseParenthesizedArgList() build.Ref {
 	openParan := b.parseArgListOpenParenthesis()
 	arguments := b.parseArgsList()
 	closeParan := b.parseArgListCloseParenthesis()
 	return b.builder.CreateParenthesizedArgList(openParan, arguments, closeParan)
 }
 
-func (b *ballerinaParser) parseExpressionRhs(lhsExpr build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionRhs(lhsExpr build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	return b.parseExpressionRhsInner(defaultOpPrecedence, lhsExpr, isRhsExpr, allowActions, false)
 }
 
-func (b *ballerinaParser) parseExpressionRhsInner(currentPrecedenceLevel operatorPrecedence, lhsExpr build.TransientNode, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionRhsInner(currentPrecedenceLevel operatorPrecedence, lhsExpr build.Ref, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.Ref {
 	actionOrExpression := b.parseExpressionRhsInternal(currentPrecedenceLevel, lhsExpr, isRhsExpr, allowActions,
 		isInMatchGuard)
 	if ((!allowActions) && b.isAction(actionOrExpression)) && (actionOrExpression.Kind() != cst.BRACED_ACTION) {
@@ -4604,7 +4604,7 @@ func (b *ballerinaParser) parseExpressionRhsInner(currentPrecedenceLevel operato
 	return actionOrExpression
 }
 
-func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel operatorPrecedence, lhsExpr build.TransientNode, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel operatorPrecedence, lhsExpr build.Ref, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.Ref {
 	nextToken := b.peek()
 	if b.isAction(lhsExpr) || b.isEndOfActionOrExpression(nextToken, isRhsExpr, isInMatchGuard) {
 		return lhsExpr
@@ -4629,8 +4629,8 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 	if nextOperatorPrecedence == operatorPrecedenceBinaryCompare && b.isRelationalExpr(lhsExpr) && !lhsExpr.HasDiagnostics() {
 		lhsExpr = b.builder.AddDiagnostic(lhsExpr, &common.ERROR_RELATIONAL_OPERATORS_CANNOT_BE_CHAINED)
 	}
-	var newLhsExpr build.TransientNode
-	var operator build.TransientNode
+	var newLhsExpr build.Ref
+	var operator build.Ref
 	switch nextTokenKind {
 	case cst.OPEN_PAREN_TOKEN:
 		newLhsExpr = b.parseFuncCallOrNaturalExpr(lhsExpr)
@@ -4669,7 +4669,7 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 		default:
 			operator = b.parseBinaryOperator()
 		}
-		var rhsExpr build.TransientNode
+		var rhsExpr build.Ref
 		if nextTokenKind == cst.ELVIS_TOKEN {
 			rhsExpr = b.parseConditionalOperand(nextOperatorPrecedence, isRhsExpr)
 		} else {
@@ -4683,7 +4683,7 @@ func (b *ballerinaParser) parseExpressionRhsInternal(currentPrecedenceLevel oper
 
 // isRelationalExpr tells if expr, without parentheses, is a comparison such as `a < b` or a type test. They are not
 // associative: `a < b < c` is an error.
-func (b *ballerinaParser) isRelationalExpr(expr build.TransientNode) bool {
+func (b *ballerinaParser) isRelationalExpr(expr build.Ref) bool {
 	switch expr.Kind() {
 	case cst.TYPE_TEST_EXPRESSION:
 		return true
@@ -4695,7 +4695,7 @@ func (b *ballerinaParser) isRelationalExpr(expr build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPrecedence, lhsExpr build.TransientNode, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPrecedence, lhsExpr build.Ref, isRhsExpr bool, allowActions bool, isInMatchGuard bool) build.Ref {
 	token := b.peek()
 	lhsExprKind := lhsExpr.Kind()
 	var solution *solution
@@ -4714,7 +4714,7 @@ func (b *ballerinaParser) recoverExpressionRhs(currentPrecedenceLevel operatorPr
 }
 
 // hasTrailingNewLine reports whether the trailing minutiae of token contain an end of line.
-func (b *ballerinaParser) hasTrailingNewLine(token build.TransientNode) bool {
+func (b *ballerinaParser) hasTrailingNewLine(token build.Ref) bool {
 	if !b.hasTrailingMinutiae(token) {
 		return false
 	}
@@ -4722,11 +4722,11 @@ func (b *ballerinaParser) hasTrailingNewLine(token build.TransientNode) bool {
 	return strings.ContainsAny(b.builder.Source()[end:end+b.builder.TrailingWidth(token)], "\r\n")
 }
 
-func (b *ballerinaParser) hasTrailingMinutiae(node build.TransientNode) bool {
+func (b *ballerinaParser) hasTrailingMinutiae(node build.Ref) bool {
 	return b.builder.TrailingWidth(node) > 0
 }
 
-func (b *ballerinaParser) hasLeadingMinutiae(node build.TransientNode) bool {
+func (b *ballerinaParser) hasLeadingMinutiae(node build.Ref) bool {
 	return b.builder.LeadingWidth(node) > 0
 }
 
@@ -4756,7 +4756,7 @@ func (b *ballerinaParser) isValidExprRhsStart(tokenKind cst.SyntaxKind, precedin
 	}
 }
 
-func (b *ballerinaParser) parseMemberAccessExpr(lhsExpr build.TransientNode, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseMemberAccessExpr(lhsExpr build.Ref, isRhsExpr bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR)
 	openBracket := b.parseOpenBracket()
 	keyExpr := b.parseMemberAccessKeyExprs(isRhsExpr)
@@ -4766,21 +4766,21 @@ func (b *ballerinaParser) parseMemberAccessExpr(lhsExpr build.TransientNode, isR
 		listKeyExprNode, ok := keyExpr, keyExpr.Kind() == cst.LIST
 		if !ok {
 			b.internalError("expected STNodeList")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		if b.builder.ListLen(listKeyExprNode) == 0 {
 			missingVarRef := b.builder.CreateSimpleNameReferenceNode(b.builder.MissingToken(cst.IDENTIFIER_TOKEN))
-			keyExpr = b.builder.List([]build.TransientNode{missingVarRef})
+			keyExpr = b.builder.List([]build.Ref{missingVarRef})
 			closeBracket = b.builder.AddDiagnostic(closeBracket, &common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
 		}
 	}
 	return b.builder.CreateIndexedExpressionNode(lhsExpr, openBracket, keyExpr, closeBracket)
 }
 
-func (b *ballerinaParser) parseMemberAccessKeyExprs(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseMemberAccessKeyExprs(isRhsExpr bool) build.Ref {
 	exprList := b.builder.Scratch()
-	var keyExpr build.TransientNode
-	var keyExprEnd build.TransientNode
+	var keyExpr build.Ref
+	var keyExprEnd build.Ref
 	for !b.isEndOfTypeList(b.peek().Kind()) {
 		keyExpr = b.parseKeyExpr(isRhsExpr)
 		exprList = append(exprList, keyExpr)
@@ -4799,26 +4799,26 @@ func (b *ballerinaParser) parseMemberAccessKeyExprs(isRhsExpr bool) build.Transi
 	return exprListList
 }
 
-func (b *ballerinaParser) parseKeyExpr(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseKeyExpr(isRhsExpr bool) build.Ref {
 	if (!isRhsExpr) && (b.peek().Kind() == cst.ASTERISK_TOKEN) {
 		return b.builder.CreateBasicLiteralNode(cst.ASTERISK_LITERAL, b.consume())
 	}
 	return b.parseExpressionWithPrecedence(operatorPrecedenceDefault, isRhsExpr, false)
 }
 
-func (b *ballerinaParser) parseMemberAccessKeyExprEnd() build.TransientNode {
+func (b *ballerinaParser) parseMemberAccessKeyExprEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR_END)
 		return b.parseMemberAccessKeyExprEnd()
 	}
 }
 
-func (b *ballerinaParser) parseCloseBracket() build.TransientNode {
+func (b *ballerinaParser) parseCloseBracket() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CLOSE_BRACKET_TOKEN {
 		return b.consume()
@@ -4828,7 +4828,7 @@ func (b *ballerinaParser) parseCloseBracket() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFieldAccessOrMethodCall(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFieldAccessOrMethodCall(lhsExpr build.Ref) build.Ref {
 	dotToken := b.parseDotToken()
 	if isSpecialMethodName(b.peek()) {
 		methodName := b.getKeywordAsSimpleNameRef()
@@ -4853,21 +4853,21 @@ func (b *ballerinaParser) parseFieldAccessOrMethodCall(lhsExpr build.TransientNo
 	return b.builder.CreateFieldAccessExpressionNode(lhsExpr, dotToken, fieldOrMethodName)
 }
 
-func (b *ballerinaParser) getKeywordAsSimpleNameRef() build.TransientNode {
+func (b *ballerinaParser) getKeywordAsSimpleNameRef() build.Ref {
 	mapKeyword := b.consume()
-	var methodName build.TransientNode
+	var methodName build.Ref
 	methodName = b.builder.WithoutDiagnostics(b.builder.Rekind(mapKeyword, cst.IDENTIFIER_TOKEN))
 	methodName = b.builder.CreateSimpleNameReferenceNode(methodName)
 	return methodName
 }
 
-func (b *ballerinaParser) parseBracedExpression(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseBracedExpression(isRhsExpr bool, allowActions bool) build.Ref {
 	openParen := b.parseOpenParenthesis()
 	if b.peek().Kind() == cst.CLOSE_PAREN_TOKEN {
 		return b.builder.CreateNilLiteralNode(openParen, b.consume())
 	}
 	b.startContext(common.PARSER_RULE_CONTEXT_BRACED_EXPR_OR_ANON_FUNC_PARAMS)
-	var expr build.TransientNode
+	var expr build.Ref
 	if allowActions {
 		expr = b.parseExpressionWithPrecedence(defaultOpPrecedence, isRhsExpr, true)
 	} else {
@@ -4876,7 +4876,7 @@ func (b *ballerinaParser) parseBracedExpression(isRhsExpr bool, allowActions boo
 	return b.parseBracedExprOrAnonFuncParamRhs(openParen, expr, isRhsExpr)
 }
 
-func (b *ballerinaParser) parseBracedExprOrAnonFuncParamRhs(openParen build.TransientNode, expr build.TransientNode, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseBracedExprOrAnonFuncParamRhs(openParen build.Ref, expr build.Ref, isRhsExpr bool) build.Ref {
 	nextToken := b.peek()
 	if expr.Kind() == cst.SIMPLE_NAME_REFERENCE {
 		switch nextToken.Kind() {
@@ -4897,7 +4897,7 @@ func (b *ballerinaParser) parseBracedExprOrAnonFuncParamRhs(openParen build.Tran
 	return b.builder.CreateBracedExpressionNode(cst.BRACED_EXPRESSION, openParen, expr, closeParen)
 }
 
-func (b *ballerinaParser) isAction(node build.TransientNode) bool {
+func (b *ballerinaParser) isAction(node build.Ref) bool {
 	switch node.Kind() {
 	case cst.REMOTE_METHOD_CALL_ACTION,
 		cst.BRACED_ACTION,
@@ -4918,7 +4918,7 @@ func (b *ballerinaParser) isAction(node build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) isEndOfActionOrExpression(nextToken build.TransientNode, isRhsExpr bool, isInMatchGuard bool) bool {
+func (b *ballerinaParser) isEndOfActionOrExpression(nextToken build.Ref, isRhsExpr bool, isInMatchGuard bool) bool {
 	tokenKind := nextToken.Kind()
 	if !isRhsExpr {
 		if b.isCompoundAssignment(tokenKind) {
@@ -4972,12 +4972,12 @@ func (b *ballerinaParser) isEndOfActionOrExpression(nextToken build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseBasicLiteral() build.TransientNode {
+func (b *ballerinaParser) parseBasicLiteral() build.Ref {
 	literalToken := b.consume()
 	return b.parseBasicLiteralInner(literalToken)
 }
 
-func (b *ballerinaParser) parseBasicLiteralInner(literalToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseBasicLiteralInner(literalToken build.Ref) build.Ref {
 	var nodeKind cst.SyntaxKind
 	switch literalToken.Kind() {
 	case cst.NULL_KEYWORD:
@@ -4999,7 +4999,7 @@ func (b *ballerinaParser) parseBasicLiteralInner(literalToken build.TransientNod
 	return b.builder.CreateBasicLiteralNode(nodeKind, literalToken)
 }
 
-func (b *ballerinaParser) parseFuncCallOrNaturalExpr(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFuncCallOrNaturalExpr(identifier build.Ref) build.Ref {
 	openParen := b.parseArgListOpenParenthesis()
 	args := b.parseArgsList()
 	closeParen := b.parseArgListCloseParenthesis()
@@ -5007,41 +5007,41 @@ func (b *ballerinaParser) parseFuncCallOrNaturalExpr(identifier build.TransientN
 		nameRef, ok := identifier, cst.TypeOf(identifier.Kind()) == cst.TypeSimpleNameReferenceNode
 		if !ok {
 			b.internalError("expected STSimpleNameReferenceNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		return b.parseNaturalExpressionInner(nameRef, openParen, args, closeParen)
 	}
 	return b.builder.CreateFunctionCallExpressionNode(identifier, openParen, args, closeParen)
 }
 
-func (b *ballerinaParser) parseNaturalExpressionInner(nameRef build.TransientNode, openParen build.TransientNode, args build.TransientNode, closeParen build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseNaturalExpressionInner(nameRef build.Ref, openParen build.Ref, args build.Ref, closeParen build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_NATURAL_EXPRESSION)
-	optionalConstKeyword := build.TransientNode{}
+	optionalConstKeyword := build.Ref{}
 	naturalKeyword := b.getNaturalKeyword((b.builder.SimpleNameReferenceName(nameRef)))
 	parenthesizedArgList := b.builder.CreateParenthesizedArgList(openParen, args, closeParen)
 	return b.parseNaturalExprBody(optionalConstKeyword, naturalKeyword, parenthesizedArgList)
 }
 
-func (b *ballerinaParser) parseErrorBindingPatternOrErrorConstructor() build.TransientNode {
+func (b *ballerinaParser) parseErrorBindingPatternOrErrorConstructor() build.Ref {
 	return b.parseErrorConstructorExprAmbiguous(true)
 }
 
-func (b *ballerinaParser) parseErrorConstructorExpr(error build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorConstructorExpr(error build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ERROR_CONSTRUCTOR)
 	return b.parseErrorConstructorExprInner(error, false)
 }
 
-func (b *ballerinaParser) parseErrorConstructorExprAmbiguous(isAmbiguous bool) build.TransientNode {
+func (b *ballerinaParser) parseErrorConstructorExprAmbiguous(isAmbiguous bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ERROR_CONSTRUCTOR)
 	error := b.parseErrorKeyword()
 	return b.parseErrorConstructorExprInner(error, isAmbiguous)
 }
 
-func (b *ballerinaParser) parseErrorConstructorExprInner(error build.TransientNode, isAmbiguous bool) build.TransientNode {
+func (b *ballerinaParser) parseErrorConstructorExprInner(error build.Ref, isAmbiguous bool) build.Ref {
 	typeReference := b.parseErrorTypeReference()
 	openParen := b.parseArgListOpenParenthesis()
 	functionArgs := b.parseArgsList()
-	var errorArgs build.TransientNode
+	var errorArgs build.Ref
 	if isAmbiguous {
 		errorArgs = functionArgs
 	} else {
@@ -5055,11 +5055,11 @@ func (b *ballerinaParser) parseErrorConstructorExprInner(error build.TransientNo
 		closeParen)
 }
 
-func (b *ballerinaParser) parseErrorTypeReference() build.TransientNode {
+func (b *ballerinaParser) parseErrorTypeReference() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if b.isPredeclaredIdentifier(nextToken.Kind()) {
 			return b.parseTypeReference()
@@ -5069,16 +5069,16 @@ func (b *ballerinaParser) parseErrorTypeReference() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) getErrorArgList(functionArgs build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getErrorArgList(functionArgs build.Ref) build.Ref {
 	argList, ok := functionArgs, functionArgs.Kind() == cst.LIST
 	if !ok {
-		b.internalError("expected *build.TransientNode")
-		return build.TransientNode{}
+		b.internalError("expected *build.Ref")
+		return build.Ref{}
 	}
 	if b.builder.ListLen(argList) == 0 {
 		return argList
 	}
-	var errorArgList []build.TransientNode
+	var errorArgList []build.Ref
 	arg := b.builder.ListAt(argList, 0)
 	switch arg.Kind() {
 	case cst.POSITIONAL_ARG:
@@ -5093,7 +5093,7 @@ func (b *ballerinaParser) getErrorArgList(functionArgs build.TransientNode) buil
 	}
 	diagnosticErrorCode := &common.ERROR_REST_ARG_IN_ERROR_CONSTRUCTOR
 	hasPositionalArg := false
-	var leadingComma build.TransientNode
+	var leadingComma build.Ref
 	i := 1
 	for ; i < b.builder.ListLen(argList); i = i + 2 {
 		leadingComma = b.builder.ListAt(argList, i)
@@ -5116,7 +5116,7 @@ func (b *ballerinaParser) getErrorArgList(functionArgs build.TransientNode) buil
 	return b.builder.List(errorArgList)
 }
 
-func (b *ballerinaParser) parseArgsList() build.TransientNode {
+func (b *ballerinaParser) parseArgsList() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ARG_LIST)
 	token := b.peek()
 	if b.isEndOfParametersList(token.Kind()) {
@@ -5130,8 +5130,8 @@ func (b *ballerinaParser) parseArgsList() build.TransientNode {
 	return argsList
 }
 
-func (b *ballerinaParser) parseArgList(firstArg build.TransientNode) build.TransientNode {
-	var argsList []build.TransientNode
+func (b *ballerinaParser) parseArgList(firstArg build.Ref) build.Ref {
+	var argsList []build.Ref
 	argsList = append(argsList, firstArg)
 	lastValidArgKind := firstArg.Kind()
 	nextToken := b.peek()
@@ -5149,7 +5149,7 @@ func (b *ballerinaParser) parseArgList(firstArg build.TransientNode) build.Trans
 			posArg, ok := curArg, cst.TypeOf(curArg.Kind()) == cst.TypePositionalArgumentNode
 			if !ok {
 				b.internalError("parseArgList: expected STPositionalArgumentNode")
-				return build.TransientNode{}
+				return build.Ref{}
 			}
 			if b.builder.PositionalArgumentExpression(posArg).Kind() == cst.SIMPLE_NAME_REFERENCE {
 				missingEqual := b.builder.MissingToken(cst.EQUAL_TOKEN)
@@ -5159,7 +5159,7 @@ func (b *ballerinaParser) parseArgList(firstArg build.TransientNode) build.Trans
 				simpleNameExpr, ok := expr, cst.TypeOf(expr.Kind()) == cst.TypeSimpleNameReferenceNode
 				if !ok {
 					b.internalError("parseArgList: expected STSimpleNameReferenceNode")
-					return build.TransientNode{}
+					return build.Ref{}
 				}
 				if b.builder.SimpleNameReferenceName(simpleNameExpr).IsMissing() {
 					errorCode = &common.ERROR_MISSING_NAMED_ARG
@@ -5206,20 +5206,20 @@ func (b *ballerinaParser) validateArgumentOrder(prevArgKind cst.SyntaxKind, curA
 	return errorCode
 }
 
-func (b *ballerinaParser) parseArgEnd() build.TransientNode {
+func (b *ballerinaParser) parseArgEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_PAREN_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_ARG_END)
 		return b.parseArgEnd()
 	}
 }
 
-func (b *ballerinaParser) parseArgument() build.TransientNode {
-	var arg build.TransientNode
+func (b *ballerinaParser) parseArgument() build.Ref {
+	var arg build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ELLIPSIS_TOKEN:
@@ -5240,7 +5240,7 @@ func (b *ballerinaParser) parseArgument() build.TransientNode {
 	return arg
 }
 
-func (b *ballerinaParser) parseNamedOrPositionalArg() build.TransientNode {
+func (b *ballerinaParser) parseNamedOrPositionalArg() build.Ref {
 	argNameOrExpr := b.parseTerminalExpression(true, false)
 	secondToken := b.peek()
 	switch secondToken.Kind() {
@@ -5260,7 +5260,7 @@ func (b *ballerinaParser) parseNamedOrPositionalArg() build.TransientNode {
 	return b.builder.CreatePositionalArgumentNode(argNameOrExpr)
 }
 
-func (b *ballerinaParser) parseObjectTypeDescriptor(objectKeyword build.TransientNode, objectTypeQualifiers build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseObjectTypeDescriptor(objectKeyword build.Ref, objectTypeQualifiers build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_OBJECT_TYPE_DESCRIPTOR)
 	openBrace := b.parseOpenBrace()
 	objectMemberDescriptors := b.parseObjectMembers(common.PARSER_RULE_CONTEXT_OBJECT_TYPE_MEMBER)
@@ -5270,7 +5270,7 @@ func (b *ballerinaParser) parseObjectTypeDescriptor(objectKeyword build.Transien
 		objectMemberDescriptors, closeBrace)
 }
 
-func (b *ballerinaParser) parseObjectConstructorExpression(annots build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseObjectConstructorExpression(annots build.Ref, qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR)
 	objectTypeQualifier := b.createObjectTypeQualNodeList(qualifiers)
 	objectKeyword := b.parseObjectKeyword()
@@ -5283,11 +5283,11 @@ func (b *ballerinaParser) parseObjectConstructorExpression(annots build.Transien
 		objectTypeQualifier, objectKeyword, typeReference, openBrace, objectMembers, closeBrace)
 }
 
-func (b *ballerinaParser) parseObjectConstructorTypeReference() build.TransientNode {
+func (b *ballerinaParser) parseObjectConstructorTypeReference() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if b.isPredeclaredIdentifier(nextToken.Kind()) {
 			return b.parseTypeReference()
@@ -5301,7 +5301,7 @@ func (b *ballerinaParser) isPredeclaredIdentifier(tokenKind cst.SyntaxKind) bool
 	return ((tokenKind == cst.IDENTIFIER_TOKEN) || b.isQualifiedIdentifierPredeclaredPrefix(tokenKind))
 }
 
-func (b *ballerinaParser) parseObjectKeyword() build.TransientNode {
+func (b *ballerinaParser) parseObjectKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.OBJECT_KEYWORD {
 		return b.consume()
@@ -5311,7 +5311,7 @@ func (b *ballerinaParser) parseObjectKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseObjectMembers(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseObjectMembers(context common.ParserRuleContext) build.Ref {
 	objectMembers := b.builder.Scratch()
 	for !b.isEndOfObjectTypeNode() {
 		b.startContext(context)
@@ -5331,13 +5331,13 @@ func (b *ballerinaParser) parseObjectMembers(context common.ParserRuleContext) b
 	return objectMembersList
 }
 
-func (b *ballerinaParser) parseObjectMember(context common.ParserRuleContext) build.TransientNode {
-	var metadata build.TransientNode
+func (b *ballerinaParser) parseObjectMember(context common.ParserRuleContext) build.Ref {
+	var metadata build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.EOF_TOKEN,
 		cst.CLOSE_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.ASTERISK_TOKEN,
 		cst.PUBLIC_KEYWORD,
 		cst.PRIVATE_KEYWORD,
@@ -5347,7 +5347,7 @@ func (b *ballerinaParser) parseObjectMember(context common.ParserRuleContext) bu
 		cst.TRANSACTIONAL_KEYWORD,
 		cst.ISOLATED_KEYWORD,
 		cst.RESOURCE_KEYWORD:
-		metadata = build.TransientNode{}
+		metadata = build.Ref{}
 	case cst.DOCUMENTATION_STRING,
 		cst.AT_TOKEN:
 		metadata = b.parseMetaData()
@@ -5356,7 +5356,7 @@ func (b *ballerinaParser) parseObjectMember(context common.ParserRuleContext) bu
 		return b.parseObjectMember(context)
 	default:
 		if b.isTypeStartingToken(nextToken.Kind()) {
-			metadata = build.TransientNode{}
+			metadata = build.Ref{}
 			break
 		}
 		var recoveryCtx common.ParserRuleContext
@@ -5367,7 +5367,7 @@ func (b *ballerinaParser) parseObjectMember(context common.ParserRuleContext) bu
 		}
 		solution := b.recoverWithBlockContext(b.peek(), recoveryCtx)
 		if solution.Action == actionKeep {
-			metadata = build.TransientNode{}
+			metadata = build.Ref{}
 			break
 		}
 		return b.parseObjectMember(context)
@@ -5375,7 +5375,7 @@ func (b *ballerinaParser) parseObjectMember(context common.ParserRuleContext) bu
 	return b.parseObjectMemberWithoutMeta(metadata, context)
 }
 
-func (b *ballerinaParser) parseObjectMemberWithoutMeta(metadata build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseObjectMemberWithoutMeta(metadata build.Ref, context common.ParserRuleContext) build.Ref {
 	isObjectTypeDesc := (context == common.PARSER_RULE_CONTEXT_OBJECT_TYPE_MEMBER)
 	var recoveryCtx common.ParserRuleContext
 	if context == common.PARSER_RULE_CONTEXT_OBJECT_CONSTRUCTOR_MEMBER {
@@ -5387,7 +5387,7 @@ func (b *ballerinaParser) parseObjectMemberWithoutMeta(metadata build.TransientN
 	return res
 }
 
-func (b *ballerinaParser) parseObjectMemberWithoutMetaInner(metadata build.TransientNode, qualifiers []build.TransientNode, recoveryCtx common.ParserRuleContext, isObjectTypeDesc bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseObjectMemberWithoutMetaInner(metadata build.Ref, qualifiers []build.Ref, recoveryCtx common.ParserRuleContext, isObjectTypeDesc bool) (build.Ref, []build.Ref) {
 	qualifiers = b.parseObjectMemberQualifiers(qualifiers)
 	nextToken := b.peek()
 	switch nextToken.Kind() {
@@ -5396,20 +5396,20 @@ func (b *ballerinaParser) parseObjectMemberWithoutMetaInner(metadata build.Trans
 		if (metadata.IsPresent()) || (len(qualifiers) > 0) {
 			return b.createMissingSimpleObjectFieldInner(metadata, qualifiers, isObjectTypeDesc)
 		}
-		return build.TransientNode{}, nil
+		return build.Ref{}, nil
 	case cst.PUBLIC_KEYWORD,
 		cst.PRIVATE_KEYWORD:
 		b.reportInvalidQualifierList(qualifiers)
-		var visibilityQualifier build.TransientNode
+		var visibilityQualifier build.Ref
 		visibilityQualifier = b.consume()
 		if isObjectTypeDesc && (visibilityQualifier.Kind() == cst.PRIVATE_KEYWORD) {
 			b.addInvalidNodeToNextToken(visibilityQualifier,
 				&common.ERROR_PRIVATE_QUALIFIER_IN_OBJECT_MEMBER_DESCRIPTOR)
-			visibilityQualifier = build.TransientNode{}
+			visibilityQualifier = build.Ref{}
 		}
 		return b.parseObjectMethodOrField(metadata, visibilityQualifier, isObjectTypeDesc), qualifiers
 	case cst.FUNCTION_KEYWORD:
-		visibilityQualifier := build.TransientNode{}
+		visibilityQualifier := build.Ref{}
 		return b.parseObjectMethodOrFuncTypeDesc(metadata, visibilityQualifier, qualifiers, isObjectTypeDesc), qualifiers
 	case cst.ASTERISK_TOKEN:
 		b.reportInvalidMetaData(metadata)
@@ -5420,7 +5420,7 @@ func (b *ballerinaParser) parseObjectMemberWithoutMetaInner(metadata build.Trans
 		return b.builder.CreateTypeReferenceNode(asterisk, ty, semicolonToken), qualifiers
 	case cst.IDENTIFIER_TOKEN:
 		if b.isObjectFieldStart() || nextToken.IsMissing() {
-			return b.parseObjectField(metadata, build.TransientNode{}, qualifiers, isObjectTypeDesc)
+			return b.parseObjectField(metadata, build.Ref{}, qualifiers, isObjectTypeDesc)
 		}
 		if b.isObjectMethodStart(b.getNextNextToken()) {
 			b.addInvalidTokenToNextToken(b.errorHandler.ConsumeInvalidToken())
@@ -5429,11 +5429,11 @@ func (b *ballerinaParser) parseObjectMemberWithoutMetaInner(metadata build.Trans
 		fallthrough
 	default:
 		if b.isTypeStartingToken(nextToken.Kind()) && (nextToken.Kind() != cst.IDENTIFIER_TOKEN) {
-			return b.parseObjectField(metadata, build.TransientNode{}, qualifiers, isObjectTypeDesc)
+			return b.parseObjectField(metadata, build.Ref{}, qualifiers, isObjectTypeDesc)
 		}
 		solution := b.recoverWithBlockContext(b.peek(), recoveryCtx)
 		if solution.Action == actionKeep {
-			return b.parseObjectField(metadata, build.TransientNode{}, qualifiers, isObjectTypeDesc)
+			return b.parseObjectField(metadata, build.Ref{}, qualifiers, isObjectTypeDesc)
 		}
 		return b.parseObjectMemberWithoutMetaInner(metadata, qualifiers, recoveryCtx, isObjectTypeDesc)
 	}
@@ -5452,7 +5452,7 @@ func (b *ballerinaParser) isObjectFieldStart() bool {
 	}
 }
 
-func (b *ballerinaParser) isObjectMethodStart(token build.TransientNode) bool {
+func (b *ballerinaParser) isObjectMethodStart(token build.Ref) bool {
 	switch token.Kind() {
 	case cst.FUNCTION_KEYWORD,
 		cst.REMOTE_KEYWORD,
@@ -5465,12 +5465,12 @@ func (b *ballerinaParser) isObjectMethodStart(token build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) parseObjectMethodOrField(metadata build.TransientNode, visibilityQualifier build.TransientNode, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseObjectMethodOrField(metadata build.Ref, visibilityQualifier build.Ref, isObjectTypeDesc bool) build.Ref {
 	result, _ := b.parseObjectMethodOrFieldInner(metadata, visibilityQualifier, nil, isObjectTypeDesc)
 	return result
 }
 
-func (b *ballerinaParser) parseObjectMethodOrFieldInner(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, isObjectTypeDesc bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseObjectMethodOrFieldInner(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, isObjectTypeDesc bool) (build.Ref, []build.Ref) {
 	qualifiers = b.parseObjectMemberQualifiers(qualifiers)
 	nextToken := b.peekN(1)
 	nextNextToken := b.peekN(2)
@@ -5490,7 +5490,7 @@ func (b *ballerinaParser) parseObjectMethodOrFieldInner(metadata build.Transient
 	return b.parseObjectMethodOrFieldInner(metadata, visibilityQualifier, qualifiers, isObjectTypeDesc)
 }
 
-func (b *ballerinaParser) parseObjectField(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, isObjectTypeDesc bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseObjectField(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, isObjectTypeDesc bool) (build.Ref, []build.Ref) {
 	objectFieldQualifiers, qualifiers := b.extractObjectFieldQualifiers(qualifiers, isObjectTypeDesc)
 	objectFieldQualNodeList := b.builder.List(objectFieldQualifiers)
 	if b.startsUnfinishedName() {
@@ -5505,8 +5505,8 @@ func (b *ballerinaParser) parseObjectField(metadata build.TransientNode, visibil
 		isObjectTypeDesc), qualifiers
 }
 
-func (b *ballerinaParser) extractObjectFieldQualifiers(qualifiers []build.TransientNode, isObjectTypeDesc bool) ([]build.TransientNode, []build.TransientNode) {
-	var objectFieldQualifiers []build.TransientNode
+func (b *ballerinaParser) extractObjectFieldQualifiers(qualifiers []build.Ref, isObjectTypeDesc bool) ([]build.Ref, []build.Ref) {
+	var objectFieldQualifiers []build.Ref
 	if len(qualifiers) != 0 && (!isObjectTypeDesc) {
 		firstQualifier := qualifiers[0]
 		if firstQualifier.Kind() == cst.FINAL_KEYWORD {
@@ -5517,15 +5517,15 @@ func (b *ballerinaParser) extractObjectFieldQualifiers(qualifiers []build.Transi
 	return objectFieldQualifiers, qualifiers
 }
 
-func (b *ballerinaParser) parseObjectFieldRhs(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers build.TransientNode, ty build.TransientNode, fieldName build.TransientNode, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseObjectFieldRhs(metadata build.Ref, visibilityQualifier build.Ref, qualifiers build.Ref, ty build.Ref, fieldName build.Ref, isObjectTypeDesc bool) build.Ref {
 	nextToken := b.peek()
-	var equalsToken build.TransientNode
-	var expression build.TransientNode
-	var semicolonToken build.TransientNode
+	var equalsToken build.Ref
+	var expression build.Ref
+	var semicolonToken build.Ref
 	switch nextToken.Kind() {
 	case cst.SEMICOLON_TOKEN:
-		equalsToken = build.TransientNode{}
-		expression = build.TransientNode{}
+		equalsToken = build.Ref{}
+		expression = build.Ref{}
 		semicolonToken = b.parseSemicolon()
 	case cst.EQUAL_TOKEN:
 		equalsToken = b.parseAssignOp()
@@ -5535,8 +5535,8 @@ func (b *ballerinaParser) parseObjectFieldRhs(metadata build.TransientNode, visi
 			fieldName = b.builder.WithTrailingSkipped(fieldName, equalsToken,
 				&common.ERROR_FIELD_INITIALIZATION_NOT_ALLOWED_IN_OBJECT_TYPE)
 			fieldName = b.builder.WithTrailingSkipped(fieldName, expression, nil)
-			equalsToken = build.TransientNode{}
-			expression = build.TransientNode{}
+			equalsToken = build.Ref{}
+			expression = build.Ref{}
 		}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_OBJECT_FIELD_RHS)
@@ -5547,13 +5547,13 @@ func (b *ballerinaParser) parseObjectFieldRhs(metadata build.TransientNode, visi
 		equalsToken, expression, semicolonToken)
 }
 
-func (b *ballerinaParser) parseObjectMethodOrFuncTypeDesc(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, isObjectTypeDesc bool) build.TransientNode {
+func (b *ballerinaParser) parseObjectMethodOrFuncTypeDesc(metadata build.Ref, visibilityQualifier build.Ref, qualifiers []build.Ref, isObjectTypeDesc bool) build.Ref {
 	return b.parseFuncDefOrFuncTypeDesc(metadata, visibilityQualifier, qualifiers, true, isObjectTypeDesc)
 }
 
-func (b *ballerinaParser) parseRelativeResourcePath() build.TransientNode {
+func (b *ballerinaParser) parseRelativeResourcePath() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_RELATIVE_RESOURCE_PATH)
-	var pathElementList []build.TransientNode
+	var pathElementList []build.Ref
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.DOT_TOKEN {
 		pathElementList = append(pathElementList, b.consume())
@@ -5562,7 +5562,7 @@ func (b *ballerinaParser) parseRelativeResourcePath() build.TransientNode {
 	}
 	pathSegment := b.parseResourcePathSegment(true)
 	pathElementList = append(pathElementList, pathSegment)
-	var leadingSlash build.TransientNode
+	var leadingSlash build.Ref
 	for !b.isEndRelativeResourcePath(nextToken.Kind()) {
 		leadingSlash = b.parseRelativeResourcePathEnd()
 		if !leadingSlash.IsPresent() {
@@ -5586,11 +5586,11 @@ func (b *ballerinaParser) isEndRelativeResourcePath(tokenKind cst.SyntaxKind) bo
 	}
 }
 
-func (b *ballerinaParser) createResourcePathNodeList(pathElementList []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createResourcePathNodeList(pathElementList []build.Ref) build.Ref {
 	if len(pathElementList) == 0 {
 		return b.builder.EmptyList()
 	}
-	var validatedList []build.TransientNode
+	var validatedList []build.Ref
 	firstElement := pathElementList[0]
 	validatedList = append(validatedList, firstElement)
 	hasRestPram := (firstElement.Kind() == cst.RESOURCE_PATH_REST_PARAM)
@@ -5611,7 +5611,7 @@ func (b *ballerinaParser) createResourcePathNodeList(pathElementList []build.Tra
 	return b.builder.List(validatedList)
 }
 
-func (b *ballerinaParser) parseResourcePathSegment(isFirstSegment bool) build.TransientNode {
+func (b *ballerinaParser) parseResourcePathSegment(isFirstSegment bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
@@ -5629,7 +5629,7 @@ func (b *ballerinaParser) parseResourcePathSegment(isFirstSegment bool) build.Tr
 	}
 }
 
-func (b *ballerinaParser) parseResourcePathParameter() build.TransientNode {
+func (b *ballerinaParser) parseResourcePathParameter() build.Ref {
 	openBracket := b.parseOpenBracket()
 	annots := b.parseOptionalAnnotations()
 	ty := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_PATH_PARAM)
@@ -5646,37 +5646,37 @@ func (b *ballerinaParser) parseResourcePathParameter() build.TransientNode {
 		paramName, closeBracket)
 }
 
-func (b *ballerinaParser) parseOptionalPathParamName() build.TransientNode {
+func (b *ballerinaParser) parseOptionalPathParamName() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		return b.consume()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_OPTIONAL_PATH_PARAM_NAME)
 		return b.parseOptionalPathParamName()
 	}
 }
 
-func (b *ballerinaParser) parseOptionalEllipsis() build.TransientNode {
+func (b *ballerinaParser) parseOptionalEllipsis() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ELLIPSIS_TOKEN:
 		return b.consume()
 	case cst.IDENTIFIER_TOKEN, cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_PATH_PARAM_ELLIPSIS)
 		return b.parseOptionalEllipsis()
 	}
 }
 
-func (b *ballerinaParser) parseRelativeResourcePathEnd() build.TransientNode {
+func (b *ballerinaParser) parseRelativeResourcePathEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.SLASH_TOKEN:
 		return b.consume()
 	default:
@@ -5685,7 +5685,7 @@ func (b *ballerinaParser) parseRelativeResourcePathEnd() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseIfElseBlock() build.TransientNode {
+func (b *ballerinaParser) parseIfElseBlock() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_IF_BLOCK)
 	ifKeyword := b.parseIfKeyword()
 	condition := b.parseExpression()
@@ -5695,7 +5695,7 @@ func (b *ballerinaParser) parseIfElseBlock() build.TransientNode {
 	return b.builder.CreateIfElseStatementNode(ifKeyword, condition, ifBody, elseBody)
 }
 
-func (b *ballerinaParser) parseIfKeyword() build.TransientNode {
+func (b *ballerinaParser) parseIfKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IF_KEYWORD {
 		return b.consume()
@@ -5705,7 +5705,7 @@ func (b *ballerinaParser) parseIfKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseElseKeyword() build.TransientNode {
+func (b *ballerinaParser) parseElseKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ELSE_KEYWORD {
 		return b.consume()
@@ -5715,7 +5715,7 @@ func (b *ballerinaParser) parseElseKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseBlockNode() build.TransientNode {
+func (b *ballerinaParser) parseBlockNode() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_BLOCK_STMT)
 	openBrace := b.parseOpenBrace()
 	stmts := b.parseStatements()
@@ -5724,17 +5724,17 @@ func (b *ballerinaParser) parseBlockNode() build.TransientNode {
 	return b.builder.CreateBlockStatementNode(openBrace, stmts, closeBrace)
 }
 
-func (b *ballerinaParser) parseElseBlock() build.TransientNode {
+func (b *ballerinaParser) parseElseBlock() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() != cst.ELSE_KEYWORD {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	elseKeyword := b.parseElseKeyword()
 	elseBody := b.parseElseBody()
 	return b.builder.CreateElseBlockNode(elseKeyword, elseBody)
 }
 
-func (b *ballerinaParser) parseElseBody() build.TransientNode {
+func (b *ballerinaParser) parseElseBody() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IF_KEYWORD:
@@ -5747,7 +5747,7 @@ func (b *ballerinaParser) parseElseBody() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseDoStatement() build.TransientNode {
+func (b *ballerinaParser) parseDoStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_DO_BLOCK)
 	doKeyword := b.parseDoKeyword()
 	doBody := b.parseBlockNode()
@@ -5756,7 +5756,7 @@ func (b *ballerinaParser) parseDoStatement() build.TransientNode {
 	return b.builder.CreateDoStatementNode(doKeyword, doBody, onFailClause)
 }
 
-func (b *ballerinaParser) parseWhileStatement() build.TransientNode {
+func (b *ballerinaParser) parseWhileStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_WHILE_BLOCK)
 	whileKeyword := b.parseWhileKeyword()
 	condition := b.parseExpression()
@@ -5766,7 +5766,7 @@ func (b *ballerinaParser) parseWhileStatement() build.TransientNode {
 	return b.builder.CreateWhileStatementNode(whileKeyword, condition, whileBody, onFailClause)
 }
 
-func (b *ballerinaParser) parseWhileKeyword() build.TransientNode {
+func (b *ballerinaParser) parseWhileKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.WHILE_KEYWORD {
 		return b.consume()
@@ -5776,7 +5776,7 @@ func (b *ballerinaParser) parseWhileKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parsePanicStatement() build.TransientNode {
+func (b *ballerinaParser) parsePanicStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_PANIC_STMT)
 	panicKeyword := b.parsePanicKeyword()
 	expression := b.parseExpression()
@@ -5785,7 +5785,7 @@ func (b *ballerinaParser) parsePanicStatement() build.TransientNode {
 	return b.builder.CreatePanicStatementNode(panicKeyword, expression, semicolon)
 }
 
-func (b *ballerinaParser) parsePanicKeyword() build.TransientNode {
+func (b *ballerinaParser) parsePanicKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.PANIC_KEYWORD {
 		return b.consume()
@@ -5795,7 +5795,7 @@ func (b *ballerinaParser) parsePanicKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseCheckExpression(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseCheckExpression(isRhsExpr bool, allowActions bool) build.Ref {
 	checkingKeyword := b.parseCheckingKeyword()
 	expr := b.parseExpressionWithPrecedence(operatorPrecedenceExpressionAction, isRhsExpr, allowActions)
 	if b.isAction(expr) {
@@ -5805,7 +5805,7 @@ func (b *ballerinaParser) parseCheckExpression(isRhsExpr bool, allowActions bool
 	}
 }
 
-func (b *ballerinaParser) parseCheckingKeyword() build.TransientNode {
+func (b *ballerinaParser) parseCheckingKeyword() build.Ref {
 	token := b.peek()
 	if (token.Kind() == cst.CHECK_KEYWORD) || (token.Kind() == cst.CHECKPANIC_KEYWORD) {
 		return b.consume()
@@ -5815,7 +5815,7 @@ func (b *ballerinaParser) parseCheckingKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseContinueStatement() build.TransientNode {
+func (b *ballerinaParser) parseContinueStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_CONTINUE_STATEMENT)
 	continueKeyword := b.parseContinueKeyword()
 	semicolon := b.parseSemicolon()
@@ -5823,7 +5823,7 @@ func (b *ballerinaParser) parseContinueStatement() build.TransientNode {
 	return b.builder.CreateContinueStatementNode(continueKeyword, semicolon)
 }
 
-func (b *ballerinaParser) parseContinueKeyword() build.TransientNode {
+func (b *ballerinaParser) parseContinueKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CONTINUE_KEYWORD {
 		return b.consume()
@@ -5833,7 +5833,7 @@ func (b *ballerinaParser) parseContinueKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFailStatement() build.TransientNode {
+func (b *ballerinaParser) parseFailStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FAIL_STATEMENT)
 	failKeyword := b.parseFailKeyword()
 	expr := b.parseExpression()
@@ -5842,7 +5842,7 @@ func (b *ballerinaParser) parseFailStatement() build.TransientNode {
 	return b.builder.CreateFailStatementNode(failKeyword, expr, semicolon)
 }
 
-func (b *ballerinaParser) parseFailKeyword() build.TransientNode {
+func (b *ballerinaParser) parseFailKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FAIL_KEYWORD {
 		return b.consume()
@@ -5852,7 +5852,7 @@ func (b *ballerinaParser) parseFailKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseReturnStatement() build.TransientNode {
+func (b *ballerinaParser) parseReturnStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_RETURN_STMT)
 	returnKeyword := b.parseReturnKeyword()
 	returnRhs := b.parseReturnStatementRhs(returnKeyword)
@@ -5860,7 +5860,7 @@ func (b *ballerinaParser) parseReturnStatement() build.TransientNode {
 	return returnRhs
 }
 
-func (b *ballerinaParser) parseReturnKeyword() build.TransientNode {
+func (b *ballerinaParser) parseReturnKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.RETURN_KEYWORD {
 		return b.consume()
@@ -5870,7 +5870,7 @@ func (b *ballerinaParser) parseReturnKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseBreakStatement() build.TransientNode {
+func (b *ballerinaParser) parseBreakStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_BREAK_STATEMENT)
 	breakKeyword := b.parseBreakKeyword()
 	semicolon := b.parseSemicolon()
@@ -5878,7 +5878,7 @@ func (b *ballerinaParser) parseBreakStatement() build.TransientNode {
 	return b.builder.CreateBreakStatementNode(breakKeyword, semicolon)
 }
 
-func (b *ballerinaParser) parseBreakKeyword() build.TransientNode {
+func (b *ballerinaParser) parseBreakKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.BREAK_KEYWORD {
 		return b.consume()
@@ -5888,12 +5888,12 @@ func (b *ballerinaParser) parseBreakKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseReturnStatementRhs(returnKeyword build.TransientNode) build.TransientNode {
-	var expr build.TransientNode
+func (b *ballerinaParser) parseReturnStatementRhs(returnKeyword build.Ref) build.Ref {
+	var expr build.Ref
 	token := b.peek()
 	switch token.Kind() {
 	case cst.SEMICOLON_TOKEN:
-		expr = build.TransientNode{}
+		expr = build.Ref{}
 	default:
 		expr = b.parseActionOrExpression()
 	}
@@ -5901,7 +5901,7 @@ func (b *ballerinaParser) parseReturnStatementRhs(returnKeyword build.TransientN
 	return b.builder.CreateReturnStatementNode(returnKeyword, expr, semicolon)
 }
 
-func (b *ballerinaParser) parseMappingConstructorExpr() build.TransientNode {
+func (b *ballerinaParser) parseMappingConstructorExpr() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR)
 	openBrace := b.parseOpenBrace()
 	fields := b.parseMappingConstructorFields()
@@ -5910,12 +5910,12 @@ func (b *ballerinaParser) parseMappingConstructorExpr() build.TransientNode {
 	return b.builder.CreateMappingConstructorExpressionNode(openBrace, fields, closeBrace)
 }
 
-func (b *ballerinaParser) parseMappingConstructorFields() build.TransientNode {
+func (b *ballerinaParser) parseMappingConstructorFields() build.Ref {
 	nextToken := b.peek()
 	if b.isEndOfMappingConstructor(nextToken.Kind()) {
 		return b.builder.EmptyList()
 	}
-	var fields []build.TransientNode
+	var fields []build.Ref
 	field := b.parseMappingField(common.PARSER_RULE_CONTEXT_FIRST_MAPPING_FIELD)
 	if field.IsPresent() {
 		fields = append(fields, field)
@@ -5923,9 +5923,9 @@ func (b *ballerinaParser) parseMappingConstructorFields() build.TransientNode {
 	return b.finishParseMappingConstructorFields(fields)
 }
 
-func (b *ballerinaParser) finishParseMappingConstructorFields(fields []build.TransientNode) build.TransientNode {
-	var nextToken build.TransientNode
-	var mappingFieldEnd build.TransientNode
+func (b *ballerinaParser) finishParseMappingConstructorFields(fields []build.Ref) build.Ref {
+	var nextToken build.Ref
+	var mappingFieldEnd build.Ref
 	nextToken = b.peek()
 	for !b.isEndOfMappingConstructor(nextToken.Kind()) {
 		mappingFieldEnd = b.parseMappingFieldEnd()
@@ -5940,12 +5940,12 @@ func (b *ballerinaParser) finishParseMappingConstructorFields(fields []build.Tra
 	return b.builder.List(fields)
 }
 
-func (b *ballerinaParser) parseMappingFieldEnd() build.TransientNode {
+func (b *ballerinaParser) parseMappingFieldEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_MAPPING_FIELD_END)
 		return b.parseMappingFieldEnd()
@@ -5977,14 +5977,14 @@ func (b *ballerinaParser) isEndOfMappingConstructor(tokenKind cst.SyntaxKind) bo
 	}
 }
 
-func (b *ballerinaParser) parseMappingField(fieldContext common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseMappingField(fieldContext common.ParserRuleContext) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.parseSpecificFieldWithOptionalValue(readonlyKeyword)
 	case cst.STRING_LITERAL_TOKEN:
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.parseQualifiedSpecificField(readonlyKeyword)
 	case cst.READONLY_KEYWORD:
 		readonlyKeyword := b.parseReadonlyKeyword()
@@ -5997,7 +5997,7 @@ func (b *ballerinaParser) parseMappingField(fieldContext common.ParserRuleContex
 		return b.builder.CreateSpreadFieldNode(ellipsis, expr)
 	case cst.CLOSE_BRACE_TOKEN:
 		if fieldContext == common.PARSER_RULE_CONTEXT_FIRST_MAPPING_FIELD {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		fallthrough
 	default:
@@ -6006,7 +6006,7 @@ func (b *ballerinaParser) parseMappingField(fieldContext common.ParserRuleContex
 	}
 }
 
-func (b *ballerinaParser) parseSpecificField(readonlyKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseSpecificField(readonlyKeyword build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.STRING_LITERAL_TOKEN:
@@ -6019,33 +6019,33 @@ func (b *ballerinaParser) parseSpecificField(readonlyKeyword build.TransientNode
 	}
 }
 
-func (b *ballerinaParser) parseQualifiedSpecificField(readonlyKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedSpecificField(readonlyKeyword build.Ref) build.Ref {
 	key := b.parseStringLiteral()
 	colon := b.parseColon()
 	valueExpr := b.parseExpression()
 	return b.builder.CreateSpecificFieldNode(readonlyKeyword, key, colon, valueExpr)
 }
 
-func (b *ballerinaParser) parseSpecificFieldWithOptionalValue(readonlyKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseSpecificFieldWithOptionalValue(readonlyKeyword build.Ref) build.Ref {
 	key := b.parseIdentifier(common.PARSER_RULE_CONTEXT_MAPPING_FIELD_NAME)
 	return b.parseSpecificFieldRhs(readonlyKeyword, key)
 }
 
-func (b *ballerinaParser) parseSpecificFieldRhs(readonlyKeyword build.TransientNode, key build.TransientNode) build.TransientNode {
-	var colon build.TransientNode
-	var valueExpr build.TransientNode
+func (b *ballerinaParser) parseSpecificFieldRhs(readonlyKeyword build.Ref, key build.Ref) build.Ref {
+	var colon build.Ref
+	var valueExpr build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COLON_TOKEN:
 		colon = b.parseColon()
 		valueExpr = b.parseExpression()
 	case cst.COMMA_TOKEN:
-		colon = build.TransientNode{}
-		valueExpr = build.TransientNode{}
+		colon = build.Ref{}
+		valueExpr = build.Ref{}
 	default:
 		if b.isEndOfMappingConstructor(nextToken.Kind()) {
-			colon = build.TransientNode{}
-			valueExpr = build.TransientNode{}
+			colon = build.Ref{}
+			valueExpr = build.Ref{}
 			break
 		}
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_SPECIFIC_FIELD_RHS)
@@ -6054,9 +6054,9 @@ func (b *ballerinaParser) parseSpecificFieldRhs(readonlyKeyword build.TransientN
 	return b.builder.CreateSpecificFieldNode(readonlyKeyword, key, colon, valueExpr)
 }
 
-func (b *ballerinaParser) parseStringLiteral() build.TransientNode {
+func (b *ballerinaParser) parseStringLiteral() build.Ref {
 	token := b.peek()
-	var stringLiteral build.TransientNode
+	var stringLiteral build.Ref
 	if token.Kind() == cst.STRING_LITERAL_TOKEN {
 		stringLiteral = b.consume()
 	} else {
@@ -6066,7 +6066,7 @@ func (b *ballerinaParser) parseStringLiteral() build.TransientNode {
 	return b.parseBasicLiteralInner(stringLiteral)
 }
 
-func (b *ballerinaParser) parseColon() build.TransientNode {
+func (b *ballerinaParser) parseColon() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.COLON_TOKEN {
 		return b.consume()
@@ -6076,7 +6076,7 @@ func (b *ballerinaParser) parseColon() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseReadonlyKeyword() build.TransientNode {
+func (b *ballerinaParser) parseReadonlyKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.READONLY_KEYWORD {
 		return b.consume()
@@ -6086,7 +6086,7 @@ func (b *ballerinaParser) parseReadonlyKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseComputedField() build.TransientNode {
+func (b *ballerinaParser) parseComputedField() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COMPUTED_FIELD_NAME)
 	openBracket := b.parseOpenBracket()
 	fieldNameExpr := b.parseExpression()
@@ -6097,7 +6097,7 @@ func (b *ballerinaParser) parseComputedField() build.TransientNode {
 	return b.builder.CreateComputedNameFieldNode(openBracket, fieldNameExpr, closeBracket, colon, valueExpr)
 }
 
-func (b *ballerinaParser) parseOpenBracket() build.TransientNode {
+func (b *ballerinaParser) parseOpenBracket() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.OPEN_BRACKET_TOKEN {
 		return b.consume()
@@ -6107,7 +6107,7 @@ func (b *ballerinaParser) parseOpenBracket() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseCompoundAssignmentStmtRhs(lvExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseCompoundAssignmentStmtRhs(lvExpr build.Ref) build.Ref {
 	binaryOperator := b.parseCompoundBinaryOperator()
 	equalsToken := b.parseAssignOp()
 	expr := b.parseActionOrExpression()
@@ -6124,7 +6124,7 @@ func (b *ballerinaParser) parseCompoundAssignmentStmtRhs(lvExpr build.TransientN
 		semicolon)
 }
 
-func (b *ballerinaParser) parseCompoundBinaryOperator() build.TransientNode {
+func (b *ballerinaParser) parseCompoundBinaryOperator() build.Ref {
 	token := b.peek()
 	if b.isCompoundAssignment(token.Kind()) {
 		return b.consume()
@@ -6134,7 +6134,7 @@ func (b *ballerinaParser) parseCompoundBinaryOperator() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseServiceDeclOrVarDecl(metadata build.TransientNode, publicQualifier build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseServiceDeclOrVarDecl(metadata build.Ref, publicQualifier build.Ref, qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_SERVICE_DECL)
 	serviceDeclQualList, qualifiers := b.extractServiceDeclQualifiers(qualifiers)
 	serviceKeyword, qualifiers := b.extractServiceKeyword(qualifiers)
@@ -6147,7 +6147,7 @@ func (b *ballerinaParser) parseServiceDeclOrVarDecl(metadata build.TransientNode
 	}
 }
 
-func (b *ballerinaParser) finishParseServiceDeclOrVarDecl(metadata build.TransientNode, publicQualifier build.TransientNode, serviceDeclQualList []build.TransientNode, serviceKeyword build.TransientNode, typeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) finishParseServiceDeclOrVarDecl(metadata build.Ref, publicQualifier build.Ref, serviceDeclQualList []build.Ref, serviceKeyword build.Ref, typeDesc build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.SLASH_TOKEN, cst.ON_KEYWORD:
@@ -6171,8 +6171,8 @@ func (b *ballerinaParser) finishParseServiceDeclOrVarDecl(metadata build.Transie
 	}
 }
 
-func (b *ballerinaParser) extractServiceDeclQualifiers(qualifierList []build.TransientNode) ([]build.TransientNode, []build.TransientNode) {
-	var validatedList []build.TransientNode
+func (b *ballerinaParser) extractServiceDeclQualifiers(qualifierList []build.Ref) ([]build.Ref, []build.Ref) {
+	var validatedList []build.Ref
 	i := 0
 	for ; i < len(qualifierList); i++ {
 		qualifier := qualifierList[i]
@@ -6200,21 +6200,21 @@ func (b *ballerinaParser) extractServiceDeclQualifiers(qualifierList []build.Tra
 	return validatedList, qualifierList
 }
 
-func (b *ballerinaParser) extractServiceKeyword(qualifierList []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) extractServiceKeyword(qualifierList []build.Ref) (build.Ref, []build.Ref) {
 	if len(qualifierList) == 0 {
 		b.internalError("assertion failed")
-		return build.TransientNode{}, nil
+		return build.Ref{}, nil
 	}
 	serviceKeyword := qualifierList[0]
 	qualifierList = qualifierList[1:]
 	if serviceKeyword.Kind() != cst.SERVICE_KEYWORD {
 		b.internalError("assertion failed")
-		return build.TransientNode{}, nil
+		return build.Ref{}, nil
 	}
 	return serviceKeyword, qualifierList
 }
 
-func (b *ballerinaParser) parseServiceDecl(metadata build.TransientNode, publicQualifier build.TransientNode, qualList []build.TransientNode, serviceKeyword build.TransientNode, serviceType build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseServiceDecl(metadata build.Ref, publicQualifier build.Ref, qualList []build.Ref, serviceKeyword build.Ref, serviceType build.Ref) build.Ref {
 	if publicQualifier.IsPresent() {
 		if len(qualList) != 0 {
 			b.updateFirstNodeInListWithLeadingInvalidNode(qualList, publicQualifier,
@@ -6238,14 +6238,14 @@ func (b *ballerinaParser) parseServiceDecl(metadata build.TransientNode, publicQ
 		resourcePath, onKeyword, expressionList, openBrace, objectMembers, closeBrace, semicolon)
 }
 
-func (b *ballerinaParser) parseServiceDeclTypeDescriptor(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseServiceDeclTypeDescriptor(qualifiers []build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.SLASH_TOKEN,
 		cst.ON_KEYWORD,
 		cst.STRING_LITERAL_TOKEN:
 		b.reportInvalidQualifierList(qualifiers)
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if b.isTypeStartingToken(nextToken.Kind()) {
 			return b.parseTypeDescriptorWithQualifier(qualifiers, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_SERVICE)
@@ -6255,7 +6255,7 @@ func (b *ballerinaParser) parseServiceDeclTypeDescriptor(qualifiers []build.Tran
 	}
 }
 
-func (b *ballerinaParser) parseOptionalAbsolutePathOrStringLiteral() build.TransientNode {
+func (b *ballerinaParser) parseOptionalAbsolutePathOrStringLiteral() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.SLASH_TOKEN:
@@ -6263,7 +6263,7 @@ func (b *ballerinaParser) parseOptionalAbsolutePathOrStringLiteral() build.Trans
 	case cst.STRING_LITERAL_TOKEN:
 		stringLiteralToken := b.consume()
 		stringLiteralNode := b.parseBasicLiteralInner(stringLiteralToken)
-		return b.builder.List([]build.TransientNode{stringLiteralNode})
+		return b.builder.List([]build.Ref{stringLiteralNode})
 	case cst.ON_KEYWORD:
 		return b.builder.EmptyList()
 	default:
@@ -6272,11 +6272,11 @@ func (b *ballerinaParser) parseOptionalAbsolutePathOrStringLiteral() build.Trans
 	}
 }
 
-func (b *ballerinaParser) parseAbsoluteResourcePath() build.TransientNode {
+func (b *ballerinaParser) parseAbsoluteResourcePath() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ABSOLUTE_RESOURCE_PATH)
 	identifierList := b.builder.Scratch()
 	nextToken := b.peek()
-	var leadingSlash build.TransientNode
+	var leadingSlash build.Ref
 	isInitialSlash := true
 	for !b.isEndAbsoluteResourcePath(nextToken.Kind()) {
 		leadingSlash = b.parseAbsoluteResourcePathEnd(isInitialSlash)
@@ -6308,11 +6308,11 @@ func (b *ballerinaParser) isEndAbsoluteResourcePath(tokenKind cst.SyntaxKind) bo
 	}
 }
 
-func (b *ballerinaParser) parseAbsoluteResourcePathEnd(isInitialSlash bool) build.TransientNode {
+func (b *ballerinaParser) parseAbsoluteResourcePathEnd(isInitialSlash bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ON_KEYWORD, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.SLASH_TOKEN:
 		return b.consume()
 	default:
@@ -6328,7 +6328,7 @@ func (b *ballerinaParser) parseAbsoluteResourcePathEnd(isInitialSlash bool) buil
 }
 
 // MIGRATION-NOTE: this is used only recursively in Ballerina parser as well, left as is for now.
-func (b *ballerinaParser) parseServiceKeyword() build.TransientNode {
+func (b *ballerinaParser) parseServiceKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SERVICE_KEYWORD {
 		return b.consume()
@@ -6342,7 +6342,7 @@ func (b *ballerinaParser) isCompoundAssignment(tokenKind cst.SyntaxKind) bool {
 	return (isCompoundBinaryOperator(tokenKind) && (b.getNextNextToken().Kind() == cst.EQUAL_TOKEN))
 }
 
-func (b *ballerinaParser) parseOnKeyword() build.TransientNode {
+func (b *ballerinaParser) parseOnKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ON_KEYWORD {
 		return b.consume()
@@ -6352,7 +6352,7 @@ func (b *ballerinaParser) parseOnKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseListeners() build.TransientNode {
+func (b *ballerinaParser) parseListeners() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LISTENERS_LIST)
 	listeners := b.parseSeparatedFieldList(b.isEndOfListeners, b.parseExpression, b.parseListenersMemberEnd)
 	b.endContext()
@@ -6368,13 +6368,13 @@ func (b *ballerinaParser) isEndOfListeners(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseListenersMemberEnd() build.TransientNode {
+func (b *ballerinaParser) parseListenersMemberEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.OPEN_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_LISTENERS_LIST_END)
 		return b.parseListenersMemberEnd()
@@ -6406,7 +6406,7 @@ func (b *ballerinaParser) isServiceDeclStart(lookahead int) bool {
 	}
 }
 
-func (b *ballerinaParser) parseListenerDeclaration(metadata build.TransientNode, qualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseListenerDeclaration(metadata build.Ref, qualifier build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LISTENER_DECL)
 	listenerKeyword := b.parseListenerKeyword()
 	if b.peek().Kind() == cst.IDENTIFIER_TOKEN {
@@ -6424,7 +6424,7 @@ func (b *ballerinaParser) parseListenerDeclaration(metadata build.TransientNode,
 		equalsToken, initializer, semicolonToken)
 }
 
-func (b *ballerinaParser) parseListenerKeyword() build.TransientNode {
+func (b *ballerinaParser) parseListenerKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.LISTENER_KEYWORD {
 		return b.consume()
@@ -6434,13 +6434,13 @@ func (b *ballerinaParser) parseListenerKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseConstantDeclaration(metadata build.TransientNode, qualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseConstantDeclaration(metadata build.Ref, qualifier build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_CONSTANT_DECL)
 	constKeyword := b.parseConstantKeyword()
 	return b.parseConstDecl(metadata, qualifier, constKeyword)
 }
 
-func (b *ballerinaParser) parseConstDecl(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseConstDecl(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ANNOTATION_KEYWORD:
@@ -6467,12 +6467,12 @@ func (b *ballerinaParser) parseConstDecl(metadata build.TransientNode, qualifier
 		equalsToken, initializer, semicolonToken)
 }
 
-func (b *ballerinaParser) parseConstantOrListenerDeclWithOptionalType(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode, isListener bool) build.TransientNode {
+func (b *ballerinaParser) parseConstantOrListenerDeclWithOptionalType(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref, isListener bool) build.Ref {
 	varNameOrTypeName := b.parseStatementStartIdentifier()
 	return b.parseConstantOrListenerDeclRhs(metadata, qualifier, constKeyword, varNameOrTypeName, isListener)
 }
 
-func (b *ballerinaParser) parseConstantOrListenerDeclRhs(metadata build.TransientNode, qualifier build.TransientNode, keyword build.TransientNode, typeOrVarName build.TransientNode, isListener bool) build.TransientNode {
+func (b *ballerinaParser) parseConstantOrListenerDeclRhs(metadata build.Ref, qualifier build.Ref, keyword build.Ref, typeOrVarName build.Ref, isListener bool) build.Ref {
 	// The `[` in `const X ["a", "b"];` is not that of an array type, the `=` is missing.
 	isList := b.peek().Kind() == cst.OPEN_BRACKET_TOKEN &&
 		!isDimension(b.builder.Source(), b.builder.TextRange(b.peek()).EndOffset)
@@ -6484,15 +6484,15 @@ func (b *ballerinaParser) parseConstantOrListenerDeclRhs(metadata build.Transien
 		variableName := b.parseVariableName()
 		return b.parseListenerOrConstRhs(metadata, qualifier, keyword, isListener, ty, variableName)
 	}
-	var ty build.TransientNode
-	var variableName build.TransientNode
+	var ty build.Ref
+	var variableName build.Ref
 	switch b.peek().Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		ty = typeOrVarName
 		variableName = b.parseVariableName()
 	case cst.EQUAL_TOKEN:
 		variableName = b.builder.SimpleNameReferenceName(typeOrVarName)
-		ty = build.TransientNode{}
+		ty = build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_CONST_DECL_RHS)
 		return b.parseConstantOrListenerDeclRhs(metadata, qualifier, keyword, typeOrVarName, isListener)
@@ -6500,7 +6500,7 @@ func (b *ballerinaParser) parseConstantOrListenerDeclRhs(metadata build.Transien
 	return b.parseListenerOrConstRhs(metadata, qualifier, keyword, isListener, ty, variableName)
 }
 
-func (b *ballerinaParser) parseListenerOrConstRhs(metadata build.TransientNode, qualifier build.TransientNode, keyword build.TransientNode, isListener bool, ty build.TransientNode, variableName build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseListenerOrConstRhs(metadata build.Ref, qualifier build.Ref, keyword build.Ref, isListener bool, ty build.Ref, variableName build.Ref) build.Ref {
 	equalsToken := b.parseAssignOp()
 	initializer := b.parseExpression()
 	semicolonToken := b.parseSemicolon()
@@ -6512,7 +6512,7 @@ func (b *ballerinaParser) parseListenerOrConstRhs(metadata build.TransientNode, 
 		equalsToken, initializer, semicolonToken)
 }
 
-func (b *ballerinaParser) parseConstantKeyword() build.TransientNode {
+func (b *ballerinaParser) parseConstantKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CONST_KEYWORD {
 		return b.consume()
@@ -6522,13 +6522,13 @@ func (b *ballerinaParser) parseConstantKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTypeofExpression(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseTypeofExpression(isRhsExpr bool) build.Ref {
 	typeofKeyword := b.parseTypeofKeyword()
 	expr := b.parseExpressionWithPrecedence(operatorPrecedenceUnary, isRhsExpr, false)
 	return b.builder.CreateTypeofExpressionNode(typeofKeyword, expr)
 }
 
-func (b *ballerinaParser) parseTypeofKeyword() build.TransientNode {
+func (b *ballerinaParser) parseTypeofKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.TYPEOF_KEYWORD {
 		return b.consume()
@@ -6538,14 +6538,14 @@ func (b *ballerinaParser) parseTypeofKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOptionalTypeDescriptor(typeDescriptorNode build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseOptionalTypeDescriptor(typeDescriptorNode build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_OPTIONAL_TYPE_DESCRIPTOR)
 	questionMarkToken := b.parseQuestionMark()
 	b.endContext()
 	return b.createOptionalTypeDesc(typeDescriptorNode, questionMarkToken)
 }
 
-func (b *ballerinaParser) createOptionalTypeDesc(typeDescNode build.TransientNode, questionMarkToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createOptionalTypeDesc(typeDescNode build.Ref, questionMarkToken build.Ref) build.Ref {
 	if typeDescNode.Kind() == cst.UNION_TYPE_DESC {
 		unionTypeDesc := typeDescNode
 		middleTypeDesc := b.createOptionalTypeDesc(b.builder.UnionTypeDescriptorRightTypeDesc(unionTypeDesc), questionMarkToken)
@@ -6562,13 +6562,13 @@ func (b *ballerinaParser) createOptionalTypeDesc(typeDescNode build.TransientNod
 	return typeDescNode
 }
 
-func (b *ballerinaParser) parseUnaryExpression(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseUnaryExpression(isRhsExpr bool) build.Ref {
 	unaryOperator := b.parseUnaryOperator()
 	expr := b.parseExpressionWithPrecedence(operatorPrecedenceUnary, isRhsExpr, false)
 	return b.builder.CreateUnaryExpressionNode(unaryOperator, expr)
 }
 
-func (b *ballerinaParser) parseUnaryOperator() build.TransientNode {
+func (b *ballerinaParser) parseUnaryOperator() build.Ref {
 	token := b.peek()
 	if b.isUnaryOperator(token.Kind()) {
 		return b.consume()
@@ -6587,7 +6587,7 @@ func (b *ballerinaParser) isUnaryOperator(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseArrayTypeDescriptor(memberTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseArrayTypeDescriptor(memberTypeDesc build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR)
 	openBracketToken := b.parseOpenBracket()
 	arrayLengthNode := b.parseArrayLength()
@@ -6596,7 +6596,7 @@ func (b *ballerinaParser) parseArrayTypeDescriptor(memberTypeDesc build.Transien
 	return b.createArrayTypeDesc(memberTypeDesc, openBracketToken, arrayLengthNode, closeBracketToken)
 }
 
-func (b *ballerinaParser) createArrayTypeDesc(memberTypeDesc build.TransientNode, openBracketToken build.TransientNode, arrayLengthNode build.TransientNode, closeBracketToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createArrayTypeDesc(memberTypeDesc build.Ref, openBracketToken build.Ref, arrayLengthNode build.Ref, closeBracketToken build.Ref) build.Ref {
 	memberTypeDesc = b.validateForUsageOfVar(memberTypeDesc)
 	if arrayLengthNode.IsPresent() {
 		switch arrayLengthNode.Kind() {
@@ -6612,7 +6612,7 @@ func (b *ballerinaParser) createArrayTypeDesc(memberTypeDesc build.TransientNode
 		default:
 			openBracketToken = b.builder.WithTrailingSkipped(openBracketToken,
 				arrayLengthNode, &common.ERROR_INVALID_ARRAY_LENGTH)
-			arrayLengthNode = build.TransientNode{}
+			arrayLengthNode = build.Ref{}
 		}
 	}
 	arrayDimensions := b.builder.Scratch()
@@ -6634,7 +6634,7 @@ func (b *ballerinaParser) createArrayTypeDesc(memberTypeDesc build.TransientNode
 	return b.builder.CreateArrayTypeDescriptorNode(memberTypeDesc, arrayDimensionNodeList)
 }
 
-func (b *ballerinaParser) parseArrayLength() build.TransientNode {
+func (b *ballerinaParser) parseArrayLength() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN,
@@ -6642,7 +6642,7 @@ func (b *ballerinaParser) parseArrayLength() build.TransientNode {
 		cst.ASTERISK_TOKEN:
 		return b.parseBasicLiteral()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.IDENTIFIER_TOKEN:
 		return b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_ARRAY_LENGTH)
 	default:
@@ -6651,7 +6651,7 @@ func (b *ballerinaParser) parseArrayLength() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOptionalAnnotations() build.TransientNode {
+func (b *ballerinaParser) parseOptionalAnnotations() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ANNOTATIONS)
 	annotList := b.builder.Scratch()
 	nextToken := b.peek()
@@ -6665,7 +6665,7 @@ func (b *ballerinaParser) parseOptionalAnnotations() build.TransientNode {
 	return annotListList
 }
 
-func (b *ballerinaParser) parseAnnotations() build.TransientNode {
+func (b *ballerinaParser) parseAnnotations() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ANNOTATIONS)
 	annotList := b.builder.Scratch()
 	annotList = append(annotList, b.parseAnnotation())
@@ -6678,9 +6678,9 @@ func (b *ballerinaParser) parseAnnotations() build.TransientNode {
 	return annotListList
 }
 
-func (b *ballerinaParser) parseAnnotation() build.TransientNode {
+func (b *ballerinaParser) parseAnnotation() build.Ref {
 	atToken := b.parseAtToken()
-	var annotReference build.TransientNode
+	var annotReference build.Ref
 	if b.isPredeclaredIdentifier(b.peek().Kind()) {
 		annotReference = b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_ANNOT_REFERENCE)
 	} else {
@@ -6688,16 +6688,16 @@ func (b *ballerinaParser) parseAnnotation() build.TransientNode {
 		annotReference = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 		annotReference = b.builder.CreateSimpleNameReferenceNode(annotReference)
 	}
-	var annotValue build.TransientNode
+	var annotValue build.Ref
 	if b.peek().Kind() == cst.OPEN_BRACE_TOKEN {
 		annotValue = b.parseMappingConstructorExpr()
 	} else {
-		annotValue = build.TransientNode{}
+		annotValue = build.Ref{}
 	}
 	return b.builder.CreateAnnotationNode(atToken, annotReference, annotValue)
 }
 
-func (b *ballerinaParser) parseAtToken() build.TransientNode {
+func (b *ballerinaParser) parseAtToken() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.AT_TOKEN {
 		return b.consume()
@@ -6707,37 +6707,37 @@ func (b *ballerinaParser) parseAtToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseMetaData() build.TransientNode {
-	var docString build.TransientNode
-	var annotations build.TransientNode
+func (b *ballerinaParser) parseMetaData() build.Ref {
+	var docString build.Ref
+	var annotations build.Ref
 	switch b.peek().Kind() {
 	case cst.DOCUMENTATION_STRING:
 		docString = b.parseMarkdownDocumentation()
 		annotations = b.parseOptionalAnnotations()
 	case cst.AT_TOKEN:
-		docString = build.TransientNode{}
+		docString = build.Ref{}
 		annotations = b.parseOptionalAnnotations()
 	default:
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	return b.createMetadata(docString, annotations)
 }
 
-func (b *ballerinaParser) createMetadata(docString build.TransientNode, annotations build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createMetadata(docString build.Ref, annotations build.Ref) build.Ref {
 	if (!annotations.IsPresent()) && (!docString.IsPresent()) {
-		return build.TransientNode{}
+		return build.Ref{}
 	} else {
 		return b.builder.CreateMetadataNode(docString, annotations)
 	}
 }
 
-func (b *ballerinaParser) parseTypeTestExpression(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTypeTestExpression(lhsExpr build.Ref) build.Ref {
 	isOrNotIsKeyword := b.parseIsOrNotIsKeyword()
 	typeDescriptor := b.parseTypeDescriptorInExpression()
 	return b.builder.CreateTypeTestExpressionNode(lhsExpr, isOrNotIsKeyword, typeDescriptor)
 }
 
-func (b *ballerinaParser) parseIsOrNotIsKeyword() build.TransientNode {
+func (b *ballerinaParser) parseIsOrNotIsKeyword() build.Ref {
 	token := b.peek()
 	if (token.Kind() == cst.IS_KEYWORD) || (token.Kind() == cst.NOT_IS_KEYWORD) {
 		return b.consume()
@@ -6747,7 +6747,7 @@ func (b *ballerinaParser) parseIsOrNotIsKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLocalTypeDefinitionStatement(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseLocalTypeDefinitionStatement(annots build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LOCAL_TYPE_DEFINITION_STMT)
 	typeKeyword := b.parseTypeKeyword()
 	typeName := b.parseTypeName()
@@ -6758,19 +6758,19 @@ func (b *ballerinaParser) parseLocalTypeDefinitionStatement(annots build.Transie
 		semicolon)
 }
 
-func (b *ballerinaParser) parseExpressionStatement(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseExpressionStatement(annots build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT)
 	expression := b.parseActionOrExpressionInLhs(annots)
 	return b.getExpressionAsStatement(expression)
 }
 
-func (b *ballerinaParser) parseStatementStartWithExpr(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartWithExpr(annots build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
 	expr := b.parseActionOrExpressionInLhs(annots)
 	return b.parseStatementStartWithExprRhs(expr)
 }
 
-func (b *ballerinaParser) parseStatementStartWithExprRhs(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartWithExprRhs(expression build.Ref) build.Ref {
 	nextTokenKind := b.peek().Kind()
 	if b.isAction(expression) || (nextTokenKind == cst.SEMICOLON_TOKEN) {
 		return b.getExpressionAsStatement(expression)
@@ -6796,7 +6796,7 @@ func (b *ballerinaParser) parseStatementStartWithExprRhs(expression build.Transi
 	}
 }
 
-func (b *ballerinaParser) isPossibleExpressionStatement(expression build.TransientNode) bool {
+func (b *ballerinaParser) isPossibleExpressionStatement(expression build.Ref) bool {
 	switch expression.Kind() {
 	case cst.METHOD_CALL,
 		cst.FUNCTION_CALL,
@@ -6819,7 +6819,7 @@ func (b *ballerinaParser) isPossibleExpressionStatement(expression build.Transie
 	}
 }
 
-func (b *ballerinaParser) getExpressionAsStatement(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getExpressionAsStatement(expression build.Ref) build.Ref {
 	switch expression.Kind() {
 	case cst.METHOD_CALL,
 		cst.FUNCTION_CALL:
@@ -6851,15 +6851,15 @@ func (b *ballerinaParser) getExpressionAsStatement(expression build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseArrayTypeDescriptorNode(indexedExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseArrayTypeDescriptorNode(indexedExpr build.Ref) build.Ref {
 	memberTypeDesc := b.getTypeDescFromExpr(b.builder.IndexedExpressionContainerExpression(indexedExpr))
 	lengthExprs, ok := b.builder.IndexedExpressionKeyExpression(indexedExpr), b.builder.IndexedExpressionKeyExpression(indexedExpr).Kind() == cst.LIST
 	if !ok {
-		b.internalError("expected build.TransientNode")
-		return build.TransientNode{}
+		b.internalError("expected build.Ref")
+		return build.Ref{}
 	}
 	if b.builder.ListLen(lengthExprs) == 0 {
-		return b.createArrayTypeDesc(memberTypeDesc, b.builder.IndexedExpressionOpenBracket(indexedExpr), build.TransientNode{},
+		return b.createArrayTypeDesc(memberTypeDesc, b.builder.IndexedExpressionOpenBracket(indexedExpr), build.Ref{},
 			b.builder.IndexedExpressionCloseBracket(indexedExpr))
 	}
 	lengthExpr := b.builder.ListAt(lengthExprs, 0)
@@ -6867,7 +6867,7 @@ func (b *ballerinaParser) parseArrayTypeDescriptorNode(indexedExpr build.Transie
 	case cst.SIMPLE_NAME_REFERENCE:
 		nameRef := lengthExpr
 		if b.builder.SimpleNameReferenceName(nameRef).IsMissing() {
-			return b.createArrayTypeDesc(memberTypeDesc, b.builder.IndexedExpressionOpenBracket(indexedExpr), build.TransientNode{},
+			return b.createArrayTypeDesc(memberTypeDesc, b.builder.IndexedExpressionOpenBracket(indexedExpr), build.Ref{},
 				b.builder.IndexedExpressionCloseBracket(indexedExpr))
 		}
 	case cst.ASTERISK_LITERAL,
@@ -6885,39 +6885,39 @@ func (b *ballerinaParser) parseArrayTypeDescriptorNode(indexedExpr build.Transie
 		newIndexedExpr, ok := replacedNode, cst.TypeOf(replacedNode.Kind()) == cst.TypeIndexedExpressionNode
 		if !ok {
 			b.internalError("expected STIndexedExpressionNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		indexedExpr = newIndexedExpr
-		lengthExpr = build.TransientNode{}
+		lengthExpr = build.Ref{}
 	}
 	return b.createArrayTypeDesc(memberTypeDesc, b.builder.IndexedExpressionOpenBracket(indexedExpr), lengthExpr, b.builder.IndexedExpressionCloseBracket(indexedExpr))
 }
 
-func (b *ballerinaParser) parseCallStatement(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseCallStatement(expression build.Ref) build.Ref {
 	return b.parseCallStatementOrCheckStatement(expression)
 }
 
-func (b *ballerinaParser) parseCheckStatement(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseCheckStatement(expression build.Ref) build.Ref {
 	return b.parseCallStatementOrCheckStatement(expression)
 }
 
-func (b *ballerinaParser) parseCallStatementOrCheckStatement(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseCallStatementOrCheckStatement(expression build.Ref) build.Ref {
 	semicolon := b.parseSemicolon()
 	b.endContext()
 	return b.builder.CreateExpressionStatementNode(cst.CALL_STATEMENT, expression, semicolon)
 }
 
-func (b *ballerinaParser) parseActionStatement(action build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseActionStatement(action build.Ref) build.Ref {
 	semicolon := b.parseSemicolon()
 	b.endContext()
 	return b.builder.CreateExpressionStatementNode(cst.ACTION_STATEMENT, action, semicolon)
 }
 
-func (b *ballerinaParser) parseClientResourceAccessAction(expression build.TransientNode, rightArrow build.TransientNode, slashToken build.TransientNode, isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseClientResourceAccessAction(expression build.Ref, rightArrow build.Ref, slashToken build.Ref, isRhsExpr bool, isInMatchGuard bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION)
 	resourceAccessPath := b.parseOptionalResourceAccessPath(isRhsExpr, isInMatchGuard)
 	resourceAccessMethodDot := b.parseOptionalResourceAccessMethodDot(isRhsExpr, isInMatchGuard)
-	resourceAccessMethodName := build.TransientNode{}
+	resourceAccessMethodName := build.Ref{}
 	if resourceAccessMethodDot.IsPresent() {
 		resourceAccessMethodName = b.builder.CreateSimpleNameReferenceNode(b.parseFunctionName())
 	}
@@ -6927,7 +6927,7 @@ func (b *ballerinaParser) parseClientResourceAccessAction(expression build.Trans
 		resourceAccessPath, resourceAccessMethodDot, resourceAccessMethodName, resourceMethodCallArgList)
 }
 
-func (b *ballerinaParser) parseOptionalResourceAccessPath(isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseOptionalResourceAccessPath(isRhsExpr bool, isInMatchGuard bool) build.Ref {
 	resourceAccessPath := b.builder.EmptyList()
 	nextToken := b.peek()
 	switch nextToken.Kind() {
@@ -6947,8 +6947,8 @@ func (b *ballerinaParser) parseOptionalResourceAccessPath(isRhsExpr bool, isInMa
 	return resourceAccessPath
 }
 
-func (b *ballerinaParser) parseOptionalResourceAccessMethodDot(isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
-	dotToken := build.TransientNode{}
+func (b *ballerinaParser) parseOptionalResourceAccessMethodDot(isRhsExpr bool, isInMatchGuard bool) build.Ref {
+	dotToken := build.Ref{}
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.DOT_TOKEN:
@@ -6965,8 +6965,8 @@ func (b *ballerinaParser) parseOptionalResourceAccessMethodDot(isRhsExpr bool, i
 	return dotToken
 }
 
-func (b *ballerinaParser) parseOptionalResourceAccessActionArgList(isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
-	argList := build.TransientNode{}
+func (b *ballerinaParser) parseOptionalResourceAccessActionArgList(isRhsExpr bool, isInMatchGuard bool) build.Ref {
+	argList := build.Ref{}
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
@@ -6981,11 +6981,11 @@ func (b *ballerinaParser) parseOptionalResourceAccessActionArgList(isRhsExpr boo
 	return argList
 }
 
-func (b *ballerinaParser) parseResourceAccessPath(isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
-	var pathSegmentList []build.TransientNode
+func (b *ballerinaParser) parseResourceAccessPath(isRhsExpr bool, isInMatchGuard bool) build.Ref {
+	var pathSegmentList []build.Ref
 	pathSegment := b.parseResourceAccessSegment()
 	pathSegmentList = append(pathSegmentList, pathSegment)
-	var leadingSlash build.TransientNode
+	var leadingSlash build.Ref
 	previousPathSegmentNode := pathSegment
 	for !b.isEndOfResourceAccessPathSegments(b.peek(), isRhsExpr, isInMatchGuard) {
 		leadingSlash = b.parseResourceAccessSegmentRhs(isRhsExpr, isInMatchGuard)
@@ -7006,7 +7006,7 @@ func (b *ballerinaParser) parseResourceAccessPath(isRhsExpr bool, isInMatchGuard
 	return b.builder.List(pathSegmentList)
 }
 
-func (b *ballerinaParser) parseResourceAccessSegment() build.TransientNode {
+func (b *ballerinaParser) parseResourceAccessSegment() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
@@ -7019,7 +7019,7 @@ func (b *ballerinaParser) parseResourceAccessSegment() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseComputedOrResourceAccessRestSegment(openBracket build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseComputedOrResourceAccessRestSegment(openBracket build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ELLIPSIS_TOKEN:
@@ -7040,21 +7040,21 @@ func (b *ballerinaParser) parseComputedOrResourceAccessRestSegment(openBracket b
 	}
 }
 
-func (b *ballerinaParser) parseResourceAccessSegmentRhs(isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseResourceAccessSegmentRhs(isRhsExpr bool, isInMatchGuard bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.SLASH_TOKEN:
 		return b.consume()
 	default:
 		if b.isEndOfResourceAccessPathSegments(nextToken, isRhsExpr, isInMatchGuard) {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_RESOURCE_ACCESS_SEGMENT_RHS)
 		return b.parseResourceAccessSegmentRhs(isRhsExpr, isInMatchGuard)
 	}
 }
 
-func (b *ballerinaParser) isEndOfResourceAccessPathSegments(nextToken build.TransientNode, isRhsExpr bool, isInMatchGuard bool) bool {
+func (b *ballerinaParser) isEndOfResourceAccessPathSegments(nextToken build.Ref, isRhsExpr bool, isInMatchGuard bool) bool {
 	switch nextToken.Kind() {
 	case cst.DOT_TOKEN, cst.OPEN_PAREN_TOKEN:
 		return true
@@ -7063,13 +7063,13 @@ func (b *ballerinaParser) isEndOfResourceAccessPathSegments(nextToken build.Tran
 	}
 }
 
-func (b *ballerinaParser) parseRemoteMethodCallOrClientResourceAccessOrAsyncSendAction(expression build.TransientNode, isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
+func (b *ballerinaParser) parseRemoteMethodCallOrClientResourceAccessOrAsyncSendAction(expression build.Ref, isRhsExpr bool, isInMatchGuard bool) build.Ref {
 	rightArrow := b.parseRightArrow()
 	return b.parseClientResourceAccessOrAsyncSendActionRhs(expression, rightArrow, isRhsExpr, isInMatchGuard)
 }
 
-func (b *ballerinaParser) parseClientResourceAccessOrAsyncSendActionRhs(expression build.TransientNode, rightArrow build.TransientNode, isRhsExpr bool, isInMatchGuard bool) build.TransientNode {
-	var name build.TransientNode
+func (b *ballerinaParser) parseClientResourceAccessOrAsyncSendActionRhs(expression build.Ref, rightArrow build.Ref, isRhsExpr bool, isInMatchGuard bool) build.Ref {
+	var name build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.FUNCTION_KEYWORD:
@@ -7101,7 +7101,7 @@ func (b *ballerinaParser) parseClientResourceAccessOrAsyncSendActionRhs(expressi
 	return b.parseRemoteCallOrAsyncSendEnd(expression, rightArrow, name)
 }
 
-func (b *ballerinaParser) parseRemoteCallOrAsyncSendEnd(expression build.TransientNode, rightArrow build.TransientNode, name build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseRemoteCallOrAsyncSendEnd(expression build.Ref, rightArrow build.Ref, name build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
@@ -7128,11 +7128,11 @@ func (b *ballerinaParser) parseRemoteCallOrAsyncSendEnd(expression build.Transie
 	}
 }
 
-func (b *ballerinaParser) parseAsyncSendAction(expression build.TransientNode, rightArrow build.TransientNode, peerWorker build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAsyncSendAction(expression build.Ref, rightArrow build.Ref, peerWorker build.Ref) build.Ref {
 	return b.builder.CreateAsyncSendActionNode(expression, rightArrow, peerWorker)
 }
 
-func (b *ballerinaParser) parseRemoteMethodCallAction(expression build.TransientNode, rightArrow build.TransientNode, name build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseRemoteMethodCallAction(expression build.Ref, rightArrow build.Ref, name build.Ref) build.Ref {
 	openParenToken := b.parseArgListOpenParenthesis()
 	arguments := b.parseArgsList()
 	closeParenToken := b.parseArgListCloseParenthesis()
@@ -7140,7 +7140,7 @@ func (b *ballerinaParser) parseRemoteMethodCallAction(expression build.Transient
 		closeParenToken)
 }
 
-func (b *ballerinaParser) parseRightArrow() build.TransientNode {
+func (b *ballerinaParser) parseRightArrow() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.RIGHT_ARROW_TOKEN {
 		return b.consume()
@@ -7150,25 +7150,25 @@ func (b *ballerinaParser) parseRightArrow() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseMapTypeDescriptor(mapKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseMapTypeDescriptor(mapKeyword build.Ref) build.Ref {
 	typeParameter := b.parseTypeParameter()
 	return b.builder.CreateMapTypeDescriptorNode(mapKeyword, typeParameter)
 }
 
-func (b *ballerinaParser) parseParameterizedTypeDescriptor(keywordToken build.TransientNode) build.TransientNode {
-	var typeParamNode build.TransientNode
+func (b *ballerinaParser) parseParameterizedTypeDescriptor(keywordToken build.Ref) build.Ref {
+	var typeParamNode build.Ref
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.LT_TOKEN {
 		typeParamNode = b.parseTypeParameter()
 	} else {
-		typeParamNode = build.TransientNode{}
+		typeParamNode = build.Ref{}
 	}
 	parameterizedTypeDescKind := b.getParameterizedTypeDescKind(keywordToken)
 	return b.builder.CreateParameterizedTypeDescriptorNode(parameterizedTypeDescKind, keywordToken,
 		typeParamNode)
 }
 
-func (b *ballerinaParser) getParameterizedTypeDescKind(keywordToken build.TransientNode) cst.SyntaxKind {
+func (b *ballerinaParser) getParameterizedTypeDescKind(keywordToken build.Ref) cst.SyntaxKind {
 	switch keywordToken.Kind() {
 	case cst.TYPEDESC_KEYWORD:
 		return cst.TYPEDESC_TYPE_DESC
@@ -7181,7 +7181,7 @@ func (b *ballerinaParser) getParameterizedTypeDescKind(keywordToken build.Transi
 	}
 }
 
-func (b *ballerinaParser) parseGTToken() build.TransientNode {
+func (b *ballerinaParser) parseGTToken() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.GT_TOKEN {
 		return b.consume()
@@ -7191,7 +7191,7 @@ func (b *ballerinaParser) parseGTToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLTToken() build.TransientNode {
+func (b *ballerinaParser) parseLTToken() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.LT_TOKEN {
 		return b.consume()
@@ -7201,7 +7201,7 @@ func (b *ballerinaParser) parseLTToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseNilLiteral() build.TransientNode {
+func (b *ballerinaParser) parseNilLiteral() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_NIL_LITERAL)
 	openParenthesisToken := b.parseOpenParenthesis()
 	closeParenthesisToken := b.parseCloseParenthesis()
@@ -7209,7 +7209,7 @@ func (b *ballerinaParser) parseNilLiteral() build.TransientNode {
 	return b.builder.CreateNilLiteralNode(openParenthesisToken, closeParenthesisToken)
 }
 
-func (b *ballerinaParser) parseAnnotationDeclaration(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnnotationDeclaration(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ANNOTATION_DECL)
 	annotationKeyword := b.parseAnnotationKeyword()
 	annotDecl := b.parseAnnotationDeclFromType(metadata, qualifier, constKeyword, annotationKeyword)
@@ -7217,7 +7217,7 @@ func (b *ballerinaParser) parseAnnotationDeclaration(metadata build.TransientNod
 	return annotDecl
 }
 
-func (b *ballerinaParser) parseAnnotationKeyword() build.TransientNode {
+func (b *ballerinaParser) parseAnnotationKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ANNOTATION_KEYWORD {
 		return b.consume()
@@ -7227,7 +7227,7 @@ func (b *ballerinaParser) parseAnnotationKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseAnnotationDeclFromType(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode, annotationKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnnotationDeclFromType(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref, annotationKeyword build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
@@ -7245,7 +7245,7 @@ func (b *ballerinaParser) parseAnnotationDeclFromType(metadata build.TransientNo
 		annotTag)
 }
 
-func (b *ballerinaParser) parseAnnotationTag() build.TransientNode {
+func (b *ballerinaParser) parseAnnotationTag() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -7255,7 +7255,7 @@ func (b *ballerinaParser) parseAnnotationTag() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseAnnotationDeclWithOptionalType(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode, annotationKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnnotationDeclWithOptionalType(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref, annotationKeyword build.Ref) build.Ref {
 	typeDescOrAnnotTag := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_ANNOT_DECL_OPTIONAL_TYPE)
 	if typeDescOrAnnotTag.Kind() == cst.QUALIFIED_NAME_REFERENCE {
 		annotTag := b.parseAnnotationTag()
@@ -7273,23 +7273,23 @@ func (b *ballerinaParser) parseAnnotationDeclWithOptionalType(metadata build.Tra
 	simplenameNode, ok := typeDescOrAnnotTag, cst.TypeOf(typeDescOrAnnotTag.Kind()) == cst.TypeSimpleNameReferenceNode
 	if !ok {
 		b.internalError("parseAnnotationDeclWithOptionalType: expected STSimpleNameReferenceNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	annotTag := b.builder.SimpleNameReferenceName(simplenameNode)
 	return b.parseAnnotationDeclRhs(metadata, qualifier, constKeyword, annotationKeyword, annotTag)
 }
 
-func (b *ballerinaParser) parseAnnotationDeclRhs(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode, annotationKeyword build.TransientNode, typeDescOrAnnotTag build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnnotationDeclRhs(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref, annotationKeyword build.Ref, typeDescOrAnnotTag build.Ref) build.Ref {
 	nextToken := b.peek()
-	var typeDesc build.TransientNode
-	var annotTag build.TransientNode
+	var typeDesc build.Ref
+	var annotTag build.Ref
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		typeDesc = typeDescOrAnnotTag
 		annotTag = b.parseAnnotationTag()
 	case cst.SEMICOLON_TOKEN,
 		cst.ON_KEYWORD:
-		typeDesc = build.TransientNode{}
+		typeDesc = build.Ref{}
 		annotTag = typeDescOrAnnotTag
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_ANNOT_DECL_RHS)
@@ -7299,13 +7299,13 @@ func (b *ballerinaParser) parseAnnotationDeclRhs(metadata build.TransientNode, q
 		annotTag)
 }
 
-func (b *ballerinaParser) parseAnnotationDeclAttachPoints(metadata build.TransientNode, qualifier build.TransientNode, constKeyword build.TransientNode, annotationKeyword build.TransientNode, typeDesc build.TransientNode, annotTag build.TransientNode) build.TransientNode {
-	var onKeyword build.TransientNode
-	var attachPoints build.TransientNode
+func (b *ballerinaParser) parseAnnotationDeclAttachPoints(metadata build.Ref, qualifier build.Ref, constKeyword build.Ref, annotationKeyword build.Ref, typeDesc build.Ref, annotTag build.Ref) build.Ref {
+	var onKeyword build.Ref
+	var attachPoints build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.SEMICOLON_TOKEN:
-		onKeyword = build.TransientNode{}
+		onKeyword = build.Ref{}
 		attachPoints = b.builder.EmptyList()
 	case cst.ON_KEYWORD:
 		onKeyword = b.parseOnKeyword()
@@ -7322,9 +7322,9 @@ func (b *ballerinaParser) parseAnnotationDeclAttachPoints(metadata build.Transie
 		typeDesc, annotTag, onKeyword, attachPoints, semicolonToken)
 }
 
-func (b *ballerinaParser) parseAnnotationAttachPoints() build.TransientNode {
+func (b *ballerinaParser) parseAnnotationAttachPoints() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ANNOT_ATTACH_POINTS_LIST)
-	var attachPoints []build.TransientNode
+	var attachPoints []build.Ref
 	nextToken := b.peek()
 	if b.isEndAnnotAttachPointList(nextToken.Kind()) {
 		b.endContext()
@@ -7333,7 +7333,7 @@ func (b *ballerinaParser) parseAnnotationAttachPoints() build.TransientNode {
 	attachPoint := b.parseAnnotationAttachPoint()
 	attachPoints = append(attachPoints, attachPoint)
 	nextToken = b.peek()
-	var leadingComma build.TransientNode
+	var leadingComma build.Ref
 	for !b.isEndAnnotAttachPointList(nextToken.Kind()) {
 		leadingComma = b.parseAttachPointEnd()
 		if !leadingComma.IsPresent() {
@@ -7343,8 +7343,8 @@ func (b *ballerinaParser) parseAnnotationAttachPoints() build.TransientNode {
 		attachPoint = b.parseAnnotationAttachPoint()
 		if !attachPoint.IsPresent() {
 			missingAttachPointIdent := b.builder.MissingToken(cst.TYPE_KEYWORD)
-			identList := b.builder.List([]build.TransientNode{missingAttachPointIdent})
-			attachPoint = b.builder.CreateAnnotationAttachPointNode(build.TransientNode{}, identList)
+			identList := b.builder.List([]build.Ref{missingAttachPointIdent})
+			attachPoint = b.builder.CreateAnnotationAttachPointNode(build.Ref{}, identList)
 			attachPoint = b.builder.AddDiagnostic(attachPoint, &common.ERROR_MISSING_ANNOTATION_ATTACH_POINT)
 			attachPoints = append(attachPoints, attachPoint)
 			break
@@ -7361,10 +7361,10 @@ func (b *ballerinaParser) parseAnnotationAttachPoints() build.TransientNode {
 	return b.builder.List(attachPoints)
 }
 
-func (b *ballerinaParser) parseAttachPointEnd() build.TransientNode {
+func (b *ballerinaParser) parseAttachPointEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.SEMICOLON_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.COMMA_TOKEN:
 		return b.consume()
 	default:
@@ -7382,10 +7382,10 @@ func (b *ballerinaParser) isEndAnnotAttachPointList(tokenKind cst.SyntaxKind) bo
 	}
 }
 
-func (b *ballerinaParser) parseAnnotationAttachPoint() build.TransientNode {
+func (b *ballerinaParser) parseAnnotationAttachPoint() build.Ref {
 	switch b.peek().Kind() {
 	case cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.ANNOTATION_KEYWORD,
 		cst.EXTERNAL_KEYWORD,
 		cst.VAR_KEYWORD,
@@ -7404,7 +7404,7 @@ func (b *ballerinaParser) parseAnnotationAttachPoint() build.TransientNode {
 		cst.FIELD_KEYWORD,
 		cst.RECORD_KEYWORD,
 		cst.CLASS_KEYWORD:
-		sourceKeyword := build.TransientNode{}
+		sourceKeyword := build.Ref{}
 		firstIdent := b.consume()
 		return b.parseDualAttachPointIdent(sourceKeyword, firstIdent)
 	default:
@@ -7413,7 +7413,7 @@ func (b *ballerinaParser) parseAnnotationAttachPoint() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseSourceKeyword() build.TransientNode {
+func (b *ballerinaParser) parseSourceKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SOURCE_KEYWORD {
 		return b.consume()
@@ -7423,7 +7423,7 @@ func (b *ballerinaParser) parseSourceKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseAttachPointIdent(sourceKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAttachPointIdent(sourceKeyword build.Ref) build.Ref {
 	switch b.peek().Kind() {
 	case cst.ANNOTATION_KEYWORD,
 		cst.EXTERNAL_KEYWORD,
@@ -7432,7 +7432,7 @@ func (b *ballerinaParser) parseAttachPointIdent(sourceKeyword build.TransientNod
 		cst.LISTENER_KEYWORD,
 		cst.WORKER_KEYWORD:
 		firstIdent := b.consume()
-		identList := b.builder.List([]build.TransientNode{firstIdent})
+		identList := b.builder.List([]build.Ref{firstIdent})
 		return b.builder.CreateAnnotationAttachPointNode(sourceKeyword, identList)
 	case cst.OBJECT_KEYWORD,
 		cst.RESOURCE_KEYWORD,
@@ -7452,8 +7452,8 @@ func (b *ballerinaParser) parseAttachPointIdent(sourceKeyword build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseDualAttachPointIdent(sourceKeyword build.TransientNode, firstIdent build.TransientNode) build.TransientNode {
-	var secondIdent build.TransientNode
+func (b *ballerinaParser) parseDualAttachPointIdent(sourceKeyword build.Ref, firstIdent build.Ref) build.Ref {
+	var secondIdent build.Ref
 	switch firstIdent.Kind() {
 	case cst.OBJECT_KEYWORD:
 		secondIdent = b.parseIdentAfterObjectIdent()
@@ -7467,14 +7467,14 @@ func (b *ballerinaParser) parseDualAttachPointIdent(sourceKeyword build.Transien
 		cst.RETURN_KEYWORD, cst.FIELD_KEYWORD, cst.CLASS_KEYWORD:
 		fallthrough
 	default:
-		identList := b.builder.List([]build.TransientNode{firstIdent})
+		identList := b.builder.List([]build.Ref{firstIdent})
 		return b.builder.CreateAnnotationAttachPointNode(sourceKeyword, identList)
 	}
-	identList := b.builder.List([]build.TransientNode{firstIdent, secondIdent})
+	identList := b.builder.List([]build.Ref{firstIdent, secondIdent})
 	return b.builder.CreateAnnotationAttachPointNode(sourceKeyword, identList)
 }
 
-func (b *ballerinaParser) parseRemoteIdent() build.TransientNode {
+func (b *ballerinaParser) parseRemoteIdent() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.REMOTE_KEYWORD {
 		return b.consume()
@@ -7484,18 +7484,18 @@ func (b *ballerinaParser) parseRemoteIdent() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseServiceAttachPoint(sourceKeyword build.TransientNode, firstIdent build.TransientNode) build.TransientNode {
-	var identList build.TransientNode
+func (b *ballerinaParser) parseServiceAttachPoint(sourceKeyword build.Ref, firstIdent build.Ref) build.Ref {
+	var identList build.Ref
 	token := b.peek()
 	switch token.Kind() {
 	case cst.REMOTE_KEYWORD:
 		secondIdent := b.parseRemoteIdent()
 		thirdIdent := b.parseFunctionIdent()
-		identList = b.builder.List([]build.TransientNode{firstIdent, secondIdent, thirdIdent})
+		identList = b.builder.List([]build.Ref{firstIdent, secondIdent, thirdIdent})
 		return b.builder.CreateAnnotationAttachPointNode(sourceKeyword, identList)
 	case cst.COMMA_TOKEN,
 		cst.SEMICOLON_TOKEN:
-		identList = b.builder.List([]build.TransientNode{firstIdent})
+		identList = b.builder.List([]build.Ref{firstIdent})
 		return b.builder.CreateAnnotationAttachPointNode(sourceKeyword, identList)
 	default:
 		b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_SERVICE_IDENT_RHS)
@@ -7503,7 +7503,7 @@ func (b *ballerinaParser) parseServiceAttachPoint(sourceKeyword build.TransientN
 	}
 }
 
-func (b *ballerinaParser) parseIdentAfterObjectIdent() build.TransientNode {
+func (b *ballerinaParser) parseIdentAfterObjectIdent() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.FUNCTION_KEYWORD, cst.FIELD_KEYWORD:
@@ -7514,7 +7514,7 @@ func (b *ballerinaParser) parseIdentAfterObjectIdent() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFunctionIdent() build.TransientNode {
+func (b *ballerinaParser) parseFunctionIdent() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FUNCTION_KEYWORD {
 		return b.consume()
@@ -7524,7 +7524,7 @@ func (b *ballerinaParser) parseFunctionIdent() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFieldIdent() build.TransientNode {
+func (b *ballerinaParser) parseFieldIdent() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FIELD_KEYWORD {
 		return b.consume()
@@ -7534,7 +7534,7 @@ func (b *ballerinaParser) parseFieldIdent() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseXMLNamespaceDeclaration(isModuleVar bool) build.TransientNode {
+func (b *ballerinaParser) parseXMLNamespaceDeclaration(isModuleVar bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_XML_NAMESPACE_DECLARATION)
 	xmlnsKeyword := b.parseXMLNSKeyword()
 	namespaceUri := b.parseSimpleConstExpr()
@@ -7548,7 +7548,7 @@ func (b *ballerinaParser) parseXMLNamespaceDeclaration(isModuleVar bool) build.T
 	return xmlnsDecl
 }
 
-func (b *ballerinaParser) parseXMLNSKeyword() build.TransientNode {
+func (b *ballerinaParser) parseXMLNSKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.XMLNS_KEYWORD {
 		return b.consume()
@@ -7558,7 +7558,7 @@ func (b *ballerinaParser) parseXMLNSKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) isValidXMLNameSpaceURI(expr build.TransientNode) bool {
+func (b *ballerinaParser) isValidXMLNameSpaceURI(expr build.Ref) bool {
 	switch expr.Kind() {
 	case cst.STRING_LITERAL, cst.QUALIFIED_NAME_REFERENCE, cst.SIMPLE_NAME_REFERENCE:
 		return true
@@ -7567,14 +7567,14 @@ func (b *ballerinaParser) isValidXMLNameSpaceURI(expr build.TransientNode) bool 
 	}
 }
 
-func (b *ballerinaParser) parseSimpleConstExpr() build.TransientNode {
+func (b *ballerinaParser) parseSimpleConstExpr() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_CONSTANT_EXPRESSION)
 	expr := b.parseSimpleConstExprInternal()
 	b.endContext()
 	return expr
 }
 
-func (b *ballerinaParser) parseSimpleConstExprInternal() build.TransientNode {
+func (b *ballerinaParser) parseSimpleConstExprInternal() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.STRING_LITERAL_TOKEN,
@@ -7599,9 +7599,9 @@ func (b *ballerinaParser) parseSimpleConstExprInternal() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseXMLDeclRhs(xmlnsKeyword build.TransientNode, namespaceUri build.TransientNode, isModuleVar bool) build.TransientNode {
-	asKeyword := build.TransientNode{}
-	namespacePrefix := build.TransientNode{}
+func (b *ballerinaParser) parseXMLDeclRhs(xmlnsKeyword build.Ref, namespaceUri build.Ref, isModuleVar bool) build.Ref {
+	asKeyword := build.Ref{}
+	namespacePrefix := build.Ref{}
 	switch b.peek().Kind() {
 	case cst.AS_KEYWORD:
 		asKeyword = b.parseAsKeyword()
@@ -7621,7 +7621,7 @@ func (b *ballerinaParser) parseXMLDeclRhs(xmlnsKeyword build.TransientNode, name
 		semicolon)
 }
 
-func (b *ballerinaParser) parseNamespacePrefix() build.TransientNode {
+func (b *ballerinaParser) parseNamespacePrefix() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -7631,7 +7631,7 @@ func (b *ballerinaParser) parseNamespacePrefix() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseNamedWorkerDeclaration(annots build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseNamedWorkerDeclaration(annots build.Ref, qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_NAMED_WORKER_DECL)
 	transactionalKeyword := b.getTransactionalKeyword(qualifiers)
 	workerKeyword := b.parseWorkerKeyword()
@@ -7644,8 +7644,8 @@ func (b *ballerinaParser) parseNamedWorkerDeclaration(annots build.TransientNode
 		returnTypeDesc, workerBody, onFailClause)
 }
 
-func (b *ballerinaParser) getTransactionalKeyword(qualifierList []build.TransientNode) build.TransientNode {
-	var validatedList []build.TransientNode
+func (b *ballerinaParser) getTransactionalKeyword(qualifierList []build.Ref) build.Ref {
+	var validatedList []build.Ref
 	i := 0
 	for ; i < len(qualifierList); i++ {
 		qualifier := qualifierList[i]
@@ -7653,7 +7653,7 @@ func (b *ballerinaParser) getTransactionalKeyword(qualifierList []build.Transien
 		if b.isSyntaxKindInList(validatedList, qualifier.Kind()) {
 			if !qualifier.IsToken() {
 				b.internalError("expected STToken")
-				return build.TransientNode{}
+				return build.Ref{}
 			}
 			b.updateLastNodeInListWithInvalidNode(validatedList, qualifier,
 				&common.ERROR_DUPLICATE_QUALIFIER)
@@ -7666,19 +7666,19 @@ func (b *ballerinaParser) getTransactionalKeyword(qualifierList []build.Transien
 				&common.ERROR_QUALIFIER_NOT_ALLOWED)
 		}
 	}
-	var transactionalKeyword build.TransientNode
+	var transactionalKeyword build.Ref
 	if len(validatedList) == 0 {
-		transactionalKeyword = build.TransientNode{}
+		transactionalKeyword = build.Ref{}
 	} else {
 		transactionalKeyword = validatedList[0]
 	}
 	return transactionalKeyword
 }
 
-func (b *ballerinaParser) parseReturnTypeDescriptor() build.TransientNode {
+func (b *ballerinaParser) parseReturnTypeDescriptor() build.Ref {
 	token := b.peek()
 	if token.Kind() != cst.RETURNS_KEYWORD {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	returnsKeyword := b.consume()
 	annot := b.parseOptionalAnnotations()
@@ -7686,7 +7686,7 @@ func (b *ballerinaParser) parseReturnTypeDescriptor() build.TransientNode {
 	return b.builder.CreateReturnTypeDescriptorNode(returnsKeyword, annot, ty)
 }
 
-func (b *ballerinaParser) parseWorkerKeyword() build.TransientNode {
+func (b *ballerinaParser) parseWorkerKeyword() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.WORKER_KEYWORD {
 		return b.consume()
@@ -7696,7 +7696,7 @@ func (b *ballerinaParser) parseWorkerKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseWorkerName() build.TransientNode {
+func (b *ballerinaParser) parseWorkerName() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.IDENTIFIER_TOKEN {
 		return b.consume()
@@ -7706,7 +7706,7 @@ func (b *ballerinaParser) parseWorkerName() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLockStatement() build.TransientNode {
+func (b *ballerinaParser) parseLockStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LOCK_STMT)
 	lockKeyword := b.parseLockKeyword()
 	blockStatement := b.parseBlockNode()
@@ -7715,7 +7715,7 @@ func (b *ballerinaParser) parseLockStatement() build.TransientNode {
 	return b.builder.CreateLockStatementNode(lockKeyword, blockStatement, onFailClause)
 }
 
-func (b *ballerinaParser) parseLockKeyword() build.TransientNode {
+func (b *ballerinaParser) parseLockKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.LOCK_KEYWORD {
 		return b.consume()
@@ -7725,20 +7725,20 @@ func (b *ballerinaParser) parseLockKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseUnionTypeDescriptor(leftTypeDesc build.TransientNode, context common.ParserRuleContext, isTypedBindingPattern bool) build.TransientNode {
+func (b *ballerinaParser) parseUnionTypeDescriptor(leftTypeDesc build.Ref, context common.ParserRuleContext, isTypedBindingPattern bool) build.Ref {
 	pipeToken := b.consume()
 	rightTypeDesc := b.parseTypeDescriptorInner(nil, context, isTypedBindingPattern,
 		typePrecedenceUnion)
 	return b.mergeTypesWithUnion(leftTypeDesc, pipeToken, rightTypeDesc)
 }
 
-func (b *ballerinaParser) createUnionTypeDesc(leftTypeDesc build.TransientNode, pipeToken build.TransientNode, rightTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createUnionTypeDesc(leftTypeDesc build.Ref, pipeToken build.Ref, rightTypeDesc build.Ref) build.Ref {
 	leftTypeDesc = b.validateForUsageOfVar(leftTypeDesc)
 	rightTypeDesc = b.validateForUsageOfVar(rightTypeDesc)
 	return b.builder.CreateUnionTypeDescriptorNode(leftTypeDesc, pipeToken, rightTypeDesc)
 }
 
-func (b *ballerinaParser) parsePipeToken() build.TransientNode {
+func (b *ballerinaParser) parsePipeToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.PIPE_TOKEN {
 		return b.consume()
@@ -7765,7 +7765,7 @@ func (b *ballerinaParser) isQualifiedIdentifierPredeclaredPrefix(nodeKind cst.Sy
 	return (isPredeclaredPrefix(nodeKind) && (b.getNextNextToken().Kind() == cst.COLON_TOKEN))
 }
 
-func (b *ballerinaParser) parseForkKeyword() build.TransientNode {
+func (b *ballerinaParser) parseForkKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FORK_KEYWORD {
 		return b.consume()
@@ -7775,11 +7775,11 @@ func (b *ballerinaParser) parseForkKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseForkStatement() build.TransientNode {
+func (b *ballerinaParser) parseForkStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FORK_STMT)
 	forkKeyword := b.parseForkKeyword()
 	openBrace := b.parseOpenBrace()
-	var workers []build.TransientNode
+	var workers []build.Ref
 	for !b.isEndOfStatements() {
 		stmt := b.parseStatement()
 		if !stmt.IsPresent() {
@@ -7811,7 +7811,7 @@ func (b *ballerinaParser) parseForkStatement() build.TransientNode {
 	return forkStmt
 }
 
-func (b *ballerinaParser) parseTrapExpression(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTrapExpression(isRhsExpr bool, allowActions bool) build.Ref {
 	trapKeyword := b.parseTrapKeyword()
 	expr := b.parseExpressionWithPrecedence(operatorPrecedenceTrap, isRhsExpr, allowActions)
 	if b.isAction(expr) {
@@ -7820,7 +7820,7 @@ func (b *ballerinaParser) parseTrapExpression(isRhsExpr bool, allowActions bool)
 	return b.builder.CreateTrapExpressionNode(cst.TRAP_EXPRESSION, trapKeyword, expr)
 }
 
-func (b *ballerinaParser) parseTrapKeyword() build.TransientNode {
+func (b *ballerinaParser) parseTrapKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.TRAP_KEYWORD {
 		return b.consume()
@@ -7830,7 +7830,7 @@ func (b *ballerinaParser) parseTrapKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseListConstructorExpr() build.TransientNode {
+func (b *ballerinaParser) parseListConstructorExpr() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR)
 	openBracket := b.parseOpenBracket()
 	listMembers := b.parseListMembers()
@@ -7839,12 +7839,12 @@ func (b *ballerinaParser) parseListConstructorExpr() build.TransientNode {
 	return b.builder.CreateListConstructorExpressionNode(openBracket, listMembers, closeBracket)
 }
 
-func (b *ballerinaParser) parseListMembers() build.TransientNode {
+func (b *ballerinaParser) parseListMembers() build.Ref {
 	return b.parseSeparatedFieldList(b.isEndOfListConstructor, b.parseListMember, b.parseListConstructorMemberEnd)
 }
 
-func (b *ballerinaParser) parseListMembersInner(listMembers []build.TransientNode) build.TransientNode {
-	var listConstructorMemberEnd build.TransientNode
+func (b *ballerinaParser) parseListMembersInner(listMembers []build.Ref) build.Ref {
+	var listConstructorMemberEnd build.Ref
 	for !b.isEndOfListConstructor(b.peek().Kind()) {
 		listConstructorMemberEnd = b.parseListConstructorMemberEnd()
 		if !listConstructorMemberEnd.IsPresent() {
@@ -7857,7 +7857,7 @@ func (b *ballerinaParser) parseListMembersInner(listMembers []build.TransientNod
 	return b.builder.List(listMembers)
 }
 
-func (b *ballerinaParser) parseListMember() build.TransientNode {
+func (b *ballerinaParser) parseListMember() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.ELLIPSIS_TOKEN {
 		return b.parseSpreadMember()
@@ -7866,7 +7866,7 @@ func (b *ballerinaParser) parseListMember() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseSpreadMember() build.TransientNode {
+func (b *ballerinaParser) parseSpreadMember() build.Ref {
 	ellipsis := b.parseEllipsis()
 	expr := b.parseExpression()
 	return b.builder.CreateSpreadMemberNode(ellipsis, expr)
@@ -7881,20 +7881,20 @@ func (b *ballerinaParser) isEndOfListConstructor(tokenKind cst.SyntaxKind) bool 
 	}
 }
 
-func (b *ballerinaParser) parseListConstructorMemberEnd() build.TransientNode {
+func (b *ballerinaParser) parseListConstructorMemberEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return b.consume()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR_MEMBER_END)
 		return b.parseListConstructorMemberEnd()
 	}
 }
 
-func (b *ballerinaParser) parseForEachStatement() build.TransientNode {
+func (b *ballerinaParser) parseForEachStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FOREACH_STMT)
 	forEachKeyword := b.parseForEachKeyword()
 	typedBindingPattern := b.parseTypedBindingPatternWithContext(common.PARSER_RULE_CONTEXT_FOREACH_STMT)
@@ -7907,7 +7907,7 @@ func (b *ballerinaParser) parseForEachStatement() build.TransientNode {
 		blockStatement, onFailClause)
 }
 
-func (b *ballerinaParser) parseForEachKeyword() build.TransientNode {
+func (b *ballerinaParser) parseForEachKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FOREACH_KEYWORD {
 		return b.consume()
@@ -7917,7 +7917,7 @@ func (b *ballerinaParser) parseForEachKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseInKeyword() build.TransientNode {
+func (b *ballerinaParser) parseInKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.IN_KEYWORD {
 		return b.consume()
@@ -7927,13 +7927,13 @@ func (b *ballerinaParser) parseInKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTypeCastExpr(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTypeCastExpr(isRhsExpr bool, allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_TYPE_CAST)
 	ltToken := b.parseLTToken()
 	return b.parseTypeCastExprInner(ltToken, isRhsExpr, allowActions)
 }
 
-func (b *ballerinaParser) parseTypeCastExprInner(ltToken build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTypeCastExprInner(ltToken build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	typeCastParam := b.parseTypeCastParam()
 	gtToken := b.parseGTToken()
 	b.endContext()
@@ -7941,9 +7941,9 @@ func (b *ballerinaParser) parseTypeCastExprInner(ltToken build.TransientNode, is
 	return b.builder.CreateTypeCastExpressionNode(ltToken, typeCastParam, gtToken, expression)
 }
 
-func (b *ballerinaParser) parseTypeCastParam() build.TransientNode {
-	var annot build.TransientNode
-	var ty build.TransientNode
+func (b *ballerinaParser) parseTypeCastParam() build.Ref {
+	var annot build.Ref
+	var ty build.Ref
 	token := b.peek()
 	switch token.Kind() {
 	case cst.AT_TOKEN:
@@ -7952,16 +7952,16 @@ func (b *ballerinaParser) parseTypeCastParam() build.TransientNode {
 		if b.isTypeStartingToken(token.Kind()) {
 			ty = b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANGLE_BRACKETS)
 		} else {
-			ty = build.TransientNode{}
+			ty = build.Ref{}
 		}
 	default:
-		annot = build.TransientNode{}
+		annot = build.Ref{}
 		ty = b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANGLE_BRACKETS)
 	}
 	return b.builder.CreateTypeCastParamNode(b.getAnnotations(annot), ty)
 }
 
-func (b *ballerinaParser) parseTableConstructorExprRhs(tableKeyword build.TransientNode, keySpecifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTableConstructorExprRhs(tableKeyword build.Ref, keySpecifier build.Ref) build.Ref {
 	b.switchContext(common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR)
 	openBracket := b.parseOpenBracket()
 	rowList := b.parseRowList()
@@ -7970,7 +7970,7 @@ func (b *ballerinaParser) parseTableConstructorExprRhs(tableKeyword build.Transi
 		closeBracket)
 }
 
-func (b *ballerinaParser) parseTableKeyword() build.TransientNode {
+func (b *ballerinaParser) parseTableKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.TABLE_KEYWORD {
 		return b.consume()
@@ -7980,7 +7980,7 @@ func (b *ballerinaParser) parseTableKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRowList() build.TransientNode {
+func (b *ballerinaParser) parseRowList() build.Ref {
 	return b.parseSeparatedFieldList(b.isEndOfTableRowList, b.parseMappingConstructorExpr, b.parseTableRowEnd)
 }
 
@@ -7995,19 +7995,19 @@ func (b *ballerinaParser) isEndOfTableRowList(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseTableRowEnd() build.TransientNode {
+func (b *ballerinaParser) parseTableRowEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACKET_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_TABLE_ROW_END)
 		return b.parseTableRowEnd()
 	}
 }
 
-func (b *ballerinaParser) parseKeySpecifier() build.TransientNode {
+func (b *ballerinaParser) parseKeySpecifier() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_KEY_SPECIFIER)
 	keyKeyword := b.parseKeyKeyword()
 	openParen := b.parseOpenParenthesis()
@@ -8017,7 +8017,7 @@ func (b *ballerinaParser) parseKeySpecifier() build.TransientNode {
 	return b.builder.CreateKeySpecifierNode(keyKeyword, openParen, fieldNames, closeParen)
 }
 
-func (b *ballerinaParser) parseKeyKeyword() build.TransientNode {
+func (b *ballerinaParser) parseKeyKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.KEY_KEYWORD {
 		return b.consume()
@@ -8029,15 +8029,15 @@ func (b *ballerinaParser) parseKeyKeyword() build.TransientNode {
 	return b.parseKeyKeyword()
 }
 
-func (b *ballerinaParser) getKeyKeyword(token build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getKeyKeyword(token build.Ref) build.Ref {
 	return b.builder.WithoutDiagnostics(b.builder.Rekind(token, cst.KEY_KEYWORD))
 }
 
-func (b *ballerinaParser) getUnderscoreKeyword(token build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getUnderscoreKeyword(token build.Ref) build.Ref {
 	return b.builder.WithoutDiagnostics(b.builder.Rekind(token, cst.UNDERSCORE_KEYWORD))
 }
 
-func (b *ballerinaParser) parseNaturalKeyword() build.TransientNode {
+func (b *ballerinaParser) parseNaturalKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.NATURAL_KEYWORD {
 		return b.consume()
@@ -8049,7 +8049,7 @@ func (b *ballerinaParser) parseNaturalKeyword() build.TransientNode {
 	return b.parseNaturalKeyword()
 }
 
-func (b *ballerinaParser) isNaturalKeyword(node build.TransientNode) bool {
+func (b *ballerinaParser) isNaturalKeyword(node build.Ref) bool {
 	token, isToken := node, node.IsToken()
 	if isToken {
 		return isNaturalKeyword(b.builder, token)
@@ -8070,11 +8070,11 @@ func (b *ballerinaParser) isNaturalKeyword(node build.TransientNode) bool {
 	return isNaturalKeyword(b.builder, nameToken)
 }
 
-func (b *ballerinaParser) getNaturalKeyword(token build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getNaturalKeyword(token build.Ref) build.Ref {
 	return b.builder.WithoutDiagnostics(b.builder.Rekind(token, cst.NATURAL_KEYWORD))
 }
 
-func (b *ballerinaParser) parseFieldNames() build.TransientNode {
+func (b *ballerinaParser) parseFieldNames() build.Ref {
 	nextToken := b.peek()
 	if b.isEndOfFieldNamesList(nextToken.Kind()) {
 		return b.builder.EmptyList()
@@ -8083,7 +8083,7 @@ func (b *ballerinaParser) parseFieldNames() build.TransientNode {
 	fieldName := b.parseVariableName()
 	fieldNames = append(fieldNames, fieldName)
 	nextToken = b.peek()
-	var leadingComma build.TransientNode
+	var leadingComma build.Ref
 	for !b.isEndOfFieldNamesList(nextToken.Kind()) {
 		leadingComma = b.parseComma()
 		fieldNames = append(fieldNames, leadingComma)
@@ -8105,7 +8105,7 @@ func (b *ballerinaParser) isEndOfFieldNamesList(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseErrorKeyword() build.TransientNode {
+func (b *ballerinaParser) parseErrorKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ERROR_KEYWORD {
 		return b.consume()
@@ -8115,18 +8115,18 @@ func (b *ballerinaParser) parseErrorKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseStreamTypeDescriptor(streamKeywordToken build.TransientNode) build.TransientNode {
-	var streamTypeParamsNode build.TransientNode
+func (b *ballerinaParser) parseStreamTypeDescriptor(streamKeywordToken build.Ref) build.Ref {
+	var streamTypeParamsNode build.Ref
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.LT_TOKEN {
 		streamTypeParamsNode = b.parseStreamTypeParamsNode()
 	} else {
-		streamTypeParamsNode = build.TransientNode{}
+		streamTypeParamsNode = build.Ref{}
 	}
 	return b.builder.CreateStreamTypeDescriptorNode(streamKeywordToken, streamTypeParamsNode)
 }
 
-func (b *ballerinaParser) parseStreamTypeParamsNode() build.TransientNode {
+func (b *ballerinaParser) parseStreamTypeParamsNode() build.Ref {
 	ltToken := b.parseLTToken()
 	b.startContext(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC)
 	leftTypeDescNode := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC)
@@ -8135,16 +8135,16 @@ func (b *ballerinaParser) parseStreamTypeParamsNode() build.TransientNode {
 	return streamTypedesc
 }
 
-func (b *ballerinaParser) parseStreamTypeParamsNodeInner(ltToken build.TransientNode, leftTypeDescNode build.TransientNode) build.TransientNode {
-	var commaToken build.TransientNode
-	var rightTypeDescNode build.TransientNode
+func (b *ballerinaParser) parseStreamTypeParamsNodeInner(ltToken build.Ref, leftTypeDescNode build.Ref) build.Ref {
+	var commaToken build.Ref
+	var rightTypeDescNode build.Ref
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		commaToken = b.parseComma()
 		rightTypeDescNode = b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_STREAM_TYPE_DESC)
 	case cst.GT_TOKEN:
-		commaToken = build.TransientNode{}
-		rightTypeDescNode = build.TransientNode{}
+		commaToken = build.Ref{}
+		rightTypeDescNode = build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_STREAM_TYPE_FIRST_PARAM_RHS)
 		return b.parseStreamTypeParamsNodeInner(ltToken, leftTypeDescNode)
@@ -8154,7 +8154,7 @@ func (b *ballerinaParser) parseStreamTypeParamsNodeInner(ltToken build.Transient
 		gtToken)
 }
 
-func (b *ballerinaParser) parseLetExpression(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseLetExpression(isRhsExpr bool) build.Ref {
 	letKeyword := b.parseLetKeyword()
 	letVarDeclarations := b.parseLetVarDeclarations(common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL, isRhsExpr, false)
 	inKeyword := b.parseInKeyword()
@@ -8164,7 +8164,7 @@ func (b *ballerinaParser) parseLetExpression(isRhsExpr bool) build.TransientNode
 	return b.builder.CreateLetExpressionNode(letKeyword, letVarDeclarations, inKeyword, expression)
 }
 
-func (b *ballerinaParser) parseLetKeyword() build.TransientNode {
+func (b *ballerinaParser) parseLetKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.LET_KEYWORD {
 		return b.consume()
@@ -8174,7 +8174,7 @@ func (b *ballerinaParser) parseLetKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLetVarDeclarations(context common.ParserRuleContext, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseLetVarDeclarations(context common.ParserRuleContext, isRhsExpr bool, allowActions bool) build.Ref {
 	b.startContext(context)
 	varDecls := b.builder.Scratch()
 	nextToken := b.peek()
@@ -8185,7 +8185,7 @@ func (b *ballerinaParser) parseLetVarDeclarations(context common.ParserRuleConte
 	varDec := b.parseLetVarDecl(context, isRhsExpr, allowActions)
 	varDecls = append(varDecls, varDec)
 	nextToken = b.peek()
-	var leadingComma build.TransientNode
+	var leadingComma build.Ref
 	for !isEndOfLetVarDeclarations(b.builder, nextToken, b.getNextNextToken()) {
 		leadingComma = b.parseComma()
 		varDecls = append(varDecls, leadingComma)
@@ -8199,11 +8199,11 @@ func (b *ballerinaParser) parseLetVarDeclarations(context common.ParserRuleConte
 	return varDeclsList
 }
 
-func (b *ballerinaParser) parseLetVarDecl(context common.ParserRuleContext, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseLetVarDecl(context common.ParserRuleContext, isRhsExpr bool, allowActions bool) build.Ref {
 	annot := b.parseOptionalAnnotations()
 	typedBindingPattern := b.parseTypedBindingPatternWithContext(common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL)
 	assign := b.parseAssignOp()
-	var expression build.TransientNode
+	var expression build.Ref
 	if context == common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL {
 		expression = b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
 	} else {
@@ -8212,8 +8212,8 @@ func (b *ballerinaParser) parseLetVarDecl(context common.ParserRuleContext, isRh
 	return b.builder.CreateLetVariableDeclarationNode(annot, typedBindingPattern, assign, expression)
 }
 
-func (b *ballerinaParser) parseTemplateExpression() build.TransientNode {
-	ty := build.TransientNode{}
+func (b *ballerinaParser) parseTemplateExpression() build.Ref {
+	ty := build.Ref{}
 	startingBackTick := b.parseBacktickToken(common.PARSER_RULE_CONTEXT_TEMPLATE_START)
 	content := b.parseTemplateContent()
 	endingBackTick := b.parseBacktickToken(common.PARSER_RULE_CONTEXT_TEMPLATE_START)
@@ -8221,7 +8221,7 @@ func (b *ballerinaParser) parseTemplateExpression() build.TransientNode {
 		content, endingBackTick)
 }
 
-func (b *ballerinaParser) parseTemplateContent() build.TransientNode {
+func (b *ballerinaParser) parseTemplateContent() build.Ref {
 	items := b.builder.Scratch()
 	nextToken := b.peek()
 	for !b.isEndOfBacktickContent(nextToken.Kind()) {
@@ -8243,7 +8243,7 @@ func (b *ballerinaParser) isEndOfBacktickContent(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseTemplateItem() build.TransientNode {
+func (b *ballerinaParser) parseTemplateItem() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.INTERPOLATION_START_TOKEN {
 		return b.parseInterpolation()
@@ -8255,7 +8255,7 @@ func (b *ballerinaParser) parseTemplateItem() build.TransientNode {
 	return b.consume()
 }
 
-func (b *ballerinaParser) parseStringTemplateExpression() build.TransientNode {
+func (b *ballerinaParser) parseStringTemplateExpression() build.Ref {
 	ty := b.parseStringKeyword()
 	startingBackTick := b.parseBacktickToken(common.PARSER_RULE_CONTEXT_TEMPLATE_START)
 	content := b.parseTemplateContent()
@@ -8264,7 +8264,7 @@ func (b *ballerinaParser) parseStringTemplateExpression() build.TransientNode {
 		content, endingBackTick)
 }
 
-func (b *ballerinaParser) parseStringKeyword() build.TransientNode {
+func (b *ballerinaParser) parseStringKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.STRING_KEYWORD {
 		return b.consume()
@@ -8274,7 +8274,7 @@ func (b *ballerinaParser) parseStringKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseXMLTemplateExpression() build.TransientNode {
+func (b *ballerinaParser) parseXMLTemplateExpression() build.Ref {
 	xmlKeyword := b.parseXMLKeyword()
 	startingBackTick := b.parseBacktickToken(common.PARSER_RULE_CONTEXT_TEMPLATE_START)
 	if startingBackTick.IsMissing() {
@@ -8286,7 +8286,7 @@ func (b *ballerinaParser) parseXMLTemplateExpression() build.TransientNode {
 		startingBackTick, content, endingBackTick)
 }
 
-func (b *ballerinaParser) parseXMLKeyword() build.TransientNode {
+func (b *ballerinaParser) parseXMLKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.XML_KEYWORD {
 		return b.consume()
@@ -8296,7 +8296,7 @@ func (b *ballerinaParser) parseXMLKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTemplateContentAsXML() build.TransientNode {
+func (b *ballerinaParser) parseTemplateContentAsXML() build.Ref {
 	expressions := b.builder.Scratch()
 	var xmlStringBuilder strings.Builder
 	var segments []offsetSegment
@@ -8308,7 +8308,7 @@ func (b *ballerinaParser) parseTemplateContentAsXML() build.TransientNode {
 			contentToken, ok := contentItem, contentItem.IsToken()
 			if !ok {
 				b.internalError("parseTemplateContentAsXML: expected STToken")
-				return build.TransientNode{}
+				return build.Ref{}
 			}
 			xmlStringBuilder.WriteString(b.builder.Text(contentToken))
 		} else {
@@ -8345,7 +8345,7 @@ func appendXMLSegment(segments []offsetSegment, reader int, r cst.TextRange) []o
 	return append(segments, offsetSegment{reader: reader, source: source, end: max(source, r.EndOffset)})
 }
 
-func (b *ballerinaParser) parseRegExpTemplateExpression() build.TransientNode {
+func (b *ballerinaParser) parseRegExpTemplateExpression() build.Ref {
 	reKeyword := b.consume()
 	startingBackTick := b.parseBacktickToken(common.PARSER_RULE_CONTEXT_TEMPLATE_START)
 	if startingBackTick.IsMissing() {
@@ -8358,7 +8358,7 @@ func (b *ballerinaParser) parseRegExpTemplateExpression() build.TransientNode {
 		startingBackTick, content, endingBackTick)
 }
 
-func (b *ballerinaParser) createMissingTemplateExpressionNode(reKeyword build.TransientNode, kind cst.SyntaxKind) build.TransientNode {
+func (b *ballerinaParser) createMissingTemplateExpressionNode(reKeyword build.Ref, kind cst.SyntaxKind) build.Ref {
 	startingBackTick := b.builder.MissingToken(cst.BACKTICK_TOKEN)
 	endingBackTick := b.builder.MissingToken(cst.BACKTICK_TOKEN)
 	content := b.builder.EmptyList()
@@ -8369,7 +8369,7 @@ func (b *ballerinaParser) createMissingTemplateExpressionNode(reKeyword build.Tr
 
 // parseTemplateContentAsRegExp returns the items of a regexp template up to the closing backtick or EOF. It does not
 // parse the grammar of regular expressions.
-func (b *ballerinaParser) parseTemplateContentAsRegExp() build.TransientNode {
+func (b *ballerinaParser) parseTemplateContentAsRegExp() build.Ref {
 	// The opening backtick starts template mode, which has the wrong rules for brackets. When error recovery has already read tokens after the opening backtick, the lexer is past the
 	// start of the content and its mode is right for the next token, so it is left alone.
 	if b.tokenReader.tokenBuffer.size == 0 {
@@ -8378,7 +8378,7 @@ func (b *ballerinaParser) parseTemplateContentAsRegExp() build.TransientNode {
 	return b.parseTemplateContent()
 }
 
-func (b *ballerinaParser) parseInterpolation() build.TransientNode {
+func (b *ballerinaParser) parseInterpolation() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_INTERPOLATION)
 	interpolStart := b.parseInterpolationStart()
 	expr := b.parseExpression()
@@ -8403,7 +8403,7 @@ func (b *ballerinaParser) isEndOfInterpolation() bool {
 	}
 }
 
-func (b *ballerinaParser) parseInterpolationStart() build.TransientNode {
+func (b *ballerinaParser) parseInterpolationStart() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.INTERPOLATION_START_TOKEN {
 		return b.consume()
@@ -8413,7 +8413,7 @@ func (b *ballerinaParser) parseInterpolationStart() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseBacktickToken(ctx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseBacktickToken(ctx common.ParserRuleContext) build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.BACKTICK_TOKEN {
 		return b.consume()
@@ -8423,15 +8423,15 @@ func (b *ballerinaParser) parseBacktickToken(ctx common.ParserRuleContext) build
 	}
 }
 
-func (b *ballerinaParser) parseTableTypeDescriptor(tableKeywordToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTableTypeDescriptor(tableKeywordToken build.Ref) build.Ref {
 	rowTypeParameterNode := b.parseRowTypeParameter()
-	var keyConstraintNode build.TransientNode
+	var keyConstraintNode build.Ref
 	nextToken := b.peek()
 	if isKeyKeyword(b.builder, nextToken) && !isEndOfVariableName(b.peekN(2).Kind()) {
 		keyKeywordToken := b.getKeyKeyword(b.consume())
 		keyConstraintNode = b.parseKeyConstraint(keyKeywordToken)
 	} else {
-		keyConstraintNode = build.TransientNode{}
+		keyConstraintNode = build.Ref{}
 	}
 	return b.builder.CreateTableTypeDescriptorNode(tableKeywordToken, rowTypeParameterNode, keyConstraintNode)
 }
@@ -8447,21 +8447,21 @@ func isEndOfVariableName(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseRowTypeParameter() build.TransientNode {
+func (b *ballerinaParser) parseRowTypeParameter() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ROW_TYPE_PARAM)
 	rowTypeParameterNode := b.parseTypeParameter()
 	b.endContext()
 	return rowTypeParameterNode
 }
 
-func (b *ballerinaParser) parseTypeParameter() build.TransientNode {
+func (b *ballerinaParser) parseTypeParameter() build.Ref {
 	ltToken := b.parseLTToken()
 	typeNode := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_ANGLE_BRACKETS)
 	gtToken := b.parseGTToken()
 	return b.builder.CreateTypeParameterNode(ltToken, typeNode, gtToken)
 }
 
-func (b *ballerinaParser) parseKeyConstraint(keyKeywordToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseKeyConstraint(keyKeywordToken build.Ref) build.Ref {
 	switch b.peek().Kind() {
 	case cst.OPEN_PAREN_TOKEN:
 		return b.parseKeySpecifierWithKeyKeywordToken(keyKeywordToken)
@@ -8473,7 +8473,7 @@ func (b *ballerinaParser) parseKeyConstraint(keyKeywordToken build.TransientNode
 	}
 }
 
-func (b *ballerinaParser) parseKeySpecifierWithKeyKeywordToken(keyKeywordToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseKeySpecifierWithKeyKeywordToken(keyKeywordToken build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_KEY_SPECIFIER)
 	openParenToken := b.parseOpenParenthesis()
 	fieldNamesNode := b.parseFieldNames()
@@ -8482,16 +8482,16 @@ func (b *ballerinaParser) parseKeySpecifierWithKeyKeywordToken(keyKeywordToken b
 	return b.builder.CreateKeySpecifierNode(keyKeywordToken, openParenToken, fieldNamesNode, closeParenToken)
 }
 
-func (b *ballerinaParser) parseKeyTypeConstraint(keyKeywordToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseKeyTypeConstraint(keyKeywordToken build.Ref) build.Ref {
 	typeParameterNode := b.parseTypeParameter()
 	return b.builder.CreateKeyTypeConstraintNode(keyKeywordToken, typeParameterNode)
 }
 
-func (b *ballerinaParser) parseFunctionTypeDesc(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFunctionTypeDesc(qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC)
 	functionKeyword := b.parseFunctionKeyword()
 	hasFuncSignature := false
-	signature := build.TransientNode{}
+	signature := build.Ref{}
 	if (b.peek().Kind() == cst.OPEN_PAREN_TOKEN) || b.isSyntaxKindInList(qualifiers, cst.TRANSACTIONAL_KEYWORD) {
 		signature = b.parseFuncSignature(true)
 		hasFuncSignature = true
@@ -8503,12 +8503,12 @@ func (b *ballerinaParser) parseFunctionTypeDesc(qualifiers []build.TransientNode
 	return b.builder.CreateFunctionTypeDescriptorNode(qualifierList, functionKeyword, signature)
 }
 
-func (b *ballerinaParser) getLastNodeInList(nodeList []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getLastNodeInList(nodeList []build.Ref) build.Ref {
 	return nodeList[len(nodeList)-1]
 }
 
-func (b *ballerinaParser) createFuncTypeQualNodeList(qualifierList []build.TransientNode, functionKeyword build.TransientNode, hasFuncSignature bool) []build.TransientNode {
-	var validatedList []build.TransientNode
+func (b *ballerinaParser) createFuncTypeQualNodeList(qualifierList []build.Ref, functionKeyword build.Ref, hasFuncSignature bool) []build.Ref {
+	var validatedList []build.Ref
 	i := 0
 	for ; i < len(qualifierList); i++ {
 		qualifier := qualifierList[i]
@@ -8533,7 +8533,7 @@ func (b *ballerinaParser) createFuncTypeQualNodeList(qualifierList []build.Trans
 		}
 	}
 	nodeList := b.builder.List(validatedList)
-	return []build.TransientNode{nodeList, functionKeyword}
+	return []build.Ref{nodeList, functionKeyword}
 }
 
 func (b *ballerinaParser) isRegularFuncQual(tokenKind cst.SyntaxKind) bool {
@@ -8545,7 +8545,7 @@ func (b *ballerinaParser) isRegularFuncQual(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseExplicitFunctionExpression(annots build.TransientNode, qualifiers []build.TransientNode, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseExplicitFunctionExpression(annots build.Ref, qualifiers []build.Ref, isRhsExpr bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ANON_FUNC_EXPRESSION)
 	funcKeyword := b.parseFunctionKeyword()
 	nodes := b.createFuncTypeQualNodeList(qualifiers, funcKeyword, true)
@@ -8557,7 +8557,7 @@ func (b *ballerinaParser) parseExplicitFunctionExpression(annots build.Transient
 		funcSignature, funcBody)
 }
 
-func (b *ballerinaParser) parseAnonFuncBody(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseAnonFuncBody(isRhsExpr bool) build.Ref {
 	switch b.peek().Kind() {
 	case cst.OPEN_BRACE_TOKEN,
 		cst.EOF_TOKEN:
@@ -8573,19 +8573,19 @@ func (b *ballerinaParser) parseAnonFuncBody(isRhsExpr bool) build.TransientNode 
 	}
 }
 
-func (b *ballerinaParser) parseExpressionFuncBody(isAnon bool, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseExpressionFuncBody(isAnon bool, isRhsExpr bool) build.Ref {
 	rightDoubleArrow := b.parseDoubleRightArrow()
 	expression := b.parseExpressionWithPrecedence(operatorPrecedenceRemoteCallAction, isRhsExpr, false)
-	var semiColon build.TransientNode
+	var semiColon build.Ref
 	if isAnon {
-		semiColon = build.TransientNode{}
+		semiColon = build.Ref{}
 	} else {
 		semiColon = b.parseSemicolon()
 	}
 	return b.builder.CreateExpressionFunctionBodyNode(rightDoubleArrow, expression, semiColon)
 }
 
-func (b *ballerinaParser) parseDoubleRightArrow() build.TransientNode {
+func (b *ballerinaParser) parseDoubleRightArrow() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.RIGHT_DOUBLE_ARROW_TOKEN {
 		return b.consume()
@@ -8595,7 +8595,7 @@ func (b *ballerinaParser) parseDoubleRightArrow() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseImplicitAnonFuncWithParams(params build.TransientNode, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseImplicitAnonFuncWithParams(params build.Ref, isRhsExpr bool) build.Ref {
 	switch params.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE, cst.INFER_PARAM_LIST:
 		break
@@ -8605,9 +8605,9 @@ func (b *ballerinaParser) parseImplicitAnonFuncWithParams(params build.Transient
 	case cst.NIL_LITERAL:
 		nilLiteralNode := params
 		params = b.builder.CreateImplicitAnonymousFunctionParameters(b.builder.NilLiteralOpenParenToken(nilLiteralNode),
-			b.builder.List([]build.TransientNode{}), b.builder.NilLiteralCloseParenToken(nilLiteralNode))
+			b.builder.List([]build.Ref{}), b.builder.NilLiteralCloseParenToken(nilLiteralNode))
 	default:
-		var syntheticParam build.TransientNode
+		var syntheticParam build.Ref
 		syntheticParam = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 		syntheticParam = b.builder.WithLeadingSkipped(syntheticParam, params,
 			&common.ERROR_INVALID_PARAM_LIST_IN_INFER_ANONYMOUS_FUNCTION_EXPR)
@@ -8618,7 +8618,7 @@ func (b *ballerinaParser) parseImplicitAnonFuncWithParams(params build.Transient
 	return b.builder.CreateImplicitAnonymousFunctionExpressionNode(params, rightDoubleArrow, expression)
 }
 
-func (b *ballerinaParser) getAnonFuncParam(bracedExpression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getAnonFuncParam(bracedExpression build.Ref) build.Ref {
 	paramList := b.builder.Scratch()
 	innerExpression := b.builder.BracedExpressionExpression(bracedExpression)
 	openParen := b.builder.BracedExpressionOpenParen(bracedExpression)
@@ -8634,12 +8634,12 @@ func (b *ballerinaParser) getAnonFuncParam(bracedExpression build.TransientNode)
 		paramListList, b.builder.BracedExpressionCloseParen(bracedExpression))
 }
 
-func (b *ballerinaParser) parseImplicitAnonFuncWithOpenParenAndFirstParam(openParen build.TransientNode, firstParam build.TransientNode, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseImplicitAnonFuncWithOpenParenAndFirstParam(openParen build.Ref, firstParam build.Ref, isRhsExpr bool) build.Ref {
 	paramList := b.builder.Scratch()
 	paramList = append(paramList, firstParam)
 	nextToken := b.peek()
-	var paramEnd build.TransientNode
-	var param build.TransientNode
+	var paramEnd build.Ref
+	var param build.Ref
 	for !b.isEndOfAnonFuncParametersList(nextToken.Kind()) {
 		paramEnd = b.parseImplicitAnonFuncParamEnd()
 		if !paramEnd.IsPresent() {
@@ -8659,12 +8659,12 @@ func (b *ballerinaParser) parseImplicitAnonFuncWithOpenParenAndFirstParam(openPa
 	return b.parseImplicitAnonFuncWithParams(inferedParams, isRhsExpr)
 }
 
-func (b *ballerinaParser) parseImplicitAnonFuncParamEnd() build.TransientNode {
+func (b *ballerinaParser) parseImplicitAnonFuncParamEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_PAREN_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_ANON_FUNC_PARAM_RHS)
 		return b.parseImplicitAnonFuncParamEnd()
@@ -8692,7 +8692,7 @@ func (b *ballerinaParser) isEndOfAnonFuncParametersList(tokenKind cst.SyntaxKind
 	}
 }
 
-func (b *ballerinaParser) parseTupleTypeDesc() build.TransientNode {
+func (b *ballerinaParser) parseTupleTypeDesc() build.Ref {
 	openBracket := b.parseOpenBracket()
 	b.startContext(common.PARSER_RULE_CONTEXT_TUPLE_MEMBERS)
 	memberTypeDesc := b.parseTupleMemberTypeDescList()
@@ -8701,8 +8701,8 @@ func (b *ballerinaParser) parseTupleTypeDesc() build.TransientNode {
 	return b.builder.CreateTupleTypeDescriptorNode(openBracket, memberTypeDesc, closeBracket)
 }
 
-func (b *ballerinaParser) parseTupleMemberTypeDescList() build.TransientNode {
-	var typeDescList []build.TransientNode
+func (b *ballerinaParser) parseTupleMemberTypeDescList() build.Ref {
+	var typeDescList []build.Ref
 	nextToken := b.peek()
 	if b.isEndOfTypeList(nextToken.Kind()) {
 		return b.builder.EmptyList()
@@ -8711,8 +8711,8 @@ func (b *ballerinaParser) parseTupleMemberTypeDescList() build.TransientNode {
 	return b.parseTupleTypeMembers(typeDesc, typeDescList)
 }
 
-func (b *ballerinaParser) parseTupleTypeMembers(firstMember build.TransientNode, memberList []build.TransientNode) build.TransientNode {
-	var tupleMemberRhs build.TransientNode
+func (b *ballerinaParser) parseTupleTypeMembers(firstMember build.Ref, memberList []build.Ref) build.Ref {
+	var tupleMemberRhs build.Ref
 	for !b.isEndOfTypeList(b.peek().Kind()) {
 		if firstMember.Kind() == cst.REST_TYPE {
 			firstMember = b.invalidateTypeDescAfterRestDesc(firstMember)
@@ -8730,19 +8730,19 @@ func (b *ballerinaParser) parseTupleTypeMembers(firstMember build.TransientNode,
 	return b.builder.List(memberList)
 }
 
-func (b *ballerinaParser) parseTupleMember() build.TransientNode {
+func (b *ballerinaParser) parseTupleMember() build.Ref {
 	annot := b.parseOptionalAnnotations()
 	typeDesc := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE)
 	return b.createMemberOrRestNode(annot, typeDesc)
 }
 
-func (b *ballerinaParser) createMemberOrRestNode(annot build.TransientNode, typeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createMemberOrRestNode(annot build.Ref, typeDesc build.Ref) build.Ref {
 	tupleMemberRhs := b.parseTypeDescInTupleRhs()
 	if tupleMemberRhs.IsPresent() {
 		annotList, ok := annot, annot.Kind() == cst.LIST
 		if !ok {
-			b.internalError("createMemberOrRestNode: expected build.TransientNode")
-			return build.TransientNode{}
+			b.internalError("createMemberOrRestNode: expected build.Ref")
+			return build.Ref{}
 		}
 		if b.builder.ListLen(annotList) != 0 {
 			typeDesc = b.builder.WithLeadingSkipped(typeDesc, annot,
@@ -8753,7 +8753,7 @@ func (b *ballerinaParser) createMemberOrRestNode(annot build.TransientNode, type
 	return b.builder.CreateMemberTypeDescriptorNode(annot, typeDesc)
 }
 
-func (b *ballerinaParser) invalidateTypeDescAfterRestDesc(restDescriptor build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) invalidateTypeDescAfterRestDesc(restDescriptor build.Ref) build.Ref {
 	for !b.isEndOfTypeList(b.peek().Kind()) {
 		tupleMemberRhs := b.parseTupleMemberRhs()
 		if !tupleMemberRhs.IsPresent() {
@@ -8766,24 +8766,24 @@ func (b *ballerinaParser) invalidateTypeDescAfterRestDesc(restDescriptor build.T
 	return restDescriptor
 }
 
-func (b *ballerinaParser) parseTupleMemberRhs() build.TransientNode {
+func (b *ballerinaParser) parseTupleMemberRhs() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_TUPLE_TYPE_MEMBER_RHS)
 		return b.parseTupleMemberRhs()
 	}
 }
 
-func (b *ballerinaParser) parseTypeDescInTupleRhs() build.TransientNode {
+func (b *ballerinaParser) parseTypeDescInTupleRhs() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.ELLIPSIS_TOKEN:
 		return b.parseEllipsis()
 	default:
@@ -8806,18 +8806,18 @@ func (b *ballerinaParser) isEndOfTypeList(nextTokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseTableConstructorOrQuery(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTableConstructorOrQuery(isRhsExpr bool, allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION)
 	tableOrQueryExpr := b.parseTableConstructorOrQueryInner(isRhsExpr, allowActions)
 	b.endContext()
 	return tableOrQueryExpr
 }
 
-func (b *ballerinaParser) parseTableConstructorOrQueryInner(isRhsExpr bool, allowActions bool) build.TransientNode {
-	var queryConstructType build.TransientNode
+func (b *ballerinaParser) parseTableConstructorOrQueryInner(isRhsExpr bool, allowActions bool) build.Ref {
+	var queryConstructType build.Ref
 	switch b.peek().Kind() {
 	case cst.FROM_KEYWORD:
-		queryConstructType = build.TransientNode{}
+		queryConstructType = build.Ref{}
 		return b.parseQueryExprRhs(queryConstructType, isRhsExpr, allowActions)
 	case cst.TABLE_KEYWORD:
 		tableKeyword := b.parseTableKeyword()
@@ -8825,7 +8825,7 @@ func (b *ballerinaParser) parseTableConstructorOrQueryInner(isRhsExpr bool, allo
 	case cst.STREAM_KEYWORD,
 		cst.MAP_KEYWORD:
 		streamOrMapKeyword := b.consume()
-		keySpecifier := build.TransientNode{}
+		keySpecifier := build.Ref{}
 		queryConstructType = b.parseQueryConstructType(streamOrMapKeyword, keySpecifier)
 		return b.parseQueryExprRhs(queryConstructType, isRhsExpr, allowActions)
 	default:
@@ -8834,12 +8834,12 @@ func (b *ballerinaParser) parseTableConstructorOrQueryInner(isRhsExpr bool, allo
 	}
 }
 
-func (b *ballerinaParser) parseTableConstructorOrQueryWithKeyword(tableKeyword build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
-	var keySpecifier build.TransientNode
+func (b *ballerinaParser) parseTableConstructorOrQueryWithKeyword(tableKeyword build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
+	var keySpecifier build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACKET_TOKEN:
-		keySpecifier = build.TransientNode{}
+		keySpecifier = build.Ref{}
 		return b.parseTableConstructorExprRhs(tableKeyword, keySpecifier)
 	case cst.KEY_KEYWORD:
 		keySpecifier = b.parseKeySpecifier()
@@ -8856,7 +8856,7 @@ func (b *ballerinaParser) parseTableConstructorOrQueryWithKeyword(tableKeyword b
 	return b.parseTableConstructorOrQueryWithKeyword(tableKeyword, isRhsExpr, allowActions)
 }
 
-func (b *ballerinaParser) parseTableConstructorOrQueryRhs(tableKeyword build.TransientNode, keySpecifier build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseTableConstructorOrQueryRhs(tableKeyword build.Ref, keySpecifier build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	switch b.peek().Kind() {
 	case cst.FROM_KEYWORD:
 		return b.parseQueryExprRhs(b.parseQueryConstructType(tableKeyword, keySpecifier), isRhsExpr, allowActions)
@@ -8868,17 +8868,17 @@ func (b *ballerinaParser) parseTableConstructorOrQueryRhs(tableKeyword build.Tra
 	}
 }
 
-func (b *ballerinaParser) parseQueryConstructType(keyword build.TransientNode, keySpecifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQueryConstructType(keyword build.Ref, keySpecifier build.Ref) build.Ref {
 	return b.builder.CreateQueryConstructTypeNode(keyword, keySpecifier)
 }
 
-func (b *ballerinaParser) parseQueryExprRhs(queryConstructType build.TransientNode, isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseQueryExprRhs(queryConstructType build.Ref, isRhsExpr bool, allowActions bool) build.Ref {
 	b.switchContext(common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION)
 	fromClause := b.parseFromClause(isRhsExpr, allowActions)
-	var clauses []build.TransientNode
-	var intermediateClause build.TransientNode
-	var selectClause build.TransientNode
-	var collectClause build.TransientNode
+	var clauses []build.Ref
+	var intermediateClause build.Ref
+	var selectClause build.Ref
+	var collectClause build.Ref
 	for !b.isEndOfIntermediateClause(b.peek().Kind()) {
 		intermediateClause = b.parseIntermediateClause(isRhsExpr, allowActions)
 		if !intermediateClause.IsPresent() {
@@ -8933,7 +8933,7 @@ func (b *ballerinaParser) parseQueryExprRhs(queryConstructType build.TransientNo
 	intermediateClauses := b.builder.List(clauses)
 	queryPipeline := b.builder.CreateQueryPipelineNode(fromClause, intermediateClauses)
 	onConflictClause := b.parseOnConflictClause(isRhsExpr)
-	var clause build.TransientNode
+	var clause build.Ref
 	if !selectClause.IsPresent() {
 		clause = collectClause
 	} else {
@@ -8957,7 +8957,7 @@ func (b *ballerinaParser) isNestedQueryExpr() bool {
 	return false
 }
 
-func (b *ballerinaParser) isValidIntermediateQueryStart(token build.TransientNode) bool {
+func (b *ballerinaParser) isValidIntermediateQueryStart(token build.Ref) bool {
 	switch token.Kind() {
 	case cst.FROM_KEYWORD,
 		cst.WHERE_KEYWORD,
@@ -8978,7 +8978,7 @@ func (b *ballerinaParser) isValidIntermediateQueryStart(token build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.FROM_KEYWORD:
@@ -9001,7 +9001,7 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 		cst.SEMICOLON_TOKEN,
 		cst.ON_KEYWORD,
 		cst.CONFLICT_KEYWORD:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if isKeywordMatch(b.builder, cst.COLLECT_KEYWORD, nextToken) {
 			return b.parseCollectClause(isRhsExpr, allowActions)
@@ -9014,7 +9014,7 @@ func (b *ballerinaParser) parseIntermediateClause(isRhsExpr bool, allowActions b
 	}
 }
 
-func (b *ballerinaParser) parseCollectClause(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseCollectClause(isRhsExpr bool, allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_COLLECT_CLAUSE)
 	collectKeyword := b.parseCollectKeyword()
 	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
@@ -9022,7 +9022,7 @@ func (b *ballerinaParser) parseCollectClause(isRhsExpr bool, allowActions bool) 
 	return b.builder.CreateCollectClauseNode(collectKeyword, expression)
 }
 
-func (b *ballerinaParser) parseCollectKeyword() build.TransientNode {
+func (b *ballerinaParser) parseCollectKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.COLLECT_KEYWORD {
 		return b.consume()
@@ -9034,11 +9034,11 @@ func (b *ballerinaParser) parseCollectKeyword() build.TransientNode {
 	return b.parseCollectKeyword()
 }
 
-func (b *ballerinaParser) getCollectKeyword(token build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getCollectKeyword(token build.Ref) build.Ref {
 	return b.builder.WithoutDiagnostics(b.builder.Rekind(token, cst.COLLECT_KEYWORD))
 }
 
-func (b *ballerinaParser) parseJoinKeyword() build.TransientNode {
+func (b *ballerinaParser) parseJoinKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.JOIN_KEYWORD {
 		return b.consume()
@@ -9048,7 +9048,7 @@ func (b *ballerinaParser) parseJoinKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseEqualsKeyword() build.TransientNode {
+func (b *ballerinaParser) parseEqualsKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.EQUALS_KEYWORD {
 		return b.consume()
@@ -9086,7 +9086,7 @@ func (b *ballerinaParser) isEndOfIntermediateClause(tokenKind cst.SyntaxKind) bo
 	}
 }
 
-func (b *ballerinaParser) parseFromClause(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseFromClause(isRhsExpr bool, allowActions bool) build.Ref {
 	fromKeyword := b.parseFromKeyword()
 	typedBindingPattern := b.parseTypedBindingPatternWithContext(common.PARSER_RULE_CONTEXT_FROM_CLAUSE)
 	inKeyword := b.parseInKeyword()
@@ -9094,7 +9094,7 @@ func (b *ballerinaParser) parseFromClause(isRhsExpr bool, allowActions bool) bui
 	return b.builder.CreateFromClauseNode(fromKeyword, typedBindingPattern, inKeyword, expression)
 }
 
-func (b *ballerinaParser) parseFromKeyword() build.TransientNode {
+func (b *ballerinaParser) parseFromKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FROM_KEYWORD {
 		return b.consume()
@@ -9104,13 +9104,13 @@ func (b *ballerinaParser) parseFromKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseWhereClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseWhereClause(isRhsExpr bool) build.Ref {
 	whereKeyword := b.parseWhereKeyword()
 	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
 	return b.builder.CreateWhereClauseNode(whereKeyword, expression)
 }
 
-func (b *ballerinaParser) parseWhereKeyword() build.TransientNode {
+func (b *ballerinaParser) parseWhereKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.WHERE_KEYWORD {
 		return b.consume()
@@ -9120,7 +9120,7 @@ func (b *ballerinaParser) parseWhereKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLimitKeyword() build.TransientNode {
+func (b *ballerinaParser) parseLimitKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.LIMIT_KEYWORD {
 		return b.consume()
@@ -9130,7 +9130,7 @@ func (b *ballerinaParser) parseLimitKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLetClause(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseLetClause(isRhsExpr bool, allowActions bool) build.Ref {
 	letKeyword := b.parseLetKeyword()
 	letVarDeclarations := b.parseLetVarDeclarations(common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL, isRhsExpr,
 		allowActions)
@@ -9139,7 +9139,7 @@ func (b *ballerinaParser) parseLetClause(isRhsExpr bool, allowActions bool) buil
 	return b.builder.CreateLetClauseNode(letKeyword, letVarDeclarations)
 }
 
-func (b *ballerinaParser) parseGroupByClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseGroupByClause(isRhsExpr bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_GROUP_BY_CLAUSE)
 	groupKeyword := b.parseGroupKeyword()
 	byKeyword := b.parseByKeyword()
@@ -9150,7 +9150,7 @@ func (b *ballerinaParser) parseGroupByClause(isRhsExpr bool) build.TransientNode
 	return b.builder.CreateGroupByClauseNode(groupKeyword, byKeyword, groupingKeys)
 }
 
-func (b *ballerinaParser) parseGroupKeyword() build.TransientNode {
+func (b *ballerinaParser) parseGroupKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.GROUP_KEYWORD {
 		return b.consume()
@@ -9162,11 +9162,11 @@ func (b *ballerinaParser) parseGroupKeyword() build.TransientNode {
 	return b.parseGroupKeyword()
 }
 
-func (b *ballerinaParser) getGroupKeyword(token build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getGroupKeyword(token build.Ref) build.Ref {
 	return b.builder.WithoutDiagnostics(b.builder.Rekind(token, cst.GROUP_KEYWORD))
 }
 
-func (b *ballerinaParser) parseOrderKeyword() build.TransientNode {
+func (b *ballerinaParser) parseOrderKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ORDER_KEYWORD {
 		return b.consume()
@@ -9176,7 +9176,7 @@ func (b *ballerinaParser) parseOrderKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseByKeyword() build.TransientNode {
+func (b *ballerinaParser) parseByKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.BY_KEYWORD {
 		return b.consume()
@@ -9186,7 +9186,7 @@ func (b *ballerinaParser) parseByKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOrderByClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseOrderByClause(isRhsExpr bool) build.Ref {
 	orderKeyword := b.parseOrderKeyword()
 	byKeyword := b.parseByKeyword()
 	orderKeys := b.parseOrderKeyList(isRhsExpr)
@@ -9194,7 +9194,7 @@ func (b *ballerinaParser) parseOrderByClause(isRhsExpr bool) build.TransientNode
 	return b.builder.CreateOrderByClauseNode(orderKeyword, byKeyword, orderKeys)
 }
 
-func (b *ballerinaParser) parseGroupingKeyList(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseGroupingKeyList(isRhsExpr bool) build.Ref {
 	groupingKeys := b.builder.Scratch()
 	nextToken := b.peek()
 	if b.isEndOfGroupByKeyListElement(nextToken) {
@@ -9203,7 +9203,7 @@ func (b *ballerinaParser) parseGroupingKeyList(isRhsExpr bool) build.TransientNo
 	groupingKey := b.parseGroupingKey(isRhsExpr)
 	groupingKeys = append(groupingKeys, groupingKey)
 	nextToken = b.peek()
-	var groupingKeyListMemberEnd build.TransientNode
+	var groupingKeyListMemberEnd build.Ref
 	for !b.isEndOfGroupByKeyListElement(nextToken) {
 		groupingKeyListMemberEnd = b.parseGroupingKeyListMemberEnd()
 		if !groupingKeyListMemberEnd.IsPresent() {
@@ -9219,7 +9219,7 @@ func (b *ballerinaParser) parseGroupingKeyList(isRhsExpr bool) build.TransientNo
 	return groupingKeysList
 }
 
-func (b *ballerinaParser) parseOrderKeyList(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseOrderKeyList(isRhsExpr bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST)
 	orderKeys := b.builder.Scratch()
 	nextToken := b.peek()
@@ -9230,7 +9230,7 @@ func (b *ballerinaParser) parseOrderKeyList(isRhsExpr bool) build.TransientNode 
 	orderKey := b.parseOrderKey(isRhsExpr)
 	orderKeys = append(orderKeys, orderKey)
 	nextToken = b.peek()
-	var orderKeyListMemberEnd build.TransientNode
+	var orderKeyListMemberEnd build.Ref
 	for !b.isEndOfOrderKeys(nextToken) {
 		orderKeyListMemberEnd = b.parseOrderKeyListMemberEnd()
 		if !orderKeyListMemberEnd.IsPresent() {
@@ -9247,7 +9247,7 @@ func (b *ballerinaParser) parseOrderKeyList(isRhsExpr bool) build.TransientNode 
 	return orderKeysList
 }
 
-func (b *ballerinaParser) isEndOfGroupByKeyListElement(nextToken build.TransientNode) bool {
+func (b *ballerinaParser) isEndOfGroupByKeyListElement(nextToken build.Ref) bool {
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return false
@@ -9258,7 +9258,7 @@ func (b *ballerinaParser) isEndOfGroupByKeyListElement(nextToken build.Transient
 	}
 }
 
-func (b *ballerinaParser) isEndOfOrderKeys(nextToken build.TransientNode) bool {
+func (b *ballerinaParser) isEndOfOrderKeys(nextToken build.Ref) bool {
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN,
 		cst.ASCENDING_KEYWORD,
@@ -9271,7 +9271,7 @@ func (b *ballerinaParser) isEndOfOrderKeys(nextToken build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) isQueryClauseStartToken(nextToken build.TransientNode) bool {
+func (b *ballerinaParser) isQueryClauseStartToken(nextToken build.Ref) bool {
 	switch nextToken.Kind() {
 	case cst.SELECT_KEYWORD,
 		cst.LET_KEYWORD,
@@ -9290,39 +9290,39 @@ func (b *ballerinaParser) isQueryClauseStartToken(nextToken build.TransientNode)
 	}
 }
 
-func (b *ballerinaParser) parseGroupingKeyListMemberEnd() build.TransientNode {
+func (b *ballerinaParser) parseGroupingKeyListMemberEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return b.consume()
 	case cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if b.isQueryClauseStartToken(nextToken) {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT_END)
 		return b.parseGroupingKeyListMemberEnd()
 	}
 }
 
-func (b *ballerinaParser) parseOrderKeyListMemberEnd() build.TransientNode {
+func (b *ballerinaParser) parseOrderKeyListMemberEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if b.isQueryClauseStartToken(nextToken) {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST_END)
 		return b.parseOrderKeyListMemberEnd()
 	}
 }
 
-func (b *ballerinaParser) parseGroupingKeyVariableDeclaration(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseGroupingKeyVariableDeclaration(isRhsExpr bool) build.Ref {
 	groupingKeyElementTypeDesc := b.parseTypeDescriptor(common.PARSER_RULE_CONTEXT_TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY)
 	b.startContext(common.PARSER_RULE_CONTEXT_BINDING_PATTERN_STARTING_IDENTIFIER)
 	groupingKeySimpleBP := b.createCaptureOrWildcardBP(b.parseVariableName())
@@ -9333,7 +9333,7 @@ func (b *ballerinaParser) parseGroupingKeyVariableDeclaration(isRhsExpr bool) bu
 		equalsToken, groupingKeyExpression)
 }
 
-func (b *ballerinaParser) parseGroupingKey(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseGroupingKey(isRhsExpr bool) build.Ref {
 	nextToken := b.peek()
 	nextTokenKind := nextToken.Kind()
 	if (nextTokenKind == cst.IDENTIFIER_TOKEN) && (!b.isPossibleGroupingKeyVarDeclaration()) {
@@ -9358,20 +9358,20 @@ func (b *ballerinaParser) isPossibleGroupingKeyVarDeclaration() bool {
 	}
 }
 
-func (b *ballerinaParser) parseOrderKey(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseOrderKey(isRhsExpr bool) build.Ref {
 	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
-	var orderDirection build.TransientNode
+	var orderDirection build.Ref
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ASCENDING_KEYWORD, cst.DESCENDING_KEYWORD:
 		orderDirection = b.consume()
 	default:
-		orderDirection = build.TransientNode{}
+		orderDirection = build.Ref{}
 	}
 	return b.builder.CreateOrderKeyNode(expression, orderDirection)
 }
 
-func (b *ballerinaParser) parseSelectClause(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseSelectClause(isRhsExpr bool, allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_SELECT_CLAUSE)
 	selectKeyword := b.parseSelectKeyword()
 	expression := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, allowActions)
@@ -9379,7 +9379,7 @@ func (b *ballerinaParser) parseSelectClause(isRhsExpr bool, allowActions bool) b
 	return b.builder.CreateSelectClauseNode(selectKeyword, expression)
 }
 
-func (b *ballerinaParser) parseSelectKeyword() build.TransientNode {
+func (b *ballerinaParser) parseSelectKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SELECT_KEYWORD {
 		return b.consume()
@@ -9389,10 +9389,10 @@ func (b *ballerinaParser) parseSelectKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOnConflictClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseOnConflictClause(isRhsExpr bool) build.Ref {
 	nextToken := b.peek()
 	if (nextToken.Kind() != cst.ON_KEYWORD) && (nextToken.Kind() != cst.CONFLICT_KEYWORD) {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	b.startContext(common.PARSER_RULE_CONTEXT_ON_CONFLICT_CLAUSE)
 	onKeyword := b.parseOnKeyword()
@@ -9402,7 +9402,7 @@ func (b *ballerinaParser) parseOnConflictClause(isRhsExpr bool) build.TransientN
 	return b.builder.CreateOnConflictClauseNode(onKeyword, conflictKeyword, expr)
 }
 
-func (b *ballerinaParser) parseConflictKeyword() build.TransientNode {
+func (b *ballerinaParser) parseConflictKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.CONFLICT_KEYWORD {
 		return b.consume()
@@ -9412,20 +9412,20 @@ func (b *ballerinaParser) parseConflictKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseLimitClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseLimitClause(isRhsExpr bool) build.Ref {
 	limitKeyword := b.parseLimitKeyword()
 	expr := b.parseExpressionWithPrecedence(operatorPrecedenceQuery, isRhsExpr, false)
 	return b.builder.CreateLimitClauseNode(limitKeyword, expr)
 }
 
-func (b *ballerinaParser) parseJoinClause(isRhsExpr bool, allowActions bool) build.TransientNode {
+func (b *ballerinaParser) parseJoinClause(isRhsExpr bool, allowActions bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_JOIN_CLAUSE)
-	var outerKeyword build.TransientNode
+	var outerKeyword build.Ref
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.OUTER_KEYWORD {
 		outerKeyword = b.consume()
 	} else {
-		outerKeyword = build.TransientNode{}
+		outerKeyword = build.Ref{}
 	}
 	joinKeyword := b.parseJoinKeyword()
 	typedBindingPattern := b.parseTypedBindingPatternWithContext(common.PARSER_RULE_CONTEXT_JOIN_CLAUSE)
@@ -9437,7 +9437,7 @@ func (b *ballerinaParser) parseJoinClause(isRhsExpr bool, allowActions bool) bui
 		onCondition)
 }
 
-func (b *ballerinaParser) parseOnClause(isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseOnClause(isRhsExpr bool) build.Ref {
 	nextToken := b.peek()
 	if b.isQueryClauseStartToken(nextToken) {
 		return b.createMissingOnClauseNode()
@@ -9451,7 +9451,7 @@ func (b *ballerinaParser) parseOnClause(isRhsExpr bool) build.TransientNode {
 	return b.builder.CreateOnClauseNode(onKeyword, onExpression, equalsKeyword, equalsExpression)
 }
 
-func (b *ballerinaParser) createMissingOnClauseNode() build.TransientNode {
+func (b *ballerinaParser) createMissingOnClauseNode() build.Ref {
 	onKeyword := b.builder.AddDiagnostic(b.builder.MissingToken(cst.ON_KEYWORD),
 		&common.ERROR_MISSING_ON_KEYWORD)
 	identifier := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
@@ -9463,7 +9463,7 @@ func (b *ballerinaParser) createMissingOnClauseNode() build.TransientNode {
 	return b.builder.CreateOnClauseNode(onKeyword, onExpression, equalsKeyword, equalsExpression)
 }
 
-func (b *ballerinaParser) parseStartAction(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStartAction(annots build.Ref) build.Ref {
 	startKeyword := b.parseStartKeyword()
 	expr := b.parseActionOrExpression()
 	switch expr.Kind() {
@@ -9480,7 +9480,7 @@ func (b *ballerinaParser) parseStartAction(annots build.TransientNode) build.Tra
 	default:
 		startKeyword = b.builder.WithTrailingSkipped(startKeyword, expr,
 			&common.ERROR_INVALID_EXPRESSION_IN_START_ACTION)
-		var funcName build.TransientNode
+		var funcName build.Ref
 		funcName = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 		funcName = b.builder.CreateSimpleNameReferenceNode(funcName)
 		openParenToken := b.builder.MissingToken(cst.OPEN_PAREN_TOKEN)
@@ -9491,7 +9491,7 @@ func (b *ballerinaParser) parseStartAction(annots build.TransientNode) build.Tra
 	return b.builder.CreateStartActionNode(b.getAnnotations(annots), startKeyword, expr)
 }
 
-func (b *ballerinaParser) generateValidExprForStartAction(expr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) generateValidExprForStartAction(expr build.Ref) build.Ref {
 	openParenToken := b.builder.AddDiagnostic(b.builder.MissingToken(cst.OPEN_PAREN_TOKEN),
 		&common.ERROR_MISSING_OPEN_PAREN_TOKEN)
 	arguments := b.builder.EmptyList()
@@ -9511,7 +9511,7 @@ func (b *ballerinaParser) generateValidExprForStartAction(expr build.TransientNo
 	}
 }
 
-func (b *ballerinaParser) parseStartKeyword() build.TransientNode {
+func (b *ballerinaParser) parseStartKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.START_KEYWORD {
 		return b.consume()
@@ -9521,13 +9521,13 @@ func (b *ballerinaParser) parseStartKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFlushAction() build.TransientNode {
+func (b *ballerinaParser) parseFlushAction() build.Ref {
 	flushKeyword := b.parseFlushKeyword()
 	peerWorker := b.parseOptionalPeerWorkerName()
 	return b.builder.CreateFlushActionNode(flushKeyword, peerWorker)
 }
 
-func (b *ballerinaParser) parseFlushKeyword() build.TransientNode {
+func (b *ballerinaParser) parseFlushKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.FLUSH_KEYWORD {
 		return b.consume()
@@ -9537,37 +9537,37 @@ func (b *ballerinaParser) parseFlushKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOptionalPeerWorkerName() build.TransientNode {
+func (b *ballerinaParser) parseOptionalPeerWorkerName() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.IDENTIFIER_TOKEN, cst.FUNCTION_KEYWORD:
 		return b.builder.CreateSimpleNameReferenceNode(b.consume())
 	default:
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 }
 
-func (b *ballerinaParser) parseIntersectionTypeDescriptor(leftTypeDesc build.TransientNode, context common.ParserRuleContext, isTypedBindingPattern bool) build.TransientNode {
+func (b *ballerinaParser) parseIntersectionTypeDescriptor(leftTypeDesc build.Ref, context common.ParserRuleContext, isTypedBindingPattern bool) build.Ref {
 	bitwiseAndToken := b.consume()
 	rightTypeDesc := b.parseTypeDescriptorInner(nil, context, isTypedBindingPattern,
 		typePrecedenceIntersection)
 	return b.mergeTypesWithIntersection(leftTypeDesc, bitwiseAndToken, rightTypeDesc)
 }
 
-func (b *ballerinaParser) createIntersectionTypeDesc(leftTypeDesc build.TransientNode, bitwiseAndToken build.TransientNode, rightTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createIntersectionTypeDesc(leftTypeDesc build.Ref, bitwiseAndToken build.Ref, rightTypeDesc build.Ref) build.Ref {
 	leftTypeDesc = b.validateForUsageOfVar(leftTypeDesc)
 	rightTypeDesc = b.validateForUsageOfVar(rightTypeDesc)
 	return b.builder.CreateIntersectionTypeDescriptorNode(leftTypeDesc, bitwiseAndToken, rightTypeDesc)
 }
 
-func (b *ballerinaParser) parseSingletonTypeDesc() build.TransientNode {
+func (b *ballerinaParser) parseSingletonTypeDesc() build.Ref {
 	simpleContExpr := b.parseSimpleConstExpr()
 	return b.builder.CreateSingletonTypeDescriptorNode(simpleContExpr)
 }
 
-func (b *ballerinaParser) parseSignedIntOrFloat() build.TransientNode {
+func (b *ballerinaParser) parseSignedIntOrFloat() build.Ref {
 	operator := b.parseUnaryOperator()
-	var literal build.TransientNode
+	var literal build.Ref
 	nextToken := b.peek()
 
 	switch nextToken.Kind() {
@@ -9628,13 +9628,13 @@ func (b *ballerinaParser) isValidExpressionStart(nextTokenKind cst.SyntaxKind, n
 	}
 }
 
-func (b *ballerinaParser) parseSyncSendAction(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseSyncSendAction(expression build.Ref) build.Ref {
 	syncSendToken := b.parseSyncSendToken()
 	peerWorker := b.parsePeerWorkerName()
 	return b.builder.CreateSyncSendActionNode(expression, syncSendToken, peerWorker)
 }
 
-func (b *ballerinaParser) parsePeerWorkerName() build.TransientNode {
+func (b *ballerinaParser) parsePeerWorkerName() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.IDENTIFIER_TOKEN, cst.FUNCTION_KEYWORD:
@@ -9645,7 +9645,7 @@ func (b *ballerinaParser) parsePeerWorkerName() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseSyncSendToken() build.TransientNode {
+func (b *ballerinaParser) parseSyncSendToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.SYNC_SEND_TOKEN {
 		return b.consume()
@@ -9655,13 +9655,13 @@ func (b *ballerinaParser) parseSyncSendToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseReceiveAction() build.TransientNode {
+func (b *ballerinaParser) parseReceiveAction() build.Ref {
 	leftArrow := b.parseLeftArrowToken()
 	receiveWorkers := b.parseReceiveWorkers()
 	return b.builder.CreateReceiveActionNode(leftArrow, receiveWorkers)
 }
 
-func (b *ballerinaParser) parseReceiveWorkers() build.TransientNode {
+func (b *ballerinaParser) parseReceiveWorkers() build.Ref {
 	switch b.peek().Kind() {
 	case cst.FUNCTION_KEYWORD, cst.IDENTIFIER_TOKEN:
 		return b.parseSingleOrAlternateReceiveWorkers()
@@ -9673,7 +9673,7 @@ func (b *ballerinaParser) parseReceiveWorkers() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseSingleOrAlternateReceiveWorkers() build.TransientNode {
+func (b *ballerinaParser) parseSingleOrAlternateReceiveWorkers() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_SINGLE_OR_ALTERNATE_WORKER)
 	workers := b.builder.Scratch()
 	peerWorker := b.parsePeerWorkerName()
@@ -9696,7 +9696,7 @@ func (b *ballerinaParser) parseSingleOrAlternateReceiveWorkers() build.Transient
 	return b.builder.CreateAlternateReceiveNode(workersList)
 }
 
-func (b *ballerinaParser) parseMultipleReceiveWorkers() build.TransientNode {
+func (b *ballerinaParser) parseMultipleReceiveWorkers() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MULTI_RECEIVE_WORKERS)
 	openBrace := b.parseOpenBrace()
 	receiveFields := b.parseReceiveFields()
@@ -9707,11 +9707,11 @@ func (b *ballerinaParser) parseMultipleReceiveWorkers() build.TransientNode {
 	return b.builder.CreateReceiveFieldsNode(openBrace, receiveFields, closeBrace)
 }
 
-func (b *ballerinaParser) parseSeparatedFieldList(isEndOfFields func(cst.SyntaxKind) bool, parseField func() build.TransientNode, parseFieldEnd func() build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseSeparatedFieldList(isEndOfFields func(cst.SyntaxKind) bool, parseField func() build.Ref, parseFieldEnd func() build.Ref) build.Ref {
 	if isEndOfFields(b.peek().Kind()) {
 		return b.builder.EmptyList()
 	}
-	fields := []build.TransientNode{parseField()}
+	fields := []build.Ref{parseField()}
 	for !isEndOfFields(b.peek().Kind()) {
 		fieldEnd := parseFieldEnd()
 		if !fieldEnd.IsPresent() {
@@ -9722,7 +9722,7 @@ func (b *ballerinaParser) parseSeparatedFieldList(isEndOfFields func(cst.SyntaxK
 	return b.builder.List(fields)
 }
 
-func (b *ballerinaParser) parseReceiveFields() build.TransientNode {
+func (b *ballerinaParser) parseReceiveFields() build.Ref {
 	return b.parseSeparatedFieldList(b.isEndOfReceiveFields, b.parseReceiveField, b.parseReceiveFieldEnd)
 }
 
@@ -9735,19 +9735,19 @@ func (b *ballerinaParser) isEndOfReceiveFields(nextTokenKind cst.SyntaxKind) boo
 	}
 }
 
-func (b *ballerinaParser) parseReceiveFieldEnd() build.TransientNode {
+func (b *ballerinaParser) parseReceiveFieldEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_RECEIVE_FIELD_END)
 		return b.parseReceiveFieldEnd()
 	}
 }
 
-func (b *ballerinaParser) parseReceiveField() build.TransientNode {
+func (b *ballerinaParser) parseReceiveField() build.Ref {
 	switch b.peek().Kind() {
 	case cst.FUNCTION_KEYWORD:
 		functionKeyword := b.consume()
@@ -9761,7 +9761,7 @@ func (b *ballerinaParser) parseReceiveField() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) createReceiveField(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createReceiveField(identifier build.Ref) build.Ref {
 	if b.peek().Kind() != cst.COLON_TOKEN {
 		return b.builder.CreateSimpleNameReferenceNode(identifier)
 	}
@@ -9771,7 +9771,7 @@ func (b *ballerinaParser) createReceiveField(identifier build.TransientNode) bui
 	return b.builder.CreateReceiveFieldNode(identifier, colon, peerWorker)
 }
 
-func (b *ballerinaParser) parseLeftArrowToken() build.TransientNode {
+func (b *ballerinaParser) parseLeftArrowToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.LEFT_ARROW_TOKEN {
 		return b.consume()
@@ -9781,13 +9781,13 @@ func (b *ballerinaParser) parseLeftArrowToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseSignedRightShiftToken() build.TransientNode {
+func (b *ballerinaParser) parseSignedRightShiftToken() build.Ref {
 	firstToken := b.consume()
 	if firstToken.Kind() == cst.DOUBLE_GT_TOKEN {
 		return firstToken
 	}
 	endLGToken := b.consume()
-	var doubleGTToken build.TransientNode
+	var doubleGTToken build.Ref
 	doubleGTToken = b.builder.Merge(cst.DOUBLE_GT_TOKEN, firstToken, endLGToken)
 	if b.hasTrailingMinutiae(firstToken) {
 		doubleGTToken = b.builder.AddDiagnostic(doubleGTToken, &common.ERROR_NO_WHITESPACES_ALLOWED_IN_RIGHT_SHIFT_OP)
@@ -9795,14 +9795,14 @@ func (b *ballerinaParser) parseSignedRightShiftToken() build.TransientNode {
 	return doubleGTToken
 }
 
-func (b *ballerinaParser) parseUnsignedRightShiftToken() build.TransientNode {
+func (b *ballerinaParser) parseUnsignedRightShiftToken() build.Ref {
 	firstToken := b.consume()
 	if firstToken.Kind() == cst.TRIPPLE_GT_TOKEN {
 		return firstToken
 	}
 	middleGTToken := b.consume()
 	endLGToken := b.consume()
-	var unsignedRightShiftToken build.TransientNode
+	var unsignedRightShiftToken build.Ref
 	unsignedRightShiftToken = b.builder.Merge(cst.TRIPPLE_GT_TOKEN, firstToken, endLGToken)
 	validOpenGTToken := (!b.hasTrailingMinutiae(firstToken))
 	validMiddleGTToken := (!b.hasTrailingMinutiae(middleGTToken))
@@ -9813,7 +9813,7 @@ func (b *ballerinaParser) parseUnsignedRightShiftToken() build.TransientNode {
 	return unsignedRightShiftToken
 }
 
-func (b *ballerinaParser) parseWaitAction() build.TransientNode {
+func (b *ballerinaParser) parseWaitAction() build.Ref {
 	waitKeyword := b.parseWaitKeyword()
 	if b.peek().Kind() == cst.OPEN_BRACE_TOKEN {
 		return b.parseMultiWaitAction(waitKeyword)
@@ -9821,7 +9821,7 @@ func (b *ballerinaParser) parseWaitAction() build.TransientNode {
 	return b.parseSingleOrAlternateWaitAction(waitKeyword)
 }
 
-func (b *ballerinaParser) parseWaitKeyword() build.TransientNode {
+func (b *ballerinaParser) parseWaitKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.WAIT_KEYWORD {
 		return b.consume()
@@ -9831,7 +9831,7 @@ func (b *ballerinaParser) parseWaitKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseSingleOrAlternateWaitAction(waitKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseSingleOrAlternateWaitAction(waitKeyword build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ALTERNATE_WAIT_EXPRS)
 	nextToken := b.peek()
 	if b.isEndOfWaitFutureExprList(nextToken.Kind()) {
@@ -9844,7 +9844,7 @@ func (b *ballerinaParser) parseSingleOrAlternateWaitAction(waitKeyword build.Tra
 	waitField := b.parseWaitFutureExpr()
 	waitFutureExprList = append(waitFutureExprList, waitField)
 	nextToken = b.peek()
-	var waitFutureExprEnd build.TransientNode
+	var waitFutureExprEnd build.Ref
 	for !b.isEndOfWaitFutureExprList(nextToken.Kind()) {
 		waitFutureExprEnd = b.parseWaitFutureExprEnd()
 		if !waitFutureExprEnd.IsPresent() {
@@ -9873,7 +9873,7 @@ func (b *ballerinaParser) isEndOfWaitFutureExprList(nextTokenKind cst.SyntaxKind
 	}
 }
 
-func (b *ballerinaParser) parseWaitFutureExpr() build.TransientNode {
+func (b *ballerinaParser) parseWaitFutureExpr() build.Ref {
 	waitFutureExpr := b.parseExpressionWithPrecedence(operatorPrecedenceBitwiseOr, true, true)
 	if b.peek().Kind() != cst.PIPE_TOKEN {
 		// An operator with a lower precedence than the `|` between the operands of wait, as in `wait c ? f : g`.
@@ -9887,21 +9887,21 @@ func (b *ballerinaParser) parseWaitFutureExpr() build.TransientNode {
 	return waitFutureExpr
 }
 
-func (b *ballerinaParser) parseWaitFutureExprEnd() build.TransientNode {
+func (b *ballerinaParser) parseWaitFutureExprEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.PIPE_TOKEN:
 		return b.parsePipeToken()
 	default:
 		if b.isEndOfWaitFutureExprList(nextToken.Kind()) || (!b.isValidExpressionStart(nextToken.Kind(), 1)) {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_WAIT_FUTURE_EXPR_END)
 		return b.parseWaitFutureExprEnd()
 	}
 }
 
-func (b *ballerinaParser) parseMultiWaitAction(waitKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseMultiWaitAction(waitKeyword build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MULTI_WAIT_FIELDS)
 	openBrace := b.parseOpenBrace()
 	waitFields := b.parseWaitFields()
@@ -9913,7 +9913,7 @@ func (b *ballerinaParser) parseMultiWaitAction(waitKeyword build.TransientNode) 
 	return b.builder.CreateWaitActionNode(waitKeyword, waitFieldsNode)
 }
 
-func (b *ballerinaParser) parseWaitFields() build.TransientNode {
+func (b *ballerinaParser) parseWaitFields() build.Ref {
 	return b.parseSeparatedFieldList(b.isEndOfWaitFields, b.parseWaitField, b.parseWaitFieldEnd)
 }
 
@@ -9926,19 +9926,19 @@ func (b *ballerinaParser) isEndOfWaitFields(nextTokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseWaitFieldEnd() build.TransientNode {
+func (b *ballerinaParser) parseWaitFieldEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_WAIT_FIELD_END)
 		return b.parseWaitFieldEnd()
 	}
 }
 
-func (b *ballerinaParser) parseWaitField() build.TransientNode {
+func (b *ballerinaParser) parseWaitField() build.Ref {
 	switch b.peek().Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		identifier := b.parseIdentifier(common.PARSER_RULE_CONTEXT_WAIT_FIELD_NAME)
@@ -9950,7 +9950,7 @@ func (b *ballerinaParser) parseWaitField() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) createQualifiedWaitField(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createQualifiedWaitField(identifier build.Ref) build.Ref {
 	if b.peek().Kind() != cst.COLON_TOKEN {
 		return identifier
 	}
@@ -9959,13 +9959,13 @@ func (b *ballerinaParser) createQualifiedWaitField(identifier build.TransientNod
 	return b.builder.CreateWaitFieldNode(identifier, colon, waitFutureExpr)
 }
 
-func (b *ballerinaParser) parseAnnotAccessExpression(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnnotAccessExpression(lhsExpr build.Ref) build.Ref {
 	annotAccessToken := b.parseAnnotChainingToken()
 	annotTagReference := b.parseFieldAccessIdentifier()
 	return b.builder.CreateAnnotAccessExpressionNode(lhsExpr, annotAccessToken, annotTagReference)
 }
 
-func (b *ballerinaParser) parseAnnotChainingToken() build.TransientNode {
+func (b *ballerinaParser) parseAnnotChainingToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ANNOT_CHAINING_TOKEN {
 		return b.consume()
@@ -9975,7 +9975,7 @@ func (b *ballerinaParser) parseAnnotChainingToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFieldAccessIdentifier() build.TransientNode {
+func (b *ballerinaParser) parseFieldAccessIdentifier() build.Ref {
 	nextToken := b.peek()
 	if !b.isPredeclaredIdentifier(nextToken.Kind()) {
 		identifier := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
@@ -9985,7 +9985,7 @@ func (b *ballerinaParser) parseFieldAccessIdentifier() build.TransientNode {
 	return b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_FIELD_ACCESS_IDENTIFIER)
 }
 
-func (b *ballerinaParser) parseQueryAction(queryConstructType build.TransientNode, queryPipeline build.TransientNode, selectClause build.TransientNode, collectClause build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQueryAction(queryConstructType build.Ref, queryPipeline build.Ref, selectClause build.Ref, collectClause build.Ref) build.Ref {
 	if queryConstructType.IsPresent() {
 		queryPipeline = b.builder.WithLeadingSkipped(queryPipeline, queryConstructType,
 			&common.ERROR_QUERY_CONSTRUCT_TYPE_IN_QUERY_ACTION)
@@ -10005,7 +10005,7 @@ func (b *ballerinaParser) parseQueryAction(queryConstructType build.TransientNod
 	return b.builder.CreateQueryActionNode(queryPipeline, doKeyword, blockStmt)
 }
 
-func (b *ballerinaParser) parseDoKeyword() build.TransientNode {
+func (b *ballerinaParser) parseDoKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.DO_KEYWORD {
 		return b.consume()
@@ -10015,13 +10015,13 @@ func (b *ballerinaParser) parseDoKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOptionalFieldAccessExpression(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseOptionalFieldAccessExpression(lhsExpr build.Ref) build.Ref {
 	optionalFieldAccessToken := b.parseOptionalChainingToken()
 	fieldName := b.parseFieldAccessIdentifier()
 	return b.builder.CreateOptionalFieldAccessExpressionNode(lhsExpr, optionalFieldAccessToken, fieldName)
 }
 
-func (b *ballerinaParser) parseOptionalChainingToken() build.TransientNode {
+func (b *ballerinaParser) parseOptionalChainingToken() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.OPTIONAL_CHAINING_TOKEN {
 		return b.consume()
@@ -10031,7 +10031,7 @@ func (b *ballerinaParser) parseOptionalChainingToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION)
 	b.openConditionals = append(b.openConditionals, b.builder.TextRange(b.peek()).StartOffset)
 	questionMark := b.parseQuestionMark()
@@ -10073,7 +10073,7 @@ func (b *ballerinaParser) parseConditionalExpression(lhsExpr build.TransientNode
 
 // parseConditionalOperand parses an operand after `?`, `:` or `?:`. It can be an anonymous function without types, such as
 // `x => x + 1`, although `=>` has a lower precedence: in `c ? x => x + 1 : f` no operator can take the `x` from it.
-func (b *ballerinaParser) parseConditionalOperand(precedenceLevel operatorPrecedence, isRhsExpr bool) build.TransientNode {
+func (b *ballerinaParser) parseConditionalOperand(precedenceLevel operatorPrecedence, isRhsExpr bool) build.Ref {
 	expr := b.parseTerminalExpression(isRhsExpr, false)
 	if arrow := b.peek(); arrow.Kind() == cst.RIGHT_DOUBLE_ARROW_TOKEN && !b.isMatchGuardEnd(arrow) {
 		switch expr.Kind() {
@@ -10090,11 +10090,11 @@ func (b *ballerinaParser) endConditional() {
 	b.openConditionals = b.openConditionals[:len(b.openConditionals)-1]
 }
 
-func (b *ballerinaParser) generateConditionalExprForRightMost(lhsExpr build.TransientNode, questionMark build.TransientNode, middleExpr build.TransientNode, rightMostQualifiedNameRef build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) generateConditionalExprForRightMost(lhsExpr build.Ref, questionMark build.Ref, middleExpr build.Ref, rightMostQualifiedNameRef build.Ref) build.Ref {
 	qualifiedNameRef, ok := rightMostQualifiedNameRef, cst.TypeOf(rightMostQualifiedNameRef.Kind()) == cst.TypeQualifiedNameReferenceNode
 	if !ok {
 		b.internalError("expected STQualifiedNameReferenceNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	endExpr := b.builder.CreateSimpleNameReferenceNode(b.builder.QualifiedNameReferenceIdentifier(qualifiedNameRef))
 	simpleNameRef := b.getSimpleNameRefNode(b.builder.QualifiedNameReferenceModulePrefix(qualifiedNameRef))
@@ -10103,11 +10103,11 @@ func (b *ballerinaParser) generateConditionalExprForRightMost(lhsExpr build.Tran
 		endExpr)
 }
 
-func (b *ballerinaParser) generateConditionalExprForLeftMost(lhsExpr build.TransientNode, questionMark build.TransientNode, middleExpr build.TransientNode, leftMostQualifiedNameRef build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) generateConditionalExprForLeftMost(lhsExpr build.Ref, questionMark build.Ref, middleExpr build.Ref, leftMostQualifiedNameRef build.Ref) build.Ref {
 	qualifiedNameRef, ok := leftMostQualifiedNameRef, cst.TypeOf(leftMostQualifiedNameRef.Kind()) == cst.TypeQualifiedNameReferenceNode
 	if !ok {
 		b.internalError("expected STQualifiedNameReferenceNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	simpleNameRef := b.builder.CreateSimpleNameReferenceNode(b.builder.QualifiedNameReferenceIdentifier(qualifiedNameRef))
 	endExpr := b.builder.Replace(middleExpr, leftMostQualifiedNameRef, simpleNameRef)
@@ -10116,14 +10116,14 @@ func (b *ballerinaParser) generateConditionalExprForLeftMost(lhsExpr build.Trans
 		endExpr)
 }
 
-func (b *ballerinaParser) parseConditionalExprRhs(lhsExpr build.TransientNode, questionMark build.TransientNode, middleExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseConditionalExprRhs(lhsExpr build.Ref, questionMark build.Ref, middleExpr build.Ref) build.Ref {
 	colon := b.parseColon()
 	b.endConditional()
 	endExpr := b.parseConditionalOperand(operatorPrecedenceAnonFuncOrLet, true)
 	return b.builder.CreateConditionalExpressionNode(lhsExpr, questionMark, middleExpr, colon, endExpr)
 }
 
-func (b *ballerinaParser) parseEnumDeclaration(metadata build.TransientNode, qualifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseEnumDeclaration(metadata build.Ref, qualifier build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MODULE_ENUM_DECLARATION)
 	enumKeywordToken := b.parseEnumKeyword()
 	identifier := b.parseIdentifier(common.PARSER_RULE_CONTEXT_MODULE_ENUM_NAME)
@@ -10138,7 +10138,7 @@ func (b *ballerinaParser) parseEnumDeclaration(metadata build.TransientNode, qua
 		&common.ERROR_MISSING_ENUM_MEMBER)
 }
 
-func (b *ballerinaParser) parseEnumKeyword() build.TransientNode {
+func (b *ballerinaParser) parseEnumKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ENUM_KEYWORD {
 		return b.consume()
@@ -10148,14 +10148,14 @@ func (b *ballerinaParser) parseEnumKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseEnumMemberList() build.TransientNode {
+func (b *ballerinaParser) parseEnumMemberList() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ENUM_MEMBER_LIST)
 	if b.peek().Kind() == cst.CLOSE_BRACE_TOKEN {
 		return b.builder.EmptyList()
 	}
 	enumMemberList := b.builder.Scratch()
 	enumMember := b.parseEnumMember()
-	var enumMemberRhs build.TransientNode
+	var enumMemberRhs build.Ref
 	for b.peek().Kind() != cst.CLOSE_BRACE_TOKEN {
 		enumMemberRhs = b.parseEnumMemberEnd()
 		if !enumMemberRhs.IsPresent() {
@@ -10172,28 +10172,28 @@ func (b *ballerinaParser) parseEnumMemberList() build.TransientNode {
 	return enumMemberListList
 }
 
-func (b *ballerinaParser) parseEnumMember() build.TransientNode {
-	var metadata build.TransientNode
+func (b *ballerinaParser) parseEnumMember() build.Ref {
+	var metadata build.Ref
 	switch b.peek().Kind() {
 	case cst.DOCUMENTATION_STRING, cst.AT_TOKEN:
 		metadata = b.parseMetaData()
 	default:
-		metadata = build.TransientNode{}
+		metadata = build.Ref{}
 	}
 	identifierNode := b.parseIdentifier(common.PARSER_RULE_CONTEXT_ENUM_MEMBER_NAME)
 	return b.parseEnumMemberRhs(metadata, identifierNode)
 }
 
-func (b *ballerinaParser) parseEnumMemberRhs(metadata build.TransientNode, identifierNode build.TransientNode) build.TransientNode {
-	var equalToken build.TransientNode
-	var constExprNode build.TransientNode
+func (b *ballerinaParser) parseEnumMemberRhs(metadata build.Ref, identifierNode build.Ref) build.Ref {
+	var equalToken build.Ref
+	var constExprNode build.Ref
 	switch b.peek().Kind() {
 	case cst.EQUAL_TOKEN:
 		equalToken = b.parseAssignOp()
 		constExprNode = b.parseExpression()
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACE_TOKEN:
-		equalToken = build.TransientNode{}
-		constExprNode = build.TransientNode{}
+		equalToken = build.Ref{}
+		constExprNode = build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_ENUM_MEMBER_RHS)
 		return b.parseEnumMemberRhs(metadata, identifierNode)
@@ -10201,19 +10201,19 @@ func (b *ballerinaParser) parseEnumMemberRhs(metadata build.TransientNode, ident
 	return b.builder.CreateEnumMemberNode(metadata, identifierNode, equalToken, constExprNode)
 }
 
-func (b *ballerinaParser) parseEnumMemberEnd() build.TransientNode {
+func (b *ballerinaParser) parseEnumMemberEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_ENUM_MEMBER_END)
 		return b.parseEnumMemberEnd()
 	}
 }
 
-func (b *ballerinaParser) parseTransactionStmtOrVarDecl(annots build.TransientNode, qualifiers []build.TransientNode, transactionKeyword build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseTransactionStmtOrVarDecl(annots build.Ref, qualifiers []build.Ref, transactionKeyword build.Ref) (build.Ref, []build.Ref) {
 	switch b.peek().Kind() {
 	case cst.OPEN_BRACE_TOKEN:
 		for _, qualifier := range slices.Backward(qualifiers) {
@@ -10239,7 +10239,7 @@ func (b *ballerinaParser) parseTransactionStmtOrVarDecl(annots build.TransientNo
 	}
 }
 
-func (b *ballerinaParser) parseTransactionStatement(transactionKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTransactionStatement(transactionKeyword build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_TRANSACTION_STMT)
 	blockStmt := b.parseBlockNode()
 	b.endContext()
@@ -10247,12 +10247,12 @@ func (b *ballerinaParser) parseTransactionStatement(transactionKeyword build.Tra
 	return b.builder.CreateTransactionStatementNode(transactionKeyword, blockStmt, onFailClause)
 }
 
-func (b *ballerinaParser) parseCommitAction() build.TransientNode {
+func (b *ballerinaParser) parseCommitAction() build.Ref {
 	commitKeyword := b.parseCommitKeyword()
 	return b.builder.CreateCommitActionNode(commitKeyword)
 }
 
-func (b *ballerinaParser) parseCommitKeyword() build.TransientNode {
+func (b *ballerinaParser) parseCommitKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.COMMIT_KEYWORD {
 		return b.consume()
@@ -10262,14 +10262,14 @@ func (b *ballerinaParser) parseCommitKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRetryStatement() build.TransientNode {
+func (b *ballerinaParser) parseRetryStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_RETRY_STMT)
 	retryKeyword := b.parseRetryKeyword()
 	retryStmt := b.parseRetryKeywordRhs(retryKeyword)
 	return retryStmt
 }
 
-func (b *ballerinaParser) parseRetryKeywordRhs(retryKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseRetryKeywordRhs(retryKeyword build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.LT_TOKEN:
@@ -10277,21 +10277,21 @@ func (b *ballerinaParser) parseRetryKeywordRhs(retryKeyword build.TransientNode)
 	case cst.OPEN_PAREN_TOKEN,
 		cst.OPEN_BRACE_TOKEN,
 		cst.TRANSACTION_KEYWORD:
-		return b.parseRetryTypeParamRhs(retryKeyword, build.TransientNode{})
+		return b.parseRetryTypeParamRhs(retryKeyword, build.Ref{})
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_RETRY_KEYWORD_RHS)
 		return b.parseRetryKeywordRhs(retryKeyword)
 	}
 }
 
-func (b *ballerinaParser) parseRetryTypeParamRhs(retryKeyword build.TransientNode, typeParam build.TransientNode) build.TransientNode {
-	var args build.TransientNode
+func (b *ballerinaParser) parseRetryTypeParamRhs(retryKeyword build.Ref, typeParam build.Ref) build.Ref {
+	var args build.Ref
 	switch b.peek().Kind() {
 	case cst.OPEN_PAREN_TOKEN:
 		args = b.parseParenthesizedArgList()
 	case cst.OPEN_BRACE_TOKEN,
 		cst.TRANSACTION_KEYWORD:
-		args = build.TransientNode{}
+		args = build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_RETRY_TYPE_PARAM_RHS)
 		return b.parseRetryTypeParamRhs(retryKeyword, typeParam)
@@ -10302,7 +10302,7 @@ func (b *ballerinaParser) parseRetryTypeParamRhs(retryKeyword build.TransientNod
 	return b.builder.CreateRetryStatementNode(retryKeyword, typeParam, args, blockStmt, onFailClause)
 }
 
-func (b *ballerinaParser) parseRetryBody() build.TransientNode {
+func (b *ballerinaParser) parseRetryBody() build.Ref {
 	switch b.peek().Kind() {
 	case cst.OPEN_BRACE_TOKEN:
 		return b.parseBlockNode()
@@ -10314,13 +10314,13 @@ func (b *ballerinaParser) parseRetryBody() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseOptionalOnFailClause() build.TransientNode {
+func (b *ballerinaParser) parseOptionalOnFailClause() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.ON_KEYWORD {
 		return b.parseOnFailClause()
 	}
 	if b.isEndOfRegularCompoundStmt(nextToken.Kind()) {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_REGULAR_COMPOUND_STMT_RHS)
 	return b.parseOptionalOnFailClause()
@@ -10357,7 +10357,7 @@ func (b *ballerinaParser) isStatementStartingToken(nodeKind cst.SyntaxKind) bool
 	}
 }
 
-func (b *ballerinaParser) parseOnFailClause() build.TransientNode {
+func (b *ballerinaParser) parseOnFailClause() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ON_FAIL_CLAUSE)
 	onKeyword := b.parseOnKeyword()
 	failKeyword := b.parseFailKeyword()
@@ -10368,10 +10368,10 @@ func (b *ballerinaParser) parseOnFailClause() build.TransientNode {
 		blockStatement)
 }
 
-func (b *ballerinaParser) parseOnfailOptionalBP() build.TransientNode {
+func (b *ballerinaParser) parseOnfailOptionalBP() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.OPEN_BRACE_TOKEN {
-		return build.TransientNode{}
+		return build.Ref{}
 	} else if b.isTypeStartingToken(nextToken.Kind()) {
 		return b.parseTypedBindingPattern()
 	} else {
@@ -10380,13 +10380,13 @@ func (b *ballerinaParser) parseOnfailOptionalBP() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTypedBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPattern() build.Ref {
 	typeDescriptor := b.parseTypeDescriptorWithoutQualifiers(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN, true, typePrecedenceDefault)
 	bindingPattern := b.parseBindingPattern()
 	return b.builder.CreateTypedBindingPatternNode(typeDescriptor, bindingPattern)
 }
 
-func (b *ballerinaParser) parseRetryKeyword() build.TransientNode {
+func (b *ballerinaParser) parseRetryKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.RETRY_KEYWORD {
 		return b.consume()
@@ -10396,12 +10396,12 @@ func (b *ballerinaParser) parseRetryKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRollbackStatement() build.TransientNode {
+func (b *ballerinaParser) parseRollbackStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ROLLBACK_STMT)
 	rollbackKeyword := b.parseRollbackKeyword()
-	var expression build.TransientNode
+	var expression build.Ref
 	if b.peek().Kind() == cst.SEMICOLON_TOKEN {
-		expression = build.TransientNode{}
+		expression = build.Ref{}
 	} else {
 		expression = b.parseExpression()
 	}
@@ -10410,7 +10410,7 @@ func (b *ballerinaParser) parseRollbackStatement() build.TransientNode {
 	return b.builder.CreateRollbackStatementNode(rollbackKeyword, expression, semicolon)
 }
 
-func (b *ballerinaParser) parseRollbackKeyword() build.TransientNode {
+func (b *ballerinaParser) parseRollbackKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.ROLLBACK_KEYWORD {
 		return b.consume()
@@ -10420,12 +10420,12 @@ func (b *ballerinaParser) parseRollbackKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseTransactionalExpression() build.TransientNode {
+func (b *ballerinaParser) parseTransactionalExpression() build.Ref {
 	transactionalKeyword := b.parseTransactionalKeyword()
 	return b.builder.CreateTransactionalExpressionNode(transactionalKeyword)
 }
 
-func (b *ballerinaParser) parseTransactionalKeyword() build.TransientNode {
+func (b *ballerinaParser) parseTransactionalKeyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.TRANSACTIONAL_KEYWORD {
 		return b.consume()
@@ -10435,8 +10435,8 @@ func (b *ballerinaParser) parseTransactionalKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseByteArrayLiteral() build.TransientNode {
-	var ty build.TransientNode
+func (b *ballerinaParser) parseByteArrayLiteral() build.Ref {
+	var ty build.Ref
 	if b.peek().Kind() == cst.BASE16_KEYWORD {
 		ty = b.parseBase16Keyword()
 	} else {
@@ -10446,7 +10446,7 @@ func (b *ballerinaParser) parseByteArrayLiteral() build.TransientNode {
 	if startingBackTick.IsMissing() {
 		startingBackTick = b.builder.MissingToken(cst.BACKTICK_TOKEN)
 		endingBackTick := b.builder.MissingToken(cst.BACKTICK_TOKEN)
-		content := build.TransientNode{}
+		content := build.Ref{}
 		byteArrayLiteral := b.builder.CreateByteArrayLiteralNode(ty, startingBackTick, content, endingBackTick)
 		byteArrayLiteral = b.builder.AddDiagnostic(byteArrayLiteral, &common.ERROR_MISSING_BYTE_ARRAY_CONTENT)
 		return byteArrayLiteral
@@ -10455,13 +10455,13 @@ func (b *ballerinaParser) parseByteArrayLiteral() build.TransientNode {
 	return b.parseByteArrayLiteralWithContent(ty, startingBackTick, content)
 }
 
-func (b *ballerinaParser) parseByteArrayLiteralWithContent(typeKeyword build.TransientNode, startingBackTick build.TransientNode, byteArrayContent build.TransientNode) build.TransientNode {
-	content := build.TransientNode{}
+func (b *ballerinaParser) parseByteArrayLiteralWithContent(typeKeyword build.Ref, startingBackTick build.Ref, byteArrayContent build.Ref) build.Ref {
+	content := build.Ref{}
 	newStartingBackTick := startingBackTick
 	items, ok := byteArrayContent, byteArrayContent.Kind() == cst.LIST
 	if !ok {
 		b.internalError("byteArrayContent is not a STNodeList")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	if b.builder.ListLen(items) == 1 {
 		item := b.builder.ListAt(items, 0)
@@ -10489,7 +10489,7 @@ func (b *ballerinaParser) parseByteArrayLiteralWithContent(typeKeyword build.Tra
 	return b.builder.CreateByteArrayLiteralNode(typeKeyword, newStartingBackTick, content, endingBackTick)
 }
 
-func (b *ballerinaParser) parseBase16Keyword() build.TransientNode {
+func (b *ballerinaParser) parseBase16Keyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.BASE16_KEYWORD {
 		return b.consume()
@@ -10499,7 +10499,7 @@ func (b *ballerinaParser) parseBase16Keyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseBase64Keyword() build.TransientNode {
+func (b *ballerinaParser) parseBase64Keyword() build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.BASE64_KEYWORD {
 		return b.consume()
@@ -10509,7 +10509,7 @@ func (b *ballerinaParser) parseBase64Keyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseByteArrayContent() build.TransientNode {
+func (b *ballerinaParser) parseByteArrayContent() build.Ref {
 	nextToken := b.peek()
 	items := b.builder.Scratch()
 	for !b.isEndOfBacktickContent(nextToken.Kind()) {
@@ -10522,17 +10522,17 @@ func (b *ballerinaParser) parseByteArrayContent() build.TransientNode {
 	return itemsList
 }
 
-func (b *ballerinaParser) parseXMLFilterExpression(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseXMLFilterExpression(lhsExpr build.Ref) build.Ref {
 	xmlNamePatternChain := b.parseXMLFilterExpressionRhs()
 	return b.builder.CreateXMLFilterExpressionNode(lhsExpr, xmlNamePatternChain)
 }
 
-func (b *ballerinaParser) parseXMLFilterExpressionRhs() build.TransientNode {
+func (b *ballerinaParser) parseXMLFilterExpressionRhs() build.Ref {
 	dotLTToken := b.parseDotLTToken()
 	return b.parseXMLNamePatternChain(dotLTToken)
 }
 
-func (b *ballerinaParser) parseXMLNamePatternChain(startToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseXMLNamePatternChain(startToken build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_XML_NAME_PATTERN)
 	xmlNamePattern := b.parseXMLNamePattern()
 	gtToken := b.parseGTToken()
@@ -10542,14 +10542,14 @@ func (b *ballerinaParser) parseXMLNamePatternChain(startToken build.TransientNod
 	return b.builder.CreateXMLNamePatternChainingNode(startToken, xmlNamePattern, gtToken)
 }
 
-func (b *ballerinaParser) parseXMLStepExtends() build.TransientNode {
+func (b *ballerinaParser) parseXMLStepExtends() build.Ref {
 	nextToken := b.peek()
 	if b.isEndOfXMLStepExtend(nextToken.Kind()) {
 		return b.builder.EmptyList()
 	}
 	xmlStepExtendList := b.builder.Scratch()
 	b.startContext(common.PARSER_RULE_CONTEXT_XML_STEP_EXTENDS)
-	var stepExtension build.TransientNode
+	var stepExtension build.Ref
 	for !b.isEndOfXMLStepExtend(nextToken.Kind()) {
 		if nextToken.Kind() == cst.DOT_TOKEN {
 			stepExtension = b.parseXMLStepMethodCallExtend()
@@ -10567,7 +10567,7 @@ func (b *ballerinaParser) parseXMLStepExtends() build.TransientNode {
 	return xmlStepExtendListList
 }
 
-func (b *ballerinaParser) parseXMLIndexedStepExtend() build.TransientNode {
+func (b *ballerinaParser) parseXMLIndexedStepExtend() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR)
 	openBracket := b.parseOpenBracket()
 	keyExpr := b.parseKeyExpr(true)
@@ -10576,21 +10576,21 @@ func (b *ballerinaParser) parseXMLIndexedStepExtend() build.TransientNode {
 	return b.builder.CreateXMLStepIndexedExtendNode(openBracket, keyExpr, closeBracket)
 }
 
-func (b *ballerinaParser) parseXMLStepMethodCallExtend() build.TransientNode {
+func (b *ballerinaParser) parseXMLStepMethodCallExtend() build.Ref {
 	dotToken := b.parseDotToken()
 	methodName := b.parseMethodName()
 	parenthesizedArgsList := b.parseParenthesizedArgList()
 	return b.builder.CreateXMLStepMethodCallExtendNode(dotToken, methodName, parenthesizedArgsList)
 }
 
-func (b *ballerinaParser) parseMethodName() build.TransientNode {
+func (b *ballerinaParser) parseMethodName() build.Ref {
 	if isSpecialMethodName(b.peek()) {
 		return b.getKeywordAsSimpleNameRef()
 	}
 	return b.builder.CreateSimpleNameReferenceNode(b.parseIdentifier(common.PARSER_RULE_CONTEXT_IDENTIFIER))
 }
 
-func (b *ballerinaParser) parseDotLTToken() build.TransientNode {
+func (b *ballerinaParser) parseDotLTToken() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.DOT_LT_TOKEN {
 		return b.consume()
@@ -10600,15 +10600,15 @@ func (b *ballerinaParser) parseDotLTToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseXMLNamePattern() build.TransientNode {
-	var xmlAtomicNamePatternList []build.TransientNode
+func (b *ballerinaParser) parseXMLNamePattern() build.Ref {
+	var xmlAtomicNamePatternList []build.Ref
 	nextToken := b.peek()
 	if b.isEndOfXMLNamePattern(nextToken.Kind()) {
 		return b.builder.List(xmlAtomicNamePatternList)
 	}
 	xmlAtomicNamePattern := b.parseXMLAtomicNamePattern()
 	xmlAtomicNamePatternList = append(xmlAtomicNamePatternList, xmlAtomicNamePattern)
-	var separator build.TransientNode
+	var separator build.Ref
 	for !b.isEndOfXMLNamePattern(b.peek().Kind()) {
 		separator = b.parseXMLNamePatternSeparator()
 		if !separator.IsPresent() {
@@ -10641,29 +10641,29 @@ func (b *ballerinaParser) isEndOfXMLStepExtend(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseXMLNamePatternSeparator() build.TransientNode {
+func (b *ballerinaParser) parseXMLNamePatternSeparator() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.PIPE_TOKEN:
 		return b.consume()
 	case cst.GT_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_XML_NAME_PATTERN_RHS)
 		return b.parseXMLNamePatternSeparator()
 	}
 }
 
-func (b *ballerinaParser) parseXMLAtomicNamePattern() build.TransientNode {
+func (b *ballerinaParser) parseXMLAtomicNamePattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_XML_ATOMIC_NAME_PATTERN)
 	atomicNamePattern := b.parseXMLAtomicNamePatternBody()
 	b.endContext()
 	return atomicNamePattern
 }
 
-func (b *ballerinaParser) parseXMLAtomicNamePatternBody() build.TransientNode {
+func (b *ballerinaParser) parseXMLAtomicNamePatternBody() build.Ref {
 	token := b.peek()
-	var identifier build.TransientNode
+	var identifier build.Ref
 	switch token.Kind() {
 	case cst.ASTERISK_TOKEN:
 		return b.consume()
@@ -10676,7 +10676,7 @@ func (b *ballerinaParser) parseXMLAtomicNamePatternBody() build.TransientNode {
 	return b.parseXMLAtomicNameIdentifier(identifier)
 }
 
-func (b *ballerinaParser) parseXMLAtomicNameIdentifier(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseXMLAtomicNameIdentifier(identifier build.Ref) build.Ref {
 	token := b.peek()
 	if token.Kind() == cst.COLON_TOKEN {
 		colon := b.consume()
@@ -10689,15 +10689,15 @@ func (b *ballerinaParser) parseXMLAtomicNameIdentifier(identifier build.Transien
 	return b.builder.CreateSimpleNameReferenceNode(identifier)
 }
 
-func (b *ballerinaParser) parseXMLStepExpression(lhsExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseXMLStepExpression(lhsExpr build.Ref) build.Ref {
 	xmlStepStart := b.parseXMLStepStart()
 	xmlStepExtends := b.parseXMLStepExtends()
 	return b.builder.CreateXMLStepExpressionNode(lhsExpr, xmlStepStart, xmlStepExtends)
 }
 
-func (b *ballerinaParser) parseXMLStepStart() build.TransientNode {
+func (b *ballerinaParser) parseXMLStepStart() build.Ref {
 	token := b.peek()
-	var startToken build.TransientNode
+	var startToken build.Ref
 	switch token.Kind() {
 	case cst.SLASH_ASTERISK_TOKEN:
 		return b.consume()
@@ -10711,7 +10711,7 @@ func (b *ballerinaParser) parseXMLStepStart() build.TransientNode {
 	return b.parseXMLNamePatternChain(startToken)
 }
 
-func (b *ballerinaParser) parseSlashLTToken() build.TransientNode {
+func (b *ballerinaParser) parseSlashLTToken() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.SLASH_LT_TOKEN {
 		return b.consume()
@@ -10721,7 +10721,7 @@ func (b *ballerinaParser) parseSlashLTToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseDoubleSlashDoubleAsteriskLTToken() build.TransientNode {
+func (b *ballerinaParser) parseDoubleSlashDoubleAsteriskLTToken() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN {
 		return b.consume()
@@ -10731,7 +10731,7 @@ func (b *ballerinaParser) parseDoubleSlashDoubleAsteriskLTToken() build.Transien
 	}
 }
 
-func (b *ballerinaParser) parseMatchStatement() build.TransientNode {
+func (b *ballerinaParser) parseMatchStatement() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MATCH_STMT)
 	matchKeyword := b.parseMatchKeyword()
 	actionOrExpr := b.parseActionOrExpression()
@@ -10756,7 +10756,7 @@ func (b *ballerinaParser) parseMatchStatement() build.TransientNode {
 		onFailClause)
 }
 
-func (b *ballerinaParser) parseMatchKeyword() build.TransientNode {
+func (b *ballerinaParser) parseMatchKeyword() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.MATCH_KEYWORD {
 		return b.consume()
@@ -10775,7 +10775,7 @@ func (b *ballerinaParser) isEndOfMatchClauses(nextTokenKind cst.SyntaxKind) bool
 	}
 }
 
-func (b *ballerinaParser) parseMatchClause() build.TransientNode {
+func (b *ballerinaParser) parseMatchClause() build.Ref {
 	matchPatterns := b.parseMatchPatternList()
 	matchGuard := b.parseMatchGuard()
 	rightDoubleArrow := b.parseDoubleRightArrow()
@@ -10783,7 +10783,7 @@ func (b *ballerinaParser) parseMatchClause() build.TransientNode {
 	if b.isNodeListEmpty(matchPatterns) {
 		identifier := b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 		constantPattern := b.builder.CreateSimpleNameReferenceNode(identifier)
-		matchPatterns = b.builder.List([]build.TransientNode{constantPattern})
+		matchPatterns = b.builder.List([]build.Ref{constantPattern})
 		errorCode := &common.ERROR_MISSING_MATCH_PATTERN
 		if matchGuard.IsPresent() {
 			matchGuard = b.builder.AddDiagnostic(matchGuard, errorCode)
@@ -10794,7 +10794,7 @@ func (b *ballerinaParser) parseMatchClause() build.TransientNode {
 	return b.builder.CreateMatchClauseNode(matchPatterns, matchGuard, rightDoubleArrow, blockStmt)
 }
 
-func (b *ballerinaParser) parseMatchGuard() build.TransientNode {
+func (b *ballerinaParser) parseMatchGuard() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IF_KEYWORD:
@@ -10805,7 +10805,7 @@ func (b *ballerinaParser) parseMatchGuard() build.TransientNode {
 		b.matchGuard = outerGuard
 		return b.builder.CreateMatchGuardNode(ifKeyword, expr)
 	case cst.RIGHT_DOUBLE_ARROW_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_OPTIONAL_MATCH_GUARD)
 		return b.parseMatchGuard()
@@ -10821,7 +10821,7 @@ type matchGuard struct {
 }
 
 // isMatchGuardEnd tells if arrow, a `=>`, is the one after the match guard and not that of an anonymous function in it.
-func (b *ballerinaParser) isMatchGuardEnd(arrow build.TransientNode) bool {
+func (b *ballerinaParser) isMatchGuardEnd(arrow build.Ref) bool {
 	if b.matchGuard.start < 0 {
 		return false
 	}
@@ -10881,11 +10881,11 @@ func isMappingBody(src string, pos int) bool {
 	}
 }
 
-func (b *ballerinaParser) parseMatchPatternList() build.TransientNode {
+func (b *ballerinaParser) parseMatchPatternList() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MATCH_PATTERN)
 	matchClauses := b.builder.Scratch()
 	for hasPattern := !b.isEndOfMatchPattern(b.peek().Kind()); hasPattern; {
-		var pattern build.TransientNode
+		var pattern build.Ref
 		if len(matchClauses) > 0 && b.isEndOfMatchPattern(b.peek().Kind()) { // after a `|`
 			pattern = b.builder.CreateSimpleNameReferenceNode(b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
 				&common.ERROR_MISSING_MATCH_PATTERN))
@@ -10917,7 +10917,7 @@ func (b *ballerinaParser) isEndOfMatchPattern(nextTokenKind cst.SyntaxKind) bool
 	}
 }
 
-func (b *ballerinaParser) parseMatchPattern() build.TransientNode {
+func (b *ballerinaParser) parseMatchPattern() build.Ref {
 	nextToken := b.peek()
 	if b.isPredeclaredIdentifier(nextToken.Kind()) {
 		typeRefOrConstExpr := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_MATCH_PATTERN)
@@ -10950,27 +10950,27 @@ func (b *ballerinaParser) parseMatchPattern() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseMatchPatternListMemberRhs() build.TransientNode {
+func (b *ballerinaParser) parseMatchPatternListMemberRhs() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.PIPE_TOKEN:
 		return b.parsePipeToken()
 	case cst.IF_KEYWORD, cst.RIGHT_DOUBLE_ARROW_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_MATCH_PATTERN_LIST_MEMBER_RHS)
 		return b.parseMatchPatternListMemberRhs()
 	}
 }
 
-func (b *ballerinaParser) parseVarTypedBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseVarTypedBindingPattern() build.Ref {
 	varKeyword := b.parseVarKeyword()
 	varTypeDesc := b.createBuiltinSimpleNameReference(varKeyword)
 	bindingPattern := b.parseBindingPattern()
 	return b.builder.CreateTypedBindingPatternNode(varTypeDesc, bindingPattern)
 }
 
-func (b *ballerinaParser) parseVarKeyword() build.TransientNode {
+func (b *ballerinaParser) parseVarKeyword() build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.VAR_KEYWORD {
 		return b.consume()
@@ -10980,11 +10980,11 @@ func (b *ballerinaParser) parseVarKeyword() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseListMatchPattern() build.TransientNode {
+func (b *ballerinaParser) parseListMatchPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LIST_MATCH_PATTERN)
 	openBracketToken := b.parseOpenBracket()
-	var matchPatternList []build.TransientNode
-	var listMatchPatternMemberRhs build.TransientNode
+	var matchPatternList []build.Ref
+	var listMatchPatternMemberRhs build.Ref
 	isEndOfFields := false
 	for !b.IsEndOfListMatchPattern() {
 		listMatchPatternMember := b.parseListMatchPatternMember()
@@ -11025,7 +11025,7 @@ func (b *ballerinaParser) IsEndOfListMatchPattern() bool {
 	}
 }
 
-func (b *ballerinaParser) parseListMatchPatternMember() build.TransientNode {
+func (b *ballerinaParser) parseListMatchPatternMember() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.ELLIPSIS_TOKEN:
@@ -11035,7 +11035,7 @@ func (b *ballerinaParser) parseListMatchPatternMember() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRestMatchPattern() build.TransientNode {
+func (b *ballerinaParser) parseRestMatchPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_REST_MATCH_PATTERN)
 	ellipsisToken := b.parseEllipsis()
 	varKeywordToken := b.parseVarKeyword()
@@ -11045,19 +11045,19 @@ func (b *ballerinaParser) parseRestMatchPattern() build.TransientNode {
 	return b.builder.CreateRestMatchPatternNode(ellipsisToken, varKeywordToken, simpleNameReferenceNode)
 }
 
-func (b *ballerinaParser) parseListMatchPatternMemberRhs() build.TransientNode {
+func (b *ballerinaParser) parseListMatchPatternMemberRhs() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACKET_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_LIST_MATCH_PATTERN_MEMBER_RHS)
 		return b.parseListMatchPatternMemberRhs()
 	}
 }
 
-func (b *ballerinaParser) parseMappingMatchPattern() build.TransientNode {
+func (b *ballerinaParser) parseMappingMatchPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_MATCH_PATTERN)
 	openBraceToken := b.parseOpenBrace()
 	fieldMatchPatterns := b.parseFieldMatchPatternList()
@@ -11066,8 +11066,8 @@ func (b *ballerinaParser) parseMappingMatchPattern() build.TransientNode {
 	return b.builder.CreateMappingMatchPatternNode(openBraceToken, fieldMatchPatterns, closeBraceToken)
 }
 
-func (b *ballerinaParser) parseFieldMatchPatternList() build.TransientNode {
-	var fieldMatchPatterns []build.TransientNode
+func (b *ballerinaParser) parseFieldMatchPatternList() build.Ref {
+	var fieldMatchPatterns []build.Ref
 	fieldMatchPatternMember := b.parseFieldMatchPatternMember()
 	if !fieldMatchPatternMember.IsPresent() {
 		return b.builder.EmptyList()
@@ -11080,7 +11080,7 @@ func (b *ballerinaParser) parseFieldMatchPatternList() build.TransientNode {
 	return b.parseFieldMatchPatternListWithPatterns(fieldMatchPatterns)
 }
 
-func (b *ballerinaParser) parseFieldMatchPatternListWithPatterns(fieldMatchPatterns []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFieldMatchPatternListWithPatterns(fieldMatchPatterns []build.Ref) build.Ref {
 	for !b.IsEndOfMappingMatchPattern() {
 		fieldMatchPatternRhs := b.parseFieldMatchPatternRhs()
 		if !fieldMatchPatternRhs.IsPresent() {
@@ -11100,7 +11100,7 @@ func (b *ballerinaParser) parseFieldMatchPatternListWithPatterns(fieldMatchPatte
 	return b.builder.List(fieldMatchPatterns)
 }
 
-func (b *ballerinaParser) createMissingFieldMatchPattern() build.TransientNode {
+func (b *ballerinaParser) createMissingFieldMatchPattern() build.Ref {
 	fieldName := b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 	colon := b.builder.MissingToken(cst.COLON_TOKEN)
 	identifier := b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
@@ -11110,7 +11110,7 @@ func (b *ballerinaParser) createMissingFieldMatchPattern() build.TransientNode {
 	return fieldMatchPatternMember
 }
 
-func (b *ballerinaParser) invalidateExtraFieldMatchPatterns(fieldMatchPatterns []build.TransientNode) {
+func (b *ballerinaParser) invalidateExtraFieldMatchPatterns(fieldMatchPatterns []build.Ref) {
 	for !b.IsEndOfMappingMatchPattern() {
 		fieldMatchPatternRhs := b.parseFieldMatchPatternRhs()
 		if !fieldMatchPatternRhs.IsPresent() {
@@ -11132,7 +11132,7 @@ func (b *ballerinaParser) invalidateExtraFieldMatchPatterns(fieldMatchPatterns [
 	}
 }
 
-func (b *ballerinaParser) parseFieldMatchPatternMember() build.TransientNode {
+func (b *ballerinaParser) parseFieldMatchPatternMember() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
@@ -11140,14 +11140,14 @@ func (b *ballerinaParser) parseFieldMatchPatternMember() build.TransientNode {
 	case cst.ELLIPSIS_TOKEN:
 		return b.parseRestMatchPattern()
 	case cst.CLOSE_BRACE_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_FIELD_MATCH_PATTERNS_START)
 		return b.parseFieldMatchPatternMember()
 	}
 }
 
-func (b *ballerinaParser) ParseFieldMatchPattern() build.TransientNode {
+func (b *ballerinaParser) ParseFieldMatchPattern() build.Ref {
 	fieldNameNode := b.parseVariableName()
 	colonToken := b.parseColon()
 	matchPattern := b.parseMatchPattern()
@@ -11163,19 +11163,19 @@ func (b *ballerinaParser) IsEndOfMappingMatchPattern() bool {
 	}
 }
 
-func (b *ballerinaParser) parseFieldMatchPatternRhs() build.TransientNode {
+func (b *ballerinaParser) parseFieldMatchPatternRhs() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACE_TOKEN, cst.EOF_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_FIELD_MATCH_PATTERN_MEMBER_RHS)
 		return b.parseFieldMatchPatternRhs()
 	}
 }
 
-func (b *ballerinaParser) parseErrorMatchPatternOrConsPattern(typeRefOrConstExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorMatchPatternOrConsPattern(typeRefOrConstExpr build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
@@ -11208,18 +11208,18 @@ func (b *ballerinaParser) isMatchPatternEnd(tokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseErrorMatchPattern() build.TransientNode {
+func (b *ballerinaParser) parseErrorMatchPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ERROR_MATCH_PATTERN)
 	error := b.consume()
 	return b.parseErrorMatchPatternWithErrorKeyword(error)
 }
 
-func (b *ballerinaParser) parseErrorMatchPatternWithErrorKeyword(error build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorMatchPatternWithErrorKeyword(error build.Ref) build.Ref {
 	nextToken := b.peek()
-	var typeRef build.TransientNode
+	var typeRef build.Ref
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
-		typeRef = build.TransientNode{}
+		typeRef = build.Ref{}
 	default:
 		if b.isPredeclaredIdentifier(nextToken.Kind()) {
 			typeRef = b.parseTypeReference()
@@ -11231,7 +11231,7 @@ func (b *ballerinaParser) parseErrorMatchPatternWithErrorKeyword(error build.Tra
 	return b.parseErrorMatchPatternWithErrorKeywordAndTypeRef(error, typeRef)
 }
 
-func (b *ballerinaParser) parseErrorMatchPatternWithErrorKeywordAndTypeRef(error build.TransientNode, typeRef build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorMatchPatternWithErrorKeywordAndTypeRef(error build.Ref, typeRef build.Ref) build.Ref {
 	openParenthesisToken := b.parseOpenParenthesis()
 	argListMatchPatternNode := b.parseErrorArgListMatchPatterns()
 	closeParenthesisToken := b.parseCloseParenthesis()
@@ -11240,8 +11240,8 @@ func (b *ballerinaParser) parseErrorMatchPatternWithErrorKeywordAndTypeRef(error
 		argListMatchPatternNode, closeParenthesisToken)
 }
 
-func (b *ballerinaParser) parseErrorArgListMatchPatterns() build.TransientNode {
-	var argListMatchPatterns []build.TransientNode
+func (b *ballerinaParser) parseErrorArgListMatchPatterns() build.Ref {
+	var argListMatchPatterns []build.Ref
 	if b.isEndOfErrorFieldMatchPatterns() {
 		return b.builder.List(argListMatchPatterns)
 	}
@@ -11303,7 +11303,7 @@ func (b *ballerinaParser) isValidSecondArgMatchPattern(syntaxKind cst.SyntaxKind
 }
 
 // Return modified argListMatchPatterns
-func (b *ballerinaParser) parseErrorFieldMatchPatterns(argListMatchPatterns []build.TransientNode) []build.TransientNode {
+func (b *ballerinaParser) parseErrorFieldMatchPatterns(argListMatchPatterns []build.Ref) []build.Ref {
 	lastValidArgKind := cst.NAMED_ARG_MATCH_PATTERN
 	for !b.isEndOfErrorFieldMatchPatterns() {
 		argEnd := b.parseErrorArgListMatchPatternEnd(common.PARSER_RULE_CONTEXT_ERROR_FIELD_MATCH_PATTERN_RHS)
@@ -11331,19 +11331,19 @@ func (b *ballerinaParser) isEndOfErrorFieldMatchPatterns() bool {
 	return b.isEndOfErrorFieldBindingPatterns()
 }
 
-func (b *ballerinaParser) parseErrorArgListMatchPatternEnd(currentCtx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgListMatchPatternEnd(currentCtx common.ParserRuleContext) build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.consume()
 	case cst.CLOSE_PAREN_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), currentCtx)
 		return b.parseErrorArgListMatchPatternEnd(currentCtx)
 	}
 }
 
-func (b *ballerinaParser) parseErrorArgListMatchPattern(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgListMatchPattern(context common.ParserRuleContext) build.Ref {
 	nextToken := b.peek()
 	if b.isPredeclaredIdentifier(nextToken.Kind()) {
 		return b.parseNamedArgOrSimpleMatchPattern()
@@ -11379,7 +11379,7 @@ func (b *ballerinaParser) parseErrorArgListMatchPattern(context common.ParserRul
 	}
 }
 
-func (b *ballerinaParser) parseNamedArgOrSimpleMatchPattern() build.TransientNode {
+func (b *ballerinaParser) parseNamedArgOrSimpleMatchPattern() build.Ref {
 	constRefExpr := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_MATCH_PATTERN)
 	if (constRefExpr.Kind() == cst.QUALIFIED_NAME_REFERENCE) || (b.peek().Kind() != cst.EQUAL_TOKEN) {
 		return constRefExpr
@@ -11387,12 +11387,12 @@ func (b *ballerinaParser) parseNamedArgOrSimpleMatchPattern() build.TransientNod
 	simpleNameNode, ok := constRefExpr, cst.TypeOf(constRefExpr.Kind()) == cst.TypeSimpleNameReferenceNode
 	if !ok {
 		b.internalError("parseNamedArgOrSimpleMatchPattern: expected STSimpleNameReferenceNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	return b.parseNamedArgMatchPattern(b.builder.SimpleNameReferenceName(simpleNameNode))
 }
 
-func (b *ballerinaParser) parseNamedArgMatchPattern(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseNamedArgMatchPattern(identifier build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_NAMED_ARG_MATCH_PATTERN)
 	equalToken := b.parseAssignOp()
 	matchPattern := b.parseMatchPattern()
@@ -11413,8 +11413,8 @@ func (b *ballerinaParser) validateErrorFieldMatchPatternOrder(prevArgKind cst.Sy
 	}
 }
 
-func (b *ballerinaParser) parseMarkdownDocumentation() build.TransientNode {
-	markdownDocLineList := make([]build.TransientNode, 0)
+func (b *ballerinaParser) parseMarkdownDocumentation() build.Ref {
+	markdownDocLineList := make([]build.Ref, 0)
 	nextToken := b.peek()
 	for nextToken.Kind() == cst.DOCUMENTATION_STRING {
 		documentationString := b.consume()
@@ -11426,7 +11426,7 @@ func (b *ballerinaParser) parseMarkdownDocumentation() build.TransientNode {
 	return b.builder.CreateMarkdownDocumentationNode(markdownDocLines)
 }
 
-func (b *ballerinaParser) parseDocumentationString(documentationStringToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseDocumentationString(documentationStringToken build.Ref) build.Ref {
 	if b.documentationParser == nil {
 		dl := newDocumentationLexer(b.tokenReader.ctx, b.tokenReader.fileName, b.builder)
 		b.documentationLexer = dl
@@ -11438,7 +11438,7 @@ func (b *ballerinaParser) parseDocumentationString(documentationStringToken buil
 	return b.documentationParser.Parse()
 }
 
-func (b *ballerinaParser) appendParsedDocumentationLines(markdownDocLineList []build.TransientNode, parsedDocLines build.TransientNode) []build.TransientNode {
+func (b *ballerinaParser) appendParsedDocumentationLines(markdownDocLineList []build.Ref, parsedDocLines build.Ref) []build.Ref {
 	bucketCount := b.builder.ListLen(parsedDocLines)
 	for i := range bucketCount {
 		markdownDocLine := b.builder.ListAt(parsedDocLines, i)
@@ -11447,13 +11447,13 @@ func (b *ballerinaParser) appendParsedDocumentationLines(markdownDocLineList []b
 	return markdownDocLineList
 }
 
-func (b *ballerinaParser) parseStmtStartsWithTypeOrExpr(annots build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStmtStartsWithTypeOrExpr(annots build.Ref, qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
 	typeOrExpr := b.parseTypedBindingPatternOrExprWithQualifiers(qualifiers, true)
 	return b.parseStmtStartsWithTypedBPOrExprRhs(annots, typeOrExpr)
 }
 
-func (b *ballerinaParser) parseStmtStartsWithTypedBPOrExprRhs(annots build.TransientNode, typedBindingPatternOrExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStmtStartsWithTypedBPOrExprRhs(annots build.Ref, typedBindingPatternOrExpr build.Ref) build.Ref {
 	if typedBindingPatternOrExpr.Kind() == cst.TYPED_BINDING_PATTERN {
 		b.switchContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 		res, _ := b.parseVarDeclRhs(annots, typedBindingPatternOrExpr)
@@ -11464,15 +11464,15 @@ func (b *ballerinaParser) parseStmtStartsWithTypedBPOrExprRhs(annots build.Trans
 	return b.parseStatementStartWithExprRhs(expr)
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternOrExpr(allowAssignment bool) build.TransientNode {
-	typeDescQualifiers := make([]build.TransientNode, 0)
+func (b *ballerinaParser) parseTypedBindingPatternOrExpr(allowAssignment bool) build.Ref {
+	typeDescQualifiers := make([]build.Ref, 0)
 	return b.parseTypedBindingPatternOrExprWithQualifiers(typeDescQualifiers, allowAssignment)
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternOrExprWithQualifiers(qualifiers []build.TransientNode, allowAssignment bool) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternOrExprWithQualifiers(qualifiers []build.Ref, allowAssignment bool) build.Ref {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
 	nextToken := b.peek()
-	var typeOrExpr build.TransientNode
+	var typeOrExpr build.Ref
 	if b.isPredeclaredIdentifier(nextToken.Kind()) {
 		b.reportInvalidQualifierList(qualifiers)
 		typeOrExpr = b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_TYPE_NAME_OR_VAR_NAME)
@@ -11508,7 +11508,7 @@ func (b *ballerinaParser) parseTypedBindingPatternOrExprWithQualifiers(qualifier
 	}
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternOrExprRhs(typeOrExpr build.TransientNode, allowAssignment bool) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternOrExprRhs(typeOrExpr build.Ref, allowAssignment bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.PIPE_TOKEN, cst.BITWISE_AND_TOKEN:
@@ -11569,7 +11569,7 @@ func (b *ballerinaParser) parseTypedBindingPatternOrExprRhs(typeOrExpr build.Tra
 	}
 }
 
-func (b *ballerinaParser) createCaptureBPWithMissingVarName(lhsType build.TransientNode, separatorToken build.TransientNode, rhsType build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createCaptureBPWithMissingVarName(lhsType build.Ref, separatorToken build.Ref, rhsType build.Ref) build.Ref {
 	lhsType = b.getTypeDescFromExpr(lhsType)
 	rhsType = b.getTypeDescFromExpr(rhsType)
 	newTypeDesc := b.mergeTypes(lhsType, separatorToken, rhsType)
@@ -11578,12 +11578,12 @@ func (b *ballerinaParser) createCaptureBPWithMissingVarName(lhsType build.Transi
 	return b.builder.CreateTypedBindingPatternNode(newTypeDesc, captureBP)
 }
 
-func (b *ballerinaParser) parseTypeBindingPatternStartsWithAmbiguousNode(typeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTypeBindingPatternStartsWithAmbiguousNode(typeDesc build.Ref) build.Ref {
 	typeDesc = b.parseComplexTypeDescriptor(typeDesc, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN, true)
 	return b.parseTypedBindingPatternTypeRhs(typeDesc, common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 }
 
-func (b *ballerinaParser) parseTypedBPOrExprStartsWithOpenParenthesis() build.TransientNode {
+func (b *ballerinaParser) parseTypedBPOrExprStartsWithOpenParenthesis() build.Ref {
 	exprOrTypeDesc := b.parseTypedDescOrExprStartsWithOpenParenthesis()
 	if b.isDefiniteTypeDesc(exprOrTypeDesc.Kind()) {
 		return b.parseTypeBindingPatternStartsWithAmbiguousNode(exprOrTypeDesc)
@@ -11606,7 +11606,7 @@ func (b *ballerinaParser) isDefiniteAction(kind cst.SyntaxKind) bool {
 	return ((kind.CompareTo(cst.REMOTE_METHOD_CALL_ACTION) >= 0) && (kind.CompareTo(cst.CLIENT_RESOURCE_ACCESS_ACTION) <= 0))
 }
 
-func (b *ballerinaParser) parseTypedDescOrExprStartsWithOpenParenthesis() build.TransientNode {
+func (b *ballerinaParser) parseTypedDescOrExprStartsWithOpenParenthesis() build.Ref {
 	openParen := b.parseOpenParenthesis()
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.CLOSE_PAREN_TOKEN {
@@ -11630,14 +11630,14 @@ func (b *ballerinaParser) parseTypedDescOrExprStartsWithOpenParenthesis() build.
 	return b.builder.CreateParenthesisedTypeDescriptorNode(openParen, typeDescNode, closeParen)
 }
 
-func (b *ballerinaParser) parseTypeDescOrExpr() build.TransientNode {
+func (b *ballerinaParser) parseTypeDescOrExpr() build.Ref {
 	return b.parseTypeDescOrExprWithQualifiers(nil)
 }
 
-func (b *ballerinaParser) parseTypeDescOrExprWithQualifiers(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescOrExprWithQualifiers(qualifiers []build.Ref) build.Ref {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
 	nextToken := b.peek()
-	var typeOrExpr build.TransientNode
+	var typeOrExpr build.Ref
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
 		b.reportInvalidQualifierList(qualifiers)
@@ -11688,7 +11688,7 @@ func (b *ballerinaParser) isExpression(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseTypeOrExprStartWithEmptyParenthesis(openParen build.TransientNode, closeParen build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTypeOrExprStartWithEmptyParenthesis(openParen build.Ref, closeParen build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.RIGHT_DOUBLE_ARROW_TOKEN:
@@ -11700,7 +11700,7 @@ func (b *ballerinaParser) parseTypeOrExprStartWithEmptyParenthesis(openParen bui
 	}
 }
 
-func (b *ballerinaParser) parseAnonFuncExprOrTypedBPWithFuncType(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnonFuncExprOrTypedBPWithFuncType(qualifiers []build.Ref) build.Ref {
 	exprOrTypeDesc := b.parseAnonFuncExprOrFuncTypeDesc(qualifiers)
 	if b.isAction(exprOrTypeDesc) || b.isExpression(exprOrTypeDesc.Kind()) {
 		return exprOrTypeDesc
@@ -11708,11 +11708,11 @@ func (b *ballerinaParser) parseAnonFuncExprOrTypedBPWithFuncType(qualifiers []bu
 	return b.parseTypedBindingPatternTypeRhs(exprOrTypeDesc, common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 }
 
-func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDesc(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDesc(qualifiers []build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC_OR_ANON_FUNC)
-	var qualifierList build.TransientNode
+	var qualifierList build.Ref
 	functionKeyword := b.parseFunctionKeyword()
-	var funcSignature build.TransientNode
+	var funcSignature build.Ref
 	if b.peek().Kind() == cst.OPEN_PAREN_TOKEN {
 		funcSignature = b.parseFuncSignature(true)
 		nodes := b.createFuncTypeQualNodeList(qualifiers, functionKeyword, true)
@@ -11722,7 +11722,7 @@ func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDesc(qualifiers []build.Tra
 		return b.parseAnonFuncExprOrFuncTypeDescWithComponents(qualifierList, functionKeyword, funcSignature)
 	}
 	b.endContext()
-	funcSignature = build.TransientNode{}
+	funcSignature = build.Ref{}
 	nodes := b.createFuncTypeQualNodeList(qualifiers, functionKeyword, false)
 	qualifierList = nodes[0]
 	functionKeyword = nodes[1]
@@ -11735,7 +11735,7 @@ func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDesc(qualifiers []build.Tra
 	return b.parseComplexTypeDescriptor(funcTypeDesc, common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TUPLE, false)
 }
 
-func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDescWithComponents(qualifierList build.TransientNode, functionKeyword build.TransientNode, funcSignature build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDescWithComponents(qualifierList build.Ref, functionKeyword build.Ref, funcSignature build.Ref) build.Ref {
 	currentCtx := b.getCurrentContext()
 	switch b.peek().Kind() {
 	case cst.OPEN_BRACE_TOKEN, cst.RIGHT_DOUBLE_ARROW_TOKEN:
@@ -11746,7 +11746,7 @@ func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDescWithComponents(qualifie
 		funcSignatureNode, ok := funcSignature, cst.TypeOf(funcSignature.Kind()) == cst.TypeFunctionSignatureNode
 		if !ok {
 			b.internalError("parseAnonFuncExprOrFuncTypeDescWithComponents: expected STFunctionSignatureNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		funcSignature = b.validateAndGetFuncParams(funcSignatureNode)
 		funcBody := b.parseAnonFuncBody(false)
@@ -11768,9 +11768,9 @@ func (b *ballerinaParser) parseAnonFuncExprOrFuncTypeDescWithComponents(qualifie
 	}
 }
 
-func (b *ballerinaParser) parseTypeDescOrExprRhs(typeOrExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTypeDescOrExprRhs(typeOrExpr build.Ref) build.Ref {
 	nextToken := b.peek()
-	var typeDesc build.TransientNode
+	var typeDesc build.Ref
 	switch nextToken.Kind() {
 	case cst.PIPE_TOKEN,
 		cst.BITWISE_AND_TOKEN:
@@ -11815,7 +11815,7 @@ func (b *ballerinaParser) parseTypeDescOrExprRhs(typeOrExpr build.TransientNode)
 	}
 }
 
-func (b *ballerinaParser) isAmbiguous(node build.TransientNode) bool {
+func (b *ballerinaParser) isAmbiguous(node build.Ref) bool {
 	switch node.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE,
 		cst.QUALIFIED_NAME_REFERENCE,
@@ -11854,7 +11854,7 @@ func (b *ballerinaParser) isAmbiguous(node build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) isAllBasicLiterals(node build.TransientNode) bool {
+func (b *ballerinaParser) isAllBasicLiterals(node build.Ref) bool {
 	switch node.Kind() {
 	case cst.NIL_LITERAL, cst.NULL_LITERAL, cst.NUMERIC_LITERAL, cst.STRING_LITERAL, cst.BOOLEAN_LITERAL:
 		return true
@@ -11887,7 +11887,7 @@ func (b *ballerinaParser) isAllBasicLiterals(node build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) isNumericLiteral(node build.TransientNode) bool {
+func (b *ballerinaParser) isNumericLiteral(node build.Ref) bool {
 	switch node.Kind() {
 	case cst.NUMERIC_LITERAL:
 		return true
@@ -11896,7 +11896,7 @@ func (b *ballerinaParser) isNumericLiteral(node build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) parseBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseBindingPattern() build.Ref {
 	switch b.peek().Kind() {
 	case cst.OPEN_BRACKET_TOKEN:
 		return b.parseListBindingPattern()
@@ -11912,7 +11912,7 @@ func (b *ballerinaParser) parseBindingPattern() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseBindingPatternStartsWithIdentifier() build.TransientNode {
+func (b *ballerinaParser) parseBindingPatternStartsWithIdentifier() build.Ref {
 	argNameOrBindingPattern := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_BINDING_PATTERN_STARTING_IDENTIFIER)
 	secondToken := b.peek()
 	if secondToken.Kind() == cst.OPEN_PAREN_TOKEN {
@@ -11922,7 +11922,7 @@ func (b *ballerinaParser) parseBindingPatternStartsWithIdentifier() build.Transi
 		return b.parseErrorBindingPatternWithTypeRef(error, argNameOrBindingPattern)
 	}
 	if argNameOrBindingPattern.Kind() != cst.SIMPLE_NAME_REFERENCE {
-		var identifier build.TransientNode
+		var identifier build.Ref
 		identifier = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 		identifier = b.builder.WithLeadingSkipped(identifier, argNameOrBindingPattern,
 			&common.ERROR_FIELD_BP_INSIDE_LIST_BP)
@@ -11931,13 +11931,13 @@ func (b *ballerinaParser) parseBindingPatternStartsWithIdentifier() build.Transi
 	simpleNameNode, ok := argNameOrBindingPattern, cst.TypeOf(argNameOrBindingPattern.Kind()) == cst.TypeSimpleNameReferenceNode
 	if !ok {
 		b.internalError("parseBindingPatternStartsWithIdentifier: expected STSimpleNameReferenceNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	return b.createCaptureOrWildcardBP(b.builder.SimpleNameReferenceName(simpleNameNode))
 }
 
-func (b *ballerinaParser) createCaptureOrWildcardBP(varName build.TransientNode) build.TransientNode {
-	var bindingPattern build.TransientNode
+func (b *ballerinaParser) createCaptureOrWildcardBP(varName build.Ref) build.Ref {
+	var bindingPattern build.Ref
 	if b.isWildcardBP(varName) {
 		bindingPattern = b.getWildcardBindingPattern(varName)
 	} else {
@@ -11946,7 +11946,7 @@ func (b *ballerinaParser) createCaptureOrWildcardBP(varName build.TransientNode)
 	return bindingPattern
 }
 
-func (b *ballerinaParser) parseListBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseListBindingPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN)
 	openBracket := b.parseOpenBracket()
 	listBindingPattern, _ := b.parseListBindingPatternWithOpenBracket(openBracket, nil)
@@ -11954,7 +11954,7 @@ func (b *ballerinaParser) parseListBindingPattern() build.TransientNode {
 	return listBindingPattern
 }
 
-func (b *ballerinaParser) parseListBindingPatternWithOpenBracket(openBracket build.TransientNode, bindingPatternsList []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseListBindingPatternWithOpenBracket(openBracket build.Ref, bindingPatternsList []build.Ref) (build.Ref, []build.Ref) {
 	if b.isEndOfListBindingPattern(b.peek().Kind()) && len(bindingPatternsList) == 0 {
 		closeBracket := b.parseCloseBracket()
 		bindingPatternsNode := b.builder.List(bindingPatternsList)
@@ -11966,10 +11966,10 @@ func (b *ballerinaParser) parseListBindingPatternWithOpenBracket(openBracket bui
 	return listBindingPattern, bindingPatternsList
 }
 
-func (b *ballerinaParser) parseListBindingPatternWithFirstMember(openBracket build.TransientNode, firstMember build.TransientNode, bindingPatterns []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseListBindingPatternWithFirstMember(openBracket build.Ref, firstMember build.Ref, bindingPatterns []build.Ref) (build.Ref, []build.Ref) {
 	member := firstMember
 	token := b.peek()
-	var listBindingPatternRhs build.TransientNode
+	var listBindingPatternRhs build.Ref
 	for (!b.isEndOfListBindingPattern(token.Kind())) && (member.Kind() != cst.REST_BINDING_PATTERN) {
 		listBindingPatternRhs = b.parseListBindingPatternMemberRhs()
 		if !listBindingPatternRhs.IsPresent() {
@@ -11985,12 +11985,12 @@ func (b *ballerinaParser) parseListBindingPatternWithFirstMember(openBracket bui
 	return b.builder.CreateListBindingPatternNode(openBracket, bindingPatternsNode, closeBracket), bindingPatterns
 }
 
-func (b *ballerinaParser) parseListBindingPatternMemberRhs() build.TransientNode {
+func (b *ballerinaParser) parseListBindingPatternMemberRhs() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN_MEMBER_END)
 		return b.parseListBindingPatternMemberRhs()
@@ -12006,7 +12006,7 @@ func (b *ballerinaParser) isEndOfListBindingPattern(nextTokenKind cst.SyntaxKind
 	}
 }
 
-func (b *ballerinaParser) parseListBindingPatternMember() build.TransientNode {
+func (b *ballerinaParser) parseListBindingPatternMember() build.Ref {
 	switch b.peek().Kind() {
 	case cst.ELLIPSIS_TOKEN:
 		return b.parseRestBindingPattern()
@@ -12021,7 +12021,7 @@ func (b *ballerinaParser) parseListBindingPatternMember() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseRestBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseRestBindingPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_REST_BINDING_PATTERN)
 	ellipsis := b.parseEllipsis()
 	varName := b.parseVariableName()
@@ -12030,18 +12030,18 @@ func (b *ballerinaParser) parseRestBindingPattern() build.TransientNode {
 	return b.builder.CreateRestBindingPatternNode(ellipsis, simpleNameReferenceNode)
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternWithContext(context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternWithContext(context common.ParserRuleContext) build.Ref {
 	return b.parseTypedBindingPatternInner(nil, context)
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternInner(qualifiers []build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternInner(qualifiers []build.Ref, context common.ParserRuleContext) build.Ref {
 	typeDesc := b.parseTypeDescriptorWithinContext(qualifiers,
 		common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN, true, typePrecedenceDefault)
 	typeBindingPattern := b.parseTypedBindingPatternTypeRhs(typeDesc, context)
 	return typeBindingPattern
 }
 
-func (b *ballerinaParser) parseMappingBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN)
 	openBrace := b.parseOpenBrace()
 	token := b.peek()
@@ -12051,7 +12051,7 @@ func (b *ballerinaParser) parseMappingBindingPattern() build.TransientNode {
 		b.endContext()
 		return b.builder.CreateMappingBindingPatternNode(openBrace, bindingPatternsNode, closeBrace)
 	}
-	var bindingPatterns []build.TransientNode
+	var bindingPatterns []build.Ref
 	prevMember := b.parseMappingBindingPatternMember()
 	if prevMember.Kind() != cst.REST_BINDING_PATTERN {
 		bindingPatterns = append(bindingPatterns, prevMember)
@@ -12060,9 +12060,9 @@ func (b *ballerinaParser) parseMappingBindingPattern() build.TransientNode {
 	return res
 }
 
-func (b *ballerinaParser) parseMappingBindingPatternInner(openBrace build.TransientNode, bindingPatterns []build.TransientNode, prevMember build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseMappingBindingPatternInner(openBrace build.Ref, bindingPatterns []build.Ref, prevMember build.Ref) (build.Ref, []build.Ref) {
 	token := b.peek()
-	var mappingBindingPatternRhs build.TransientNode
+	var mappingBindingPatternRhs build.Ref
 	for (!b.isEndOfMappingBindingPattern(token.Kind())) && (prevMember.Kind() != cst.REST_BINDING_PATTERN) {
 		mappingBindingPatternRhs = b.parseMappingBindingPatternEnd()
 		if !mappingBindingPatternRhs.IsPresent() {
@@ -12085,7 +12085,7 @@ func (b *ballerinaParser) parseMappingBindingPatternInner(openBrace build.Transi
 	return b.builder.CreateMappingBindingPatternNode(openBrace, bindingPatternsNode, closeBrace), bindingPatterns
 }
 
-func (b *ballerinaParser) parseMappingBindingPatternMember() build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPatternMember() build.Ref {
 	token := b.peek()
 	switch token.Kind() {
 	case cst.ELLIPSIS_TOKEN:
@@ -12095,20 +12095,20 @@ func (b *ballerinaParser) parseMappingBindingPatternMember() build.TransientNode
 	}
 }
 
-func (b *ballerinaParser) parseMappingBindingPatternEnd() build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPatternEnd() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACE_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN_END)
 		return b.parseMappingBindingPatternEnd()
 	}
 }
 
-func (b *ballerinaParser) parseFieldBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseFieldBindingPattern() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
@@ -12121,7 +12121,7 @@ func (b *ballerinaParser) parseFieldBindingPattern() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) parseFieldBindingPatternWithName(simpleNameReference build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseFieldBindingPatternWithName(simpleNameReference build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACE_TOKEN:
@@ -12140,7 +12140,7 @@ func (b *ballerinaParser) isEndOfMappingBindingPattern(nextTokenKind cst.SyntaxK
 	return ((nextTokenKind == cst.CLOSE_BRACE_TOKEN) || b.isEndOfModuleLevelNode())
 }
 
-func (b *ballerinaParser) parseErrorTypeDescOrErrorBP(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorTypeDescOrErrorBP(annots build.Ref) build.Ref {
 	nextNextToken := b.peekN(2)
 	switch nextNextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
@@ -12158,28 +12158,28 @@ func (b *ballerinaParser) parseErrorTypeDescOrErrorBP(annots build.TransientNode
 	}
 }
 
-func (b *ballerinaParser) parseAsErrorBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseAsErrorBindingPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT)
 	return b.parseAssignmentStmtRhs(b.parseErrorBindingPattern())
 }
 
-func (b *ballerinaParser) parseAsErrorTypeDesc(annots build.TransientNode) build.TransientNode {
-	finalKeyword := build.TransientNode{}
+func (b *ballerinaParser) parseAsErrorTypeDesc(annots build.Ref) build.Ref {
+	finalKeyword := build.Ref{}
 	return b.parseVariableDecl(b.getAnnotations(annots), finalKeyword)
 }
 
-func (b *ballerinaParser) parseErrorBindingPattern() build.TransientNode {
+func (b *ballerinaParser) parseErrorBindingPattern() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ERROR_BINDING_PATTERN)
 	error := b.parseErrorKeyword()
 	return b.parseErrorBindingPatternWithKeyword(error)
 }
 
-func (b *ballerinaParser) parseErrorBindingPatternWithKeyword(error build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorBindingPatternWithKeyword(error build.Ref) build.Ref {
 	nextToken := b.peek()
-	var typeRef build.TransientNode
+	var typeRef build.Ref
 	switch nextToken.Kind() {
 	case cst.OPEN_PAREN_TOKEN:
-		typeRef = build.TransientNode{}
+		typeRef = build.Ref{}
 	default:
 		if b.isPredeclaredIdentifier(nextToken.Kind()) {
 			typeRef = b.parseTypeReference()
@@ -12191,7 +12191,7 @@ func (b *ballerinaParser) parseErrorBindingPatternWithKeyword(error build.Transi
 	return b.parseErrorBindingPatternWithTypeRef(error, typeRef)
 }
 
-func (b *ballerinaParser) parseErrorBindingPatternWithTypeRef(error build.TransientNode, typeRef build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorBindingPatternWithTypeRef(error build.Ref, typeRef build.Ref) build.Ref {
 	openParenthesis := b.parseOpenParenthesis()
 	argListBindingPatterns := b.parseErrorArgListBindingPatterns()
 	closeParenthesis := b.parseCloseParenthesis()
@@ -12200,15 +12200,15 @@ func (b *ballerinaParser) parseErrorBindingPatternWithTypeRef(error build.Transi
 		argListBindingPatterns, closeParenthesis)
 }
 
-func (b *ballerinaParser) parseErrorArgListBindingPatterns() build.TransientNode {
-	var argListBindingPatterns []build.TransientNode
+func (b *ballerinaParser) parseErrorArgListBindingPatterns() build.Ref {
+	var argListBindingPatterns []build.Ref
 	if b.isEndOfErrorFieldBindingPatterns() {
 		return b.builder.List(argListBindingPatterns)
 	}
 	return b.parseErrorArgListBindingPatternsWithList(argListBindingPatterns)
 }
 
-func (b *ballerinaParser) parseErrorArgListBindingPatternsWithList(argListBindingPatterns []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgListBindingPatternsWithList(argListBindingPatterns []build.Ref) build.Ref {
 	firstArg := b.parseErrorArgListBindingPattern(common.PARSER_RULE_CONTEXT_ERROR_ARG_LIST_BINDING_PATTERN_START, true)
 	if !firstArg.IsPresent() {
 		return b.builder.List(argListBindingPatterns)
@@ -12236,7 +12236,7 @@ func (b *ballerinaParser) parseErrorArgListBindingPatternsWithList(argListBindin
 	}
 }
 
-func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsg(argListBindingPatterns []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsg(argListBindingPatterns []build.Ref) build.Ref {
 	argEnd := b.parseErrorArgsBindingPatternEnd(common.PARSER_RULE_CONTEXT_ERROR_MESSAGE_BINDING_PATTERN_END)
 	if !argEnd.IsPresent() {
 		// null marks the end of args
@@ -12245,7 +12245,7 @@ func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsg(argListBindingPatte
 	secondArg := b.parseErrorArgListBindingPattern(common.PARSER_RULE_CONTEXT_ERROR_MESSAGE_BINDING_PATTERN_RHS, false)
 	if !secondArg.IsPresent() { // depending on the recovery context we will not get null here
 		b.internalError("assertion failed")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	switch secondArg.Kind() {
 	case cst.CAPTURE_BINDING_PATTERN, cst.WILDCARD_BINDING_PATTERN, cst.ERROR_BINDING_PATTERN, cst.REST_BINDING_PATTERN, cst.NAMED_ARG_BINDING_PATTERN:
@@ -12262,7 +12262,7 @@ func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsg(argListBindingPatte
 	}
 }
 
-func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsgAndCause(argListBindingPatterns []build.TransientNode, lastValidArgKind cst.SyntaxKind) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsgAndCause(argListBindingPatterns []build.Ref, lastValidArgKind cst.SyntaxKind) build.Ref {
 	for !b.isEndOfErrorFieldBindingPatterns() {
 		argEnd := b.parseErrorArgsBindingPatternEnd(common.PARSER_RULE_CONTEXT_ERROR_FIELD_BINDING_PATTERN_END)
 		if !argEnd.IsPresent() {
@@ -12272,7 +12272,7 @@ func (b *ballerinaParser) parseErrorArgListBPWithoutErrorMsgAndCause(argListBind
 		currentArg := b.parseErrorArgListBindingPattern(common.PARSER_RULE_CONTEXT_ERROR_FIELD_BINDING_PATTERN, false)
 		if !currentArg.IsPresent() { // depending on the recovery context we will not get null here
 			b.internalError("assertion failed")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		errorCode := b.validateErrorFieldBindingPatternOrder(lastValidArgKind, currentArg.Kind())
 		// The comma carries the diagnostic when the argument after it is missing, as in `error(m, ...r,)`, since a
@@ -12306,19 +12306,19 @@ func (b *ballerinaParser) isEndOfErrorFieldBindingPatterns() bool {
 	}
 }
 
-func (b *ballerinaParser) parseErrorArgsBindingPatternEnd(currentCtx common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgsBindingPatternEnd(currentCtx common.ParserRuleContext) build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_PAREN_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), currentCtx)
 		return b.parseErrorArgsBindingPatternEnd(currentCtx)
 	}
 }
 
-func (b *ballerinaParser) parseErrorArgListBindingPattern(context common.ParserRuleContext, isFirstArg bool) build.TransientNode {
+func (b *ballerinaParser) parseErrorArgListBindingPattern(context common.ParserRuleContext, isFirstArg bool) build.Ref {
 	switch b.peek().Kind() {
 	case cst.ELLIPSIS_TOKEN:
 		return b.parseRestBindingPattern()
@@ -12329,7 +12329,7 @@ func (b *ballerinaParser) parseErrorArgListBindingPattern(context common.ParserR
 		return b.parseBindingPattern()
 	case cst.CLOSE_PAREN_TOKEN:
 		if isFirstArg {
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		fallthrough
 	default:
@@ -12338,7 +12338,7 @@ func (b *ballerinaParser) parseErrorArgListBindingPattern(context common.ParserR
 	}
 }
 
-func (b *ballerinaParser) parseNamedOrSimpleArgBindingPattern(argNameOrSimpleBindingPattern build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseNamedOrSimpleArgBindingPattern(argNameOrSimpleBindingPattern build.Ref) build.Ref {
 	secondToken := b.peek()
 	switch secondToken.Kind() {
 	case cst.EQUAL_TOKEN:
@@ -12366,11 +12366,11 @@ func (b *ballerinaParser) validateErrorFieldBindingPatternOrder(prevArgKind cst.
 	}
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternTypeRhs(typeDesc build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternTypeRhs(typeDesc build.Ref, context common.ParserRuleContext) build.Ref {
 	return b.parseTypedBindingPatternTypeRhsWithRoot(typeDesc, context, true)
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternTypeRhsWithRoot(typeDesc build.TransientNode, context common.ParserRuleContext, isRoot bool) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternTypeRhsWithRoot(typeDesc build.Ref, context common.ParserRuleContext, isRoot bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN, cst.OPEN_BRACE_TOKEN, cst.ERROR_KEYWORD:
@@ -12380,7 +12380,7 @@ func (b *ballerinaParser) parseTypedBindingPatternTypeRhsWithRoot(typeDesc build
 		typedBindingPattern := b.parseTypedBindingPatternOrMemberAccess(typeDesc, true, true, context)
 		if typedBindingPattern.Kind() != cst.TYPED_BINDING_PATTERN {
 			b.internalError("assertion failed")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		return typedBindingPattern
 	case cst.CLOSE_PAREN_TOKEN, cst.COMMA_TOKEN, cst.CLOSE_BRACKET_TOKEN, cst.CLOSE_BRACE_TOKEN:
@@ -12394,11 +12394,11 @@ func (b *ballerinaParser) parseTypedBindingPatternTypeRhsWithRoot(typeDesc build
 	}
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccess(typeDescOrExpr build.TransientNode, isTypedBindingPattern bool, allowAssignment bool, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccess(typeDescOrExpr build.Ref, isTypedBindingPattern bool, allowAssignment bool, context common.ParserRuleContext) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_BRACKETED_LIST)
 	openBracket := b.parseOpenBracket()
 	if b.isBracketedListEnd(b.peek().Kind()) {
-		return b.parseAsArrayTypeDesc(typeDescOrExpr, openBracket, build.TransientNode{}, context)
+		return b.parseAsArrayTypeDesc(typeDescOrExpr, openBracket, build.Ref{}, context)
 	}
 	member := b.parseBracketedListMember(isTypedBindingPattern)
 	currentNodeType := b.getBracketedListNodeType(member, isTypedBindingPattern)
@@ -12419,7 +12419,7 @@ func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccess(typeDescOrExpr 
 	default:
 		memberEnd := b.parseBracketedListMemberEnd()
 		if memberEnd.IsPresent() {
-			var memberList []build.TransientNode
+			var memberList []build.Ref
 			memberList = append(memberList, b.getBindingPattern(member, true))
 			memberList = append(memberList, memberEnd)
 			bindingPattern, _ := b.parseAsListBindingPattern(openBracket, memberList)
@@ -12433,11 +12433,11 @@ func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccess(typeDescOrExpr 
 		isTypedBindingPattern, allowAssignment, context)
 }
 
-func (b *ballerinaParser) parseAsMemberAccessExpr(typeNameOrExpr build.TransientNode, openBracket build.TransientNode, member build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAsMemberAccessExpr(typeNameOrExpr build.Ref, openBracket build.Ref, member build.Ref) build.Ref {
 	member = b.parseExpressionRhs(member, false, true)
 	closeBracket := b.parseCloseBracket()
 	b.endContext()
-	keyExpr := b.builder.List([]build.TransientNode{member})
+	keyExpr := b.builder.List([]build.Ref{member})
 	memberAccessExpr := b.builder.CreateIndexedExpressionNode(typeNameOrExpr, openBracket, keyExpr, closeBracket)
 	return b.parseExpressionRhs(memberAccessExpr, false, false)
 }
@@ -12451,14 +12451,14 @@ func (b *ballerinaParser) isBracketedListEnd(nextTokenKind cst.SyntaxKind) bool 
 	}
 }
 
-func (b *ballerinaParser) parseBracketedListMember(isTypedBindingPattern bool) build.TransientNode {
+func (b *ballerinaParser) parseBracketedListMember(isTypedBindingPattern bool) build.Ref {
 	nextToken := b.peek()
 
 	switch nextToken.Kind() {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN, cst.HEX_INTEGER_LITERAL_TOKEN, cst.ASTERISK_TOKEN, cst.STRING_LITERAL_TOKEN:
 		return b.parseBasicLiteral()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	case cst.OPEN_BRACE_TOKEN, cst.ERROR_KEYWORD, cst.ELLIPSIS_TOKEN, cst.OPEN_BRACKET_TOKEN:
 		return b.parseStatementStartBracketedListMember()
 	case cst.IDENTIFIER_TOKEN:
@@ -12487,7 +12487,7 @@ func (b *ballerinaParser) parseBracketedListMember(isTypedBindingPattern bool) b
 	return expr
 }
 
-func (b *ballerinaParser) parseAsArrayTypeDesc(typeDesc build.TransientNode, openBracket build.TransientNode, member build.TransientNode, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseAsArrayTypeDesc(typeDesc build.Ref, openBracket build.Ref, member build.Ref, context common.ParserRuleContext) build.Ref {
 	typeDesc = b.getTypeDescFromExpr(typeDesc)
 	b.switchContext(common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN)
 	b.startContext(common.PARSER_RULE_CONTEXT_ARRAY_TYPE_DESCRIPTOR)
@@ -12498,19 +12498,19 @@ func (b *ballerinaParser) parseAsArrayTypeDesc(typeDesc build.TransientNode, ope
 		context)
 }
 
-func (b *ballerinaParser) parseBracketedListMemberEnd() build.TransientNode {
+func (b *ballerinaParser) parseBracketedListMemberEnd() build.Ref {
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
 		return b.parseComma()
 	case cst.CLOSE_BRACKET_TOKEN:
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		b.recoverWithBlockContext(b.peek(), common.PARSER_RULE_CONTEXT_BRACKETED_LIST_MEMBER_END)
 		return b.parseBracketedListMemberEnd()
 	}
 }
 
-func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccessRhs(typeDescOrExpr build.TransientNode, openBracket build.TransientNode, member build.TransientNode, closeBracket build.TransientNode, isTypedBindingPattern bool, allowAssignment bool, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccessRhs(typeDescOrExpr build.Ref, openBracket build.Ref, member build.Ref, closeBracket build.Ref, isTypedBindingPattern bool, allowAssignment bool, context common.ParserRuleContext) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN, cst.OPEN_BRACE_TOKEN, cst.ERROR_KEYWORD:
@@ -12569,7 +12569,7 @@ func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccessRhs(typeDescOrEx
 			return b.builder.CreateIndexedExpressionNode(typeDescOrExpr, openBracket, keyExpr,
 				closeBracket)
 		}
-		return build.TransientNode{}
+		return build.Ref{}
 	default:
 		if (!isTypedBindingPattern) && b.isValidExprRhsStart(nextToken.Kind(), closeBracket.Kind()) {
 			keyExpr := b.getKeyExpr(member)
@@ -12587,17 +12587,17 @@ func (b *ballerinaParser) parseTypedBindingPatternOrMemberAccessRhs(typeDescOrEx
 		isTypedBindingPattern, allowAssignment, context)
 }
 
-func (b *ballerinaParser) getKeyExpr(member build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getKeyExpr(member build.Ref) build.Ref {
 	if !member.IsPresent() {
 		keyIdentifier := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
 			&common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
 		missingVarRef := b.builder.CreateSimpleNameReferenceNode(keyIdentifier)
-		return b.builder.List([]build.TransientNode{missingVarRef})
+		return b.builder.List([]build.Ref{missingVarRef})
 	}
-	return b.builder.List([]build.TransientNode{member})
+	return b.builder.List([]build.Ref{member})
 }
 
-func (b *ballerinaParser) createTypedBindingPattern(typeDescOrExpr build.TransientNode, openBracket build.TransientNode, member build.TransientNode, closeBracket build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) createTypedBindingPattern(typeDescOrExpr build.Ref, openBracket build.Ref, member build.Ref, closeBracket build.Ref) build.Ref {
 	bindingPatterns := b.builder.EmptyList()
 	if !b.isEmpty(member) {
 		memberKind := member.Kind()
@@ -12610,16 +12610,16 @@ func (b *ballerinaParser) createTypedBindingPattern(typeDescOrExpr build.Transie
 			return b.builder.CreateTypedBindingPatternNode(arrayTypeDesc, variableName)
 		}
 		bindingPattern := b.getBindingPattern(member, true)
-		bindingPatterns = b.builder.List([]build.TransientNode{bindingPattern})
+		bindingPatterns = b.builder.List([]build.Ref{bindingPattern})
 	}
 	bindingPattern := b.builder.CreateListBindingPatternNode(openBracket, bindingPatterns, closeBracket)
 	typeDesc := b.getTypeDescFromExpr(typeDescOrExpr)
 	return b.builder.CreateTypedBindingPatternNode(typeDesc, bindingPattern)
 }
 
-func (b *ballerinaParser) parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr build.TransientNode, openBracket build.TransientNode, member build.TransientNode, closeBracket build.TransientNode, isTypedBindingPattern bool, context common.ParserRuleContext) build.TransientNode {
+func (b *ballerinaParser) parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr build.Ref, openBracket build.Ref, member build.Ref, closeBracket build.Ref, isTypedBindingPattern bool, context common.ParserRuleContext) build.Ref {
 	pipeOrAndToken := b.parseUnionOrIntersectionToken()
-	var typedBindingPatternOrExpr build.TransientNode
+	var typedBindingPatternOrExpr build.Ref
 	if isTypedBindingPattern {
 		typedBindingPatternOrExpr = b.parseTypedBindingPatternWithContext(context)
 	} else {
@@ -12639,7 +12639,7 @@ func (b *ballerinaParser) parseComplexTypeDescInTypedBPOrExprRhs(typeDescOrExpr 
 		typedBindingPatternOrExpr)
 }
 
-func (b *ballerinaParser) mergeTypes(lhsTypeDesc build.TransientNode, pipeOrAndToken build.TransientNode, rhsTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) mergeTypes(lhsTypeDesc build.Ref, pipeOrAndToken build.Ref, rhsTypeDesc build.Ref) build.Ref {
 	if pipeOrAndToken.Kind() == cst.PIPE_TOKEN {
 		return b.mergeTypesWithUnion(lhsTypeDesc, pipeOrAndToken, rhsTypeDesc)
 	} else {
@@ -12647,7 +12647,7 @@ func (b *ballerinaParser) mergeTypes(lhsTypeDesc build.TransientNode, pipeOrAndT
 	}
 }
 
-func (b *ballerinaParser) mergeTypesWithUnion(lhsTypeDesc build.TransientNode, pipeToken build.TransientNode, rhsTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) mergeTypesWithUnion(lhsTypeDesc build.Ref, pipeToken build.Ref, rhsTypeDesc build.Ref) build.Ref {
 	if rhsTypeDesc.Kind() == cst.UNION_TYPE_DESC {
 		return b.replaceLeftMostUnionWithAUnion(lhsTypeDesc, pipeToken, rhsTypeDesc)
 	} else {
@@ -12655,7 +12655,7 @@ func (b *ballerinaParser) mergeTypesWithUnion(lhsTypeDesc build.TransientNode, p
 	}
 }
 
-func (b *ballerinaParser) mergeTypesWithIntersection(lhsTypeDesc build.TransientNode, bitwiseAndToken build.TransientNode, rhsTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) mergeTypesWithIntersection(lhsTypeDesc build.Ref, bitwiseAndToken build.Ref, rhsTypeDesc build.Ref) build.Ref {
 	if lhsTypeDesc.Kind() == cst.UNION_TYPE_DESC {
 		if rhsTypeDesc.Kind() == cst.INTERSECTION_TYPE_DESC {
 			rhsIntSecTypeDesc := rhsTypeDesc
@@ -12683,8 +12683,8 @@ func (b *ballerinaParser) mergeTypesWithIntersection(lhsTypeDesc build.Transient
 
 // replaceLeftMostOperand descends the left operands of binaryTypeDesc while they have the same kind and
 // replaces the left-most operand with createBinary(typeDesc, operator, operand).
-func (b *ballerinaParser) replaceLeftMostOperand(typeDesc build.TransientNode, operator build.TransientNode, binaryTypeDesc build.TransientNode, createBinary func(build.TransientNode, build.TransientNode, build.TransientNode) build.TransientNode) build.TransientNode {
-	var leftTypeDesc build.TransientNode
+func (b *ballerinaParser) replaceLeftMostOperand(typeDesc build.Ref, operator build.Ref, binaryTypeDesc build.Ref, createBinary func(build.Ref, build.Ref, build.Ref) build.Ref) build.Ref {
+	var leftTypeDesc build.Ref
 	switch cst.TypeOf(binaryTypeDesc.Kind()) {
 	case cst.TypeUnionTypeDescriptorNode:
 		leftTypeDesc = b.builder.UnionTypeDescriptorLeftTypeDesc(binaryTypeDesc)
@@ -12692,9 +12692,9 @@ func (b *ballerinaParser) replaceLeftMostOperand(typeDesc build.TransientNode, o
 		leftTypeDesc = b.builder.IntersectionTypeDescriptorLeftTypeDesc(binaryTypeDesc)
 	default:
 		b.internalError("expected a union or intersection type descriptor")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
-	var newLeftTypeDesc build.TransientNode
+	var newLeftTypeDesc build.Ref
 	if leftTypeDesc.Kind() == binaryTypeDesc.Kind() {
 		newLeftTypeDesc = b.replaceLeftMostOperand(typeDesc, operator, leftTypeDesc, createBinary)
 	} else {
@@ -12703,11 +12703,11 @@ func (b *ballerinaParser) replaceLeftMostOperand(typeDesc build.TransientNode, o
 	return b.builder.Replace(binaryTypeDesc, leftTypeDesc, newLeftTypeDesc)
 }
 
-func (b *ballerinaParser) replaceLeftMostUnionWithAUnion(typeDesc build.TransientNode, pipeToken build.TransientNode, unionTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) replaceLeftMostUnionWithAUnion(typeDesc build.Ref, pipeToken build.Ref, unionTypeDesc build.Ref) build.Ref {
 	return b.replaceLeftMostOperand(typeDesc, pipeToken, unionTypeDesc, b.createUnionTypeDesc)
 }
 
-func (b *ballerinaParser) replaceLeftMostUnionWithAIntersection(typeDesc build.TransientNode, bitwiseAndToken build.TransientNode, unionTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) replaceLeftMostUnionWithAIntersection(typeDesc build.Ref, bitwiseAndToken build.Ref, unionTypeDesc build.Ref) build.Ref {
 	leftTypeDesc := b.builder.UnionTypeDescriptorLeftTypeDesc(unionTypeDesc)
 	if leftTypeDesc.Kind() == cst.UNION_TYPE_DESC {
 		leftUnionTypeDesc := leftTypeDesc
@@ -12723,11 +12723,11 @@ func (b *ballerinaParser) replaceLeftMostUnionWithAIntersection(typeDesc build.T
 	return b.builder.Replace(unionTypeDesc, b.builder.UnionTypeDescriptorLeftTypeDesc(unionTypeDesc), leftTypeDesc)
 }
 
-func (b *ballerinaParser) replaceLeftMostIntersectionWithAIntersection(typeDesc build.TransientNode, bitwiseAndToken build.TransientNode, intersectionTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) replaceLeftMostIntersectionWithAIntersection(typeDesc build.Ref, bitwiseAndToken build.Ref, intersectionTypeDesc build.Ref) build.Ref {
 	return b.replaceLeftMostOperand(typeDesc, bitwiseAndToken, intersectionTypeDesc, b.createIntersectionTypeDesc)
 }
 
-func (b *ballerinaParser) getArrayTypeDesc(openBracket build.TransientNode, member build.TransientNode, closeBracket build.TransientNode, lhsTypeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getArrayTypeDesc(openBracket build.Ref, member build.Ref, closeBracket build.Ref, lhsTypeDesc build.Ref) build.Ref {
 	if lhsTypeDesc.Kind() == cst.UNION_TYPE_DESC {
 		unionTypeDesc := lhsTypeDesc
 		middleTypeDesc := b.getArrayTypeDesc(openBracket, member, closeBracket, b.builder.UnionTypeDescriptorRightTypeDesc(unionTypeDesc))
@@ -12743,7 +12743,7 @@ func (b *ballerinaParser) getArrayTypeDesc(openBracket build.TransientNode, memb
 	return lhsTypeDesc
 }
 
-func (b *ballerinaParser) parseUnionOrIntersectionToken() build.TransientNode {
+func (b *ballerinaParser) parseUnionOrIntersectionToken() build.Ref {
 	token := b.peek()
 	if (token.Kind() == cst.PIPE_TOKEN) || (token.Kind() == cst.BITWISE_AND_TOKEN) {
 		return b.consume()
@@ -12753,7 +12753,7 @@ func (b *ballerinaParser) parseUnionOrIntersectionToken() build.TransientNode {
 	}
 }
 
-func (b *ballerinaParser) getBracketedListNodeType(memberNode build.TransientNode, isTypedBindingPattern bool) cst.SyntaxKind {
+func (b *ballerinaParser) getBracketedListNodeType(memberNode build.Ref, isTypedBindingPattern bool) cst.SyntaxKind {
 	if b.isEmpty(memberNode) {
 		return cst.NONE
 	}
@@ -12797,20 +12797,20 @@ func (b *ballerinaParser) getBracketedListNodeType(memberNode build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseStatementStartsWithOpenBracket(annots build.TransientNode, possibleMappingField bool) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartsWithOpenBracket(annots build.Ref, possibleMappingField bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_ASSIGNMENT_OR_VAR_DECL_STMT)
 	return b.parseStatementStartsWithOpenBracketWithRoot(annots, true, possibleMappingField)
 }
 
-func (b *ballerinaParser) parseMemberBracketedList() build.TransientNode {
+func (b *ballerinaParser) parseMemberBracketedList() build.Ref {
 	annots := b.builder.EmptyList()
 	return b.parseStatementStartsWithOpenBracketWithRoot(annots, false, false)
 }
 
-func (b *ballerinaParser) parseStatementStartsWithOpenBracketWithRoot(annots build.TransientNode, isRoot bool, possibleMappingField bool) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartsWithOpenBracketWithRoot(annots build.Ref, isRoot bool, possibleMappingField bool) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_STMT_START_BRACKETED_LIST)
 	openBracket := b.parseOpenBracket()
-	var memberList []build.TransientNode
+	var memberList []build.Ref
 	for !b.isBracketedListEnd(b.peek().Kind()) {
 		member := b.parseStatementStartBracketedListMember()
 		currentNodeType := b.getStmtStartBracketedListType(member)
@@ -12850,11 +12850,11 @@ func (b *ballerinaParser) parseStatementStartsWithOpenBracketWithRoot(annots bui
 	return bracketedList
 }
 
-func (b *ballerinaParser) parseStatementStartBracketedListMember() build.TransientNode {
+func (b *ballerinaParser) parseStatementStartBracketedListMember() build.Ref {
 	return b.parseStatementStartBracketedListMemberWithQualifiers(nil)
 }
 
-func (b *ballerinaParser) parseStatementStartBracketedListMemberWithQualifiers(qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartBracketedListMemberWithQualifiers(qualifiers []build.Ref) build.Ref {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
 	nextToken := b.peek()
 	switch nextToken.Kind() {
@@ -12868,7 +12868,7 @@ func (b *ballerinaParser) parseStatementStartBracketedListMemberWithQualifiers(q
 			simpleNameNode, ok := identifier, cst.TypeOf(identifier.Kind()) == cst.TypeSimpleNameReferenceNode
 			if !ok {
 				b.internalError("parseStatementStartBracketedListMember: expected STSimpleNameReferenceNode")
-				return build.TransientNode{}
+				return build.Ref{}
 			}
 			varName := b.builder.SimpleNameReferenceName(simpleNameNode)
 			return b.getWildcardBindingPattern(varName)
@@ -12926,7 +12926,7 @@ func (b *ballerinaParser) parseStatementStartBracketedListMemberWithQualifiers(q
 	}
 }
 
-func (b *ballerinaParser) parseRestBindingOrSpreadMember() build.TransientNode {
+func (b *ballerinaParser) parseRestBindingOrSpreadMember() build.Ref {
 	ellipsis := b.parseEllipsis()
 	expr := b.parseExpression()
 	if expr.Kind() == cst.SIMPLE_NAME_REFERENCE {
@@ -12937,10 +12937,10 @@ func (b *ballerinaParser) parseRestBindingOrSpreadMember() build.TransientNode {
 }
 
 // return result and modified memberList
-func (b *ballerinaParser) parseAsTupleTypeDescOrListConstructor(annots build.TransientNode, openBracket build.TransientNode, memberList []build.TransientNode, member build.TransientNode, isRoot bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseAsTupleTypeDescOrListConstructor(annots build.Ref, openBracket build.Ref, memberList []build.Ref, member build.Ref, isRoot bool) (build.Ref, []build.Ref) {
 	memberList = append(memberList, member)
 	memberEnd := b.parseBracketedListMemberEnd()
-	var tupleTypeDescOrListCons build.TransientNode
+	var tupleTypeDescOrListCons build.Ref
 	if !memberEnd.IsPresent() {
 		closeBracket := b.parseCloseBracket()
 		tupleTypeDescOrListCons = b.parseTupleTypeDescOrListConstructorRhs(openBracket, memberList, closeBracket, isRoot)
@@ -12951,15 +12951,15 @@ func (b *ballerinaParser) parseAsTupleTypeDescOrListConstructor(annots build.Tra
 	return tupleTypeDescOrListCons, memberList
 }
 
-func (b *ballerinaParser) parseTupleTypeDescOrListConstructor(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTupleTypeDescOrListConstructor(annots build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_BRACKETED_LIST)
 	openBracket := b.parseOpenBracket()
-	var memberList []build.TransientNode
+	var memberList []build.Ref
 	result, _ := b.parseTupleTypeDescOrListConstructorWithBracketAndMembers(annots, openBracket, memberList, false)
 	return result
 }
 
-func (b *ballerinaParser) parseTupleTypeDescOrListConstructorWithBracketAndMembers(annots build.TransientNode, openBracket build.TransientNode, memberList []build.TransientNode, isRoot bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseTupleTypeDescOrListConstructorWithBracketAndMembers(annots build.Ref, openBracket build.Ref, memberList []build.Ref, isRoot bool) (build.Ref, []build.Ref) {
 	nextToken := b.peek()
 	for !b.isBracketedListEnd(nextToken.Kind()) {
 		member := b.parseTupleTypeDescOrListConstructorMember(annots)
@@ -12989,7 +12989,7 @@ func (b *ballerinaParser) parseTupleTypeDescOrListConstructorWithBracketAndMembe
 	return b.parseTupleTypeDescOrListConstructorRhs(openBracket, memberList, closeBracket, isRoot), memberList
 }
 
-func (b *ballerinaParser) parseTupleTypeDescOrListConstructorMember(annots build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseTupleTypeDescOrListConstructorMember(annots build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACKET_TOKEN:
@@ -13035,12 +13035,12 @@ func (b *ballerinaParser) parseTupleTypeDescOrListConstructorMember(annots build
 	}
 }
 
-func (b *ballerinaParser) getParsingNodeTypeOfTupleTypeOrListCons(memberNode build.TransientNode) cst.SyntaxKind {
+func (b *ballerinaParser) getParsingNodeTypeOfTupleTypeOrListCons(memberNode build.Ref) cst.SyntaxKind {
 	return b.getStmtStartBracketedListType(memberNode)
 }
 
-func (b *ballerinaParser) parseTupleTypeDescOrListConstructorRhs(openBracket build.TransientNode, members []build.TransientNode, closeBracket build.TransientNode, isRoot bool) build.TransientNode {
-	var tupleTypeOrListConst build.TransientNode
+func (b *ballerinaParser) parseTupleTypeDescOrListConstructorRhs(openBracket build.Ref, members []build.Ref, closeBracket build.Ref, isRoot bool) build.Ref {
+	var tupleTypeOrListConst build.Ref
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACE_TOKEN, cst.CLOSE_BRACKET_TOKEN, cst.PIPE_TOKEN, cst.BITWISE_AND_TOKEN:
 		if !isRoot {
@@ -13067,7 +13067,7 @@ func (b *ballerinaParser) parseTupleTypeDescOrListConstructorRhs(openBracket bui
 	return b.parseStmtStartsWithTupleTypeOrExprRhs(annots, tupleTypeOrListConst, true)
 }
 
-func (b *ballerinaParser) parseStmtStartsWithTupleTypeOrExprRhs(annots build.TransientNode, tupleTypeOrListConst build.TransientNode, isRoot bool) build.TransientNode {
+func (b *ballerinaParser) parseStmtStartsWithTupleTypeOrExprRhs(annots build.Ref, tupleTypeOrListConst build.Ref, isRoot bool) build.Ref {
 	if (tupleTypeOrListConst.Kind().CompareTo(cst.RECORD_TYPE_DESC) >= 0) && (tupleTypeOrListConst.Kind().CompareTo(cst.TYPEDESC_TYPE_DESC) <= 0) {
 		typedBindingPattern := b.parseTypedBindingPatternTypeRhsWithRoot(tupleTypeOrListConst, common.PARSER_RULE_CONTEXT_VAR_DECL_STMT, isRoot)
 		if !isRoot {
@@ -13082,7 +13082,7 @@ func (b *ballerinaParser) parseStmtStartsWithTupleTypeOrExprRhs(annots build.Tra
 	return b.parseStatementStartWithExprRhs(expr)
 }
 
-func (b *ballerinaParser) parseAsTupleTypeDesc(annots build.TransientNode, openBracket build.TransientNode, memberList []build.TransientNode, member build.TransientNode, isRoot bool) build.TransientNode {
+func (b *ballerinaParser) parseAsTupleTypeDesc(annots build.Ref, openBracket build.Ref, memberList []build.Ref, member build.Ref, isRoot bool) build.Ref {
 	memberList = b.getTupleMemberList(memberList)
 	b.startContext(common.PARSER_RULE_CONTEXT_TUPLE_MEMBERS)
 	tupleTypeMembers := b.parseTupleTypeMembers(member, memberList)
@@ -13100,7 +13100,7 @@ func (b *ballerinaParser) parseAsTupleTypeDesc(annots build.TransientNode, openB
 	return res
 }
 
-func (b *ballerinaParser) parseAsListBindingPatternWithMemberAndRoot(openBracket build.TransientNode, memberList []build.TransientNode, member build.TransientNode, isRoot bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseAsListBindingPatternWithMemberAndRoot(openBracket build.Ref, memberList []build.Ref, member build.Ref, isRoot bool) (build.Ref, []build.Ref) {
 	memberList = b.getBindingPatternsList(memberList, true)
 	memberList = append(memberList, b.getBindingPattern(member, true))
 	b.switchContext(common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN)
@@ -13112,7 +13112,7 @@ func (b *ballerinaParser) parseAsListBindingPatternWithMemberAndRoot(openBracket
 	return b.parseAssignmentStmtRhs(listBindingPattern), memberList
 }
 
-func (b *ballerinaParser) parseAsListBindingPattern(openBracket build.TransientNode, memberList []build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseAsListBindingPattern(openBracket build.Ref, memberList []build.Ref) (build.Ref, []build.Ref) {
 	memberList = b.getBindingPatternsList(memberList, true)
 	b.switchContext(common.PARSER_RULE_CONTEXT_LIST_BINDING_PATTERN)
 	listBindingPattern, memberList := b.parseListBindingPatternWithOpenBracket(openBracket, memberList)
@@ -13120,10 +13120,10 @@ func (b *ballerinaParser) parseAsListBindingPattern(openBracket build.TransientN
 	return listBindingPattern, memberList
 }
 
-func (b *ballerinaParser) parseAsListBindingPatternOrListConstructor(openBracket build.TransientNode, memberList []build.TransientNode, member build.TransientNode, isRoot bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseAsListBindingPatternOrListConstructor(openBracket build.Ref, memberList []build.Ref, member build.Ref, isRoot bool) (build.Ref, []build.Ref) {
 	memberList = append(memberList, member)
 	memberEnd := b.parseBracketedListMemberEnd()
-	var listBindingPatternOrListCons build.TransientNode
+	var listBindingPatternOrListCons build.Ref
 	if !memberEnd.IsPresent() {
 		closeBracket := b.parseCloseBracket()
 		listBindingPatternOrListCons = b.parseListBindingPatternOrListConstructorWithCloseBracket(openBracket, memberList, closeBracket, isRoot)
@@ -13134,7 +13134,7 @@ func (b *ballerinaParser) parseAsListBindingPatternOrListConstructor(openBracket
 	return listBindingPatternOrListCons, memberList
 }
 
-func (b *ballerinaParser) getStmtStartBracketedListType(memberNode build.TransientNode) cst.SyntaxKind {
+func (b *ballerinaParser) getStmtStartBracketedListType(memberNode build.Ref) cst.SyntaxKind {
 	if (memberNode.Kind().CompareTo(cst.RECORD_TYPE_DESC) >= 0) && (memberNode.Kind().CompareTo(cst.FUTURE_TYPE_DESC) <= 0) {
 		return cst.TUPLE_TYPE_DESC
 	}
@@ -13176,7 +13176,7 @@ func (b *ballerinaParser) getStmtStartBracketedListType(memberNode build.Transie
 	}
 }
 
-func (b *ballerinaParser) isPossibleErrorBindingPattern(errorConstructor build.TransientNode) bool {
+func (b *ballerinaParser) isPossibleErrorBindingPattern(errorConstructor build.Ref) bool {
 	args := b.builder.ErrorConstructorExpressionArguments(errorConstructor)
 	size := b.builder.ListLen(args)
 	i := 0
@@ -13193,7 +13193,7 @@ func (b *ballerinaParser) isPossibleErrorBindingPattern(errorConstructor build.T
 	return true
 }
 
-func (b *ballerinaParser) isPosibleArgBindingPattern(arg build.TransientNode) bool {
+func (b *ballerinaParser) isPosibleArgBindingPattern(arg build.Ref) bool {
 	switch arg.Kind() {
 	case cst.POSITIONAL_ARG:
 		return b.isPosibleBindingPattern(b.builder.PositionalArgumentExpression(arg))
@@ -13206,7 +13206,7 @@ func (b *ballerinaParser) isPosibleArgBindingPattern(arg build.TransientNode) bo
 	}
 }
 
-func (b *ballerinaParser) isPosibleBindingPattern(node build.TransientNode) bool {
+func (b *ballerinaParser) isPosibleBindingPattern(node build.Ref) bool {
 	switch node.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE:
 		return true
@@ -13240,7 +13240,7 @@ func (b *ballerinaParser) isPosibleBindingPattern(node build.TransientNode) bool
 }
 
 // return result, and modified memberList
-func (b *ballerinaParser) parseStatementStartBracketedListRhs(annots build.TransientNode, openBracket build.TransientNode, members []build.TransientNode, closeBracket build.TransientNode, isRoot bool, possibleMappingField bool) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartBracketedListRhs(annots build.Ref, openBracket build.Ref, members []build.Ref, closeBracket build.Ref, isRoot bool, possibleMappingField bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.EQUAL_TOKEN:
@@ -13310,7 +13310,7 @@ func (b *ballerinaParser) parseStatementStartBracketedListRhs(annots build.Trans
 	}
 }
 
-func (b *ballerinaParser) isWildcardBP(node build.TransientNode) bool {
+func (b *ballerinaParser) isWildcardBP(node build.Ref) bool {
 	switch node.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE:
 		simpleNameNode, ok := node, cst.TypeOf(node.Kind()) == cst.TypeSimpleNameReferenceNode
@@ -13336,24 +13336,24 @@ func (b *ballerinaParser) isWildcardBP(node build.TransientNode) bool {
 	}
 }
 
-func (b *ballerinaParser) isUnderscoreToken(token build.TransientNode) bool {
+func (b *ballerinaParser) isUnderscoreToken(token build.Ref) bool {
 	return b.builder.Text(token) == "_"
 }
 
-func (b *ballerinaParser) getWildcardBindingPattern(identifier build.TransientNode) build.TransientNode {
-	var underscore build.TransientNode
+func (b *ballerinaParser) getWildcardBindingPattern(identifier build.Ref) build.Ref {
+	var underscore build.Ref
 	switch identifier.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE:
 		simpleNameNode, ok := identifier, cst.TypeOf(identifier.Kind()) == cst.TypeSimpleNameReferenceNode
 		if !ok {
 			b.internalError("getWildcardBindingPattern: expected STSimpleNameReferenceNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		varName := b.builder.SimpleNameReferenceName(simpleNameNode)
 		nameToken, ok := varName, varName.IsToken()
 		if !ok {
 			b.internalError("getWildcardBindingPattern: expected STToken")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		underscore = b.getUnderscoreKeyword(nameToken)
 		return b.builder.CreateWildcardBindingPatternNode(underscore)
@@ -13361,17 +13361,17 @@ func (b *ballerinaParser) getWildcardBindingPattern(identifier build.TransientNo
 		identifierToken, ok := identifier, identifier.IsToken()
 		if !ok {
 			b.internalError("getWildcardBindingPattern: expected STToken")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		underscore = b.getUnderscoreKeyword(identifierToken)
 		return b.builder.CreateWildcardBindingPatternNode(underscore)
 	default:
 		b.internalError("getWildcardBindingPattern: expected SIMPLE_NAME_REFERENCE or IDENTIFIER_TOKEN")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 }
 
-func (b *ballerinaParser) parseStatementStartsWithOpenBrace() build.TransientNode {
+func (b *ballerinaParser) parseStatementStartsWithOpenBrace() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
 	openBrace := b.parseOpenBrace()
 	if b.peek().Kind() == cst.CLOSE_BRACE_TOKEN {
@@ -13397,7 +13397,7 @@ func (b *ballerinaParser) parseStatementStartsWithOpenBrace() build.TransientNod
 	}
 	member := b.parseStatementStartingBracedListFirstMember(openBrace.IsMissing())
 	nodeType := b.getBracedListType(member)
-	var stmt build.TransientNode
+	var stmt build.Ref
 	switch nodeType {
 	case cst.MAPPING_BINDING_PATTERN:
 		return b.parseStmtAsMappingBindingPatternStart(openBrace, member)
@@ -13411,7 +13411,7 @@ func (b *ballerinaParser) parseStatementStartsWithOpenBrace() build.TransientNod
 		b.endContext()
 		return stmt
 	default:
-		var stmts []build.TransientNode
+		var stmts []build.Ref
 		stmts = append(stmts, member)
 		statements := b.parseStatementsInner(stmts)
 		closeBrace := b.parseCloseBrace()
@@ -13420,10 +13420,10 @@ func (b *ballerinaParser) parseStatementStartsWithOpenBrace() build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseStmtAsMappingBindingPatternStart(openBrace build.TransientNode, firstMappingField build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStmtAsMappingBindingPatternStart(openBrace build.Ref, firstMappingField build.Ref) build.Ref {
 	b.switchContext(common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT)
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN)
-	var bindingPatterns []build.TransientNode
+	var bindingPatterns []build.Ref
 	if firstMappingField.Kind() != cst.REST_BINDING_PATTERN {
 		bindingPatterns = append(bindingPatterns, b.getBindingPattern(firstMappingField, false))
 	}
@@ -13431,7 +13431,7 @@ func (b *ballerinaParser) parseStmtAsMappingBindingPatternStart(openBrace build.
 	return b.parseAssignmentStmtRhs(mappingBP)
 }
 
-func (b *ballerinaParser) parseStmtAsMappingConstructorStart(openBrace build.TransientNode, firstMember build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStmtAsMappingConstructorStart(openBrace build.Ref, firstMember build.Ref) build.Ref {
 	b.switchContext(common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT)
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR)
 	mappingCons := b.parseAsMappingConstructor(openBrace, nil, firstMember)
@@ -13439,7 +13439,7 @@ func (b *ballerinaParser) parseStmtAsMappingConstructorStart(openBrace build.Tra
 	return b.parseStatementStartWithExprRhs(expr)
 }
 
-func (b *ballerinaParser) parseAsMappingConstructor(openBrace build.TransientNode, members []build.TransientNode, member build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseAsMappingConstructor(openBrace build.Ref, members []build.Ref, member build.Ref) build.Ref {
 	members = append(members, member)
 	members = b.getExpressionList(members, true)
 	b.switchContext(common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR)
@@ -13449,11 +13449,11 @@ func (b *ballerinaParser) parseAsMappingConstructor(openBrace build.TransientNod
 	return b.builder.CreateMappingConstructorExpressionNode(openBrace, fields, closeBrace)
 }
 
-func (b *ballerinaParser) parseStmtAsMappingBPOrMappingConsStart(openBrace build.TransientNode, member build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseStmtAsMappingBPOrMappingConsStart(openBrace build.Ref, member build.Ref) build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR)
-	var members []build.TransientNode
+	var members []build.Ref
 	members = append(members, member)
-	var bpOrConstructor build.TransientNode
+	var bpOrConstructor build.Ref
 	memberEnd := b.parseMappingFieldEnd()
 	if !memberEnd.IsPresent() {
 		closeBrace := b.parseCloseBrace()
@@ -13486,19 +13486,19 @@ func (b *ballerinaParser) parseStmtAsMappingBPOrMappingConsStart(openBrace build
 	}
 }
 
-func (b *ballerinaParser) parseStatementStartingBracedListFirstMember(isOpenBraceMissing bool) build.TransientNode {
+func (b *ballerinaParser) parseStatementStartingBracedListFirstMember(isOpenBraceMissing bool) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.READONLY_KEYWORD:
 		readonlyKeyword := b.parseReadonlyKeyword()
 		return b.bracedListMemberStartsWithReadonly(readonlyKeyword)
 	case cst.IDENTIFIER_TOKEN:
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.parseIdentifierRhsInStmtStartingBrace(readonlyKeyword)
 	case cst.STRING_LITERAL_TOKEN:
 		key := b.parseStringLiteral()
 		if b.peek().Kind() == cst.COLON_TOKEN {
-			readonlyKeyword := build.TransientNode{}
+			readonlyKeyword := build.Ref{}
 			colon := b.parseColon()
 			valueExpr := b.parseExpression()
 			return b.builder.CreateSpecificFieldNode(readonlyKeyword, key, colon, valueExpr)
@@ -13517,7 +13517,7 @@ func (b *ballerinaParser) parseStatementStartingBracedListFirstMember(isOpenBrac
 		return b.parseRestBindingPattern()
 	default:
 		if isOpenBraceMissing {
-			readonlyKeyword := build.TransientNode{}
+			readonlyKeyword := build.Ref{}
 			return b.parseIdentifierRhsInStmtStartingBrace(readonlyKeyword)
 		}
 		b.switchContext(common.PARSER_RULE_CONTEXT_BLOCK_STMT)
@@ -13525,7 +13525,7 @@ func (b *ballerinaParser) parseStatementStartingBracedListFirstMember(isOpenBrac
 	}
 }
 
-func (b *ballerinaParser) bracedListMemberStartsWithReadonly(readonlyKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) bracedListMemberStartsWithReadonly(readonlyKeyword build.Ref) build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
@@ -13547,12 +13547,12 @@ func (b *ballerinaParser) bracedListMemberStartsWithReadonly(readonlyKeyword bui
 	}
 }
 
-func (b *ballerinaParser) parseIdentifierRhsInStmtStartingBrace(readonlyKeyword build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseIdentifierRhsInStmtStartingBrace(readonlyKeyword build.Ref) build.Ref {
 	identifier := b.parseIdentifier(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACE_TOKEN:
-		colon := build.TransientNode{}
-		value := build.TransientNode{}
+		colon := build.Ref{}
+		value := build.Ref{}
 		return b.builder.CreateSpecificFieldNode(readonlyKeyword, identifier, colon, value)
 	case cst.COLON_TOKEN:
 		colon := b.parseColon()
@@ -13594,7 +13594,7 @@ func (b *ballerinaParser) parseIdentifierRhsInStmtStartingBrace(readonlyKeyword 
 	}
 }
 
-func (b *ballerinaParser) parseQualifiedIdentifierRhsInStmtStartBrace(identifier build.TransientNode, colon build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseQualifiedIdentifierRhsInStmtStartBrace(identifier build.Ref, colon build.Ref) build.Ref {
 	secondIdentifier := b.parseIdentifier(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
 	secondNameRef := b.builder.CreateSimpleNameReferenceNode(secondIdentifier)
 	if b.isWildcardBP(secondIdentifier) {
@@ -13605,7 +13605,7 @@ func (b *ballerinaParser) parseQualifiedIdentifierRhsInStmtStartBrace(identifier
 	qualifiedNameRef := b.createQualifiedNameReferenceNode(identifier, colon, secondIdentifier)
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN:
-		return b.builder.CreateSpecificFieldNode(build.TransientNode{}, identifier, colon,
+		return b.builder.CreateSpecificFieldNode(build.Ref{}, identifier, colon,
 			secondNameRef)
 	case cst.OPEN_BRACE_TOKEN, cst.IDENTIFIER_TOKEN:
 		b.switchContext(common.PARSER_RULE_CONTEXT_BLOCK_STMT)
@@ -13636,7 +13636,7 @@ func (b *ballerinaParser) parseQualifiedIdentifierRhsInStmtStartBrace(identifier
 	}
 }
 
-func (b *ballerinaParser) getBracedListType(member build.TransientNode) cst.SyntaxKind {
+func (b *ballerinaParser) getBracedListType(member build.Ref) cst.SyntaxKind {
 	switch member.Kind() {
 	case cst.FIELD_BINDING_PATTERN,
 		cst.CAPTURE_BINDING_PATTERN,
@@ -13680,7 +13680,7 @@ func (b *ballerinaParser) getBracedListType(member build.TransientNode) cst.Synt
 	}
 }
 
-func (b *ballerinaParser) parseMappingBindingPatterOrMappingConstructor() build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPatterOrMappingConstructor() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR)
 	openBrace := b.parseOpenBrace()
 	return b.parseMappingBindingPatternOrMappingConstructor(openBrace, nil)
@@ -13695,7 +13695,7 @@ func (b *ballerinaParser) isBracedListEnd(nextTokenKind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) parseMappingBindingPatternOrMappingConstructor(openBrace build.TransientNode, memberList []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPatternOrMappingConstructor(openBrace build.Ref, memberList []build.Ref) build.Ref {
 	nextToken := b.peek()
 	for !b.isBracedListEnd(nextToken.Kind()) {
 		member := b.parseMappingBindingPatterOrMappingConstructorMember()
@@ -13722,13 +13722,13 @@ func (b *ballerinaParser) parseMappingBindingPatternOrMappingConstructor(openBra
 	return b.parseMappingBindingPatternOrMappingConstructorWithCloseBrace(openBrace, memberList, closeBrace)
 }
 
-func (b *ballerinaParser) parseMappingBindingPatterOrMappingConstructorMember() build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPatterOrMappingConstructorMember() build.Ref {
 	switch b.peek().Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		key := b.parseIdentifier(common.PARSER_RULE_CONTEXT_MAPPING_FIELD_NAME)
 		return b.parseMappingFieldRhs(key)
 	case cst.STRING_LITERAL_TOKEN:
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		key := b.parseStringLiteral()
 		colon := b.parseColon()
 		valueExpr := b.parseExpression()
@@ -13748,28 +13748,28 @@ func (b *ballerinaParser) parseMappingBindingPatterOrMappingConstructorMember() 
 	}
 }
 
-func (b *ballerinaParser) parseMappingFieldRhs(key build.TransientNode) build.TransientNode {
-	var colon build.TransientNode
-	var valueExpr build.TransientNode
+func (b *ballerinaParser) parseMappingFieldRhs(key build.Ref) build.Ref {
+	var colon build.Ref
+	var valueExpr build.Ref
 	switch b.peek().Kind() {
 	case cst.COLON_TOKEN:
 		colon = b.parseColon()
 		return b.parseMappingFieldValue(key, colon)
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACE_TOKEN:
-		readonlyKeyword := build.TransientNode{}
-		colon = build.TransientNode{}
-		valueExpr = build.TransientNode{}
+		readonlyKeyword := build.Ref{}
+		colon = build.Ref{}
+		valueExpr = build.Ref{}
 		return b.builder.CreateSpecificFieldNode(readonlyKeyword, key, colon, valueExpr)
 	default:
 		token := b.peek()
 		b.recoverWithBlockContext(token, common.PARSER_RULE_CONTEXT_FIELD_BINDING_PATTERN_END)
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.parseSpecificFieldRhs(readonlyKeyword, key)
 	}
 }
 
-func (b *ballerinaParser) parseMappingFieldValue(key build.TransientNode, colon build.TransientNode) build.TransientNode {
-	var expr build.TransientNode
+func (b *ballerinaParser) parseMappingFieldValue(key build.Ref, colon build.Ref) build.Ref {
+	var expr build.Ref
 	switch b.peek().Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		expr = b.parseExpression()
@@ -13784,7 +13784,7 @@ func (b *ballerinaParser) parseMappingFieldValue(key build.TransientNode, colon 
 		key = b.builder.CreateSimpleNameReferenceNode(key)
 		return b.builder.CreateFieldBindingPatternFullNode(key, colon, expr)
 	}
-	readonlyKeyword := build.TransientNode{}
+	readonlyKeyword := build.Ref{}
 	return b.builder.CreateSpecificFieldNode(readonlyKeyword, key, colon, expr)
 }
 
@@ -13801,7 +13801,7 @@ func (b *ballerinaParser) isBindingPattern(kind cst.SyntaxKind) bool {
 	}
 }
 
-func (b *ballerinaParser) getTypeOfMappingBPOrMappingCons(memberNode build.TransientNode) cst.SyntaxKind {
+func (b *ballerinaParser) getTypeOfMappingBPOrMappingCons(memberNode build.Ref) cst.SyntaxKind {
 	switch memberNode.Kind() {
 	case cst.FIELD_BINDING_PATTERN,
 		cst.MAPPING_BINDING_PATTERN,
@@ -13825,19 +13825,19 @@ func (b *ballerinaParser) getTypeOfMappingBPOrMappingCons(memberNode build.Trans
 	}
 }
 
-func (b *ballerinaParser) parseMappingBindingPatternOrMappingConstructorWithCloseBrace(openBrace build.TransientNode, members []build.TransientNode, closeBrace build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseMappingBindingPatternOrMappingConstructorWithCloseBrace(openBrace build.Ref, members []build.Ref, closeBrace build.Ref) build.Ref {
 	b.endContext()
 	return b.builder.CreateAmbiguousCollectionNode(cst.MAPPING_BP_OR_MAPPING_CONSTRUCTOR, openBrace, b.builder.List(members), closeBrace)
 }
 
-func (b *ballerinaParser) parseAsMappingBindingPattern(openBrace build.TransientNode, members []build.TransientNode, member build.TransientNode) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseAsMappingBindingPattern(openBrace build.Ref, members []build.Ref, member build.Ref) (build.Ref, []build.Ref) {
 	members = append(members, member)
 	members = b.getBindingPatternsList(members, false)
 	b.switchContext(common.PARSER_RULE_CONTEXT_MAPPING_BINDING_PATTERN)
 	return b.parseMappingBindingPatternInner(openBrace, members, member)
 }
 
-func (b *ballerinaParser) parseListBindingPatternOrListConstructor() build.TransientNode {
+func (b *ballerinaParser) parseListBindingPatternOrListConstructor() build.Ref {
 	b.startContext(common.PARSER_RULE_CONTEXT_BRACKETED_LIST)
 	openBracket := b.parseOpenBracket()
 	res, _ := b.parseListBindingPatternOrListConstructorInner(openBracket, nil, false)
@@ -13845,7 +13845,7 @@ func (b *ballerinaParser) parseListBindingPatternOrListConstructor() build.Trans
 }
 
 // return result, and modified memberList
-func (b *ballerinaParser) parseListBindingPatternOrListConstructorInner(openBracket build.TransientNode, memberList []build.TransientNode, isRoot bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseListBindingPatternOrListConstructorInner(openBracket build.Ref, memberList []build.Ref, isRoot bool) (build.Ref, []build.Ref) {
 	nextToken := b.peek()
 	for !b.isBracketedListEnd(nextToken.Kind()) {
 		member := b.parseListBindingPatternOrListConstructorMember()
@@ -13871,7 +13871,7 @@ func (b *ballerinaParser) parseListBindingPatternOrListConstructorInner(openBrac
 	return b.parseListBindingPatternOrListConstructorWithCloseBracket(openBracket, memberList, closeBracket, isRoot), memberList
 }
 
-func (b *ballerinaParser) parseListBindingPatternOrListConstructorMember() build.TransientNode {
+func (b *ballerinaParser) parseListBindingPatternOrListConstructorMember() build.Ref {
 	nextToken := b.peek()
 	switch nextToken.Kind() {
 	case cst.OPEN_BRACKET_TOKEN:
@@ -13895,7 +13895,7 @@ func (b *ballerinaParser) parseListBindingPatternOrListConstructorMember() build
 	}
 }
 
-func (b *ballerinaParser) getParsingNodeTypeOfListBPOrListCons(memberNode build.TransientNode) cst.SyntaxKind {
+func (b *ballerinaParser) getParsingNodeTypeOfListBPOrListCons(memberNode build.Ref) cst.SyntaxKind {
 	switch memberNode.Kind() {
 	case cst.CAPTURE_BINDING_PATTERN,
 		cst.LIST_BINDING_PATTERN,
@@ -13913,7 +13913,7 @@ func (b *ballerinaParser) getParsingNodeTypeOfListBPOrListCons(memberNode build.
 }
 
 // Return res and modified memberList
-func (b *ballerinaParser) parseAsListConstructor(openBracket build.TransientNode, memberList []build.TransientNode, member build.TransientNode, isRoot bool) (build.TransientNode, []build.TransientNode) {
+func (b *ballerinaParser) parseAsListConstructor(openBracket build.Ref, memberList []build.Ref, member build.Ref, isRoot bool) (build.Ref, []build.Ref) {
 	memberList = append(memberList, member)
 	memberList = b.getExpressionList(memberList, false)
 	b.switchContext(common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR)
@@ -13928,8 +13928,8 @@ func (b *ballerinaParser) parseAsListConstructor(openBracket build.TransientNode
 	return b.parseStatementStartWithExprRhs(expr), memberList
 }
 
-func (b *ballerinaParser) parseListBindingPatternOrListConstructorWithCloseBracket(openBracket build.TransientNode, members []build.TransientNode, closeBracket build.TransientNode, isRoot bool) build.TransientNode {
-	var lbpOrListCons build.TransientNode
+func (b *ballerinaParser) parseListBindingPatternOrListConstructorWithCloseBracket(openBracket build.Ref, members []build.Ref, closeBracket build.Ref, isRoot bool) build.Ref {
+	var lbpOrListCons build.Ref
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN,
 		cst.CLOSE_BRACE_TOKEN,
@@ -13965,34 +13965,34 @@ func (b *ballerinaParser) parseListBindingPatternOrListConstructorWithCloseBrack
 	}
 }
 
-func (b *ballerinaParser) parseMemberRhsInStmtStartWithBrace(identifier build.TransientNode, colon build.TransientNode, secondIdentifier build.TransientNode, secondNameRef build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseMemberRhsInStmtStartWithBrace(identifier build.Ref, colon build.Ref, secondIdentifier build.Ref, secondNameRef build.Ref) build.Ref {
 	typedBPOrExpr := b.parseTypedBindingPatternOrMemberAccess(secondNameRef, false, true, common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
 	if b.isExpression(typedBPOrExpr.Kind()) {
 		return b.parseMemberWithExprInRhs(identifier, colon, secondIdentifier, typedBPOrExpr)
 	}
 	b.switchContext(common.PARSER_RULE_CONTEXT_BLOCK_STMT)
 	b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
-	varDeclQualifiers := []build.TransientNode{}
+	varDeclQualifiers := []build.Ref{}
 	annots := b.builder.EmptyList()
 	typedBP, ok := typedBPOrExpr, cst.TypeOf(typedBPOrExpr.Kind()) == cst.TypeTypedBindingPatternNode
 	if !ok {
 		b.internalError("expected STTypedBindingPatternNode")
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	qualifiedNameRef := b.createQualifiedNameReferenceNode(identifier, colon, secondIdentifier)
 	newTypeDesc := b.mergeQualifiedNameWithTypeDesc(qualifiedNameRef, b.builder.TypedBindingPatternTypeDescriptor(typedBP))
 	newTypeBP := b.builder.CreateTypedBindingPatternNode(newTypeDesc, b.builder.TypedBindingPatternBindingPattern(typedBP))
-	publicQualifier := build.TransientNode{}
+	publicQualifier := build.Ref{}
 	res, _ := b.parseVarDeclRhsInner(annots, publicQualifier, varDeclQualifiers, newTypeBP, false)
 	return res
 }
 
-func (b *ballerinaParser) parseMemberWithExprInRhs(identifier build.TransientNode, colon build.TransientNode, secondIdentifier build.TransientNode, memberAccessExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseMemberWithExprInRhs(identifier build.Ref, colon build.Ref, secondIdentifier build.Ref, memberAccessExpr build.Ref) build.Ref {
 	expr := b.parseExpressionRhs(memberAccessExpr, false, true)
 	switch b.peek().Kind() {
 	case cst.COMMA_TOKEN, cst.CLOSE_BRACE_TOKEN:
 		b.switchContext(common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT)
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.builder.CreateSpecificFieldNode(readonlyKeyword, identifier, colon, expr)
 	case cst.EQUAL_TOKEN, cst.SEMICOLON_TOKEN:
 		fallthrough
@@ -14005,7 +14005,7 @@ func (b *ballerinaParser) parseMemberWithExprInRhs(identifier build.TransientNod
 	}
 }
 
-func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpression() build.TransientNode {
+func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpression() build.Ref {
 	nextToken := b.peek()
 	nextTokenKind := nextToken.Kind()
 	if nextTokenKind == cst.LT_TOKEN {
@@ -14018,7 +14018,7 @@ func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpression() build.Trans
 	return b.parseInferredTypeDescDefaultOrExpression()
 }
 
-func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpressionInner(ltToken build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpressionInner(ltToken build.Ref) build.Ref {
 	nextToken := b.peek()
 	if nextToken.Kind() == cst.GT_TOKEN {
 		return b.builder.CreateInferredTypedescDefaultNode(ltToken, b.consume())
@@ -14032,7 +14032,7 @@ func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpressionInner(ltToken 
 	return b.parseInferredTypeDescDefaultOrExpressionInner(ltToken)
 }
 
-func (b *ballerinaParser) mergeQualifiedNameWithExpr(qualifiedName build.TransientNode, exprOrAction build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) mergeQualifiedNameWithExpr(qualifiedName build.Ref, exprOrAction build.Ref) build.Ref {
 	switch exprOrAction.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE:
 		return qualifiedName
@@ -14084,7 +14084,7 @@ func (b *ballerinaParser) mergeQualifiedNameWithExpr(qualifiedName build.Transie
 	}
 }
 
-func (b *ballerinaParser) mergeQualifiedNameWithTypeDesc(qualifiedName build.TransientNode, typeDesc build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) mergeQualifiedNameWithTypeDesc(qualifiedName build.Ref, typeDesc build.Ref) build.Ref {
 	switch typeDesc.Kind() {
 	case cst.SIMPLE_NAME_REFERENCE:
 		return qualifiedName
@@ -14107,16 +14107,16 @@ func (b *ballerinaParser) mergeQualifiedNameWithTypeDesc(qualifiedName build.Tra
 }
 
 // listElements returns the elements of a transient list as a slice.
-func (b *ballerinaParser) listElements(list build.TransientNode) []build.TransientNode {
-	elements := make([]build.TransientNode, b.builder.ListLen(list))
+func (b *ballerinaParser) listElements(list build.Ref) []build.Ref {
+	elements := make([]build.Ref, b.builder.ListLen(list))
 	for i := range elements {
 		elements[i] = b.builder.ListAt(list, i)
 	}
 	return elements
 }
 
-func (b *ballerinaParser) getTupleMemberList(ambiguousList []build.TransientNode) []build.TransientNode {
-	var tupleMemberList []build.TransientNode
+func (b *ballerinaParser) getTupleMemberList(ambiguousList []build.Ref) []build.Ref {
+	var tupleMemberList []build.Ref
 	for _, item := range ambiguousList {
 		if item.Kind() == cst.COMMA_TOKEN {
 			tupleMemberList = append(tupleMemberList, item)
@@ -14129,7 +14129,7 @@ func (b *ballerinaParser) getTupleMemberList(ambiguousList []build.TransientNode
 	return tupleMemberList
 }
 
-func (b *ballerinaParser) getTypeDescFromExpr(expression build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getTypeDescFromExpr(expression build.Ref) build.Ref {
 	if b.isDefiniteTypeDesc(expression.Kind()) || (expression.Kind() == cst.COMMA_TOKEN) {
 		return expression
 	}
@@ -14171,7 +14171,7 @@ func (b *ballerinaParser) getTypeDescFromExpr(expression build.TransientNode) bu
 		cst.QUALIFIED_NAME_REFERENCE:
 		return expression
 	default:
-		var simpleTypeDescIdentifier build.TransientNode
+		var simpleTypeDescIdentifier build.Ref
 		simpleTypeDescIdentifier = b.builder.AddDiagnostic(b.builder.MissingToken(
 			cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_TYPE_DESC)
 		simpleTypeDescIdentifier = b.builder.WithTrailingSkipped(simpleTypeDescIdentifier, expression, nil)
@@ -14179,18 +14179,18 @@ func (b *ballerinaParser) getTypeDescFromExpr(expression build.TransientNode) bu
 	}
 }
 
-func (b *ballerinaParser) getBindingPatternsList(ambibuousList []build.TransientNode, isListBP bool) []build.TransientNode {
-	var bindingPatterns []build.TransientNode
+func (b *ballerinaParser) getBindingPatternsList(ambibuousList []build.Ref, isListBP bool) []build.Ref {
+	var bindingPatterns []build.Ref
 	for _, item := range ambibuousList {
 		bindingPatterns = append(bindingPatterns, b.getBindingPattern(item, isListBP))
 	}
 	return bindingPatterns
 }
 
-func (b *ballerinaParser) getBindingPattern(ambiguousNode build.TransientNode, isListBP bool) build.TransientNode {
+func (b *ballerinaParser) getBindingPattern(ambiguousNode build.Ref, isListBP bool) build.Ref {
 	errorCode := common.ERROR_INVALID_BINDING_PATTERN
 	if b.isEmpty(ambiguousNode) {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	switch ambiguousNode.Kind() {
 	case cst.WILDCARD_BINDING_PATTERN,
@@ -14256,7 +14256,7 @@ func (b *ballerinaParser) getBindingPattern(ambiguousNode build.TransientNode, i
 		ok := cst.TypeOf(argNameNode.Kind()) == cst.TypeSimpleNameReferenceNode
 		if !ok {
 			b.internalError("getBindingPattern: expected STSimpleNameReferenceNode for named argument")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		bindingPatternArgName := b.builder.SimpleNameReferenceName(argNameNode)
 		return b.builder.CreateNamedArgBindingPatternNode(bindingPatternArgName, b.builder.NamedArgumentEqualsToken(ambiguousNode),
@@ -14266,25 +14266,25 @@ func (b *ballerinaParser) getBindingPattern(ambiguousNode build.TransientNode, i
 	default:
 		// Convert invalid forms to a binding pattern below.
 	}
-	var identifier build.TransientNode
+	var identifier build.Ref
 	identifier = b.builder.MissingToken(cst.IDENTIFIER_TOKEN)
 	identifier = b.builder.WithLeadingSkipped(identifier, ambiguousNode, &errorCode)
 	return b.builder.CreateCaptureBindingPatternNode(identifier)
 }
 
-func (b *ballerinaParser) getExpressionList(ambibuousList []build.TransientNode, isMappingConstructor bool) []build.TransientNode {
-	var exprList []build.TransientNode
+func (b *ballerinaParser) getExpressionList(ambibuousList []build.Ref, isMappingConstructor bool) []build.Ref {
+	var exprList []build.Ref
 	for _, item := range ambibuousList {
 		exprList = append(exprList, b.getExpressionInner(item, isMappingConstructor))
 	}
 	return exprList
 }
 
-func (b *ballerinaParser) getExpression(ambiguousNode build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getExpression(ambiguousNode build.Ref) build.Ref {
 	return b.getExpressionInner(ambiguousNode, false)
 }
 
-func (b *ballerinaParser) getExpressionInner(ambiguousNode build.TransientNode, isInMappingConstructor bool) build.TransientNode {
+func (b *ballerinaParser) getExpressionInner(ambiguousNode build.Ref, isInMappingConstructor bool) build.Ref {
 	if ((b.isEmpty(ambiguousNode) || (b.isDefiniteExpr(ambiguousNode.Kind()) && (ambiguousNode.Kind() != cst.INDEXED_EXPRESSION))) || b.isDefiniteAction(ambiguousNode.Kind())) || (ambiguousNode.Kind() == cst.COMMA_TOKEN) {
 		return ambiguousNode
 	}
@@ -14299,9 +14299,9 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.TransientNode, 
 		i := 0
 		for ; i < b.builder.ListLen(b.builder.AmbiguousCollectionMembers(ambiguousNode)); i++ {
 			field := b.builder.ListAt(b.builder.AmbiguousCollectionMembers(ambiguousNode), i)
-			var fieldNode build.TransientNode
+			var fieldNode build.Ref
 			if field.Kind() == cst.QUALIFIED_NAME_REFERENCE {
-				readOnlyKeyword := build.TransientNode{}
+				readOnlyKeyword := build.Ref{}
 				fieldName := b.builder.QualifiedNameReferenceModulePrefix(field)
 				colon := b.builder.QualifiedNameReferenceColon(field)
 				valueExpr := b.getExpression(b.builder.QualifiedNameReferenceIdentifier(field))
@@ -14340,12 +14340,12 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.TransientNode, 
 		indexedExpressionNode, ok := ambiguousNode, cst.TypeOf(ambiguousNode.Kind()) == cst.TypeIndexedExpressionNode
 		if !ok {
 			b.internalError("getExpressionInner: expected STIndexedExpressionNode")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		keys, ok := b.builder.IndexedExpressionKeyExpression(indexedExpressionNode), b.builder.IndexedExpressionKeyExpression(indexedExpressionNode).Kind() == cst.LIST
 		if !ok {
 			b.internalError("getExpressionInner: expected STNodeList")
-			return build.TransientNode{}
+			return build.Ref{}
 		}
 		if b.builder.ListLen(keys) != 0 {
 			return ambiguousNode
@@ -14354,13 +14354,13 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.TransientNode, 
 		openBracket := b.builder.IndexedExpressionOpenBracket(indexedExpressionNode)
 		closeBracket := b.builder.IndexedExpressionCloseBracket(indexedExpressionNode)
 		missingVarRef := b.builder.CreateSimpleNameReferenceNode(b.builder.MissingToken(cst.IDENTIFIER_TOKEN))
-		keyExpr := b.builder.List([]build.TransientNode{missingVarRef})
+		keyExpr := b.builder.List([]build.Ref{missingVarRef})
 		closeBracket = b.builder.AddDiagnostic(closeBracket, &common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
 		return b.builder.CreateIndexedExpressionNode(lhsExpr, openBracket, keyExpr, closeBracket)
 	case cst.SIMPLE_NAME_REFERENCE, cst.QUALIFIED_NAME_REFERENCE, cst.COMPUTED_NAME_FIELD, cst.SPREAD_FIELD, cst.SPREAD_MEMBER:
 		return ambiguousNode
 	default:
-		var simpleVarRef build.TransientNode
+		var simpleVarRef build.Ref
 		simpleVarRef = b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN),
 			&common.ERROR_MISSING_EXPRESSION)
 		simpleVarRef = b.builder.WithTrailingSkipped(simpleVarRef, ambiguousNode, nil)
@@ -14368,22 +14368,22 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.TransientNode, 
 	}
 }
 
-func (b *ballerinaParser) getMappingField(identifier build.TransientNode, colon build.TransientNode, bindingPatternOrExpr build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getMappingField(identifier build.Ref, colon build.Ref, bindingPatternOrExpr build.Ref) build.Ref {
 	simpleNameRef := b.builder.CreateSimpleNameReferenceNode(identifier)
 	switch bindingPatternOrExpr.Kind() {
 	case cst.LIST_BINDING_PATTERN,
 		cst.MAPPING_BINDING_PATTERN:
 		return b.builder.CreateFieldBindingPatternFullNode(simpleNameRef, colon, bindingPatternOrExpr)
 	case cst.LIST_CONSTRUCTOR, cst.MAPPING_CONSTRUCTOR:
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.builder.CreateSpecificFieldNode(readonlyKeyword, identifier, colon, bindingPatternOrExpr)
 	default:
-		readonlyKeyword := build.TransientNode{}
+		readonlyKeyword := build.Ref{}
 		return b.builder.CreateSpecificFieldNode(readonlyKeyword, identifier, colon, bindingPatternOrExpr)
 	}
 }
 
-func (b *ballerinaParser) recoverWithBlockContext(nextToken build.TransientNode, currentCtx common.ParserRuleContext) *solution {
+func (b *ballerinaParser) recoverWithBlockContext(nextToken build.Ref, currentCtx common.ParserRuleContext) *solution {
 	if b.isInsideABlock(nextToken) {
 		return b.recover(nextToken, currentCtx, true)
 	} else {
@@ -14391,7 +14391,7 @@ func (b *ballerinaParser) recoverWithBlockContext(nextToken build.TransientNode,
 	}
 }
 
-func (b *ballerinaParser) isInsideABlock(nextToken build.TransientNode) bool {
+func (b *ballerinaParser) isInsideABlock(nextToken build.Ref) bool {
 	if nextToken.Kind() != cst.CLOSE_BRACE_TOKEN {
 		return false
 	}
@@ -14421,7 +14421,7 @@ func (b *ballerinaParser) isBlockContext(ctx common.ParserRuleContext) bool {
 
 // isSpecialMethodName tells if token is a reserved keyword that can be the name of a method. `join` can be too, but the
 // lexer already returns it as a name there.
-func isSpecialMethodName(token build.TransientNode) bool {
+func isSpecialMethodName(token build.Ref) bool {
 	return token.Kind() == cst.MAP_KEYWORD || token.Kind() == cst.START_KEYWORD
 }
 
@@ -14466,7 +14466,7 @@ func GetSyntaxTree(ctx *context.CompilerContext, fileName string, content string
 // getSimpleNameRefNode returns a name reference to identifier: for a builtin type name, a builtin
 // simple name reference of that type's type descriptor kind holding the keyword of that name;
 // otherwise a simple name reference.
-func (b *ballerinaParser) getSimpleNameRefNode(identifier build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) getSimpleNameRefNode(identifier build.Ref) build.Ref {
 	var kind cst.SyntaxKind
 	switch b.builder.Text(identifier) {
 	case "boolean":
@@ -14487,24 +14487,24 @@ func (b *ballerinaParser) getSimpleNameRefNode(identifier build.TransientNode) b
 }
 
 // getQualifiedNameRefNode returns the qualified name reference at the leftmost or rightmost end
-// of parentNode, following its first or last slot, or the zero TransientNode when there is none or its
+// of parentNode, following its first or last slot, or the zero Ref when there is none or its
 // module prefix is a reserved type name.
-func (b *ballerinaParser) getQualifiedNameRefNode(parentNode build.TransientNode, leftMost bool) build.TransientNode {
+func (b *ballerinaParser) getQualifiedNameRefNode(parentNode build.Ref, leftMost bool) build.Ref {
 	if !parentNode.IsPresent() {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	if parentNode.Kind() == cst.LIST && b.builder.ListLen(parentNode) == 0 {
-		return build.TransientNode{}
+		return build.Ref{}
 	}
 	if parentNode.Kind() == cst.QUALIFIED_NAME_REFERENCE {
 		switch b.builder.Text(b.builder.QualifiedNameReferenceModulePrefix(parentNode)) {
 		case "error", "future", "map", "object", "stream", "table", "transaction", "typedesc", "xml":
-			return build.TransientNode{}
+			return build.Ref{}
 		default:
 			return parentNode
 		}
 	}
-	var firstOrLastChild build.TransientNode
+	var firstOrLastChild build.Ref
 	if parentNode.Kind() == cst.LIST {
 		index := 0
 		if !leftMost {
@@ -14522,5 +14522,5 @@ func (b *ballerinaParser) getQualifiedNameRefNode(parentNode build.TransientNode
 	if !firstOrLastChild.IsToken() {
 		return b.getQualifiedNameRefNode(firstOrLastChild, leftMost)
 	}
-	return build.TransientNode{}
+	return build.Ref{}
 }

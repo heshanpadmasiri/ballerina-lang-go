@@ -41,9 +41,9 @@ func (l *xmlLexer) reset(reader text.CharReader, offsets offsetMap) {
 	l.StartMode(parserModeXmlContent)
 }
 
-func (l *xmlLexer) NextToken() build.TransientNode {
+func (l *xmlLexer) NextToken() build.Ref {
 	l.startLeadingMinutiae()
-	var token build.TransientNode
+	var token build.Ref
 	switch l.context.mode {
 	case parserModeXmlContent:
 		token = l.readTokenInXMLContent()
@@ -108,11 +108,11 @@ func (l *xmlLexer) processXMLTrivia(isLeading bool) {
 	}
 }
 
-func (l *xmlLexer) getXMLSyntaxToken(kind cst.SyntaxKind) build.TransientNode {
+func (l *xmlLexer) getXMLSyntaxToken(kind cst.SyntaxKind) build.Ref {
 	return l.xmlToken(kind, true)
 }
 
-func (l *xmlLexer) getXMLSyntaxTokenChecked(kind cst.SyntaxKind, allowLeadingWS, allowTrailingWS bool) build.TransientNode {
+func (l *xmlLexer) getXMLSyntaxTokenChecked(kind cst.SyntaxKind, allowLeadingWS, allowTrailingWS bool) build.Ref {
 	if !allowLeadingWS && l.hasLeadingMinutiae() {
 		l.reportLexerError(common.ERROR_INVALID_WHITESPACE_BEFORE)
 	}
@@ -124,17 +124,17 @@ func (l *xmlLexer) getXMLSyntaxTokenChecked(kind cst.SyntaxKind, allowLeadingWS,
 	return l.tokenAt(kind, textStart, textEnd, l.reader.Offset())
 }
 
-func (l *xmlLexer) getXMLSyntaxTokenWithoutTrailingWS(kind cst.SyntaxKind) build.TransientNode {
+func (l *xmlLexer) getXMLSyntaxTokenWithoutTrailingWS(kind cst.SyntaxKind) build.Ref {
 	return l.xmlToken(kind, false)
 }
 
-func (l *xmlLexer) getXMLLiteralValueToken(kind cst.SyntaxKind) build.TransientNode {
+func (l *xmlLexer) getXMLLiteralValueToken(kind cst.SyntaxKind) build.Ref {
 	return l.xmlToken(kind, true)
 }
 
 // xmlToken returns a token of kind whose text is the marked lexeme, with the pending leading
 // minutiae and, when withTrailing is set, the XML trivia that follows it.
-func (l *xmlLexer) xmlToken(kind cst.SyntaxKind, withTrailing bool) build.TransientNode {
+func (l *xmlLexer) xmlToken(kind cst.SyntaxKind, withTrailing bool) build.Ref {
 	textStart, textEnd := l.reader.MarkedOffset(), l.reader.Offset()
 	if withTrailing {
 		l.processXMLTrivia(false)
@@ -142,11 +142,11 @@ func (l *xmlLexer) xmlToken(kind cst.SyntaxKind, withTrailing bool) build.Transi
 	return l.tokenAt(kind, textStart, textEnd, l.reader.Offset())
 }
 
-func (l *xmlLexer) getXMLText() build.TransientNode {
+func (l *xmlLexer) getXMLText() build.Ref {
 	return l.getXMLLiteralValueToken(cst.XML_TEXT_CONTENT)
 }
 
-func (l *xmlLexer) getXMLNameToken(allowLeadingWS bool) build.TransientNode {
+func (l *xmlLexer) getXMLNameToken(allowLeadingWS bool) build.Ref {
 	if !allowLeadingWS && l.hasLeadingMinutiae() {
 		l.reportLexerError(common.ERROR_INVALID_WHITESPACE_BEFORE)
 	}
@@ -155,7 +155,7 @@ func (l *xmlLexer) getXMLNameToken(allowLeadingWS bool) build.TransientNode {
 
 // INTERPOLATION mode
 
-func (l *xmlLexer) readTokenInXMLInterpolation() build.TransientNode {
+func (l *xmlLexer) readTokenInXMLInterpolation() build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -173,7 +173,7 @@ func (l *xmlLexer) readTokenInXMLInterpolation() build.TransientNode {
 
 // XML_CONTENT mode
 
-func (l *xmlLexer) readTokenInXMLContent() build.TransientNode {
+func (l *xmlLexer) readTokenInXMLContent() build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -235,7 +235,7 @@ func (l *xmlLexer) isCDATAStart() bool {
 
 // XML_ELEMENT modes
 
-func (l *xmlLexer) readTokenInXMLElement(isStartTag bool) build.TransientNode {
+func (l *xmlLexer) readTokenInXMLElement(isStartTag bool) build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -281,7 +281,7 @@ func (l *xmlLexer) readTokenInXMLElement(isStartTag bool) build.TransientNode {
 	return tagName
 }
 
-func (l *xmlLexer) processXMLName(startChar rune, allowLeadingWS bool) build.TransientNode {
+func (l *xmlLexer) processXMLName(startChar rune, allowLeadingWS bool) build.Ref {
 	reader := l.reader
 	isValid := isXMLNCNameStart(startChar)
 	for !reader.IsEOF() && isXMLNCName(reader.Peek()) {
@@ -295,7 +295,7 @@ func (l *xmlLexer) processXMLName(startChar rune, allowLeadingWS bool) build.Tra
 
 // XML_ATTRIBUTES mode
 
-func (l *xmlLexer) readTokenInXMLAttributes(isStartTag bool) build.TransientNode {
+func (l *xmlLexer) readTokenInXMLAttributes(isStartTag bool) build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -335,15 +335,15 @@ func (l *xmlLexer) readTokenInXMLAttributes(isStartTag bool) build.TransientNode
 
 // XML quoted string modes
 
-func (l *xmlLexer) processXMLDoubleQuotedString() build.TransientNode {
+func (l *xmlLexer) processXMLDoubleQuotedString() build.Ref {
 	return l.processXMLQuotedString(doubleQuote, cst.DOUBLE_QUOTE_TOKEN)
 }
 
-func (l *xmlLexer) processXMLSingleQuotedString() build.TransientNode {
+func (l *xmlLexer) processXMLSingleQuotedString() build.Ref {
 	return l.processXMLQuotedString(singleQuote, cst.SINGLE_QUOTE_TOKEN)
 }
 
-func (l *xmlLexer) processXMLQuotedString(startingQuote rune, startQuoteKind cst.SyntaxKind) build.TransientNode {
+func (l *xmlLexer) processXMLQuotedString(startingQuote rune, startQuoteKind cst.SyntaxKind) build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -458,7 +458,7 @@ func (l *xmlLexer) processXMLEntityRef() {
 
 // XML_TEXT mode
 
-func (l *xmlLexer) readTokenInXMLText() build.TransientNode {
+func (l *xmlLexer) readTokenInXMLText() build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -493,7 +493,7 @@ scan:
 
 // XML_COMMENT and XML_CDATA_SECTION modes
 
-func (l *xmlLexer) readTokenInXMLCommentOrCDATA(isCdata bool) build.TransientNode {
+func (l *xmlLexer) readTokenInXMLCommentOrCDATA(isCdata bool) build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -561,7 +561,7 @@ scan:
 
 // XML_PI mode
 
-func (l *xmlLexer) readTokenInXMLPI() build.TransientNode {
+func (l *xmlLexer) readTokenInXMLPI() build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {
@@ -589,7 +589,7 @@ func (l *xmlLexer) readTokenInXMLPI() build.TransientNode {
 
 // XML_PI_DATA mode
 
-func (l *xmlLexer) readTokenInXMLPIData() build.TransientNode {
+func (l *xmlLexer) readTokenInXMLPIData() build.Ref {
 	reader := l.reader
 	reader.Mark()
 	if reader.IsEOF() {

@@ -59,7 +59,7 @@ func skippedRecords(t *testing.T, n int, trailing bool) (records int, heldText s
 	t.Helper()
 	var source string
 	var b *Builder
-	var host, held TransientNode
+	var host, held Ref
 	if trailing {
 		source = "h " + strings.Repeat("a ", n)
 		b = NewBuilder("trailing.bal", source)
@@ -114,7 +114,7 @@ func TestSkippedTokensAttachedToOneTokenGrowLinearly(t *testing.T) {
 
 // leftSpine builds a left-deep chain of depth binary expressions over the tokens of source, one
 // identifier at every even offset, and returns it.
-func leftSpine(b *Builder, depth int) TransientNode {
+func leftSpine(b *Builder, depth int) Ref {
 	n := tok(b, 0, 1)
 	for i := 1; i <= depth; i++ {
 		n = b.CreateBinaryExpressionNode(cst.BINARY_EXPRESSION, n, b.MissingToken(cst.PIPE_TOKEN), tok(b, 2*i, 2*i+1))

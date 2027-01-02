@@ -50,14 +50,14 @@ const (
 
 // parseStatementByReading parses the statement at the next token if it starts with an unfinished name, or if it
 // starts with brackets or a signed literal and what follows them tells what it is.
-func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qualifiers []build.TransientNode) (statement build.TransientNode, ok bool) {
+func (b *ballerinaParser) parseStatementByReading(annots build.Ref, qualifiers []build.Ref) (statement build.Ref, ok bool) {
 	kind := b.peek().Kind()
 	if b.startsUnfinishedName() {
 		return b.parseUnfinishedNameStatement(annots, qualifiers), true
 	}
 	reading := b.readStatement(kind, b.builder.ListLen(b.getAnnotations(annots)) > 0)
 	if reading == readingUnknown {
-		return build.TransientNode{}, false
+		return build.Ref{}, false
 	}
 	if kind == cst.OBJECT_KEYWORD && reading == readingExpression {
 		// The qualifiers belong to the object constructor.
@@ -68,12 +68,12 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	}
 	if kind == cst.OPEN_BRACE_TOKEN {
 		b.reportInvalidStatementAnnots(annots, qualifiers)
-		annots = build.TransientNode{}
+		annots = build.Ref{}
 	}
 	b.reportInvalidQualifierList(qualifiers)
 	switch reading {
 	case readingDeclaration:
-		declaration, _ := b.parseVariableDeclInner(b.getAnnotations(annots), build.TransientNode{}, nil, nil, false)
+		declaration, _ := b.parseVariableDeclInner(b.getAnnotations(annots), build.Ref{}, nil, nil, false)
 		return declaration, true
 	case readingDestructuring:
 		b.startContext(common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT)
@@ -87,7 +87,7 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 
 // parseUnfinishedNameStatement parses a statement with only a prefix and a `:`. The name is not written yet, so what is
 // on the next line is another statement.
-func (b *ballerinaParser) parseUnfinishedNameStatement(annots build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+func (b *ballerinaParser) parseUnfinishedNameStatement(annots build.Ref, qualifiers []build.Ref) build.Ref {
 	b.reportInvalidStatementAnnots(annots, qualifiers)
 	b.reportInvalidQualifierList(qualifiers)
 	name := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_VARIABLE_REF)

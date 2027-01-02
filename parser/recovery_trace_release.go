@@ -26,7 +26,7 @@ import (
 // searchTrace records nothing in a release build. recovery_trace_debug.go has the one that does.
 type searchTrace struct{}
 
-func (searchTrace) start(*tokenReader, common.ParserRuleContext, build.TransientNode, []common.ParserRuleContext) {
+func (searchTrace) start(*tokenReader, common.ParserRuleContext, build.Ref, []common.ParserRuleContext) {
 }
 
 func (searchTrace) skipSearch() {}
