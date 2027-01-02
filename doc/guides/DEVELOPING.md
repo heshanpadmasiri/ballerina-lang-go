@@ -105,7 +105,7 @@ make fuzz SEED=<seed>     # the program of one seed
 
 Each failure is written to standard error with the seed and the program that caused it.
 
-A third of the programs use the whole grammar, a third leave out constructs the compiler does not implement yet, and a third are programs of [`corpus/bal`](../../corpus/bal) with a few subtrees deleted, repeated or replaced. A run ends with the share of each third that stopped at each stage.
+The programs are of five kinds, in equal numbers: generated from the whole grammar; generated without the constructs the compiler does not implement yet; programs of [`corpus/bal`](../../corpus/bal) with a few subtrees deleted, repeated or replaced; generated to be well typed; and generated the same way with one expression written for a type picked by random. A run ends with the share of each kind that stopped at each stage.
 
 The [Nightly Frontend Fuzz workflow](../../.github/workflows/nightly-fuzz.yml) fuzzes for 30 minutes on the default branch and opens an issue for each failure.
 
