@@ -49,6 +49,7 @@ type distinctTypeSymbol interface {
 type assignmentNode interface {
 	GetVariable() ast.LExpr
 	GetExpression() ast.BLangActionOrExpression
+	CaptureGroup() model.CaptureGroupRef
 }
 
 type invocable interface {
@@ -1893,7 +1894,7 @@ func resolveBlockStatements(t typeResolver, chain *binding, stmts []ast.Statemen
 
 func resolveCompoundAssignment(t typeResolver, chain *binding, s *ast.BLangCompoundAssignment) (statementEffect, bool) {
 	lhs := s.GetVariable()
-	lhsTy, rhsChain, ok := resolveCompoundAssignmentLhs(t, chain, lhs)
+	lhsTy, rhsChain, ok := resolveCompoundAssignmentLhs(t, chain, lhs, s.CaptureGroup())
 	if !ok {
 		return statementEffect{}, false
 	}
@@ -1902,7 +1903,7 @@ func resolveCompoundAssignment(t typeResolver, chain *binding, s *ast.BLangCompo
 		return statementEffect{}, false
 	}
 	// Assignment unnarrowing applies on the chain the RHS leaves behind.
-	rhsChain = sequentialChain(t, rhsEffect)
+	rhsChain = addCaptureGroup(sequentialChain(t, rhsEffect), s.CaptureGroup())
 	if expr, ok := s.GetVariable().(ast.NodeWithSymbol); ok {
 		return unnarrowSymbolAt(t, rhsChain, expr.Symbol(), lhs.GetPosition()), true
 	}
@@ -1913,16 +1914,12 @@ func resolveCompoundAssignment(t typeResolver, chain *binding, s *ast.BLangCompo
 // LHS type to use as the operand type along with the chain in which the RHS should be
 // resolved. The LHS node's type is always set to its writable (unnarrowed) type, which
 // is the target type the result of the operation is checked against. A variable reference
-// target is not narrowed: its operand type is the declared type of the variable (spec §7.15.1).
-func resolveCompoundAssignmentLhs(t typeResolver, chain *binding, lhs ast.BLangExpression) (semtypes.SemType, *binding, bool) {
+// target is not narrowed: its operand type is the declared type of the variable (spec §7.15.1). group is the captures of
+// the whole assignment.
+func resolveCompoundAssignmentLhs(t typeResolver, chain *binding, lhs ast.BLangExpression, group model.CaptureGroupRef) (semtypes.SemType, *binding, bool) {
 	switch lhs.(type) {
 	case *ast.BLangIndexBasedAccess, *ast.BLangFieldBaseAccess:
-		lhsResult, ok := resolveLvexpr(t, chain, lhs, accessCompoundStore)
-		if !ok {
-			return semtypes.SemType{}, nil, false
-		}
-		lhsTy, lhsEffect := lhsResult.ty, lhsResult.effect
-		return lhsTy, sequentialChain(t, lhsEffect), true
+		return resolveMemberTarget(t, chain, lhs, accessCompoundStore, group)
 	default:
 		lhsResult, ok := resolveActionOrExpression(t, nil, lhs, semtypes.SemType{})
 		if !ok {
@@ -1930,6 +1927,22 @@ func resolveCompoundAssignmentLhs(t typeResolver, chain *binding, lhs ast.BLangE
 		}
 		return lhsResult.ty, chain, true
 	}
+}
+
+// resolveMemberTarget resolves lhs, the field or member that an assignment stores to, and returns its type and the chain in
+// which the RHS should be resolved. group is the captures of the whole assignment: a closure in the RHS can assign a
+// variable before the store reads it from the LHS. A closure in the LHS can also run before the store reads the value of
+// the RHS, so its captures apply to the RHS.
+func resolveMemberTarget(t typeResolver, chain *binding, lhs ast.BLangExpression, mode accessMode, group model.CaptureGroupRef) (semtypes.SemType, *binding, bool) {
+	lhsChain := addCaptureGroup(chain, group)
+	result, ok := resolveLvexpr(t, lhsChain, lhs, mode)
+	if !ok {
+		return semtypes.SemType{}, nil, false
+	}
+	if after := sequentialChain(t, result.effect); after != lhsChain {
+		return result.ty, after, true
+	}
+	return result.ty, chain, true
 }
 
 // resolveCompoundAssignmentInner resolves `lvexpr op expr` and checks that its static type is a
@@ -1980,16 +1993,16 @@ func resolveCompoundAssignmentInner(t typeResolver, chain *binding, lhsTy semtyp
 
 func resolveAssignment(t typeResolver, chain *binding, s assignmentNode) (statementEffect, bool) {
 	var lhsTy semtypes.SemType
+	var captures model.CaptureGroupRef
 	switch lhs := s.GetVariable().(type) {
 	case *ast.BLangIndexBasedAccess, *ast.BLangFieldBaseAccess:
 		// we don't assign to the actual container so shoud use the narrowed type for the container variable
-		var lhsEffect expressionEffect
-		lhsResult, ok := resolveLvexpr(t, chain, lhs, accessStore)
+		var ok bool
+		lhsTy, chain, ok = resolveMemberTarget(t, chain, lhs, accessStore, s.CaptureGroup())
 		if !ok {
 			return statementEffect{}, false
 		}
-		lhsTy, lhsEffect = lhsResult.ty, lhsResult.effect
-		chain = sequentialChain(t, lhsEffect)
+		captures = s.CaptureGroup()
 	default:
 		lhsResult, ok := resolveActionOrExpression(t, nil, lhs, semtypes.SemType{})
 		if !ok {
@@ -2002,7 +2015,7 @@ func resolveAssignment(t typeResolver, chain *binding, s assignmentNode) (statem
 		return statementEffect{}, false
 	}
 	// Assignment unnarrowing applies on the chain the RHS leaves behind.
-	chain = sequentialChain(t, rhsResult.effect)
+	chain = addCaptureGroup(sequentialChain(t, rhsResult.effect), captures)
 	if expr, ok := s.GetVariable().(ast.NodeWithSymbol); ok {
 		return unnarrowSymbolAt(t, chain, expr.Symbol(), s.GetVariable().GetPosition()), true
 	}

@@ -103,15 +103,17 @@ func isMessageOwnerResolver(bs *blockSymbolResolver) bool {
 	}
 }
 
-// skipTrapResolvers returns the innermost block resolver from resolver outwards that does not resolve the operand of a
-// trap: the operand is not a nested block, it only has its own record of captures.
-func skipTrapResolvers(resolver symbolResolver) *blockSymbolResolver {
+// skipOperandResolvers returns the innermost block resolver from resolver outwards that does not resolve the operand of a
+// trap or the sides of an assignment: these are not nested blocks, they only have their own record of captures.
+func skipOperandResolvers(resolver symbolResolver) *blockSymbolResolver {
 	for {
 		bs, ok := resolver.(*blockSymbolResolver)
 		if !ok {
 			return nil
 		}
-		if _, isTrap := bs.node.(*ast.BLangTrapExpr); !isTrap {
+		switch bs.node.(type) {
+		case *ast.BLangTrapExpr, *ast.BLangAssignment, *ast.BLangCompoundAssignment:
+		default:
 			return bs
 		}
 		resolver = bs.parent
@@ -122,7 +124,7 @@ func skipTrapResolvers(resolver symbolResolver) *blockSymbolResolver {
 // message action. A message action must be one of those statements, not
 // inside a nested block or query.
 func messageOwner(resolver symbolResolver, pos diagnostics.Location) (*blockSymbolResolver, bool) {
-	bs := skipTrapResolvers(resolver)
+	bs := skipOperandResolvers(resolver)
 	if bs != nil && isMessageOwnerResolver(bs) {
 		if bs.messageGroup != nil && bs.messageGroup.withModuleLevelNodes {
 			resolver.GetCtx().Unimplemented("worker message send/receive is not supported outside a module-level function or method", pos)
@@ -284,7 +286,7 @@ func resolveFlushAction(resolver symbolResolver, n *ast.BLangWorkerFlushAction) 
 // instead.
 func resolveWaitAction(resolver symbolResolver, action ast.BLangAction, futures []ast.BLangExpression) bool {
 	ok := resolveExprs(resolver, futures)
-	bs := skipTrapResolvers(resolver)
+	bs := skipOperandResolvers(resolver)
 	owner := bs
 	for owner != nil && !isMessageOwnerResolver(owner) {
 		owner, _ = owner.parent.(*blockSymbolResolver)

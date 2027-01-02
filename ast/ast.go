@@ -119,6 +119,8 @@ var (
 	_ CaptureGroupOwner = &BLangVariable{}
 	_ CaptureGroupOwner = &BLangWhile{}
 	_ CaptureGroupOwner = &BLangForeach{}
+	_ CaptureGroupOwner = &BLangAssignment{}
+	_ CaptureGroupOwner = &BLangCompoundAssignment{}
 	_ CaptureGroupOwner = &BLangQueryExpr{}
 	_ CaptureGroupOwner = &BLangFunctionTypeParam{}
 	_ CaptureGroupOwner = &BField{}

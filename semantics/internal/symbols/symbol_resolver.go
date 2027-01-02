@@ -332,7 +332,7 @@ func newBlockSymbolResolverWithBlockScope(parent symbolResolver, node ast.BLangN
 }
 
 // newAccumBlockResolver creates a block resolver whose children accumulate their
-// captures into owner's group (a loop, a query or a trap).
+// captures into owner's group (a loop, a query, a trap or an assignment).
 //
 //shallow:allow named scope constructor selects an accumulating capture region
 func newAccumBlockResolver(parent symbolResolver, owner ast.CaptureGroupOwner) *blockSymbolResolver {
@@ -2532,6 +2532,8 @@ func resolveBlockStmt(r *blockSymbolResolver, n *ast.BLangBlockStmt) bool {
 }
 
 func resolveAssignment(r *blockSymbolResolver, n *ast.BLangAssignment) bool {
+	// A closure in the RHS can assign a variable before the LHS reads it, so the LHS has to know the captures of both.
+	r = newAccumBlockResolver(r, n)
 	ok := true
 	if n.VarRef != nil {
 		ok = resolveLExpr(r, n.VarRef) && ok
@@ -2544,6 +2546,8 @@ func resolveAssignment(r *blockSymbolResolver, n *ast.BLangAssignment) bool {
 }
 
 func resolveCompoundAssignment(r *blockSymbolResolver, n *ast.BLangCompoundAssignment) bool {
+	// A closure in the RHS can assign a variable before the LHS reads it, so the LHS has to know the captures of both.
+	r = newAccumBlockResolver(r, n)
 	ok := true
 	if n.VarRef != nil {
 		ok = resolveLExpr(r, n.VarRef) && ok

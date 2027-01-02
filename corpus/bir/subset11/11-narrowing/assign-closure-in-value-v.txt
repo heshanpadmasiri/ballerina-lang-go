@@ -1,0 +1,128 @@
+module $anon.. v 0.0.0;
+run(function() returns int) -> int{
+  bb0 {
+    %2 = f() -> bb1;
+  }
+  bb1 {
+    %0 = %2;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 0
+    %2 = ConstantLoad 0
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    b = %4;
+    %6 = ConstantLoad 1
+    x = %6;
+    %8 = x is int
+    %8 ? bb1 : bb3;
+  }
+  bb1 {
+    PushScopeFrame 6
+    %0 = closure_fp $anon/.:$anonFunc$_0
+    %1 = run(%0) -> bb2;
+  }
+  bb2 {
+    (1, b)[(1, x)] = %1;
+    %2 = (1, b)[(1, x)];
+    %3 = %2;
+    %4 = (1, x);
+    %5 = + %3 %4;
+    (1, b)[(1, x)] = %5;
+    PopScopeFrame
+    GOTO bb3;
+  }
+  bb3 {
+    PushScopeFrame 4
+    %0 = println((1, b)) -> bb4;
+  }
+  bb4 {
+    %1 = ConstantLoad 1
+    z = %1;
+    %3 = z is int
+    %3 ? bb5 : bb7;
+  }
+  bb5 {
+    PushScopeFrame 6
+    %1 = (1, z);
+    %2 = closure_fp $anon/.:$anonFunc$_1
+    %3 = run(%2) -> bb6;
+  }
+  bb6 {
+    %4 = %3;
+    %0 = + %1 %4;
+    %5 = ConstantLoad 0
+    (2, b)[%5] = %0;
+    PopScopeFrame
+    GOTO bb7;
+  }
+  bb7 {
+    PushScopeFrame 4
+    %0 = println((2, b)) -> bb8;
+  }
+  bb8 {
+    %1 = ConstantLoad 3
+    w = %1;
+    %3 = w is int
+    %3 ? bb9 : bb11;
+  }
+  bb9 {
+    PushScopeFrame 10
+    %0 = ConstantLoad 0
+    %1 = (3, b)[%0];
+    %2 = %1;
+    %4 = (1, w);
+    %5 = closure_fp $anon/.:$anonFunc$_2
+    %6 = run(%5) -> bb10;
+  }
+  bb10 {
+    %7 = %6;
+    %3 = * %4 %7;
+    %8 = %3;
+    %9 = + %2 %8;
+    (3, b)[%0] = %9;
+    PopScopeFrame
+    GOTO bb11;
+  }
+  bb11 {
+    PushScopeFrame 1
+    %0 = println((3, b)) -> bb12;
+  }
+  bb12 {
+    PopScopeFrame
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+}
+$anonFunc$_0() -> int{
+  bb0 {
+    %2 = (2, x);
+    %3 = ConstantLoad 1
+    %4 = %3;
+    %1 = + %2 %4;
+    %0 = %1;
+    return;
+  }
+}
+$anonFunc$_1() -> int{
+  bb0 {
+    %1 = ConstantLoad <nil>
+    (2, z) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
+$anonFunc$_2() -> int{
+  bb0 {
+    %1 = ConstantLoad <nil>
+    (2, w) = %1;
+    %2 = ConstantLoad 1
+    %0 = %2;
+    return;
+  }
+}
