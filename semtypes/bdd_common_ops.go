@@ -17,8 +17,8 @@
 package semtypes
 
 type bddOpMemoKey struct {
-	B1 bdd
-	B2 bdd
+	B1 bddKey
+	B2 bddKey
 }
 
 type bddOpMemo struct {
@@ -40,7 +40,7 @@ func bddUnion(b1 bdd, b2 bdd) bdd {
 }
 
 func bddUnionWithMemo(memoTable *bddOpMemo, b1 bdd, b2 bdd) bdd {
-	key := bddOpMemoKey{B1: b1, B2: b2}
+	key := bddOpMemoKey{B1: b1.canonicalKey(), B2: b2.canonicalKey()}
 	memoized, ok := memoTable.UnionMemo[key]
 	if ok {
 		return memoized
@@ -51,7 +51,7 @@ func bddUnionWithMemo(memoTable *bddOpMemo, b1 bdd, b2 bdd) bdd {
 }
 
 func bddUnionInner(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
-	if b1 == b2 {
+	if b1.canonicalKey() == b2.canonicalKey() {
 		return b1
 	}
 
@@ -86,7 +86,7 @@ func bddIntersect(b1 bdd, b2 bdd) bdd {
 }
 
 func bddIntersectWithMemo(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
-	key := bddOpMemoKey{B1: b1, B2: b2}
+	key := bddOpMemoKey{B1: b1.canonicalKey(), B2: b2.canonicalKey()}
 	memoized, ok := memo.IntersectionMemo[key]
 	if ok {
 		return memoized
@@ -97,7 +97,7 @@ func bddIntersectWithMemo(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
 }
 
 func bddIntersectInner(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
-	if b1 == b2 {
+	if b1.canonicalKey() == b2.canonicalKey() {
 		return b1
 	}
 
@@ -132,7 +132,7 @@ func bddDiff(b1 bdd, b2 bdd) bdd {
 }
 
 func bddDiffWithMemo(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
-	key := bddOpMemoKey{B1: b1, B2: b2}
+	key := bddOpMemoKey{B1: b1.canonicalKey(), B2: b2.canonicalKey()}
 	memoized, ok := memo.DiffMemo[key]
 	if ok {
 		return memoized
@@ -143,7 +143,7 @@ func bddDiffWithMemo(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
 }
 
 func bddDiffInner(memo *bddOpMemo, b1 bdd, b2 bdd) bdd {
-	if b1 == b2 {
+	if b1.canonicalKey() == b2.canonicalKey() {
 		return bddNothing()
 	}
 
@@ -197,7 +197,7 @@ func bddCreate(atom atom, left bdd, middle bdd, right bdd) bdd {
 	if allOrNothing, ok := middle.(*bddAllOrNothing); ok && allOrNothing.IsAll() {
 		return middle
 	}
-	if left == right {
+	if left.canonicalKey() == right.canonicalKey() {
 		return bddUnion(left, middle)
 	}
 	return bddNodeCreate(atom, left, middle, right)
