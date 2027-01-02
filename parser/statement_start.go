@@ -30,6 +30,8 @@ import (
 //
 // What is in the brackets does not always tell, but the token after them does. The functions here read the source up
 // to that token, so that the statement is parsed as what it is from its first token on.
+//
+// A statement that starts with a signed literal, as in `-1? x = v;`, is a declaration, unless it sends a message.
 
 // statementReading says what a statement is.
 type statementReading uint8
@@ -46,8 +48,8 @@ const (
 	readingBlock
 )
 
-// parseStatementByReading parses the statement at the next token if it starts with brackets and what follows them
-// tells what it is.
+// parseStatementByReading parses the statement at the next token if it starts with brackets or a signed literal and what
+// follows them tells what it is.
 func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qualifiers []build.TransientNode) (statement build.TransientNode, ok bool) {
 	kind := b.peek().Kind()
 	reading := b.readStatement(kind, b.builder.ListLen(b.getAnnotations(annots)) > 0)
@@ -80,9 +82,16 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	}
 }
 
-// readStatement finds the brackets of the statement that starts with a token of the given kind.
+// readStatement tells what the statement that starts with a token of the given kind is.
 func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) statementReading {
 	src := b.builder.Source()
+	afterFirst := b.afterOptionalName(1)
+	if isSingletonTypeDescStart(kind, b.peekN(2)) {
+		afterFirst = 2
+	}
+	if operator := b.peekN(afterFirst); operator.Kind() == cst.PIPE_TOKEN || operator.Kind() == cst.BITWISE_AND_TOKEN {
+		return readUnion(src, b.builder.TextRange(operator).StartOffset)
+	}
 	switch kind {
 	case cst.OPEN_BRACKET_TOKEN:
 		if pos, ok := b.bracketAt(1, kind); ok {
@@ -108,6 +117,11 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 		if pos, ok := b.bracketAt(b.afterOptionalName(2), cst.OPEN_BRACE_TOKEN); ok {
 			return readObject(src, pos)
 		}
+	case cst.PLUS_TOKEN, cst.MINUS_TOKEN:
+		if isIntOrFloat(b.peekN(2)) && b.isValidTypeContinuationToken(b.peekN(3)) &&
+			continuesType(src, b.builder.TextRange(b.peekN(3)).StartOffset) {
+			return readingDeclaration
+		}
 	default:
 		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
 			before := probablyVariable
@@ -118,6 +132,144 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 		}
 	}
 	return readingUnknown
+}
+
+// readUnion is for a statement that starts with a name or a literal and the `|` or `&` at pos. It finds the
+// declarations with a type in brackets or a binding pattern other than a name, as `T|(U[]) x = v;`, and the members
+// with a key that an array type cannot have, as `a | b[i + 1] -> w;`. For others the first tokens are enough.
+func readUnion(src string, pos int) statementReading {
+	inBrackets := false // a type in brackets was found
+	for previous := sourcePipeOrAnd; ; {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, start)
+		operandStart := previous == sourcePipeOrAnd || previous == sourceColon
+		switch {
+		case !operandStart && startsVariable(src, start):
+			if token == sourceOpenBracket {
+				return readAfterGroups(src, start, probablyType, true)
+			}
+			return readingDeclaration
+		case token == sourceName, token == sourceColon, token == sourcePipeOrAnd:
+		case token == sourceQuestion && !operandStart:
+		case byteAt(src, next) == colon && isPredeclaredPrefix(keywordKind(src[start:next])):
+		case token == sourceOpenParen && operandStart, token == sourceOpenBracket:
+			closed, ok := afterBracket(src, start)
+			if !ok {
+				return readingUnknown
+			}
+			if operandStart && !canHoldTypes(src, start) || !operandStart && !isDimension(src, next) {
+				if continuesType(src, closed) {
+					return readingUnknown
+				}
+				return readingExpression // `a | b[i + 1] -> w;`
+			}
+			inBrackets = inBrackets || operandStart
+			token, next = sourceClose, closed
+		case token == sourceOther && isLiteral(src, start, next):
+		case operandStart && startsNumber(src, start):
+			next = numberEnd(src, start)
+		case operandStart && (byteAt(src, start) == minus || byteAt(src, start) == plus) && startsNumber(src, next):
+			next = numberEnd(src, next)
+		case inBrackets && operandStart && isIdentifierInitialChar(rune(byteAt(src, start))) &&
+			!startsExpression(keywordKind(src[start:next])) && continuesType(src, start): // `readonly` or `map<T>`
+			return readingDeclaration
+		default:
+			return readingUnknown
+		}
+		previous, pos = token, next
+	}
+}
+
+// isLiteral tells if the token from start to end is a literal other than a number that can be a type.
+func isLiteral(src string, start, end int) bool {
+	switch src[start:end] {
+	case "null", "true", "false":
+		return true
+	default:
+		return src[start] == doubleQuote
+	}
+}
+
+// startsNumber tells if there is a number at pos.
+func startsNumber(src string, pos int) bool {
+	return isDigit(rune(byteAt(src, pos))) || byteAt(src, pos) == dot && isDigit(rune(byteAt(src, pos+1)))
+}
+
+// numberEnd returns the offset after the number at pos.
+func numberEnd(src string, pos int) int {
+	start := pos
+	if src[pos] != dot {
+		_, pos = sourceTokenAt(src, pos)
+	}
+	if byteAt(src, pos) == dot && isDigit(rune(byteAt(src, pos+1))) {
+		pos = nameEnd(src, pos+1)
+	}
+	sign := byteAt(src, pos)
+	hasExponent := (src[pos-1] == 'e' || src[pos-1] == 'E') && byteAt(src, start+1)|0x20 != 'x'
+	if hasExponent && (sign == minus || sign == plus) && isDigit(rune(byteAt(src, pos+1))) {
+		return nameEnd(src, pos+1) // `1.5e-3`
+	}
+	return pos
+}
+
+// startsVariable tells if the token at pos, which comes after a type, starts a binding pattern with `=` after it, or a
+// name with `;` after it.
+func startsVariable(src string, pos int) bool {
+	token, _ := sourceTokenAt(src, pos)
+	if token == sourceOpenBracket {
+		return isAssignedAfterGroups(src, pos)
+	}
+	after, ok := skipBindingPattern(src, pos)
+	if !ok {
+		return false
+	}
+	next, _ := sourceTokenAt(src, after)
+	return next == sourceEqual || next == sourceSemicolon && token == sourceName
+}
+
+// isAssignedAfterGroups tells if a `=` follows the `[...]` at pos.
+func isAssignedAfterGroups(src string, pos int) bool {
+	for {
+		token, next := sourceTokenAt(src, pos)
+		if token != sourceOpenBracket {
+			return token == sourceEqual
+		}
+		closed, ok := afterBracket(src, next-1)
+		if !ok {
+			return false
+		}
+		pos = closed
+	}
+}
+
+// continuesType tells if what follows a signed literal at pos can be the rest of a type. Before the `=` or the end of the
+// statement an expression has a `->`, as it sends a message, and maybe a comparison or a `let`.
+func continuesType(src string, pos int) bool {
+	for {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, start)
+		switch token {
+		case sourceEqual, sourceSemicolon, sourceClose, sourceEOF:
+			return true
+		case sourceAccess:
+			return false
+		case sourceOperator:
+			if byteAt(src, next) == equal { // `<=`, `>=` or `===`
+				return false
+			}
+		case sourceOpenBrace, sourceOpenBracket, sourceOpenParen, sourceOther:
+			if src[start:next] == "let" {
+				return false
+			}
+			if closed, ok := afterOpeningBracket(src, start, token); ok {
+				next = closed
+			} else if token != sourceOther {
+				return false
+			}
+		default:
+		}
+		pos = next
+	}
 }
 
 // bracketAt returns the offset of the token at the given position if it is the opening bracket.
@@ -331,6 +483,12 @@ func readAfterGroups(src string, pos int, before typeOrVariable, canBeType bool)
 	case sourcePipeOrAnd:
 		if next, _ := sourceTokenAt(src, after); next == sourceEqual {
 			return readingExpression // `|=` or `&=`
+		}
+		if !continuesType(src, after) {
+			if !canBeType {
+				return readingExpression // `a[i + 1] | b -> w;`
+			}
+			return readingUnknown // `a[i] | b -> w;`
 		}
 		return typed
 	case sourceEqual:

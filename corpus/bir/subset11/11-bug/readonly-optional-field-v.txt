@@ -1,0 +1,44 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad y
+    %2 = ConstantLoad 1
+    %3 = newMap {| T: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly, x: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly, y: nil|int, z: int, never... |}{%1=%2}
+    r = %3;
+    %5 = println(r) -> bb1;
+  }
+  bb1 {
+    %6 = ConstantLoad y
+    %7 = ConstantLoad <nil>
+    %8 = ConstantLoad x
+    %9 = ConstantLoad 1
+    %10 = ConstantLoad 1
+    %11 = newArray [int, never...][%10]{%9}
+    %12 = cloneReadOnly(%11) -> bb2;
+  }
+  bb2 {
+    %13 = ConstantLoad T
+    %14 = ConstantLoad t
+    %15 = ConstantLoad z
+    %16 = ConstantLoad 2
+    %17 = newMap {| T: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly, x: nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly, y: nil|int, z: int, never... |}{%6=%7, %8=%12, %13=%14, %15=%16}
+    r = %17;
+    %18 = ConstantLoad x
+    %19 = r[%18];
+    %20 = println(%19) -> bb3;
+  }
+  bb3 {
+    %21 = ConstantLoad T
+    %22 = r[%21];
+    %23 = println(%22) -> bb4;
+  }
+  bb4 {
+    %24 = ConstantLoad z
+    %25 = r[%24];
+    %26 = %25;
+    %27 = println(%26) -> bb5;
+  }
+  bb5 {
+    return;
+  }
+}
