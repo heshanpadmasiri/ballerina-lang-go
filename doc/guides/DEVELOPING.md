@@ -95,7 +95,7 @@ The script runs every case on its own against a coverage-instrumented build and 
 
 ### Fuzzing the frontend
 
-`TestFuzzFrontend` in [`corpus/fuzz_test.go`](../../corpus/fuzz_test.go) generates Ballerina programs from the grammar and compiles each one in a process of its own. Whatever the program, the frontend must not crash, report an `INTERNAL_ERROR`, run for more than a minute or use more memory than its budget. Syntax errors, semantic errors and unimplemented errors are all valid outcomes. The test runs only when asked to:
+`TestFuzzFrontend` in [`corpus/fuzz_test.go`](../../corpus/fuzz_test.go) generates Ballerina programs and compiles each one in a process of its own. Whatever the program, the frontend must not crash, report an `INTERNAL_ERROR`, run for more than a minute or use more memory than its budget. Syntax errors, semantic errors and unimplemented errors are all valid outcomes. The test runs only when asked to:
 
 ```bash
 make fuzz                 # ten minutes
@@ -105,7 +105,7 @@ make fuzz SEED=<seed>     # the program of one seed
 
 Each failure is written to standard error with the seed and the program that caused it.
 
-Half of the programs use the whole grammar and half leave out constructs the compiler does not implement yet. A run ends with the share of each half that stopped at each stage.
+A third of the programs use the whole grammar, a third leave out constructs the compiler does not implement yet, and a third are programs of [`corpus/bal`](../../corpus/bal) with a few subtrees deleted, repeated or replaced. A run ends with the share of each third that stopped at each stage.
 
 The [Nightly Frontend Fuzz workflow](../../.github/workflows/nightly-fuzz.yml) fuzzes for 30 minutes on the default branch and opens an issue for each failure.
 

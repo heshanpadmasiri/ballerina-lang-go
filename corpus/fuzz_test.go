@@ -38,21 +38,29 @@ var (
 // fuzzMaxTapeLength is past what the generator reads for its largest program.
 const fuzzMaxTapeLength = 1024
 
-// fuzzProgram returns the program of a seed. The seed decides a tape of random bytes, which the generator reads its
-// choices from; tapes differ in length because a short one gives a small program. An odd seed gives a program of
-// implemented constructs only, an even seed one of the whole grammar.
-func fuzzProgram(seed uint64) string {
+// fuzzKinds are the kinds of program, in the order seeds take them in turn.
+var fuzzKinds = []string{"whole grammar", "implemented constructs only", "edited corpus programs"}
+
+// fuzzKind returns the kind of the program of seed, as an index into fuzzKinds.
+func fuzzKind(seed uint64) int {
+	return int(seed % uint64(len(fuzzKinds)))
+}
+
+// fuzzProgram returns the program of a seed. For the first two kinds the seed decides a tape of random bytes, which
+// the generator reads its choices from; tapes differ in length because a short one gives a small program. For the
+// third kind the seed decides the corpus programs and the changes to them, so it gives the same program only while
+// the corpus stays the same.
+func fuzzProgram(seed uint64) (string, error) {
 	random := rand.New(rand.NewPCG(seed, 0))
+	kind := fuzzKind(seed)
+	if kind == 2 {
+		return fuzzEditedProgram(random)
+	}
 	tape := make([]byte, random.IntN(fuzzMaxTapeLength+1))
 	for i := range tape {
 		tape[i] = byte(random.UintN(256))
 	}
-	return fuzzModule(tape, fuzzImplementedOnly(seed))
-}
-
-// fuzzImplementedOnly reports whether the program of seed has implemented constructs only.
-func fuzzImplementedOnly(seed uint64) bool {
-	return seed%2 == 1
+	return fuzzModule(tape, kind == 1), nil
 }
 
 // fuzzStages are the places a compilation can stop at, in the order fuzzStage looks for them.
@@ -81,7 +89,7 @@ func fuzzStage(result fuzzResult) string {
 	return stage
 }
 
-// TestFuzzFrontend checks that the frontend keeps its properties on programs generated from the grammar: whatever
+// TestFuzzFrontend checks that the frontend keeps its properties on generated programs: whatever
 // the program, compiling it never crashes, never reports an internal error and ends within the time and memory
 // limits. It writes each failure to standard error with the seed and the program, and saves
 // nothing. It runs only when asked to, with -fuzz-time or -fuzz-seed: see `make fuzz`.
@@ -98,7 +106,10 @@ func TestFuzzFrontend(t *testing.T) {
 		if err != nil {
 			t.Fatalf("-fuzz-seed: %v", err)
 		}
-		src := fuzzProgram(seed)
+		src, err := fuzzProgram(seed)
+		if err != nil {
+			t.Fatal(err)
+		}
 		result, err := fuzzCheckIsolated(fuzzWorker(t, "check"), src)
 		if err != nil {
 			t.Fatal(err)
@@ -119,22 +130,25 @@ func TestFuzzFrontend(t *testing.T) {
 	var (
 		next   atomic.Uint64
 		mu     sync.Mutex
-		failed int // programs that failed
-		stages = map[bool]map[string]int{false: {}, true: {}}
+		failed int                   // programs that failed
+		stages = map[[2]string]int{} // by kind of program and stage
 		wg     sync.WaitGroup
 	)
 	for range runtime.GOMAXPROCS(0) {
 		wg.Go(func() {
 			for time.Now().Before(deadline) && !t.Failed() {
 				seed := first + next.Add(1) - 1
-				src := fuzzProgram(seed)
-				result, err := fuzzCheckIsolated(fuzzWorker(t, "check"), src)
+				src, err := fuzzProgram(seed)
+				var result fuzzResult
+				if err == nil {
+					result, err = fuzzCheckIsolated(fuzzWorker(t, "check"), src)
+				}
 				if err != nil {
 					t.Errorf("seed %d: %v", seed, err)
 					return
 				}
 				mu.Lock()
-				stages[fuzzImplementedOnly(seed)][fuzzStage(result)]++
+				stages[[2]string{fuzzKinds[fuzzKind(seed)], fuzzStage(result)}]++
 				for _, failure := range result.Failures {
 					fmt.Fprintf(os.Stderr, "seed: %d\nbucket: %s\n%s\n", seed, failure.Bucket, failure.Detail)
 				}
@@ -151,19 +165,15 @@ func TestFuzzFrontend(t *testing.T) {
 		return
 	}
 	fmt.Fprintf(os.Stderr, "checked the programs from seed %d on\n", first)
-	for _, implementedOnly := range []bool{false, true} {
-		name := "whole grammar"
-		if implementedOnly {
-			name = "implemented constructs only"
-		}
+	for _, kind := range fuzzKinds {
 		total := 0
-		for _, count := range stages[implementedOnly] {
-			total += count
+		for _, stage := range fuzzStages {
+			total += stages[[2]string{kind, stage}]
 		}
-		fmt.Fprintf(os.Stderr, "%s: %d programs", name, total)
+		fmt.Fprintf(os.Stderr, "%s: %d programs", kind, total)
 		for _, stage := range fuzzStages {
 			if total > 0 {
-				fmt.Fprintf(os.Stderr, ", %.1f%% %s", 100*float64(stages[implementedOnly][stage])/float64(total), stage)
+				fmt.Fprintf(os.Stderr, ", %.1f%% %s", 100*float64(stages[[2]string{kind, stage}])/float64(total), stage)
 			}
 		}
 		fmt.Fprintln(os.Stderr)
