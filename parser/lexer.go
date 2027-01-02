@@ -965,8 +965,8 @@ func (l *lexer) processHexLiteral() build.TransientNode {
 	nextChar := reader.Peek()
 	switch nextChar {
 	case dot:
-		if l.isHexIntFollowedIdentifier() {
-			// e.g. 0x.max(), 0xA2.max()
+		if reader.PeekN(1) == dot || l.isHexIntFollowedIdentifier() {
+			// e.g. 0x1...0x3, 0x.max(), 0xA2.max()
 			return l.getHexIntegerLiteral()
 		}
 
@@ -1351,6 +1351,11 @@ func (l *lexer) processSyntaxTrivia(isLeading bool) {
 				break
 			}
 			return
+		case byteOrderMark:
+			if reader.Offset() > 0 {
+				return
+			}
+			reader.Advance()
 		default:
 			return
 		}
@@ -1412,16 +1417,8 @@ func (l *lexer) readTokenInBracedContentInInterpolation() build.TransientNode {
 		l.StartMode(parserModeInterpolationBracedContent)
 	case closeBrace:
 		l.EndMode()
-	case backtick:
-		// Recursively end backtick string related contexts
-		for l.context.mode != parserModeDefaultMode {
-			l.EndMode()
-		}
-		reader.Advance()
-		return l.getBacktickToken()
 	default:
-		// Otherwise read the token from default mode.
-		break
+		// Otherwise read the token from default mode. A backtick starts a template there.
 	}
 
 	return l.readToken()
@@ -1764,6 +1761,7 @@ const (
 	at               = '@'
 	backtick         = '`'
 	dollar           = '$'
+	byteOrderMark    = '\uFEFF'
 
 	// Arithmetic opera
 	equal           = '='

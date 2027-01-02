@@ -4774,7 +4774,7 @@ func (n *nodeBuilder) yieldXMLTemplateText(token cst.Node, yield xmlTemplateYiel
 	}
 	// The runtime XML parser expands the references; this only reports the ones that are not well-formed.
 	_ = n.decodeXMLReferences(token)
-	return yield(newXMLTemplateTextToken(n.unit.Text(token)), nil)
+	return yield(newXMLTemplateTextToken(n.multilineText(token)), nil)
 }
 
 // expectVerbatimNodes checks nodes that are copied verbatim (or rejected) rather than transformed: tokens,
@@ -4844,7 +4844,7 @@ func (n *nodeBuilder) flattenXMLTemplateNodeWithNamespace(
 		if !n.expectVerbatimNodes(node) {
 			return yield(xmlTemplateToken{}, xmlTemplateFailure)
 		}
-		return yield(newXMLTemplateTextToken(n.unit.SourceText(node)), nil)
+		return yield(newXMLTemplateTextToken(normalizeNewlines(n.unit.SourceText(node))), nil)
 	}
 }
 
@@ -4861,7 +4861,7 @@ func (n *nodeBuilder) flattenXMLTemplateVerbatim(node, start, content, end cst.N
 			Position: n.getPosition(ins),
 		})
 	}
-	return yield(newXMLTemplateTextToken(n.unit.SourceText(node)), nil)
+	return yield(newXMLTemplateTextToken(normalizeNewlines(n.unit.SourceText(node))), nil)
 }
 
 func (n *nodeBuilder) flattenXMLTemplateElement(
@@ -5018,7 +5018,7 @@ func (n *nodeBuilder) xmlProcessingInstructionData(x cst.Node) (string, bool) {
 		if !n.expectSignificantToken(tok) {
 			return "", false
 		}
-		dataText.WriteString(n.unit.Text(tok))
+		dataText.WriteString(n.multilineText(tok))
 	}
 	return dataText.String(), true
 }
@@ -5242,7 +5242,7 @@ func (n *nodeBuilder) buildStringTemplateExpr(node cst.Node, pos diagnostics.Loc
 				n.cx.InternalError(fmt.Sprintf("unexpected token kind in string template: %v", c.Kind()), n.getPosition(c))
 				return nil, false
 			}
-			strs = append(strs, n.unit.Text(c))
+			strs = append(strs, n.multilineText(c))
 			lastStr = true
 		case cst.TypeInterpolationNode:
 			if !lastStr {
@@ -5497,7 +5497,7 @@ func (n *nodeBuilder) transformXMLComment(xMLComment cst.Node) (*ast.BLangXMLCom
 		if !n.expectToken(tok) {
 			return nil, false
 		}
-		b.WriteString(n.unit.Text(tok))
+		b.WriteString(n.multilineText(tok))
 	}
 	if !n.expectToken(cst.GetXMLCommentCommentEnd(n.unit, xMLComment)) {
 		return nil, false
@@ -5528,7 +5528,7 @@ func (n *nodeBuilder) transformXMLProcessingInstruction(xMLProcessingInstruction
 		if !n.expectToken(tok) {
 			return nil, false
 		}
-		b.WriteString(n.unit.Text(tok))
+		b.WriteString(n.multilineText(tok))
 	}
 	if !n.expectToken(cst.GetXMLProcessingInstructionPiEnd(n.unit, xMLProcessingInstruction)) {
 		return nil, false

@@ -1,0 +1,118 @@
+(package (position unknown)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (import-package (position unknown) ballerina (position 21:51 21:61) lang (position 21:51 21:61) map (position 21:51 21:61) (as lang.map (position 21:51 21:61)))
+  (import-package (position unknown) ballerina (position 33:7 33:48) lang (position 33:7 33:48) string (position 33:7 33:48) (as lang.string (position 33:7 33:48)))
+  (import-package (position unknown) ballerina (position 24:27 24:53) lang (position 24:27 24:53) value (position 24:27 24:53) (as lang.value (position 24:27 24:53)))
+  (function (position 19:1 19:45) text (position 19:10 19:14) (
+    (variable (position 19:15 19:23) s (position 19:22 19:23) (type
+      (value-type (position 19:15 19:21) string)))) (
+    (return-type-desc (position 19:33 19:39)
+      (value-type (position 19:33 19:39) string)))
+    (expr-function-body (position 19:40 19:45)
+      (simple-var-ref (position 19:43 19:44) s (position 19:43 19:44))))
+  (function (position 21:1 21:62) valueOf (position 21:10 21:17) (
+    (variable (position 21:18 21:31) m (position 21:30 21:31) (type
+      (constrained-type (position 21:18 21:29)
+        (builtin-ref-type (position 21:18 21:29) map)
+        (value-type (position 21:22 21:28) string))))) (
+    (return-type-desc (position 21:41 21:47)
+      (value-type (position 21:41 21:47) string)))
+    (expr-function-body (position 21:48 21:62)
+      (invocation (position 21:51 21:61) lang.map (position 21:51 21:61) get (position 21:53 21:56) (
+        (simple-var-ref (position 21:51 21:52) m (position 21:51 21:52))
+        (literal (position 21:57 21:60) c)))))
+  (function (position 23:1 35:2) main (position 23:17 23:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 23:24 35:2)
+      (var-def (position 24:5 24:57)
+        (variable (position 24:5 24:57) a (position 24:12 24:13) (type
+          (value-type (position 24:5 24:11) string)) (expr
+          (string-template-literal (position 24:16 24:56)
+            (template-string "a")
+            (invocation (position 24:27 24:53) lang.value (position 24:27 24:53) toString (position 24:43 24:51) (
+              (mapping-constructor-expr (position 24:27 24:42)
+                (key-value (position 24:28 24:41)
+                  (key (position 24:28 24:29)
+                    (literal (position 24:28 24:29) x))
+                  (literal (position 24:31 24:41) q)))))
+            (template-string "b")))))
+      (expression-stmt (position 25:5 25:19)
+        (invocation (position 25:5 25:18) io (position 25:5 25:7) println (position 25:8 25:15) (
+          (simple-var-ref (position 25:16 25:17) a (position 25:16 25:17)))))
+      (var-def (position 26:5 26:75)
+        (variable (position 26:5 26:75) b (position 26:12 26:13) (type
+          (value-type (position 26:5 26:11) string)) (expr
+          (string-template-literal (position 26:16 26:74)
+            (template-string "1")
+            (index-based-access (position 26:27 26:71)
+              (mapping-constructor-expr (position 26:27 26:66)
+                (key-value (position 26:28 26:65)
+                  (key (position 26:28 26:29)
+                    (literal (position 26:28 26:29) x))
+                  (string-template-literal (position 26:31 26:65)
+                    (template-string "2")
+                    (index-based-access (position 26:42 26:62)
+                      (mapping-constructor-expr (position 26:42 26:57)
+                        (key-value (position 26:43 26:56)
+                          (key (position 26:43 26:44)
+                            (literal (position 26:43 26:44) y))
+                          (literal (position 26:46 26:56) 3)))
+                      (literal (position 26:58 26:61) y))
+                    (template-string "4"))))
+              (literal (position 26:67 26:70) x))
+            (template-string "5")))))
+      (expression-stmt (position 27:5 27:19)
+        (invocation (position 27:5 27:18) io (position 27:5 27:7) println (position 27:8 27:15) (
+          (simple-var-ref (position 27:16 27:17) b (position 27:16 27:17)))))
+      (var-def (position 28:5 30:7)
+        (variable (position 28:5 30:7) c (position 28:32 28:33) (type
+          (function-type (position 28:5 28:31) () (
+            (value-type (position 28:25 28:31) string)))) (expr
+          (lambda (position 28:36 30:6)
+            (function (position 28:36 30:6) $anonFunc$_0 (position <built-in>) () (
+              (return-type-desc (position 28:56 28:62)
+                (value-type (position 28:56 28:62) string)))
+              (block-function-body (position 28:63 30:6)
+                (return (position 29:9 29:72)
+                  (string-template-literal (position 29:16 29:71)
+                    (template-string "")
+                    (invocation (position 29:26 29:69) text (position 29:26 29:30) (
+                      (string-template-literal (position 29:31 29:68)
+                        (template-string "{")
+                        (invocation (position 29:42 29:66) valueOf (position 29:42 29:49) (
+                          (mapping-constructor-expr (position 29:50 29:65)
+                            (key-value (position 29:51 29:64)
+                              (key (position 29:51 29:52)
+                                (literal (position 29:51 29:52) c))
+                              (literal (position 29:54 29:64) })))))
+                        (template-string ""))))
+                    (template-string "")))))))))
+      (expression-stmt (position 31:5 31:21)
+        (invocation (position 31:5 31:20) io (position 31:5 31:7) println (position 31:8 31:15) (
+          (invocation (position 31:16 31:19) c (position 31:16 31:17) ()))))
+      (var-def (position 32:5 32:22)
+        (variable (position 32:5 32:22) d (position 32:11 32:12) (type
+          (array-type (position 32:5 32:10)
+            (value-type (position 32:5 32:8) int) dimensions: 1 ([]))) (expr
+          (list-constructor-expr (position 32:15 32:21)
+            (literal (position 32:16 32:17) 1)
+            (literal (position 32:19 32:20) 2)))))
+      (assignment (position 33:5 33:54)
+        (index-based-access (position 33:5 33:49)
+          (simple-var-ref (position 33:5 33:6) d (position 33:5 33:6))
+          (invocation (position 33:7 33:48) lang.string (position 33:7 33:48) length (position 33:40 33:46) (
+            (string-template-literal (position 33:7 33:39)
+              (template-string "")
+              (index-based-access (position 33:17 33:37)
+                (mapping-constructor-expr (position 33:17 33:32)
+                  (key-value (position 33:18 33:31)
+                    (key (position 33:18 33:19)
+                      (literal (position 33:18 33:19) x))
+                    (literal (position 33:21 33:31) ])))
+                (literal (position 33:33 33:36) x))
+              (template-string "")))))
+        (literal (position 33:52 33:53) 3))
+      (expression-stmt (position 34:5 34:19)
+        (invocation (position 34:5 34:18) io (position 34:5 34:7) println (position 34:8 34:15) (
+          (simple-var-ref (position 34:16 34:17) d (position 34:16 34:17))))))))
