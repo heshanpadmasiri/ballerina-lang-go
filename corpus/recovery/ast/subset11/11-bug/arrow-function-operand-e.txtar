@@ -268,7 +268,7 @@ error[SYNTAX_ERROR]: intervening whitespaces are not allowed
   --> arrow-function-operand-e.bal:21:24
    |
 21 |     g = b ? a + x => x : id; // @error
-   |                        ^^
+   |                        ^
 
 error[SYNTAX_ERROR]: invalid expression statement
   --> arrow-function-operand-e.bal:29:1
@@ -290,7 +290,7 @@ error[SYNTAX_ERROR]: invalid token
   --> arrow-function-operand-e.bal:50:19
    |
 50 |         1 if b ? b) : b => { // @error
-   |                   ^^^^
+   |                   ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> arrow-function-operand-e.bal:34:1

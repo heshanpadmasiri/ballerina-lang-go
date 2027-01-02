@@ -35,9 +35,7 @@ error[SYNTAX_ERROR]: expression expected action found
   --> nested-resource-access-e.bal:18:14
    |
 18 |     x = a->/[b->/c(1; // @error
-   |              ^^^^^^^^^^^^^^^^^^
-19 | } // @error
-   |
+   |              ^
 
 error[SYNTAX_ERROR]: missing close bracket token
   --> nested-resource-access-e.bal:19:1

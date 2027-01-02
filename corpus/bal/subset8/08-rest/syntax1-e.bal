@@ -16,8 +16,8 @@
 
 type R record {|
     int x;
-    string...; // @error
     string...;
+    string...; // @error
 |};
 
 public function main() {

@@ -410,7 +410,7 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
   --> continuation-e.bal:19:9
    |
 19 |     int ' = 1; // @error bad statement
-   |         ^^
+   |         ^
 
 error[SYNTAX_ERROR]: missing identifier
   --> continuation-e.bal:18:15

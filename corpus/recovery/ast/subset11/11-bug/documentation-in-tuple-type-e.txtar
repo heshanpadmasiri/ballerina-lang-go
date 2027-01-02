@@ -17,7 +17,7 @@
 
 function f() {
     [[[int
-    # Documentation
+    # Documentation // @error
     ;
 } // @error
 -- ast --
@@ -38,13 +38,11 @@ function f() {
                       (value-type (position 18:8 19:1) int)))))))))))))
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> documentation-in-tuple-type-e.bal:19:1
+  --> documentation-in-tuple-type-e.bal:19:5
    |
-19 |     # Documentation
-   |     ^^^^^^^^^^^^^^^
+19 |     # Documentation // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 20 |     ;
-   |     ^
-21 | } // @error
    |
 
 error[SYNTAX_ERROR]: missing close bracket token
@@ -71,7 +69,7 @@ error[SYNTAX_ERROR]: missing semicolon token
 21 | } // @error
    |
 -- trace --
-19:5 "# Documentation\n" at TYPE_DESC_IN_TUPLE_RHS in STMT_START_BRACKETED_LIST < STMT_START_BRACKETED_LIST < STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT
+19:5 "# Documentation // @error\n" at TYPE_DESC_IN_TUPLE_RHS in STMT_START_BRACKETED_LIST < STMT_START_BRACKETED_LIST < STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT
   => remove (documentation cannot be here)
 20:5 ";" at TYPE_DESC_IN_TUPLE_RHS in STMT_START_BRACKETED_LIST < STMT_START_BRACKETED_LIST < STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT
   0 matched: CLOSE_BRACKET, COMMA, ELLIPSIS

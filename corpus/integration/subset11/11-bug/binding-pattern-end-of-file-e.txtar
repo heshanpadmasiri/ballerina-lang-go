@@ -1,10 +1,10 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> binding-pattern-end-of-file-e.bal:19:23
+  --> binding-pattern-end-of-file-e.bal:19:12
    |
 19 |     [(T)[1]] // @error
-   |
+   |            ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> binding-pattern-end-of-file-e.bal:19:23

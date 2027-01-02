@@ -42,7 +42,7 @@ error[SYNTAX_ERROR]: invalid token
   --> xml-template-attribute-e.bal:18:36
    |
 18 |     xml _ = xml `<a b=1><c>${s}</c d></a>`; // @error
-   |                                    ^^
+   |                                    ^
 
 error[SYNTAX_ERROR]: invalid xml name
   --> xml-template-attribute-e.bal:18:23

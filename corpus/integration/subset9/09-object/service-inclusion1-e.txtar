@@ -1,7 +1,7 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: type inclusion in object constructor
-  --> service-inclusion1-e.bal:49:1
+  --> service-inclusion1-e.bal:48:5
    |
-49 | } // @error service declarations must not allow object inclusions
-   | ^
+48 |     *Base; // @error service declarations must not allow object inclusions
+   |     ^

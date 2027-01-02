@@ -103,13 +103,13 @@ error[SYNTAX_ERROR]: invalid token
   --> table-kinds-e.bal:22:58
    |
 22 | type BadKeyField table<record {| readonly int a; |}> key(1); // @error
-   |                                                          ^^
+   |                                                          ^
 
 error[SYNTAX_ERROR]: invalid token
   --> table-kinds-e.bal:26:23
    |
 26 |     var b = table key(1) [{id: 1}]; // @error
-   |                       ^^^
+   |                       ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> table-kinds-e.bal:27:30

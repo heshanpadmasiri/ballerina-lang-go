@@ -28,4 +28,4 @@ function add(int a, int b) returns int {
 function main() {
     int x = ;
 }
-$ // junk is reported at the EOF token, so this file must not end with a newline
+$ // junk before the end of a file without a final newline

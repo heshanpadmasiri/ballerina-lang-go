@@ -23,8 +23,8 @@ public function main() {
     worker a returns int {
         return 1;
     }
-    int x = 1; // @error named worker not allowed after a default-worker statement
-    worker b returns int {
+    int x = 1;
+    worker b returns int { // @error named worker not allowed after a default-worker statement
         return 2;
     }
     io:println(x);

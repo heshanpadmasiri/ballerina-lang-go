@@ -166,16 +166,16 @@ error[SYNTAX_ERROR]: missing identifier
    |
 
 error[SYNTAX_ERROR]: named arg followed by positional arg
-  --> method-call-args-e.bal:24:63
+  --> method-call-args-e.bal:24:66
    |
 24 | function positionalAfterNamed(C obj) returns int => obj.m(a = 1, 2); // @error
-   |                                                               ^^^^
+   |                                                                  ^
 
 error[SYNTAX_ERROR]: named arg followed by positional arg
-  --> method-call-args-e.bal:27:59
+  --> method-call-args-e.bal:27:62
    |
 27 | function newPositionalAfterNamed() returns C => new C(a = 1, 2); // @error
-   |                                                           ^^^^
+   |                                                              ^
 -- trace --
 22:53 "2" at EXPRESSION_RHS in ARG_LIST < FUNC_DEF < COMP_UNIT
   3 matched: COMMA

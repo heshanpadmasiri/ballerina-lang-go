@@ -178,7 +178,7 @@ error[SYNTAX_ERROR]: invalid token
   --> signatures-e.bal:25:8
    |
 25 | public public function qualifiers() {} // @error
-   |        ^^^^^^^^^^^^^^^^
+   |        ^^^^^^
 
 error[SYNTAX_ERROR]: missing function name
   --> signatures-e.bal:18:10

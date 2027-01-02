@@ -1,13 +1,13 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> top-level2-e.bal:17:28
+  --> top-level2-e.bal:17:26
    |
 17 | function f() returns int $ { // @error
-   |                            ^
+   |                          ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> top-level2-e.bal:21:28
+  --> top-level2-e.bal:21:26
    |
 21 | function g() returns int $ { // @error
-   |                            ^
+   |                          ^

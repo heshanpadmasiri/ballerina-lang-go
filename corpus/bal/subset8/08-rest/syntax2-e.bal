@@ -15,8 +15,8 @@
 // under the License.
 
 type R record {|
-    string...; // @error
-    int x;
+    string...;
+    int x; // @error
 |};
 
 public function main() {

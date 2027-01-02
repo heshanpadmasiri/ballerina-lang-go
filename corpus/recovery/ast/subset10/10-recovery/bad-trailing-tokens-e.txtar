@@ -30,9 +30,7 @@ error[SYNTAX_ERROR]: invalid token
   --> bad-trailing-tokens-e.bal:18:1
    |
 18 | % // @error
-   | ^^^^^^^^^^^
-19 | 
-   |
+   | ^
 -- trace --
 18:1 "%" at TOP_LEVEL_NODE in COMP_UNIT
   3 matched, 1 removed: EOF, TOP_LEVEL_NODE_WITHOUT_METADATA

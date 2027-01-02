@@ -129,8 +129,10 @@ func (a *abstractParser) internalError(message string) {
 	a.ctx.InternalError(message, a.location)
 }
 
-func (a *abstractParser) unimplemented(message string) {
-	a.ctx.Unimplemented(message, a.location)
+func (a *abstractParser) unimplemented(message string, node build.TransientNode) {
+	textRange := a.builder.TextRange(node)
+	env := a.ctx.DiagnosticEnv()
+	a.ctx.Unimplemented(message, diagnostics.NewLocation(env, env.FileName(a.location), textRange.StartOffset, textRange.EndOffset))
 }
 
 func newAbstractParserFromTokenReader(tokenReader *tokenReader) abstractParser {
@@ -8278,6 +8280,7 @@ func (b *ballerinaParser) parseRegExpTemplateExpression() build.TransientNode {
 	if startingBackTick.IsMissing() {
 		return b.createMissingTemplateExpressionNode(reKeyword, cst.REGEX_TEMPLATE_EXPRESSION)
 	}
+	b.unimplemented("Regexp parser not implemented", reKeyword)
 	content := b.parseTemplateContentAsRegExp()
 	endingBackTick := b.parseBacktickToken(common.PARSER_RULE_CONTEXT_TEMPLATE_END)
 	return b.builder.CreateTemplateExpressionNode(cst.REGEX_TEMPLATE_EXPRESSION, reKeyword,
@@ -8293,8 +8296,8 @@ func (b *ballerinaParser) createMissingTemplateExpressionNode(reKeyword build.Tr
 	return templateExpr
 }
 
-// parseTemplateContentAsRegExp reports the regexp grammar as unimplemented and returns the
-// template's items up to the closing backtick or EOF.
+// parseTemplateContentAsRegExp returns the items of a regexp template up to the closing backtick or EOF. It does not
+// parse the grammar of regular expressions.
 func (b *ballerinaParser) parseTemplateContentAsRegExp() build.TransientNode {
 	// The lexer's EndMode at the closing backtick pops regexp mode. An opening backtick in an
 	// interpolation's braced content starts no template mode, so there is nothing to replace.
@@ -8307,7 +8310,6 @@ func (b *ballerinaParser) parseTemplateContentAsRegExp() build.TransientNode {
 			b.tokenReader.StartMode(parserModeRegexp)
 		}
 	}
-	b.unimplemented("Regexp parser not implemented")
 	return b.parseTemplateContent()
 }
 

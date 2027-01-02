@@ -45,8 +45,8 @@ class Listener {
 listener Listener l = new;
 
 service on l {
-    *Base;
-} // @error service declarations must not allow object inclusions
+    *Base; // @error service declarations must not allow object inclusions
+}
 
 public function main() {
 }

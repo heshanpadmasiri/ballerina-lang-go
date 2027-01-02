@@ -376,13 +376,13 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
   --> names-e.bal:20:9
    |
 20 |     int ' = 1; // @error
-   |         ^^
+   |         ^
 
 error[SYNTAX_ERROR]: incomplete quoted identifier
   --> names-e.bal:32:15
    |
 32 |     C d = new(' = 1); // @error
-   |               ^^
+   |               ^
 
 error[SYNTAX_ERROR]: missing identifier
   --> names-e.bal:21:13

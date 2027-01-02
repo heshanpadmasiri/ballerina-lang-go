@@ -16,7 +16,7 @@
 // under the License.
 
 function f() {
-    (var
+    (var // @error
 } // @error
 
 function g() {
@@ -54,10 +54,8 @@ function h() {
 error[SYNTAX_ERROR]: invalid usage of var
   --> var-in-parentheses-e.bal:18:6
    |
-18 |     (var
+18 |     (var // @error
    |      ^^^
-19 | } // @error
-   |
 
 error[SYNTAX_ERROR]: invalid usage of var
   --> var-in-parentheses-e.bal:22:6

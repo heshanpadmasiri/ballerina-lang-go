@@ -27,7 +27,7 @@ error[SYNTAX_ERROR]: invalid token
   --> missing-type-after-public-e.bal:17:8
    |
 17 | public ]] x; // @error
-   |        ^^^^
+   |        ^
 
 error[SYNTAX_ERROR]: missing identifier
   --> missing-type-after-public-e.bal:17:12

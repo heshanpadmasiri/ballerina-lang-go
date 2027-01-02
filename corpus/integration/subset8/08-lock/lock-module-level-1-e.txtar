@@ -1,16 +1,16 @@
 -- stdout --
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> lock-module-level-1-e.bal:19:6
+  --> lock-module-level-1-e.bal:19:1
    |
 19 | lock { // @error
-   |
+   | ^^^^
 
 error[SYNTAX_ERROR]: invalid token
-  --> lock-module-level-1-e.bal:23:1
+  --> lock-module-level-1-e.bal:21:1
    |
-23 | public function main() { // @error
-   | ^^^^^^
+21 | } // @error
+   | ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> lock-module-level-1-e.bal:20:7

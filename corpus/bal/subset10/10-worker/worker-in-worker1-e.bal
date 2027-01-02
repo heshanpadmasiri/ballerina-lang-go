@@ -20,10 +20,10 @@ import ballerina/io;
 public function main() {
     worker parent {
         io:println("parent");
-        worker child {
+        worker child { // @error named worker not allowed here
             io:println("child");
         }
-    } // @error named worker not allowed here
+    }
     wait parent;
     io:println("done");
 }

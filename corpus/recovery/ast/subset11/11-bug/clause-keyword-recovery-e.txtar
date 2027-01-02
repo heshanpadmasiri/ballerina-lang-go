@@ -68,7 +68,7 @@ function missingParen(T[] xs) {
 } // @error
 
 function missingSemicolon(int[] xs, int limit) returns int {
-    int[] _ = from int x in xs select x // @error
+    int[] _ = from int x in xs select x
     if limit > 1 { // @error
         f(from var a in xs select a)
     } // @error
@@ -440,31 +440,25 @@ error[SYNTAX_ERROR]: invalid token
   --> clause-keyword-recovery-e.bal:58:36
    |
 58 |     _ = from var a in xs where f(a)) select a; // @error
-   |                                    ^^^^^^^^^
+   |                                    ^
 
 error[SYNTAX_ERROR]: invalid token
   --> clause-keyword-recovery-e.bal:59:25
    |
 59 |     _ = from var a in xs) // @error
-   |                         ^^^^^^^^^^^
-60 |         where !a
-   |         ^^^^^^^^
-61 |         select a; // @error
-   |
+   |                         ^
 
 error[SYNTAX_ERROR]: invalid token
-  --> clause-keyword-recovery-e.bal:61:1
+  --> clause-keyword-recovery-e.bal:61:9
    |
 61 |         select a; // @error
-   |         ^^^^^^^
+   |         ^^^^^^
 
 error[SYNTAX_ERROR]: invalid token
-  --> clause-keyword-recovery-e.bal:70:39
+  --> clause-keyword-recovery-e.bal:71:5
    |
-70 |     int[] _ = from int x in xs select x // @error
-   |                                       ^^^^^^^^^^^
 71 |     if limit > 1 { // @error
-   |     ^^^^^^^^^^^^^
+   |     ^^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> clause-keyword-recovery-e.bal:52:22

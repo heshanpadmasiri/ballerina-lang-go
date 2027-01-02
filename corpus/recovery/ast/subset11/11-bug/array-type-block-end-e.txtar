@@ -32,7 +32,7 @@ function i() {
     foo();
 ?[ // @error
 } // @error
- // @error
+
 -- ast --
 (compilation-unit (position 1:1 1:1)
 (package-id $anon . 0.0.0)
@@ -85,9 +85,7 @@ error[SYNTAX_ERROR]: invalid token
   --> array-type-block-end-e.bal:33:1
    |
 33 | } // @error
-   | ^^^^^^^^^^^
-34 |  // @error
-   |
+   | ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> array-type-block-end-e.bal:32:1
