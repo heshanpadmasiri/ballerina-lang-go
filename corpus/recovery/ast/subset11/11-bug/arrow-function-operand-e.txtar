@@ -1,0 +1,472 @@
+-- arrow-function-operand-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+function f(boolean b, boolean? n) {
+    function (int) returns int g = b ? x => : id; // @error
+    g = b ? => x : id; // @error
+    g = f2 ?: x =>; // @error
+    g = b ? a + x => x : id; // @error
+    g = b ? x => x; // @error
+    match b {
+        true if b ? b : c { // @error
+        }
+    }
+    match b {
+        true if b ? b : c => return; // @error
+        false if n ?: c => return; // @error
+        false => { // @error
+        }
+    }
+}
+ // @error
+function g(boolean b, int v, int[] xs) {
+    match v {
+        1 if b ? xs[0 : b => { // @error
+            int _ = 1;
+        }
+        2 => {
+        }
+    }
+    match v {
+        1 if b ? call(b) : b ? x => x : b => return; // @error
+    }
+}
+ // @error
+function h(boolean b) {
+    match 1 {
+        1 if b ? b) : b => { // @error
+            int _ = 1;
+        }
+        2 => {
+        }
+    }
+    match 1 {
+        1 if b ? b : b => } // @error
+    }
+}
+
+function k() returns map<int> => {a: 1};
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 34:1) f (position 17:10 17:11) (
+    (variable (position 17:12 17:21) b (position 17:20 17:21) (type
+      (value-type (position 17:12 17:20) boolean)))
+    (variable (position 17:23 17:33) n (position 17:32 17:33) (type
+      (union-type (position 17:23 17:32)
+        (value-type (position 17:23 17:30) boolean)
+        (value-type (position 17:30 17:32) null))))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:35 34:1)
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) g (position 18:32 18:34) (type
+          (function-type (position 18:1 18:32) (
+            (function-type-param (position 18:15 18:18)
+              (value-type (position 18:15 18:18) int))) (
+            (value-type (position 18:28 18:32) int)))) (expr
+          (ternary-expr (position 18:36 18:49)
+            (simple-var-ref (position 18:36 18:38) b (position 18:36 18:38))
+            (lambda (position 18:40 18:45)
+              (function (position 18:40 18:45) $anonFunc$_0 (position <built-in>) (
+                (variable (position 18:40 18:42) x (position 18:40 18:42))) ()
+                (expr-function-body (position 18:45 18:45)
+                  (simple-var-ref (position 18:45 18:45) (bad-identifier) (position 18:45 18:45)))))
+            (simple-var-ref (position 18:47 18:49) id (position 18:47 18:49))))))
+      (assignment (position 19:1 20:1)
+        (simple-var-ref (position 19:1 19:7) g (position 19:1 19:7))
+        (ternary-expr (position 19:9 19:22)
+          (simple-var-ref (position 19:9 19:11) b (position 19:9 19:11))
+          (lambda (position 19:13 19:18)
+            (function (position 19:13 19:18) $anonFunc$_1 (position <built-in>) (
+              (variable (position 19:13 19:13) (bad-identifier) (position 19:13 19:13))) ()
+              (expr-function-body (position 19:16 19:18)
+                (simple-var-ref (position 19:16 19:18) x (position 19:16 19:18)))))
+          (simple-var-ref (position 19:20 19:22) id (position 19:20 19:22))))
+      (assignment (position 20:1 21:1)
+        (simple-var-ref (position 20:1 20:7) g (position 20:1 20:7))
+        (nil-conditional-expr (position 20:9 20:19)
+          (simple-var-ref (position 20:9 20:12) f2 (position 20:9 20:12))
+          (lambda (position 20:15 20:19)
+            (function (position 20:15 20:19) $anonFunc$_2 (position <built-in>) (
+              (variable (position 20:15 20:17) x (position 20:15 20:17))) ()
+              (expr-function-body (position 20:19 20:19)
+                (simple-var-ref (position 20:19 20:19) (bad-identifier) (position 20:19 20:19)))))))
+      (assignment (position 21:1 22:1)
+        (simple-var-ref (position 21:1 21:7) g (position 21:1 21:7))
+        (ternary-expr (position 21:9 21:28)
+          (simple-var-ref (position 21:9 21:11) b (position 21:9 21:11))
+          (binary-expr (position 21:13 21:19) +
+            (simple-var-ref (position 21:13 21:15) a (position 21:13 21:15))
+            (simple-var-ref (position 21:17 21:19) x (position 21:17 21:19)))
+          (lambda (position 21:19 21:28)
+            (function (position 21:19 21:28) $anonFunc$_3 (position <built-in>) (
+              (variable (position 21:19 21:19) (bad-identifier) (position 21:19 21:19))) ()
+              (expr-function-body (position 21:22 21:28)
+                (bad-expr-or-action var-ref (position 21:22 21:28) (tokens (":" 21:24 21:25))))))))
+      (assignment (position 22:1 23:1)
+        (simple-var-ref (position 22:1 22:7) g (position 22:1 22:7))
+        (ternary-expr (position 22:9 22:19)
+          (simple-var-ref (position 22:9 22:11) b (position 22:9 22:11))
+          (lambda (position 22:13 22:19)
+            (function (position 22:13 22:19) $anonFunc$_4 (position <built-in>) (
+              (variable (position 22:13 22:15) x (position 22:13 22:15))) ()
+              (expr-function-body (position 22:18 22:19)
+                (simple-var-ref (position 22:18 22:19) x (position 22:18 22:19)))))
+          (simple-var-ref (position 22:19 22:19) (bad-identifier) (position 22:19 22:19))))
+      (match (position 23:1 27:1)
+        (simple-var-ref (position 23:11 23:13) b (position 23:11 23:13))
+        (match-clause (position 24:1 26:1)
+          (const-pattern (position 24:1 24:14)
+            (literal (position 24:1 24:14) true))
+          (match-guard
+            (ternary-expr (position 24:17 24:27)
+              (simple-var-ref (position 24:17 24:19) b (position 24:17 24:19))
+              (simple-var-ref (position 24:21 24:23) b (position 24:21 24:23))
+              (simple-var-ref (position 24:25 24:27) c (position 24:25 24:27))))
+          (block-stmt (position 24:27 26:1))))
+      (match (position 27:1 34:1)
+        (simple-var-ref (position 27:11 27:13) b (position 27:11 27:13))
+        (match-clause (position 28:1 34:1)
+          (const-pattern (position 28:1 28:14)
+            (literal (position 28:1 28:14) true))
+          (match-guard
+            (ternary-expr (position 28:17 28:27)
+              (simple-var-ref (position 28:17 28:19) b (position 28:17 28:19))
+              (simple-var-ref (position 28:21 28:23) b (position 28:21 28:23))
+              (simple-var-ref (position 28:25 28:27) c (position 28:25 28:27))))
+          (block-stmt (position 28:30 34:1)
+            (return (position 28:30 29:1)
+              (literal (position 28:30 29:1) <nil>))
+            (bad-stmt expression (position 29:1 29:15) (tokens ("false" 29:9 29:14)))
+            (if (position 29:15 33:1)
+              (nil-conditional-expr (position 29:18 29:28)
+                (simple-var-ref (position 29:18 29:20) n (position 29:18 29:20))
+                (lambda (position 29:23 29:28)
+                  (function (position 29:23 29:28) $anonFunc$_5 (position <built-in>) (
+                    (variable (position 29:23 29:25) c (position 29:23 29:25))) ()
+                    (expr-function-body (position 29:28 29:28)
+                      (simple-var-ref (position 29:28 29:28) (bad-identifier) (position 29:28 29:28))))))
+              (block-stmt (position 29:28 33:1)
+                (return (position 29:28 30:1)
+                  (literal (position 29:28 30:1) <nil>))
+                (bad-stmt expression (position 30:1 32:1) (tokens ("=>" 30:15 30:17) ("{" 30:18 30:19) ("}" 31:9 31:10)))) ())
+            (block-stmt (position 29:15 34:1)))))))
+  (function (position 34:1 47:1) g (position 35:10 35:11) (
+    (variable (position 35:12 35:21) b (position 35:20 35:21) (type
+      (value-type (position 35:12 35:20) boolean)))
+    (variable (position 35:23 35:28) v (position 35:27 35:28) (type
+      (value-type (position 35:23 35:27) int)))
+    (variable (position 35:30 35:38) xs (position 35:36 35:38) (type
+      (array-type (position 35:30 35:36)
+        (value-type (position 35:30 35:33) int) dimensions: 1 ([]))))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 35:40 47:1)
+      (match (position 36:1 43:1)
+        (simple-var-ref (position 36:11 36:13) v (position 36:11 36:13))
+        (match-clause (position 37:1 40:1)
+          (const-pattern (position 37:1 37:11)
+            (literal (position 37:1 37:11) 1))
+          (match-guard
+            (ternary-expr (position 37:14 37:27)
+              (simple-var-ref (position 37:14 37:16) b (position 37:14 37:16))
+              (index-based-access (position 37:18 37:23)
+                (simple-var-ref (position 37:18 37:20) xs (position 37:18 37:20))
+                (literal (position 37:21 37:23) 0))
+              (simple-var-ref (position 37:25 37:27) b (position 37:25 37:27))))
+          (block-stmt (position 37:30 40:1)
+            (var-def (position 38:1 39:1)
+              (variable (position 38:1 39:1) _ (position 38:17 38:19) (type
+                (value-type (position 38:1 38:17) int)) (expr
+                (literal (position 38:21 38:22) 1))))))
+        (match-clause (position 40:1 42:1)
+          (const-pattern (position 40:1 40:11)
+            (literal (position 40:1 40:11) 2))
+          (block-stmt (position 40:14 42:1))))
+      (match (position 43:1 47:1)
+        (simple-var-ref (position 43:11 43:13) v (position 43:11 43:13))
+        (match-clause (position 44:1 46:1)
+          (const-pattern (position 44:1 44:11)
+            (literal (position 44:1 44:11) 1))
+          (match-guard
+            (ternary-expr (position 44:14 44:43)
+              (simple-var-ref (position 44:14 44:16) b (position 44:14 44:16))
+              (invocation (position 44:18 44:26) call (position 44:18 44:22) (
+                (simple-var-ref (position 44:23 44:24) b (position 44:23 44:24))))
+              (ternary-expr (position 44:28 44:43)
+                (simple-var-ref (position 44:28 44:30) b (position 44:28 44:30))
+                (lambda (position 44:32 44:39)
+                  (function (position 44:32 44:39) $anonFunc$_6 (position <built-in>) (
+                    (variable (position 44:32 44:34) x (position 44:32 44:34))) ()
+                    (expr-function-body (position 44:37 44:39)
+                      (simple-var-ref (position 44:37 44:39) x (position 44:37 44:39)))))
+                (simple-var-ref (position 44:41 44:43) b (position 44:41 44:43)))))
+          (block-stmt (position 44:46 46:1)
+            (return (position 44:46 45:1)
+              (literal (position 44:46 45:1) <nil>)))))))
+  (function (position 47:1 60:1) h (position 48:10 48:11) (
+    (variable (position 48:12 48:21) b (position 48:20 48:21) (type
+      (value-type (position 48:12 48:20) boolean)))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 48:23 60:1)
+      (match (position 49:1 56:1)
+        (literal (position 49:11 49:13) 1)
+        (match-clause (position 50:1 53:1)
+          (const-pattern (position 50:1 50:11)
+            (literal (position 50:1 50:11) 1))
+          (match-guard
+            (bad-expr-or-action conditional (position 50:14 50:25) (tokens ("?" 50:16 50:17) (":" 50:21 50:22))))
+          (block-stmt (position 50:28 53:1)
+            (var-def (position 51:1 52:1)
+              (variable (position 51:1 52:1) _ (position 51:17 51:19) (type
+                (value-type (position 51:1 51:17) int)) (expr
+                (literal (position 51:21 51:22) 1))))))
+        (match-clause (position 53:1 55:1)
+          (const-pattern (position 53:1 53:11)
+            (literal (position 53:1 53:11) 2))
+          (block-stmt (position 53:14 55:1))))
+      (match (position 56:1 59:1)
+        (literal (position 56:11 56:13) 1)
+        (match-clause (position 57:1 58:1)
+          (const-pattern (position 57:1 57:11)
+            (literal (position 57:1 57:11) 1))
+          (match-guard
+            (ternary-expr (position 57:14 57:24)
+              (simple-var-ref (position 57:14 57:16) b (position 57:14 57:16))
+              (simple-var-ref (position 57:18 57:20) b (position 57:18 57:20))
+              (simple-var-ref (position 57:22 57:24) b (position 57:22 57:24))))
+          (block-stmt (position 57:27 58:1))))))
+  (function (position 60:1 62:1) k (position 61:10 61:11) () (
+    (return-type-desc (position 61:22 61:31)
+      (constrained-type (position 61:22 61:31)
+        (builtin-ref-type (position 61:22 61:31) map)
+        (value-type (position 61:26 61:29) int))))
+    (expr-function-body (position 61:31 62:1)
+      (mapping-constructor-expr (position 61:34 61:40)
+        (key-value (position 61:35 61:39)
+          (key (position 61:35 61:36)
+            (literal (position 61:35 61:36) a))
+          (literal (position 61:38 61:39) 1))))))
+-- stderr --
+error[SYNTAX_ERROR]: intervening whitespaces are not allowed
+  --> arrow-function-operand-e.bal:21:24
+   |
+21 |     g = b ? a + x => x : id; // @error
+   |                        ^^
+
+error[SYNTAX_ERROR]: invalid expression statement
+  --> arrow-function-operand-e.bal:29:1
+   |
+29 |         false if n ?: c => return; // @error
+   |         ^^^^^^
+
+error[SYNTAX_ERROR]: invalid expression statement
+  --> arrow-function-operand-e.bal:30:1
+   |
+30 |         false => { // @error
+   |         ^^^^^^^^^^^^^^^^^^^^
+31 |         }
+   |         ^
+32 |     }
+   |
+
+error[SYNTAX_ERROR]: invalid token
+  --> arrow-function-operand-e.bal:50:19
+   |
+50 |         1 if b ? b) : b => { // @error
+   |                   ^^^^
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> arrow-function-operand-e.bal:34:1
+   |
+34 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> arrow-function-operand-e.bal:34:1
+   |
+34 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing close brace token
+  --> arrow-function-operand-e.bal:47:1
+   |
+47 |  // @error
+   |
+
+error[SYNTAX_ERROR]: missing close bracket token
+  --> arrow-function-operand-e.bal:37:23
+   |
+37 |         1 if b ? xs[0 : b => { // @error
+   |
+
+error[SYNTAX_ERROR]: missing colon token
+  --> arrow-function-operand-e.bal:21:19
+   |
+21 |     g = b ? a + x => x : id; // @error
+   |
+
+error[SYNTAX_ERROR]: missing colon token
+  --> arrow-function-operand-e.bal:22:19
+   |
+22 |     g = b ? x => x; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> arrow-function-operand-e.bal:18:45
+   |
+18 |     function (int) returns int g = b ? x => : id; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> arrow-function-operand-e.bal:19:13
+   |
+19 |     g = b ? => x : id; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> arrow-function-operand-e.bal:20:19
+   |
+20 |     g = f2 ?: x =>; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> arrow-function-operand-e.bal:21:19
+   |
+21 |     g = b ? a + x => x : id; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> arrow-function-operand-e.bal:22:19
+   |
+22 |     g = b ? x => x; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> arrow-function-operand-e.bal:29:28
+   |
+29 |         false if n ?: c => return; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open brace token
+  --> arrow-function-operand-e.bal:28:30
+   |
+28 |         true if b ? b : c => return; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open brace token
+  --> arrow-function-operand-e.bal:29:28
+   |
+29 |         false if n ?: c => return; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open brace token
+  --> arrow-function-operand-e.bal:44:46
+   |
+44 |         1 if b ? call(b) : b ? x => x : b => return; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open brace token
+  --> arrow-function-operand-e.bal:57:27
+   |
+57 |         1 if b ? b : b => } // @error
+   |
+
+error[SYNTAX_ERROR]: missing right double arrow token
+  --> arrow-function-operand-e.bal:24:27
+   |
+24 |         true if b ? b : c { // @error
+   |
+-- trace --
+18:45 ":" at TERMINAL_EXPRESSION in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+19:13 "=>" at TERMINAL_EXPRESSION in CONDITIONAL_EXPRESSION < ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+20:19 ";" at TERMINAL_EXPRESSION in ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+21:19 "=>" at COLON in CONDITIONAL_EXPRESSION < ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  2 matched, 1 removed: remove
+  => insert COLON
+21:19 "=>" at TERMINAL_EXPRESSION in ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+22:19 ";" at COLON in CONDITIONAL_EXPRESSION < ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 2 removed: remove
+  => insert COLON
+22:19 ";" at TERMINAL_EXPRESSION in ASSIGNMENT_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+24:27 "{" at EXPR_FUNC_BODY_START in MATCH_BODY < MATCH_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert EXPR_FUNC_BODY_START
+  1 matched, 1 removed: remove
+  => insert EXPR_FUNC_BODY_START
+28:30 "return" at OPEN_BRACE in BLOCK_STMT < MATCH_BODY < MATCH_STMT < FUNC_BODY_BLOCK
+  3 matched: insert OPEN_BRACE
+  1 matched, 2 removed: remove
+  => insert OPEN_BRACE
+29:15 "if" at BINDING_PATTERN_OR_EXPR_RHS in AMBIGUOUS_STMT < BLOCK_STMT < MATCH_BODY < MATCH_STMT
+  3 matched: EXPRESSION_RHS
+  2 matched: TYPE_DESC_RHS_OR_BP_RHS
+  2 matched, 1 removed: ASSIGN_OP
+  => insert SEMICOLON for EXPRESSION_RHS
+29:28 "return" at TERMINAL_EXPRESSION in IF_BLOCK < BLOCK_STMT < MATCH_BODY < MATCH_STMT
+  2 matched: BASIC_LITERAL, VARIABLE_REF, ACCESS_EXPRESSION, NEW_KEYWORD, FLUSH_KEYWORD, COMMIT_KEYWORD, TRANSACTIONAL_KEYWORD
+  1 matched: 11 others
+  1 matched, 2 removed: TYPE_CAST, BRACED_EXPRESSION, TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION, LET_EXPRESSION
+  0 matched: 10 others
+  => insert BASIC_LITERAL
+29:28 "return" at VARIABLE_REF_RHS in IF_BLOCK < BLOCK_STMT < MATCH_BODY < MATCH_STMT
+  3 matched: BLOCK_STMT
+  2 matched: XML_NAVIGATE_EXPR
+  1 matched: 7 others
+  1 matched, 2 removed: CONDITIONAL_EXPRESSION, MEMBER_ACCESS_KEY_EXPR
+  => insert OPEN_BRACE for BLOCK_STMT
+32:5 "}" at STMT_START_WITH_EXPR_RHS in AMBIGUOUS_STMT < BLOCK_STMT < IF_BLOCK < BLOCK_STMT
+  => insert SEMICOLON (not searched)
+35:1 "function" at CLOSE_BRACE in MATCH_BODY < MATCH_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert CLOSE_BRACE
+  2 matched, 1 removed: remove
+  => insert CLOSE_BRACE
+35:1 "function" at CLOSE_BRACE in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert CLOSE_BRACE
+  1 matched, 1 removed: remove
+  => insert CLOSE_BRACE
+37:23 ":" at MEMBER_ACCESS_KEY_EXPR_END in MEMBER_ACCESS_KEY_EXPR < CONDITIONAL_EXPRESSION < MATCH_BODY < MATCH_STMT
+  3 matched: CLOSE_BRACKET
+  2 matched: COMMA
+  => insert CLOSE_BRACKET
+44:46 "return" at OPEN_BRACE in BLOCK_STMT < MATCH_BODY < MATCH_STMT < FUNC_BODY_BLOCK
+  3 matched: insert OPEN_BRACE
+  1 matched, 2 removed: remove
+  => insert OPEN_BRACE
+48:1 "function" at CLOSE_BRACE in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: insert CLOSE_BRACE
+  1 matched, 1 removed: remove
+  => insert CLOSE_BRACE
+50:19 ")" at COLON in CONDITIONAL_EXPRESSION < MATCH_BODY < MATCH_STMT < FUNC_BODY_BLOCK
+  3 matched, 1 removed: remove
+  1 matched: insert COLON
+  => remove
+57:27 "}" at OPEN_BRACE in BLOCK_STMT < MATCH_BODY < MATCH_STMT < FUNC_BODY_BLOCK
+  => insert OPEN_BRACE (not searched)

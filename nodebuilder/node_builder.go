@@ -5670,6 +5670,17 @@ func (n *nodeBuilder) expectKeySpecifier(keySpecifier cst.Node) bool {
 	return n.expectToken(cst.GetKeySpecifierCloseParenToken(n.unit, keySpecifier))
 }
 
+// transformClauseExpr transforms the operand of a from, join or collect clause. The grammar allows an action there.
+func (n *nodeBuilder) transformClauseExpr(node cst.Node) ast.BLangExpression {
+	if expr, ok := n.transformActionOrExpr(node).(ast.BLangExpression); ok {
+		return expr
+	}
+	if !node.HasDiagnostics() { // else they are reported already
+		n.unimplemented("an action in this clause is not yet supported", node)
+	}
+	return n.badExprOrAction(node)
+}
+
 func (n *nodeBuilder) transformFromClause(fromClauseNode cst.Node) (*ast.BLangFromClause, bool) {
 	if !n.expectNode(fromClauseNode) || !n.expectToken(cst.GetFromClauseFromKeyword(n.unit, fromClauseNode)) {
 		return nil, false
@@ -5681,7 +5692,7 @@ func (n *nodeBuilder) transformFromClause(fromClauseNode cst.Node) (*ast.BLangFr
 	}
 	return ast.NewBLangFromClause(
 		n.getPosition(fromClauseNode),
-		n.transformExpr(cst.GetFromClauseExpression(n.unit, fromClauseNode)),
+		n.transformClauseExpr(cst.GetFromClauseExpression(n.unit, fromClauseNode)),
 		varDef,
 		isDeclaredWithVar(cst.GetTypedBindingPatternTypeDescriptor(n.unit, bindingPatternNode)),
 	), true
@@ -5725,7 +5736,7 @@ func (n *nodeBuilder) transformJoinClause(joinClauseNode cst.Node) (*ast.BLangJo
 	if !ok || !n.expectToken(cst.GetJoinClauseInKeyword(n.unit, joinClauseNode)) {
 		return nil, false
 	}
-	expr := n.transformExpr(cst.GetJoinClauseExpression(n.unit, joinClauseNode))
+	expr := n.transformClauseExpr(cst.GetJoinClauseExpression(n.unit, joinClauseNode))
 	onClauseNode := cst.GetJoinClauseJoinOnCondition(n.unit, joinClauseNode)
 	if !onClauseNode.IsPresent() {
 		n.internalError("join clause has no on condition", joinClauseNode)
@@ -5784,7 +5795,7 @@ func (n *nodeBuilder) transformCollectClause(collectClauseNode cst.Node) (*ast.B
 	}
 	return ast.NewBLangCollectClause(
 		n.getPosition(collectClauseNode),
-		n.transformExpr(cst.GetCollectClauseExpression(n.unit, collectClauseNode)),
+		n.transformClauseExpr(cst.GetCollectClauseExpression(n.unit, collectClauseNode)),
 		&balCommon.UnorderedSet[string]{},
 	), true
 }
