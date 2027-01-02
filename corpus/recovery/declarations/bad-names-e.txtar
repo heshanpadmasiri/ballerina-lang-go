@@ -75,5 +75,5 @@ error[SYNTAX_ERROR]: incomplete quoted identifier
   --> bad-names-e.bal:19:5
    |
 19 | int ' = 1; // @error
-   |     ^^
+   |     ^
 -- trace --

@@ -115,7 +115,7 @@ error[SYNTAX_ERROR]: invalid token
   --> anon-function-block-e.bal:34:10
    |
 34 | function i() { // @error
-   |          ^^
+   |          ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> anon-function-block-e.bal:18:30

@@ -176,7 +176,7 @@ error[SYNTAX_ERROR]: invalid token
   --> params-e.bal:20:23
    |
 20 | function leadingComma(, int a) {} // @error
-   |                       ^^^^^^
+   |                       ^
 
 error[SYNTAX_ERROR]: missing comma token
   --> params-e.bal:17:29
@@ -221,10 +221,10 @@ error[SYNTAX_ERROR]: missing type desc
    |
 
 error[SYNTAX_ERROR]: parameter after the rest parameter
-  --> params-e.bal:22:48
+  --> params-e.bal:22:50
    |
 22 | function mixed(int a, string b = , int c = 1, d, int... ) {} // @error
-   |                                                ^^^^^^^^^
+   |                                                  ^^^
 -- trace --
 17:29 "int" at PARAMETER_NAME_RHS in REQUIRED_PARAM < PARAM_LIST < FUNC_DEF < COMP_UNIT
   3 matched: PARAM_END

@@ -37,12 +37,12 @@ function f(int a) {
             (bad-expr-or-action simple-literal (position 19:1 20:6)))))))))
 -- stderr --
 error[SYNTAX_ERROR]: invalid token
-  --> documentation-in-expression-e.bal:19:1
+  --> documentation-in-expression-e.bal:19:5
    |
 19 |     # Documentation
    |     ^^^^^^^^^^^^^^^
 20 |     2; // @error
-   |     ^
+   |
 -- trace --
 19:5 "# Documentation\n" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
   => remove (documentation cannot be here)

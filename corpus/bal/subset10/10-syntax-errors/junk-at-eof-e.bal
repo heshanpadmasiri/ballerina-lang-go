@@ -16,4 +16,4 @@
 
 public function main() {
 }
-$ // @error junk is reported at the EOF token, so this file must not end with a newline
+$ // @error junk before the end of a file without a final newline

@@ -60,11 +60,11 @@ error[SYNTAX_ERROR]: intervening whitespaces are not allowed
   --> conditional-colon-e.bal:20:21
    |
 20 |     int i = b ? f(m : n) : 1; // @error
-   |                     ^^
+   |                     ^
 
 error[SYNTAX_ERROR]: qualifier not allowed
-  --> conditional-colon-e.bal:21:30
+  --> conditional-colon-e.bal:21:26
    |
 21 |     boolean c = b ? x is isolated int : true; // @error
-   |                              ^^^^^^^^^^^
+   |                          ^^^^^^^^
 -- trace --

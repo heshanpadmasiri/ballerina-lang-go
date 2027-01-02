@@ -29,7 +29,7 @@ error[SYNTAX_ERROR]: invalid token
   --> annotation-attach-point-identifier-e.bal:17:17
    |
 17 | annotation A on foo bar; // @error
-   |                 ^^^^
+   |                 ^^^
 
 error[SYNTAX_ERROR]: missing identifier
   --> annotation-attach-point-identifier-e.bal:17:24

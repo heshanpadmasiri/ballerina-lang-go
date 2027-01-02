@@ -14,8 +14,6 @@
 // specific language governing permissions and limitations
 // under the License.
 
-// The `}` marker reflects that the import-after-declarations diagnostic is
-// currently reported at the previous declaration's last token.
 function f() {
-} // @error
+}
 xs.push(1); // @error

@@ -249,13 +249,13 @@ error[SYNTAX_ERROR]: invalid token
   --> class-methods-e.bal:23:27
    |
 23 |     function leadingComma(, int a) {} // @error
-   |                           ^^^^^^
+   |                           ^
 
 error[SYNTAX_ERROR]: invalid token
   --> class-methods-e.bal:29:36
    |
 29 |     function blockMissingKeyword() int {} // @error
-   |                                    ^^^^^
+   |                                    ^^^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> class-methods-e.bal:31:1
@@ -342,10 +342,10 @@ error[SYNTAX_ERROR]: missing type desc
    |
 
 error[SYNTAX_ERROR]: parameter after the rest parameter
-  --> class-methods-e.bal:26:52
+  --> class-methods-e.bal:26:54
    |
 26 |     function mixed(int a, string b = , int c = 1, d, int... ) {} // @error
-   |                                                    ^^^^^^^^^
+   |                                                      ^^^
 -- trace --
 19:33 "int" at PARAMETER_NAME_RHS in REQUIRED_PARAM < PARAM_LIST < FUNC_DEF < CLASS_MEMBER
   3 matched: PARAM_END

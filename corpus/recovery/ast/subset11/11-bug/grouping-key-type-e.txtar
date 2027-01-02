@@ -72,7 +72,7 @@ error[SYNTAX_ERROR]: intervening whitespaces are not allowed
   --> grouping-key-type-e.bal:19:19
    |
 19 |         group by m: k = i // @error
-   |                   ^^
+   |                   ^
 
 error[SYNTAX_ERROR]: missing close bracket token
   --> grouping-key-type-e.bal:22:23

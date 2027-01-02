@@ -51,17 +51,13 @@ error[SYNTAX_ERROR]: invalid token
   --> record-optional-fields-e.bal:22:12
    |
 22 |     int a? = ; // @error
-   |            ^^^^^^^^^^^^^
-23 |     int valid;
-   |
+   |            ^
 
 error[SYNTAX_ERROR]: invalid token
   --> record-optional-fields-e.bal:30:12
    |
 30 |     int a? = ; // @error
-   |            ^^^^^^^^^^^^^
-31 |     int valid;
-   |
+   |            ^
 
 error[SYNTAX_ERROR]: missing identifier
   --> record-optional-fields-e.bal:18:10

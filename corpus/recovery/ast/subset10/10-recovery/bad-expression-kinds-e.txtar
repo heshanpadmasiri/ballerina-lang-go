@@ -151,16 +151,16 @@ error[SYNTAX_ERROR]: invalid base16 content in byte array literal
    |                     ^^
 
 error[SYNTAX_ERROR]: invalid param list in infer anonymous function expr
-  --> bad-expression-kinds-e.bal:33:13
+  --> bad-expression-kinds-e.bal:33:14
    |
 33 |     any n = (x y) => x; // @error
-   |             ^^^^
+   |              ^
 
 error[SYNTAX_ERROR]: invalid token
   --> bad-expression-kinds-e.bal:35:38
    |
 35 | function defaults(typedesc<any> t = <,>) {} // @error
-   |                                      ^^
+   |                                      ^
 
 error[SYNTAX_ERROR]: missing close bracket token
   --> bad-expression-kinds-e.bal:21:19

@@ -1,5 +1,5 @@
 -- regexp-template-braced-string-template-e.bal --
-// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
 //
 // WSO2 LLC. licenses this file to you under the Apache License,
 // Version 2.0 (the "License"); you may not use this file except
@@ -36,10 +36,10 @@ function f() {
           (literal (position 19:13 19:14) 1)))))))
 -- stderr --
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
- --> regexp-template-braced-string-template-e.bal:1:1
-  |
-1 | // Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com). // @error the unimplemented regexp parser reports at 1:1
-  |
+  --> regexp-template-braced-string-template-e.bal:18:23
+   |
+18 |     string:RegExp r = re `a${ { x: string `q` } }b`; // @error
+   |                       ^^
 
 fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
   --> regexp-template-braced-string-template-e.bal:18:23

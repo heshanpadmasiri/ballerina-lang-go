@@ -62,9 +62,7 @@ error[SYNTAX_ERROR]: intervening whitespaces are not allowed
   --> bad-node-tokens-e.bal:19:27
    |
 19 |     SUPER_NODE = constants: // @error
-   |                           ^^^^^^^^^^^
-20 | }
-   |
+   |                           ^
 
 error[SYNTAX_ERROR]: missing comma token
   --> bad-node-tokens-e.bal:24:11

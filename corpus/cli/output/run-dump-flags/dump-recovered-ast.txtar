@@ -42,7 +42,7 @@
         (variable (position 29:1 30:1) x (position 29:9 29:11) (type
           (value-type (position 29:1 29:9) int)) (expr
           (simple-var-ref (position 29:13 29:13) (bad-identifier) (position 29:13 29:13)))))))
-  (bad-top-level trailing-tokens (position 31:1 31:81)))
+  (bad-top-level trailing-tokens (position 31:1 31:59)))
 error[SYNTAX_ERROR]: missing identifier
   --> recovered-ast.bal:17:4
    |
@@ -58,8 +58,8 @@ error[SYNTAX_ERROR]: missing identifier
 error[SYNTAX_ERROR]: invalid token
   --> recovered-ast.bal:31:1
    |
-31 | $ // junk is reported at the EOF token, so this file must not end with a newline
-   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 | $ // junk before the end of a file without a final newline
+   | ^
 
 ballerina: compilation contains errors
 -- exitcode --

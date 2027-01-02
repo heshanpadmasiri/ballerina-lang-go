@@ -82,12 +82,7 @@ func (n *nodeBuilder) reportDiagnosticSites(node cst.Node) {
 	for site := range n.unit.DiagnosticSites(node) {
 		found = true
 		for _, diagnostic := range site.Diagnostics {
-			textRange := site.Range
-			if diagnostic.HasRange() {
-				textRange = diagnostic.Range()
-			}
-			location := diagnostics.NewLocation(n.de(), n.unit.FileName(), textRange.StartOffset, textRange.EndOffset)
-			n.cx.SyntaxError(diagnosticMessage(diagnostic), location)
+			n.cx.SyntaxError(diagnosticMessage(diagnostic), n.locationOf(diagnosticRange(site, diagnostic)))
 		}
 	}
 	if !found {
@@ -171,8 +166,22 @@ func (n *nodeBuilder) reportTokenDiagnostics(tok cst.Node) {
 		return
 	}
 	for _, diagnostic := range deepest.Diagnostics {
-		n.cx.SyntaxError(diagnosticMessage(diagnostic), n.getPosition(tok))
+		textRange := diagnosticRange(deepest, diagnostic)
+		if textRange.StartOffset == textRange.EndOffset {
+			// A missing token has no text. The tokens skipped before it, if any, are where the error is.
+			textRange = n.rangeOf(tok)
+		}
+		n.cx.SyntaxError(diagnosticMessage(diagnostic), n.locationOf(textRange))
 	}
+}
+
+// diagnosticRange returns the range of the text that diagnostic, one of those of site, is about: the token that the
+// parser discarded, if the diagnostic names one, or the site.
+func diagnosticRange(site cst.DiagnosticSite, diagnostic cst.Diagnostic) cst.TextRange {
+	if diagnostic.HasRange() {
+		return diagnostic.Range()
+	}
+	return site.Range
 }
 
 // rejectNode reports a node of a kind its slot does not accept; the node's own diagnostics, which usually explain
@@ -629,7 +638,10 @@ func diagnosticMessage(diagnostic cst.Diagnostic) string {
 }
 
 func (n *nodeBuilder) getPosition(node cst.Node) diagnostics.Location {
-	textRange := n.rangeOf(node)
+	return n.locationOf(n.rangeOf(node))
+}
+
+func (n *nodeBuilder) locationOf(textRange cst.TextRange) diagnostics.Location {
 	return diagnostics.NewLocation(n.de(), n.unit.FileName(), textRange.StartOffset, textRange.EndOffset)
 }
 

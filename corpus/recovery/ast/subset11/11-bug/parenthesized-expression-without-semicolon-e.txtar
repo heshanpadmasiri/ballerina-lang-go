@@ -82,10 +82,10 @@ function foo() {
     (block-function-body (position 31:16 33:1))))
 -- stderr --
 error[SYNTAX_ERROR]: invalid array length
-  --> parenthesized-expression-without-semicolon-e.bal:27:11
+  --> parenthesized-expression-without-semicolon-e.bal:27:12
    |
 27 |     [i, xs[i - 1]] // @error
-   |           ^^^^^^
+   |            ^
 
 error[SYNTAX_ERROR]: invalid expression statement
   --> parenthesized-expression-without-semicolon-e.bal:21:1

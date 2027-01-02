@@ -18,7 +18,7 @@
 public function main() {
     var x = {function a: 1, b: {v: 1}}; // @error
     f(g(x)); // @error
-} // @error
+}
 -- ast --
 (compilation-unit (position 1:1 1:1)
 (package-id $anon . 0.0.0)
@@ -57,19 +57,19 @@ error[SYNTAX_ERROR]: field binding pattern inside list binding pattern
   --> function-keyword-in-mapping-e.bal:18:23
    |
 18 |     var x = {function a: 1, b: {v: 1}}; // @error
-   |                       ^^^
+   |                       ^
 
 error[SYNTAX_ERROR]: intervening whitespaces are not allowed
   --> function-keyword-in-mapping-e.bal:18:30
    |
 18 |     var x = {function a: 1, b: {v: 1}}; // @error
-   |                              ^^
+   |                              ^
 
 error[SYNTAX_ERROR]: invalid token
   --> function-keyword-in-mapping-e.bal:18:27
    |
 18 |     var x = {function a: 1, b: {v: 1}}; // @error
-   |                           ^^
+   |                           ^
 
 error[SYNTAX_ERROR]: invalid token
   --> function-keyword-in-mapping-e.bal:18:38
@@ -81,9 +81,7 @@ error[SYNTAX_ERROR]: invalid token
   --> function-keyword-in-mapping-e.bal:19:12
    |
 19 |     f(g(x)); // @error
-   |            ^^^^^^^^^^^
-20 | } // @error
-   |
+   |            ^
 
 error[SYNTAX_ERROR]: missing close brace token
   --> function-keyword-in-mapping-e.bal:18:14
