@@ -1,0 +1,5 @@
+-- stdout --
+<a/>
+-- stderr --
+error: bad type cast
+        at main(xml-step-precedence-p.bal:23)

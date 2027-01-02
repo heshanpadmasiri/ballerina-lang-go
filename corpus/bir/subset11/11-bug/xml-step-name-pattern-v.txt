@@ -1,0 +1,122 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = newXMLText(%1)
+    %3 = newXMLElement("p:e", namespace="urn:x", %2)
+    %4 = ConstantLoad 2
+    %5 = newXMLText(%4)
+    %6 = newXMLElement("f", %5)
+    %7 = ConstantLoad 3
+    %8 = newXMLText(%7)
+    %9 = newXMLElement("g", %8)
+    %10 = newXMLSequence{%3, %6, %9}
+    %11 = ConstantLoad xmlns:p
+    %12 = ConstantLoad urn:x
+    %13 = newMap {| string... |}{%11=%12}
+    %14 = newXMLElement("r", %10, (), %13)
+    x = %14;
+    %16 = ConstantLoad <nil>
+    %17 = %16;
+    %18 = elements(x,%17) -> bb1;
+  }
+  bb1 {
+    %19 = fp $anon/.:$xmlStep$main$0
+    %20 = map(%18,%19) -> bb2;
+  }
+  bb2 {
+    %21 = length(%20) -> bb3;
+  }
+  bb3 {
+    %22 = %21;
+    %23 = println(%22) -> bb4;
+  }
+  bb4 {
+    %24 = ConstantLoad <nil>
+    %25 = %24;
+    %26 = elements(x,%25) -> bb5;
+  }
+  bb5 {
+    %27 = fp $anon/.:$xmlStep$main$1
+    %28 = map(%26,%27) -> bb6;
+  }
+  bb6 {
+    %29 = length(%28) -> bb7;
+  }
+  bb7 {
+    %30 = %29;
+    %31 = println(%30) -> bb8;
+  }
+  bb8 {
+    %32 = ConstantLoad <nil>
+    %33 = %32;
+    %34 = elements(x,%33) -> bb9;
+  }
+  bb9 {
+    %35 = fp $anon/.:$xmlStep$main$2
+    %36 = map(%34,%35) -> bb10;
+  }
+  bb10 {
+    %37 = println(%36) -> bb11;
+  }
+  bb11 {
+    %38 = ConstantLoad <nil>
+    %39 = %38;
+    %40 = elements(x,%39) -> bb12;
+  }
+  bb12 {
+    %41 = fp $anon/.:$xmlStep$main$3
+    %42 = map(%40,%41) -> bb13;
+  }
+  bb13 {
+    %43 = println(%42) -> bb14;
+  }
+  bb14 {
+    return;
+  }
+}
+$xmlStep$main$0(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"urn:x", "e"} | {"", "f"}])
+    %0 = %3;
+    return;
+  }
+}
+$xmlStep$main$1(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"urn:x", "e"} | {"urn:x", *}])
+    %0 = %3;
+    return;
+  }
+}
+$xmlStep$main$2(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"", "f"} | {"urn:x", "f"} | {"urn:x", "e"} | {"", "g"}])
+    %4 = ConstantLoad 1
+    %5 = %4;
+    %6 = $stepIndex(%3,%5) -> bb2;
+  }
+  bb2 {
+    %0 = %6;
+    return;
+  }
+}
+$xmlStep$main$3(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"", "a"} | {"", "b"} | {"", "c"} | {"", "d"} | {"", "e"} | {"", "f"} | {"", "g"} | {"", "h"} | {"", "i"} | {"", "j"} | {"", "k"} | {"", "l"}])
+    %0 = %3;
+    return;
+  }
+}
