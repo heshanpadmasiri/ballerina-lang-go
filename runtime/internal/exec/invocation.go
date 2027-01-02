@@ -26,13 +26,13 @@ import (
 
 // methodTarget is the function that a method call found for an object of class.
 type methodTarget struct {
-	class *values.ClassDef
-	fn    *modules.Function
+	class  *values.ClassDef
+	invoke values.InvokeFunc
 }
 
-// callFunction calls fn, and panics if a native function returns an error.
-func callFunction(ctx *extern.Context, fn *modules.Function, args []values.BalValue, parentFrame *Frame) values.BalValue {
-	result, err := invokeFunction(ctx, fn, args, parentFrame)
+// callFunction calls a function, and panics if a native function returns an error.
+func callFunction(ctx *extern.Context, invoke values.InvokeFunc, args []values.BalValue) values.BalValue {
+	result, err := invoke(ctx, args)
 	if err != nil {
 		panicWithExternError(err)
 	}

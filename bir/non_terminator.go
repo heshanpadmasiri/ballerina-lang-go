@@ -17,6 +17,8 @@
 package bir
 
 import (
+	"sync/atomic"
+
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -146,6 +148,8 @@ type (
 		FunctionLookupKey string
 		Type              semtypes.SemType
 		IsClosure         bool
+		// RuntimeData is for the use of the runtime. Strands that run the instruction share it.
+		RuntimeData atomic.Value
 	}
 
 	// MethodValueLoad evaluates `obj.name` where the member may be a method of

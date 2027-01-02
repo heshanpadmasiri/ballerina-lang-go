@@ -61,11 +61,7 @@ func (rt *Runtime) invokeOnGracefulStop(_ *extern.Context, args []values.BalValu
 	if !ok {
 		return nil, errors.New("lang.runtime:onGracefulStop expects a function")
 	}
-	handle, err := exec.NewFunctionValueHandle(rt.env, handler)
-	if err != nil {
-		return nil, err
-	}
-	if err := rt.registerGracefulStopHandler(handle); err != nil {
+	if err := rt.registerGracefulStopHandler(exec.NewFunctionValueHandle(handler)); err != nil {
 		return nil, err
 	}
 	return nil, nil
@@ -171,9 +167,9 @@ func (rt *Runtime) recordLifecycleHooks(pkg *bir.BIRPackage) error {
 	if pkg.StartFunction == nil || pkg.GracefulStopFunction == nil || pkg.ImmediateStopFunction == nil {
 		return errors.New("malformed package lifecycle hooks: $start/$gracefulStop/$immediateStop must be set together")
 	}
-	rt.startFns = append(rt.startFns, exec.NewFunctionHandle(rt.registry().Function(pkg.StartFunction.FunctionLookupKey), nil))
-	rt.gracefulStopFns = append(rt.gracefulStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.GracefulStopFunction.FunctionLookupKey), nil))
-	rt.immediateStopFns = append(rt.immediateStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.ImmediateStopFunction.FunctionLookupKey), nil))
+	rt.startFns = append(rt.startFns, exec.NewFunctionHandle(rt.registry().Function(pkg.StartFunction.FunctionLookupKey)))
+	rt.gracefulStopFns = append(rt.gracefulStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.GracefulStopFunction.FunctionLookupKey)))
+	rt.immediateStopFns = append(rt.immediateStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.ImmediateStopFunction.FunctionLookupKey)))
 	return nil
 }
 

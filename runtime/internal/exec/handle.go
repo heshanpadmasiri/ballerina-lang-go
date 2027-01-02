@@ -28,7 +28,7 @@ import (
 // InvokableHandle is provides a unified representation that can be used to execute any function/method
 // in runtime
 type InvokableHandle struct {
-	invoke func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error)
+	invoke values.InvokeFunc
 	// descriptor describes the parameters and the return type of the invokable.
 	// It is nil when the invokable has no BIR declaration.
 	descriptor *bir.BIRFunction
@@ -47,49 +47,20 @@ func invokeFunction(ctx *extern.Context, fn *modules.Function, args []values.Bal
 	return fn.Native(ctx, args)
 }
 
-// NewFunctionHandle returns a handle for fn. parentFrame is the frame that a closure captures, or nil.
-func NewFunctionHandle(fn *modules.Function, parentFrame *Frame) *InvokableHandle {
-	return newInvokableHandle(
-		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			return invokeFunction(ctx, fn, args, parentFrame)
-		},
-		fn.Descriptor,
-		0,
-	)
+// newClosure returns a closure that calls fn. parentFrame has the variables that fn captures, or is nil.
+func newClosure(fn *modules.Function, parentFrame *Frame) values.InvokeFunc {
+	return func(ctx values.Context, args []values.BalValue) (values.BalValue, error) {
+		return invokeFunction(ctx.(*extern.Context), fn, args, parentFrame)
+	}
 }
 
-func NewFunctionValueHandle(env *extern.Env, fnValue *values.Function) (*InvokableHandle, error) {
-	fn, err := lookupFunction(env, fnValue.LookupKey)
-	if err != nil {
-		return nil, err
-	}
-	handle := NewFunctionHandle(fn, parentFrameFromFunctionValue(fnValue))
-	if fnValue.Receiver == nil {
-		return handle, nil
-	}
-	return newInvokableHandle(
-		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			return handle.invoke(ctx, withReceiver(fnValue, args))
-		},
-		handle.descriptor,
-		handle.firstParam,
-	), nil
+func NewFunctionHandle(fn *modules.Function) *InvokableHandle {
+	return newInvokableHandle(newClosure(fn, nil), fn.Descriptor, 0)
 }
 
-// withReceiver returns the arguments with which to call the function behind
-// fnValue: args, preceded by self when fnValue is a method value.
-func withReceiver(fnValue *values.Function, args []values.BalValue) []values.BalValue {
-	if fnValue.Receiver == nil {
-		return args
-	}
-	return append([]values.BalValue{fnValue.Receiver}, args...)
-}
-
-func parentFrameFromFunctionValue(fnValue *values.Function) *Frame {
-	if fnValue.ParentFrame == nil {
-		return nil
-	}
-	return fnValue.ParentFrame.(*Frame)
+// NewFunctionValueHandle returns a handle without a description of the signature.
+func NewFunctionValueHandle(fnValue *values.Function) *InvokableHandle {
+	return &InvokableHandle{invoke: fnValue.Invoke}
 }
 
 func newResourceHandle(env *extern.Env, receiver *values.Object, match *values.ResourceEntry, path []values.BalValue) (*InvokableHandle, error) {
@@ -98,9 +69,9 @@ func newResourceHandle(env *extern.Env, receiver *values.Object, match *values.R
 		return nil, err
 	}
 	return newInvokableHandle(
-		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			full := buildResourceCallArgs(ctx, receiver, match, path, args)
-			return invokeFunction(ctx, fn, full, nil)
+		func(strandCtx values.Context, args []values.BalValue) (values.BalValue, error) {
+			ctx := strandCtx.(*extern.Context)
+			return invokeFunction(ctx, fn, buildResourceCallArgs(ctx, receiver, match, path, args), nil)
 		},
 		fn.Descriptor,
 		resourcePathParamCount(match),
@@ -108,7 +79,7 @@ func newResourceHandle(env *extern.Env, receiver *values.Object, match *values.R
 }
 
 func newInvokableHandle(
-	invoke func(*extern.Context, []values.BalValue) (values.BalValue, error),
+	invoke values.InvokeFunc,
 	descriptor *bir.BIRFunction,
 	firstParam int,
 ) *InvokableHandle {

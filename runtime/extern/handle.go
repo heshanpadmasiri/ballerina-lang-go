@@ -17,6 +17,8 @@
 package extern
 
 import (
+	"errors"
+
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -194,7 +196,10 @@ func (c *Context) FunctionMetadata(h FunctionHandle) (FunctionMetadata, bool) {
 
 // InvokeFunctionValue invokes a Ballerina function value on the current strand.
 func (c *Context) InvokeFunctionValue(fn *values.Function, args []values.BalValue) (values.BalValue, error) {
-	return c.Env.dispatch.Invoke(c, fn, args)
+	if fn == nil {
+		return nil, errors.New("nil function value")
+	}
+	return fn.Invoke(c, args)
 }
 
 // StartMethod is the non-blocking counterpart to InvokeMethod. It spawns a

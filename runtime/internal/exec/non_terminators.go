@@ -284,15 +284,21 @@ func execTypeCast(ctx *extern.Context, typeCast *bir.TypeCast, frame *Frame) {
 }
 
 func execFPLoad(ctx *extern.Context, fpLoad *bir.FPLoad, frame *Frame) {
-	fn := &values.Function{
-		Type:      fpLoad.Type,
-		LookupKey: fpLoad.FunctionLookupKey,
+	fn, found := fpLoad.RuntimeData.Load().(*modules.Function)
+	if !found {
+		fn = mustLookupFunction(ctx, fpLoad.FunctionLookupKey)
+		fpLoad.RuntimeData.Store(fn)
 	}
+	var capturedFrame *Frame
 	if fpLoad.IsClosure {
 		frame.MarkEscaped()
-		fn.ParentFrame = frame
+		capturedFrame = frame
 	}
-	setOperandValue(ctx, fpLoad.LhsOp, frame, fn)
+	setOperandValue(ctx, fpLoad.LhsOp, frame, &values.Function{
+		Type:      fpLoad.Type,
+		LookupKey: fn.LookupKey(),
+		Invoke:    newClosure(fn, capturedFrame),
+	})
 }
 
 func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *Frame) {
@@ -305,12 +311,15 @@ func execMethodValueLoad(ctx *extern.Context, load *bir.MethodValueLoad, frame *
 		setOperandValue(ctx, load.LhsOp, frame, value)
 		return
 	}
-	fn := &values.Function{
+	fn := mustLookupFunction(ctx, lookupKey)
+	setOperandValue(ctx, load.LhsOp, frame, &values.Function{
 		Type:      semtypes.MethodValueType(ctx.TypeCtx(), obj.Type(), load.Name),
 		LookupKey: lookupKey,
 		Receiver:  obj,
-	}
-	setOperandValue(ctx, load.LhsOp, frame, fn)
+		Invoke: func(ctx values.Context, args []values.BalValue) (values.BalValue, error) {
+			return invokeFunction(ctx.(*extern.Context), fn, append([]values.BalValue{obj}, args...), nil)
+		},
+	})
 }
 
 func execTypeTest(ctx *extern.Context, typeTest *bir.TypeTest, frame *Frame) {

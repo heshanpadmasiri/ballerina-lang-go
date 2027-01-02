@@ -28,14 +28,23 @@ import (
 // Currently this is just an alias on any but I think we will need to add methods to this like type
 type BalValue any
 
+// Function is a function value. What it calls is fixed when it is created.
 type Function struct {
-	Type      semtypes.SemType
+	Type semtypes.SemType
+	// LookupKey and Receiver identify the function when values are compared or printed. Receiver is the object of a
+	// method value, and nil for other functions.
 	LookupKey string
-	// TODO: fix type here and remove unwanted casts
-	ParentFrame any // *exec.Frame at runtime, nil for non-closures
-	// Receiver is the object a method value is bound to. It is passed as self
-	// when the function is called; nil for functions that are not methods.
-	Receiver *Object
+	Receiver  *Object
+	// Invoke calls the function. It supplies the captured variables, or the object of a method value as self.
+	Invoke InvokeFunc
+}
+
+type InvokeFunc func(ctx Context, args []BalValue) (BalValue, error)
+
+// Context is the *extern.Context that runs a function. This package cannot name that type, because package extern
+// imports it.
+type Context interface {
+	TypeCtx() semtypes.Context
 }
 
 // TypeDesc is the runtime representation of a typedesc value: the type it

@@ -235,21 +235,11 @@ func Invoke(ctx *extern.Context, h any, args []values.BalValue) (values.BalValue
 	if h == nil || h == (*InvokableHandle)(nil) {
 		return nil, fmt.Errorf("nil invokable handle")
 	}
-	if h == (*values.Function)(nil) {
-		return nil, fmt.Errorf("nil function value")
-	}
-	switch h := h.(type) {
-	case *InvokableHandle:
-		return h.invoke(ctx, args)
-	case *values.Function:
-		handle, err := NewFunctionValueHandle(ctx.Env, h)
-		if err != nil {
-			return nil, err
-		}
-		return handle.invoke(ctx, args)
-	default:
+	handle, ok := h.(*InvokableHandle)
+	if !ok {
 		return nil, fmt.Errorf("unsupported invokable handle: %T", h)
 	}
+	return handle.invoke(ctx, args)
 }
 
 func lookupByMethodName(ctx *extern.Context, obj *values.Object, methodName string) (any, bool) {
@@ -265,5 +255,5 @@ func lookupByKey(env *extern.Env, lookupKey string) (any, bool) {
 	if err != nil {
 		return nil, false
 	}
-	return NewFunctionHandle(fn, nil), true
+	return NewFunctionHandle(fn), true
 }

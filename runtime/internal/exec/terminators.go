@@ -21,7 +21,6 @@ import (
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
-	"github.com/ballerina-nutcracker/ballerina/runtime/internal/modules"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -44,10 +43,7 @@ func bootstrapCall(ctx *extern.Context, call *bir.CallSite, frame *Frame) *boots
 	switch call.Kind {
 	case bir.CallKindFunctionPointer:
 		fn := getOperandValue(ctx, call.FpOperand, frame).(*values.Function)
-		var err error
-		if handle, err = NewFunctionValueHandle(ctx.Env, fn); err != nil {
-			panicWithExternError(err)
-		}
+		handle = NewFunctionValueHandle(fn)
 	case bir.CallKindMethod:
 		receiver := getOperandValue(ctx, call.Receiver, frame).(*values.Object)
 		lookupKey, found := receiver.MethodLookupKey(call.Name.Value())
@@ -55,13 +51,13 @@ func bootstrapCall(ctx *extern.Context, call *bir.CallSite, frame *Frame) *boots
 			message := "function not found: " + call.Name.Value()
 			panic(values.NewError(semtypes.Error, message, nil, "", nil))
 		}
-		handle = NewFunctionHandle(mustLookupFunction(ctx, lookupKey), nil)
+		handle = NewFunctionHandle(mustLookupFunction(ctx, lookupKey))
 	case bir.CallKindResource:
 		receiver := getOperandValue(ctx, call.Receiver, frame).(*values.Object)
 		path := extractArgs(ctx, call.PathSegments, frame)
 		handle = lookupSelectedResourceMethod(ctx, receiver, call, path)
 	case bir.CallKindFunction:
-		handle = NewFunctionHandle(mustLookupFunction(ctx, call.FunctionLookupKey), nil)
+		handle = NewFunctionHandle(mustLookupFunction(ctx, call.FunctionLookupKey))
 	default:
 		panic(fmt.Sprintf("unexpected call kind: %d", call.Kind))
 	}
@@ -212,17 +208,17 @@ func executeCall(ctx *extern.Context, callInfo *bir.Call, args []values.BalValue
 			if !declared {
 				panic(values.NewError(semtypes.Error, "function not found: "+name, nil, "", nil))
 			}
-			target = &methodTarget{class: receiver.ClassDef(), fn: mustLookupFunction(ctx, lookupKey)}
+			target = &methodTarget{class: receiver.ClassDef(), invoke: newClosure(mustLookupFunction(ctx, lookupKey), nil)}
 			callInfo.RuntimeData.Store(target)
 		}
-		return callFunction(ctx, target.fn, args, nil)
+		return callFunction(ctx, target.invoke, args)
 	}
-	fn, found := callInfo.RuntimeData.Load().(*modules.Function)
+	invoke, found := callInfo.RuntimeData.Load().(values.InvokeFunc)
 	if !found {
-		fn = mustLookupFunction(ctx, callInfo.FunctionLookupKey)
-		callInfo.RuntimeData.Store(fn)
+		invoke = newClosure(mustLookupFunction(ctx, callInfo.FunctionLookupKey), nil)
+		callInfo.RuntimeData.Store(invoke)
 	}
-	return callFunction(ctx, fn, args, nil)
+	return callFunction(ctx, invoke, args)
 }
 
 func execResourceCall(ctx *extern.Context, instr *bir.ResourceFunctionCall, frame *Frame) *bir.BIRBasicBlock {
@@ -331,7 +327,7 @@ func buildResourceCallArgs(ctx *extern.Context, receiver *values.Object, match *
 func execFpCall(ctx *extern.Context, callInfo *bir.Call, frame *Frame) *bir.BIRBasicBlock {
 	args := extractArgs(ctx, callInfo.Args, frame)
 	fnValue := getOperandValue(ctx, callInfo.FpOperand, frame).(*values.Function)
-	result := callFunction(ctx, mustLookupFunction(ctx, fnValue.LookupKey), withReceiver(fnValue, args), parentFrameFromFunctionValue(fnValue))
+	result := callFunction(ctx, fnValue.Invoke, args)
 	if callInfo.LhsOp != nil {
 		setOperandValue(ctx, callInfo.LhsOp, frame, result)
 	}
