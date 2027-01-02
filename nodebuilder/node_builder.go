@@ -72,25 +72,29 @@ func (n *nodeBuilder) internalError(message string, node cst.Node) {
 }
 
 func (n *nodeBuilder) unimplemented(message string, node cst.Node) {
-	if node.IsPresent() && node.HasDiagnostics() {
-		n.reportDiagnosticSites(node)
+	if node.IsPresent() && node.HasDiagnostics() && n.reportDiagnosticSites(node) {
 		return
 	}
 	n.cx.Unimplemented(message, n.position(node))
 }
 
-// reportDiagnosticSites reports each diagnostic in node, which has some, at its own site.
-func (n *nodeBuilder) reportDiagnosticSites(node cst.Node) {
+// reportDiagnosticSites reports each diagnostic in node, which has some, at its own site. It tells if one of them is an
+// error.
+func (n *nodeBuilder) reportDiagnosticSites(node cst.Node) (hasError bool) {
 	found := false
 	for site := range n.unit.DiagnosticSites(node) {
 		found = true
 		for _, diagnostic := range site.Diagnostics {
-			n.cx.SyntaxError(diagnosticMessage(diagnostic), n.locationOf(diagnosticRange(site, diagnostic)))
+			if n.reportDiagnostic(diagnostic, n.locationOf(diagnosticRange(site, diagnostic))) {
+				hasError = true
+			}
 		}
 	}
 	if !found {
 		n.internalError("node has diagnostics but none were found", node)
+		return true
 	}
+	return hasError
 }
 
 func newNodeBuilder(cx *context.CompilerContext, pkgID *model.PackageID, unit *cst.Unit, withMinutiae bool) *nodeBuilder {
@@ -142,8 +146,7 @@ func (n *nodeBuilder) expectSignificantToken(tok cst.Node) bool {
 		return false
 	}
 	if tok.HasDiagnostics() {
-		n.reportTokenDiagnostics(tok)
-		return false
+		return !n.reportTokenDiagnostics(tok)
 	}
 	if tok.IsMissing() {
 		n.reportUndiagnosedToken(tok)
@@ -161,21 +164,31 @@ func (n *nodeBuilder) expectOptionalSignificantToken(tok cst.Node) bool {
 }
 
 func (n *nodeBuilder) expectNode(node cst.Node) bool {
-	nodeDiagnostics := n.unit.Diagnostics(node)
-	if len(nodeDiagnostics) == 0 {
-		return true
+	ok := true
+	for _, diagnostic := range n.unit.Diagnostics(node) {
+		if n.reportDiagnostic(diagnostic, n.getPosition(node)) {
+			ok = false
+		}
 	}
-	for _, diagnostic := range nodeDiagnostics {
-		n.cx.SyntaxError(diagnosticMessage(diagnostic), n.getPosition(node))
-	}
-	return false
+	return ok
 }
 
-func (n *nodeBuilder) reportTokenDiagnostics(tok cst.Node) {
+// reportDiagnostic reports an error or a warning of the parser. It tells if it is an error.
+func (n *nodeBuilder) reportDiagnostic(diagnostic cst.Diagnostic, location diagnostics.Location) (isError bool) {
+	if diagnostic.Code().Severity() == diagnostics.Warning {
+		n.cx.SyntaxWarning(diagnosticMessage(diagnostic), location)
+		return false
+	}
+	n.cx.SyntaxError(diagnosticMessage(diagnostic), location)
+	return true
+}
+
+// reportTokenDiagnostics reports the diagnostics of a token that has some. It tells if one of them is an error.
+func (n *nodeBuilder) reportTokenDiagnostics(tok cst.Node) (hasError bool) {
 	deepest, ok := n.unit.DeepestDiagnosticSite(tok)
 	if !ok {
 		n.internalError("token has diagnostics but none were found", tok)
-		return
+		return true
 	}
 	n.reportedEnd = n.unit.TextRangeWithMinutiae(tok).EndOffset
 	for _, diagnostic := range deepest.Diagnostics {
@@ -184,8 +197,11 @@ func (n *nodeBuilder) reportTokenDiagnostics(tok cst.Node) {
 			// A missing token has no text. The tokens skipped before it, if any, are where the error is.
 			textRange = n.rangeOf(tok)
 		}
-		n.cx.SyntaxError(diagnosticMessage(diagnostic), n.locationOf(textRange))
+		if n.reportDiagnostic(diagnostic, n.locationOf(textRange)) {
+			hasError = true
+		}
 	}
+	return hasError
 }
 
 // diagnosticRange returns the range of the text that diagnostic, one of those of site, is about: the token that the
@@ -647,7 +663,8 @@ func (n *nodeBuilder) createBLangModulePrefixIdentifier(token cst.Node) (ast.BLa
 }
 
 func diagnosticMessage(diagnostic cst.Diagnostic) string {
-	return strings.ReplaceAll(strings.TrimPrefix(diagnostic.Code().MessageKey(), "error."), ".", " ")
+	_, words, _ := strings.Cut(diagnostic.Code().MessageKey(), ".") // after `error` or `warning`
+	return strings.ReplaceAll(words, ".", " ")
 }
 
 func (n *nodeBuilder) getPosition(node cst.Node) diagnostics.Location {
@@ -922,7 +939,7 @@ func (n *nodeBuilder) deprecationLineText(docElements cst.Node) (string, bool) {
 		i++
 		token := element
 		if !element.IsToken() {
-			if (element.IsPresent() && !element.IsToken()) && !n.expectNode(element) {
+			if element.HasDiagnostics() && n.reportDiagnosticSites(element) {
 				return "", false
 			}
 			continue
@@ -3707,14 +3724,12 @@ func (n *nodeBuilder) transformFunctionBodyBlock(functionBodyBlockNode cst.Node)
 		return nil, false
 	}
 	bLFuncBody := &ast.BLangBlockFunctionBody{}
+	workersOK := true
 	if namedWorkerDeclarator := cst.GetFunctionBodyBlockNamedWorkerDeclarator(n.unit, functionBodyBlockNode); namedWorkerDeclarator.IsPresent() {
 		if !n.expectNode(namedWorkerDeclarator) {
 			return nil, false
 		}
-		workers, ok := n.generateNamedWorkerDeclarations(namedWorkerDeclarator)
-		if !ok {
-			return nil, false
-		}
+		bLFuncBody.Workers, workersOK = n.generateNamedWorkerDeclarations(namedWorkerDeclarator)
 		// The init statements are not nested after an `if` without `else`: their
 		// variables stay in scope in the workers and the default worker.
 		initStmts := cst.GetNamedWorkerDeclaratorWorkerInitStatements(n.unit, namedWorkerDeclarator)
@@ -3724,11 +3739,13 @@ func (n *nodeBuilder) transformFunctionBodyBlock(functionBodyBlockNode cst.Node)
 				bLFuncBody.InitStmts = append(bLFuncBody.InitStmts, n.transformStatement(stmt))
 			}
 		}
-		bLFuncBody.Workers = workers
 	}
 	statements := []ast.StatementNode{}
 	n.generateAndAddBLangStatements(cst.GetFunctionBodyBlockStatements(n.unit, functionBodyBlockNode), &statements, 0, functionBodyBlockNode)
 	if !n.expectToken(cst.GetFunctionBodyBlockCloseBraceToken(n.unit, functionBodyBlockNode)) || !n.expectOptionalToken(cst.GetFunctionBodyBlockSemicolonToken(n.unit, functionBodyBlockNode)) {
+		return nil, false
+	}
+	if !workersOK { // only now, as the statements can have errors too
 		return nil, false
 	}
 	bLFuncBody.Stmts = statements
@@ -3738,17 +3755,15 @@ func (n *nodeBuilder) transformFunctionBodyBlock(functionBodyBlockNode cst.Node)
 
 func (n *nodeBuilder) generateNamedWorkerDeclarations(
 	namedWorkerDeclarator cst.Node,
-) ([]*ast.BLangNamedWorkerDeclaration, bool) {
+) (workers []*ast.BLangNamedWorkerDeclaration, ok bool) {
 	declarations := cst.GetNamedWorkerDeclaratorNamedWorkerDeclarations(n.unit, namedWorkerDeclarator)
-	workers := make([]*ast.BLangNamedWorkerDeclaration, 0, n.unit.Len(declarations))
+	workers, ok = make([]*ast.BLangNamedWorkerDeclaration, 0, n.unit.Len(declarations)), true
 	for declaration := range n.unit.Elements(declarations) {
-		worker, ok := n.transformNamedWorkerDeclaration(declaration)
-		if !ok {
-			return nil, false
-		}
+		worker, workerOK := n.transformNamedWorkerDeclaration(declaration)
+		ok = ok && workerOK // the other workers can have errors too
 		workers = append(workers, worker)
 	}
-	return workers, true
+	return workers, ok
 }
 
 func (n *nodeBuilder) transformNamedWorkerDeclaration(
@@ -3762,9 +3777,14 @@ func (n *nodeBuilder) transformNamedWorkerDeclaration(
 		return nil, false
 	}
 	if onFail := cst.GetNamedWorkerDeclarationOnFailClause(n.unit, namedWorkerDeclarationNode); onFail.IsPresent() {
-		n.unimplemented("worker on fail clauses are not supported", onFail)
+		// As unimplemented, but with the errors of the whole worker.
+		if !namedWorkerDeclarationNode.HasDiagnostics() || !n.reportDiagnosticSites(namedWorkerDeclarationNode) {
+			n.cx.Unimplemented("worker on fail clauses are not supported", n.position(onFail))
+		}
 		return nil, false
 	}
+	// Something before the keyword is reported, but the worker can have other errors.
+	_ = n.expectToken(cst.GetNamedWorkerDeclarationWorkerKeyword(n.unit, namedWorkerDeclarationNode))
 	annotations, ok := n.transformAnnotations(cst.GetNamedWorkerDeclarationAnnotations(n.unit, namedWorkerDeclarationNode))
 	if !ok {
 		return nil, false
@@ -4782,13 +4802,13 @@ func (n *nodeBuilder) flattenXMLTemplateContent(content cst.Node, kind ast.XMLTe
 
 type xmlTemplateYield = func(xmlTemplateToken, *xmlTemplateDiagnostic) bool
 
-func (n *nodeBuilder) yieldXMLTemplateText(token cst.Node, yield xmlTemplateYield) bool {
+func (n *nodeBuilder) yieldXMLTemplateText(token cst.Node, normalize func(string) string, yield xmlTemplateYield) bool {
 	if !n.expectSignificantToken(token) {
 		return yield(xmlTemplateToken{}, xmlTemplateFailure)
 	}
 	// The runtime XML parser expands the references; this only reports the ones that are not well-formed.
-	_ = n.decodeXMLReferences(token)
-	return yield(newXMLTemplateTextToken(n.multilineText(token)), nil)
+	_ = n.decodeXMLReferences(token, normalize)
+	return yield(newXMLTemplateTextToken(normalize(n.unit.Text(token))), nil)
 }
 
 // expectVerbatimNodes checks nodes that are copied verbatim (or rejected) rather than transformed: tokens,
@@ -4830,7 +4850,7 @@ func (n *nodeBuilder) flattenXMLTemplateNodeWithNamespace(
 ) bool {
 	switch x := node; cst.TypeOf(x.Kind()) {
 	case cst.TypeToken:
-		return n.yieldXMLTemplateText(x, yield)
+		return n.yieldXMLTemplateText(x, normalizeNewlines, yield)
 	case cst.TypeInterpolationNode:
 		expr, ok := n.transformInterpolation(x)
 		if !ok {
@@ -4841,7 +4861,12 @@ func (n *nodeBuilder) flattenXMLTemplateNodeWithNamespace(
 		if !n.expectNode(x) {
 			return yield(xmlTemplateToken{}, xmlTemplateFailure)
 		}
-		return n.yieldXMLTemplateText(cst.GetXMLTextContent(n.unit, x), yield)
+		return n.yieldXMLTemplateText(cst.GetXMLTextContent(n.unit, x), normalizeNewlines,
+			func(token xmlTemplateToken, diag *xmlTemplateDiagnostic) bool {
+				// The parser at run time rejects a `>` after a `]]`, which can come from an insertion.
+				token.Text = strings.ReplaceAll(token.Text, ">", "&gt;")
+				return yield(token, diag)
+			})
 	case cst.TypeXMLElementNode:
 		return n.flattenXMLTemplateElement(x, namespaceInsertion, yield)
 	case cst.TypeXMLEmptyElementNode:
@@ -5103,7 +5128,7 @@ func (n *nodeBuilder) flattenXMLTemplateAttributeValue(
 			continue
 		}
 		if child.IsToken() {
-			if !n.yieldXMLTemplateText(child, yield) {
+			if !n.yieldXMLTemplateText(child, normalizeAttributeSpace, yield) {
 				return false
 			}
 			continue
@@ -5442,7 +5467,7 @@ func (n *nodeBuilder) transformXMLText(xMLTextNode cst.Node) (*ast.BLangXMLTextL
 	if !n.expectSignificantToken(content) {
 		return nil, false
 	}
-	text.Body = n.decodeXMLReferences(content)
+	text.Body = n.decodeXMLReferences(content, normalizeNewlines)
 	return text, true
 }
 
@@ -5485,7 +5510,7 @@ func (n *nodeBuilder) transformXMLAttributeValue(xMLAttributeValue cst.Node) (*a
 		if !n.expectSignificantToken(tok) {
 			return nil, false
 		}
-		b.WriteString(n.decodeXMLReferences(tok))
+		b.WriteString(n.decodeXMLReferences(tok, normalizeAttributeSpace))
 	}
 	if !n.expectToken(cst.GetXMLAttributeValueEndQuote(n.unit, xMLAttributeValue)) {
 		return nil, false
@@ -5701,8 +5726,8 @@ func (n *nodeBuilder) transformClauseExpr(node cst.Node) ast.BLangExpression {
 	if expr, ok := n.transformActionOrExpr(node).(ast.BLangExpression); ok {
 		return expr
 	}
-	if !node.HasDiagnostics() { // else they are reported already
-		n.unimplemented("an action in this clause is not yet supported", node)
+	if !n.unit.HasErrors(node) { // else they are reported already
+		n.cx.Unimplemented("an action in this clause is not yet supported", n.position(node))
 	}
 	return n.badExprOrAction(node)
 }
@@ -8195,7 +8220,7 @@ func (n *nodeBuilder) badExprKind(node cst.Node) ast.BadExprKind {
 }
 
 func (n *nodeBuilder) badTypeNode(node cst.Node) *ast.BLangBadTypeNode {
-	if node.HasDiagnostics() {
+	if n.unit.HasErrors(node) {
 		n.reportedEnd = n.unit.TextRangeWithMinutiae(node).EndOffset
 	}
 	return ast.NewBLangBadTypeNode(n.getPosition(node), n.badTypeKind(node), n.recoveredTokens(node))

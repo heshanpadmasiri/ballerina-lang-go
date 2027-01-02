@@ -1,0 +1,45 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: an action in this clause is not yet supported
+  --> documentation-warning-unimplemented-fe.bal:29:29
+   |
+29 |     int[] _ = from int i in start g(function () { // @error
+   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |             record {
+   |             ^^^^^^^^
+31 |                 # Uses function `a b`
+   |                 ^^^^^^^^^^^^^^^^^^^^^
+32 |                 int a;
+   |                 ^^^^^^
+33 |             } r = {a: 1};
+   |             ^^^^^^^^^^^^^
+34 |         })
+   |         ^^
+
+fatal[UNIMPLEMENTED_ERROR]: transactional workers are not supported
+  --> documentation-warning-unimplemented-fe.bal:18:5
+   |
+18 |     transactional worker w { // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |         record {
+   |         ^^^^^^^^
+20 |             # Uses function `a b`
+   |             ^^^^^^^^^^^^^^^^^^^^^
+21 |             int a;
+   |             ^^^^^^
+22 |         } r = {a: 1};
+   |         ^^^^^^^^^^^^^
+23 |     }
+   |     ^
+
+warning[SYNTAX_WARNING]: invalid ballerina name reference
+  --> documentation-warning-unimplemented-fe.bal:20:30
+   |
+20 |             # Uses function `a b`
+   |                              ^^^
+
+warning[SYNTAX_WARNING]: invalid ballerina name reference
+  --> documentation-warning-unimplemented-fe.bal:31:34
+   |
+31 |                 # Uses function `a b`
+   |                                  ^^^

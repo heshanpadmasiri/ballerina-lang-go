@@ -2738,7 +2738,7 @@ func (b *ballerinaParser) isEndOfModuleLevelNodeInner(peekIndex int, isObject bo
 	case cst.SERVICE_KEYWORD:
 		return b.isServiceDeclStart(1)
 	case cst.PUBLIC_KEYWORD:
-		return ((!isObject) && b.isEndOfModuleLevelNodeInner(peekIndex+1, false))
+		return !isObject && (peekIndex == maxOperandLookahead || b.isEndOfModuleLevelNodeInner(peekIndex+1, false))
 	case cst.FUNCTION_KEYWORD:
 		if isObject {
 			return false
@@ -9582,7 +9582,14 @@ func (b *ballerinaParser) parseSignedIntOrFloat() build.Ref {
 	return b.builder.CreateUnaryExpressionNode(operator, literal)
 }
 
+// maxOperandLookahead bounds how many tokens the parser reads ahead over a run of `+` and `-`, of literals with a `|`
+// between them, or of `public`. The lookaheads need up to three more tokens, and the ring must have room for all.
+const maxOperandLookahead = ringSize - 4
+
 func (b *ballerinaParser) isValidExpressionStart(nextTokenKind cst.SyntaxKind, nextTokenIndex int) bool {
+	if nextTokenIndex >= maxOperandLookahead {
+		return true
+	}
 	nextTokenIndex++
 	switch nextTokenKind {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN,
@@ -10680,11 +10687,13 @@ func (b *ballerinaParser) parseXMLAtomicNameIdentifier(identifier build.Ref) bui
 	token := b.peek()
 	if token.Kind() == cst.COLON_TOKEN {
 		colon := b.consume()
-		nextToken := b.peek()
-		if (nextToken.Kind() == cst.IDENTIFIER_TOKEN) || (nextToken.Kind() == cst.ASTERISK_TOKEN) {
-			endToken := b.consume()
-			return b.builder.CreateXMLAtomicNamePatternNode(identifier, colon, endToken)
+		name := b.peek()
+		if name.Kind() == cst.IDENTIFIER_TOKEN || name.Kind() == cst.ASTERISK_TOKEN {
+			name = b.consume()
+		} else {
+			name = b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_IDENTIFIER)
 		}
+		return b.builder.CreateXMLAtomicNamePatternNode(identifier, colon, name)
 	}
 	return b.builder.CreateSimpleNameReferenceNode(identifier)
 }
@@ -14164,19 +14173,20 @@ func (b *ballerinaParser) getTypeDescFromExpr(expression build.Ref) build.Ref {
 			rhsTypeDesc := b.getTypeDescFromExpr(b.builder.BinaryExpressionRhsExpr(expression))
 			return b.mergeTypes(lhsTypeDesc, b.builder.BinaryExpressionOperator(expression), rhsTypeDesc)
 		default:
-			break
+			return b.replaceByMissingTypeDesc(expression)
 		}
-		return expression
 	case cst.SIMPLE_NAME_REFERENCE,
 		cst.QUALIFIED_NAME_REFERENCE:
 		return expression
 	default:
-		var simpleTypeDescIdentifier build.Ref
-		simpleTypeDescIdentifier = b.builder.AddDiagnostic(b.builder.MissingToken(
-			cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_TYPE_DESC)
-		simpleTypeDescIdentifier = b.builder.WithTrailingSkipped(simpleTypeDescIdentifier, expression, nil)
-		return b.builder.CreateSimpleNameReferenceNode(simpleTypeDescIdentifier)
+		return b.replaceByMissingTypeDesc(expression)
 	}
+}
+
+// replaceByMissingTypeDesc returns a missing type with an error, in place of an expression that cannot be a type.
+func (b *ballerinaParser) replaceByMissingTypeDesc(expression build.Ref) build.Ref {
+	missing := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_TYPE_DESC)
+	return b.builder.CreateSimpleNameReferenceNode(b.builder.WithTrailingSkipped(missing, expression, nil))
 }
 
 func (b *ballerinaParser) getBindingPatternsList(ambibuousList []build.Ref, isListBP bool) []build.Ref {
@@ -14347,12 +14357,17 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.Ref, isInMappin
 			b.internalError("getExpressionInner: expected STNodeList")
 			return build.Ref{}
 		}
-		if b.builder.ListLen(keys) != 0 {
-			return ambiguousNode
-		}
 		lhsExpr := b.builder.IndexedExpressionContainerExpression(indexedExpressionNode)
 		openBracket := b.builder.IndexedExpressionOpenBracket(indexedExpressionNode)
 		closeBracket := b.builder.IndexedExpressionCloseBracket(indexedExpressionNode)
+		if b.builder.ListLen(keys) != 0 {
+			keyExprs := b.listElements(keys)
+			if !slices.ContainsFunc(keyExprs, b.isAmbiguousCollection) {
+				return ambiguousNode
+			}
+			keys = b.builder.List(b.getExpressionList(keyExprs, false))
+			return b.builder.CreateIndexedExpressionNode(lhsExpr, openBracket, keys, closeBracket)
+		}
 		missingVarRef := b.builder.CreateSimpleNameReferenceNode(b.builder.MissingToken(cst.IDENTIFIER_TOKEN))
 		keyExpr := b.builder.List([]build.Ref{missingVarRef})
 		closeBracket = b.builder.AddDiagnostic(closeBracket, &common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
@@ -14366,6 +14381,10 @@ func (b *ballerinaParser) getExpressionInner(ambiguousNode build.Ref, isInMappin
 		simpleVarRef = b.builder.WithTrailingSkipped(simpleVarRef, ambiguousNode, nil)
 		return b.builder.CreateSimpleNameReferenceNode(simpleVarRef)
 	}
+}
+
+func (b *ballerinaParser) isAmbiguousCollection(node build.Ref) bool {
+	return cst.TypeOf(node.Kind()) == cst.TypeAmbiguousCollectionNode
 }
 
 func (b *ballerinaParser) getMappingField(identifier build.Ref, colon build.Ref, bindingPatternOrExpr build.Ref) build.Ref {

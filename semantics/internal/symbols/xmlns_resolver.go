@@ -22,7 +22,11 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/ast"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/tools/diagnostics"
+	"github.com/ballerina-nutcracker/ballerina/values"
 )
+
+// predefinedXMLPrefix has a namespace without a declaration.
+const predefinedXMLPrefix = "xml"
 
 func xmlnsPrefixName(prefix string) string {
 	if prefix == "" {
@@ -73,12 +77,24 @@ func ensurePrefixMap(resolver symbolResolver, scope model.Scope) {
 }
 
 func defineXMLNSSymbol(resolver symbolResolver, scope model.Scope, prefix, uri string, location diagnostics.Location) model.SymbolRef {
+	exported, ref := newXMLNSSymbol(resolver, prefix, uri, location)
+	setLocalPrefix(scope, prefix, exported)
+	return ref
+}
+
+// predefinedXMLNSSymbol returns a symbol for the prefix xml. It is in no scope, so that a declaration of the prefix is
+// still allowed there.
+func predefinedXMLNSSymbol(resolver symbolResolver) model.SymbolRef {
+	_, ref := newXMLNSSymbol(resolver, predefinedXMLPrefix, values.XMLNamespaceURI, diagnostics.NewBuiltinLocation())
+	return ref
+}
+
+func newXMLNSSymbol(resolver symbolResolver, prefix, uri string, location diagnostics.Location) (model.ExportedSymbolSpace, model.SymbolRef) {
 	space := resolver.GetCtx().NewSymbolSpace(resolver.GetPkgID())
 	space.AddSymbol(prefix, model.NewXMLNSSymbol(prefix, uri, location))
 	exported := model.NewExportedSymbolSpaces([]*model.SymbolSpace{space}, nil)
-	setLocalPrefix(scope, prefix, exported)
 	ref, _ := exported.GetSymbol(prefix)
-	return ref
+	return exported, ref
 }
 
 func setLocalPrefix(scope model.Scope, prefix string, exported model.ExportedSymbolSpace) {
@@ -228,6 +244,9 @@ func resolveXMLNameRef(resolver symbolResolver, scope model.Scope, name string, 
 		return ref, true
 	}
 	ref, defScope, ok := lookupXMLNS(scope, prefix)
+	if !ok && prefix == predefinedXMLPrefix {
+		return predefinedXMLNSSymbol(resolver), true
+	}
 	if !ok {
 		resolver.GetCtx().SemanticError("undefined XML namespace prefix '"+prefix+"'", pos)
 		return model.SymbolRef{}, false
@@ -375,6 +394,9 @@ func resolveXMLTemplateNamespaces(resolver symbolResolver, scope model.Scope, e 
 			}
 			for prefix := range insn.UsedPrefixes {
 				ref, _, found := lookupXMLNS(scope, prefix)
+				if !found && prefix == predefinedXMLPrefix { // the parser at run time knows it
+					continue
+				}
 				if !found {
 					resolver.GetCtx().SemanticError("undefined XML namespace prefix '"+prefix+"'", e.GetPosition())
 					ok = false
@@ -395,6 +417,9 @@ func resolveAtomicNamePattern(resolver symbolResolver, scope model.Scope, patter
 	case ast.NamePatternKindQualifiedIdentifier, ast.NamePatternKindPrefix:
 		prefix := pattern.NamespacePrefix.GetValue()
 		ref, _, ok := lookupXMLNS(scope, prefix)
+		if !ok && prefix == predefinedXMLPrefix {
+			ref, ok = predefinedXMLNSSymbol(resolver), true
+		}
 		if !ok {
 			resolver.GetCtx().SemanticError("undefined XML namespace prefix '"+prefix+"'", pattern.NamespacePrefix.GetPosition())
 			return pattern, false

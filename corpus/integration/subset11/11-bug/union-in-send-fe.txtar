@@ -1,0 +1,37 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
+  --> union-in-send-fe.bal:23:9
+   |
+23 |         a | one() -> function; // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
+  --> union-in-send-fe.bal:24:9
+   |
+24 |         a | (b[0]) -> function; // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
+  --> union-in-send-fe.bal:25:9
+   |
+25 |         a | -1 -> function; // @error
+   |         ^^^^^^^^^^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
+  --> union-in-send-fe.bal:26:9
+   |
+26 |         b[0] | one() -> function; // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
+  --> union-in-send-fe.bal:27:9
+   |
+27 |         (a) | one() -> function; // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^^
+
+fatal[UNIMPLEMENTED_ERROR]: worker message passing is not supported
+  --> union-in-send-fe.bal:28:9
+   |
+28 |         a | -a -> function; // @error
+   |         ^^^^^^^^^^^^^^^^^^

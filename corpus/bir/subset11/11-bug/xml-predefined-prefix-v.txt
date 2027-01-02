@@ -1,0 +1,187 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad {http://www.w3.org/XML/1998/namespace}space
+    %2 = ConstantLoad preserve
+    %3 = newMap {| string... |}{%1=%2}
+    %4 = newXMLElement("b", (), %3)
+    %5 = ConstantLoad {http://www.w3.org/XML/1998/namespace}lang
+    %6 = ConstantLoad en
+    %7 = newMap {| string... |}{%5=%6}
+    %8 = newXMLElement("a", %4, %7)
+    e = %8;
+    %10 = println(e) -> bb1;
+  }
+  bb1 {
+    %11 = getAttributes(e) -> bb2;
+  }
+  bb2 {
+    %12 = println(%11) -> bb3;
+  }
+  bb3 {
+    %13 = ConstantLoad {http://www.w3.org/XML/1998/namespace}lang
+    %14 = ConstantLoad en
+    %15 = newMap {| string... |}{%13=%14}
+    %16 = ConstantLoad xmlns:xml
+    %17 = ConstantLoad http://www.w3.org/XML/1998/namespace
+    %18 = newMap {| string... |}{%16=%17}
+    %19 = newXMLElement("a", (), %15, %18)
+    %20 = println(%19) -> bb4;
+  }
+  bb4 {
+    %21 = ConstantLoad de
+    lang = %21;
+    %23 = escapeXMLAttribute(lang) -> bb5;
+  }
+  bb5 {
+    %24 = evalTemplate[xml]("<a xml:lang=\"", %23, "\"><b xml:lang=\"en\"/></a>")
+    %25 = println(%24) -> bb6;
+  }
+  bb6 {
+    %26 = newXMLElement("xml:a", namespace="http://www.w3.org/XML/1998/namespace", ())
+    %27 = newXMLElement("b", ())
+    %28 = newXMLSequence{%26, %27}
+    %29 = newXMLElement("r", %28)
+    x = %29;
+    %31 = ConstantLoad <nil>
+    %32 = %31;
+    %33 = elements(x,%32) -> bb7;
+  }
+  bb7 {
+    %34 = fp $anon/.:$xmlStep$main$0
+    %35 = map(%33,%34) -> bb8;
+  }
+  bb8 {
+    %36 = ConstantLoad <nil>
+    %37 = %36;
+    %38 = elements(x,%37) -> bb9;
+  }
+  bb9 {
+    %39 = fp $anon/.:$xmlStep$main$1
+    %40 = map(%38,%39) -> bb10;
+  }
+  bb10 {
+    %41 = xmlFilter(%40, [{"http://www.w3.org/XML/1998/namespace", "a"}])
+    %42 = println(%35,%41) -> bb11;
+  }
+  bb11 {
+    $desugar$0 = x;
+    %44 = $default$0($desugar$0) -> bb12;
+  }
+  bb12 {
+    $desugar$1 = %44;
+    %46 = children($desugar$0,$desugar$1) -> bb13;
+  }
+  bb13 {
+    %47 = ConstantLoad <nil>
+    %48 = %47;
+    %49 = elements(x,%48) -> bb14;
+  }
+  bb14 {
+    %50 = fp $anon/.:$xmlStep$main$2
+    %51 = map(%49,%50) -> bb15;
+  }
+  bb15 {
+    %52 = println(%46,%51) -> bb16;
+  }
+  bb16 {
+    return;
+  }
+}
+children(xml,xml) -> xml{
+  bb0 {
+    %4 = length(named) -> bb1;
+  }
+  bb1 {
+    %5 = %4;
+    %6 = ConstantLoad 0
+    %7 = %6;
+    %3 = > %5 %7;
+    %3 ? bb2 : bb5;
+  }
+  bb2 {
+    PushScopeFrame 5
+    %0 = ConstantLoad <nil>
+    %1 = %0;
+    %2 = elements((1, x),%1) -> bb3;
+  }
+  bb3 {
+    %3 = fp $anon/.:$xmlStep$children$0
+    %4 = map(%2,%3) -> bb4;
+  }
+  bb4 {
+    (1, %0) = %4;
+    PopScopeFrame
+    return;
+  }
+  bb5 {
+    PushScopeFrame 0
+    (1, %0) = (1, named);
+    PopScopeFrame
+    return;
+  }
+}
+$default$0(xml) -> xml{
+  bb0 {
+    %2 = ConstantLoad <nil>
+    %3 = %2;
+    %4 = elements(x,%3) -> bb1;
+  }
+  bb1 {
+    %5 = fp $anon/.:$xmlStep$$module$0
+    %6 = map(%4,%5) -> bb2;
+  }
+  bb2 {
+    %0 = %6;
+    return;
+  }
+}
+$xmlStep$$module$0(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"http://www.w3.org/XML/1998/namespace", "a"}])
+    %0 = %3;
+    return;
+  }
+}
+$xmlStep$children$0(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"http://www.w3.org/XML/1998/namespace", "a"}])
+    %0 = %3;
+    return;
+  }
+}
+$xmlStep$main$0(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"http://www.w3.org/XML/1998/namespace", "a"}])
+    %0 = %3;
+    return;
+  }
+}
+$xmlStep$main$1(xml:Element) -> xml{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %0 = %2;
+    return;
+  }
+}
+$xmlStep$main$2(xml:Element) -> xml<xml:Element>{
+  bb0 {
+    %2 = getChildren($xmlStepItem) -> bb1;
+  }
+  bb1 {
+    %3 = xmlFilter(%2, [{"http://www.w3.org/XML/1998/namespace", "a"}])
+    %0 = %3;
+    return;
+  }
+}

@@ -80,6 +80,29 @@ func TestModuleDriver_AdvancesOnlyToRequestedStage(t *testing.T) {
 	}
 }
 
+func TestModuleDriver_DocumentationWarningDoesNotHideErrors(t *testing.T) {
+	t.Parallel()
+	projSvc, _ := newTestServices(t)
+	u := tempFileURI(t, "main.bal")
+	applyOpen(t, projSvc, u, "# Calls function `a b`.\npublic function main() {\n    missing();\n}\n")
+
+	proj, err := projSvc.Project(u)
+	if err != nil || proj == nil {
+		t.Fatalf("Project: %v", err)
+	}
+	module, env := defaultModuleFor(t, proj)
+
+	d := newModuleDriver(env, projSvc.OpenText, nil)
+	d.advanceTo(stageCFGAnalyzed, module, newModuleResolutionInput("", nil, nil))
+
+	if d.hasBadNodes {
+		t.Error("a documentation warning must not count as a recovered node")
+	}
+	if got := len(d.publishableDiagnostics()); got != 2 {
+		t.Errorf("%d diagnostics, want the warning and the unknown symbol", got)
+	}
+}
+
 func TestModuleDriver_ResolverErrorDoesNotAdvancePhase1(t *testing.T) {
 	t.Parallel()
 	projSvc, _ := newTestServices(t)

@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing type desc
+  --> binary-expression-in-type-e.bal:20:6
+   |
+20 |     (1 + 2)[2] x = [1, 2]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> binary-expression-in-type-e.bal:21:6
+   |
+21 |     (3 * 4)|T y = 1; // @error
+   |

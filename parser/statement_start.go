@@ -31,6 +31,8 @@ import (
 // What is in the brackets does not always tell, but the token after them does. The functions here read the source up
 // to that token, so that the statement is parsed as what it is from its first token on.
 //
+// The same goes for a name or a literal and a `|` or `&`, as in `T|(U[]) x = v;` and `a | b[i + 1] -> w;`.
+//
 // A statement that starts with a signed literal, as in `-1? x = v;`, is a declaration, unless it sends a message.
 
 // statementReading says what a statement is.
@@ -100,11 +102,18 @@ func (b *ballerinaParser) parseUnfinishedNameStatement(annots build.Ref, qualifi
 func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) statementReading {
 	src := b.builder.Source()
 	afterFirst := b.afterOptionalName(1)
-	if isSingletonTypeDescStart(kind, b.peekN(2)) {
+	isLiteralType := isSingletonTypeDescStart(kind, b.peekN(2))
+	if isLiteralType {
 		afterFirst = 2
+		if kind == cst.PLUS_TOKEN || kind == cst.MINUS_TOKEN {
+			afterFirst = 3
+		}
 	}
 	if operator := b.peekN(afterFirst); operator.Kind() == cst.PIPE_TOKEN || operator.Kind() == cst.BITWISE_AND_TOKEN {
-		return readUnion(src, b.builder.TextRange(operator).StartOffset)
+		reading := readUnion(src, b.builder.TextRange(operator).StartOffset)
+		if reading != readingUnknown || afterFirst != 3 {
+			return reading
+		}
 	}
 	switch kind {
 	case cst.OPEN_BRACKET_TOKEN:
@@ -137,13 +146,13 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 			return readingDeclaration
 		}
 	default:
-		if pos, ok := b.bracketAt(b.afterOptionalName(1), cst.OPEN_BRACKET_TOKEN); ok {
-			before := probablyVariable
-			if annotated {
-				before = onlyType // an assignment has no annotations
-			}
-			return readAfterGroups(src, pos, before, true)
+	}
+	if pos, ok := b.bracketAt(afterFirst, cst.OPEN_BRACKET_TOKEN); ok {
+		before := probablyVariable
+		if annotated || isLiteralType {
+			before = onlyType // an assignment has no annotations
 		}
+		return readAfterGroups(src, pos, before, true)
 	}
 	return readingUnknown
 }
@@ -152,7 +161,8 @@ func (b *ballerinaParser) readStatement(kind cst.SyntaxKind, annotated bool) sta
 // declarations with a type in brackets or a binding pattern other than a name, as `T|(U[]) x = v;`, and the members
 // with a key that an array type cannot have, as `a | b[i + 1] -> w;`. For others the first tokens are enough.
 func readUnion(src string, pos int) statementReading {
-	inBrackets := false // a type in brackets was found
+	notExpression := false // a type was found that the parser does not read as an expression first
+	newStatement := false
 	for previous := sourcePipeOrAnd; ; {
 		start := skipMinutiae(src, pos)
 		token, next := sourceTokenAt(src, start)
@@ -163,6 +173,8 @@ func readUnion(src string, pos int) statementReading {
 				return readAfterGroups(src, start, probablyType, true)
 			}
 			return readingDeclaration
+		case token == sourceName && !operandStart:
+			newStatement = true // after a declaration without its `=` or `;`
 		case token == sourceName, token == sourceColon, token == sourcePipeOrAnd:
 		case token == sourceQuestion && !operandStart:
 		case byteAt(src, next) == colon && isPredeclaredPrefix(keywordKind(src[start:next])):
@@ -177,16 +189,22 @@ func readUnion(src string, pos int) statementReading {
 				}
 				return readingExpression // `a | b[i + 1] -> w;`
 			}
-			inBrackets = inBrackets || operandStart
+			notExpression = notExpression || operandStart
 			token, next = sourceClose, closed
+		case !operandStart && !newStatement &&
+			(token == sourceAccess || token == sourceOperator || token == sourceOpenParen && previous == sourceName):
+			return readingExpression // `a | b -> w;`, `a | -1 + b -> w;` or `a | f() -> w;`
 		case token == sourceOther && isLiteral(src, start, next):
 		case operandStart && startsNumber(src, start):
 			next = numberEnd(src, start)
 		case operandStart && (byteAt(src, start) == minus || byteAt(src, start) == plus) && startsNumber(src, next):
 			next = numberEnd(src, next)
-		case inBrackets && operandStart && isIdentifierInitialChar(rune(byteAt(src, start))) &&
+			notExpression = true
+		case notExpression && operandStart && isIdentifierInitialChar(rune(byteAt(src, start))) &&
 			!startsExpression(keywordKind(src[start:next])) && continuesType(src, start): // `readonly` or `map<T>`
 			return readingDeclaration
+		case operandStart && !newStatement && isExpressionAt(src, start): // `a | -b -> w;`
+			return readingExpression
 		default:
 			return readingUnknown
 		}
@@ -219,9 +237,13 @@ func numberEnd(src string, pos int) int {
 		pos = nameEnd(src, pos+1)
 	}
 	sign := byteAt(src, pos)
-	hasExponent := (src[pos-1] == 'e' || src[pos-1] == 'E') && byteAt(src, start+1)|0x20 != 'x'
+	exponent := byte('e')
+	if byteAt(src, start+1)|0x20 == 'x' {
+		exponent = 'p'
+	}
+	hasExponent := src[pos-1]|0x20 == exponent
 	if hasExponent && (sign == minus || sign == plus) && isDigit(rune(byteAt(src, pos+1))) {
-		return nameEnd(src, pos+1) // `1.5e-3`
+		return nameEnd(src, pos+1) // `1.5e-3` or `0x1p-3`
 	}
 	return pos
 }
@@ -284,6 +306,73 @@ func continuesType(src string, pos int) bool {
 		}
 		pos = next
 	}
+}
+
+// isExpressionAt tells if the operand at pos and what follows it can only be an expression: there is an operator that
+// a type does not have, a `->` or an access to a member. An operand right after another one is in the next statement, as
+// for a declaration without its `=` or `;`.
+func isExpressionAt(src string, pos int) bool {
+	for operandStart := true; ; {
+		start := skipMinutiae(src, pos)
+		token, next := sourceTokenAt(src, start)
+		ok := true
+		keyword := keywordKind(src[start:next])
+		switch {
+		case token == sourceOpenParen, token == sourceOpenBracket, operandStart && token == sourceOpenBrace:
+			next, ok = afterBracket(src, start) // an operand, a call, a key or a dimension
+			operandStart = false
+		case token == sourcePipeOrAnd, token == sourceColon:
+			operandStart = true
+		case !operandStart:
+			return token == sourceAccess || token == sourceOperator
+		case token == sourceEOF:
+			return false
+		case token == sourceOperator && src[start] == lt:
+			next, ok = afterCast(src, next)
+		case token == sourceOperator, src[start] == exclamationMark, src[start] == negation:
+		case token == sourceName, isLiteral(src, start, next), byteAt(src, next) == colon && isPredeclaredPrefix(keyword):
+			operandStart = false
+		case startsNumber(src, start):
+			next, operandStart = numberEnd(src, start), false
+		case startsExpression(keyword), byteAt(src, skipMinutiae(src, next)) == backtick:
+			return true
+		default: // the keyword of a type or of the next statement
+			return keyword == cst.ERROR_KEYWORD && byteAt(src, skipMinutiae(src, next)) == openParanthesis
+		}
+		if !ok {
+			return false
+		}
+		pos = next
+	}
+}
+
+// afterCast returns the offset after the `>` that closes the `<` before pos. ok is false if there is none in the
+// statement.
+func afterCast(src string, pos int) (next int, ok bool) {
+	for depth := 1; depth > 0; pos = next {
+		start := skipMinutiae(src, pos)
+		var token sourceToken
+		token, next = sourceTokenAt(src, start)
+		switch token {
+		case sourceOpenBrace, sourceOpenBracket, sourceOpenParen, sourceOther:
+			if closed, ok := afterOpeningBracket(src, start, token); ok {
+				next = closed
+			} else if token != sourceOther {
+				return next, false
+			}
+		case sourceSemicolon, sourceClose, sourceEOF:
+			return next, false
+		case sourceOperator:
+			switch src[start] {
+			case lt:
+				depth++
+			case gt:
+				depth--
+			}
+		default:
+		}
+	}
+	return pos, true
 }
 
 // bracketAt returns the offset of the token at the given position if it is the opening bracket.
@@ -383,6 +472,7 @@ func skipPossibleTypes(src string, open int) (next int, ok bool) {
 				ok = ok && beforePrevious == sourceOperator // `table<T> key(a)`
 			default:
 				next, ok = skipPossibleTypes(src, start)
+				token = sourceClose // a `[` after it is a dimension
 			}
 		case sourceOpenBracket:
 			if isStart {
@@ -406,6 +496,8 @@ func skipPossibleTypes(src string, open int) (next int, ok bool) {
 				if keyword == cst.RETURNS_KEYWORD {
 					token = sourceOpenParen // what follows starts a type
 				}
+			case startsNumber(src, start):
+				next = numberEnd(src, start)
 			default:
 				ok = src[start] != exclamationMark && src[start] != negation
 			}
@@ -499,10 +591,10 @@ func readAfterGroups(src string, pos int, before typeOrVariable, canBeType bool)
 			return readingExpression // `|=` or `&=`
 		}
 		if !continuesType(src, after) {
-			if !canBeType {
-				return readingExpression // `a[i + 1] | b -> w;`
+			if !canBeType || isExpressionAt(src, after) {
+				return readingExpression // `a[i + 1] | b <= c -> w;` or `a[i] | f() -> w;`
 			}
-			return readingUnknown // `a[i] | b -> w;`
+			return readingUnknown
 		}
 		return typed
 	case sourceEqual:

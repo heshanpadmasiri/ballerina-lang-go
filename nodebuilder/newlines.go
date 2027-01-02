@@ -22,7 +22,10 @@ import (
 	"github.com/ballerina-nutcracker/ballerina/cst"
 )
 
-var newlineNormalizer = strings.NewReplacer("\r\n", "\n", "\r", "\n")
+var (
+	newlineNormalizer        = strings.NewReplacer("\r\n", "\n", "\r", "\n")
+	attributeSpaceNormalizer = strings.NewReplacer("\r\n", " ", "\r", " ", "\n", " ", "\t", " ")
+)
 
 // multilineText returns the text of a token that can have line ends in it, such as the text of a template. The
 // specification says that the line ends of a source are normalized before it is parsed. The parser does not do that,
@@ -37,4 +40,13 @@ func normalizeNewlines(text string) string {
 		return text
 	}
 	return newlineNormalizer.Replace(text)
+}
+
+// normalizeAttributeSpace replaces each line end and each tab by a space, as in the value of an XML attribute (XML 1.0
+// §3.3.3).
+func normalizeAttributeSpace(text string) string {
+	if !strings.ContainsAny(text, "\r\n\t") {
+		return text
+	}
+	return attributeSpaceNormalizer.Replace(text)
 }

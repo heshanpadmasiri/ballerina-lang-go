@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: reserved xml processing instruction target
+  --> xml-reserved-processing-instruction-e.bal:18:20
+   |
+18 |     xml _ = xml `<?xml version="1.0"?><a/>`; // @error
+   |                    ^^^
+
+error[SYNTAX_ERROR]: reserved xml processing instruction target
+  --> xml-reserved-processing-instruction-e.bal:19:23
+   |
+19 |     xml _ = xml `<a><?XmL b?>${1}</a>`; // @error
+   |                       ^^^

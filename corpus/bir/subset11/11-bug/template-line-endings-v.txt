@@ -15,8 +15,7 @@ f
 g
     %7 = newXMLText(%6)
     %8 = ConstantLoad b
-    %9 = ConstantLoad c
-d
+    %9 = ConstantLoad c d
     %10 = newMap {| string... |}{%8=%9}
     %11 = newXMLElement("a", %7, %10)
     b = %11;

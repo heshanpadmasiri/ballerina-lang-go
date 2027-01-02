@@ -790,6 +790,9 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 	for currentDepth < lookaheadLimit {
 		b.countSearchStep()
 		lookahead = b.getNextLookahead(lookahead)
+		if lookahead > maxSearchLookahead {
+			break
+		}
 		accepts, isToken := b.grammarAccepts(currentCtx, b.tokenReader.PeekN(lookahead))
 		if !isToken && b.HasAlternativePaths(currentCtx) {
 			result = b.seekMatchInAlternativePaths(currentCtx, lookahead, currentDepth, matchingRulesCount,
@@ -816,10 +819,14 @@ func (b *ballerinaParserErrorHandler) SeekMatch(currentCtx common.ParserRuleCont
 	return result
 }
 
+// maxSearchLookahead is the last token that a search looks at. The rules look up to two tokens further, and the ring must
+// have room for them.
+const maxSearchLookahead = ringSize - 2
+
 // getNextLookahead returns the position of the first token from lookahead on that is not documentation. The search
 // ignores documentation.
 func (b *ballerinaParserErrorHandler) getNextLookahead(lookahead int) int {
-	for b.tokenReader.PeekN(lookahead).Kind() == cst.DOCUMENTATION_STRING {
+	for lookahead <= maxSearchLookahead && b.tokenReader.PeekN(lookahead).Kind() == cst.DOCUMENTATION_STRING {
 		lookahead++
 	}
 	return lookahead

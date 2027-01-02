@@ -281,3 +281,43 @@ func TestReplaceByANodeWithDiagnosticsKeepsThem(t *testing.T) {
 		t.Errorf("the later node has %d diagnostics, want 1", got)
 	}
 }
+
+// TestSkippedTokensOutOfOrder checks the range of a missing token for each order in which recovery can attach the
+// skipped tokens next to it and behind them. No program shows the range with minutiae.
+func TestSkippedTokensOutOfOrder(t *testing.T) {
+	t.Parallel()
+	const source = "H field is"
+	for _, order := range [][3]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}} {
+		b := NewBuilder("order.bal", source)
+		tokens := [3]Ref{
+			b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, 1),
+			b.Token(cst.IDENTIFIER_TOKEN, 2, 7, 0, 1),
+			b.Token(cst.IS_KEYWORD, 8, 10, 0, 0),
+		}
+		missing := b.MissingToken(cst.OPEN_PAREN_TOKEN)
+		for _, i := range order {
+			missing = b.WithLeadingSkipped(missing, tokens[i], testCode{})
+		}
+		u := finish(b, missing)
+		if got, want := u.TextRangeWithMinutiae(members(u)[0]), textRange(0, len(source)); got != want {
+			t.Errorf("order %v: TextRangeWithMinutiae = %v, want %v", order, got, want)
+		}
+		if got, want := u.TextRange(members(u)[0]), textRange(len(source), len(source)); got != want {
+			t.Errorf("order %v: TextRange = %v, want %v", order, got, want)
+		}
+	}
+}
+
+// TestSkippedTokensOnBothSides checks that a missing token stays between the skipped tokens before and after it. No
+// program shows its range.
+func TestSkippedTokensOnBothSides(t *testing.T) {
+	t.Parallel()
+	b := NewBuilder("sides.bal", "a b")
+	before := b.Token(cst.IDENTIFIER_TOKEN, 0, 1, 0, 1)
+	after := b.Token(cst.IDENTIFIER_TOKEN, 2, 3, 0, 0)
+	missing := b.WithTrailingSkipped(b.MissingToken(cst.OPEN_PAREN_TOKEN), after, testCode{})
+	u := finish(b, b.WithLeadingSkipped(missing, before, testCode{}))
+	if got, want := u.TextRange(members(u)[0]), textRange(2, 2); got != want {
+		t.Errorf("TextRange = %v, want %v", got, want)
+	}
+}

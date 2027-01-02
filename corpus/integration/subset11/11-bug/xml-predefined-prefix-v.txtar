@@ -1,0 +1,8 @@
+-- stdout --
+<a xml:lang="en"><b xml:space="preserve"/></a>
+{"{http://www.w3.org/XML/1998/namespace}lang":"en"}
+<a xml:lang="en"/>
+<a xml:lang="de"><b xml:lang="en"/></a>
+<xml:a/><xml:a/>
+<xml:a/><xml:a/>
+-- stderr --
