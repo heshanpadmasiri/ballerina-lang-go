@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: rest argument can supply only the rest parameter of this lang library function
+  --> rest-arg-fixed-param1-fv.bal:22:16
+   |
+22 |     array:push(...[xs, 2]); // @error the rest argument supplies a fixed parameter of an opaque function
+   |                ^^^^^^^^^^

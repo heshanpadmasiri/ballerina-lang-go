@@ -659,20 +659,12 @@ func (br *birReader) readInstruction(varMap map[int32]*bir.BIRLocalVariableDcl) 
 				values[k] = bir.NewMappingConstructorKeyValueEntry(keyOp, valueOp)
 			}
 		}
-		defaultsCount := br.readLength()
-		defaults := make([]bir.MappingConstructorDefaultEntry, defaultsCount)
-		for k := 0; k < int(defaultsCount); k++ {
-			defaults[k] = bir.MappingConstructorDefaultEntry{
-				FieldName:         string(br.readStringCPEntry()),
-				FunctionLookupKey: string(br.readStringCPEntry()),
-			}
-		}
 		return &bir.NewMap{
 			Pos:        pos,
 			LhsOp:      lhsOp,
 			Type:       ty,
 			Values:     values,
-			Defaults:   defaults,
+			Defaults:   br.readFieldDefaults(),
 			IsReadonly: isReadonly,
 		}
 	case bir.InstructionKindNewGenericTable, bir.InstructionKindNewHashTable:
@@ -841,6 +833,17 @@ func (br *birReader) readInstruction(varMap map[int32]*bir.BIRLocalVariableDcl) 
 	default:
 		panic(fmt.Sprintf("unsupported instruction kind: %d", instructionKind))
 	}
+}
+
+func (br *birReader) readFieldDefaults() []bir.MappingConstructorDefaultEntry {
+	defaults := make([]bir.MappingConstructorDefaultEntry, br.readLength())
+	for i := range defaults {
+		defaults[i] = bir.MappingConstructorDefaultEntry{
+			FieldName:         string(br.readStringCPEntry()),
+			FunctionLookupKey: string(br.readStringCPEntry()),
+		}
+	}
+	return defaults
 }
 
 func (br *birReader) readTerminator(varMap map[int32]*bir.BIRLocalVariableDcl) bir.BIRTerminator {

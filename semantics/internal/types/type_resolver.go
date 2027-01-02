@@ -285,6 +285,12 @@ type packageTypeResolver struct {
 	span context.TraceSpan
 
 	deferredTypeChecks []deferredTypeCheck
+	// definingTypes is set while the type and class definitions of the module are resolved. Definitions can
+	// refer to each other, so a symbol may not have all its members before it is cleared.
+	definingTypes bool
+	// includedRecordChecks has the checks of included record parameters met while definingTypes is set. They
+	// need the members of the records.
+	includedRecordChecks []func()
 }
 
 func (t *packageTypeResolver) deferAnnotationSite(site ast.BLangNode) bool {
@@ -1190,6 +1196,43 @@ func resolveFunctionBody(p *packageTypeResolver, fn common.FunctionDecl, private
 	return ft
 }
 
+// finishTypeDefinitions does the work that needs every type and class definition of the module to be resolved.
+func (t *packageTypeResolver) finishTypeDefinitions(pkg *ast.BLangPackage) {
+	t.definingTypes = false
+	// The members taken from another definition may date from before that one was complete. This only updates the
+	// members of type definitions. A record, object or class type that was built from an incomplete inclusion stays
+	// incomplete.
+	finished := make(map[model.SymbolRef]bool)
+	var finish func(ref model.SymbolRef)
+	finish = func(ref model.SymbolRef) {
+		defn, ok := t.typeDefnNodes[ref]
+		if !ok || finished[ref] || semtypes.IsZero(t.symbolType(ref)) {
+			return
+		}
+		finished[ref] = true
+		switch td := t.typeData(defn).TypeDescriptor.(type) {
+		case *ast.BLangRecordType:
+			for _, inclusion := range td.Inclusions {
+				finish(inclusion)
+			}
+		case *ast.BLangObjectType:
+			for _, inclusion := range td.Inclusions {
+				finish(inclusion)
+			}
+		case *ast.BLangUserDefinedType:
+			finish(td.Symbol())
+		}
+		setTypeSymbolMembers(t, defn)
+	}
+	for _, defn := range common.DeclaredNodes(pkg.TypeDefinitions) {
+		finish(defn.Symbol())
+	}
+	for _, check := range t.includedRecordChecks {
+		check()
+	}
+	t.includedRecordChecks = nil
+}
+
 func (t *packageTypeResolver) resolveTopLevelTypes(pkg *ast.BLangPackage) {
 	t.resolution.collectingModuleTypes = true
 	t.annotationSitesDeferred = true
@@ -1216,12 +1259,14 @@ func (t *packageTypeResolver) resolveTopLevelTypes(pkg *ast.BLangPackage) {
 
 	// A top-level node that fails to resolve has no type; the rest are still resolved so each reports its own
 	// diagnostics.
+	t.definingTypes = true
 	for _, defn := range common.DeclaredNodes(pkg.TypeDefinitions) {
 		t.ensureResolved(defn.Symbol())
 	}
 	for _, classDef := range common.DeclaredNodes(pkg.ClassDefinitions) {
 		t.ensureResolved(classDef.Symbol())
 	}
+	t.finishTypeDefinitions(pkg)
 	for _, annotation := range common.DeclaredNodes(pkg.Annotations) {
 		resolveAnnotationDeclaration(t, annotation)
 	}
@@ -2290,6 +2335,10 @@ func finalizeResolvedFunctionSignature(t typeResolver, fn ast.FunctionSignature)
 
 func finalizeFunctionSignature(t typeResolver, fn ast.FunctionSignature, sig model.UntypedFunctionSignature, ref model.FunctionSignatureRef, paramTypes []semtypes.SemType) bool {
 	setDefaultableParamFnSignatures(t, sig, paramTypes, fn.GetPosition())
+	if pkg := packageResolver(t); pkg != nil && pkg.definingTypes {
+		pkg.includedRecordChecks = append(pkg.includedRecordChecks, func() { validateIncludedRecordParams(pkg, fn, ref, sig) })
+		return true
+	}
 	return validateIncludedRecordParams(t, fn, ref, sig)
 }
 
@@ -2849,14 +2898,15 @@ func resolveTypeDefinition(t typeResolver, defn *ast.BLangTypeDefinition) bool {
 		typeData := t.typeData(defn)
 		typeData.Type = semType
 		t.setTypeData(defn, typeData)
-		addInclusionsToTypeSymbol(t, defn)
 		name := defn.GetName().GetValue()
 		pos := defn.GetPosition()
 		ensureNotEmpty(t, semType, func() {
 			t.semanticError(fmt.Sprintf("type definition %s is empty", name), pos)
 		})
-		return true
 	}
+	// If a member refers back to this type, resolving that member has already set the type of the symbol, but with
+	// incomplete members. Set them again now that all members are resolved.
+	setTypeSymbolMembers(t, defn)
 	return true
 }
 
@@ -2963,9 +3013,9 @@ func appendDistinctErrorAtoms(t typeResolver, semType semtypes.SemType, typeDef 
 	return intersectDistinctAtoms(semType, carrier.DistinctTypeIDs(), semtypes.ErrorDistinct)
 }
 
-// addInclusionsToTypeSymbol addes all the inclusions (both transitive and direct) to the type symbol
-// This should be called only after resolving the underlying type
-func addInclusionsToTypeSymbol(t typeResolver, defn *ast.BLangTypeDefinition) {
+// setTypeSymbolMembers sets the members of the type symbol to the ones that are known so far, both transitive
+// and direct. While module types are being defined some may be missing; see finishTypeDefinitions.
+func setTypeSymbolMembers(t typeResolver, defn *ast.BLangTypeDefinition) {
 	var members []model.InclusionMember
 	typeDesc := t.typeData(defn).TypeDescriptor
 	switch td := typeDesc.(type) {
@@ -2983,9 +3033,7 @@ func addInclusionsToTypeSymbol(t typeResolver, defn *ast.BLangTypeDefinition) {
 	if carrier == nil {
 		return
 	}
-	for _, m := range members {
-		carrier.AddMember(m)
-	}
+	carrier.SetMembers(members)
 }
 
 func copyAliasMembersToTypeSymbol(t typeResolver, aliasRef, targetRef model.SymbolRef) {
@@ -2997,9 +3045,7 @@ func copyAliasMembersToTypeSymbol(t typeResolver, aliasRef, targetRef model.Symb
 		return
 	}
 	targetCarrier := t.getSymbol(targetRef).(model.MemberCarrier)
-	for _, m := range targetCarrier.Members() {
-		aliasCarrier.AddMember(m)
-	}
+	aliasCarrier.SetMembers(targetCarrier.Members())
 }
 
 func addInclusionsToClassSymbol(t typeResolver, classDef *ast.BLangClassDefinition, resources []resourceMember) {
@@ -3007,9 +3053,7 @@ func addInclusionsToClassSymbol(t typeResolver, classDef *ast.BLangClassDefiniti
 	if carrier == nil {
 		return
 	}
-	for _, m := range classMembers(t, classDef, resources) {
-		carrier.AddMember(m)
-	}
+	carrier.SetMembers(classMembers(t, classDef, resources))
 }
 
 func getMemberCarrierFromDefn(t typeResolver, ref model.SymbolRef, pos diagnostics.Location) model.MemberCarrier {
@@ -4254,6 +4298,7 @@ func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangAction
 			*ast.BLangCommitExpr,
 			*ast.BLangConstRef,
 			*ast.BLangDefaultArg,
+			*ast.BLangRestArg,
 			*ast.BLangErrorConstructorExpr,
 			*ast.BLangIndexBasedAccess,
 			*ast.BLangInferredTypedescDefault,
@@ -4371,6 +4416,9 @@ func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangAction
 		}
 		t.setNodeType(e, result.ty)
 		return result, true
+	case *ast.BLangRestArg:
+		t.internalError("rest argument outside of a call", e.GetPosition())
+		return expressionResult{}, false
 	case *ast.BLangNewExpression:
 		return resolved(resolveNewExpr(t, chain, e, expectedType))
 	case *ast.BLangLambdaFunction:
@@ -4789,15 +4837,20 @@ func resolveObjectInitArgs(t typeResolver, chain *binding, e *ast.BLangNewExpres
 		fail(t)
 		return nil, semtypes.SemType{}, chain, false
 	}
-	if initRef.IsEmpty() {
-		return args, semtypes.Nil, chain, true
-	}
-	initTy := t.symbolType(initRef)
 	cx := t.typeContext()
+	initTy, ok := t.compilerContext().ClassInitFunctionType(cx, t.symbolType(table.Owner))
+	if !ok {
+		t.internalError("class has no init type", e.GetPosition())
+		return nil, semtypes.SemType{}, chain, false
+	}
 	paramListTy := semtypes.FunctionParamListType(cx, initTy)
 	argTys, chain, ok := resolveArgs(t, args, chain, func(i int) semtypes.SemType {
 		return semtypes.ListMemberTypeInnerVal(cx, paramListTy, semtypes.IntConst(int64(i)))
 	})
+	if !ok {
+		return nil, semtypes.SemType{}, chain, false
+	}
+	argTys, chain, ok = resolveRestArg(t, args, argTys, chain, initRef, initTy)
 	if !ok {
 		return nil, semtypes.SemType{}, chain, false
 	}
@@ -4815,6 +4868,10 @@ func resolveStreamNewExpr(t typeResolver, chain *binding, e *ast.BLangNewExpress
 	args := t.newExpressionArgs(e)
 	if len(args) != 1 {
 		t.semanticError("new stream expression requires exactly one argument", e.GetPosition())
+		return semtypes.SemType{}, expressionEffect{}, false
+	}
+	if rest, _ := ast.RestArg(args); rest != nil {
+		t.semanticError("rest argument not allowed in a new stream expression", rest.GetPosition())
 		return semtypes.SemType{}, expressionEffect{}, false
 	}
 	cx := t.typeContext()
@@ -8227,6 +8284,10 @@ func finishResolveMethodCall(t typeResolver, chain *binding, receiverTy semtypes
 	if !ok {
 		return model.SymbolRef{}, semtypes.SemType{}, expressionEffect{}, false
 	}
+	argTys, chain, ok = resolveRestArg(t, argExprs, argTys, chain, model.SymbolRef{}, fnTy)
+	if !ok {
+		return model.SymbolRef{}, semtypes.SemType{}, expressionEffect{}, false
+	}
 	retTy := functionTypeReturnType(t, fnTy, argTys)
 	if semtypes.IsZero(retTy) {
 		t.semanticError("incompatible arguments for function call", node.GetPosition())
@@ -8540,6 +8601,10 @@ func resolveFunctionCallArgs(t typeResolver, chain *binding, inv invocable, args
 	baseSymbol := t.getSymbol(fnSymbol)
 	switch sym := baseSymbol.(type) {
 	case model.DependentlyTypedFunctionSymbol:
+		if rest, _ := ast.RestArg(args); rest != nil {
+			t.unimplemented("rest argument is not supported in a call to a dependently typed function", rest.GetPosition())
+			return callArgsResult{}, false
+		}
 		lowered, fail := lowerInvocationArgs(t, args, fnSymbol, expectedType, inv.GetPosition())
 		if fail != nil {
 			fail(t)
@@ -8584,6 +8649,10 @@ func resolveFunctionCallArgs(t typeResolver, chain *binding, inv invocable, args
 		if !ok {
 			return callArgsResult{}, false
 		}
+		argTys, chain, ok = resolveRestArg(t, lowered, argTys, chain, fnSymbol, t.symbolType(fnSymbol))
+		if !ok {
+			return callArgsResult{}, false
+		}
 		return callArgsResult{argTys: argTys, callee: fnSymbol, calleeTy: t.symbolType(fnSymbol), sig: &sig, lowered: lowered, chain: chain}, true
 	case model.ValueSymbol:
 		narrowedSymbol := lookupSymbol(t, chain, fnSymbol)
@@ -8616,6 +8685,10 @@ func resolveFunctionCallArgs(t typeResolver, chain *binding, inv invocable, args
 		argTys, chain, ok := resolveArgs(t, lowered, chain, func(i int) semtypes.SemType {
 			return semtypes.ListMemberTypeInnerVal(t.typeContext(), paramListTy, semtypes.IntConst(int64(i)))
 		})
+		if !ok {
+			return callArgsResult{}, false
+		}
+		argTys, chain, ok = resolveRestArg(t, lowered, argTys, chain, narrowedSymbol, fnTy)
 		if !ok {
 			return callArgsResult{}, false
 		}
@@ -8662,6 +8735,14 @@ func resolveOpaqueCallArgs(t typeResolver, chain *binding, inv invocable, args [
 		return callArgsResult{}, false
 	}
 
+	rest, given := ast.RestArg(lowered)
+	if rest != nil {
+		if sig, _ := t.functionSignature(fnSymbol); given < sig.FixedParamCount() {
+			t.unimplemented("rest argument can supply only the rest parameter of this lang library function", rest.GetPosition())
+			return callArgsResult{}, false
+		}
+	}
+
 	// The monomorphizer resolves the arguments it needs to pick the function. Each argument is resolved only
 	// once: the remaining ones are resolved afterwards, continuing from the chain these resolutions produce.
 	resolveChain := chain
@@ -8689,9 +8770,9 @@ func resolveOpaqueCallArgs(t typeResolver, chain *binding, inv invocable, args [
 	}
 
 	sig := t.functionTypedSignature(monoRef)
-	argTys := make([]semtypes.SemType, 0, len(lowered))
+	argTys := make([]semtypes.SemType, 0, given)
 	chain = resolveChain
-	for i, arg := range lowered {
+	for i, arg := range lowered[:given] {
 		if ty, ok := resolvedArgs[arg]; ok {
 			result := withSingletonEffect(chain, expressionResult{ty: ty, effect: defaultExpressionEffect(chain)})
 			chain = sequentialChain(t, result.effect)
@@ -8708,6 +8789,10 @@ func resolveOpaqueCallArgs(t typeResolver, chain *binding, inv invocable, args [
 		}
 		chain = sequentialChain(t, result.effect)
 		argTys = append(argTys, result.ty)
+	}
+	argTys, chain, ok = resolveRestArg(t, lowered, argTys, chain, monoRef, t.symbolType(monoRef))
+	if !ok {
+		return callArgsResult{}, false
 	}
 	return callArgsResult{argTys: argTys, callee: monoRef, calleeTy: t.symbolType(monoRef), sig: &sig, lowered: lowered, chain: chain}, true
 }
@@ -8745,6 +8830,7 @@ func internalLowerFailure(msg string, pos diagnostics.Location) lowerFailure {
 //	   named arguments      -> if name is a parameter then positional argument else field of a mapping constructor in the position of included record parameter
 //	   defaulted arguments  -> default-argument marker if default expression != `<>`, otherwise typedesc
 //		    The marker is replaced with a default-expression closure invocation during desugaring, after explicit arguments are hoisted.
+//	   rest argument        -> stays the last argument, and the parameters without an explicit argument are left out
 //	NOTE: lowering depends on there being a UntypedFunctionSignature, if not using non positional arguments in an unsupported error. If you need to handle any such case you need to
 //	properly set the UntypedFunctionSignature.
 //	NOTE: lowering also validate the arguments it lower to be valid except for their type (lowering is untyped)
@@ -8783,6 +8869,12 @@ func lowerInvocationArgsWithSignature(t typeResolver, args []ast.BLangExpression
 				return nil, fail
 			}
 			continue
+		}
+		if _, ok := arg.(*ast.BLangRestArg); ok {
+			if seenNamed {
+				return nil, semanticLowerFailure("rest argument not allowed after named argument", arg.GetPosition())
+			}
+			return args, nil
 		}
 		if seenNamed {
 			return nil, semanticLowerFailure("positional argument not allowed after named argument", arg.GetPosition())
@@ -9025,9 +9117,11 @@ func buildIncludedRecordArg(fields []mappingField, pos diagnostics.Location) *as
 	return mc
 }
 
+// resolveArgs resolves args, except for a rest argument; see resolveRestArg.
 func resolveArgs(t typeResolver, args []ast.BLangExpression, chain *binding, paramType func(int) semtypes.SemType) ([]semtypes.SemType, *binding, bool) {
-	tys := make([]semtypes.SemType, 0, len(args))
-	for i, arg := range args {
+	_, given := ast.RestArg(args)
+	tys := make([]semtypes.SemType, 0, given)
+	for i, arg := range args[:given] {
 		if _, namedParam := arg.(*ast.BLangNamedArgsExpression); namedParam {
 			// See lowerInvocationArgs
 			t.unimplemented("named arguments not supported in this context", arg.GetPosition())

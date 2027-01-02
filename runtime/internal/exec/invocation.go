@@ -18,6 +18,7 @@ package exec
 
 import (
 	"fmt"
+	"slices"
 	"sync/atomic"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
@@ -74,7 +75,7 @@ func execCall(ctx *extern.Context, call *bir.Call, frame *Frame) *bir.BIRBasicBl
 }
 
 // prepareCall finds the function that invocation calls and evaluates the arguments. runtimeData caches the function of a
-// direct call, and the function and the class of a method call.
+// call that names it, and the function and the class of a method call.
 func prepareCall(ctx *extern.Context, invocation bir.Invocation, runtimeData *atomic.Value, frame *Frame) preparedCall {
 	switch invocation := invocation.(type) {
 	case *bir.InvokeDirect:
@@ -87,6 +88,14 @@ func prepareCall(ctx *extern.Context, invocation bir.Invocation, runtimeData *at
 		return preparedCall{invoke: invoke, args: args}
 	case *bir.InvokeIndirect:
 		switch callee := invocation.Callee.(type) {
+		case *bir.NamedFunction:
+			args := indirectArgs(ctx, invocation, 0, frame)
+			invoke, found := runtimeData.Load().(values.InvokeFunc)
+			if !found {
+				invoke = newClosure(mustLookupFunction(ctx, callee.Name.String()), nil)
+				runtimeData.Store(invoke)
+			}
+			return preparedCall{invoke: invoke, args: args}
 		case *bir.FunctionValue:
 			value := getOperandValue(ctx, &callee.Fn, frame).(*values.Function)
 			args := indirectArgs(ctx, invocation, 0, frame)
@@ -130,12 +139,96 @@ func indirectArgs(ctx *extern.Context, invocation *bir.InvokeIndirect, reserved 
 			given[i] = getOperandValue(ctx, arg, frame)
 		}
 	}
+	if invocation.Rest != nil {
+		return addRestArg(ctx, invocation, args, reserved, frame)
+	}
 	for i, param := range invocation.Params {
 		if invocation.Args[i] == nil {
 			given[i] = defaultValue(ctx, param.Default, defaultArgs(invocation.Params[:i], given), frame)
 		}
 	}
 	return args
+}
+
+// addRestArg adds the arguments that the rest argument supplies to args, which has the ones before it, and the
+// default values for the ones that it omits.
+func addRestArg(ctx *extern.Context, invocation *bir.InvokeIndirect, args []values.BalValue, reserved int, frame *Frame) []values.BalValue {
+	params := invocation.Params
+	var named map[int]values.BalValue
+	var fields map[int][]values.MapEntry
+	switch rest := getOperandValue(ctx, invocation.Rest, frame).(type) {
+	case *values.List:
+		for i := range rest.Len() {
+			args = append(args, rest.Get(i))
+		}
+	case *values.Map:
+		named, fields = matchNamedArgs(ctx, rest, params)
+	default:
+		panic(fmt.Sprintf("unexpected rest argument: %T", rest))
+	}
+	for i := len(args) - reserved; i < len(params); i++ {
+		arg, given := named[i]
+		switch {
+		case given:
+		case params[i].Record != nil:
+			arg = newIncludedRecord(ctx, params[i].Record, fields[i], frame)
+		default:
+			arg = defaultValue(ctx, params[i].Default, defaultArgs(params[:i], args[reserved:]), frame)
+		}
+		args = append(args, arg)
+	}
+	return args
+}
+
+// matchNamedArgs returns the arguments that rest gives by the name of the parameter, and the fields that it gives for
+// included records. The keys are the indices of the parameters.
+func matchNamedArgs(ctx *extern.Context, rest *values.Map, params []bir.Param) (map[int]values.BalValue, map[int][]values.MapEntry) {
+	named := make(map[int]values.BalValue)
+	fields := make(map[int][]values.MapEntry)
+	for _, key := range rest.Keys() {
+		value, _ := rest.Get(key)
+		i := slices.IndexFunc(params, func(param bir.Param) bool { return param.Name != "" && param.Name == key })
+		if i >= 0 {
+			named[i] = value
+			continue
+		}
+		record := includedRecordOf(ctx, key, params)
+		fields[record] = append(fields[record], values.MapEntry{Key: key, Value: value})
+	}
+	return named, fields
+}
+
+// includedRecordOf returns the index of the included record that gets the named argument key.
+func includedRecordOf(ctx *extern.Context, key string, params []bir.Param) int {
+	open := -1
+	for i := range params {
+		if params[i].Record == nil {
+			continue
+		}
+		record := semtypes.ToMappingAtomicType(ctx.TypeCtx(), params[i].Record.Type)
+		if semtypes.IsNever(record.FieldInnerVal(key)) {
+			continue
+		}
+		if slices.Contains(record.FieldNames(), key) {
+			return i
+		}
+		if params[i].Record.TakesExtraFields {
+			open = i
+		}
+	}
+	if open < 0 {
+		panic(fmt.Sprintf("no parameter for the argument '%s'", key))
+	}
+	return open
+}
+
+func newIncludedRecord(ctx *extern.Context, record *bir.IncludedRecord, fields []values.MapEntry, frame *Frame) *values.Map {
+	seen := make(map[string]struct{}, len(fields))
+	for _, field := range fields {
+		seen[field.Key] = struct{}{}
+	}
+	entries := appendFieldDefaults(ctx, fields, seen, record.Defaults, frame)
+	return values.NewMap(record.Type, semtypes.ToMappingAtomicType(ctx.TypeCtx(), record.Type), record.IsReadonly, entries)
 }
 
 // defaultValue calls the function that ref refers to. frame is the one of the call that omits the argument.

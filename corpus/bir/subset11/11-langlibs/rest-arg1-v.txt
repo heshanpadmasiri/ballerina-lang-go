@@ -1,0 +1,57 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 2
+    %2 = ConstantLoad 3
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    xs = %4;
+    %6 = ConstantLoad 1
+    %7 = ConstantLoad 1
+    %8 = newArray [int...][%7]{%6}
+    ys = %8;
+    %10 = invoke-indirect ballerina/lang.array:push(ys,...xs) as (arr) -> bb1;
+  }
+  bb1 {
+    %11 = ConstantLoad 4
+    %12 = %11;
+    %13 = invoke-indirect ballerina/lang.array:push(ys,%12,...xs) as (arr) -> bb2;
+  }
+  bb2 {
+    %14 = invoke-direct ballerina/io:println(ys) -> bb3;
+  }
+  bb3 {
+    %15 = invoke-indirect ballerina/lang.array:push(ys,...ys) as (arr) -> bb4;
+  }
+  bb4 {
+    %16 = invoke-direct ballerina/lang.array:length(ys) -> bb5;
+  }
+  bb5 {
+    %17 = %16;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb6;
+  }
+  bb6 {
+    %19 = ConstantLoad 1.5
+    %20 = ConstantLoad 2.5
+    %21 = ConstantLoad 2
+    %22 = newArray [float...][%21]{%19, %20}
+    fs = %22;
+    %24 = invoke-indirect ballerina/lang.float:max(...fs) as () -> bb7;
+  }
+  bb7 {
+    %25 = %24;
+    %26 = invoke-direct ballerina/io:println(%25) -> bb8;
+  }
+  bb8 {
+    %27 = ConstantLoad 1
+    %28 = %27;
+    %29 = invoke-indirect ballerina/lang.float:sum(%28,...fs) as () -> bb9;
+  }
+  bb9 {
+    %30 = %29;
+    %31 = invoke-direct ballerina/io:println(%30) -> bb10;
+  }
+  bb10 {
+    return;
+  }
+}

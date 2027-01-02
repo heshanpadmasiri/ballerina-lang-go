@@ -1,0 +1,82 @@
+(package (position unknown)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (import-package (position unknown) ballerina (position 21:77 21:90) lang (position 21:77 21:90) array (position 21:77 21:90) (as lang.array (position 21:77 21:90)))
+  (var-def (position 19:1 19:24)
+    (variable (position 19:1 19:24) total (position 19:14 19:19) (type
+      (value-type (position 19:10 19:13) int))))
+  (function (position 19:22 19:23) init (position <built-in>) () ()
+    (block-function-body (position 19:22 19:23)
+      (assignment (position 19:22 19:23)
+        (simple-var-ref (position 19:22 19:23) total (position 19:14 19:19))
+        (literal (position 19:22 19:23) 1))))
+  (function (position 21:1 21:91) add (position 21:19 21:22) (
+    (variable (position 21:23 21:28) a (position 21:27 21:28) (type
+      (value-type (position 21:23 21:26) int)))
+    (variable (position 21:30 21:39) b (position 21:34 21:35) (type
+      (value-type (position 21:30 21:33) int)) (expr
+      (literal (position 21:38 21:39) 2)))
+    (variable (position 21:41 21:52) rest (position 21:48 21:52) (type
+      (value-type (position 21:41 21:44) int)))) (
+    (return-type-desc (position 21:62 21:65)
+      (value-type (position 21:62 21:65) int)))
+    (expr-function-body (position 21:66 21:91)
+      (binary-expr (position 21:69 21:90) +
+        (binary-expr (position 21:69 21:74) +
+          (simple-var-ref (position 21:69 21:70) a (position 21:69 21:70))
+          (simple-var-ref (position 21:73 21:74) b (position 21:73 21:74)))
+        (invocation (position 21:77 21:90) lang.array (position 21:77 21:90) length (position 21:82 21:88) (
+          (simple-var-ref (position 21:77 21:81) rest (position 21:77 21:81)))))))
+  (function (position 23:1 23:69) wrapped (position 23:19 23:26) (
+    (variable (position 23:27 23:35) xs (position 23:33 23:35) (type
+      (array-type (position 23:27 23:32)
+        (value-type (position 23:27 23:30) int) dimensions: 1 ([]))))) (
+    (return-type-desc (position 23:45 23:48)
+      (value-type (position 23:45 23:48) int)))
+    (expr-function-body (position 23:49 23:69)
+      (invocation (position 23:52 23:68) add (position 23:52 23:55) (
+        (literal (position 23:56 23:57) 1)
+        (literal (position 23:59 23:60) 2)
+        (rest-arg (position 23:62 23:67)
+          (simple-var-ref (position 23:65 23:67) xs (position 23:65 23:67)))))))
+  (function (position 25:1 31:2) locked (position 25:19 25:25) () (
+    (return-type-desc (position 25:36 25:39)
+      (value-type (position 25:36 25:39) int)))
+    (block-function-body (position 25:40 31:2)
+      (lock (position 26:5 30:6)
+        (block-stmt (position 26:10 30:6)
+          (var-def (position 27:9 27:31)
+            (variable (position 27:9 27:31) xs (position 27:15 27:17) (type
+              (array-type (position 27:9 27:14)
+                (value-type (position 27:9 27:12) int) dimensions: 1 ([]))) (expr
+              (list-constructor-expr (position 27:20 27:30)
+                (simple-var-ref (position 27:21 27:26) total (position 27:21 27:26))
+                (literal (position 27:28 27:29) 4)))))
+          (assignment (position 28:9 28:34)
+            (simple-var-ref (position 28:9 28:14) total (position 28:9 28:14))
+            (invocation (position 28:17 28:33) add (position 28:17 28:20) (
+              (literal (position 28:21 28:22) 3)
+              (literal (position 28:24 28:25) 4)
+              (rest-arg (position 28:27 28:32)
+                (simple-var-ref (position 28:30 28:32) xs (position 28:30 28:32))))))
+          (return (position 29:9 29:22)
+            (simple-var-ref (position 29:16 29:21) total (position 29:16 29:21)))))))
+  (function (position 33:1 36:2) main (position 33:17 33:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 33:24 36:2)
+      (expression-stmt (position 34:5 34:36)
+        (invocation (position 34:5 34:35) io (position 34:5 34:7) println (position 34:8 34:15) (
+          (invocation (position 34:16 34:34) wrapped (position 34:16 34:23) (
+            (list-constructor-expr (position 34:24 34:33)
+              (literal (position 34:25 34:26) 5)
+              (literal (position 34:28 34:29) 6)
+              (literal (position 34:31 34:32) 7)))))))
+      (expression-stmt (position 35:5 35:26)
+        (invocation (position 35:5 35:25) io (position 35:5 35:7) println (position 35:8 35:15) (
+          (invocation (position 35:16 35:24) locked (position 35:16 35:22) ()))))))
+  (function (position 21:38 21:39) $default$0 (position 21:38 21:39) (
+    (variable (position unknown) a (position <built-in>) (type
+      (value-type (position unknown) )))) ()
+    (block-function-body (position 21:38 21:39)
+      (return (position 21:38 21:39)
+        (literal (position 21:38 21:39) 2)))))

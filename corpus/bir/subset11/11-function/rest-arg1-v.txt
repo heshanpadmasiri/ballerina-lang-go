@@ -1,0 +1,630 @@
+module $anon.. v 0.0.0;
+scaled(int,int,[int...]...) -> string{
+  bb0 {
+    %4 = invoke-direct ballerina/lang.value:toString(rest) -> bb1;
+  }
+  bb1 {
+    %5 = evalTemplate[string]("", a, " ", b, " ", %4, "")
+    %0 = %5;
+    return;
+  }
+}
+add(int,int,int) -> [int...]{
+  bb0 {
+    %4 = ConstantLoad 3
+    %5 = newArray [int...][%4]{a, b, c}
+    %0 = %5;
+    return;
+  }
+}
+total(string,[int...]...) -> string{
+  bb0 {
+    %3 = invoke-direct ballerina/lang.value:toString(values) -> bb1;
+  }
+  bb1 {
+    %4 = evalTemplate[string]("", label, " ", %3, "")
+    %0 = %4;
+    return;
+  }
+}
+quoted(int,string) -> string{
+  bb0 {
+    %3 = evalTemplate[string]("", int, " ", type, "")
+    %0 = %3;
+    return;
+  }
+}
+none() -> string{
+  bb0 {
+    %1 = ConstantLoad none
+    %0 = %1;
+    return;
+  }
+}
+mayFail(int) -> int|error{
+  bb0 {
+    %4 = a;
+    %5 = ConstantLoad 0
+    %6 = %5;
+    %3 = < %4 %6;
+    %3 ? bb1 : bb2;
+  }
+  bb1 {
+    %7 = ConstantLoad negative
+    %8 = newError error(%7)
+    %2 = %8;
+    GOTO bb3;
+  }
+  bb2 {
+    %2 = a;
+    GOTO bb3;
+  }
+  bb3 {
+    %0 = %2;
+    return;
+  }
+}
+main() -> nil|error{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 1
+    %3 = newArray [int, never...][%2]{%1}
+    one = %3;
+    %5 = invoke-indirect $anon/.:add(...one) as (a, b = $default$1, c = $default$2) -> bb1;
+  }
+  bb1 {
+    %6 = invoke-direct ballerina/io:println(%5) -> bb2;
+  }
+  bb2 {
+    %7 = ConstantLoad 1
+    %8 = ConstantLoad 2
+    %9 = ConstantLoad 2
+    %10 = newArray [int, int, never...][%9]{%7, %8}
+    two = %10;
+    %12 = invoke-indirect $anon/.:add(...two) as (a, b = $default$1, c = $default$2) -> bb3;
+  }
+  bb3 {
+    %13 = invoke-direct ballerina/io:println(%12) -> bb4;
+  }
+  bb4 {
+    %14 = ConstantLoad 9
+    %15 = %14;
+    %16 = invoke-indirect $anon/.:add(%15,...one) as (a, b = $default$1, c = $default$2) -> bb5;
+  }
+  bb5 {
+    %17 = invoke-direct ballerina/io:println(%16) -> bb6;
+  }
+  bb6 {
+    %18 = ConstantLoad 1
+    %19 = %18;
+    %20 = ConstantLoad 2
+    %21 = %20;
+    %22 = ConstantLoad 3
+    %23 = %22;
+    %24 = ConstantLoad 0
+    %25 = newArray [never...][%24]{}
+    %26 = invoke-indirect $anon/.:add(%19,%21,%23,...%25) as (a, b, c) -> bb7;
+  }
+  bb7 {
+    %27 = invoke-direct ballerina/io:println(%26) -> bb8;
+  }
+  bb8 {
+    %28 = ConstantLoad 1
+    %29 = ConstantLoad 2
+    %30 = ConstantLoad 3
+    %31 = ConstantLoad 3
+    %32 = newArray [int, int, int, never...][%31]{%28, %29, %30}
+    %33 = invoke-indirect $anon/.:add(...%32) as (a, b = $default$1, c = $default$2) -> bb9;
+  }
+  bb9 {
+    %34 = invoke-direct ballerina/io:println(%33) -> bb10;
+  }
+  bb10 {
+    %35 = ConstantLoad a
+    %36 = ConstantLoad 1
+    %37 = newMap {| a: int, b: int, never... |}{%35=%36}
+    args = %37;
+    %39 = invoke-indirect $anon/.:add(...args) as (a, b = $default$1, c = $default$2) -> bb11;
+  }
+  bb11 {
+    %40 = invoke-direct ballerina/io:println(%39) -> bb12;
+  }
+  bb12 {
+    %41 = ConstantLoad 7
+    %42 = ConstantLoad b
+    args[%42] = %41;
+    %43 = invoke-indirect $anon/.:add(...args) as (a, b = $default$1, c = $default$2) -> bb13;
+  }
+  bb13 {
+    %44 = invoke-direct ballerina/io:println(%43) -> bb14;
+  }
+  bb14 {
+    %45 = ConstantLoad c
+    %46 = ConstantLoad 3
+    %47 = ConstantLoad a
+    %48 = ConstantLoad 4
+    %49 = newMap {| a: int, b: int, c: int, never... |}{%45=%46, %47=%48}
+    %50 = invoke-indirect $anon/.:add(...%49) as (a, b = $default$1, c = $default$2) -> bb15;
+  }
+  bb15 {
+    %51 = invoke-direct ballerina/io:println(%50) -> bb16;
+  }
+  bb16 {
+    %52 = ConstantLoad 1
+    %53 = %52;
+    %54 = ConstantLoad c
+    %55 = ConstantLoad 3
+    %56 = newMap {| b: int, c: int, never... |}{%54=%55}
+    %57 = invoke-indirect $anon/.:add(%53,...%56) as (a, b = $default$1, c = $default$2) -> bb17;
+  }
+  bb17 {
+    %58 = invoke-direct ballerina/io:println(%57) -> bb18;
+  }
+  bb18 {
+    %59 = newMap {| never... |}{}
+    empty = %59;
+    %61 = ConstantLoad 1
+    %62 = %61;
+    %63 = invoke-indirect $anon/.:add(%62,...empty) as (a, b = $default$1, c = $default$2) -> bb19;
+  }
+  bb19 {
+    %64 = invoke-direct ballerina/io:println(%63) -> bb20;
+  }
+  bb20 {
+    %65 = ConstantLoad 1
+    %66 = ConstantLoad 2
+    %67 = ConstantLoad 3
+    %68 = ConstantLoad 3
+    %69 = newArray [int...][%68]{%65, %66, %67}
+    xs = %69;
+    %71 = ConstantLoad a
+    %72 = invoke-indirect $anon/.:total(%71,...xs) as (label) -> bb21;
+  }
+  bb21 {
+    %73 = invoke-direct ballerina/io:println(%72) -> bb22;
+  }
+  bb22 {
+    %74 = ConstantLoad b
+    %75 = ConstantLoad 7
+    %76 = %75;
+    %77 = ConstantLoad 8
+    %78 = %77;
+    %79 = invoke-indirect $anon/.:total(%74,%76,%78,...xs) as (label) -> bb23;
+  }
+  bb23 {
+    %80 = invoke-direct ballerina/io:println(%79) -> bb24;
+  }
+  bb24 {
+    %81 = ConstantLoad 4
+    %82 = ConstantLoad 1
+    %83 = newArray [int...][%82]{%81}
+    fixed = %83;
+    %85 = ConstantLoad c
+    %86 = invoke-indirect $anon/.:total(%85,...fixed) as (label) -> bb25;
+  }
+  bb25 {
+    %87 = invoke-direct ballerina/io:println(%86) -> bb26;
+  }
+  bb26 {
+    %88 = ConstantLoad 5
+    %89 = ConstantLoad 6
+    %90 = ConstantLoad 2
+    %91 = newArray [int, int, never...][%90]{%88, %89}
+    pair = %91;
+    %93 = ConstantLoad d
+    %94 = invoke-indirect $anon/.:total(%93,...pair) as (label) -> bb27;
+  }
+  bb27 {
+    %95 = invoke-direct ballerina/io:println(%94) -> bb28;
+  }
+  bb28 {
+    %96 = ConstantLoad e
+    %97 = ConstantLoad 7
+    %98 = ConstantLoad 2
+    %99 = newArray [string, int...][%98]{%96, %97}
+    all = %99;
+    %101 = invoke-indirect $anon/.:total(...all) as (label) -> bb29;
+  }
+  bb29 {
+    %102 = invoke-direct ballerina/io:println(%101) -> bb30;
+  }
+  bb30 {
+    %103 = ConstantLoad f
+    %104 = ConstantLoad 1
+    %105 = newArray [string, int...][%104]{%103}
+    %106 = invoke-indirect $anon/.:total(...%105) as (label) -> bb31;
+  }
+  bb31 {
+    %107 = invoke-direct ballerina/io:println(%106) -> bb32;
+  }
+  bb32 {
+    %108 = ConstantLoad label
+    %109 = ConstantLoad g
+    %110 = newMap {| label: string, never... |}{%108=%109}
+    %111 = invoke-indirect $anon/.:total(...%110) as (label) -> bb33;
+  }
+  bb33 {
+    %112 = invoke-direct ballerina/io:println(%111) -> bb34;
+  }
+  bb34 {
+    %113 = invoke-indirect ballerina/io:println(...xs) as () -> bb35;
+  }
+  bb35 {
+    %114 = ConstantLoad int
+    %115 = ConstantLoad 4
+    %116 = newMap {| int: int, type: string, never... |}{%114=%115}
+    %117 = invoke-indirect $anon/.:quoted(...%116) as (int, type = $default$3) -> bb36;
+  }
+  bb36 {
+    %118 = invoke-direct ballerina/io:println(%117) -> bb37;
+  }
+  bb37 {
+    %119 = ConstantLoad int
+    %120 = ConstantLoad 4
+    %121 = ConstantLoad type
+    %122 = ConstantLoad k
+    %123 = newMap {| int: int, type: string, never... |}{%119=%120, %121=%122}
+    %124 = invoke-indirect $anon/.:quoted(...%123) as (int, type = $default$3) -> bb38;
+  }
+  bb38 {
+    %125 = invoke-direct ballerina/io:println(%124) -> bb39;
+  }
+  bb39 {
+    %126 = ConstantLoad 0
+    %127 = newArray [never...][%126]{}
+    %128 = invoke-indirect $anon/.:none(...%127) as () -> bb40;
+  }
+  bb40 {
+    %129 = ConstantLoad  
+    %130 = newMap {| never... |}{}
+    %131 = invoke-indirect $anon/.:none(...%130) as () -> bb41;
+  }
+  bb41 {
+    %132 = invoke-direct ballerina/io:println(%128,%129,%131) -> bb42;
+  }
+  bb42 {
+    %134 = invoke-indirect $anon/.:mayFail(...one) as (a) -> bb43;
+  }
+  bb43 {
+    %135 = %134 is error
+    %135 ? bb44 : bb45;
+  }
+  bb44 {
+    %0 = %134;
+    return;
+  }
+  bb45 {
+    %133 = %134;
+    GOTO bb46;
+  }
+  bb46 {
+    %136 = %133;
+    %137 = invoke-direct ballerina/io:println(%136) -> bb47;
+  }
+  bb47 {
+    %140 = invoke-direct ballerina/lang.array:length(xs) -> bb48;
+  }
+  bb48 {
+    %141 = %140;
+    %142 = ConstantLoad 1
+    %143 = %142;
+    %139 = > %141 %143;
+    %139 ? bb49 : bb50;
+  }
+  bb49 {
+    %138 = two;
+    GOTO bb51;
+  }
+  bb50 {
+    %138 = one;
+    GOTO bb51;
+  }
+  bb51 {
+    either = %138;
+    %145 = invoke-indirect $anon/.:add(...either) as (a, b = $default$1, c = $default$2) -> bb52;
+  }
+  bb52 {
+    %146 = invoke-direct ballerina/io:println(%145) -> bb53;
+  }
+  bb53 {
+    %147 = ConstantLoad 1
+    %148 = ConstantLoad 1
+    %149 = newArray [int, never...][%148]{%147}
+    %150 = invoke-indirect $anon/.:add(...%149) as (a, b = $default$1, c = $default$2) -> bb54;
+  }
+  bb54 {
+    %151 = invoke-direct ballerina/io:println(%150) -> bb55;
+  }
+  bb55 {
+    %152 = ConstantLoad 0
+    %153 = newArray [string, int...][%152]{}
+    $desugar$0 = %153;
+    %155 = ConstantLoad h
+    %156 = invoke-direct ballerina/lang.array:push($desugar$0,%155) -> bb56;
+  }
+  bb56 {
+    $desugar$1 = xs;
+    %158 = invoke-direct ballerina/lang.array:length($desugar$1) -> bb57;
+  }
+  bb57 {
+    $desugar$2 = %158;
+    %160 = ConstantLoad 0
+    $desugar$3 = %160;
+    GOTO bb58;
+  }
+  bb58 {
+    %163 = $desugar$3;
+    %164 = $desugar$2;
+    %162 = < %163 %164;
+    %162 ? bb59 : bb60;
+  }
+  bb59 {
+    PushScopeFrame 7
+    %0 = (1, $desugar$1)[(1, $desugar$3)];
+    %1 = %0;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$0),%1) -> bb61;
+  }
+  bb60 {
+    %165 = invoke-indirect $anon/.:total(...$desugar$0) as (label) -> bb62;
+  }
+  bb61 {
+    %4 = (1, $desugar$3);
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %3 = + %4 %6;
+    (1, $desugar$3) = %3;
+    PopScopeFrame
+    GOTO bb58;
+  }
+  bb62 {
+    %166 = invoke-direct ballerina/io:println(%165) -> bb63;
+  }
+  bb63 {
+    %167 = ConstantLoad 0
+    %168 = newArray [int...][%167]{}
+    noInts = %168;
+    %170 = ConstantLoad 0
+    %171 = newArray [int, int, int...][%170]{}
+    $desugar$4 = %171;
+    %173 = ConstantLoad 1
+    %174 = %173;
+    %175 = invoke-direct ballerina/lang.array:push($desugar$4,%174) -> bb64;
+  }
+  bb64 {
+    $desugar$5 = noInts;
+    %177 = invoke-direct ballerina/lang.array:length($desugar$5) -> bb65;
+  }
+  bb65 {
+    $desugar$6 = %177;
+    %179 = ConstantLoad 0
+    $desugar$7 = %179;
+    GOTO bb66;
+  }
+  bb66 {
+    %182 = $desugar$7;
+    %183 = $desugar$6;
+    %181 = < %182 %183;
+    %181 ? bb67 : bb68;
+  }
+  bb67 {
+    PushScopeFrame 7
+    %0 = (1, $desugar$5)[(1, $desugar$7)];
+    %1 = %0;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$4),%1) -> bb69;
+  }
+  bb68 {
+    %184 = invoke-indirect $anon/.:scaled(...$desugar$4) as (a, b = $default$0) -> bb70;
+  }
+  bb69 {
+    %4 = (1, $desugar$7);
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %3 = + %4 %6;
+    (1, $desugar$7) = %3;
+    PopScopeFrame
+    GOTO bb66;
+  }
+  bb70 {
+    %185 = invoke-direct ballerina/io:println(%184) -> bb71;
+  }
+  bb71 {
+    %186 = ConstantLoad 0
+    %187 = newArray [int, int, int...][%186]{}
+    $desugar$8 = %187;
+    $desugar$9 = one;
+    %190 = invoke-direct ballerina/lang.array:length($desugar$9) -> bb72;
+  }
+  bb72 {
+    $desugar$10 = %190;
+    %192 = ConstantLoad 0
+    $desugar$11 = %192;
+    GOTO bb73;
+  }
+  bb73 {
+    %195 = $desugar$11;
+    %196 = $desugar$10;
+    %194 = < %195 %196;
+    %194 ? bb74 : bb75;
+  }
+  bb74 {
+    PushScopeFrame 7
+    %0 = (1, $desugar$9)[(1, $desugar$11)];
+    %1 = %0;
+    %2 = invoke-direct ballerina/lang.array:push((1, $desugar$8),%1) -> bb76;
+  }
+  bb75 {
+    %197 = invoke-indirect $anon/.:scaled(...$desugar$8) as (a, b = $default$0) -> bb77;
+  }
+  bb76 {
+    %4 = (1, $desugar$11);
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %3 = + %4 %6;
+    (1, $desugar$11) = %3;
+    PopScopeFrame
+    GOTO bb73;
+  }
+  bb77 {
+    %198 = invoke-direct ballerina/io:println(%197) -> bb78;
+  }
+  bb78 {
+    %199 = ConstantLoad i
+    %202 = invoke-direct ballerina/lang.array:length(xs) -> bb79;
+  }
+  bb79 {
+    %203 = %202;
+    %204 = ConstantLoad 5
+    %205 = %204;
+    %201 = > %203 %205;
+    %201 ? bb80 : bb81;
+  }
+  bb80 {
+    %206 = ConstantLoad 1
+    %207 = ConstantLoad 1
+    %208 = newArray [int...][%207]{%206}
+    %200 = %208;
+    GOTO bb82;
+  }
+  bb81 {
+    %209 = ConstantLoad 0
+    %210 = newArray [int...][%209]{}
+    %200 = %210;
+    GOTO bb82;
+  }
+  bb82 {
+    %211 = invoke-indirect $anon/.:total(%199,...%200) as (label) -> bb83;
+  }
+  bb83 {
+    %212 = invoke-direct ballerina/io:println(%211) -> bb84;
+  }
+  bb84 {
+    %213 = ConstantLoad j
+    %216 = invoke-direct ballerina/lang.array:length(xs) -> bb85;
+  }
+  bb85 {
+    %217 = %216;
+    %218 = ConstantLoad 5
+    %219 = %218;
+    %215 = < %217 %219;
+    %215 ? bb86 : bb87;
+  }
+  bb86 {
+    %220 = ConstantLoad 1
+    %221 = ConstantLoad 1
+    %222 = newArray [int...][%221]{%220}
+    %214 = %222;
+    GOTO bb88;
+  }
+  bb87 {
+    %223 = ConstantLoad 2
+    %224 = ConstantLoad 3
+    %225 = ConstantLoad 2
+    %226 = newArray [int...][%225]{%223, %224}
+    %214 = %226;
+    GOTO bb88;
+  }
+  bb88 {
+    %227 = invoke-indirect $anon/.:total(%213,...%214) as (label) -> bb89;
+  }
+  bb89 {
+    %228 = invoke-direct ballerina/io:println(%227) -> bb90;
+  }
+  bb90 {
+    %229 = ConstantLoad b
+    %230 = ConstantLoad 6
+    %231 = newMap {| b: int, never... |}{%229=%230}
+    second = %231;
+    %233 = ConstantLoad a
+    %234 = ConstantLoad 1
+    %235 = newMap {| a: int, b: int, c: int, never... |}{%233=%234, ...second}
+    %236 = invoke-indirect $anon/.:add(...%235) as (a, b = $default$1, c = $default$2) -> bb91;
+  }
+  bb91 {
+    %237 = invoke-direct ballerina/io:println(%236) -> bb92;
+  }
+  bb92 {
+    %238 = ConstantLoad 1
+    %239 = ConstantLoad 1
+    %240 = newArray [int, never...][%239]{%238}
+    %241 = ConstantLoad 2
+    %242 = ConstantLoad 1
+    %243 = newArray [int, never...][%242]{%241}
+    %244 = ConstantLoad 2
+    %245 = newArray [[int, never...], [int, never...], never...][%244]{%240, %243}
+    $desugar$12 = %245;
+    %247 = invoke-direct ballerina/lang.array:length($desugar$12) -> bb93;
+  }
+  bb93 {
+    $desugar$13 = %247;
+    %249 = ConstantLoad 0
+    %250 = newArray list[%249]{}
+    $desugar$14 = %250;
+    %253 = ConstantLoad 0
+    $desugar$15 = %253;
+    GOTO bb94;
+  }
+  bb94 {
+    %256 = $desugar$15;
+    %257 = $desugar$13;
+    %255 = < %256 %257;
+    %255 ? bb95 : bb96;
+  }
+  bb95 {
+    PushScopeFrame 10
+    %0 = (1, $desugar$12)[(1, $desugar$15)];
+    (1, x) = %0;
+    %2 = ConstantLoad 2
+    %3 = invoke-indirect $anon/.:add(...(1, x)) as (a, b = $default$1, c = $default$2) -> bb97;
+  }
+  bb96 {
+    doubled = $desugar$14;
+    %259 = invoke-direct ballerina/io:println(doubled) -> bb99;
+  }
+  bb97 {
+    %1 = %3[%2];
+    %4 = %1;
+    %5 = invoke-direct ballerina/lang.array:push((1, $desugar$14),%4) -> bb98;
+  }
+  bb98 {
+    %7 = (1, $desugar$15);
+    %8 = ConstantLoad 1
+    %9 = %8;
+    %6 = + %7 %9;
+    (1, $desugar$15) = %6;
+    PopScopeFrame
+    GOTO bb94;
+  }
+  bb99 {
+    return;
+  }
+}
+$default$0(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 2
+    %0 = %2;
+    return;
+  }
+}
+$default$1(int) -> int{
+  bb0 {
+    %2 = ConstantLoad 5
+    %0 = %2;
+    return;
+  }
+}
+$default$2(int,int) -> int{
+  bb0 {
+    %4 = a;
+    %5 = b;
+    %3 = + %4 %5;
+    %0 = %3;
+    return;
+  }
+}
+$default$3(int) -> string{
+  bb0 {
+    %2 = ConstantLoad t
+    %0 = %2;
+    return;
+  }
+}

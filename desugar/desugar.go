@@ -146,6 +146,7 @@ func inferredLambda(expr ast.BLangActionOrExpression) *ast.BLangLambdaFunction {
 		*ast.BLangTableConstructorExpr,
 		*ast.BLangMultipleWaitAction,
 		*ast.BLangNamedArgsExpression,
+		*ast.BLangRestArg,
 		*ast.BLangNewExpression,
 		*ast.BLangNilConditionalExpr,
 		*ast.BLangNumericLiteral,
@@ -1122,7 +1123,7 @@ func buildServiceInitStmts(pkgCtx *packageContext, pkg *ast.BLangPackage, svc *a
 		}
 		stmts = append(stmts, listenerStmts...)
 		refCopy := *svcRef
-		attachInv := buildListenerAttachInvocation(pkgCtx, svc, listenerRef, &refCopy)
+		attachInv := buildListenerAttachInvocation(pkgCtx, pkg.InitFunction.Scope(), svc, listenerRef, &refCopy)
 		if attachInv == nil {
 			continue
 		}
@@ -1216,7 +1217,7 @@ func createArrayPushInvocation(pkgCtx *packageContext, listExpr, valueExpr ast.B
 // buildListenerAttachInvocation produces an invocation expression
 // `<listenerExpr>.attach(<svcRef>, <attachPoint>)` corresponding to a single
 // (listener, service) pair.
-func buildListenerAttachInvocation(pkgCtx *packageContext, svc *ast.BLangService, listenerExpr ast.BLangExpression, svcRef ast.BLangExpression) *ast.BLangInvocation {
+func buildListenerAttachInvocation(pkgCtx *packageContext, scope model.Scope, svc *ast.BLangService, listenerExpr ast.BLangExpression, svcRef ast.BLangExpression) *ast.BLangInvocation {
 	listenerTy := listenerExpr.Type()
 	if semtypes.IsZero(listenerTy) {
 		pkgCtx.internalError("listener expression has no type at desugar", listenerExpr.GetPosition())
@@ -1247,6 +1248,10 @@ func buildListenerAttachInvocation(pkgCtx *packageContext, svc *ast.BLangService
 		return nil
 	}
 	inv.Ty = semtypes.FunctionReturnType(tyCtx, attachFnTy, argListTy)
+	symName := "$attachMethod"
+	scope.AddSymbol(symName, &desugaredSymbol{name: symName, ty: attachFnTy, kind: model.SymbolKindFunction, location: svc.GetPosition()})
+	symRef, _ := scope.GetSymbol(symName)
+	inv.SetSymbol(symRef)
 	inv.SetPosition(svc.GetPosition())
 	return inv
 }

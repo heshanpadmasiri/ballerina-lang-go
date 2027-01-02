@@ -1,0 +1,213 @@
+module $anon.. v 0.0.0;
+args  {| a: int, b: int, c: int, never... |};
+values  [int...];
+trace(string,int) -> int{
+  bb0 {
+    %3 = invoke-direct ballerina/io:println(label) -> bb1;
+  }
+  bb1 {
+    %0 = value;
+    return;
+  }
+}
+three(int,int,int) -> [int...]{
+  bb0 {
+    %4 = ConstantLoad 3
+    %5 = newArray [int...][%4]{a, b, c}
+    %0 = %5;
+    return;
+  }
+}
+grow() -> int{
+  bb0 {
+    %1 = ConstantLoad 9
+    %2 = %1;
+    %3 = invoke-direct ballerina/lang.array:push(values,%2) -> bb1;
+  }
+  bb1 {
+    %4 = ConstantLoad 100
+    %5 = ConstantLoad c
+    args[%5] = %4;
+    %6 = ConstantLoad 5
+    %0 = %6;
+    return;
+  }
+}
+late(int,int,int) -> [int...]{
+  bb0 {
+    %4 = ConstantLoad 3
+    %5 = newArray [int...][%4]{a, b, c}
+    %0 = %5;
+    return;
+  }
+}
+reset() -> int{
+  bb0 {
+    %1 = ConstantLoad 0
+    %2 = newArray [int...][%1]{}
+    values = %2;
+    %3 = ConstantLoad 0
+    %0 = %3;
+    return;
+  }
+}
+count(int,[int...]...) -> int{
+  bb0 {
+    %4 = first;
+    %5 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
+  }
+  bb1 {
+    %6 = %5;
+    %3 = + %4 %6;
+    %0 = %3;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad first
+    %2 = ConstantLoad 1
+    %3 = %2;
+    %4 = invoke-direct $anon/.:trace(%1,%3) -> bb1;
+  }
+  bb1 {
+    %5 = %4;
+    %6 = ConstantLoad second
+    %7 = ConstantLoad 8
+    %8 = %7;
+    %9 = invoke-direct $anon/.:trace(%6,%8) -> bb2;
+  }
+  bb2 {
+    %10 = ConstantLoad 1
+    %11 = newArray [int, never...][%10]{%9}
+    %12 = invoke-indirect $anon/.:three(%5,...%11) as (a, b = $default$0, c = $default$1) -> bb3;
+  }
+  bb3 {
+    result = %12;
+    %14 = invoke-direct ballerina/io:println(result) -> bb4;
+  }
+  bb4 {
+    %15 = ConstantLoad c
+    %16 = ConstantLoad c
+    %17 = ConstantLoad 4
+    %18 = %17;
+    %19 = invoke-direct $anon/.:trace(%16,%18) -> bb5;
+  }
+  bb5 {
+    %20 = ConstantLoad a
+    %21 = ConstantLoad a
+    %22 = ConstantLoad 5
+    %23 = %22;
+    %24 = invoke-direct $anon/.:trace(%21,%23) -> bb6;
+  }
+  bb6 {
+    %25 = newMap {| a: int, b: int, c: int, never... |}{%15=%19, %20=%24}
+    %26 = invoke-indirect $anon/.:three(...%25) as (a, b = $default$0, c = $default$1) -> bb7;
+  }
+  bb7 {
+    result = %26;
+    %27 = invoke-direct ballerina/io:println(result) -> bb8;
+  }
+  bb8 {
+    %28 = invoke-indirect $anon/.:late(...args) as (a, b = $default$2, c = $default$3) -> bb9;
+  }
+  bb9 {
+    %29 = invoke-direct ballerina/io:println(%28) -> bb10;
+  }
+  bb10 {
+    %30 = invoke-indirect $anon/.:late(...args) as (a, b = $default$2, c = $default$3) -> bb11;
+  }
+  bb11 {
+    %31 = invoke-direct ballerina/io:println(%30) -> bb12;
+  }
+  bb12 {
+    %32 = ConstantLoad 0
+    %33 = %32;
+    %34 = invoke-indirect $anon/.:count(%33,...values) as (first) -> bb13;
+  }
+  bb13 {
+    %35 = %34;
+    %36 = invoke-direct ballerina/io:println(%35) -> bb14;
+  }
+  bb14 {
+    %37 = invoke-direct $anon/.:reset() -> bb15;
+  }
+  bb15 {
+    %38 = %37;
+    %39 = invoke-indirect $anon/.:count(%38,...values) as (first) -> bb16;
+  }
+  bb16 {
+    %40 = %39;
+    %41 = invoke-direct ballerina/io:println(%40) -> bb17;
+  }
+  bb17 {
+    %42 = ConstantLoad 1
+    x = %42;
+    %44 = closure_fp $anon/.:$anonFunc$_0
+    assign = %44;
+    %46 = x;
+    %47 = invoke-indirect assign() -> bb18;
+  }
+  bb18 {
+    %48 = invoke-indirect $anon/.:count(%46,...%47) as (first) -> bb19;
+  }
+  bb19 {
+    %49 = %48;
+    %50 = invoke-direct ballerina/io:println(%49) -> bb20;
+  }
+  bb20 {
+    return;
+  }
+}
+$anonFunc$_0() -> [int...]{
+  bb0 {
+    %1 = ConstantLoad 50
+    (1, x) = %1;
+    %2 = ConstantLoad 2
+    %3 = ConstantLoad 3
+    %4 = ConstantLoad 2
+    %5 = newArray [int...][%4]{%2, %3}
+    %0 = %5;
+    return;
+  }
+}
+$default$0(int) -> int{
+  bb0 {
+    %2 = ConstantLoad default b
+    %3 = ConstantLoad 2
+    %4 = %3;
+    %5 = invoke-direct $anon/.:trace(%2,%4) -> bb1;
+  }
+  bb1 {
+    %0 = %5;
+    return;
+  }
+}
+$default$1(int,int) -> int{
+  bb0 {
+    %3 = ConstantLoad default c
+    %4 = ConstantLoad 3
+    %5 = %4;
+    %6 = invoke-direct $anon/.:trace(%3,%5) -> bb1;
+  }
+  bb1 {
+    %0 = %6;
+    return;
+  }
+}
+$default$2(int) -> int{
+  bb0 {
+    %2 = invoke-direct $anon/.:grow() -> bb1;
+  }
+  bb1 {
+    %0 = %2;
+    return;
+  }
+}
+$default$3(int,int) -> int{
+  bb0 {
+    %3 = ConstantLoad 7
+    %0 = %3;
+    return;
+  }
+}

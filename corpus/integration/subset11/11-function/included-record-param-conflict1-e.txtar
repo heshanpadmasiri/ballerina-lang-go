@@ -1,0 +1,37 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: included record parameter must be a record type
+  --> included-record-param-conflict1-e.bal:39:26
+   |
+39 | type NotRecord function (*int node); // @error
+   |                          ^^^^^^^^^
+
+error[SEMANTIC_ERROR]: parameter 'a' conflicts with field of included record parameter 'node'
+  --> included-record-param-conflict1-e.bal:24:27
+   |
+24 |     function visit(int a, *Node node); // @error
+   |                           ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: parameter 'a' conflicts with field of included record parameter 'node'
+  --> included-record-param-conflict1-e.bal:27:29
+   |
+27 | type Visit function (int a, *Node node); // @error
+   |                             ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: parameter 'a' conflicts with field of included record parameter 'node'
+  --> included-record-param-conflict1-e.bal:30:22
+   |
+30 |     function (int a, *Node node) visit; // @error
+   |                      ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: parameter 'a' conflicts with field of included record parameter 'node'
+  --> included-record-param-conflict1-e.bal:37:29
+   |
+37 | type Pair [function (int a, *Node node), int]|int; // @error
+   |                             ^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: parameter 'a' conflicts with field of included record parameter 'node'
+  --> included-record-param-conflict1-e.bal:42:22
+   |
+42 |     function (int a, *Node node) visit; // @error
+   |                      ^^^^^^^^^^

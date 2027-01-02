@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: access of mutable variable
+  --> rest-arg-isolated1-e.bal:28:20
+   |
+28 |     return pure(...shared); // @error
+   |                    ^^^^^^
+
+error[SEMANTIC_ERROR]: invocation of a non-isolated function
+  --> rest-arg-isolated1-e.bal:24:12
+   |
+24 |     return impure(...[1]); // @error
+   |            ^^^^^^^^^^^^^^

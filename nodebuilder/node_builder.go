@@ -5563,12 +5563,14 @@ func (n *nodeBuilder) transformBasicLiteral(basicLiteralNode cst.Node) (ast.BLan
 	return nil, false
 }
 
-func (n *nodeBuilder) transformRestArgument(restArgumentNode cst.Node) (ast.BLangExpression, bool) {
-	if !n.expectNode(restArgumentNode) {
+func (n *nodeBuilder) transformRestArgument(restArgumentNode cst.Node) (*ast.BLangRestArg, bool) {
+	if !n.expectNode(restArgumentNode) || !n.expectToken(cst.GetRestArgumentEllipsis(n.unit, restArgumentNode)) {
 		return nil, false
 	}
-	n.unimplemented("transformRestArgument unimplemented", restArgumentNode)
-	return nil, false
+	return ast.NewBLangRestArg(
+		n.getPosition(restArgumentNode),
+		n.transformExpr(cst.GetRestArgumentExpression(n.unit, restArgumentNode)),
+	), true
 }
 
 func (n *nodeBuilder) transformExplicitAnonymousFunctionExpression(anonFuncExprNode cst.Node) (*ast.BLangLambdaFunction, bool) {

@@ -1,0 +1,460 @@
+module $anon.. v 0.0.0;
+class Counter {
+  n int
+
+  add(int,int,[int...]...) -> int{
+    bb0 {
+      %5 = ConstantLoad n
+      %6 = self[%5];
+      %7 = %6;
+      %8 = ConstantLoad 1
+      %9 = %8;
+      %10 = + %7 %9;
+      self[%5] = %10;
+      %16 = ConstantLoad n
+      %15 = self[%16];
+      %17 = %15;
+      %18 = ConstantLoad 100
+      %19 = %18;
+      %14 = * %17 %19;
+      %20 = %14;
+      %22 = a;
+      %23 = ConstantLoad 10
+      %24 = %23;
+      %21 = * %22 %24;
+      %25 = %21;
+      %13 = + %20 %25;
+      %26 = %13;
+      %27 = b;
+      %12 = + %26 %27;
+      %28 = %12;
+      %29 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
+    }
+    bb1 {
+      %30 = %29;
+      %11 = + %28 %30;
+      %0 = %11;
+      return;
+    }
+  }
+
+  init(int,{| flag: boolean, never... |}) -> nil{
+    bb0 {
+      %6 = ConstantLoad flag
+      %5 = options[%6];
+      %5 ? bb1 : bb2;
+    }
+    bb1 {
+      %4 = n;
+      GOTO bb3;
+    }
+    bb2 {
+      %7 = - n;
+      %4 = %7;
+      GOTO bb3;
+    }
+    bb3 {
+      %8 = ConstantLoad n
+      self[%8] = %4;
+      return;
+    }
+  }
+}
+class Plain {
+  value int
+
+  init() -> nil{
+    bb0 {
+      %2 = ConstantLoad 9
+      %3 = ConstantLoad value
+      self[%3] = %2;
+      return;
+    }
+  }
+}
+class Checked {
+
+  init(boolean) -> nil|error{
+    bb0 {
+      %3 = ! valid;
+      %3 ? bb1 : bb2;
+    }
+    bb1 {
+      PushScopeFrame 2
+      %0 = ConstantLoad not valid
+      %1 = newError error(%0)
+      (1, %0) = %1;
+      PopScopeFrame
+      return;
+    }
+    bb2 {
+      PushScopeFrame 0
+      PopScopeFrame
+      return;
+    }
+  }
+}
+class Named {
+  name string
+
+  init(string,[int...]...) -> nil{
+    bb0 {
+      %4 = invoke-direct ballerina/lang.array:length(rest) -> bb1;
+    }
+    bb1 {
+      %5 = evalTemplate[string]("", name, "", %4, "")
+      %6 = ConstantLoad name
+      self[%6] = %5;
+      return;
+    }
+  }
+}
+class Remote {
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+
+  $remote$call(string,int) -> string{
+    bb0 {
+      %4 = evalTemplate[string]("", path, "", count, "")
+      %0 = %4;
+      return;
+    }
+  }
+
+  resource get items/[int] Remote.$resource$get$items$[int](int,string,[int...]...) -> string{
+    bb0 {
+      %5 = invoke-direct ballerina/lang.value:toString(rest) -> bb1;
+    }
+    bb1 {
+      %6 = evalTemplate[string]("", id, "", query, "", %5, "")
+      %0 = %6;
+      return;
+    }
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 1
+    %3 = newArray [int, never...][%2]{%1}
+    one = %3;
+    %5 = newObject $anon/.:Counter
+    %6 = ConstantLoad 7
+    %7 = ConstantLoad flag
+    %8 = ConstantLoad true
+    %9 = newMap {| flag: boolean, never... |}{%7=%8} defaults{flag=$anon/.:$default$0}
+    %10 = ConstantLoad 2
+    %11 = newArray [int, {| flag: boolean, never... |}, never...][%10]{%6, %9}
+    %12 = invoke-indirect %5.init(...%11) as (n = $default$1, *options {| flag: boolean, never... |} defaults{flag=$anon/.:$default$0}) -> bb1;
+  }
+  bb1 {
+    %14 = %12 is nil
+    %14 ? bb2 : bb3;
+  }
+  bb2 {
+    %13 = %5;
+    GOTO bb4;
+  }
+  bb3 {
+    %13 = %12;
+    GOTO bb4;
+  }
+  bb4 {
+    counter = %13;
+    %16 = invoke-indirect counter.add(...one) as (a, b = $default$2) -> bb5;
+  }
+  bb5 {
+    %17 = %16;
+    %18 = invoke-direct ballerina/io:println(%17) -> bb6;
+  }
+  bb6 {
+    %19 = invoke-indirect counter.add(...one) as (a, b = $default$2) -> bb7;
+  }
+  bb7 {
+    %20 = %19;
+    %21 = invoke-direct ballerina/io:println(%20) -> bb8;
+  }
+  bb8 {
+    %22 = ConstantLoad 1
+    %23 = %22;
+    %24 = ConstantLoad 2
+    %25 = %24;
+    %26 = ConstantLoad 3
+    %27 = ConstantLoad 4
+    %28 = ConstantLoad 2
+    %29 = newArray [int...][%28]{%26, %27}
+    %30 = invoke-indirect counter.add(%23,%25,...%29) as (a, b) -> bb9;
+  }
+  bb9 {
+    %31 = %30;
+    %32 = invoke-direct ballerina/io:println(%31) -> bb10;
+  }
+  bb10 {
+    %33 = newObject $anon/.:Counter
+    %34 = ConstantLoad flag
+    %35 = ConstantLoad true
+    %36 = ConstantLoad n
+    %37 = ConstantLoad 2
+    %38 = newMap {| flag: boolean, n: int, never... |}{%34=%35, %36=%37}
+    %39 = invoke-indirect %33.init(...%38) as (n = $default$1, *options {| flag: boolean, never... |} defaults{flag=$anon/.:$default$0}) -> bb11;
+  }
+  bb11 {
+    %41 = %39 is nil
+    %41 ? bb12 : bb13;
+  }
+  bb12 {
+    %40 = %33;
+    GOTO bb14;
+  }
+  bb13 {
+    %40 = %39;
+    GOTO bb14;
+  }
+  bb14 {
+    other = %40;
+    %44 = ConstantLoad n
+    %43 = other[%44];
+    %45 = %43;
+    %46 = invoke-direct ballerina/io:println(%45) -> bb15;
+  }
+  bb15 {
+    %47 = newObject $anon/.:Counter
+    %48 = ConstantLoad 0
+    %49 = newArray [never...][%48]{}
+    %50 = invoke-indirect %47.init(...%49) as (n = $default$1, *options {| flag: boolean, never... |} defaults{flag=$anon/.:$default$0}) -> bb16;
+  }
+  bb16 {
+    %52 = %50 is nil
+    %52 ? bb17 : bb18;
+  }
+  bb17 {
+    %51 = %47;
+    GOTO bb19;
+  }
+  bb18 {
+    %51 = %50;
+    GOTO bb19;
+  }
+  bb19 {
+    defaults = %51;
+    %55 = ConstantLoad n
+    %54 = defaults[%55];
+    %56 = %54;
+    %57 = invoke-direct ballerina/io:println(%56) -> bb20;
+  }
+  bb20 {
+    %58 = newObject $anon/.:Plain
+    %59 = ConstantLoad 0
+    %60 = newArray [never...][%59]{}
+    %61 = invoke-indirect %58.init(...%60) -> bb21;
+  }
+  bb21 {
+    %63 = %61 is nil
+    %63 ? bb22 : bb23;
+  }
+  bb22 {
+    %62 = %58;
+    GOTO bb24;
+  }
+  bb23 {
+    %62 = %61;
+    GOTO bb24;
+  }
+  bb24 {
+    plain = %62;
+    %66 = ConstantLoad value
+    %65 = plain[%66];
+    %67 = %65;
+    %68 = invoke-direct ballerina/io:println(%67) -> bb25;
+  }
+  bb25 {
+    %69 = newObject $anon/.:Checked
+    %70 = ConstantLoad false
+    %71 = ConstantLoad 1
+    %72 = newArray [boolean, never...][%71]{%70}
+    %73 = invoke-indirect %69.init(...%72) as (valid) -> bb26;
+  }
+  bb26 {
+    %75 = %73 is nil
+    %75 ? bb27 : bb28;
+  }
+  bb27 {
+    %74 = %69;
+    GOTO bb29;
+  }
+  bb28 {
+    %74 = %73;
+    GOTO bb29;
+  }
+  bb29 {
+    checked = %74;
+    %77 = checked is error
+    %78 = %77;
+    %79 = invoke-direct ballerina/io:println(%78) -> bb30;
+  }
+  bb30 {
+    %80 = newObject $anon/.:Named
+    %81 = ConstantLoad n
+    %82 = ConstantLoad 1
+    %83 = ConstantLoad 2
+    %84 = ConstantLoad 3
+    %85 = newArray [string, int...][%84]{%81, %82, %83}
+    %86 = invoke-indirect %80.init(...%85) as (name) -> bb31;
+  }
+  bb31 {
+    %88 = %86 is nil
+    %88 ? bb32 : bb33;
+  }
+  bb32 {
+    %87 = %80;
+    GOTO bb34;
+  }
+  bb33 {
+    %87 = %86;
+    GOTO bb34;
+  }
+  bb34 {
+    either = %87;
+    %91 = either is object { string name }
+    %91 ? bb35 : bb36;
+  }
+  bb35 {
+    %93 = ConstantLoad name
+    %92 = either[%93];
+    %90 = %92;
+    GOTO bb37;
+  }
+  bb36 {
+    %94 = ConstantLoad 
+    %90 = %94;
+    GOTO bb37;
+  }
+  bb37 {
+    %95 = invoke-direct ballerina/io:println(%90) -> bb38;
+  }
+  bb38 {
+    adder = counter;
+    %97 = ConstantLoad 1
+    %98 = ConstantLoad 2
+    %99 = ConstantLoad 3
+    %100 = ConstantLoad 3
+    %101 = newArray [int, int, int...][%100]{%97, %98, %99}
+    %102 = invoke-indirect adder.add(...%101) as (a, b) -> bb39;
+  }
+  bb39 {
+    %103 = %102;
+    %104 = invoke-direct ballerina/io:println(%103) -> bb40;
+  }
+  bb40 {
+    %105 = newObject $anon/.:Remote
+    %106 = invoke-direct $anon/.:Remote.init(%105) -> bb41;
+  }
+  bb41 {
+    %108 = %106 is nil
+    %108 ? bb42 : bb43;
+  }
+  bb42 {
+    %107 = %105;
+    GOTO bb44;
+  }
+  bb43 {
+    %107 = %106;
+    GOTO bb44;
+  }
+  bb44 {
+    remoteClient = %107;
+    %110 = ConstantLoad p
+    %111 = ConstantLoad 1
+    %112 = newArray [string, never...][%111]{%110}
+    %113 = invoke-indirect remoteClient.$remote$call(...%112) as (path, count = $default$3) -> bb45;
+  }
+  bb45 {
+    result = %113;
+    %115 = invoke-direct ballerina/io:println(result) -> bb46;
+  }
+  bb46 {
+    %116 = ConstantLoad count
+    %117 = ConstantLoad 9
+    %118 = ConstantLoad path
+    %119 = ConstantLoad z
+    %120 = newMap {| count: int, path: string, never... |}{%116=%117, %118=%119}
+    %121 = invoke-indirect remoteClient.$remote$call(...%120) as (path, count = $default$3) -> bb47;
+  }
+  bb47 {
+    result = %121;
+    %122 = invoke-direct ballerina/io:println(result) -> bb48;
+  }
+  bb48 {
+    %123 = ConstantLoad items
+    %124 = ConstantLoad 4
+    %125 = %124;
+    %126 = ConstantLoad w
+    %127 = ConstantLoad 1
+    %128 = ConstantLoad 2
+    %129 = ConstantLoad 3
+    %130 = newArray [string, int...][%129]{%126, %127, %128}
+    %131 = invoke-indirect remoteClient->[%123,%125].$resource$get$items$[int](...%130) as (query = $default$4) -> bb49;
+  }
+  bb49 {
+    result = %131;
+    %132 = invoke-direct ballerina/io:println(result) -> bb50;
+  }
+  bb50 {
+    %133 = ConstantLoad items
+    %134 = ConstantLoad 5
+    %135 = %134;
+    %136 = ConstantLoad query
+    %137 = ConstantLoad r
+    %138 = newMap {| query: string, never... |}{%136=%137}
+    %139 = invoke-indirect remoteClient->[%133,%135].$resource$get$items$[int](...%138) as (query = $default$4) -> bb51;
+  }
+  bb51 {
+    result = %139;
+    %140 = invoke-direct ballerina/io:println(result) -> bb52;
+  }
+  bb52 {
+    return;
+  }
+}
+$default$0() -> boolean{
+  bb0 {
+    %1 = ConstantLoad false
+    %0 = %1;
+    return;
+  }
+}
+$default$1() -> int{
+  bb0 {
+    %1 = ConstantLoad 5
+    %0 = %1;
+    return;
+  }
+}
+$default$2(int) -> int{
+  bb0 {
+    %3 = a;
+    %4 = ConstantLoad 6
+    %5 = %4;
+    %2 = + %3 %5;
+    %0 = %2;
+    return;
+  }
+}
+$default$3(string) -> int{
+  bb0 {
+    %2 = ConstantLoad 3
+    %0 = %2;
+    return;
+  }
+}
+$default$4() -> string{
+  bb0 {
+    %1 = ConstantLoad q
+    %0 = %1;
+    return;
+  }
+}

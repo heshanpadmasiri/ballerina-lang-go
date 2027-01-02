@@ -559,6 +559,7 @@ func varRefExpInner(t typeResolver, expr ast.BLangActionOrExpression) (model.Sym
 		*ast.BLangTableConstructorExpr,
 		*ast.BLangMultipleWaitAction,
 		*ast.BLangNamedArgsExpression,
+		*ast.BLangRestArg,
 		*ast.BLangNewExpression,
 		*ast.BLangNilConditionalExpr,
 		*ast.BLangNumericLiteral,

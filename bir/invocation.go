@@ -16,6 +16,8 @@
 
 package bir
 
+import "github.com/ballerina-nutcracker/ballerina/semtypes"
+
 // Invocation is a callee together with its arguments.
 //
 //sumtype:decl
@@ -29,15 +31,19 @@ type (
 		Args []BIROperand
 	}
 
-	// InvokeIndirect calls a function known only at runtime.
+	// InvokeIndirect calls a function known only at runtime, or any function with a rest argument (`...expr`).
 	InvokeIndirect struct {
 		Callee Callee
 		// Args has one operand for each parameter in the static type of the callee, other than the receiver and
 		// the resource path. It is nil for an argument that the call omits. The arguments of a rest parameter
-		// follow them.
+		// follow them. If there is a Rest, Args only has the arguments before it.
 		Args []*BIROperand
+		// Rest is the rest argument, or nil. Its value is a list of positional arguments, or a mapping with named
+		// arguments.
+		Rest *BIROperand
 		// Params are the parameters in the static type of the callee, other than the receiver, the resource path
-		// and the rest parameter. It is nil if the call omits no argument, because only defaults need it.
+		// and the rest parameter. It is nil if the call has no Rest and omits no argument, or if the callee has no
+		// known signature. In the second case Rest is always a list.
 		Params []Param
 	}
 )
@@ -62,6 +68,11 @@ func (q QualifiedName) String() string {
 type Callee interface{ callee() }
 
 type (
+	// NamedFunction is a function that is known at compile time.
+	NamedFunction struct {
+		Name QualifiedName
+	}
+
 	FunctionValue struct {
 		Fn BIROperand
 	}
@@ -82,17 +93,34 @@ type (
 	}
 )
 
+func (*NamedFunction) callee()  {}
 func (*FunctionValue) callee()  {}
 func (*Method) callee()         {}
 func (*ResourceMethod) callee() {}
 
-type Param struct {
-	// Name is empty for an unnamed parameter of a function type descriptor.
-	Name string
-	// Default produces the argument if the call omits it, and is nil otherwise. It takes the named parameters
-	// before this one.
-	Default DefaultRef
-}
+type (
+	Param struct {
+		// Name is the name without a leading quote, as in the keys of a mapping in Rest. It is empty for an unnamed
+		// parameter of a function type descriptor.
+		Name string
+		// Default produces the argument if the call omits it. It is nil if the parameter has no default, or if one
+		// of Args is for the parameter. It takes the named parameters before this one.
+		Default DefaultRef
+		// Record is set for an included record parameter without one of Args. The rest argument can give its fields
+		// by name.
+		Record *IncludedRecord
+	}
+
+	IncludedRecord struct {
+		Type semtypes.SemType
+		// Defaults are the default values of the fields.
+		Defaults   []MappingConstructorDefaultEntry
+		IsReadonly bool
+		// TakesExtraFields tells that the record gets the named arguments that are neither a parameter nor a field
+		// of an included record. If several records do, the one that does not exclude the name gets the argument.
+		TakesExtraFields bool
+	}
+)
 
 // DefaultRef refers to the function that produces a default value. If the type of the callee is written inside a
 // function, this is a FunctionValue, because the default can use local variables.

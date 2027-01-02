@@ -1,0 +1,193 @@
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (type-definition (position 19:1 24:4) Node (position 19:6 19:10)
+    (record-type (position 19:11 24:3)
+      (field (position 20:5 20:19) value
+        (value-type (position 20:5 20:8) int)
+        (literal (position 20:17 20:18) 1))
+      (field (position 21:5 21:21) next
+        (union-type (position 21:5 21:10)
+          (user-defined-type (position 21:5 21:9) Node (position 21:5 21:9))
+          (value-type (position 21:9 21:10) null))
+        (literal (position 21:18 21:20) <nil>))
+      (field (position 22:5 22:21) excluded optional
+        (value-type (position 22:5 22:10) never))
+      (rest
+        (value-type (position 23:5 23:11) string))))
+  (type-definition (position 27:1 31:4) Request (position 27:6 27:13)
+    (record-type (position 27:14 31:3)
+      (field (position 28:5 28:24) next
+        (union-type (position 28:5 28:13)
+          (user-defined-type (position 28:5 28:12) Handler (position 28:5 28:12))
+          (value-type (position 28:12 28:13) null))
+        (literal (position 28:21 28:23) <nil>))
+      (field (position 29:5 29:12) id
+        (value-type (position 29:5 29:8) int))
+      (field (position 30:5 30:23) user
+        (value-type (position 30:5 30:11) string)
+        (literal (position 30:19 30:22) u))))
+  (type-definition (position 33:1 35:3) Handler (position 33:6 33:13)
+    (object-type (position 33:14 35:2)
+      (method-decl (position 34:5 34:53) serve (
+        (param (position 34:20 34:36) request (position 34:29 34:36)
+          (user-defined-type (position 34:21 34:28) Request (position 34:21 34:28)))) (
+        (value-type (position 34:46 34:52) string)))))
+  (class-definition (position 37:1 39:2) Printer (position 37:7 37:14)
+    (function (position 38:5 38:95) serve (position 38:14 38:19) (
+      (variable (position 38:20 38:36) request (position 38:29 38:36) (type
+        (user-defined-type (position 38:21 38:28) Request (position 38:21 38:28))))) (
+      (return-type-desc (position 38:46 38:52)
+        (value-type (position 38:46 38:52) string)))
+      (expr-function-body (position 38:53 38:95)
+        (string-template-literal (position 38:56 38:94)
+          (template-string "")
+          (field-based-access (position 38:66 38:76) id (position 38:74 38:76)
+            (simple-var-ref (position 38:66 38:73) request (position 38:66 38:73)))
+          (template-string " ")
+          (field-based-access (position 38:80 38:92) user (position 38:88 38:92)
+            (simple-var-ref (position 38:80 38:87) request (position 38:80 38:87)))
+          (template-string "")))))
+  (type-definition (position 41:1 44:3) Counter (position 41:6 41:13)
+    (object-type (position 41:14 44:2)
+      (field (position 43:5 43:15) count
+        (value-type (position 43:5 43:8) int))
+      (field (position 42:5 42:19) next
+        (union-type (position 42:5 42:13)
+          (user-defined-type (position 42:5 42:12) Counter (position 42:5 42:12))
+          (value-type (position 42:12 42:13) null)))))
+  (class-definition (position 46:1 53:2) StartedCounter (position 46:7 46:21)
+    (function (position 49:5 52:6) init (position 49:14 49:18) (
+      (variable (position 49:19 49:28) count (position 49:23 49:28) (type
+        (value-type (position 49:19 49:22) int)))) (
+      (return-type-desc (position <built-in>)
+        (value-type (position <built-in>) null)))
+      (block-function-body (position 49:30 52:6)
+        (assignment (position 50:9 50:24)
+          (field-based-access (position 50:9 50:18) next (position 50:14 50:18)
+            (simple-var-ref (position 50:9 50:13) self (position 50:9 50:13)))
+          (literal (position 50:21 50:23) <nil>))
+        (assignment (position 51:9 51:28)
+          (field-based-access (position 51:9 51:19) count (position 51:14 51:19)
+            (simple-var-ref (position 51:9 51:13) self (position 51:9 51:13)))
+          (simple-var-ref (position 51:22 51:27) count (position 51:22 51:27))))))
+  (type-definition (position 55:1 58:4) Tree (position 55:6 55:10)
+    (record-type (position 55:11 58:3)
+      (field (position 56:5 56:22) left
+        (union-type (position 56:5 56:11)
+          (user-defined-type (position 56:5 56:10) Alias (position 56:5 56:10))
+          (value-type (position 56:10 56:11) null))
+        (literal (position 56:19 56:21) <nil>))
+      (field (position 57:5 57:14) size
+        (value-type (position 57:5 57:8) int))))
+  (type-definition (position 60:1 60:17) Alias (position 60:6 60:11)
+    (user-defined-type (position 60:12 60:16) Tree (position 60:12 60:16)))
+  (function (position 62:1 62:53) size (position 62:10 62:14) (
+    (variable (position 62:15 62:26) tree (position 62:22 62:26) (type
+      (user-defined-type (position 62:16 62:21) Alias (position 62:16 62:21))))) (
+    (return-type-desc (position 62:36 62:39)
+      (value-type (position 62:36 62:39) int)))
+    (expr-function-body (position 62:40 62:53)
+      (field-based-access (position 62:43 62:52) size (position 62:48 62:52)
+        (simple-var-ref (position 62:43 62:47) tree (position 62:43 62:47)))))
+  (function (position 64:1 67:2) depth (position 64:10 64:15) (
+    (variable (position 64:16 64:26) node (position 64:22 64:26) (type
+      (user-defined-type (position 64:17 64:21) Node (position 64:17 64:21))))) (
+    (return-type-desc (position 64:36 64:39)
+      (value-type (position 64:36 64:39) int)))
+    (block-function-body (position 64:40 67:2)
+      (var-def (position 65:5 65:28)
+        (variable (position 65:5 65:28) next (position 65:11 65:15) (type
+          (union-type (position 65:5 65:10)
+            (user-defined-type (position 65:5 65:9) Node (position 65:5 65:9))
+            (value-type (position 65:9 65:10) null))) (expr
+          (field-based-access (position 65:18 65:27) next (position 65:23 65:27)
+            (simple-var-ref (position 65:18 65:22) node (position 65:18 65:22))))))
+      (return (position 66:5 66:45)
+        (ternary-expr (position 66:12 66:44)
+          (type-test-expr is (position 66:12 66:22)
+            (simple-var-ref (position 66:12 66:16) next (position 66:12 66:16))
+            (value-type (position 66:20 66:22) null))
+          (literal (position 66:25 66:26) 1)
+          (binary-expr (position 66:29 66:44) +
+            (literal (position 66:29 66:30) 1)
+            (invocation (position 66:33 66:44) depth (position 66:33 66:38) (
+              (simple-var-ref (position 66:39 66:43) next (position 66:39 66:43)))))))))
+  (function (position 69:1 69:71) labels (position 69:10 69:16) (
+    (variable (position 69:17 69:27) node (position 69:23 69:27) (type
+      (user-defined-type (position 69:18 69:22) Node (position 69:18 69:22))))) (
+    (return-type-desc (position 69:37 69:43)
+      (value-type (position 69:37 69:43) string)))
+    (expr-function-body (position 69:44 69:71)
+      (nil-conditional-expr (position 69:47 69:70)
+        (index-based-access (position 69:47 69:60)
+          (simple-var-ref (position 69:47 69:51) node (position 69:47 69:51))
+          (literal (position 69:52 69:59) label))
+        (literal (position 69:64 69:70) none))))
+  (function (position 71:1 81:2) main (position 71:17 71:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 71:24 81:2)
+      (expression-stmt (position 72:5 72:53)
+        (invocation (position 72:5 72:52) io (position 72:5 72:7) println (position 72:8 72:15) (
+          (invocation (position 72:16 72:51) depth (position 72:16 72:21) (
+            (named-arg (position 72:22 72:31) value (position 72:22 72:27)
+              (literal (position 72:30 72:31) 4))
+            (named-arg (position 72:33 72:50) next (position 72:33 72:37)
+              (mapping-constructor-expr (position 72:40 72:50)
+                (key-value (position 72:41 72:49)
+                  (key (position 72:41 72:45)
+                    (literal (position 72:41 72:45) next))
+                  (mapping-constructor-expr (position 72:47 72:49))))))))))
+      (var-def (position 73:5 73:38)
+        (variable (position 73:5 73:38) node (position 73:10 73:14) (type
+          (user-defined-type (position 73:5 73:9) Node (position 73:5 73:9))) (expr
+          (mapping-constructor-expr (position 73:17 73:37)
+            (key-value (position 73:18 73:26)
+              (key (position 73:18 73:23)
+                (literal (position 73:18 73:23) value))
+              (literal (position 73:25 73:26) 2))
+            (key-value (position 73:28 73:36)
+              (key (position 73:28 73:32)
+                (literal (position 73:28 73:32) next))
+              (mapping-constructor-expr (position 73:34 73:36)))))))
+      (expression-stmt (position 74:5 74:29)
+        (invocation (position 74:5 74:28) io (position 74:5 74:7) println (position 74:8 74:15) (
+          (invocation (position 74:16 74:27) depth (position 74:16 74:21) (
+            (simple-var-ref (position 74:22 74:26) node (position 74:22 74:26)))))))
+      (expression-stmt (position 75:5 75:37)
+        (invocation (position 75:5 75:36) io (position 75:5 75:7) println (position 75:8 75:15) (
+          (invocation (position 75:16 75:35) labels (position 75:16 75:22) (
+            (named-arg (position 75:23 75:34) label (position 75:23 75:28)
+              (literal (position 75:31 75:34) a)))))))
+      (var-def (position 76:5 76:37)
+        (variable (position 76:5 76:37) handler (position 76:13 76:20) (type
+          (user-defined-type (position 76:5 76:12) Handler (position 76:5 76:12))) (expr
+          (new (position 76:23 76:36)
+            (user-defined-type (position 76:27 76:34) Printer (position 76:27 76:34)) ()))))
+      (expression-stmt (position 77:5 77:39)
+        (invocation (position 77:5 77:38) io (position 77:5 77:7) println (position 77:8 77:15) (
+          (invocation (position 77:16 77:37) serve (position 77:24 77:29) expr:
+            (simple-var-ref (position 77:16 77:23) handler (position 77:16 77:23)) (
+            (named-arg (position 77:30 77:36) id (position 77:30 77:32)
+              (literal (position 77:35 77:36) 3)))))))
+      (expression-stmt (position 78:5 78:57)
+        (invocation (position 78:5 78:56) io (position 78:5 78:7) println (position 78:8 78:15) (
+          (invocation (position 78:16 78:55) serve (position 78:30 78:35) expr:
+            (new (position 78:16 78:29)
+              (user-defined-type (position 78:20 78:27) Printer (position 78:20 78:27)) ()) (
+            (named-arg (position 78:36 78:42) id (position 78:36 78:38)
+              (literal (position 78:41 78:42) 4))
+            (named-arg (position 78:44 78:54) user (position 78:44 78:48)
+              (literal (position 78:51 78:54) v)))))))
+      (expression-stmt (position 79:5 79:32)
+        (invocation (position 79:5 79:31) io (position 79:5 79:7) println (position 79:8 79:15) (
+          (invocation (position 79:16 79:30) size (position 79:16 79:20) (
+            (named-arg (position 79:21 79:29) size (position 79:21 79:25)
+              (literal (position 79:28 79:29) 5)))))))
+      (expression-stmt (position 80:5 80:45)
+        (invocation (position 80:5 80:44) io (position 80:5 80:7) println (position 80:8 80:15) (
+          (field-based-access (position 80:16 80:43) count (position 80:38 80:43)
+            (new (position 80:16 80:37)
+              (user-defined-type (position 80:20 80:34) StartedCounter (position 80:20 80:34)) (
+              (literal (position 80:35 80:36) 6))))))))))

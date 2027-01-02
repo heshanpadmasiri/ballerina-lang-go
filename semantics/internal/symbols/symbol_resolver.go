@@ -2835,6 +2835,8 @@ func resolveExpr(r symbolResolver, expr ast.BLangActionOrExpression) bool {
 		return resolveOptionalExpr(r, n.Expression) && ok
 	case *ast.BLangXMLStepExpression:
 		return resolveXMLStepExpression(r, n)
+	case *ast.BLangRestArg:
+		return resolveOptionalExpr(r, n.Expr)
 	case *ast.BLangNamedArgsExpression:
 		return resolveOptionalExpr(r, n.Expr)
 	case *ast.BLangNewExpression:

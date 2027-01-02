@@ -1,0 +1,255 @@
+module $anon.. v 0.0.0;
+class Printer {
+
+  init() -> nil{
+    bb0 {
+      return;
+    }
+  }
+
+  serve({| id: int, next: nil|object { function serve(...) returns string }, user: string, never... |}) -> string{
+    bb0 {
+      %4 = ConstantLoad id
+      %3 = request[%4];
+      %6 = ConstantLoad user
+      %5 = request[%6];
+      %7 = evalTemplate[string]("", %3, " ", %5, "")
+      %0 = %7;
+      return;
+    }
+  }
+}
+class StartedCounter {
+
+  init(int) -> nil{
+    bb0 {
+      %3 = ConstantLoad <nil>
+      %4 = ConstantLoad next
+      self[%4] = %3;
+      %5 = ConstantLoad count
+      self[%5] = count;
+      return;
+    }
+  }
+}
+size({| left: nil|..., size: int, never... |}) -> int{
+  bb0 {
+    %3 = ConstantLoad size
+    %2 = tree[%3];
+    %0 = %2;
+    return;
+  }
+}
+depth({| excluded: never, next: nil|..., value: int, string... |}) -> int{
+  bb0 {
+    %3 = ConstantLoad next
+    %2 = node[%3];
+    next = %2;
+    %6 = next is nil
+    %6 ? bb1 : bb2;
+  }
+  bb1 {
+    %7 = ConstantLoad 1
+    %5 = %7;
+    GOTO bb3;
+  }
+  bb2 {
+    %9 = ConstantLoad 1
+    %10 = %9;
+    %11 = invoke-direct $anon/.:depth(next) -> bb4;
+  }
+  bb3 {
+    %0 = %5;
+    return;
+  }
+  bb4 {
+    %12 = %11;
+    %8 = + %10 %12;
+    %5 = %8;
+    GOTO bb3;
+  }
+}
+labels({| excluded: never, next: nil|..., value: int, string... |}) -> string{
+  bb0 {
+    %4 = ConstantLoad label
+    %3 = node[%4];
+    %5 = %3 is nil
+    %5 ? bb1 : bb2;
+  }
+  bb1 {
+    %6 = ConstantLoad none
+    %2 = %6;
+    GOTO bb3;
+  }
+  bb2 {
+    %2 = %3;
+    GOTO bb3;
+  }
+  bb3 {
+    %0 = %2;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad value
+    %2 = ConstantLoad 4
+    %3 = ConstantLoad next
+    %4 = ConstantLoad next
+    %5 = newMap {| excluded: never, next: nil|{| excluded: never, next: nil|..., value: int, string... |}, value: int, string... |}{} defaults{value=$anon/.:$default$0, next=$anon/.:$default$1}
+    %6 = newMap {| excluded: never, next: nil|{| excluded: never, next: nil|..., value: int, string... |}, value: int, string... |}{%4=%5} defaults{value=$anon/.:$default$0, next=$anon/.:$default$1}
+    %7 = newMap {| excluded: never, next: nil|{| excluded: never, next: nil|..., value: int, string... |}, value: int, string... |}{%1=%2, %3=%6} defaults{value=$anon/.:$default$0, next=$anon/.:$default$1}
+    %8 = invoke-direct $anon/.:depth(%7) -> bb1;
+  }
+  bb1 {
+    %9 = %8;
+    %10 = invoke-direct ballerina/io:println(%9) -> bb2;
+  }
+  bb2 {
+    %11 = ConstantLoad value
+    %12 = ConstantLoad 2
+    %13 = ConstantLoad next
+    %14 = newMap {| excluded: never, next: nil|{| excluded: never, next: nil|..., value: int, string... |}, value: int, string... |}{} defaults{value=$anon/.:$default$0, next=$anon/.:$default$1}
+    %15 = newMap {| excluded: never, next: nil|{| excluded: never, next: nil|..., value: int, string... |}, value: int, string... |}{%11=%12, %13=%14} defaults{value=$anon/.:$default$0, next=$anon/.:$default$1}
+    node = %15;
+    %17 = invoke-direct $anon/.:depth(node) -> bb3;
+  }
+  bb3 {
+    %18 = %17;
+    %19 = invoke-direct ballerina/io:println(%18) -> bb4;
+  }
+  bb4 {
+    %20 = ConstantLoad label
+    %21 = ConstantLoad a
+    %22 = newMap {| excluded: never, next: nil|{| excluded: never, next: nil|..., value: int, string... |}, value: int, string... |}{%20=%21} defaults{value=$anon/.:$default$0, next=$anon/.:$default$1}
+    %23 = invoke-direct $anon/.:labels(%22) -> bb5;
+  }
+  bb5 {
+    %24 = invoke-direct ballerina/io:println(%23) -> bb6;
+  }
+  bb6 {
+    %25 = newObject $anon/.:Printer
+    %26 = invoke-direct $anon/.:Printer.init(%25) -> bb7;
+  }
+  bb7 {
+    %28 = %26 is nil
+    %28 ? bb8 : bb9;
+  }
+  bb8 {
+    %27 = %25;
+    GOTO bb10;
+  }
+  bb9 {
+    %27 = %26;
+    GOTO bb10;
+  }
+  bb10 {
+    handler = %27;
+    %30 = ConstantLoad id
+    %31 = ConstantLoad 3
+    %32 = newMap {| id: int, next: nil|object { function serve({| id: int, next: nil|..., user: string, never... |}) returns string }, user: string, never... |}{%30=%31} defaults{next=$anon/.:$default$2, user=$anon/.:$default$3}
+    %33 = invoke-indirect handler.serve(%32) -> bb11;
+  }
+  bb11 {
+    %34 = invoke-direct ballerina/io:println(%33) -> bb12;
+  }
+  bb12 {
+    %35 = newObject $anon/.:Printer
+    %36 = invoke-direct $anon/.:Printer.init(%35) -> bb13;
+  }
+  bb13 {
+    %38 = %36 is nil
+    %38 ? bb14 : bb15;
+  }
+  bb14 {
+    %37 = %35;
+    GOTO bb16;
+  }
+  bb15 {
+    %37 = %36;
+    GOTO bb16;
+  }
+  bb16 {
+    %39 = ConstantLoad id
+    %40 = ConstantLoad 4
+    %41 = ConstantLoad user
+    %42 = ConstantLoad v
+    %43 = newMap {| id: int, next: nil|object { function serve({| id: int, next: nil|..., user: string, never... |}) returns string }, user: string, never... |}{%39=%40, %41=%42} defaults{next=$anon/.:$default$2, user=$anon/.:$default$3}
+    %44 = invoke-indirect %37.serve(%43) -> bb17;
+  }
+  bb17 {
+    %45 = invoke-direct ballerina/io:println(%44) -> bb18;
+  }
+  bb18 {
+    %46 = ConstantLoad size
+    %47 = ConstantLoad 5
+    %48 = newMap {| left: nil|{| left: nil|..., size: int, never... |}, size: int, never... |}{%46=%47} defaults{left=$anon/.:$default$4}
+    %49 = invoke-direct $anon/.:size(%48) -> bb19;
+  }
+  bb19 {
+    %50 = %49;
+    %51 = invoke-direct ballerina/io:println(%50) -> bb20;
+  }
+  bb20 {
+    %53 = ConstantLoad count
+    %54 = newObject $anon/.:StartedCounter
+    %55 = ConstantLoad 6
+    %56 = %55;
+    %57 = invoke-direct $anon/.:StartedCounter.init(%54,%56) -> bb21;
+  }
+  bb21 {
+    %59 = %57 is nil
+    %59 ? bb22 : bb23;
+  }
+  bb22 {
+    %58 = %54;
+    GOTO bb24;
+  }
+  bb23 {
+    %58 = %57;
+    GOTO bb24;
+  }
+  bb24 {
+    %52 = %58[%53];
+    %60 = %52;
+    %61 = invoke-direct ballerina/io:println(%60) -> bb25;
+  }
+  bb25 {
+    return;
+  }
+}
+$default$0() -> int{
+  bb0 {
+    %1 = ConstantLoad 1
+    %0 = %1;
+    return;
+  }
+}
+$default$1() -> nil|{| excluded: never, next: nil|..., value: int, string... |}{
+  bb0 {
+    %1 = ConstantLoad <nil>
+    %0 = %1;
+    return;
+  }
+}
+$default$2() -> nil|object { function serve({| id: int, next: nil|..., user: string, never... |}) returns string }{
+  bb0 {
+    %1 = ConstantLoad <nil>
+    %0 = %1;
+    return;
+  }
+}
+$default$3() -> string{
+  bb0 {
+    %1 = ConstantLoad u
+    %0 = %1;
+    return;
+  }
+}
+$default$4() -> nil|{| left: nil|..., size: int, never... |}{
+  bb0 {
+    %1 = ConstantLoad <nil>
+    %0 = %1;
+    return;
+  }
+}

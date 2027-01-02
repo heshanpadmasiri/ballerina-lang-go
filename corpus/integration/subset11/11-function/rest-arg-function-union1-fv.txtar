@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+fatal[UNIMPLEMENTED_ERROR]: rest argument is not supported when the called value does not have a single function type
+  --> rest-arg-function-union1-fv.bal:23:69
+   |
+23 | function call(Unary|Describe f, [int] args) returns int|string => f(...args); // @error the called value has several function types
+   |                                                                     ^^^^^^^
