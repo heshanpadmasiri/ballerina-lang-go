@@ -1,0 +1,35 @@
+(main
+  (bb0 () (bb1 bb2)
+    (var-def (position 25:5 25:41)
+      (variable (position 25:5 25:41) response (position 25:14 25:22) (type
+        (user-defined-type (position 25:5 25:13) Response (position 25:5 25:13))) (expr
+        (mapping-constructor-expr (position 25:25 25:40)
+          (key-value (position 25:26 25:39)
+            (key (position 25:26 25:32)
+              (literal (position 25:26 25:32) active))
+            (literal (position 25:34 25:39) false))))))
+    (var-def (position 26:5 26:26)
+      (variable (position 26:5 26:26) key (position 26:12 26:15) (type
+        (value-type (position 26:5 26:11) string)) (expr
+        (literal (position 26:18 26:25) extra))))
+    (var-def (position 27:5 27:20)
+      (variable (position 27:5 27:20) value (position 27:10 27:15) (type
+        (builtin-ref-type (position 27:5 27:9) json)) (expr
+        (literal (position 27:18 27:19) 1))))
+    (binary-expr (position 28:8 28:23) !=
+      (simple-var-ref (position 28:8 28:11) key (position 28:8 28:11))
+      (literal (position 28:15 28:23) active))
+  )
+  (bb1 (bb0) (bb2)
+    (assignment (position 29:9 29:31)
+      (index-based-access (position 29:9 29:22)
+        (simple-var-ref (position 29:9 29:17) response (position 29:9 29:17))
+        (simple-var-ref (position 29:18 29:21) key (position 29:18 29:21)))
+      (simple-var-ref (position 29:25 29:30) value (position 29:25 29:30)))
+  )
+  (bb2 (bb1 bb0) ()
+    (expression-stmt (position 31:5 31:26)
+      (invocation (position 31:5 31:25) io (position 31:5 31:7) println (position 31:8 31:15) (
+        (simple-var-ref (position 31:16 31:24) response (position 31:16 31:24)))))
+  )
+)

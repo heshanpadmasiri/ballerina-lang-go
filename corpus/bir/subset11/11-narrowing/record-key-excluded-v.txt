@@ -1,0 +1,30 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad active
+    %2 = ConstantLoad false
+    %3 = newMap {| active: boolean, scope: string, anydata... |}{%1=%2}
+    response = %3;
+    %5 = ConstantLoad extra
+    key = %5;
+    %7 = ConstantLoad 1
+    value = %7;
+    %10 = ConstantLoad active
+    %9 = != key %10;
+    %9 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 0
+    (1, response)[(1, key)] = (1, value);
+    PopScopeFrame
+    GOTO bb2;
+  }
+  bb2 {
+    PushScopeFrame 1
+    %0 = println((1, response)) -> bb3;
+  }
+  bb3 {
+    PopScopeFrame
+    return;
+  }
+}

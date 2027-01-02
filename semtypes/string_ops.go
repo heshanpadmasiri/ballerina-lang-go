@@ -16,6 +16,11 @@
 
 package semtypes
 
+import (
+	"slices"
+	"unicode/utf8"
+)
+
 type stringOps struct {
 }
 
@@ -75,64 +80,29 @@ func (s *stringOps) IsEmpty(cx Context, t subtypeData) bool {
 	return notIsEmpty(cx, t)
 }
 
+func stringSubtypeContains(subtype stringSubtype, value string) bool {
+	var values []enumerableType[string]
+	var allowed bool
+	if utf8.RuneCountInString(value) == 1 {
+		values, allowed = subtype.GetChar().Values(), subtype.GetChar().Allowed()
+	} else {
+		values, allowed = subtype.GetNonChar().Values(), subtype.GetNonChar().Allowed()
+	}
+	listed := slices.ContainsFunc(values, func(each enumerableType[string]) bool { return each.Value() == value })
+	return listed == allowed
+}
+
+// getStringSubtypeListCoverage returns which of values belong to subtype, and whether subtype has no other string. A
+// subtype that excludes strings rather than listing them always has other strings.
 func getStringSubtypeListCoverage(subtype stringSubtype, values []string) stringSubtypeListCoverage {
 	var indices []int
+	for i, value := range values {
+		if stringSubtypeContains(subtype, value) {
+			indices = append(indices, i)
+		}
+	}
 	ch := subtype.GetChar()
 	nonChar := subtype.GetNonChar()
-	stringConsts := 0
-	if ch.Allowed() {
-		stringListIntersect(values, toStringArray(ch.Values()), &indices)
-		stringConsts = len(ch.Values())
-	} else if len(ch.Values()) == 0 {
-		for i := range values {
-			if len(values[i]) == 1 {
-				indices = append(indices, i)
-			}
-		}
-	}
-	if nonChar.Allowed() {
-		stringListIntersect(values, toStringArray(nonChar.Values()), &indices)
-		stringConsts += len(nonChar.Values())
-	} else if len(nonChar.Values()) == 0 {
-		for i := range values {
-			if len(values[i]) != 1 {
-				indices = append(indices, i)
-			}
-		}
-	}
-	return stringSubtypeListCoverageFrom(stringConsts == len(indices), indices)
-}
-
-func toStringArray(ar []enumerableType[string]) []string {
-	strings := make([]string, len(ar))
-	for i, value := range ar {
-		strings[i] = value.Value()
-	}
-	return strings
-}
-
-func stringListIntersect(values []string, target []string, indices *[]int) {
-	i1 := 0
-	i2 := 0
-	len1 := len(values)
-	len2 := len(target)
-	for {
-		if i1 >= len1 || i2 >= len2 {
-			break
-		} else {
-			comp := compareEnumerable(enumerableStringFrom(values[i1]), enumerableStringFrom(target[i2]))
-			switch comp {
-			case eq:
-				*indices = append(*indices, i1)
-				i1 = i1 + 1
-				i2 = i2 + 1
-			case lt:
-				i1 = i1 + 1
-			case gt:
-				i2 = i2 + 1
-			default:
-				panic("Invalid comparison value!")
-			}
-		}
-	}
+	isFinite := ch.Allowed() && nonChar.Allowed()
+	return stringSubtypeListCoverageFrom(isFinite && len(ch.Values())+len(nonChar.Values()) == len(indices), indices)
 }
