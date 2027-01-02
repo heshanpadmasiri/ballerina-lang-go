@@ -1,0 +1,92 @@
+module $anon.. v 0.0.0;
+text(string) -> string{
+  bb0 {
+    %0 = s;
+    return;
+  }
+}
+valueOf({| string... |}) -> string{
+  bb0 {
+    %2 = ConstantLoad c
+    %3 = get(m,%2) -> bb1;
+  }
+  bb1 {
+    %0 = %3;
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad x
+    %2 = ConstantLoad q
+    %3 = newMap {| x: string, never... |}{%1=%2}
+    %4 = toString(%3) -> bb1;
+  }
+  bb1 {
+    %5 = evalTemplate[string]("a", %4, "b")
+    a = %5;
+    %7 = println(a) -> bb2;
+  }
+  bb2 {
+    %9 = ConstantLoad x
+    %10 = ConstantLoad x
+    %12 = ConstantLoad y
+    %13 = ConstantLoad y
+    %14 = ConstantLoad 3
+    %15 = newMap {| y: string, never... |}{%13=%14}
+    %11 = %15[%12];
+    %16 = evalTemplate[string]("2", %11, "4")
+    %17 = newMap {| x: string, never... |}{%10=%16}
+    %8 = %17[%9];
+    %18 = evalTemplate[string]("1", %8, "5")
+    b = %18;
+    %20 = println(b) -> bb3;
+  }
+  bb3 {
+    %21 = fp $anon/.:$anonFunc$_0
+    c = %21;
+    %23 = c() -> bb4;
+  }
+  bb4 {
+    %24 = println(%23) -> bb5;
+  }
+  bb5 {
+    %25 = ConstantLoad 1
+    %26 = ConstantLoad 2
+    %27 = ConstantLoad 2
+    %28 = newArray [int...][%27]{%25, %26}
+    d = %28;
+    %30 = ConstantLoad 3
+    %32 = ConstantLoad x
+    %33 = ConstantLoad x
+    %34 = ConstantLoad ]
+    %35 = newMap {| x: string, never... |}{%33=%34}
+    %31 = %35[%32];
+    %36 = evalTemplate[string]("", %31, "")
+    %37 = length(%36) -> bb6;
+  }
+  bb6 {
+    d[%37] = %30;
+    %38 = println(d) -> bb7;
+  }
+  bb7 {
+    return;
+  }
+}
+$anonFunc$_0() -> string{
+  bb0 {
+    %1 = ConstantLoad c
+    %2 = ConstantLoad }
+    %3 = newMap {| string... |}{%1=%2}
+    %4 = valueOf(%3) -> bb1;
+  }
+  bb1 {
+    %5 = evalTemplate[string]("{", %4, "")
+    %6 = text(%5) -> bb2;
+  }
+  bb2 {
+    %7 = evalTemplate[string]("", %6, "")
+    %0 = %7;
+    return;
+  }
+}

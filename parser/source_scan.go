@@ -132,10 +132,7 @@ func scanBracket(src string, pos int, stopInBlock bool) (bracketGroup, bool) {
 				typeParameters--
 			}
 		default:
-			next, open := skipOpaque(src, pos)
-			depth += open
-			braces += open
-			pos = next
+			pos = skipOpaque(src, pos)
 			continue
 		}
 		pos++
@@ -159,27 +156,27 @@ func isAssignmentSign(src string, pos int) bool {
 }
 
 // skipOpaque returns the offset after what starts at pos and has no brackets that count: a string, a comment, a
-// template, a natural expression, an escape in an identifier, or a single character. For open see skipTemplate.
-func skipOpaque(src string, pos int) (next int, open int) {
+// template, a natural expression, an escape in an identifier, or a single character.
+func skipOpaque(src string, pos int) int {
 	switch src[pos] {
 	case doubleQuote:
-		return skipString(src, pos), 0
+		return skipString(src, pos)
 	case backtick:
 		return skipTemplate(src, pos+1)
 	case slash:
 		if byteAt(src, pos+1) == slash {
-			return lineEnd(src, pos), 0
+			return lineEnd(src, pos)
 		}
 	case hash:
-		return lineEnd(src, pos), 0
+		return lineEnd(src, pos)
 	case backslash:
-		return skipEscape(src, pos), 0
+		return skipEscape(src, pos)
 	case 'n':
 		if isNaturalExpression(src, pos) {
-			return skipNatural(src, pos), 0
+			return skipNatural(src, pos)
 		}
 	}
-	return pos + 1, 0
+	return pos + 1
 }
 
 // isNaturalExpression tells if the `n` at pos starts the word natural that is not the name of a function, a method
@@ -277,7 +274,7 @@ func skipPrompt(src string, pos int) int {
 		case src[pos] == closeBrace:
 			return pos + 1
 		case src[pos] == dollar && byteAt(src, pos+1) == openBrace:
-			pos, _ = skipInterpolation(src, pos+2)
+			pos = skipInterpolation(src, pos+2)
 		case src[pos] == backslash:
 			pos = min(pos+2, len(src))
 		default:
@@ -287,29 +284,23 @@ func skipPrompt(src string, pos int) int {
 	return pos
 }
 
-// skipTemplate returns the offset after the template whose text starts at pos. If the lexer ends the template too
-// early, open is how many braces are open there: it takes a backtick in braces in an interpolation for the end of all
-// templates around it.
-func skipTemplate(src string, pos int) (next int, open int) {
+// skipTemplate returns the offset after the template whose text starts at pos.
+func skipTemplate(src string, pos int) int {
 	for pos < len(src) {
 		switch {
 		case src[pos] == backtick:
-			return pos + 1, 0
+			return pos + 1
 		case src[pos] == dollar && byteAt(src, pos+1) == openBrace:
-			pos, open = skipInterpolation(src, pos+2)
-			if open > 0 {
-				return pos, open
-			}
+			pos = skipInterpolation(src, pos+2)
 		default:
 			pos++
 		}
 	}
-	return pos, 0
+	return pos
 }
 
-// skipInterpolation returns the offset after the `}` of the interpolation whose expression starts at pos. For open see
-// skipTemplate.
-func skipInterpolation(src string, pos int) (next int, open int) {
+// skipInterpolation returns the offset after the `}` of the interpolation whose expression starts at pos.
+func skipInterpolation(src string, pos int) int {
 	braces := 0
 	for pos < len(src) {
 		switch src[pos] {
@@ -319,22 +310,14 @@ func skipInterpolation(src string, pos int) (next int, open int) {
 		case closeBrace:
 			pos++
 			if braces == 0 {
-				return pos, 0
+				return pos
 			}
 			braces--
-		case backtick:
-			if braces > 0 {
-				return pos + 1, braces + 1
-			}
-			fallthrough
 		default:
-			pos, open = skipOpaque(src, pos)
-			if open > 0 {
-				return pos, open + braces + 1
-			}
+			pos = skipOpaque(src, pos)
 		}
 	}
-	return pos, 0
+	return pos
 }
 
 // skipString returns the offset after the string literal at pos. A literal without an end stops at the line end.
@@ -501,8 +484,7 @@ func sourceTokenAt(src string, pos int) (kind sourceToken, next int) {
 		if src[pos] == '0' && (second == 'x' || second == 'X') && byteAt(src, next) == dot && isHexDigit(rune(byteAt(src, next+1))) {
 			next = nameEnd(src, next+1) // `0x1.Ap1`
 		}
-		literalEnd, _ := skipOpaque(src, pos)
-		return sourceOther, max(next, literalEnd)
+		return sourceOther, max(next, skipOpaque(src, pos))
 	}
 	switch kind := keywordKind(src[pos:next]); {
 	case kind == cst.IDENTIFIER_TOKEN, canBeName(kind):

@@ -16,7 +16,7 @@
 // under the License.
 
 function f() {
-    string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
+    string s = string `a${ { x: re `q` }.toString() }b`; // @error
     int y = 1;
 }
 -- ast --
@@ -26,8 +26,8 @@ function f() {
     (return-type-desc (position <built-in>)
       (value-type (position <built-in>) null)))
     (block-function-body (position 17:14 21:1)
-      (var-def (position 18:1 18:56)
-        (variable (position 18:1 18:56) s (position 18:12 18:14) (type
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) s (position 18:12 18:14) (type
           (value-type (position 18:1 18:12) string)) (expr
           (string-template-literal (position 18:16 18:56)
             (template-string "a")
@@ -37,45 +37,21 @@ function f() {
                   (key (position 18:30 18:31)
                     (literal (position 18:30 18:31) x))
                   (bad-expr-or-action template (position 18:33 18:40) (tokens ("re" 18:33 18:35) ("`" 18:36 18:37) ("`" 18:38 18:39))))) ())
-            (template-string "b"))))))))
+            (template-string "b")))))
+      (var-def (position 19:1 20:1)
+        (variable (position 19:1 20:1) y (position 19:9 19:11) (type
+          (value-type (position 19:1 19:9) int)) (expr
+          (literal (position 19:13 19:14) 1)))))))
 -- stderr --
-error[SYNTAX_ERROR]: invalid token
-  --> regexp-template-in-braced-content-e.bal:18:56
-   |
-18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
-   |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-19 |     int y = 1;
-   |     ^^^^^^^^^^
-20 | }
-   | ^
-21 | 
-   |
-
-error[SYNTAX_ERROR]: missing semicolon token
-  --> regexp-template-in-braced-content-e.bal:18:56
-   |
-18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
-   |
-
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
   --> regexp-template-in-braced-content-e.bal:18:33
    |
-18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
+18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error
    |                                 ^^
 
 fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
   --> regexp-template-in-braced-content-e.bal:18:33
    |
-18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error a template in braced content ends the enclosing template (separate lexer defect)
+18 |     string s = string `a${ { x: re `q` }.toString() }b`; // @error
    |                                 ^^^^^^^
 -- trace --
-18:56 "; // @error a template in brac"... at EXPRESSION_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
-  1 matched, 1 removed: SEMICOLON
-  0 matched: 10 others
-  => insert SEMICOLON
-18:56 "; // @error a template in brac"... at STATEMENT in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
-  2 matched, 1 removed: CLOSE_BRACE
-  0 matched: 22 others
-  => remove for CLOSE_BRACE (without inserting CLOSE_BRACE first)
-21:1 end of file at CLOSE_BRACE in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
-  => insert CLOSE_BRACE (not searched)

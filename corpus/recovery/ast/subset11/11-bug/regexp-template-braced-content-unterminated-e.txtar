@@ -18,17 +18,20 @@
 function f() {
     string:RegExp r = re `a${ {`; // @error
 }
+
+// A backtick after an unclosed brace starts a template, which ends here: ` } }`;
+}
 -- ast --
 (compilation-unit (position 1:1 1:1)
 (package-id $anon . 0.0.0)
-  (function (position 1:1 20:1) f (position 17:10 17:11) () (
+  (function (position 1:1 23:1) f (position 17:10 17:11) () (
     (return-type-desc (position <built-in>)
       (value-type (position <built-in>) null)))
-    (block-function-body (position 17:14 20:1)
-      (var-def (position 18:1 19:1)
-        (variable (position 18:1 19:1) r (position 18:19 18:21) (type
+    (block-function-body (position 17:14 23:1)
+      (var-def (position 18:1 22:1)
+        (variable (position 18:1 22:1) r (position 18:19 18:21) (type
           (user-defined-type (position 18:1 18:19) string (position 18:1 18:11) RegExp (position 18:12 18:19))) (expr
-          (bad-expr-or-action template (position 18:23 18:33) (tokens ("re" 18:23 18:25) ("`" 18:26 18:27) ("${" 18:28 18:30) ("{" 18:31 18:32) ("`" 18:32 18:33)))))))))
+          (bad-expr-or-action template (position 18:23 21:81) (tokens ("re" 18:23 18:25) ("`" 18:26 18:27) ("${" 18:28 18:30) ("{" 18:31 18:32) ("`" 18:32 18:33) ("`" 21:75 21:76) ("}" 21:77 21:78) ("}" 21:79 21:80) ("`" 21:80 21:81)))))))))
 -- stderr --
 fatal[UNIMPLEMENTED_ERROR]: Regexp parser not implemented
   --> regexp-template-braced-content-unterminated-e.bal:18:23
@@ -40,14 +43,15 @@ fatal[UNIMPLEMENTED_ERROR]: unsupported template expression kind
   --> regexp-template-braced-content-unterminated-e.bal:18:23
    |
 18 |     string:RegExp r = re `a${ {`; // @error
-   |                       ^^^^^^^^^^
+   |                       ^^^^^^^^^^^^^^^^^^^^^
+19 | }
+   | ^
+20 | 
+   | 
+21 | // A backtick after an unclosed brace starts a template, which ends here: ` } }`;
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 -- trace --
 18:32 "`" at FIRST_MAPPING_FIELD in MAPPING_CONSTRUCTOR < INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK
-  2 matched: CLOSE_BRACE
-  1 matched: MAPPING_FIELD
-  => insert CLOSE_BRACE
-18:32 "`" at EXPRESSION_RHS in INTERPOLATION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  3 matched: CLOSE_BRACE
-  2 matched: XML_NAVIGATE_EXPR
-  1 matched: 9 others
-  => insert CLOSE_BRACE
+  2 matched, 1 removed: MAPPING_FIELD
+  1 matched: CLOSE_BRACE
+  => insert ELLIPSIS for MAPPING_FIELD
