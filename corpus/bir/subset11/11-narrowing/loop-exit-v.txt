@@ -1,0 +1,106 @@
+module $anon.. v 0.0.0;
+firstString(int|string) -> string{
+  bb0 {
+    x = first;
+    GOTO bb1;
+  }
+  bb1 {
+    %3 = x is int
+    %3 ? bb2 : bb3;
+  }
+  bb2 {
+    PushScopeFrame 8
+    %2 = ConstantLoad 2
+    %3 = %2;
+    %1 = > (1, x) %3;
+    %1 ? bb4 : bb5;
+  }
+  bb3 {
+    s = x;
+    %0 = s;
+    return;
+  }
+  bb4 {
+    %4 = ConstantLoad done
+    %0 = %4;
+    GOTO bb6;
+  }
+  bb5 {
+    %6 = ConstantLoad 1
+    %7 = %6;
+    %5 = + (1, x) %7;
+    %0 = %5;
+    GOTO bb6;
+  }
+  bb6 {
+    (1, x) = %0;
+    PopScopeFrame
+    GOTO bb1;
+  }
+}
+afterBreak(int|string) -> int|string{
+  bb0 {
+    x = first;
+    GOTO bb1;
+  }
+  bb1 {
+    %3 = x is int
+    %3 ? bb2 : bb3;
+  }
+  bb2 {
+    PushScopeFrame 3
+    %1 = ConstantLoad 2
+    %2 = %1;
+    %0 = == (1, x) %2;
+    %0 ? bb4 : bb5;
+  }
+  bb3 {
+    s = x;
+    %0 = s;
+    return;
+  }
+  bb4 {
+    PushScopeFrame 0
+    PopScopeFrame
+    PopScopeFrame
+    GOTO bb3;
+  }
+  bb5 {
+    PushScopeFrame 3
+    %1 = ConstantLoad 1
+    %2 = %1;
+    %0 = + (2, x) %2;
+    (2, x) = %0;
+    PopScopeFrame
+    PopScopeFrame
+    GOTO bb1;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 0
+    %2 = %1;
+    %3 = firstString(%2) -> bb1;
+  }
+  bb1 {
+    %4 = println(%3) -> bb2;
+  }
+  bb2 {
+    %5 = ConstantLoad a
+    %6 = firstString(%5) -> bb3;
+  }
+  bb3 {
+    %7 = println(%6) -> bb4;
+  }
+  bb4 {
+    %8 = ConstantLoad 0
+    %9 = %8;
+    %10 = afterBreak(%9) -> bb5;
+  }
+  bb5 {
+    %11 = println(%10) -> bb6;
+  }
+  bb6 {
+    return;
+  }
+}

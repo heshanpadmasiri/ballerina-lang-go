@@ -1,0 +1,87 @@
+(package (position unknown)
+  (import-package (position 17:1 17:21) ballerina (position 17:8 17:18) io (position 17:18 17:20) (as io (position 17:18 17:20)))
+  (import-package (position unknown) ballerina (position 36:12 36:24) lang (position 36:12 36:24) value (position 36:12 36:24) (as lang.value (position 36:12 36:24)))
+  (type-definition (position 19:1 22:4) Pair (position 19:6 19:10)
+    (intersection-type (position 19:11 22:3)
+      (value-type (position 19:11 19:19) readonly)
+      (record-type (position 19:22 22:3)
+        (field (position 20:5 20:18) a
+          (union-type (position 20:5 20:15)
+            (value-type (position 20:5 20:8) int)
+            (value-type (position 20:9 20:15) string)))
+        (field (position 21:5 21:18) b
+          (union-type (position 21:5 21:15)
+            (value-type (position 21:5 21:8) int)
+            (value-type (position 21:9 21:15) string))))))
+  (type-definition (position 24:1 27:4) IntPair (position 24:6 24:13)
+    (intersection-type (position 24:14 27:3)
+      (value-type (position 24:14 24:22) readonly)
+      (record-type (position 24:25 27:3)
+        (field (position 25:5 25:11) a
+          (value-type (position 25:5 25:8) int))
+        (field (position 26:5 26:11) b
+          (value-type (position 26:5 26:8) int)))))
+  (function (position 29:1 37:2) f (position 29:10 29:11) (
+    (variable (position 29:12 29:18) p (position 29:17 29:18) (type
+      (user-defined-type (position 29:12 29:16) Pair (position 29:12 29:16))))) (
+    (return-type-desc (position 29:28 29:34)
+      (value-type (position 29:28 29:34) string)))
+    (block-function-body (position 29:35 37:2)
+      (if (position 30:5 32:6)
+        (type-test-expr is (position 30:8 30:20)
+          (simple-var-ref (position 30:8 30:9) p (position 30:8 30:9))
+          (user-defined-type (position 30:13 30:20) IntPair (position 30:13 30:20)))
+        (block-stmt (position 30:21 32:6)
+          (return (position 31:9 31:23)
+            (literal (position 31:16 31:22) ints))) ())
+      (block-stmt (position 34:5 37:2)
+        (var-def (position 34:5 34:24)
+          (variable (position 34:5 34:24) a (position 34:16 34:17) (type
+            (union-type (position 34:5 34:15)
+              (value-type (position 34:5 34:8) int)
+              (value-type (position 34:9 34:15) string))) (expr
+            (index-based-access (position 34:20 34:23)
+              (simple-var-ref (position 34:20 34:21) p (position 34:20 34:21))
+              (literal (position 34:20 34:23) a)))))
+        (var-def (position 35:5 35:24)
+          (variable (position 35:5 35:24) b (position 35:16 35:17) (type
+            (union-type (position 35:5 35:15)
+              (value-type (position 35:5 35:8) int)
+              (value-type (position 35:9 35:15) string))) (expr
+            (index-based-access (position 35:20 35:23)
+              (simple-var-ref (position 35:20 35:21) p (position 35:20 35:21))
+              (literal (position 35:20 35:23) b)))))
+        (return (position 36:5 36:40)
+          (binary-expr (position 36:12 36:39) +
+            (invocation (position 36:12 36:24) lang.value (position 36:12 36:24) toString (position 36:14 36:22) (
+              (simple-var-ref (position 36:12 36:13) a (position 36:12 36:13))))
+            (invocation (position 36:27 36:39) lang.value (position 36:27 36:39) toString (position 36:29 36:37) (
+              (simple-var-ref (position 36:27 36:28) b (position 36:27 36:28)))))))))
+  (function (position 39:1 42:2) main (position 39:17 39:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 39:24 42:2)
+      (expression-stmt (position 40:5 40:33)
+        (invocation (position 40:5 40:32) io (position 40:5 40:7) println (position 40:8 40:15) (
+          (invocation (position 40:16 40:31) f (position 40:16 40:17) (
+            (mapping-constructor-expr (position 40:18 40:30)
+              (key-value (position 40:19 40:23)
+                (key (position 40:19 40:20)
+                  (literal (position 40:19 40:20) a))
+                (literal (position 40:22 40:23) 1))
+              (key-value (position 40:25 40:29)
+                (key (position 40:25 40:26)
+                  (literal (position 40:25 40:26) b))
+                (literal (position 40:28 40:29) 2))))))))
+      (expression-stmt (position 41:5 41:35)
+        (invocation (position 41:5 41:34) io (position 41:5 41:7) println (position 41:8 41:15) (
+          (invocation (position 41:16 41:33) f (position 41:16 41:17) (
+            (mapping-constructor-expr (position 41:18 41:32)
+              (key-value (position 41:19 41:23)
+                (key (position 41:19 41:20)
+                  (literal (position 41:19 41:20) a))
+                (literal (position 41:22 41:23) 1))
+              (key-value (position 41:25 41:31)
+                (key (position 41:25 41:26)
+                  (literal (position 41:25 41:26) b))
+                (literal (position 41:28 41:31) x)))))))))))

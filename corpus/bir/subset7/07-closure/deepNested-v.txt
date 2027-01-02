@@ -33,11 +33,12 @@ main() -> nil{
     GOTO bb1;
   }
   bb5 {
-    %10 = println(%9) -> bb6;
+    %10 = %9;
+    %11 = println(%10) -> bb6;
   }
   bb6 {
-    %11 = val;
-    %12 = println(%11) -> bb7;
+    %12 = val;
+    %13 = println(%12) -> bb7;
   }
   bb7 {
     return;

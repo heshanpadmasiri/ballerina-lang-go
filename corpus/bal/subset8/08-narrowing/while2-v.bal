@@ -30,8 +30,6 @@ public function main() {
             count = false;
         }
     }
-    if count is int {
-        // Should be removed if #ballerina-spec/1019 is implemented.
-        io:println("unreached");
-    }
+    boolean b = count;
+    io:println(b); // @output false
 }

@@ -1,0 +1,81 @@
+(main
+  (bb0 () (bb1 bb2)
+    (var-def (position 20:5 20:51)
+      (variable (position 20:5 20:51) x (position 20:17 20:18) (type
+        (user-defined-type (position 20:5 20:16) xml (position 20:5 20:8) Element (position 20:9 20:16))) (expr
+        (xml-element-literal (position 20:26 20:49) r
+          (xml-sequence-literal (position 20:26 20:49)
+            (xml-element-literal (position 20:29 20:37) a
+              (xml-text-literal (position 20:32 20:33) 1))
+            (xml-element-literal (position 20:37 20:45) b
+              (xml-text-literal (position 20:40 20:41) 2)))))))
+    (var-def (position 21:5 21:22)
+      (variable (position 21:5 21:22) v (position 21:16 21:17) (type
+        (union-type (position 21:5 21:15)
+          (value-type (position 21:5 21:8) int)
+          (value-type (position 21:9 21:15) string))) (expr
+        (literal (position 21:20 21:21) 1))))
+    (type-test-expr is (position 22:8 22:16)
+      (simple-var-ref (position 22:8 22:9) v (position 22:8 22:9))
+      (value-type (position 22:13 22:16) int))
+  )
+  (bb1 (bb0) (bb2)
+    (expression-stmt (position 23:9 23:28)
+      (invocation (position 23:9 23:27) io (position 23:9 23:11) println (position 23:12 23:19) (
+        (xml-step-expression (position 23:20 23:26)
+          (simple-var-ref (position 23:20 23:21) x (position 23:20 23:21))
+          (xml-step-all-children (position 23:21 23:23))
+          (xml-step-index-extend (position 23:23 23:26)
+            (simple-var-ref (position 23:24 23:25) v (position 23:24 23:25)))))))
+    (expression-stmt (position 24:9 24:32)
+      (invocation (position 24:9 24:31) io (position 24:9 24:11) println (position 24:12 24:19) (
+        (xml-step-expression (position 24:20 24:30)
+          (simple-var-ref (position 24:20 24:21) x (position 24:20 24:21))
+          (xml-step-all-children (position 24:21 24:23))
+          (xml-step-method-call-extend (position 24:23 24:30) invocation (position 24:23 24:30) get (position 24:24 24:27)
+            (simple-var-ref (position 24:28 24:29) v (position 24:28 24:29)))))))
+  )
+  (bb2 (bb1 bb0) (bb3 bb4)
+    (var-def (position 26:5 26:16)
+      (variable (position 26:5 26:16) k (position 26:10 26:11) (type
+        (union-type (position 26:5 26:9)
+          (value-type (position 26:5 26:8) int)
+          (value-type (position 26:8 26:9) null))) (expr
+        (literal (position 26:14 26:15) 0))))
+    (expression-stmt (position 27:5 27:39)
+      (invocation (position 27:5 27:38) io (position 27:5 27:7) println (position 27:8 27:15) (
+        (xml-step-expression (position 27:16 27:37)
+          (simple-var-ref (position 27:16 27:17) x (position 27:16 27:17))
+          (xml-step-all-children (position 27:17 27:19))
+          (xml-step-index-extend (position 27:19 27:37)
+            (ternary-expr (position 27:20 27:36)
+              (type-test-expr is (position 27:20 27:28)
+                (simple-var-ref (position 27:20 27:21) k (position 27:20 27:21))
+                (value-type (position 27:25 27:28) int))
+              (simple-var-ref (position 27:31 27:32) k (position 27:31 27:32))
+              (literal (position 27:35 27:36) 1)))))))
+    (binary-expr (position 28:8 28:42) &&
+      (type-test-expr is (position 28:8 28:16)
+        (simple-var-ref (position 28:8 28:9) k (position 28:8 28:9))
+        (value-type (position 28:13 28:16) int))
+      (binary-expr (position 28:20 28:42) ==
+        (invocation (position 28:20 28:37) lang.xml (position 28:20 28:37) length (position 28:29 28:35) (
+          (group-expr (position 28:20 28:28)
+            (xml-step-expression (position 28:21 28:27)
+              (simple-var-ref (position 28:21 28:22) x (position 28:21 28:22))
+              (xml-step-all-children (position 28:22 28:24))
+              (xml-step-index-extend (position 28:24 28:27)
+                (simple-var-ref (position 28:25 28:26) k (position 28:25 28:26)))))))
+        (literal (position 28:41 28:42) 1)))
+  )
+  (bb3 (bb2) (bb4)
+    (var-def (position 29:9 29:19)
+      (variable (position 29:9 29:19) n (position 29:13 29:14) (type
+        (value-type (position 29:9 29:12) int)) (expr
+        (simple-var-ref (position 29:17 29:18) k (position 29:17 29:18)))))
+    (expression-stmt (position 30:9 30:23)
+      (invocation (position 30:9 30:22) io (position 30:9 30:11) println (position 30:12 30:19) (
+        (simple-var-ref (position 30:20 30:21) n (position 30:20 30:21)))))
+  )
+  (bb4 (bb3 bb2) ())
+)

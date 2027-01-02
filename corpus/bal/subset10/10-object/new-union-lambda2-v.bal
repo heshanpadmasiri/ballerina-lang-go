@@ -59,7 +59,8 @@ public function main() {
         io:println(d.value); // @output 3.50
     }
 
-    int|string x = 5;
+    int|string x = 1;
+    x = 5;
     if x is int {
         // The lambda captures the narrowed x, so x is int|string again for the next argument.
         IntOnly|IntOrString c = new (function () returns int {
@@ -68,7 +69,8 @@ public function main() {
         io:println(c is IntOrString); // @output true
     }
 
-    int|string y = 5;
+    int|string y = 1;
+    y = 5;
     if y is int {
         // A nested parameter default captures y too, so y is int|string again for the next argument.
         IntOnly|IntOrString n = new (function () returns int {

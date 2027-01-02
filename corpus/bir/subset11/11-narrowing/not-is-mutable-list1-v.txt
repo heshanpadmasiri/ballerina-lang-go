@@ -1,0 +1,46 @@
+module $anon.. v 0.0.0;
+f([int|string...]) -> nil{
+  bb0 {
+    %2 = x !is [int...]
+    %2 ? bb1 : bb4;
+  }
+  bb1 {
+    PushScopeFrame 12
+    %0 = ConstantLoad 1
+    %1 = %0;
+    %2 = push((1, x),%1) -> bb2;
+  }
+  bb2 {
+    %3 = ConstantLoad 1
+    %4 = ConstantLoad 2
+    %5 = ConstantLoad 1
+    %6 = ConstantLoad 3
+    %7 = newArray [int...][%6]{%3, %4, %5}
+    y = %7;
+    %9 = == (1, x) y;
+    %10 = %9;
+    %11 = println(%10) -> bb3;
+  }
+  bb3 {
+    PopScopeFrame
+    GOTO bb4;
+  }
+  bb4 {
+    PushScopeFrame 0
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 2
+    %3 = ConstantLoad 2
+    %4 = newArray [int|string...][%3]{%1, %2}
+    a = %4;
+    %6 = f(a) -> bb1;
+  }
+  bb1 {
+    return;
+  }
+}

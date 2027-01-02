@@ -17,6 +17,7 @@
 package types
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"math"
@@ -29,6 +30,7 @@ import (
 
 	"github.com/ballerina-nutcracker/ballerina/ast"
 	balCommon "github.com/ballerina-nutcracker/ballerina/common"
+	"github.com/ballerina-nutcracker/ballerina/common/constants"
 	"github.com/ballerina-nutcracker/ballerina/context"
 	"github.com/ballerina-nutcracker/ballerina/decimal"
 	"github.com/ballerina-nutcracker/ballerina/model"
@@ -47,6 +49,7 @@ type distinctTypeSymbol interface {
 type assignmentNode interface {
 	GetVariable() ast.LExpr
 	GetExpression() ast.BLangActionOrExpression
+	CaptureGroup() model.CaptureGroupRef
 }
 
 type invocable interface {
@@ -93,7 +96,8 @@ type typeResolver interface {
 	// Import management
 	lookupImportedSymbols(pkgName string) (model.ExportedSymbolSpace, bool)
 	addImplicitImport(pkgName string, imp ast.BLangImportPackage)
-	hasImplicitImport(pkgName string) bool
+	// hasImplicitImport reports whether pkgName is implicitly imported for a use at or before pos.
+	hasImplicitImport(pkgName string, pos diagnostics.Location) bool
 
 	ensureResolved(ref model.SymbolRef) bool
 
@@ -104,6 +108,7 @@ type typeResolver interface {
 	currentScope() model.Scope
 	setCurrentScope(scope model.Scope)
 	nextXMLStepFnName() string
+	nextXMLStepIndex(scope model.Scope, owner string) int
 	nextMonoFnName(origName string) string
 	packageID() *model.PackageID
 
@@ -216,13 +221,13 @@ type packageTypeResolver struct {
 	// lazyResolutionStatus tracks per-symbol resolution progress (for both
 	// constants and module-level vars) for cycle detection.
 	// Absence means resolution has not started.
-	lazyResolutionStatus map[model.SymbolRef]resolutionStatus
-	functionNodes        map[model.SymbolRef]*ast.BLangFunction
-	typeDefnNodes        map[model.SymbolRef]*ast.BLangTypeDefinition
-	classDefnNodes       map[model.SymbolRef]*ast.BLangClassDefinition
-	monoCounters         map[string]int
-	// xmlStepCounters holds the next index per owner name; a lambda resolver shares its enclosing body's table.
-	xmlStepCounters       map[string]int
+	lazyResolutionStatus  map[model.SymbolRef]resolutionStatus
+	functionNodes         map[model.SymbolRef]*ast.BLangFunction
+	typeDefnNodes         map[model.SymbolRef]*ast.BLangTypeDefinition
+	classDefnNodes        map[model.SymbolRef]*ast.BLangClassDefinition
+	monoCounters          map[string]int
+	xmlStepCounters       map[xmlStepCounterKey]int
+	sharedStateMu         sync.Mutex
 	annotationGlobalCount int
 	// annotationSitesDeferred is set while the top-level types are resolved.
 	// Annotation declarations and constants are resolved after them, so the
@@ -241,6 +246,11 @@ type packageTypeResolver struct {
 	span context.TraceSpan
 
 	deferredTypeChecks []deferredTypeCheck
+
+	// resolvingPublicNodes is set while ResolvePublicNodes runs. The lazily
+	// resolved state above isn't safe for concurrent use, so workers are
+	// resolved one after another then.
+	resolvingPublicNodes bool
 }
 
 func (t *packageTypeResolver) deferAnnotationSite(site ast.BLangNode) bool {
@@ -436,30 +446,22 @@ func xmlStepFnName(owner string, idx int) string {
 	return fmt.Sprintf("%s%s$%d", xmlStepFnPrefix, owner, idx)
 }
 
+type xmlStepCounterKey struct {
+	scope model.Scope
+	owner string
+}
+
 func (t *packageTypeResolver) nextXMLStepFnName() string {
-	return xmlStepFnName(moduleXMLStepOwner, nextXMLStepIndex(t.xmlStepCounters, moduleXMLStepOwner))
+	return xmlStepFnName(moduleXMLStepOwner, t.nextXMLStepIndex(t.pkg.Scope, moduleXMLStepOwner))
 }
 
-func nextXMLStepIndex(counters map[string]int, owner string) int {
-	idx := counters[owner]
-	counters[owner] = idx + 1
+func (t *packageTypeResolver) nextXMLStepIndex(scope model.Scope, owner string) int {
+	t.sharedStateMu.Lock()
+	defer t.sharedStateMu.Unlock()
+	key := xmlStepCounterKey{scope: scope, owner: owner}
+	idx := t.xmlStepCounters[key]
+	t.xmlStepCounters[key] = idx + 1
 	return idx
-}
-
-// resolverXMLStepCounters returns the counter table of the body enclosing t, for a lambda resolver to share.
-func resolverXMLStepCounters(t typeResolver) map[string]int {
-	switch resolver := t.(type) {
-	case *packageTypeResolver:
-		return resolver.xmlStepCounters
-	case *functionTypeResolver:
-		return resolver.xmlStepCounters
-	case *loopTypeResolver:
-		return resolverXMLStepCounters(resolver.parentResolver)
-	default:
-		// Unreachable: these are the only resolver kinds. The fresh table keeps the caller from writing a nil map.
-		t.internalError(fmt.Sprintf("no xml step counters for resolver %T", t), diagnostics.Location{})
-		return make(map[string]int)
-	}
 }
 
 func (t *packageTypeResolver) packageID() *model.PackageID { return t.pkg.PackageID }
@@ -475,33 +477,54 @@ func (t *packageTypeResolver) lookupImportedSymbols(name string) (model.Exported
 	return s, ok
 }
 
+// addImplicitImport records imp unless the module is already imported for a use
+// at or before the one imp is for. Function bodies are resolved concurrently, so
+// keeping the first import added would make its position vary between runs.
 func (t *packageTypeResolver) addImplicitImport(name string, imp ast.BLangImportPackage) {
-	t.implicitImports[name] = imp
+	t.sharedStateMu.Lock()
+	defer t.sharedStateMu.Unlock()
+	if !t.importedAtOrBefore(name, imp.Alias.GetPosition()) {
+		t.implicitImports[name] = imp
+	}
 }
 
-func (t *packageTypeResolver) hasImplicitImport(name string) bool {
-	_, ok := t.implicitImports[name]
-	return ok
+func (t *packageTypeResolver) hasImplicitImport(name string, pos diagnostics.Location) bool {
+	t.sharedStateMu.Lock()
+	defer t.sharedStateMu.Unlock()
+	return t.importedAtOrBefore(name, pos)
+}
+
+// importedAtOrBefore must be called with sharedStateMu held.
+func (t *packageTypeResolver) importedAtOrBefore(name string, pos diagnostics.Location) bool {
+	imp, ok := t.implicitImports[name]
+	if !ok {
+		return false
+	}
+	importedPos := imp.Alias.GetPosition()
+	return cmp.Or(
+		cmp.Compare(importedPos.FileIndex(), pos.FileIndex()),
+		cmp.Compare(importedPos.StartOffset(), pos.StartOffset()),
+		cmp.Compare(importedPos.EndOffset(), pos.EndOffset()),
+	) <= 0
 }
 
 type functionTypeResolver struct {
 	resolution typeResolutionContext
 	*atomSideTableBase
-	parentResolver  typeResolver
-	tyCtx           semtypes.Context
-	retTy           semtypes.SemType
-	implicitImports map[string]ast.BLangImportPackage
-	monoCounters    map[string]int
-	xmlStepOwner    string
-	// xmlStepCounters holds the next index per owner name; a lambda resolver shares its enclosing body's table.
-	xmlStepCounters map[string]int
-	scope           model.Scope
-	context         resolverContext
+	parentResolver   typeResolver
+	tyCtx            semtypes.Context
+	retTy            semtypes.SemType
+	monoCounters     map[string]int
+	monoCounterOwner typeResolver
+	xmlStepOwner     string
+	xmlStepScope     model.Scope
+	scope            model.Scope
+	context          resolverContext
 	// privateRegion is the visibility region of the enclosing class's private members, empty outside a class.
 	privateRegion string
 	// opaqueCtx is created on first use: most resolvers never monomorphize an opaque call.
 	opaqueCtx      *opaque.Context
-	ephemeralState *ephemeralState
+	ephemeralState ephemeralState
 	// span is the body's own span when one was started for it; the zero handle
 	// defers to the enclosing resolver.
 	span context.TraceSpan
@@ -520,8 +543,7 @@ func (f *functionTypeResolver) traceSpan() context.TraceSpan {
 }
 func (f *functionTypeResolver) typeEnv() semtypes.Env { return f.parentResolver.typeEnv() }
 func (f *functionTypeResolver) isEphemeral() bool {
-	state := resolverEphemeralState(f)
-	return state != nil && state.depth > 0
+	return f.ephemeralState.depth > 0 || f.parentResolver.isEphemeral()
 }
 func (f *functionTypeResolver) opaqueContext() *opaque.Context {
 	if f.opaqueCtx == nil {
@@ -546,22 +568,19 @@ func (f *functionTypeResolver) unimplemented(msg string, loc diagnostics.Locatio
 	f.parentResolver.unimplemented(msg, loc)
 }
 
-// symbolType returns the trial overlay entry for ref when one exists, else the compiler-context type.
 func (f *functionTypeResolver) symbolType(ref model.SymbolRef) semtypes.SemType {
-	if f.ephemeralState != nil {
-		if ty, ok := f.ephemeralState.lookupSymbolType(ref); ok {
-			return ty
-		}
+	if ty, ok := f.ephemeralState.lookupSymbolType(ref); ok {
+		return ty
 	}
-	return f.compilerContext().SymbolType(ref)
+	return f.parentResolver.symbolType(ref)
 }
 
 func (f *functionTypeResolver) setSymbolType(ref model.SymbolRef, ty semtypes.SemType) {
-	if f.isEphemeral() {
+	if f.ephemeralState.depth > 0 {
 		f.ephemeralState.setSymbolType(ref, ty)
 		return
 	}
-	f.compilerContext().SetSymbolType(ref, ty)
+	f.parentResolver.setSymbolType(ref, ty)
 }
 
 func (f *functionTypeResolver) getSymbol(ref model.SymbolRef) model.Symbol {
@@ -645,12 +664,11 @@ func (f *functionTypeResolver) lookupImportedSymbols(name string) (model.Exporte
 }
 
 func (f *functionTypeResolver) addImplicitImport(name string, imp ast.BLangImportPackage) {
-	f.implicitImports[name] = imp
+	f.parentResolver.addImplicitImport(name, imp)
 }
 
-func (f *functionTypeResolver) hasImplicitImport(name string) bool {
-	_, ok := f.implicitImports[name]
-	return ok
+func (f *functionTypeResolver) hasImplicitImport(name string, pos diagnostics.Location) bool {
+	return f.parentResolver.hasImplicitImport(name, pos)
 }
 
 func (f *functionTypeResolver) ensureResolved(ref model.SymbolRef) bool {
@@ -668,8 +686,12 @@ func (f *functionTypeResolver) ensureResolved(ref model.SymbolRef) bool {
 }
 
 func (f *functionTypeResolver) mappingDefaults(atom *semtypes.MappingAtomicType) ([]model.FieldDefault, bool) {
-	if f.isEphemeral() {
-		if defaults, found := f.ephemeralState.mappingDefaults[atom]; found {
+	if defaults, found := f.ephemeralState.mappingDefaults[atom]; found {
+		return defaults, true
+	}
+	if f.parentResolver.isEphemeral() {
+		// A trial of an enclosing resolver records its defaults there.
+		if defaults, found := f.parentResolver.mappingDefaults(atom); found {
 			return defaults, true
 		}
 	}
@@ -764,12 +786,19 @@ func setResolverContext(t typeResolver, flag resolverContext, enabled bool) func
 }
 
 func (f *functionTypeResolver) nextXMLStepFnName() string {
-	return xmlStepFnName(f.xmlStepOwner, nextXMLStepIndex(f.xmlStepCounters, f.xmlStepOwner))
+	return xmlStepFnName(f.xmlStepOwner, f.nextXMLStepIndex(f.xmlStepScope, f.xmlStepOwner))
+}
+
+func (f *functionTypeResolver) nextXMLStepIndex(scope model.Scope, owner string) int {
+	return f.parentResolver.nextXMLStepIndex(scope, owner)
 }
 
 func (f *functionTypeResolver) packageID() *model.PackageID { return f.parentResolver.packageID() }
 
 func (f *functionTypeResolver) nextMonoFnName(origName string) string {
+	if f.monoCounterOwner != nil {
+		return f.monoCounterOwner.nextMonoFnName(origName)
+	}
 	idx := f.monoCounters[origName]
 	f.monoCounters[origName] = idx + 1
 	return fmt.Sprintf("$mono$%s$%d", origName, idx)
@@ -795,7 +824,7 @@ func newPackageTypeResolver(
 		typeDefnNodes:        make(map[model.SymbolRef]*ast.BLangTypeDefinition),
 		classDefnNodes:       make(map[model.SymbolRef]*ast.BLangClassDefinition),
 		monoCounters:         make(map[string]int),
-		xmlStepCounters:      make(map[string]int),
+		xmlStepCounters:      make(map[xmlStepCounterKey]int),
 		scope:                moduleScope,
 		span:                 span,
 		resolution:           newTypeResolutionContext(),
@@ -926,7 +955,9 @@ func ResolvePublicNodes(
 	parent context.TraceSpan,
 ) {
 	t := newPackageTypeResolver(ctx, pkg, importedSymbols, pkg.Scope, parent)
+	t.resolvingPublicNodes = true
 	t.resolveTopLevelTypes(pkg)
+	t.resolvingPublicNodes = false
 	mergeImplicitImports(pkg, t.implicitImports)
 }
 
@@ -951,18 +982,15 @@ func ResolvePrivateNodes(
 	fns := common.DeclaredNodes(common.PackageFunctionDecls(pkg))
 
 	privateRegions := methodPrivateRegions(p, pkg)
-	allImports := make(map[string]ast.BLangImportPackage)
 	resolveFieldInitsInScope := func(owner model.SymbolRef, scope model.Scope, fields []*ast.BLangVariable, isReadonly bool, span context.TraceSpan) {
 		ft := &functionTypeResolver{
 			atomSideTableBase: newAtomSideTableBase(),
 			parentResolver:    p,
 			tyCtx:             semtypes.ContextFrom(p.typeEnv()),
-			implicitImports:   make(map[string]ast.BLangImportPackage),
 			monoCounters:      make(map[string]int),
 			xmlStepOwner:      p.getSymbol(owner).Name(),
-			xmlStepCounters:   make(map[string]int),
+			xmlStepScope:      scope,
 			scope:             scope,
-			ephemeralState:    &ephemeralState{},
 			span:              span,
 			resolution:        newTypeResolutionContext(),
 		}
@@ -976,7 +1004,6 @@ func ResolvePrivateNodes(
 				resolveActionOrExpression(ft, nil, field.Expr.(ast.BLangExpression), expectedTy)
 			}
 		}
-		maps.Copy(allImports, ft.implicitImports)
 	}
 	for _, c := range common.DeclaredNodes(pkg.ClassDefinitions) {
 		span := parent.StartChild("Class Field Inits", c.Name.GetValue())
@@ -990,31 +1017,24 @@ func ResolvePrivateNodes(
 		span.End()
 	}
 
-	resolvers := make([]*functionTypeResolver, len(fns))
 	var wg sync.WaitGroup
-	for i, fn := range fns {
+	for _, fn := range fns {
 		if isOpaqueFunctionDecl(p, fn) {
 			// The declaration of an opaque function has no body of its own to resolve;
 			// a call to it is monomorphized into a function of the call's own types.
 			continue
 		}
 		wg.Add(1)
-		go func(idx int, f common.FunctionDecl) {
+		go func(f common.FunctionDecl) {
 			defer wg.Done()
 			span := parent.StartChild("Function Body", f.GetName().GetValue())
 			defer span.End()
-			resolvers[idx] = resolveFunctionBody(p, f, privateRegions[f.Symbol()], span)
-		}(i, fn)
+			resolveFunctionBody(p, f, privateRegions[f.Symbol()], span)
+		}(fn)
 	}
 	wg.Wait()
 
-	for _, t := range resolvers {
-		if t == nil {
-			continue
-		}
-		maps.Copy(allImports, t.implicitImports)
-	}
-	mergeImplicitImports(pkg, allImports)
+	mergeImplicitImports(pkg, p.implicitImports)
 }
 
 // isOpaqueFunctionDecl reports whether fn is the lang library source declaration of an
@@ -1180,25 +1200,23 @@ func methodPrivateRegions(p *packageTypeResolver, pkg *ast.BLangPackage) map[mod
 	return regions
 }
 
-func resolveFunctionBody(p *packageTypeResolver, fn common.FunctionDecl, privateRegion string, span context.TraceSpan) *functionTypeResolver {
+func resolveFunctionBody(p *packageTypeResolver, fn common.FunctionDecl, privateRegion string, span context.TraceSpan) {
 	fnSymbol := p.getSymbol(fn.Symbol())
 	fnSym, ok := fnSymbol.(model.FunctionSymbol)
 	if !ok {
 		p.internalError("expected function symbol", fn.GetPosition())
-		return nil
+		return
 	}
 	ft := &functionTypeResolver{
 		atomSideTableBase: newAtomSideTableBase(),
 		parentResolver:    p,
 		tyCtx:             semtypes.ContextFrom(p.typeEnv()),
-		implicitImports:   make(map[string]ast.BLangImportPackage),
 		monoCounters:      make(map[string]int),
 		xmlStepOwner:      fnSym.Name(),
-		xmlStepCounters:   make(map[string]int),
+		xmlStepScope:      fn.Scope(),
 		scope:             fn.Scope(),
 		context:           resolverContextForFunction(fn.IsIsolated()),
 		privateRegion:     privateRegion,
-		ephemeralState:    &ephemeralState{},
 		span:              span,
 		resolution:        newTypeResolutionContext(),
 	}
@@ -1208,7 +1226,7 @@ func resolveFunctionBody(p *packageTypeResolver, fn common.FunctionDecl, private
 	body := fn.GetBody()
 	if body == nil {
 		p.internalError("function body is nil at body-resolution stage", fn.GetPosition())
-		return ft
+		return
 	}
 	switch body := body.(type) {
 	case *ast.BLangExternFunctionBody:
@@ -1220,7 +1238,6 @@ func resolveFunctionBody(p *packageTypeResolver, fn common.FunctionDecl, private
 	default:
 		p.internalError("unexpected function body kind", body.GetPosition())
 	}
-	return ft
 }
 
 func (t *packageTypeResolver) resolveTopLevelTypes(pkg *ast.BLangPackage) {
@@ -1352,21 +1369,21 @@ func resolveAnnotationDeclaration(t typeResolver, annotation *ast.BLangAnnotatio
 func resolveTopLevelAnnotationAttachments(t typeResolver, pkg *ast.BLangPackage) {
 	initialGlobalCount := len(pkg.GlobalVars)
 	for i := range pkg.Annotations {
-		resolveAnnotationAttachments(t, pkg.Annotations[i], ast.PointAnnotation, nil)
+		resolveAnnotationAttachments(t, nil, pkg.Annotations[i], ast.PointAnnotation, nil)
 	}
 	for i := range pkg.TypeDefinitions {
 		defn := pkg.TypeDefinitions[i]
-		resolveAnnotationAttachments(t, defn, ast.PointType, symbolAnnotationSink(t, defn.Symbol()))
+		resolveAnnotationAttachments(t, nil, defn, ast.PointType, symbolAnnotationSink(t, defn.Symbol()))
 		switch typeDesc := defn.GetTypeData().TypeDescriptor.(type) {
 		case *ast.BLangRecordType:
 			for name, field := range typeDesc.FieldPtrs() {
-				resolveAnnotationAttachments(t, field, ast.PointRecordField,
+				resolveAnnotationAttachments(t, nil, field, ast.PointRecordField,
 					recordFieldAnnotationSink(t, defn.Symbol(), name))
 			}
 		case *ast.BLangObjectType:
 			for member := range typeDesc.Members() {
 				if field, ok := member.(*ast.BObjectField); ok {
-					resolveAnnotationAttachments(t, field, ast.PointObjectField, nil)
+					resolveAnnotationAttachments(t, nil, field, ast.PointObjectField, nil)
 				}
 			}
 		}
@@ -1379,12 +1396,12 @@ func resolveTopLevelAnnotationAttachments(t typeResolver, pkg *ast.BLangPackage)
 		if isService {
 			classPoint = ast.PointService
 		}
-		resolveAnnotationAttachments(t, classDef, classPoint, symbolAnnotationSink(t, classDef.Symbol()))
+		resolveAnnotationAttachments(t, nil, classDef, classPoint, symbolAnnotationSink(t, classDef.Symbol()))
 		resolveClassBodyAnnotationAttachments(t, classDef.Fields, classDef.InitFunction, classDef.Methods, classDef.ResourceMethods, isService)
 	}
 	for i := range pkg.Services {
 		svc := pkg.Services[i]
-		resolveAnnotationAttachments(t, svc, ast.PointService, symbolAnnotationSink(t, svc.Symbol()))
+		resolveAnnotationAttachments(t, nil, svc, ast.PointService, symbolAnnotationSink(t, svc.Symbol()))
 		resolveClassBodyAnnotationAttachments(t, svc.Fields, svc.InitFunction, svc.Methods, svc.ResourceMethods, true)
 	}
 	for i := range pkg.Functions {
@@ -1394,10 +1411,10 @@ func resolveTopLevelAnnotationAttachments(t typeResolver, pkg *ast.BLangPackage)
 		resolveInvokableAnnotationAttachments(t, pkg.InitFunction, ast.PointFunction)
 	}
 	for i := range pkg.Constants {
-		resolveAnnotationAttachments(t, pkg.Constants[i], ast.PointConst, nil)
+		resolveAnnotationAttachments(t, nil, pkg.Constants[i], ast.PointConst, nil)
 	}
 	for i := range pkg.GlobalVars {
-		resolveAnnotationAttachments(t, pkg.GlobalVars[i], ast.PointVar, nil)
+		resolveAnnotationAttachments(t, nil, pkg.GlobalVars[i], ast.PointVar, nil)
 	}
 	if initialGlobalCount < len(pkg.GlobalVars) {
 		globals := make([]*ast.BLangVariable, 0, len(pkg.GlobalVars))
@@ -1424,7 +1441,7 @@ func (t *packageTypeResolver) resolveDeferredAnnotationSites(pkg *ast.BLangPacka
 		if descriptor, ok := site.(ast.TypeDescriptor); ok && definitionDescriptors[descriptor] {
 			continue
 		}
-		resolveAnnotationSiteAttachments(t, site)
+		resolveAnnotationSiteAttachments(t, nil, site)
 	}
 }
 
@@ -1432,29 +1449,29 @@ func (t *packageTypeResolver) resolveDeferredAnnotationSites(pkg *ast.BLangPacka
 // fields of a record or object type descriptor, the parameters and return
 // type of an anonymous function, or a local variable declaration. Their values
 // are checked but not kept: nothing reads them at runtime.
-func resolveAnnotationSite(t typeResolver, site ast.BLangNode) {
+func resolveAnnotationSite(t typeResolver, chain *binding, site ast.BLangNode) {
 	if t.isEphemeral() || t.deferAnnotationSite(site) {
 		return
 	}
-	resolveAnnotationSiteAttachments(t, site)
+	resolveAnnotationSiteAttachments(t, chain, site)
 }
 
-func resolveAnnotationSiteAttachments(t typeResolver, site ast.BLangNode) {
+func resolveAnnotationSiteAttachments(t typeResolver, chain *binding, site ast.BLangNode) {
 	switch site := site.(type) {
 	case *ast.BLangRecordType:
 		for _, field := range site.FieldPtrs() {
-			resolveAnnotationAttachments(t, field, ast.PointRecordField, nil)
+			resolveAnnotationAttachments(t, chain, field, ast.PointRecordField, nil)
 		}
 	case *ast.BLangObjectType:
 		for member := range site.Members() {
 			if field, ok := member.(*ast.BObjectField); ok {
-				resolveAnnotationAttachments(t, field, ast.PointObjectField, nil)
+				resolveAnnotationAttachments(t, chain, field, ast.PointObjectField, nil)
 			}
 		}
 	case *ast.BLangFunction:
-		resolveSignatureAnnotationAttachments(t, site, func(model.SymbolRef) annotationSink { return nil })
+		resolveSignatureAnnotationAttachments(t, chain, site, func(model.SymbolRef) annotationSink { return nil })
 	case *ast.BLangVariable:
-		resolveAnnotationAttachments(t, site, ast.PointVar, nil)
+		resolveAnnotationAttachments(t, chain, site, ast.PointVar, nil)
 	}
 }
 
@@ -1462,7 +1479,7 @@ func resolveClassBodyAnnotationAttachments(t typeResolver, fields []*ast.BLangVa
 	methods map[string]*ast.BLangFunction, resourceMethods []*ast.BLangResourceMethod, isService bool,
 ) {
 	for _, field := range fields {
-		resolveAnnotationAttachments(t, field, ast.PointObjectField, nil)
+		resolveAnnotationAttachments(t, nil, field, ast.PointObjectField, nil)
 	}
 	if initFn != nil {
 		resolveInvokableAnnotationAttachments(t, initFn, ast.PointObjectMethod)
@@ -1484,8 +1501,8 @@ func resolveInvokableAnnotationAttachments(
 	fn ast.InvokableNode,
 	point ast.Point,
 ) {
-	resolveAnnotationAttachments(t, fn, point, nil)
-	resolveSignatureAnnotationAttachments(t, fn, func(param model.SymbolRef) annotationSink {
+	resolveAnnotationAttachments(t, nil, fn, point, nil)
+	resolveSignatureAnnotationAttachments(t, nil, fn, func(param model.SymbolRef) annotationSink {
 		return symbolAnnotationSink(t, param)
 	})
 }
@@ -1493,16 +1510,16 @@ func resolveInvokableAnnotationAttachments(
 // resolveSignatureAnnotationAttachments resolves the annotations on fn's
 // parameters and return type. paramSink gives the sink for a parameter's
 // annotation values.
-func resolveSignatureAnnotationAttachments(t typeResolver, fn ast.InvokableNode, paramSink func(model.SymbolRef) annotationSink) {
+func resolveSignatureAnnotationAttachments(t typeResolver, chain *binding, fn ast.InvokableNode, paramSink func(model.SymbolRef) annotationSink) {
 	parameters := fn.GetParameters()
 	for i := range parameters {
-		resolveAnnotationAttachments(t, &parameters[i], ast.PointParameter, paramSink(parameters[i].Symbol()))
+		resolveAnnotationAttachments(t, chain, &parameters[i], ast.PointParameter, paramSink(parameters[i].Symbol()))
 	}
 	if restParam := fn.GetRestParam(); restParam != nil {
-		resolveAnnotationAttachments(t, restParam, ast.PointParameter, paramSink(restParam.Symbol()))
+		resolveAnnotationAttachments(t, chain, restParam, ast.PointParameter, paramSink(restParam.Symbol()))
 	}
 	if ret := fn.GetReturnTypeDescriptor(); ret != nil {
-		resolveAnnotationAttachments(t, ret, ast.PointReturn, nil)
+		resolveAnnotationAttachments(t, chain, ret, ast.PointReturn, nil)
 	}
 }
 
@@ -1639,6 +1656,7 @@ func recordFieldAnnotationSink(t typeResolver, typeDefinition model.SymbolRef, f
 
 func resolveAnnotationAttachments(
 	t typeResolver,
+	chain *binding,
 	node ast.AnnotatableNode,
 	point ast.Point,
 	sink annotationSink,
@@ -1685,7 +1703,7 @@ func resolveAnnotationAttachments(
 		if !ann.HasValue && !prepareImplicitAnnotationValue(t, ann, expectedType, valueType) {
 			continue
 		}
-		if _, ok := resolveActionOrExpression(t, nil, ann.Expr, valueType); !ok {
+		if _, ok := resolveActionOrExpression(t, chain, ann.Expr, valueType); !ok {
 			continue
 		}
 		value, runtimeValue, ok := annotationAttachmentValue(t, sym.IsConst(), ann.Expr)
@@ -1876,7 +1894,7 @@ func resolveBlockStatements(t typeResolver, chain *binding, stmts []ast.Statemen
 
 func resolveCompoundAssignment(t typeResolver, chain *binding, s *ast.BLangCompoundAssignment) (statementEffect, bool) {
 	lhs := s.GetVariable()
-	lhsTy, rhsChain, ok := resolveCompoundAssignmentLhs(t, chain, lhs)
+	lhsTy, rhsChain, ok := resolveCompoundAssignmentLhs(t, chain, lhs, s.CaptureGroup())
 	if !ok {
 		return statementEffect{}, false
 	}
@@ -1885,7 +1903,7 @@ func resolveCompoundAssignment(t typeResolver, chain *binding, s *ast.BLangCompo
 		return statementEffect{}, false
 	}
 	// Assignment unnarrowing applies on the chain the RHS leaves behind.
-	rhsChain = sequentialChain(t, rhsEffect)
+	rhsChain = addCaptureGroup(sequentialChain(t, rhsEffect), s.CaptureGroup())
 	if expr, ok := s.GetVariable().(ast.NodeWithSymbol); ok {
 		return unnarrowSymbolAt(t, rhsChain, expr.Symbol(), lhs.GetPosition()), true
 	}
@@ -1896,16 +1914,12 @@ func resolveCompoundAssignment(t typeResolver, chain *binding, s *ast.BLangCompo
 // LHS type to use as the operand type along with the chain in which the RHS should be
 // resolved. The LHS node's type is always set to its writable (unnarrowed) type, which
 // is the target type the result of the operation is checked against. A variable reference
-// target is not narrowed: its operand type is the declared type of the variable (spec §7.15.1).
-func resolveCompoundAssignmentLhs(t typeResolver, chain *binding, lhs ast.BLangExpression) (semtypes.SemType, *binding, bool) {
+// target is not narrowed: its operand type is the declared type of the variable (spec §7.15.1). group is the captures of
+// the whole assignment.
+func resolveCompoundAssignmentLhs(t typeResolver, chain *binding, lhs ast.BLangExpression, group model.CaptureGroupRef) (semtypes.SemType, *binding, bool) {
 	switch lhs.(type) {
 	case *ast.BLangIndexBasedAccess, *ast.BLangFieldBaseAccess:
-		lhsResult, ok := resolveLvexpr(t, chain, lhs, accessCompoundStore)
-		if !ok {
-			return semtypes.SemType{}, nil, false
-		}
-		lhsTy, lhsEffect := lhsResult.ty, lhsResult.effect
-		return lhsTy, sequentialChain(t, lhsEffect), true
+		return resolveMemberTarget(t, chain, lhs, accessCompoundStore, group)
 	default:
 		lhsResult, ok := resolveActionOrExpression(t, nil, lhs, semtypes.SemType{})
 		if !ok {
@@ -1913,6 +1927,22 @@ func resolveCompoundAssignmentLhs(t typeResolver, chain *binding, lhs ast.BLangE
 		}
 		return lhsResult.ty, chain, true
 	}
+}
+
+// resolveMemberTarget resolves lhs, the field or member that an assignment stores to, and returns its type and the chain in
+// which the RHS should be resolved. group is the captures of the whole assignment: a closure in the RHS can assign a
+// variable before the store reads it from the LHS. A closure in the LHS can also run before the store reads the value of
+// the RHS, so its captures apply to the RHS.
+func resolveMemberTarget(t typeResolver, chain *binding, lhs ast.BLangExpression, mode accessMode, group model.CaptureGroupRef) (semtypes.SemType, *binding, bool) {
+	lhsChain := addCaptureGroup(chain, group)
+	result, ok := resolveLvexpr(t, lhsChain, lhs, mode)
+	if !ok {
+		return semtypes.SemType{}, nil, false
+	}
+	if after := sequentialChain(t, result.effect); after != lhsChain {
+		return result.ty, after, true
+	}
+	return result.ty, chain, true
 }
 
 // resolveCompoundAssignmentInner resolves `lvexpr op expr` and checks that its static type is a
@@ -1963,16 +1993,16 @@ func resolveCompoundAssignmentInner(t typeResolver, chain *binding, lhsTy semtyp
 
 func resolveAssignment(t typeResolver, chain *binding, s assignmentNode) (statementEffect, bool) {
 	var lhsTy semtypes.SemType
+	var captures model.CaptureGroupRef
 	switch lhs := s.GetVariable().(type) {
 	case *ast.BLangIndexBasedAccess, *ast.BLangFieldBaseAccess:
 		// we don't assign to the actual container so shoud use the narrowed type for the container variable
-		var lhsEffect expressionEffect
-		lhsResult, ok := resolveLvexpr(t, chain, lhs, accessStore)
+		var ok bool
+		lhsTy, chain, ok = resolveMemberTarget(t, chain, lhs, accessStore, s.CaptureGroup())
 		if !ok {
 			return statementEffect{}, false
 		}
-		lhsTy, lhsEffect = lhsResult.ty, lhsResult.effect
-		chain = sequentialChain(t, lhsEffect)
+		captures = s.CaptureGroup()
 	default:
 		lhsResult, ok := resolveActionOrExpression(t, nil, lhs, semtypes.SemType{})
 		if !ok {
@@ -1985,14 +2015,24 @@ func resolveAssignment(t typeResolver, chain *binding, s assignmentNode) (statem
 		return statementEffect{}, false
 	}
 	// Assignment unnarrowing applies on the chain the RHS leaves behind.
-	chain = sequentialChain(t, rhsResult.effect)
+	chain = addCaptureGroup(sequentialChain(t, rhsResult.effect), captures)
 	if expr, ok := s.GetVariable().(ast.NodeWithSymbol); ok {
 		return unnarrowSymbolAt(t, chain, expr.Symbol(), s.GetVariable().GetPosition()), true
 	}
 	return defaultStmtEffect(chain), true
 }
 
+// resolveStatement resolves stmt and gives the narrowed types after it. A statement that execution reaches does not
+// complete normally if execution does not reach the point after it.
 func resolveStatement(t typeResolver, chain *binding, stmt ast.StatementNode) (statementEffect, bool) {
+	effect, ok := resolveStatementInner(t, chain, stmt)
+	if ok && !effect.nonCompletion && isUnreachable(effect.binding) && !isUnreachable(chain) {
+		return statementEffect{nil, true}, true
+	}
+	return effect, ok
+}
+
+func resolveStatementInner(t typeResolver, chain *binding, stmt ast.StatementNode) (statementEffect, bool) {
 	if _, ok := stmt.(*ast.BLangBadStmt); ok {
 		return defaultStmtEffect(chain), true
 	}
@@ -2049,12 +2089,9 @@ func resolveStatement(t typeResolver, chain *binding, stmt ast.StatementNode) (s
 		validateLoopAssignments(t, loopT, bodyEffect, chain)
 		result := exprEffect.ifFalse
 		for _, b := range loopT.breaks {
-			result = mergeChains(t, result, b, semtypes.Union)
+			result = mergeChains(t, result, b)
 		}
-		if !bodyEffect.nonCompletion {
-			result = mergeChains(t, result, bodyEffect.binding, semtypes.Union)
-		}
-		return statementEffect{result, false}, true
+		return defaultStmtEffect(result), true
 	case *ast.BLangReturn:
 		if s.Expr != nil {
 			if _, ok := resolveActionOrExpression(t, chain, s.Expr, t.expectedReturnType()); !ok {
@@ -2098,7 +2135,9 @@ func resolveStatement(t typeResolver, chain *binding, stmt ast.StatementNode) (s
 			}
 		}
 		// foreach may run zero times, so the post-loop chain starts from the
-		// loop-entry chain. Body completion and any break paths are merged in.
+		// loop-entry chain and any break paths are merged in. An assignment in the
+		// body to a variable narrowed at the loop entry is an error, so completing
+		// the body adds nothing to it.
 		loopT := &loopTypeResolver{parentResolver: t}
 		bodyEffect := resolveBlockStatements(loopT, chain, s.Body.Stmts)
 		if s.OnFailClause != nil {
@@ -2107,12 +2146,9 @@ func resolveStatement(t typeResolver, chain *binding, stmt ast.StatementNode) (s
 		validateLoopAssignments(t, loopT, bodyEffect, chain)
 		result := chain
 		for _, b := range loopT.breaks {
-			result = mergeChains(t, result, b, semtypes.Union)
+			result = mergeChains(t, result, b)
 		}
-		if !bodyEffect.nonCompletion {
-			result = mergeChains(t, result, bodyEffect.binding, semtypes.Union)
-		}
-		return statementEffect{result, false}, true
+		return defaultStmtEffect(result), true
 	case *ast.BLangPanic:
 		if _, ok := resolveActionOrExpression(t, chain, s.Expr, semtypes.Error); !ok {
 			return defaultStmtEffect(chain), false
@@ -2530,10 +2566,17 @@ func buildReturnTypeOp(t typeResolver, chain *binding, params map[string]param, 
 // and the remaining default-worker statements. Every worker is resolved with
 // the narrowing state produced by the initialization region, so a worker sees
 // exactly what the default worker had in scope at the startup point.
+//
+// The trailing statements and every named worker body have separate child
+// resolvers, all built before any of them runs.
 func resolveBlockFunctionBody(t typeResolver, chain *binding, body *ast.BLangBlockFunctionBody) {
 	startupChain := chain
 	if len(body.InitStmts) > 0 {
 		startupChain = resolveBlockStatements(t, chain, body.InitStmts).binding
+	}
+	if len(body.Workers) == 0 {
+		resolveBlockStatements(t, startupChain, body.Stmts)
+		return
 	}
 	returnTypes := make([]semtypes.SemType, len(body.Workers))
 	for i, worker := range body.Workers {
@@ -2548,16 +2591,91 @@ func resolveBlockFunctionBody(t typeResolver, chain *binding, body *ast.BLangBlo
 		returnTypes[i] = returnTy
 		startupChain = workerChain
 	}
+	t.setSymbolType(body.DefaultWorker, semtypes.FutureContaining(t.typeEnv(), t.expectedReturnType()))
 	// Workers run concurrently with each other and with the rest of the
 	// default worker, so every worker's captures are in effect in every worker
 	// body and in the trailing statements.
 	for _, worker := range body.Workers {
 		startupChain = addCaptureGroup(startupChain, worker.CaptureGroup())
 	}
+	children := make([]workerResolution, 0, len(body.Workers)+1)
 	for i, worker := range body.Workers {
-		resolveNamedWorker(t, startupChain, worker, returnTypes[i])
+		children = append(children, newNamedWorkerResolution(t, startupChain, worker, returnTypes[i]))
 	}
-	resolveBlockStatements(t, startupChain, body.Stmts)
+	children = append(children, newDefaultWorkerResolution(t, startupChain, body))
+	if isResolvingPublicNodes(t) {
+		// Symbol resolution rejects message actions here, so no worker waits on another.
+		for _, child := range children {
+			child.resolve()
+		}
+	} else {
+		runWorkerResolutions(children)
+	}
+}
+
+// workerResolution is a worker's child resolver together with what it
+// resolves: a named worker's body, or the default worker's trailing
+// statements when worker is nil.
+type workerResolution struct {
+	resolver *functionTypeResolver
+	chain    *binding
+	worker   *ast.BLangNamedWorkerDeclaration
+	stmts    []ast.StatementNode
+	// sendMessages are the messages the worker sends.
+	sendMessages []model.WorkerMessageRef
+}
+
+func (r workerResolution) resolve() {
+	if r.worker == nil {
+		resolveBlockStatements(r.resolver, r.chain, r.stmts)
+		return
+	}
+	resolveBlockFunctionBody(r.resolver, r.chain, r.worker.Body)
+}
+
+// runWorkerResolutions resolves every child in its own goroutine and waits for
+// all of them. A Go panic in a child is re-raised here once every child has
+// finished.
+func runWorkerResolutions(children []workerResolution) {
+	// A receive waits for its send's type. Bidirectional messaging can require
+	// alternating progress between worker bodies; resolving a whole body before
+	// starting its peers could block before they publish the types it needs.
+	panics := make([]any, len(children))
+	var wg sync.WaitGroup
+	for i, child := range children {
+		wg.Go(func() {
+			defer func() {
+				if r := recover(); r != nil {
+					panics[i] = r
+				}
+			}()
+			// Release the receives of siblings waiting on a send this worker
+			// never resolved.
+			defer failUnsetMessages(child.resolver.compilerContext(), child.sendMessages)
+			child.resolve()
+		})
+	}
+	wg.Wait()
+	for _, r := range panics {
+		if r != nil {
+			panic(r) //nolint:forbidigo // Re-raise a child goroutine's panic on the resolving goroutine.
+		}
+	}
+}
+
+func failUnsetMessages(ctx *context.CompilerContext, messages []model.WorkerMessageRef) {
+	for _, message := range messages {
+		ctx.FailWorkerMessageTypeIfUnset(message)
+	}
+}
+
+func isResolvingPublicNodes(t typeResolver) bool {
+	for current := t; current != nil; current = current.parent() {
+		if resolver, ok := current.(*packageTypeResolver); ok {
+			return resolver.resolvingPublicNodes
+		}
+	}
+	return false
 }
 
 // declareNamedWorkerType resolves a worker's return type and gives its symbol
@@ -2579,35 +2697,68 @@ func declareNamedWorkerType(
 		return semtypes.SemType{}, chain, false
 	}
 	updateSymbolType(t, worker, semtypes.FutureContaining(t.typeEnv(), returnTy))
-	resolveAnnotationAttachments(t, worker, ast.PointWorker, nil)
-	resolveAnnotationAttachments(t, worker.ReturnType, ast.PointReturn, nil)
+	resolveAnnotationAttachments(t, chain, worker, ast.PointWorker, nil)
+	resolveAnnotationAttachments(t, chain, worker.ReturnType, ast.PointReturn, nil)
 	return returnTy, chain, true
 }
 
-// resolveNamedWorker resolves a worker body in an independent return context.
-func resolveNamedWorker(
+// newNamedWorkerResolution prepares the resolution of a worker body in an
+// independent return context, behind a function boundary.
+func newNamedWorkerResolution(
 	t typeResolver,
 	chain *binding,
 	worker *ast.BLangNamedWorkerDeclaration,
 	returnTy semtypes.SemType,
-) {
-	ft := &functionTypeResolver{
+) workerResolution {
+	return workerResolution{
+		resolver:     newWorkerChildResolver(t, returnTy, worker.Name, worker.Scope()),
+		chain:        &binding{flags: bindingFlagFunctionBoundary, prev: chain},
+		worker:       worker,
+		sendMessages: worker.SendMessages,
+	}
+}
+
+// newDefaultWorkerResolution prepares the resolution of the trailing
+// statements of a body with workers. They belong to the enclosing function, so
+// they keep its return type, scope and narrowing, with no function boundary.
+func newDefaultWorkerResolution(t typeResolver, chain *binding, body *ast.BLangBlockFunctionBody) workerResolution {
+	ft := newWorkerChildResolver(t, t.expectedReturnType(), constants.DefaultWorkerName, t.currentScope())
+	ft.monoCounterOwner = t
+	return workerResolution{resolver: ft, chain: chain, stmts: body.Stmts, sendMessages: body.DefaultWorkerSendMessages}
+}
+
+func newWorkerChildResolver(t typeResolver, returnTy semtypes.SemType, workerName string, scope model.Scope) *functionTypeResolver {
+	return &functionTypeResolver{
 		atomSideTableBase: newAtomSideTableBase(),
 		parentResolver:    t,
 		tyCtx:             semtypes.ContextFrom(t.typeEnv()),
 		retTy:             returnTy,
-		implicitImports:   make(map[string]ast.BLangImportPackage),
 		monoCounters:      make(map[string]int),
-		scope:             worker.Scope(),
+		xmlStepOwner:      workerXMLStepOwner(t, workerName),
+		xmlStepScope:      scope,
+		scope:             scope,
 		context:           resolverContextForFunction(isolatedContext(t)),
 		privateRegion:     resolverPrivateRegion(t),
-		ephemeralState:    resolverEphemeralState(t),
 		resolution:        newTypeResolutionContext(),
 	}
+}
 
-	boundaryChain := &binding{flags: bindingFlagFunctionBoundary, prev: chain}
-	resolveBlockFunctionBody(ft, boundaryChain, worker.Body)
+// workerXMLStepOwner qualifies the XML step owner of the function declaring a
+// worker with the worker's name, so XML steps of sibling workers get distinct
+// function names.
+func workerXMLStepOwner(t typeResolver, workerName string) string {
+	return resolverXMLStepOwner(t) + "$" + workerName
+}
 
+func resolverXMLStepOwner(t typeResolver) string {
+	switch resolver := t.(type) {
+	case *functionTypeResolver:
+		return resolver.xmlStepOwner
+	case *loopTypeResolver:
+		return resolverXMLStepOwner(resolver.parentResolver)
+	default:
+		return moduleXMLStepOwner
+	}
 }
 
 // waitEventualType returns the type a wait on the given operand yields. A
@@ -2633,7 +2784,7 @@ func resolveLambdaFunctionExpr(t typeResolver, chain *binding, e *ast.BLangLambd
 	if !ok {
 		return semtypes.SemType{}, expressionEffect{}, false
 	}
-	resolveAnnotationSite(t, e.Function)
+	resolveAnnotationSite(t, chain, e.Function)
 
 	if !checkDefaultBodies(t, chain, bodies) {
 		return semtypes.SemType{}, expressionEffect{}, false
@@ -2646,14 +2797,12 @@ func resolveLambdaFunctionExpr(t typeResolver, chain *binding, e *ast.BLangLambd
 		parentResolver:    t,
 		tyCtx:             semtypes.ContextFrom(t.typeEnv()),
 		retTy:             fnSym.TypedSignature().ReturnType,
-		implicitImports:   make(map[string]ast.BLangImportPackage),
 		monoCounters:      make(map[string]int),
 		xmlStepOwner:      fnSym.Name(),
-		xmlStepCounters:   resolverXMLStepCounters(t),
+		xmlStepScope:      e.Function.Scope(),
 		scope:             e.Function.Scope(),
 		context:           resolverContextForFunction(fnSym.TypedSignature().Flags&model.FuncSymbolFlagIsolated != 0),
 		privateRegion:     resolverPrivateRegion(t),
-		ephemeralState:    resolverEphemeralState(t),
 		resolution:        newTypeResolutionContext(),
 	}
 
@@ -2747,14 +2896,12 @@ func resolveInferredLambdaFunctionExpr(t typeResolver, chain *binding, e *ast.BL
 		parentResolver:    t,
 		tyCtx:             semtypes.ContextFrom(t.typeEnv()),
 		retTy:             expectedReturnTy,
-		implicitImports:   make(map[string]ast.BLangImportPackage),
 		monoCounters:      make(map[string]int),
 		xmlStepOwner:      fnSym.Name(),
-		xmlStepCounters:   resolverXMLStepCounters(t),
+		xmlStepScope:      e.Function.Scope(),
 		scope:             e.Function.Scope(),
 		context:           resolverContextForFunction(flags&model.FuncSymbolFlagIsolated != 0),
 		privateRegion:     resolverPrivateRegion(t),
-		ephemeralState:    resolverEphemeralState(t),
 		resolution:        newTypeResolutionContext(),
 	}
 	outerChain := addCaptureGroup(chain, e.Function.CaptureGroup())
@@ -3736,7 +3883,7 @@ func lookupSymbol(t typeResolver, chain *binding, ref model.SymbolRef) model.Sym
 
 func resolveVariableDefStmt(t typeResolver, chain *binding, s *ast.BLangVariableDef) (statementEffect, bool) {
 	variable := s.GetVariable()
-	resolveAnnotationSite(t, variable)
+	resolveAnnotationSite(t, chain, variable)
 	typeNode := variable.TypeNode()
 	if typeNode != nil {
 		semType, typeChain, bodies, ok := resolveInlineType(t, chain, typeNode)
@@ -3769,7 +3916,7 @@ func resolveVariableDefStmt(t typeResolver, chain *binding, s *ast.BLangVariable
 			return defaultStmtEffect(chain), false
 		}
 		exprTy := result.ty
-		effectChain = mergeChains(t, result.effect.ifTrue, result.effect.ifFalse, semtypes.Union)
+		effectChain = mergeChains(t, result.effect.ifTrue, result.effect.ifFalse)
 		if typeNode == nil {
 			updateSymbolType(t, variable, exprTy)
 			if !associateInferredFunctionSignature(t, variable, result.functionSignature) {
@@ -4084,9 +4231,7 @@ func resolveActionOrExpression(t typeResolver, chain *binding, expr ast.BLangAct
 		setNodeType(t, expr, semtypes.Never)
 		return expressionResult{}, false
 	}
-	// A constant-valued condition marks its impossible outcome here. The possible
-	// outcome keeps the effects the expression produced.
-	return withSingletonEffect(chain, result), true
+	return withReachability(result), true
 }
 
 func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangActionOrExpression, expectedType semtypes.SemType) (expressionResult, bool) {
@@ -4148,7 +4293,6 @@ func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangAction
 			result.lax = e.IsLax()
 			return result, true
 		case *ast.BLangAlternateWaitAction,
-			*ast.BLangAlternateWorkerReceive,
 			*ast.BLangAnnotAccessExpr,
 			*ast.BLangArrowFunction,
 			*ast.BLangBadExprOrAction,
@@ -4181,7 +4325,11 @@ func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangAction
 			*ast.BLangTypedescExpr,
 			*ast.BLangUnaryExpr,
 			*ast.BLangWildCardBindingPattern,
-			*ast.BLangWorkerReceive,
+			*ast.BLangWorkerAsyncSendAction,
+			*ast.BLangWorkerFlushAction,
+			*ast.BLangWorkerMultipleReceiveAction,
+			*ast.BLangWorkerReceiveAction,
+			*ast.BLangWorkerSyncSendAction,
 			*ast.BLangXMLCommentLiteral,
 			*ast.BLangXMLElementLiteral,
 			*ast.BLangXMLFilterExpression,
@@ -4284,6 +4432,16 @@ func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangAction
 		return returnedFunction(result, ok)
 	case *ast.BLangClientResourceAccessAction:
 		return resolveClientResourceAccessAction(t, chain, e, expectedType)
+	case *ast.BLangWorkerAsyncSendAction:
+		return resolved(resolveWorkerAsyncSendAction(t, chain, e))
+	case *ast.BLangWorkerSyncSendAction:
+		return resolved(resolveWorkerSyncSendAction(t, chain, e))
+	case *ast.BLangWorkerReceiveAction:
+		return resolved(resolveWorkerReceiveAction(t, chain, e))
+	case *ast.BLangWorkerMultipleReceiveAction:
+		return resolved(resolveWorkerMultipleReceiveAction(t, chain, e, expectedType))
+	case *ast.BLangWorkerFlushAction:
+		return resolved(resolveWorkerFlushAction(t, chain, e))
 	case *ast.BLangStartAction:
 		return resolved(resolveStartAction(t, chain, e, expectedType))
 	case *ast.BLangSingleWaitAction:
@@ -4327,11 +4485,9 @@ func resolveExpressionInner(t typeResolver, chain *binding, expr ast.BLangAction
 		return resolved(resolveXMLFilterExpr(t, chain, e, expectedType))
 	case *ast.BLangXMLStepExpression:
 		return resolved(resolveXMLStepExpr(t, chain, e, expectedType))
-	case *ast.BLangAlternateWorkerReceive,
-		*ast.BLangArrowFunction,
+	case *ast.BLangArrowFunction,
 		*ast.BLangBadExprOrAction,
 		*ast.BLangCommitExpr,
-		*ast.BLangWorkerReceive,
 		*ast.AbstractExpression:
 		t.internalError(fmt.Sprintf("unsupported expression type: %T", expr), expr.GetPosition())
 		return expressionResult{}, false
@@ -4942,7 +5098,10 @@ func resolveTrapExpr(t typeResolver, chain *binding, e *ast.BLangTrapExpr, expec
 	exprTy := exprResult.ty
 	resultTy := semtypes.Union(exprTy, semtypes.Error)
 	setNodeType(t, e, resultTy)
-	return resultTy, defaultExpressionEffect(sequentialChain(t, exprResult.effect)), true
+	// Execution also goes on after the trap if the operand panics. The operand assigns nothing, but it may have
+	// captured a variable before the panic.
+	after := addCaptureGroup(mergeChains(t, chain, sequentialChain(t, exprResult.effect)), e.CaptureGroup())
+	return resultTy, defaultExpressionEffect(after), true
 }
 
 func resolveCheckedExpr(t typeResolver, chain *binding, e *ast.BLangCheckedExpr, expectedType semtypes.SemType) (semtypes.SemType, expressionEffect, bool) {
@@ -4965,7 +5124,7 @@ func resolveMappingConstructorExpr(t typeResolver, chain *binding, e *ast.BLangM
 		return resolveMappingConstructorBottomUp(t, chain, e, false)
 	}
 	mappingPart := semtypes.Intersect(expectedType, semtypes.Mapping)
-	candidates, ok := mappingConstructorCandidates(t, e, mappingPart)
+	candidates, ok := mappingConstructorCandidates(t, e.GetPosition(), mappingPart)
 	if !ok {
 		return expressionResult{}, false
 	}
@@ -4997,8 +5156,8 @@ type mappingCandidate struct {
 	atom *semtypes.MappingAtomicType
 }
 
-func mappingConstructorCandidates(t typeResolver, e *ast.BLangMappingConstructorExpr, mappingPart semtypes.SemType) ([]mappingCandidate, bool) {
-	return constructorCandidates(t, "mapping", e.GetPosition(), mappingPart, semtypes.MappingAlternatives,
+func mappingConstructorCandidates(t typeResolver, pos diagnostics.Location, mappingPart semtypes.SemType) ([]mappingCandidate, bool) {
+	return constructorCandidates(t, "mapping", pos, mappingPart, semtypes.MappingAlternatives,
 		func(alt semtypes.MappingAlternative) (mappingCandidate, bool) {
 			atom := semtypes.ToMappingAtomicType(t.typeContext(), alt.Type())
 			return mappingCandidate{alt: alt, atom: atom}, atom != nil
@@ -5838,16 +5997,19 @@ func resolveQueryExpr(
 			t.semanticError("query construct types cannot be used with collect clause", collectClause.GetPosition())
 			return semtypes.SemType{}, expressionEffect{}, false
 		}
-		collectChain := queryChain
+		// The collect clause is evaluated even if no frame reaches it, so only the variables the query binds keep what
+		// the clauses before it say about them: their values come from the frames that do reach it.
+		collectChain := chain
 		groupAggregatedSymbols, ok := queryGroupAggregatedSymbolsBeforeClause(t, q, lastClauseIndex)
 		if !ok {
 			return semtypes.SemType{}, expressionEffect{}, false
 		}
 		for _, variable := range queryVariablesBeforeClause(q.expr, lastClauseIndex) {
-			if groupAggregatedSymbols[variable.symbol] {
-				continue
+			effective := lookupSymbol(t, queryChain, variable.symbol)
+			if !groupAggregatedSymbols[variable.symbol] {
+				effective = aggregatedQuerySymbol(t, variable.symbol, effective, false)
 			}
-			collectChain = aggregateQueryVariable(t, collectChain, variable, false)
+			collectChain = aggregatedQueryBinding(collectChain, variable.symbol, effective)
 		}
 		collectResult, ok := resolveActionOrExpression(
 			t,
@@ -6036,17 +6198,14 @@ func queryAggregatedListType(env semtypes.Env, elemTy semtypes.SemType, nonEmpty
 	return ld.Define(env, nil, semtypes.ListRest(elemTy))
 }
 
-func aggregateQueryVariable(t typeResolver, chain *binding, variable queryVariableInfo, nonEmpty bool) *binding {
-	effectiveSymbol := lookupSymbol(t, chain, variable.symbol)
-	elemTy := t.symbolType(effectiveSymbol)
-	aggregatedTy := queryAggregatedListType(t.typeEnv(), elemTy, nonEmpty)
-	aggregatedSymbol := narrowSymbol(t, variable.symbol, aggregatedTy)
-	return &binding{
-		ref:            variable.symbol,
-		narrowedSymbol: aggregatedSymbol,
-		prev:           chain,
-		flags:          bindingFlagQueryAggregated,
-	}
+// aggregatedQuerySymbol returns a symbol for the query variable symbol bound to the sequence of the values that effective,
+// its symbol in a frame, has in the aggregated frames.
+func aggregatedQuerySymbol(t typeResolver, symbol, effective model.SymbolRef, nonEmpty bool) model.SymbolRef {
+	return narrowSymbol(t, symbol, queryAggregatedListType(t.typeEnv(), t.symbolType(effective), nonEmpty))
+}
+
+func aggregatedQueryBinding(chain *binding, symbol, aggregated model.SymbolRef) *binding {
+	return &binding{ref: symbol, narrowedSymbol: aggregated, prev: chain, flags: bindingFlagQueryAggregated}
 }
 
 func validateQueryGroupingKeyType(t typeResolver, keyTy semtypes.SemType, pos diagnostics.Location) bool {
@@ -6147,18 +6306,23 @@ func resolveQueryGroupByClause(
 	resultChain := chain
 	for _, variable := range queryVariables {
 		if variable.name != "" && nonGroupingKeys.Contains(variable.name) {
-			resultChain = aggregateQueryVariable(t, resultChain, variable, true)
+			aggregated := aggregatedQuerySymbol(t, variable.symbol, lookupSymbol(t, resultChain, variable.symbol), true)
+			resultChain = aggregatedQueryBinding(resultChain, variable.symbol, aggregated)
 		}
 	}
 	return resultChain, true
 }
 
+// resolveQueryIntermediateClauses resolves the clauses between the first from clause and the clause at selectClauseIndex,
+// and returns the chain for a frame that came through all of them. The expression of a limit clause, and the collection
+// and the equals expression of a join clause, are evaluated whether or not a frame reaches the clause (spec, Limit clause and Join clause), so
+// what the clauses before it say about a frame does not hold in them: they are resolved on the incoming chain.
 func resolveQueryIntermediateClauses(t typeResolver, chain *binding, q *queryResolution, selectClauseIndex int) (*binding, bool) {
 	currentChain := chain
 	for i := 1; i < selectClauseIndex; i++ {
 		switch clause := q.expr.QueryClauseList[i].(type) {
 		case *ast.BLangJoinClause:
-			collectionResult, ok := resolveActionOrExpression(t, currentChain, clause.Collection, semtypes.SemType{})
+			collectionResult, ok := resolveActionOrExpression(t, chain, clause.Collection, semtypes.SemType{})
 			if !ok {
 				return nil, false
 			}
@@ -6207,12 +6371,11 @@ func resolveQueryIntermediateClauses(t typeResolver, chain *binding, q *queryRes
 			}
 			lhsTy := lhsResult.ty
 			currentChain = sequentialChain(t, lhsResult.effect)
-			rhsResult, ok := resolveActionOrExpression(t, currentChain, clause.OnClause.EqualsExpr, semtypes.SemType{})
+			rhsResult, ok := resolveActionOrExpression(t, chain, clause.OnClause.EqualsExpr, semtypes.SemType{})
 			if !ok {
 				return nil, false
 			}
 			rhsTy := rhsResult.ty
-			currentChain = sequentialChain(t, rhsResult.effect)
 			if !semtypes.IsSubtype(t.typeContext(), lhsTy, rhsTy) {
 				t.semanticError(common.FormatIncompatibleTypeMessage(t.typeContext(), rhsTy, lhsTy), clause.OnClause.EqualsExpr.GetPosition())
 				return nil, false
@@ -6272,12 +6435,11 @@ func resolveQueryIntermediateClauses(t typeResolver, chain *binding, q *queryRes
 				return nil, false
 			}
 		case *ast.BLangLimitClause:
-			limitResult, ok := resolveActionOrExpression(t, currentChain, clause.Expression, semtypes.Int)
+			limitResult, ok := resolveActionOrExpression(t, chain, clause.Expression, semtypes.Int)
 			if !ok {
 				return nil, false
 			}
 			limitTy := limitResult.ty
-			currentChain = sequentialChain(t, limitResult.effect)
 			if !semtypes.IsSubtype(t.typeContext(), limitTy, semtypes.Int) {
 				t.semanticError("limit clause expression must be int", clause.GetPosition())
 				return nil, false
@@ -7156,8 +7318,8 @@ func resolveTernaryExpr(t typeResolver, chain *binding, expr *ast.BLangTernaryEx
 		effect = elseResult.effect
 	} else {
 		effect = expressionEffect{
-			ifTrue:  mergeChains(t, thenResult.effect.ifTrue, elseResult.effect.ifTrue, semtypes.Union),
-			ifFalse: mergeChains(t, thenResult.effect.ifFalse, elseResult.effect.ifFalse, semtypes.Union),
+			ifTrue:  mergeChains(t, thenResult.effect.ifTrue, elseResult.effect.ifTrue),
+			ifFalse: mergeChains(t, thenResult.effect.ifFalse, elseResult.effect.ifFalse),
 		}
 	}
 	setNodeType(t, expr, resultTy)
@@ -7190,8 +7352,8 @@ func resolveNilConditionalExpr(t typeResolver, chain *binding, expr *ast.BLangNi
 		nilBranchEffect := rhsResult.effect
 		nonNilBranchEffect := lhsResult.effect
 		effect = expressionEffect{
-			ifTrue:  mergeChains(t, nilBranchEffect.ifTrue, nonNilBranchEffect.ifTrue, semtypes.Union),
-			ifFalse: mergeChains(t, nilBranchEffect.ifFalse, nonNilBranchEffect.ifFalse, semtypes.Union),
+			ifTrue:  mergeChains(t, nilBranchEffect.ifTrue, nonNilBranchEffect.ifTrue),
+			ifFalse: mergeChains(t, nilBranchEffect.ifFalse, nonNilBranchEffect.ifFalse),
 		}
 	}
 
@@ -7298,20 +7460,9 @@ func resolveAndExprInner(t typeResolver, _ *binding, lhsTy semtypes.SemType, lhs
 		resultTy = rhsTy
 	}
 
-	var ifTrue, ifFalse *binding
-	{
-		t1 := lhsEffect.ifTrue
-		t2 := rhsEffect.ifTrue
-		ifTrue = mergeChains(t, t1, t2, semtypes.Intersect)
-	}
-	{
-		t1 := lhsEffect.ifFalse
-		t3 := lhsEffect.ifTrue
-		t4 := rhsEffect.ifFalse
-		t2 := mergeChains(t, t3, t4, semtypes.Intersect)
-		ifFalse = mergeChains(t, t1, t2, semtypes.Union)
-	}
-
+	// The RHS is checked on the chain the truth of the LHS leaves behind, so its effects include the LHS's.
+	ifTrue := rhsEffect.ifTrue
+	ifFalse := mergeChains(t, lhsEffect.ifFalse, rhsEffect.ifFalse)
 	return resultTy, expressionEffect{ifTrue: ifTrue, ifFalse: ifFalse}, true
 }
 
@@ -7331,20 +7482,9 @@ func resolveOrExprInner(t typeResolver, _ *binding, lhsTy semtypes.SemType, lhsE
 		resultTy = rhsTy
 	}
 
-	var ifTrue, ifFalse *binding
-	{
-		t1 := lhsEffect.ifTrue
-		t3 := lhsEffect.ifFalse
-		t4 := rhsEffect.ifTrue
-		t2 := mergeChains(t, t3, t4, semtypes.Intersect)
-		ifTrue = mergeChains(t, t1, t2, semtypes.Union)
-	}
-	{
-		t1 := lhsEffect.ifFalse
-		t2 := rhsEffect.ifFalse
-		ifFalse = mergeChains(t, t1, t2, semtypes.Intersect)
-	}
-
+	// The RHS is checked on the chain the falsity of the LHS leaves behind, so its effects include the LHS's.
+	ifTrue := mergeChains(t, lhsEffect.ifTrue, rhsEffect.ifTrue)
+	ifFalse := rhsEffect.ifFalse
 	return resultTy, expressionEffect{ifTrue: ifTrue, ifFalse: ifFalse}, true
 }
 
@@ -7468,7 +7608,7 @@ func resolveLvexpr(t typeResolver, chain *binding, expr ast.BLangExpression, mod
 		setNodeType(t, expr, semtypes.Never)
 		return expressionResult{}, false
 	}
-	return withSingletonEffect(chain, result), true
+	return withReachability(result), true
 }
 
 func resolveLvexprInner(t typeResolver, chain *binding, expr ast.BLangExpression, mode accessMode) (expressionResult, bool) {
@@ -8288,7 +8428,7 @@ func ensureLangLibImport(t typeResolver, pkgName string, pos diagnostics.Locatio
 func addImplicitLangLibImport(t typeResolver, pkgName string, pos diagnostics.Location) ast.BLangIdentifier {
 	pkgAlias := ast.BLangIdentifier{Value: pkgName}
 	pkgAlias.SetPosition(pos)
-	if !t.hasImplicitImport(pkgName) {
+	if !t.hasImplicitImport(pkgName, pos) {
 		moduleName := strings.TrimPrefix(pkgName, "lang.")
 		orgIdent := &ast.BLangIdentifier{Value: "ballerina"}
 		langIdent := ast.BLangIdentifier{Value: "lang"}
@@ -8478,7 +8618,7 @@ func resolveOpaqueCallArgs(t typeResolver, chain *binding, inv invocable, args [
 	chain = resolveChain
 	for i, arg := range lowered {
 		if ty, ok := resolvedArgs[arg]; ok {
-			result := withSingletonEffect(chain, expressionResult{ty: ty, effect: defaultExpressionEffect(chain)})
+			result := withReachability(expressionResult{ty: ty, effect: defaultExpressionEffect(chain)})
 			chain = sequentialChain(t, result.effect)
 			argTys = append(argTys, ty)
 			continue
@@ -8999,7 +9139,7 @@ func resolveBType(t typeResolver, chain *binding, btype ast.BType) (semtypes.Sem
 		return semtypes.SemType{}, chain, false
 	}
 	setResolvedTypeData(t, btype, res)
-	resolveAnnotationSite(t, btype)
+	resolveAnnotationSite(t, chain, btype)
 	return res, chain, true
 }
 
@@ -9916,15 +10056,17 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 	chain = sequentialChain(t, exprResult.effect)
 
 	exprRef, isVarRef := varRefExp(t, chain, stmt.Expr)
-	var remainingType semtypes.SemType
-	if isVarRef {
-		remainingType = t.symbolType(exprRef)
-	} else {
-		remainingType = stmt.Expr.Type()
-	}
+	targetType := exprResult.ty
+	// unguardedType is the values that look like a pattern of an unguarded clause before the current one.
+	unguardedType := semtypes.Never
 	var bodyEffects []statementEffect
+	// nextChain is the chain where the clauses so far have not matched.
+	nextChain := chain
 
 	tyCtx := semtypes.ContextFrom(t.typeEnv())
+	// A mutable list or mapping matches a pattern that it only looks like (spec §7.21.2), so the clauses are checked
+	// against every shape the target can have.
+	remainingType := semtypes.IncludeExcludedShapes(tyCtx, targetType)
 
 	for i := range stmt.MatchClauses {
 		clause := &stmt.MatchClauses[i]
@@ -9946,23 +10088,25 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 
 		clause.AcceptedType = clauseAcceptedType
 
-		clauseChain := chain
-		if isVarRef && !clauseIsEmpty && canNarrow(t, chain, exprRef) {
-			baseRef := t.unnarrowedSymbol(exprRef)
-			narrowedSym := narrowSymbol(t, baseRef, clauseAcceptedType)
-			clauseChain = &binding{
-				ref:            baseRef,
-				narrowedSymbol: narrowedSym,
-				prev:           chain,
-			}
+		clauseChain := nextChain
+		if isVarRef && !clauseIsEmpty && canNarrow(t, nextChain, exprRef) {
+			clauseChain = narrowMatchTarget(t, nextChain, exprRef, semtypes.Diff(patternTy, unguardedType))
 		}
 
+		unguarded := true
 		bodyChain := clauseChain
 		if clause.Guard != nil {
-			bodyChain, ok = resolveMatchGuard(t, clauseChain, clause.Guard)
+			guardResult, ok := resolveActionOrExpression(t, clauseChain, clause.Guard, semtypes.Boolean)
 			if !ok {
 				return defaultStmtEffect(chain), false
 			}
+			bodyChain = guardResult.effect.ifTrue
+			unguarded = isSingletonBool(guardResult.ty, true)
+			// The next clause is reached if the patterns do not match, or if the guard is false.
+			if semtypes.IsSubtype(tyCtx, remainingType, patternTy) {
+				nextChain = unreachableChain(nextChain)
+			}
+			nextChain = mergeChains(t, nextChain, guardResult.effect.ifFalse)
 		}
 
 		bodyEffect := resolveBlockStatements(t, bodyChain, clause.Body.Stmts)
@@ -9971,17 +10115,17 @@ func resolveMatchStatement(t typeResolver, chain *binding, stmt *ast.BLangMatchS
 		}
 		bodyEffects = append(bodyEffects, bodyEffect)
 
-		if clause.Guard == nil {
+		if unguarded {
 			remainingType = semtypes.Diff(remainingType, clause.AcceptedType)
+			unguardedType = semtypes.Union(unguardedType, patternTy)
 		}
 	}
 
 	stmt.IsExhaustive = semtypes.IsEmpty(tyCtx, remainingType)
 
-	// When the match is not exhaustive the incoming chain is the "no clause matched" path and
-	// must take part in the merge, otherwise the target keeps a clause's narrowing. An
-	// exhaustive match has no such path, so the seed is marked non-completing and discarded.
-	result := statementEffect{binding: chain, nonCompletion: stmt.IsExhaustive}
+	// When the match is not exhaustive nextChain is the "no clause matched" path and takes part in
+	// the merge. An exhaustive match has no such path, so nextChain is marked non-completing.
+	result := statementEffect{binding: nextChain, nonCompletion: stmt.IsExhaustive}
 	for _, effect := range bodyEffects {
 		result = mergeStatementEffects(t, result, effect)
 	}
@@ -10004,14 +10148,6 @@ func matchClausePatternType(t typeResolver, chain *binding, clause *ast.BLangMat
 		acceptedTy = semtypes.Union(acceptedTy, patternTy)
 	}
 	return acceptedTy, true
-}
-
-func resolveMatchGuard(t typeResolver, chain *binding, guard ast.BLangExpression) (*binding, bool) {
-	guardResult, ok := resolveActionOrExpression(t, chain, guard, semtypes.Boolean)
-	if !ok {
-		return nil, false
-	}
-	return guardResult.effect.ifTrue, true
 }
 
 func resolveObjectMemberType(t typeResolver, chain *binding, m ast.ObjectMember) (semtypes.SemType, *binding, bool) {
@@ -10512,8 +10648,12 @@ func (t *packageTypeResolver) resolutionContext() *typeResolutionContext  { retu
 func (f *functionTypeResolver) resolutionContext() *typeResolutionContext { return &f.resolution }
 
 func (f *functionTypeResolver) setMappingDefaults(atom *semtypes.MappingAtomicType, defaults []model.FieldDefault) {
-	if f.isEphemeral() {
+	if f.ephemeralState.depth > 0 {
 		f.ephemeralState.mappingDefaults[atom] = defaults
+		return
+	}
+	if f.parentResolver.isEphemeral() {
+		f.parentResolver.setMappingDefaults(atom, defaults)
 		return
 	}
 	f.atomSideTableBase.setMappingDefaults(atom, defaults)

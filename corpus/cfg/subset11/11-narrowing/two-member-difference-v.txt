@@ -1,0 +1,61 @@
+(f
+  (bb0 () (bb1 bb2)
+    (type-test-expr is (position 30:8 30:20)
+      (simple-var-ref (position 30:8 30:9) p (position 30:8 30:9))
+      (user-defined-type (position 30:13 30:20) IntPair (position 30:13 30:20)))
+  )
+  (bb1 (bb0) ()
+    (return (position 31:9 31:23)
+      (literal (position 31:16 31:22) ints))
+  )
+  (bb2 (bb0) ()
+    (var-def (position 34:5 34:24)
+      (variable (position 34:5 34:24) a (position 34:16 34:17) (type
+        (union-type (position 34:5 34:15)
+          (value-type (position 34:5 34:8) int)
+          (value-type (position 34:9 34:15) string))) (expr
+        (field-based-access (position 34:20 34:23) a (position 34:22 34:23)
+          (simple-var-ref (position 34:20 34:21) p (position 34:20 34:21))))))
+    (var-def (position 35:5 35:24)
+      (variable (position 35:5 35:24) b (position 35:16 35:17) (type
+        (union-type (position 35:5 35:15)
+          (value-type (position 35:5 35:8) int)
+          (value-type (position 35:9 35:15) string))) (expr
+        (field-based-access (position 35:20 35:23) b (position 35:22 35:23)
+          (simple-var-ref (position 35:20 35:21) p (position 35:20 35:21))))))
+    (return (position 36:5 36:40)
+      (binary-expr (position 36:12 36:39) +
+        (invocation (position 36:12 36:24) lang.value (position 36:12 36:24) toString (position 36:14 36:22) (
+          (simple-var-ref (position 36:12 36:13) a (position 36:12 36:13))))
+        (invocation (position 36:27 36:39) lang.value (position 36:27 36:39) toString (position 36:29 36:37) (
+          (simple-var-ref (position 36:27 36:28) b (position 36:27 36:28))))))
+  )
+)
+(main
+  (bb0 () ()
+    (expression-stmt (position 40:5 40:33)
+      (invocation (position 40:5 40:32) io (position 40:5 40:7) println (position 40:8 40:15) (
+        (invocation (position 40:16 40:31) f (position 40:16 40:17) (
+          (mapping-constructor-expr (position 40:18 40:30)
+            (key-value (position 40:19 40:23)
+              (key (position 40:19 40:20)
+                (literal (position 40:19 40:20) a))
+              (literal (position 40:22 40:23) 1))
+            (key-value (position 40:25 40:29)
+              (key (position 40:25 40:26)
+                (literal (position 40:25 40:26) b))
+              (literal (position 40:28 40:29) 2))))))))
+    (expression-stmt (position 41:5 41:35)
+      (invocation (position 41:5 41:34) io (position 41:5 41:7) println (position 41:8 41:15) (
+        (invocation (position 41:16 41:33) f (position 41:16 41:17) (
+          (mapping-constructor-expr (position 41:18 41:32)
+            (key-value (position 41:19 41:23)
+              (key (position 41:19 41:20)
+                (literal (position 41:19 41:20) a))
+              (literal (position 41:22 41:23) 1))
+            (key-value (position 41:25 41:31)
+              (key (position 41:25 41:26)
+                (literal (position 41:25 41:26) b))
+              (literal (position 41:28 41:31) x))))))))
+  )
+)

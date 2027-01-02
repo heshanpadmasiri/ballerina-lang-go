@@ -402,6 +402,11 @@ func (analyzer *functionControlFlowAnalyzer) analyzeStatement(curBB bbRef, stmt 
 			analyzer.bbs[curBB].panics = isCheckPanic(expr)
 			return terminatedEffect()
 		}
+		if semtypes.IsNever(s.Expr.Type()) {
+			// A call of a function that returns never does not complete normally. It panics or runs forever.
+			analyzer.bbs[curBB].panics = true
+			return terminatedEffect()
+		}
 		return continueEffect(curBB)
 	case *ast.BLangIf:
 		return analyzer.analyzeIf(curBB, s)

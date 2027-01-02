@@ -1,0 +1,59 @@
+module $anon.. v 0.0.0;
+call(function(int) returns int|function(string) returns int) -> int{
+  bb0 {
+    %2 = f is function(int) returns int
+    %2 ? bb1 : bb3;
+  }
+  bb1 {
+    PushScopeFrame 3
+    %0 = ConstantLoad 3
+    %1 = %0;
+    %2 = (1, f)(%1) -> bb2;
+  }
+  bb2 {
+    (1, %0) = %2;
+    PopScopeFrame
+    return;
+  }
+  bb3 {
+    PushScopeFrame 7
+    g = (1, f);
+    %1 = ConstantLoad abcd
+    %2 = g(%1) -> bb4;
+  }
+  bb4 {
+    %3 = %2;
+    %4 = println(%3) -> bb5;
+  }
+  bb5 {
+    %5 = ConstantLoad abc
+    %6 = (1, f)(%5) -> bb6;
+  }
+  bb6 {
+    (1, %0) = %6;
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = fp $anon/.:$anonFunc$_0
+    %2 = call(%1) -> bb1;
+  }
+  bb1 {
+    %3 = %2;
+    %4 = println(%3) -> bb2;
+  }
+  bb2 {
+    return;
+  }
+}
+$anonFunc$_0(string) -> int{
+  bb0 {
+    %2 = length(s) -> bb1;
+  }
+  bb1 {
+    %0 = %2;
+    return;
+  }
+}

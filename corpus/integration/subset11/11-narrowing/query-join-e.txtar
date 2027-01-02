@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: join clause variable type is incompatible with collection member type
+  --> query-join-e.bal:22:10
+   |
+22 |     join int y in o on x equals y // @error the collection is evaluated even if o is not an int[]
+   |          ^^^^^

@@ -1,0 +1,7 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: method not found: length
+  --> query-limit-e.bal:20:49
+   |
+20 |     from int x in [1, 2] where o is int[] limit o.length() select x; // @error
+   |                                                 ^^^^^^^^^^

@@ -1,0 +1,60 @@
+module $anon.. v 0.0.0;
+f(readonly&{| a: int|string, b: int|string, never... |}) -> string{
+  bb0 {
+    %2 = p is readonly&{| a: int, b: int, never... |}
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 1
+    %0 = ConstantLoad ints
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 9
+    %1 = ConstantLoad a
+    %0 = (1, p)[%1];
+    a = %0;
+    %4 = ConstantLoad b
+    %3 = (1, p)[%4];
+    b = %3;
+    %7 = toString(a) -> bb3;
+  }
+  bb3 {
+    %8 = toString(b) -> bb4;
+  }
+  bb4 {
+    %6 = + %7 %8;
+    (1, %0) = %6;
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad a
+    %2 = ConstantLoad 1
+    %3 = ConstantLoad b
+    %4 = ConstantLoad 2
+    %5 = newMap {| a: int|string, b: int|string, never... |}{%1=%2, %3=%4}
+    %6 = f(%5) -> bb1;
+  }
+  bb1 {
+    %7 = println(%6) -> bb2;
+  }
+  bb2 {
+    %8 = ConstantLoad a
+    %9 = ConstantLoad 1
+    %10 = ConstantLoad b
+    %11 = ConstantLoad x
+    %12 = newMap {| a: int|string, b: int|string, never... |}{%8=%9, %10=%11}
+    %13 = f(%12) -> bb3;
+  }
+  bb3 {
+    %14 = println(%13) -> bb4;
+  }
+  bb4 {
+    return;
+  }
+}

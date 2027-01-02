@@ -1,0 +1,4 @@
+-- stdout --
+not int[] false
+int[] 3 true
+-- stderr --

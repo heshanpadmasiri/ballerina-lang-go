@@ -5,3 +5,9 @@ error[SEMANTIC_ERROR]: unreachable code
    |
 33 |     else if x !is boolean { // @error
    |             ^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: unreachable code
+  --> not2-e.bal:34:9
+   |
+34 |         io:println("unreachable"); // @error
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^

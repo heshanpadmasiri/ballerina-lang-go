@@ -46,6 +46,10 @@
 - [If/else](https://ballerina.io/spec/lang/master/#section_7.18)
   - A branch made unreachable by a constant condition (e.g. the false branch of `if true`) does not contribute to narrowing where the branches merge ([spec#1029](https://github.com/ballerina-platform/ballerina-spec/issues/1029)).
 - [While](https://ballerina.io/spec/lang/master/#while-stmt)
+  - After the loop a variable has the union of its types where the condition is false and at each `break` ([spec#1019](https://github.com/ballerina-platform/ballerina-spec/issues/1019)).
+- [Conditional variable type narrowing](https://ballerina.io/spec/lang/master/#conditional_variable_type_narrowing) follows [type-narrowing.md](type-narrowing.md)
+  - A function that captures a local variable ends the narrowing of the variable only if some assignment statement assigns it ([spec#1043](https://github.com/ballerina-platform/ballerina-spec/issues/1043)).
+  - The `where` clause of a query does not narrow variables declared outside the query in a `limit` clause, in the `in` and `equals` expressions of a `join` clause, or in a `collect` clause, because these are evaluated even if no frame passes the `where` clause. The specification says it narrows in every following clause.
 - [Local variable declarations](https://ballerina.io/spec/lang/master/#local-var-decl-stmt)
 - [Return](https://ballerina.io/spec/lang/master/#return-stmt)
 - [Panic](https://ballerina.io/spec/lang/master/#panic-stmt)
@@ -56,7 +60,7 @@
 - [Named workers](https://ballerina.io/spec/lang/master/#section_7.3.2) ([`named-worker-decl`](https://ballerina.io/spec/lang/master/#named-worker-decl))
   - Only in a `block-function-body`, with optional annotations and return type
   - [`wait`](https://ballerina.io/spec/lang/master/#wait-action) on a worker name has the worker's return type as its eventual type
-  - Message passing (send, receive, flush), `fork`, `transactional` workers and `on fail` are not supported
+  - `fork`, `transactional` workers and `on fail` are not supported; message passing is listed under Actions
 
 ## Expressions
 
@@ -69,6 +73,18 @@
 - [Client resource access action](https://ballerina.io/spec/lang/master/#client-resource-access-action)
 - [Start action](https://ballerina.io/spec/lang/master/#start-action)
 - [Wait action](https://ballerina.io/spec/lang/master/#wait-action)
+- [Worker message passing](https://ballerina.io/spec/lang/master/#section_7.8)
+  - Message actions are not supported inside nested statement blocks or after an `if` without `else` in the same block.
+    - When a function body's worker group contains message actions, `wait` actions referring directly to workers in that group are also unsupported in those positions, including references enclosed in parentheses.
+  - Message actions are not supported in query expressions or as compound-assignment operands.
+  - Send actions are not supported under `trap`.
+  - A multiple receive with more than one receive field and a possible error result is supported only as the operand of `check`, `checkpanic` or `return`. A multiple receive with more than one receive field is not supported under `trap`.
+  - Message actions are not supported in anonymous functions in module variable initializers, parameter default expressions, or object or record field initializers.
+  - The corresponding receive's contextually expected type is not used to type the expression being sent.
+  - The failure type of a receive, sync send or flush is the error part of the peer's whole return type, not only the failures that can happen before the matching action, so some valid programs are rejected ([#1056](https://github.com/ballerina-nutcracker/ballerina/issues/1056)).
+  - A worker must execute all its sends before it terminates successfully; a send that may be skipped, whose receive would then get `error:NoMessage`, is rejected ([#1931](https://github.com/ballerina-nutcracker/ballerina/issues/1931)).
+  - As section 7.8.1 specifies, a worker that is about to terminate normally while a message it sent has not been received terminates abnormally (panics) with the receiving worker's termination value. This also applies when the receiving worker returned an error and a `flush` has already returned that error to the sending worker.
+  - The alternate receive action (`<- a | b`) is not supported ([#1932](https://github.com/ballerina-nutcracker/ballerina/issues/1932)).
 - [Error constructor](https://ballerina.io/spec/lang/master/#error-constructor-expr)
   - Detail fields that are not given as named arguments take the default values of the detail record type, with the following restrictions:
     - When the contextually expected type is a union of error types, named arguments are not used to select a member, so defaults are applied only when the detail type has a single mapping alternative.
@@ -87,7 +103,7 @@
 - [Mapping constructor](https://ballerina.io/spec/lang/master/#mapping-constructor-expr)
   - When selecting among multiple candidate inherent types, resolving the field values has the same restrictions as resolving the arguments of a new expression that selects among candidate object types (see New expression above).
   - [spread-field](https://ballerina.io/spec/lang/master/#spread-field) is supported
-  - Currently a spread-field operand whose static type is not a single mapping type (e.g. a union of mapping types such as `A|B`, or a type narrowed by a negative type test such as `!is`) is not supported
+  - Currently a spread-field operand whose static type is not a single mapping type (e.g. a union of mapping types such as `A|B`) is not supported
   - XML templates are not supported in a constant expression; a record field default that uses one is evaluated at runtime
   - A record field default that is a constant expression but fails to evaluate, such as `int x = 1 / 0`, is a compile error even if every use supplies the field
     - The compile-time evaluation stops at the first part that is not constant, such as an omitted field whose default is evaluated at runtime, or a spread operand that turns out not to supply a field; a failure or a default cycle after that part is not reported at compile time

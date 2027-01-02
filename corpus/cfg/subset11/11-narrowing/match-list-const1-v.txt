@@ -1,0 +1,38 @@
+(f
+  (bb0 () (bb2 bb3)
+    (simple-var-ref (position 22:11 22:12) x (position 22:11 22:12))
+  )
+  (bb1 (bb2 bb3) ())
+  (bb2 (bb0) (bb1)
+    (assignment (position 24:13 24:22)
+      (index-based-access (position 24:13 24:17)
+        (simple-var-ref (position 24:13 24:14) x (position 24:13 24:14))
+        (literal (position 24:15 24:16) 0))
+      (literal (position 24:20 24:21) 5))
+    (expression-stmt (position 25:13 25:27)
+      (invocation (position 25:13 25:26) io (position 25:13 25:15) println (position 25:16 25:23) (
+        (simple-var-ref (position 25:24 25:25) x (position 25:24 25:25)))))
+  )
+  (bb3 (bb0) (bb1)
+    (expression-stmt (position 28:13 28:33)
+      (invocation (position 28:13 28:32) io (position 28:13 28:15) println (position 28:16 28:23) (
+        (literal (position 28:24 28:31) other))))
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 34:5 34:22)
+      (variable (position 34:5 34:22) a (position 34:11 34:12) (type
+        (array-type (position 34:5 34:10)
+          (value-type (position 34:5 34:8) int) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 34:15 34:21)
+          (literal (position 34:16 34:17) 1)
+          (literal (position 34:19 34:20) 2)))))
+    (expression-stmt (position 35:5 35:10)
+      (invocation (position 35:5 35:9) f (position 35:5 35:6) (
+        (simple-var-ref (position 35:7 35:8) a (position 35:7 35:8)))))
+    (expression-stmt (position 36:5 36:19)
+      (invocation (position 36:5 36:18) io (position 36:5 36:7) println (position 36:8 36:15) (
+        (simple-var-ref (position 36:16 36:17) a (position 36:16 36:17)))))
+  )
+)

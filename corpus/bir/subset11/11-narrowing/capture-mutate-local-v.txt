@@ -1,0 +1,77 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 1
+    %3 = newArray [int|string...][%2]{%1}
+    v = %3;
+    %5 = v is [int|string...]
+    %5 ? bb1 : bb5;
+  }
+  bb1 {
+    PushScopeFrame 7
+    %0 = closure_fp $anon/.:$anonFunc$_0
+    change = %0;
+    %2 = change() -> bb2;
+  }
+  bb2 {
+    %3 = ConstantLoad 2
+    %4 = %3;
+    %5 = push((1, v),%4) -> bb3;
+  }
+  bb3 {
+    %6 = println((1, v)) -> bb4;
+  }
+  bb4 {
+    PopScopeFrame
+    GOTO bb5;
+  }
+  bb5 {
+    PushScopeFrame 5
+    %0 = ConstantLoad a
+    %1 = ConstantLoad 1
+    %2 = newMap {| a: int|string, never... |}{%0=%1}
+    r = %2;
+    %4 = r is {| a: int|string, never... |}
+    %4 ? bb6 : bb9;
+  }
+  bb6 {
+    PushScopeFrame 7
+    %0 = closure_fp $anon/.:$anonFunc$_1
+    change = %0;
+    %2 = change() -> bb7;
+  }
+  bb7 {
+    %4 = ConstantLoad a
+    %3 = (1, r)[%4];
+    a = %3;
+    %6 = println(a) -> bb8;
+  }
+  bb8 {
+    PopScopeFrame
+    GOTO bb9;
+  }
+  bb9 {
+    PushScopeFrame 0
+    PopScopeFrame
+    PopScopeFrame
+    return;
+  }
+}
+$anonFunc$_0() -> nil{
+  bb0 {
+    %1 = ConstantLoad s
+    %2 = push((2, v),%1) -> bb1;
+  }
+  bb1 {
+    return;
+  }
+}
+$anonFunc$_1() -> nil{
+  bb0 {
+    %1 = ConstantLoad s
+    %2 = ConstantLoad a
+    (2, r)[%2] = %1;
+    return;
+  }
+}

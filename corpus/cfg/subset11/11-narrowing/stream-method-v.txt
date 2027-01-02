@@ -1,0 +1,36 @@
+(closeIfStream
+  (bb0 () (bb1 bb2)
+    (type-test-expr is (position 20:8 20:18)
+      (simple-var-ref (position 20:8 20:9) s (position 20:8 20:9))
+      (array-type (position 20:13 20:18)
+        (value-type (position 20:13 20:16) int) dimensions: 1 ([])))
+  )
+  (bb1 (bb0) ()
+    (return (position 21:9 21:16)
+      (literal (position 21:9 21:16) <nil>))
+  )
+  (bb2 (bb0) ()
+    (expression-stmt (position 23:5 23:27)
+      (invocation (position 23:5 23:26) io (position 23:5 23:7) println (position 23:8 23:15) (
+        (literal (position 23:16 23:25) closing))))
+    (return (position 24:5 24:22)
+      (invocation (position 24:12 24:21) close (position 24:14 24:19) expr:
+        (simple-var-ref (position 24:12 24:13) s (position 24:12 24:13)) ()))
+  )
+)
+(main
+  (bb0 () ()
+    (var-def (position 28:5 28:23)
+      (variable (position 28:5 28:23) xs (position 28:11 28:13) (type
+        (array-type (position 28:5 28:10)
+          (value-type (position 28:5 28:8) int) dimensions: 1 ([]))) (expr
+        (list-constructor-expr (position 28:16 28:22)
+          (literal (position 28:17 28:18) 1)
+          (literal (position 28:20 28:21) 2)))))
+    (expression-stmt (position 29:5 29:40)
+      (checked-expr (position 29:5 29:39)
+        (invocation (position 29:11 29:39) closeIfStream (position 29:11 29:24) (
+          (invocation (position 29:25 29:38) lang.array (position 29:25 29:38) toStream (position 29:28 29:36) (
+            (simple-var-ref (position 29:25 29:27) xs (position 29:25 29:27))))))))
+  )
+)

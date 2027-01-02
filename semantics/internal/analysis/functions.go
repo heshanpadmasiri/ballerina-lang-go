@@ -306,7 +306,9 @@ func validateBody(cx scope.Context, body ast.FunctionBodyNode) bool {
 		validateBlockFunctionBody(cx, body)
 		return true
 	case *ast.BLangExprFunctionBody:
-		_, ok := validateActionOrExpr(cx, body.Expr, semtypes.SemType{})
+		// The expression is the value the function returns. RetTy is zero where the return type is still to be inferred.
+		fn, _ := scope.EnclosingFunction(cx)
+		_, ok := validateErrorEndingOperand(cx, body.Expr, fn.RetTy)
 		return ok
 	case *ast.BLangExternFunctionBody:
 		return true

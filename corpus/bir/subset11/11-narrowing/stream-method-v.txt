@@ -1,0 +1,53 @@
+module $anon.. v 0.0.0;
+closeIfStream(stream<int, nil|error>|[int...]) -> nil|error{
+  bb0 {
+    %2 = s is [int...]
+    %2 ? bb1 : bb2;
+  }
+  bb1 {
+    PushScopeFrame 1
+    %0 = ConstantLoad <nil>
+    (1, %0) = %0;
+    PopScopeFrame
+    return;
+  }
+  bb2 {
+    PushScopeFrame 3
+    %0 = ConstantLoad closing
+    %1 = println(%0) -> bb3;
+  }
+  bb3 {
+    %2 = streamClose (1, s)
+    (1, %0) = %2;
+    PopScopeFrame
+    return;
+  }
+}
+main() -> nil|error{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 2
+    %3 = ConstantLoad 2
+    %4 = newArray [int...][%3]{%1, %2}
+    xs = %4;
+    %7 = toStream(xs) -> bb1;
+  }
+  bb1 {
+    %8 = closeIfStream(%7) -> bb2;
+  }
+  bb2 {
+    %9 = %8 is error
+    %9 ? bb3 : bb4;
+  }
+  bb3 {
+    %0 = %8;
+    return;
+  }
+  bb4 {
+    %6 = %8;
+    GOTO bb5;
+  }
+  bb5 {
+    return;
+  }
+}

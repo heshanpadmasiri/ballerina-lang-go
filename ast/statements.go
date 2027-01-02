@@ -40,6 +40,7 @@ type (
 	}
 	BLangAssignment struct {
 		bLangStatementBase
+		captureOwnerBase
 		VarRef LExpr
 		Expr   BLangActionOrExpression
 	}
@@ -56,6 +57,7 @@ type (
 
 	BLangCompoundAssignment struct {
 		bLangStatementBase
+		captureOwnerBase
 		VarRef LExpr
 		Expr   BLangActionOrExpression
 		OpKind model.OperatorKind

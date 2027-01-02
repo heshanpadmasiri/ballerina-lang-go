@@ -1,0 +1,91 @@
+(afterBreak
+  (bb0 () (bb1)
+    (var-def (position 29:5 29:26)
+      (variable (position 29:5 29:26) x (position 29:16 29:17) (type
+        (union-type (position 29:5 29:15)
+          (value-type (position 29:5 29:8) int)
+          (value-type (position 29:9 29:15) string))) (expr
+        (simple-var-ref (position 29:20 29:25) first (position 29:20 29:25)))))
+  )
+  (bb1 (bb0 bb5) (bb2 bb3)
+    (type-test-expr is (position 30:11 30:19)
+      (simple-var-ref (position 30:11 30:12) x (position 30:11 30:12))
+      (value-type (position 30:16 30:19) int))
+  )
+  (bb2 (bb1) (bb4 bb5)
+    (binary-expr (position 31:12 31:18) ==
+      (simple-var-ref (position 31:12 31:13) x (position 31:12 31:13))
+      (literal (position 31:17 31:18) 2))
+  )
+  (bb3 (bb1 bb4) ()
+    (var-def (position 36:5 36:22)
+      (variable (position 36:5 36:22) s (position 36:16 36:17) (type
+        (union-type (position 36:5 36:15)
+          (value-type (position 36:5 36:8) int)
+          (value-type (position 36:9 36:15) string))) (expr
+        (simple-var-ref (position 36:20 36:21) x (position 36:20 36:21)))))
+    (return (position 37:5 37:14)
+      (simple-var-ref (position 37:12 37:13) s (position 37:12 37:13)))
+  )
+  (bb4 (bb2) (bb3)
+    (break (position 32:13 32:19))
+  )
+  (bb5 (bb2) (bb1)
+    (assignment (position 34:9 34:19)
+      (simple-var-ref (position 34:9 34:10) x (position 34:9 34:10))
+      (binary-expr (position 34:13 34:18) +
+        (simple-var-ref (position 34:13 34:14) x (position 34:13 34:14))
+        (literal (position 34:17 34:18) 1)))
+  )
+)
+(firstString
+  (bb0 () (bb1)
+    (var-def (position 20:5 20:26)
+      (variable (position 20:5 20:26) x (position 20:16 20:17) (type
+        (union-type (position 20:5 20:15)
+          (value-type (position 20:5 20:8) int)
+          (value-type (position 20:9 20:15) string))) (expr
+        (simple-var-ref (position 20:20 20:25) first (position 20:20 20:25)))))
+  )
+  (bb1 (bb0 bb2) (bb2 bb3)
+    (type-test-expr is (position 21:11 21:19)
+      (simple-var-ref (position 21:11 21:12) x (position 21:11 21:12))
+      (value-type (position 21:16 21:19) int))
+  )
+  (bb2 (bb1) (bb1)
+    (assignment (position 22:9 22:36)
+      (simple-var-ref (position 22:9 22:10) x (position 22:9 22:10))
+      (ternary-expr (position 22:13 22:35)
+        (binary-expr (position 22:13 22:18) >
+          (simple-var-ref (position 22:13 22:14) x (position 22:13 22:14))
+          (literal (position 22:17 22:18) 2))
+        (literal (position 22:21 22:27) done)
+        (binary-expr (position 22:30 22:35) +
+          (simple-var-ref (position 22:30 22:31) x (position 22:30 22:31))
+          (literal (position 22:34 22:35) 1))))
+  )
+  (bb3 (bb1) ()
+    (var-def (position 24:5 24:18)
+      (variable (position 24:5 24:18) s (position 24:12 24:13) (type
+        (value-type (position 24:5 24:11) string)) (expr
+        (simple-var-ref (position 24:16 24:17) x (position 24:16 24:17)))))
+    (return (position 25:5 25:14)
+      (simple-var-ref (position 25:12 25:13) s (position 25:12 25:13)))
+  )
+)
+(main
+  (bb0 () ()
+    (expression-stmt (position 41:5 41:32)
+      (invocation (position 41:5 41:31) io (position 41:5 41:7) println (position 41:8 41:15) (
+        (invocation (position 41:16 41:30) firstString (position 41:16 41:27) (
+          (literal (position 41:28 41:29) 0))))))
+    (expression-stmt (position 42:5 42:34)
+      (invocation (position 42:5 42:33) io (position 42:5 42:7) println (position 42:8 42:15) (
+        (invocation (position 42:16 42:32) firstString (position 42:16 42:27) (
+          (literal (position 42:28 42:31) a))))))
+    (expression-stmt (position 43:5 43:31)
+      (invocation (position 43:5 43:30) io (position 43:5 43:7) println (position 43:8 43:15) (
+        (invocation (position 43:16 43:29) afterBreak (position 43:16 43:26) (
+          (literal (position 43:27 43:28) 0))))))
+  )
+)

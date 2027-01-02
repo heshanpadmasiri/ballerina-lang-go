@@ -1,0 +1,27 @@
+module $anon.. v 0.0.0;
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad 1
+    %2 = ConstantLoad 2
+    %3 = ConstantLoad 2
+    %4 = newArray [nil|boolean|int|float|decimal|string|error|typedesc|handle|function|regexp|readonly|readonly|table|xml<xml:Text|xml:Element|xml:Comment|xml:ProcessingInstruction>|readonly...][%3]{%1, %2}
+    x = %4;
+    %6 = x is [int...]
+    %7 = %6;
+    %8 = println(%7) -> bb1;
+  }
+  bb1 {
+    %9 = ConstantLoad 1
+    %10 = ConstantLoad 2
+    %11 = ConstantLoad 2
+    %12 = newArray [int...][%11]{%9, %10}
+    l = %12;
+    a = l;
+    %15 = a is [int:Unsigned8...]
+    %16 = %15;
+    %17 = println(%16) -> bb2;
+  }
+  bb2 {
+    return;
+  }
+}

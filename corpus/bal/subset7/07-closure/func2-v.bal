@@ -39,9 +39,6 @@ public function main() {
         f = f(p);
         p += 1;
     }
-    if f !is F {
-        return;
-    }
     io:println(f(p)); // @output 49
     io:println(val); // @output 39
 }

@@ -150,8 +150,7 @@ func (m *Map) checkMutable() {
 func (m *Map) checkMemberStore(tc semtypes.Context, key string, value BalValue) {
 	cell := m.atomic.FieldCell(key)
 	memberTy := semtypes.CellInnerVal(cell)
-	valueTy := SemTypeForValue(value)
-	if !semtypes.IsSubtype(tc, valueTy, memberTy) {
+	if !BelongsTo(tc, value, memberTy) {
 		panic(NewError(semtypes.Error, "inherent type violation", nil, "", nil))
 	}
 	m.checkCellMutable(cell, memberTy, key)

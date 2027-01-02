@@ -20,6 +20,7 @@ import ballerina/io;
 // try to decide whether a closure writes.
 public function main() {
     int|string x = 1;
+    x = 1;
     function () reader = function () {
         io:println(x);
     };

@@ -19,10 +19,12 @@ package context
 import (
 	"strconv"
 	"sync"
+	"sync/atomic"
 
 	"github.com/ballerina-nutcracker/ballerina/common/constants"
 	"github.com/ballerina-nutcracker/ballerina/context/internal/capturegroups"
 	"github.com/ballerina-nutcracker/ballerina/context/internal/functionsignatures"
+	"github.com/ballerina-nutcracker/ballerina/context/internal/workermessages"
 	"github.com/ballerina-nutcracker/ballerina/model"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/tools/diagnostics"
@@ -97,16 +99,19 @@ func (t *distinctTypeTracker) symbolRef(id int) (model.SymbolRef, bool) {
 
 // CompilerEnvironment maintain the shared state of the frontend.
 type CompilerEnvironment struct {
-	anonCountMu                sync.Mutex // guards anonTypeCount and anonFuncCount only
-	anonTypeCount              map[*model.PackageID]int
-	anonFuncCount              map[*model.PackageID]int
-	packageInterner            *model.PackageIDInterner
-	symbolSpaces               []*model.SymbolSpace
-	symbolSpacesMu             sync.RWMutex // we need this because desugaring add new init functions concurrently we shouldn't need this if the spaces are scoped to the module, may be we should do that?
-	typeEnv                    semtypes.Env
-	underlyingSymbol           sync.Map
-	functionSignatures         functionsignatures.Store
-	captureGroups              capturegroups.Store
+	anonCountMu        sync.Mutex // guards anonTypeCount and anonFuncCount only
+	anonTypeCount      map[*model.PackageID]int
+	anonFuncCount      map[*model.PackageID]int
+	packageInterner    *model.PackageIDInterner
+	symbolSpaces       []*model.SymbolSpace
+	symbolSpacesMu     sync.RWMutex // we need this because desugaring add new init functions concurrently we shouldn't need this if the spaces are scoped to the module, may be we should do that?
+	typeEnv            semtypes.Env
+	underlyingSymbol   sync.Map
+	functionSignatures functionsignatures.Store
+	captureGroups      capturegroups.Store
+	// workerMessageCount allocates worker message handles.
+	workerMessageCount         atomic.Int64
+	workerMessageTypes         *workermessages.Store
 	distinctTypes              distinctTypeTracker
 	langLibDistinctTypeSymbols langLibDistinctTypeRegistry
 	mappingDefaults            sync.Map // *semtypes.MappingAtomicType -> []model.FieldDefault
@@ -442,12 +447,27 @@ func (c *CompilerEnvironment) ValueSymbolMetadata(symbol model.SymbolRef) (Value
 	}, true
 }
 
+func (c *CompilerEnvironment) setVariableAssigned(symbol model.SymbolRef) {
+	if variable, ok := c.GetSymbol(symbol).(*model.VariableSymbol); ok && !variable.IsTopLevel() {
+		variable.SetAssigned()
+	}
+}
+
+func (c *CompilerEnvironment) variableIsAssigned(symbol model.SymbolRef) bool {
+	variable, ok := c.GetSymbol(symbol).(*model.VariableSymbol)
+	return ok && variable.IsAssigned()
+}
+
 func (c *CompilerEnvironment) newCaptureGroup() model.CaptureGroupRef {
 	return c.captureGroups.Allocate()
 }
 
 func (c *CompilerEnvironment) addToCaptureGroup(group model.CaptureGroupRef, ref model.SymbolRef) {
 	c.captureGroups.Add(group, ref)
+}
+
+func (c *CompilerEnvironment) newWorkerMessage() model.WorkerMessageRef {
+	return model.WorkerMessageRef(c.workerMessageCount.Add(1))
 }
 
 func (c *CompilerEnvironment) captureGroupContains(group model.CaptureGroupRef, ref model.SymbolRef) bool {
@@ -502,6 +522,7 @@ func NewCompilerEnvironment(typeEnv semtypes.Env, traceMode TraceMode) *Compiler
 		packageInterner:            model.DefaultPackageIDInterner,
 		functionSignatures:         functionsignatures.NewStore(),
 		captureGroups:              capturegroups.NewStore(),
+		workerMessageTypes:         workermessages.NewStore(),
 		distinctTypes:              newDistinctTypeTracker(),
 		langLibDistinctTypeSymbols: newLangLibDistinctTypeRegistry(),
 		typeEnv:                    typeEnv,

@@ -1,0 +1,34 @@
+(main
+  (bb0 () (bb1 bb2)
+    (var-def (position 20:5 20:22)
+      (variable (position 20:5 20:22) v (position 20:16 20:17) (type
+        (union-type (position 20:5 20:15)
+          (value-type (position 20:5 20:8) int)
+          (value-type (position 20:9 20:15) string))) (expr
+        (literal (position 20:20 20:21) 1))))
+    (type-test-expr is (position 21:8 21:16)
+      (simple-var-ref (position 21:8 21:9) v (position 21:8 21:9))
+      (value-type (position 21:13 21:16) int))
+  )
+  (bb1 (bb0) (bb2)
+    (var-def (position 22:9 24:11)
+      (variable (position 22:9 24:11) f (position 22:13 22:14) (expr
+        (lambda (position 22:17 24:10)
+          (function (position 22:17 24:10) $anonFunc$_0 (position <built-in>) () (
+            (return-type-desc (position 22:37 22:40)
+              (value-type (position 22:37 22:40) int)))
+            (block-function-body (position 22:41 24:10)
+              (return (position 23:13 23:22)
+                (simple-var-ref (position 23:20 23:21) v (position 23:20 23:21)))))))))
+    (expression-stmt (position 25:9 25:25)
+      (invocation (position 25:9 25:24) io (position 25:9 25:11) println (position 25:12 25:19) (
+        (invocation (position 25:20 25:23) f (position 25:20 25:21) ()))))
+  )
+  (bb2 (bb1 bb0) ())
+)
+($anonFunc$_0
+  (bb0 () ()
+    (return (position 23:13 23:22)
+      (simple-var-ref (position 23:20 23:21) v (position 23:20 23:21)))
+  )
+)

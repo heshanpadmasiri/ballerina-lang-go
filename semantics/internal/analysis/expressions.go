@@ -107,6 +107,14 @@ func validateActionOrExprInner(cx scope.Context, e ast.BLangActionOrExpression, 
 		return validateClientResourceAccess(cx, e, expected)
 	case *ast.BLangStartAction:
 		return validateStart(cx, e, expected)
+	case *ast.BLangWorkerAsyncSendAction:
+		return validateWorkerAsyncSend(cx, e, expected)
+	case *ast.BLangWorkerSyncSendAction:
+		return validateWorkerSyncSend(cx, e, expected)
+	case *ast.BLangWorkerMultipleReceiveAction:
+		return validateWorkerMultipleReceive(cx, e, expected)
+	case *ast.BLangWorkerReceiveAction, *ast.BLangWorkerFlushAction:
+		return validateWorkerMessageResult(cx, e, expected)
 	case *ast.BLangSingleWaitAction:
 		return validateSingleWait(cx, e, expected)
 	case *ast.BLangAlternateWaitAction:
@@ -129,10 +137,8 @@ func validateActionOrExprInner(cx scope.Context, e ast.BLangActionOrExpression, 
 		return validateXMLFilter(cx, e, expected)
 	case *ast.BLangXMLStepExpression:
 		return validateXMLStep(cx, e, expected)
-	case *ast.BLangAlternateWorkerReceive,
-		*ast.BLangArrowFunction,
+	case *ast.BLangArrowFunction,
 		*ast.BLangCommitExpr,
-		*ast.BLangWorkerReceive,
 		*ast.AbstractExpression:
 		cx.InternalErr("unexpected expression", e.GetPosition())
 		return scope.NoFacts, false
@@ -167,10 +173,14 @@ func validateLeafExpr(cx scope.Context, e ast.BLangActionOrExpression, expected 
 func validateVarRef(cx scope.Context, ref *ast.BLangVarRef, expected semtypes.SemType) (scope.Facts, bool) {
 	f := scope.FactsOfType(cx, ref)
 	scope.ApplyVarRef(cx, ref)
-	if !scope.ReferenceWorker(cx, ref) || !validateResolvedType(cx, ref, expected) {
+	if !scope.ReferenceWorker(cx, ref) {
 		return f, false
 	}
-	return f, true
+	if semtypes.IsNever(ref.Type()) {
+		// A variable narrowed to never has no value here, and never belongs to every expected type.
+		return f, true
+	}
+	return f, validateResolvedType(cx, ref, expected)
 }
 
 func validateFieldAccess(cx scope.Context, access *ast.BLangFieldBaseAccess, expected semtypes.SemType) (scope.Facts, bool) {
@@ -285,7 +295,9 @@ func validateRefEqualityExpr(cx scope.Context, e *ast.BLangBinaryExpr) bool {
 		return false
 	}
 	tyCtx := cx.TyCtx()
-	if semtypes.IsEmpty(tyCtx, semtypes.Intersect(e.LhsExpr.Type(), e.RhsExpr.Type())) {
+	lhsTy := semtypes.IncludeExcludedShapes(tyCtx, e.LhsExpr.Type())
+	rhsTy := semtypes.IncludeExcludedShapes(tyCtx, e.RhsExpr.Type())
+	if semtypes.IsEmpty(tyCtx, semtypes.Intersect(lhsTy, rhsTy)) {
 		cx.SemanticErr(strings.Join([]string{"incompatible types for ", string(e.GetOperatorKind())}, ""), e.GetPosition())
 		return false
 	}
@@ -422,7 +434,7 @@ func validateTypeTest(cx scope.Context, e *ast.BLangTypeTestExpr, expected semty
 // of the enclosing function's return type. A default expression is its own
 // closure with no return type yet (#1219).
 func validateCheckedExpr(cx scope.Context, e *ast.BLangCheckedExpr, expected semtypes.SemType) (scope.Facts, bool) {
-	inner, ok := validateActionOrExpr(cx, e.Expr, semtypes.SemType{})
+	inner, ok := validateErrorEndingOperand(cx, e.Expr, semtypes.SemType{})
 	if !ok {
 		return scope.NoFacts, false
 	}
@@ -447,7 +459,7 @@ func validateCheckedExpr(cx scope.Context, e *ast.BLangCheckedExpr, expected sem
 }
 
 func validateCheckPanickedExpr(cx scope.Context, e *ast.BLangCheckPanickedExpr, expected semtypes.SemType) (scope.Facts, bool) {
-	inner, ok := validateActionOrExpr(cx, e.Expr, semtypes.SemType{})
+	inner, ok := validateErrorEndingOperand(cx, e.Expr, semtypes.SemType{})
 	if !ok {
 		return scope.NoFacts, false
 	}
@@ -459,6 +471,10 @@ func validateCheckPanickedExpr(cx scope.Context, e *ast.BLangCheckPanickedExpr, 
 }
 
 func validateTrapExpr(cx scope.Context, e *ast.BLangTrapExpr, expected semtypes.SemType) (scope.Facts, bool) {
+	if trapsMultipleReceive(e.Expr) {
+		cx.UnimplementedErr("a multiple receive from more than one worker under trap is not supported", e.GetPosition())
+		return scope.NoFacts, false
+	}
 	inner, ok := validateActionOrExpr(cx, e.Expr, semtypes.SemType{})
 	if !ok {
 		return scope.NoFacts, false

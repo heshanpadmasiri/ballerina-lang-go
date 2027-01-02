@@ -42,8 +42,10 @@ func (f FunctionInfo) IsIsolated() bool          { return f.isolated }
 func (f FunctionInfo) IsModuleInit() bool        { return f.kind == fnModuleInit }
 func (f FunctionInfo) IsExpressionClosure() bool { return f.kind == fnExpressionClosure }
 
-// isSelf reports whether sym is the closure's self.
-func (f FunctionInfo) isSelf(sym model.SymbolRef) bool { return !f.self.IsEmpty() && sym == f.self }
+// isSelf reports whether sym is the closure's self, narrowed or not.
+func (f FunctionInfo) isSelf(cx Context, sym model.SymbolRef) bool {
+	return !f.self.IsEmpty() && cx.CompilerCtx().UnnarrowedSymbol(sym) == f.self
+}
 
 // isClassInit reports whether the closure is the init method of its class.
 func (f FunctionInfo) isClassInit() bool { return !f.symbol.IsEmpty() && f.symbol == f.class.initFn }
@@ -208,7 +210,7 @@ func TargetWildcard(_ *ast.BLangWildCardBindingPattern) LValue {
 // symbol.
 func TargetField(cx Context, inner LValue, access *ast.BLangFieldBaseAccess) LValue {
 	fn, ok := EnclosingFunction(cx)
-	if ok && inner.kind == lvPlain && fn.isSelf(inner.root) {
+	if ok && inner.kind == lvPlain && fn.isSelf(cx, inner.root) {
 		if field, found := fn.class.field(access.Field.GetValue()); found {
 			return LValue{root: field.sym}
 		}
@@ -222,7 +224,7 @@ func TargetField(cx Context, inner LValue, access *ast.BLangFieldBaseAccess) LVa
 func FinalFieldReassigned(cx Context, access *ast.BLangFieldBaseAccess, compound bool) (string, bool) {
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	if !ok || !isRef || !fn.isSelf(receiver.Symbol()) {
+	if !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) {
 		return "", false
 	}
 	name := access.Field.GetValue()
@@ -246,7 +248,7 @@ func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess) bo
 	}
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	return !ok || !isRef || !fn.isSelf(receiver.Symbol()) || !fn.isClassInit()
+	return !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) || !fn.isClassInit()
 }
 
 // IsolatedObjectFieldTarget reports whether access is `self.f` for a field f,
@@ -256,7 +258,7 @@ func ReadonlyObjectFieldUpdated(cx Context, access *ast.BLangFieldBaseAccess) bo
 func IsolatedObjectFieldTarget(cx Context, access *ast.BLangFieldBaseAccess) bool {
 	fn, ok := EnclosingFunction(cx)
 	receiver, isRef := access.Expr.(*ast.BLangVarRef)
-	if !ok || !isRef || !fn.isSelf(receiver.Symbol()) || !fn.class.IsIsolated() || !fn.isClassInit() {
+	if !ok || !isRef || !fn.isSelf(cx, receiver.Symbol()) || !fn.class.IsIsolated() || !fn.isClassInit() {
 		return false
 	}
 	name := access.Field.GetValue()

@@ -1,0 +1,100 @@
+(main
+  (bb0 () (bb1 bb2)
+    (var-def (position 36:5 36:34)
+      (variable (position 36:5 36:34) value (position 36:17 36:22) (type
+        (union-type (position 36:5 36:16)
+          (user-defined-type (position 36:5 36:10) WithX (position 36:5 36:10))
+          (user-defined-type (position 36:11 36:16) WithY (position 36:11 36:16)))) (expr
+        (mapping-constructor-expr (position 36:25 36:33)
+          (key-value (position 36:26 36:32)
+            (key (position 36:26 36:27)
+              (literal (position 36:26 36:27) y))
+            (literal (position 36:29 36:32) a))))))
+    (type-test-expr is (position 37:8 37:22)
+      (simple-var-ref (position 37:8 37:13) value (position 37:8 37:13))
+      (user-defined-type (position 37:17 37:22) WithY (position 37:17 37:22)))
+  )
+  (bb1 (bb0) (bb2)
+    (var-def (position 38:9 38:41)
+      (variable (position 38:9 38:41) narrowed (position 38:13 38:21) (expr
+        (mapping-constructor-expr (position 38:24 38:40)
+          (key-value (position 38:25 38:29)
+            (key (position 38:25 38:26)
+              (literal (position 38:25 38:26) x))
+            (literal (position 38:28 38:29) 1))
+          (mapping-spread-field (position 38:31 38:39)
+            (simple-var-ref (position 38:34 38:39) value (position 38:34 38:39)))))))
+    (expression-stmt (position 39:9 39:30)
+      (invocation (position 39:9 39:29) io (position 39:9 39:11) println (position 39:12 39:19) (
+        (simple-var-ref (position 39:20 39:28) narrowed (position 39:20 39:28)))))
+    (expression-stmt (position 40:9 40:63)
+      (invocation (position 40:9 40:62) io (position 40:9 40:11) println (position 40:12 40:19) (
+        (type-test-expr is (position 40:20 40:61)
+          (simple-var-ref (position 40:20 40:28) narrowed (position 40:20 40:28))
+          (record-type (position 40:32 40:61)
+            (field (position 40:42 40:48) x
+              (value-type (position 40:42 40:45) int))
+            (field (position 40:49 40:58) y
+              (value-type (position 40:49 40:55) string)))))))
+  )
+  (bb2 (bb1 bb0) (bb3 bb4)
+    (var-def (position 42:5 42:36)
+      (variable (position 42:5 42:36) mixed (position 42:19 42:24) (type
+        (user-defined-type (position 42:5 42:18) ReadonlyMixed (position 42:5 42:18))) (expr
+        (mapping-constructor-expr (position 42:27 42:35)
+          (key-value (position 42:28 42:34)
+            (key (position 42:28 42:29)
+              (literal (position 42:28 42:29) m))
+            (literal (position 42:31 42:34) a))))))
+    (unary-expr (position 43:8 43:31) !
+      (group-expr (position 43:9 43:31)
+        (type-test-expr is (position 43:10 43:30)
+          (simple-var-ref (position 43:10 43:15) mixed (position 43:10 43:15))
+          (user-defined-type (position 43:19 43:30) ReadonlyInt (position 43:19 43:30)))))
+  )
+  (bb3 (bb2) (bb4)
+    (var-def (position 45:9 45:58)
+      (variable (position 45:9 45:58) narrowedMember (position 45:30 45:44) (type
+        (record-type (position 45:9 45:29)
+          (field (position 45:18 45:27) m
+            (value-type (position 45:18 45:24) string)))) (expr
+        (mapping-constructor-expr (position 45:47 45:57)
+          (mapping-spread-field (position 45:48 45:56)
+            (simple-var-ref (position 45:51 45:56) mixed (position 45:51 45:56)))))))
+    (expression-stmt (position 46:9 46:36)
+      (invocation (position 46:9 46:35) io (position 46:9 46:11) println (position 46:12 46:19) (
+        (simple-var-ref (position 46:20 46:34) narrowedMember (position 46:20 46:34)))))
+  )
+  (bb4 (bb3 bb2) (bb5 bb6)
+    (var-def (position 48:5 48:32)
+      (variable (position 48:5 48:32) other (position 48:17 48:22) (type
+        (union-type (position 48:5 48:16)
+          (user-defined-type (position 48:5 48:10) WithX (position 48:5 48:10))
+          (user-defined-type (position 48:11 48:16) WithY (position 48:11 48:16)))) (expr
+        (mapping-constructor-expr (position 48:25 48:31)
+          (key-value (position 48:26 48:30)
+            (key (position 48:26 48:27)
+              (literal (position 48:26 48:27) x))
+            (literal (position 48:29 48:30) 2))))))
+    (unary-expr (position 49:8 49:25) !
+      (group-expr (position 49:9 49:25)
+        (type-test-expr is (position 49:10 49:24)
+          (simple-var-ref (position 49:10 49:15) other (position 49:10 49:15))
+          (user-defined-type (position 49:19 49:24) WithY (position 49:19 49:24)))))
+  )
+  (bb5 (bb4) (bb6)
+    (var-def (position 50:9 50:43)
+      (variable (position 50:9 50:43) narrowed (position 50:13 50:21) (expr
+        (mapping-constructor-expr (position 50:24 50:42)
+          (mapping-spread-field (position 50:25 50:33)
+            (simple-var-ref (position 50:28 50:33) other (position 50:28 50:33)))
+          (key-value (position 50:35 50:41)
+            (key (position 50:35 50:36)
+              (literal (position 50:35 50:36) y))
+            (literal (position 50:38 50:41) b))))))
+    (expression-stmt (position 51:9 51:30)
+      (invocation (position 51:9 51:29) io (position 51:9 51:11) println (position 51:12 51:19) (
+        (simple-var-ref (position 51:20 51:28) narrowed (position 51:20 51:28)))))
+  )
+  (bb6 (bb5 bb4) ())
+)

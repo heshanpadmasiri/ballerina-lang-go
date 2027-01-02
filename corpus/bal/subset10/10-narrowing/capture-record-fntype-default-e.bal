@@ -22,6 +22,7 @@ import ballerina/io;
 // jBallerina accepts this narrowing: https://github.com/ballerina-platform/ballerina-lang/issues/44765
 public function main() {
     int|string x = 1;
+    x = 1;
     record {| function (int a = x is int ? 1 : 2) returns int f; |} r = {f: id};
     function (int a) returns int f = r.f;
     if x is int {
