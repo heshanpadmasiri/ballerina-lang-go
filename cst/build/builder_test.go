@@ -17,7 +17,6 @@
 package build
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/ballerina-nutcracker/ballerina/cst"
@@ -33,7 +32,7 @@ func (testCode) MessageKey() string                       { return "error.test" 
 
 // TestFinishTrimsTablesToTheirLengths checks that the tables a builder hands to cst.NewUnit do not
 // retain the slack its tables grew into; cst.NewUnit trims the diagnostics itself (see
-// TestNewUnitTrimsDiagnostics in package cst). It is a Go test because a table's spare capacity
+// TestNewUnitTrimsDiagnostics in package cst). The entries are in TestFinishKeepsLittleUnusedRoom. It is a Go test because a table's spare capacity
 // is not observable from Ballerina source.
 func TestFinishTrimsTablesToTheirLengths(t *testing.T) {
 	t.Parallel()
@@ -50,16 +49,7 @@ func TestFinishTrimsTablesToTheirLengths(t *testing.T) {
 		members = append(members, token)
 	}
 	root := b.CreateModulePartNode(b.EmptyList(), b.List(members), b.MissingToken(cst.EOF_TOKEN))
-	// Give the entry array slack, as growth by append does on large units.
-	b.entries = slices.Grow(b.entries, 64)
-	grown := b.entries[:cap(b.entries)]
 	tables := b.finishTables(root)
-	if cap(tables.Entries) != len(tables.Entries) {
-		t.Errorf("entries: cap %d, len %d", cap(tables.Entries), len(tables.Entries))
-	}
-	if &tables.Entries[0] == &grown[0] {
-		t.Errorf("entries keep the builder's array of %d entries for %d entries", len(grown), len(tables.Entries))
-	}
 	if len(tables.Diags) == 0 {
 		t.Error("no diagnostics")
 	}

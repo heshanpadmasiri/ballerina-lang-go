@@ -63,8 +63,8 @@ func TestGettersReadHeldNodes(t *testing.T) {
 		t.Errorf("var ref: %s %v", gotLHS.Kind(), b.TextRange(gotLHS))
 	}
 	name := b.SimpleNameReferenceName(gotLHS)
-	if b.Text(name) != "x" || name.TrailingWidth() != 1 {
-		t.Errorf("name: %q trailing %d", b.Text(name), name.TrailingWidth())
+	if b.Text(name) != "x" || b.TrailingWidth(name) != 1 {
+		t.Errorf("name: %q trailing %d", b.Text(name), b.TrailingWidth(name))
 	}
 	if b.Text(b.AssignmentStatementEqualsToken(stmt)) != "=" {
 		t.Errorf("equals token text: %q", b.Text(b.AssignmentStatementEqualsToken(stmt)))
@@ -149,8 +149,8 @@ func TestMergeSpansThePartsAndKeepsOuterMinutiae(t *testing.T) {
 	first = b.AddDiagnostic(first, testCode{})
 	last := b.Token(cst.GT_TOKEN, 4, 5, 0, 1)
 	merged := b.Merge(cst.DOUBLE_GT_TOKEN, first, last)
-	if b.TextRange(merged) != textRange(2, 5) || merged.LeadingWidth() != 2 || merged.TrailingWidth() != 1 {
-		t.Errorf("merged: %v leading %d trailing %d", b.TextRange(merged), merged.LeadingWidth(), merged.TrailingWidth())
+	if b.TextRange(merged) != textRange(2, 5) || b.LeadingWidth(merged) != 2 || b.TrailingWidth(merged) != 1 {
+		t.Errorf("merged: %v leading %d trailing %d", b.TextRange(merged), b.LeadingWidth(merged), b.TrailingWidth(merged))
 	}
 	u := finish(b, merged)
 	n := members(u)[0]
@@ -175,8 +175,8 @@ func TestWithLeadingOfMovesLeadingMinutiaeAndDiagnostics(t *testing.T) {
 	from = b.AddDiagnostic(from, testCode{})
 	hash := b.AddDiagnostic(b.Token(cst.HASH_TOKEN, 2, 3, 0, 1), testCode{})
 	hash = b.WithLeadingOf(hash, from)
-	if hash.LeadingWidth() != 2 {
-		t.Errorf("leading width %d, want 2", hash.LeadingWidth())
+	if b.LeadingWidth(hash) != 2 {
+		t.Errorf("leading width %d, want 2", b.LeadingWidth(hash))
 	}
 	u := finish(b, hash)
 	n := members(u)[0]
@@ -203,7 +203,7 @@ func TestReplaceUpdatesTheStoredDescendantAndThePath(t *testing.T) {
 	target := b.ArrayDimensionCloseBracket(b.ListAt(dims, 0))
 	extended := b.WithTrailingSkipped(target, tok(b, 4, 5), testCode{})
 	updated := b.Replace(desc, target, extended)
-	if updated.TrailingWidth() != 0 || b.TextRange(updated) != textRange(0, 3) {
+	if b.TrailingWidth(updated) != 0 || b.TextRange(updated) != textRange(0, 3) {
 		t.Errorf("updated range %v", b.TextRange(updated))
 	}
 	if !updated.HasDiagnostics() {

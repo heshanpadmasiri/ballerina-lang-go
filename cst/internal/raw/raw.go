@@ -38,8 +38,8 @@ import (
 //	node:  A is the index of the first present child; Start and End are the strict range.
 //
 // The present children of a node, and the elements of a list, are adjacent entries in slot
-// order. They precede their parent, unless the builder replaced the parent in place with a node
-// built later. The root is always the last entry.
+// order. They precede their parent, unless several nodes share them: then they may come after some
+// of these. The root is always the last entry.
 type Entry struct {
 	Kind  uint16 // a cst.SyntaxKind
 	Bits  uint16

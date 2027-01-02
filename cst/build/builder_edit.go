@@ -17,8 +17,6 @@
 package build
 
 import (
-	"slices"
-
 	"github.com/ballerina-nutcracker/ballerina/cst"
 	"github.com/ballerina-nutcracker/ballerina/cst/internal/raw"
 	"github.com/ballerina-nutcracker/ballerina/tools/diagnostics"
@@ -27,22 +25,26 @@ import (
 // The pending diagnostic and skipped-token records are never relinked once linked into a list: an
 // edit adds new records, so an earlier value of a node, or a stored entry that shares a list with
 // a held value, keeps what it had.
+//
+// An edit of a node does not change its entry either: it stores the edited value as a new entry
+// and returns the handle of that one, so the handle it was given reads what it read before.
 
 // AddDiagnostic adds a diagnostic to a transient node and returns the updated node. When the
 // diagnostic names a token the parser discarded, discarded is that token: its text range becomes
 // the diagnostic's Range.
 func (b *Builder) AddDiagnostic(n TransientNode, code diagnostics.DiagnosticCode, discarded ...TransientNode) TransientNode {
-	n.diags = b.appendDiagnostic(n.diags, newDiagnostic(code, discarded))
-	n.bits |= raw.BitOwnDiag | raw.BitSubtreeDiag
-	n.id = 0
-	return n
+	v := b.load(n)
+	v.diags = b.appendDiagnostic(v.diags, b.newDiagnostic(code, discarded))
+	v.bits |= raw.BitOwnDiag | raw.BitSubtreeDiag
+	return b.put(v)
 }
 
-func newDiagnostic(code diagnostics.DiagnosticCode, discarded []TransientNode) raw.Diagnostic {
+func (b *Builder) newDiagnostic(code diagnostics.DiagnosticCode, discarded []TransientNode) raw.Diagnostic {
 	if len(discarded) == 0 {
 		return raw.Diagnostic{Code: code, Start: raw.NoRange, End: raw.NoRange}
 	}
-	return raw.Diagnostic{Code: code, Start: int(discarded[0].start), End: int(discarded[0].end)}
+	d := b.load(discarded[0])
+	return raw.Diagnostic{Code: code, Start: int(d.start), End: int(d.end)}
 }
 
 // appendDiagnostic returns the list holding the list list, then d.
@@ -67,7 +69,7 @@ func (b *Builder) appendDiagnostics(list, more int32) int32 {
 // leading width of that token. On a node, the first token is found as firstToken finds it, and
 // the node is updated as Replace updates it.
 func (b *Builder) WithLeadingSkipped(n, skipped TransientNode, code diagnostics.DiagnosticCode, discarded ...TransientNode) TransientNode {
-	if raw.IsTokenKind(n.kind) {
+	if raw.IsTokenKind(n.rawKind()) {
 		return b.withSkipped(n, skipped, false, code, discarded)
 	}
 	first := b.firstToken(n)
@@ -77,19 +79,19 @@ func (b *Builder) WithLeadingSkipped(n, skipped TransientNode, code diagnostics.
 // WithTrailingSkipped is WithLeadingSkipped for the trailing minutiae of the last token of n,
 // after the records already there.
 func (b *Builder) WithTrailingSkipped(n, skipped TransientNode, code diagnostics.DiagnosticCode, discarded ...TransientNode) TransientNode {
-	if raw.IsTokenKind(n.kind) {
+	if raw.IsTokenKind(n.rawKind()) {
 		return b.withSkipped(n, skipped, true, code, discarded)
 	}
 	last := b.LastToken(n)
 	return b.Replace(n, last, b.withSkipped(last, skipped, true, code, discarded))
 }
 
-func (b *Builder) withSkipped(n, skipped TransientNode, trailing bool, code diagnostics.DiagnosticCode, discarded []TransientNode) TransientNode {
-	n.id = 0
+func (b *Builder) withSkipped(host, skippedNode TransientNode, trailing bool, code diagnostics.DiagnosticCode, discarded []TransientNode) TransientNode {
+	n, skipped := b.load(host), b.load(skippedNode)
 	var added skippedList
 	own := b.appendSkippedTokens(&added, skipped, trailing, code != nil)
 	if own != 0 {
-		b.pendingSkipped[own-1].diags = b.appendDiagnostic(b.pendingSkipped[own-1].diags, newDiagnostic(code, discarded))
+		b.pendingSkipped[own-1].diags = b.appendDiagnostic(b.pendingSkipped[own-1].diags, b.newDiagnostic(code, discarded))
 	}
 	if added.head != 0 {
 		lists := b.skippedOf(n.skipped)
@@ -117,7 +119,7 @@ func (b *Builder) withSkipped(n, skipped TransientNode, trailing bool, code diag
 		width = skipped.fullEnd - skipped.fullStart
 	}
 	if width == 0 {
-		return n
+		return b.put(n)
 	}
 	// Widths add up, as minutiae widths did in the pointer-based tree, also where the parser
 	// attaches skipped tokens out of source order.
@@ -140,8 +142,7 @@ func (b *Builder) withSkipped(n, skipped TransientNode, trailing bool, code diag
 	default:
 		n.fullStart -= width
 	}
-	n.leading, n.trailing = n.start-n.fullStart, n.fullEnd-n.end
-	return n
+	return b.put(n)
 }
 
 // skippedOf returns the skipped-token lists of index list.
@@ -213,14 +214,14 @@ func (b *Builder) pushSkipped(l *skippedList, record pendingSkipped) int32 {
 // appendSkippedTokens appends to l a record for each token of skipped, in source order, with the
 // records of each token's own minutiae around it, all on the side given by trailing. It returns
 // the record of the first token that is not missing when wantOwn is set, and 0 otherwise.
-func (b *Builder) appendSkippedTokens(l *skippedList, skipped TransientNode, trailing, wantOwn bool) int32 {
+func (b *Builder) appendSkippedTokens(l *skippedList, skipped value, trailing, wantOwn bool) int32 {
 	if !skipped.IsPresent() {
 		return 0
 	}
 	if !raw.IsTokenKind(skipped.kind) {
 		own := int32(0)
-		for id := skipped.a; id < skipped.a+skipped.childCount(); id++ {
-			child := b.nodeAt(id)
+		for slot := skipped.a; slot < skipped.a+skipped.childCount(); slot++ {
+			child := b.load(b.slotHandle(slot))
 			if r := b.appendSkippedTokens(l, child, trailing, wantOwn && own == 0); own == 0 {
 				own = r
 			}
@@ -279,43 +280,46 @@ func (b *Builder) skippedHaveDiagnostics(list int32) bool {
 // Rekind returns a transient token with kind in place of its kind. Its range, minutiae widths, skipped
 // tokens and diagnostics stay.
 func (b *Builder) Rekind(token TransientNode, kind cst.SyntaxKind) TransientNode {
-	token.kind = kind
-	token.id = 0
-	return token
+	if token.ref() == 0 {
+		return b.stamp(makeHandle(0, uint16(kind), token.flags()), 0)
+	}
+	v := b.load(token)
+	v.kind = kind
+	return b.put(v)
 }
 
 // WithoutDiagnostics returns a transient node without its own diagnostics. The diagnostics of its
 // skipped tokens and descendants stay.
 func (b *Builder) WithoutDiagnostics(n TransientNode) TransientNode {
-	if n.diags == 0 {
+	if n.flags()&raw.BitOwnDiag == 0 || !n.IsPresent() {
 		return n
 	}
-	n.diags = 0
-	n.id = 0
-	n.bits &^= raw.BitOwnDiag | raw.BitSubtreeDiag
-	if raw.IsTokenKind(n.kind) {
-		if b.skippedHaveDiagnostics(n.skipped) {
-			n.bits |= raw.BitSubtreeDiag
+	v := b.load(n)
+	v.diags = 0
+	v.bits &^= raw.BitOwnDiag | raw.BitSubtreeDiag
+	if raw.IsTokenKind(v.kind) {
+		if b.skippedHaveDiagnostics(v.skipped) {
+			v.bits |= raw.BitSubtreeDiag
 		}
-		return n
+		return b.put(v)
 	}
-	for id := n.a; id < n.a+n.childCount(); id++ {
-		if b.entries[id].Bits&raw.BitSubtreeDiag != 0 {
-			n.bits |= raw.BitSubtreeDiag
+	for _, ref := range b.kids[v.a : v.a+v.childCount()] {
+		if ref != 0 && b.entries[ref-1].bits&raw.BitSubtreeDiag != 0 {
+			v.bits |= raw.BitSubtreeDiag
 		}
 	}
-	return n
+	return b.put(v)
 }
 
 // Merge returns one token of kind made of the tokens first to last: its text range runs from the
 // start of first to the end of last, it has the leading minutiae and leading skipped tokens of
 // first and the trailing minutiae and trailing skipped tokens of last, and no diagnostics.
 // Minutiae and skipped tokens between the parts are dropped.
-func (b *Builder) Merge(kind cst.SyntaxKind, first, last TransientNode) TransientNode {
-	n := TransientNode{
+func (b *Builder) Merge(kind cst.SyntaxKind, firstToken, lastToken TransientNode) TransientNode {
+	first, last := b.load(firstToken), b.load(lastToken)
+	n := value{
 		kind: kind, bits: raw.BitValid,
 		start: first.start, end: last.end, fullStart: first.fullStart, fullEnd: last.fullEnd,
-		leading: first.leading, trailing: last.trailing,
 	}
 	n.skipped = b.newSkipped(skippedLists{lead: b.skippedOf(first.skipped).lead, trail: b.skippedOf(last.skipped).trail})
 	if n.skipped != 0 {
@@ -327,14 +331,14 @@ func (b *Builder) Merge(kind cst.SyntaxKind, first, last TransientNode) Transien
 	if n.fullStart == n.fullEnd {
 		n.bits |= raw.BitZeroFull
 	}
-	return n
+	return b.put(n)
 }
 
 // WithLeadingOf returns a transient token with the leading minutiae of from, a token the parser
 // discards, before its own: the leading width and leading skipped tokens of from come first, and
 // the diagnostics of from go before the token's own.
-func (b *Builder) WithLeadingOf(token, from TransientNode) TransientNode {
-	token.id = 0
+func (b *Builder) WithLeadingOf(tokenNode, fromNode TransientNode) TransientNode {
+	token, from := b.load(tokenNode), b.load(fromNode)
 	var records skippedList
 	b.appendSkipped(&records, from.skipped, true, false)
 	if records.head != 0 {
@@ -357,55 +361,67 @@ func (b *Builder) WithLeadingOf(token, from TransientNode) TransientNode {
 			token.start, token.end, token.fullEnd = from.start, from.start, from.start
 			token.fullStart = from.start
 		}
-		token.leading += from.leading
 		token.fullStart -= from.leading
 	}
-	return token
+	return b.put(token)
 }
 
 // Replace returns root with its stored descendant target, a value read from the builder,
-// overwritten by replacement, and the range and flag fields of every entry that holds target
-// under root recomputed: an entry the parser placed in two slots is one stored descendant of
-// both. It returns replacement when target is root, and root unchanged when target is not under
+// replaced by replacement, and the range and flag fields of every entry that holds target
+// under root recomputed: a member of a block that copies of a node share is one stored descendant
+// of them all. It returns replacement when target is root, and root unchanged when target is not under
 // root. A diagnostic flag set on an ancestor stays set.
+//
+// The slot that named target names replacement afterwards. The entry of target is not changed,
+// so a handle of it reads what it read before. The entries that hold it are recomputed in place.
 func (b *Builder) Replace(root, target, replacement TransientNode) TransientNode {
-	if root == target {
+	b.verifyReplace(root, target)
+	if root.v == target.v {
 		return replacement
 	}
-	if target.id == 0 || !root.IsPresent() || raw.IsTokenKind(root.kind) {
+	if !target.isStored() || target.ref() == 0 || !root.IsPresent() || raw.IsTokenKind(root.rawKind()) || root.ref() == 0 {
 		return root
 	}
+	r := b.load(root)
 	holders := map[uint32]bool{}
-	if !b.blockHolds(root.a, root.childCount(), target.id-1, holders) {
+	var slot uint32
+	if !b.blockHolds(r.a, r.childCount(), target.ref(), holders, &slot) {
 		return root
 	}
-	replacement.id = 0
-	b.storeAt(target.id-1, replacement)
+	if replacement.IsPresent() {
+		b.kids[slot] = b.place(replacement)
+	} else {
+		b.kids[slot] = 0
+	}
 	recomputed := map[uint32]bool{}
-	b.recomputeHolders(root.a, root.childCount(), holders, recomputed)
-	b.recompute(&root)
-	root.id = 0
-	return root
+	b.recomputeHolders(r.a, r.childCount(), holders, recomputed)
+	b.recompute(&r)
+	return b.put(r)
 }
 
 // blockHolds reports whether entry target is in the block [first, first+count) or under one of
-// its members, and records in holders, for each node entry under the block, whether it holds
-// target.
-func (b *Builder) blockHolds(first, count, target uint32, holders map[uint32]bool) bool {
+// its members, and sets slot to the word of kids that names it. It records in holders, for each
+// node entry under the block, whether it holds target.
+func (b *Builder) blockHolds(first, count, target uint32, holders map[uint32]bool, slot *uint32) bool {
 	found := false
-	for id := first; id < first+count; id++ {
-		if id == target {
+	for at := first; at < first+count; at++ {
+		ref := b.kids[at]
+		if ref == target {
 			found = true
+			*slot = at
 			continue
 		}
-		e := &b.entries[id]
-		if e.Bits&raw.BitValid == 0 || raw.IsTokenKind(e.Kind) {
+		if ref == 0 {
 			continue
 		}
-		holds, seen := holders[id]
+		e := &b.entries[ref-1]
+		if raw.IsTokenKind(e.kind) {
+			continue
+		}
+		holds, seen := holders[ref]
 		if !seen {
-			holds = b.blockHolds(e.A, b.childCountOf(id), target, holders)
-			holders[id] = holds
+			holds = b.blockHolds(e.block(), b.childCountOf(e), target, holders, slot)
+			holders[ref] = holds
 		}
 		found = found || holds
 	}
@@ -415,29 +431,28 @@ func (b *Builder) blockHolds(first, count, target uint32, holders map[uint32]boo
 // recomputeHolders recomputes, children before parents, every stored entry under the block
 // [first, first+count) that holds the replaced entry.
 func (b *Builder) recomputeHolders(first, count uint32, holders, recomputed map[uint32]bool) {
-	for id := first; id < first+count; id++ {
-		if !holders[id] || recomputed[id] {
+	for slot := first; slot < first+count; slot++ {
+		ref := b.kids[slot]
+		if ref == 0 || !holders[ref] || recomputed[ref] {
 			continue
 		}
-		recomputed[id] = true
-		b.recomputeHolders(b.entries[id].A, b.childCountOf(id), holders, recomputed)
-		n := b.nodeAt(id)
+		recomputed[ref] = true
+		e := &b.entries[ref-1]
+		b.recomputeHolders(e.block(), b.childCountOf(e), holders, recomputed)
+		n := b.load(b.slotHandle(slot))
 		b.recompute(&n)
-		b.storeAt(id, n)
+		e = &b.entries[ref-1]
+		e.bits = n.bits | entryPlaced
+		e.start, e.end, e.fullStart, e.fullEnd = n.start, n.end, n.fullStart, n.fullEnd
 	}
-}
-
-func (b *Builder) childCountOf(id uint32) uint32 {
-	_, count := b.storedChildren(id)
-	return count
 }
 
 // recompute derives the ranges and flags of a transient node from its stored block, as storeBlock does
 // when the node is created, and positions the zero-full members of the block again.
-func (b *Builder) recompute(n *TransientNode) {
-	block := make([]TransientNode, 0, n.childCount())
-	for id := n.a; id < n.a+n.childCount(); id++ {
-		block = append(block, b.nodeAt(id))
+func (b *Builder) recompute(n *value) {
+	block := make([]value, 0, n.childCount())
+	for slot := n.a; slot < n.a+n.childCount(); slot++ {
+		block = append(block, b.load(b.slotHandle(slot)))
 	}
 	first, last := -1, -1
 	for i := range block {
@@ -464,41 +479,10 @@ func (b *Builder) recompute(n *TransientNode) {
 		case !member.isZeroFull():
 			position = member.fullEnd
 		case first >= 0:
-			b.position(&member, position)
-			e := &b.entries[n.a+uint32(i)]
-			e.Start = position
-			if member.kind != cst.LIST {
-				e.End = position
-			}
+			b.positionEntry(b.kids[n.a+raw.TableIndex(i)], position)
 		}
 		if member.bits&raw.BitSubtreeDiag != 0 {
 			n.bits |= raw.BitSubtreeDiag
 		}
-	}
-}
-
-// setRows records the side rows of n under entry id, replacing those id had.
-func (b *Builder) setRows(id uint32, n TransientNode) {
-	setRow(&b.storedDiags, id, n.diags)
-	setRow(&b.storedSkipped, id, n.skipped)
-}
-
-// setRow sets the row of id in rows, which is sorted by id, to head, removing it when head is 0.
-func setRow(rows *[]storedRow, id uint32, head int32) {
-	n := len(*rows)
-	if head != 0 && (n == 0 || (*rows)[n-1].id < id) {
-		*rows = append(*rows, storedRow{id: id, head: head})
-		return
-	}
-	i, found := slices.BinarySearchFunc(*rows, id, func(row storedRow, id uint32) int {
-		return int(int64(row.id) - int64(id))
-	})
-	switch {
-	case found && head != 0:
-		(*rows)[i].head = head
-	case found:
-		*rows = slices.Delete(*rows, i, i+1)
-	case head != 0:
-		*rows = slices.Insert(*rows, i, storedRow{id: id, head: head})
 	}
 }

@@ -4719,15 +4719,15 @@ func (b *ballerinaParser) hasTrailingNewLine(token build.TransientNode) bool {
 		return false
 	}
 	end := b.builder.TextRange(token).EndOffset
-	return strings.ContainsAny(b.builder.Source()[end:end+token.TrailingWidth()], "\r\n")
+	return strings.ContainsAny(b.builder.Source()[end:end+b.builder.TrailingWidth(token)], "\r\n")
 }
 
 func (b *ballerinaParser) hasTrailingMinutiae(node build.TransientNode) bool {
-	return node.TrailingWidth() > 0
+	return b.builder.TrailingWidth(node) > 0
 }
 
 func (b *ballerinaParser) hasLeadingMinutiae(node build.TransientNode) bool {
-	return node.LeadingWidth() > 0
+	return b.builder.LeadingWidth(node) > 0
 }
 
 func (b *ballerinaParser) isValidExprRhsStart(tokenKind cst.SyntaxKind, precedingNodeKind cst.SyntaxKind) bool {
