@@ -33,46 +33,76 @@ public function main() {
             (value-type (position 18:1 18:8) int)
             (value-type (position 18:9 18:16) string))) (expr
           (literal (position 18:20 18:21) 1))))
-      (var-def (position 19:1 19:24)
-        (variable (position 19:1 19:24) _ (position 19:9 19:11) (expr
-          (type-test-expr is (position 19:13 19:24)
-            (simple-var-ref (position 19:13 19:15) x (position 19:13 19:15))
-            (union-type (position 19:18 19:24)
-              (value-type (position 19:18 19:22) int)
-              (value-type (position 19:22 19:24) null))))))
-      (bad-stmt expression (position 19:24 20:1) (tokens ("[" 19:31 19:32) (")" 19:33 19:34) ("]" 19:41 19:42) (";" 19:42 19:43)))
+      (var-def (position 19:1 20:1)
+        (variable (position 19:1 20:1) _ (position 19:9 19:11) (expr
+          (ternary-expr (position 19:13 19:42)
+            (type-test-expr is (position 19:13 19:22)
+              (simple-var-ref (position 19:13 19:15) x (position 19:13 19:15))
+              (value-type (position 19:18 19:22) int))
+            (index-based-access (position 19:24 19:33)
+              (simple-var-ref (position 19:24 19:31) select (position 19:24 19:31))
+              (simple-var-ref (position 19:33 19:33) (bad-identifier) (position 19:33 19:33)))
+            (index-based-access (position 19:33 19:42)
+              (literal (position 19:33 19:35) <nil>)
+              (simple-var-ref (position 19:35 19:41) where (position 19:35 19:41)))))))
       (var-def (position 20:1 21:1)
         (variable (position 20:1 21:1) y (position 20:9 20:11) (type
           (value-type (position 20:1 20:9) int)) (expr
           (literal (position 20:13 20:14) 1)))))))
 -- stderr --
-error[SYNTAX_ERROR]: invalid expression statement
-  --> select-in-conditional-e.bal:19:24
+error[SYNTAX_ERROR]: expected 'IDENTIFIER_TOKEN'
+  --> select-in-conditional-e.bal:19:33
    |
 19 |     var _ = x is int ? select [ ) where ]; // @error
-   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-20 |     int y = 1;
    |
 
-error[SYNTAX_ERROR]: missing semicolon token
-  --> select-in-conditional-e.bal:19:24
+error[SYNTAX_ERROR]: missing close bracket token
+  --> select-in-conditional-e.bal:19:33
+   |
+19 |     var _ = x is int ? select [ ) where ]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing colon token
+  --> select-in-conditional-e.bal:19:33
+   |
+19 |     var _ = x is int ? select [ ) where ]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> select-in-conditional-e.bal:19:33
+   |
+19 |     var _ = x is int ? select [ ) where ]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open bracket token
+  --> select-in-conditional-e.bal:19:35
+   |
+19 |     var _ = x is int ? select [ ) where ]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing open paren token
+  --> select-in-conditional-e.bal:19:33
    |
 19 |     var _ = x is int ? select [ ) where ]; // @error
    |
 -- trace --
-19:24 "select" at SEMICOLON in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
-  1 matched, 1 removed: insert SEMICOLON, remove
-  => insert SEMICOLON
-19:24 "select" at STATEMENT in FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
-  2 matched, 1 removed: VAR_DECL_STMT, CALL_STMT
-  1 matched, 1 removed: 18 others
-  0 matched: NAMED_WORKER_DECL, FORK_STMT, XML_NAMESPACE_DECLARATION
-  => remove for VAR_DECL_STMT
-19:33 ")" at STMT_START_BRACKETED_LIST_MEMBER in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  2 matched, 1 removed: TYPE_DESCRIPTOR
-  1 matched: LIST_BINDING_PATTERN_MEMBER
-  => insert OPEN_PARENTHESIS for TYPE_DESCRIPTOR
-19:35 "where" at TYPE_DESC_OR_EXPR_RHS in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  2 matched, 1 removed: TYPE_DESC_RHS_OR_BP_RHS, EXPRESSION_RHS
-  dead end: ASSIGN_OP
-  => remove for TYPE_DESC_RHS_OR_BP_RHS
+19:33 ")" at CLOSE_BRACKET in MEMBER_ACCESS_KEY_EXPR < CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK
+  1 matched: insert CLOSE_BRACKET
+  1 matched, 1 removed: remove
+  => insert CLOSE_BRACKET
+19:33 ")" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  1 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+19:33 ")" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  2 matched: NIL_LITERAL, TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION, LET_EXPRESSION
+  2 matched, 1 removed: LIST_CONSTRUCTOR
+  2 matched, 2 removed: VARIABLE_REF, ACCESS_EXPRESSION
+  1 matched: 25 others
+  1 matched, 1 removed: LEFT_ARROW_TOKEN
+  => insert OPEN_PARENTHESIS for NIL_LITERAL
+19:35 "where" at EXPRESSION_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: MEMBER_ACCESS_KEY_EXPR
+  2 matched: SEMICOLON, BINARY_OPERATOR, IS_KEYWORD, CONDITIONAL_EXPRESSION, XML_NAVIGATE_EXPR
+  2 matched, 1 removed: DOT, ANNOT_CHAINING_TOKEN, OPTIONAL_CHAINING_TOKEN
+  => insert OPEN_BRACKET for MEMBER_ACCESS_KEY_EXPR

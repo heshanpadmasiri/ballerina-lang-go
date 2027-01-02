@@ -833,6 +833,7 @@ func (b *ballerinaParser) parseCompUnit() build.TransientNode {
 	processImports := true
 	token := b.peek()
 	for token.Kind() != cst.EOF_TOKEN {
+		b.tokenReader.StartStatement()
 		decl := b.parseTopLevelNode()
 		if !decl.IsPresent() {
 			break
@@ -1599,7 +1600,13 @@ func (b *ballerinaParser) parseFuncDefOrFuncTypeDescRhs(metadata build.Transient
 }
 
 func (b *ballerinaParser) parseFunctionKeywordRhs(metadata build.TransientNode, visibilityQualifier build.TransientNode, qualifiers []build.TransientNode, functionKeyword build.TransientNode, isObjectMember bool, isObjectTypeDesc bool) build.TransientNode {
-	switch b.peek().Kind() {
+	nextToken := b.peek()
+	if isObjectMember && isSpecialMethodName(nextToken) && b.peekN(2).Kind() == cst.OPEN_PAREN_TOKEN {
+		name := b.builder.Rekind(b.consume(), cst.IDENTIFIER_TOKEN)
+		return b.parseFuncDefOrFuncTypeDescRhs(metadata, visibilityQualifier, qualifiers, functionKeyword, name,
+			isObjectMember, isObjectTypeDesc)
+	}
+	switch nextToken.Kind() {
 	case cst.IDENTIFIER_TOKEN:
 		name := b.consume()
 		return b.parseFuncDefOrFuncTypeDescRhs(metadata, visibilityQualifier, qualifiers, functionKeyword, name,
@@ -2610,6 +2617,7 @@ func (b *ballerinaParser) parseFunctionBodyBlock(isAnonFunc bool) build.Transien
 	currentCtx := common.PARSER_RULE_CONTEXT_DEFAULT_WORKER_INIT
 	hasNamedWorkers := false
 	for !b.isEndOfFuncBodyBlock(token.Kind(), isAnonFunc) {
+		b.tokenReader.StartStatement() // not at the last brace: the function can be in a query
 		stmt := b.parseStatement()
 		if !stmt.IsPresent() {
 			break
@@ -3450,7 +3458,11 @@ func (b *ballerinaParser) parseStatements() build.TransientNode {
 }
 
 func (b *ballerinaParser) parseStatementsInner(stmts []build.TransientNode) build.TransientNode {
-	for !b.isEndOfStatements() {
+	for {
+		b.tokenReader.StartStatement()
+		if b.isEndOfStatements() {
+			break
+		}
 		stmt := b.parseStatement()
 		if !stmt.IsPresent() {
 			break
@@ -3777,7 +3789,7 @@ func (b *ballerinaParser) parseConfigurableVarDeclRhs() build.TransientNode {
 	case cst.QUESTION_MARK_TOKEN:
 		expr = b.builder.CreateRequiredExpressionNode(b.consume())
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			expr = b.parseExpression()
 			break
 		}
@@ -4193,7 +4205,7 @@ func (b *ballerinaParser) parseTerminalExpressionInner(annots build.TransientNod
 	case cst.TRANSACTION_KEYWORD:
 		return b.parseQualifiedIdentWithTransactionPrefix(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
 	case cst.IDENTIFIER_TOKEN:
-		if b.isNaturalKeyword(nextToken) && (b.getNextNextToken().Kind() == cst.OPEN_BRACE_TOKEN) {
+		if b.isNaturalKeyword(nextToken) && b.isPromptStart(b.peekN(2)) {
 			return b.parseNaturalExpression()
 		}
 		return b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
@@ -4203,7 +4215,7 @@ func (b *ballerinaParser) parseTerminalExpressionInner(annots build.TransientNod
 		}
 		fallthrough
 	default:
-		if b.isSimpleTypeInExpression(nextToken.Kind()) {
+		if isSimpleTypeInExpression(nextToken.Kind()) {
 			return b.parseSimpleTypeInTerminalExpr()
 		}
 		b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_TERMINAL_EXPRESSION)
@@ -4222,6 +4234,18 @@ func (b *ballerinaParser) parseNaturalExpression() build.TransientNode {
 	naturalKeyword := b.parseNaturalKeyword()
 	optionalParenthesizedArgList := b.parseOptionalParenthesizedArgList()
 	return b.parseNaturalExprBody(optionalConstKeyword, naturalKeyword, optionalParenthesizedArgList)
+}
+
+// isPromptStart tells if token, after the word natural and its arguments, is the `{` of a prompt. In the condition of a
+// statement it can also be that of the body: then natural is a name.
+func (b *ballerinaParser) isPromptStart(token build.TransientNode) bool {
+	if token.Kind() != cst.OPEN_BRACE_TOKEN {
+		return false
+	}
+	if !b.isInStatementHead() {
+		return true
+	}
+	return !isBodyAfterNatural(b.builder.Source(), b.builder.TextRange(token).StartOffset)
 }
 
 func (b *ballerinaParser) parseNaturalExprBody(optionalConstKeyword build.TransientNode, naturalKeyword build.TransientNode, optionalParenthesizedArgList build.TransientNode) build.TransientNode {
@@ -4347,7 +4371,7 @@ func (b *ballerinaParser) validateExprAnnotsAndQualifiers(nextToken build.Transi
 	case cst.FUNCTION_KEYWORD, cst.OBJECT_KEYWORD, cst.AT_TOKEN:
 		break
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			b.reportInvalidExpressionAnnots(annots, qualifiers)
 			b.reportInvalidQualifierList(qualifiers)
 		}
@@ -4363,7 +4387,7 @@ func (b *ballerinaParser) isAnnotAllowedExprStart(nextToken build.TransientNode)
 	}
 }
 
-func (b *ballerinaParser) isValidExprStart(tokenKind cst.SyntaxKind) bool {
+func isValidExprStart(tokenKind cst.SyntaxKind) bool {
 	switch tokenKind {
 	case cst.DECIMAL_INTEGER_LITERAL_TOKEN,
 		cst.HEX_INTEGER_LITERAL_TOKEN,
@@ -4416,7 +4440,7 @@ func (b *ballerinaParser) isValidExprStart(tokenKind cst.SyntaxKind) bool {
 		if isPredeclaredPrefix(tokenKind) {
 			return true
 		}
-		return b.isSimpleTypeInExpression(tokenKind)
+		return isSimpleTypeInExpression(tokenKind)
 	}
 }
 
@@ -4705,7 +4729,7 @@ func (b *ballerinaParser) parseCloseBracket() build.TransientNode {
 
 func (b *ballerinaParser) parseFieldAccessOrMethodCall(lhsExpr build.TransientNode) build.TransientNode {
 	dotToken := b.parseDotToken()
-	if b.isSpecialMethodName(b.peek()) {
+	if isSpecialMethodName(b.peek()) {
 		methodName := b.getKeywordAsSimpleNameRef()
 		openParen := b.parseArgListOpenParenthesis()
 		args := b.parseArgsList()
@@ -4878,7 +4902,7 @@ func (b *ballerinaParser) parseFuncCallOrNaturalExpr(identifier build.TransientN
 	openParen := b.parseArgListOpenParenthesis()
 	args := b.parseArgsList()
 	closeParen := b.parseArgListCloseParenthesis()
-	if (b.peek().Kind() == cst.OPEN_BRACE_TOKEN) && b.isNaturalKeyword(identifier) {
+	if b.isNaturalKeyword(identifier) && b.isPromptStart(b.peek()) {
 		nameRef, ok := identifier, cst.TypeOf(identifier.Kind()) == cst.TypeSimpleNameReferenceNode
 		if !ok {
 			b.internalError("expected STSimpleNameReferenceNode")
@@ -5104,7 +5128,7 @@ func (b *ballerinaParser) parseArgument() build.TransientNode {
 	case cst.IDENTIFIER_TOKEN:
 		arg = b.parseNamedOrPositionalArg()
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			expr := b.parseExpression()
 			arg = b.builder.CreatePositionalArgumentNode(expr)
 			break
@@ -6897,7 +6921,7 @@ func (b *ballerinaParser) parseComputedOrResourceAccessRestSegment(openBracket b
 		return b.builder.CreateResourceAccessRestSegmentNode(openBracket, ellipsisToken,
 			expression, closeBracketToken)
 	default:
-		if b.isValidExprStart(nextToken.Kind()) {
+		if isValidExprStart(nextToken.Kind()) {
 			expression := b.parseExpression()
 			closeBracketToken := b.parseCloseBracket()
 			return b.builder.CreateComputedResourceAccessSegmentNode(openBracket, expression,
@@ -7620,7 +7644,7 @@ func (b *ballerinaParser) isTypeStartingToken(nodeKind cst.SyntaxKind) bool {
 	return isTypeStartingToken(nodeKind, b.getNextNextToken())
 }
 
-func (b *ballerinaParser) isSimpleTypeInExpression(nodeKind cst.SyntaxKind) bool {
+func isSimpleTypeInExpression(nodeKind cst.SyntaxKind) bool {
 	switch nodeKind {
 	case cst.VAR_KEYWORD, cst.READONLY_KEYWORD:
 		return false
@@ -8301,13 +8325,24 @@ func (b *ballerinaParser) parseTableTypeDescriptor(tableKeywordToken build.Trans
 	rowTypeParameterNode := b.parseRowTypeParameter()
 	var keyConstraintNode build.TransientNode
 	nextToken := b.peek()
-	if isKeyKeyword(b.builder, nextToken) {
+	if isKeyKeyword(b.builder, nextToken) && !isEndOfVariableName(b.peekN(2).Kind()) {
 		keyKeywordToken := b.getKeyKeyword(b.consume())
 		keyConstraintNode = b.parseKeyConstraint(keyKeywordToken)
 	} else {
 		keyConstraintNode = build.TransientNode{}
 	}
 	return b.builder.CreateTableTypeDescriptorNode(tableKeywordToken, rowTypeParameterNode, keyConstraintNode)
+}
+
+// isEndOfVariableName tells if a token of the given kind follows the name of a variable, a field or a parameter.
+func isEndOfVariableName(kind cst.SyntaxKind) bool {
+	switch kind {
+	case cst.EQUAL_TOKEN, cst.SEMICOLON_TOKEN, cst.COMMA_TOKEN, cst.CLOSE_PAREN_TOKEN, cst.IN_KEYWORD,
+		cst.QUESTION_MARK_TOKEN:
+		return true
+	default:
+		return false
+	}
 }
 
 func (b *ballerinaParser) parseRowTypeParameter() build.TransientNode {
@@ -10417,7 +10452,7 @@ func (b *ballerinaParser) parseXMLStepMethodCallExtend() build.TransientNode {
 }
 
 func (b *ballerinaParser) parseMethodName() build.TransientNode {
-	if b.isSpecialMethodName(b.peek()) {
+	if isSpecialMethodName(b.peek()) {
 		return b.getKeywordAsSimpleNameRef()
 	}
 	return b.builder.CreateSimpleNameReferenceNode(b.parseIdentifier(common.PARSER_RULE_CONTEXT_IDENTIFIER))
@@ -10575,6 +10610,7 @@ func (b *ballerinaParser) parseMatchStatement() build.TransientNode {
 		clause := b.parseMatchClause()
 		matchClausesList = append(matchClausesList, clause)
 	}
+	b.tokenReader.StartStatement()
 	matchClauses := b.builder.List(matchClausesList)
 	b.builder.Release(matchClausesList)
 	if b.isNodeListEmpty(matchClauses) {
@@ -13758,7 +13794,7 @@ func (b *ballerinaParser) parseInferredTypeDescDefaultOrExpression() build.Trans
 	if nextTokenKind == cst.LT_TOKEN {
 		return b.parseInferredTypeDescDefaultOrExpressionInner(b.consume())
 	}
-	if b.isValidExprStart(nextTokenKind) {
+	if isValidExprStart(nextTokenKind) {
 		return b.parseExpression()
 	}
 	b.recoverWithBlockContext(nextToken, common.PARSER_RULE_CONTEXT_EXPR_START_OR_INFERRED_TYPEDESC_DEFAULT_START)
@@ -14166,8 +14202,10 @@ func (b *ballerinaParser) isBlockContext(ctx common.ParserRuleContext) bool {
 	}
 }
 
-func (b *ballerinaParser) isSpecialMethodName(token build.TransientNode) bool {
-	return (((token.Kind() == cst.MAP_KEYWORD) || (token.Kind() == cst.START_KEYWORD)) || (token.Kind() == cst.JOIN_KEYWORD))
+// isSpecialMethodName tells if token is a reserved keyword that can be the name of a method. `join` can be too, but the
+// lexer already returns it as a name there.
+func isSpecialMethodName(token build.TransientNode) bool {
+	return token.Kind() == cst.MAP_KEYWORD || token.Kind() == cst.START_KEYWORD
 }
 
 // newSourceParser returns a parser for content, a source file.

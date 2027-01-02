@@ -105,6 +105,33 @@ func (t *tokenReader) PeekN(n int) build.TransientNode {
 	return t.tokenBuffer.peekN(n)
 }
 
+// StartStatement tells that the next token is the first one of a statement or a declaration, or the brace that ends a
+// block of them in a statement. A query before it has ended, so the tokens that were already read have no keyword of its
+// clauses.
+func (t *tokenReader) StartStatement() {
+	t.Peek()
+	for i := range t.tokenBuffer.size {
+		token := &t.tokenBuffer.tokens[(t.tokenBuffer.startIndex+i)%t.tokenBuffer.capacity]
+		switch kind := token.Kind(); kind {
+		case cst.FROM_KEYWORD, cst.OPEN_PAREN_TOKEN, cst.OPEN_BRACKET_TOKEN, cst.OPEN_BRACE_TOKEN,
+			cst.OPEN_BRACE_PIPE_TOKEN, cst.SEMICOLON_TOKEN:
+			return // what follows can be in another query
+		case cst.CLOSE_PAREN_TOKEN, cst.CLOSE_BRACKET_TOKEN, cst.CLOSE_BRACE_TOKEN, cst.CLOSE_BRACE_PIPE_TOKEN:
+			if i > 0 {
+				return
+			}
+		default:
+			if canBeName(kind) {
+				if isOperandMissing(kind, cst.NONE, t.builder.Source(), t.builder.TextRange(*token).EndOffset) {
+					return // it cannot be a name, so this is the rest of a broken query
+				}
+				*token = t.builder.Rekind(*token, cst.IDENTIFIER_TOKEN)
+			}
+		}
+	}
+	t.lexer.EndQuery()
+}
+
 func (t *tokenReader) Head() build.TransientNode {
 	return t.currentToken
 }

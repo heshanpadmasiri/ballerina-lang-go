@@ -39,6 +39,8 @@ type tokenLexer interface {
 	SwitchMode(mode parserMode)
 	EndMode()
 	GetCurrentMode() parserMode
+	// EndQuery tells that the query around the last token has ended.
+	EndQuery()
 }
 
 // TODO: introduce diagnostic context with flags and a channel
@@ -49,6 +51,7 @@ type lexer struct {
 	context  lexerContext
 	ctx      *compilercontext.CompilerContext
 	location diagnostics.Location
+	queries  queryTracker
 }
 
 type lexerContext struct {
@@ -476,6 +479,10 @@ func (l *lexer) processIdentifierEnd() {
 	}
 }
 
+func (l *lexer) EndQuery() {
+	l.queries.endQuery()
+}
+
 func (l *lexer) processIdentifierOrKeyword() build.TransientNode {
 	l.processUnquotedIdentifier()
 	tokenText := l.getLexeme()
@@ -483,10 +490,23 @@ func (l *lexer) processIdentifierOrKeyword() build.TransientNode {
 		return l.getSyntaxToken(cst.RE_KEYWORD)
 	}
 	kind := keywordKind(tokenText)
-	if kind == cst.IDENTIFIER_TOKEN {
-		return l.getIdentifierToken()
+	if canBeName(kind) && !l.isClauseKeyword(kind) {
+		kind = cst.IDENTIFIER_TOKEN
 	}
-	return l.getSyntaxToken(kind)
+	if kind != cst.IDENTIFIER_TOKEN {
+		return l.getSyntaxToken(kind)
+	}
+	isCollect := tokenText == collectWord && l.isClauseKeyword(cst.COLLECT_KEYWORD)
+	token := l.getIdentifierToken()
+	if isCollect {
+		l.queries.previous = cst.COLLECT_KEYWORD
+	}
+	return token
+}
+
+// isClauseKeyword tells if the marked word, which has the given kind as a keyword, is one and not a name.
+func (l *lexer) isClauseKeyword(kind cst.SyntaxKind) bool {
+	return l.queries.isClauseKeyword(kind, l.builder.Source(), l.reader.MarkedOffset(), l.reader.Offset())
 }
 
 // keywordKind returns the kind of the keyword with the given text, or IDENTIFIER_TOKEN if there is none. `re` is a
@@ -1295,6 +1315,7 @@ func (l *lexer) tokenAt(kind cst.SyntaxKind, textStart, textEnd, trailingEnd int
 			skippedStart-l.offsets.source(before), 0)
 		token = l.builder.WithLeadingSkipped(token, skipped, nil)
 	}
+	l.queries.add(kind)
 	l.context.leadingStart = -1
 	l.context.invalidTokens = l.context.invalidTokens[:0]
 	if l.context.seed.IsPresent() {
