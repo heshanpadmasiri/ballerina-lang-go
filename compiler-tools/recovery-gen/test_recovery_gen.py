@@ -1,8 +1,8 @@
 import unittest
 
 import recovery_gen
-from grammar import Condition, Grammar, GrammarError
-from tables import Alternatives, FrameSwitch, Go, Tables, Test, decide
+from grammar import Condition, Grammar, GrammarError, Token
+from tables import Alternatives, AlternativesTest, FrameSwitch, Go, Tables, Test, decide
 
 
 def compile_grammar(source):
@@ -105,6 +105,55 @@ class RulesTest(unittest.TestCase):
         tables = compile_grammar("choices n = => X | => Y ; choices m = n | => V ; under A = C( Z | m ) => W ;")
         self.assertEqual(tables.rows["C"], {("A",): Alternatives(("Z", "X", "Y", "V"))})
 
+    def test_a_rule_holds_in_each_frame_of_a_set(self):
+        source = "frames some = F G ; under some = X => Y ;"
+        self.assertEqual(self.rows(source, "X"), {("F",): Go((), "Y"), ("G",): Go((), "Y")})
+        source += "under G = X => Z ;"
+        self.assertEqual(self.rows(source, "X"), {("F",): Go((), "Y"), ("G",): Go((), "Z")})
+        rows = self.rows("frames some = F G ; under * = X when( in some: => Y | else: => Z ) ;", "X")
+        branches = ((Condition(frames=("F", "G")), Go((), "Y")), (Condition(), Go((), "Z")))
+        self.assertEqual(rows, {(): Test(branches)})
+
+    def test_an_extension_has_the_frames_of_the_other_choice(self):
+        source = "under A = C( => X | ! => Y ) ; under B = C( => X | ! => Y | => V ) ; extend D = C | => Z ;"
+        tables = compile_grammar(source)
+        self.assertEqual(
+            tables.rows["D"], {("A",): Alternatives(("X", "Y", "Z")), ("B",): Alternatives(("X", "Y", "V", "Z"))}
+        )
+        self.assertEqual(tables.completion["D"], "Y")
+        self.assertEqual(compile_grammar(source + "complete D => X ;").completion["D"], "X")
+
+    def test_the_next_token_decides_between_lists_of_choices(self):
+        tables = compile_grammar(
+            """
+            choices some = ! => X | => Y ;
+            choices others = ! => X | => Z ;
+            under A = C( when( K: some | else: others ) ) ;"""
+        )
+        branches = ((Condition(kinds=("K",)), Alternatives(("X", "Y"))), (Condition(), Alternatives(("X", "Z"))))
+        self.assertEqual(tables.rows["C"], {("A",): AlternativesTest(branches)})
+
+    def test_declarations_take_several_contexts(self):
+        grammar = Grammar()
+        grammar.read("t", "keywords K L ; token X Y = M ; complete C D = N ; skip O before C D ;")
+        self.assertEqual(grammar.tokens["K"], Token(("K",), True, None, "K"))
+        self.assertEqual(grammar.tokens["L"], Token(("L",), True, None, "L"))
+        self.assertEqual(grammar.tokens["X"], grammar.tokens["Y"])
+        self.assertEqual(grammar.completions, {"C": "N", "D": "N"})
+        self.assertEqual(grammar.skips, {"C": "O", "D": "O"})
+
+    def test_rejected_sets_and_extensions(self):
+        self.assert_rejected("unknown set of frames some", "under some = X => Y ;")
+        self.assert_rejected("some is never used", "frames some = F ;")
+        self.assert_rejected("needs a choice", "under A = X => Y ; extend D = X | => Z ;")
+        self.assert_rejected("needs a choice", "under A = C( => X | => Y ) ; under A = D => X ; extend D = C | => Z ;")
+        self.assert_rejected("write each alternative as", "under A = C( => X | => Y ) ; extend D = C | Z => V ;")
+        self.assert_rejected("no rule for Z under A", "under A = C( => X | => Y ) ; under B = Z => X ; extend D = C | => Z ;")
+        self.assert_rejected("D ends like C", "under A = C( => X | => Y ) ; extend D = C | ! => X ;")
+        self.assert_rejected("expected `before`", "skip K after X ;")
+        self.assert_rejected("only for a choice", "skip K before X ; under A = X => Y ;")
+        self.assert_rejected("has lists of choices", "choices m = => X ; under A = C( when( in B: m | else: m ) ) ;")
+
     def test_rejected_grammars(self):
         self.assert_rejected("something else about X", "under A = X => Y ; under A = X => Z ;")
         self.assert_rejected("nothing follows X", "under A = X ;")
@@ -146,23 +195,29 @@ class RulesTest(unittest.TestCase):
             Tables(grammar, {"A", "X"})
 
 
+    def test_every_context_needs_a_rule(self):
+        tables = compile_grammar("under * = F{ X } => Y ; under * = Y => F ;")
+        tables.check_complete({"X", "V"}, {"V"})
+        with self.assertRaisesRegex(GrammarError, "the parser names V, which has no rule"):
+            tables.check_complete({"V"}, set())
+        for named, not_searched in (({"X"}, {"X"}), (set(), {"V"})):
+            with self.assertRaisesRegex(GrammarError, "should not be in the list"):
+                tables.check_complete(named, not_searched)
+        for source in ("under A = X => Z ;", "under * = C( => X | X => C ) ; extend D = C | => Z ;"):
+            with self.assertRaisesRegex(GrammarError, "test.recovery:1: there is no rule for Z"):
+                compile_grammar(source).check_complete(set(), set())
+
+
 class DecisionTest(unittest.TestCase):
     def test_reads_only_the_frames_that_matter(self):
         rows = {("A", "F"): Go((), "X"), ("B", "F"): Go((), "X"), ("G",): Go((), "Y")}
-        decision = decide(rows, shared=False)
+        decision = decide(rows)
         self.assertEqual(decision, FrameSwitch(0, ((("F",), Go((), "X")), (("G",), Go((), "Y"))), None))
 
     def test_longest_match_counts(self):
         rows = {(): Go((), "X"), ("F",): Go((), "Y"), ("A", "F"): Go((), "Z")}
         inner = FrameSwitch(1, ((("A",), Go((), "Z")),), Go((), "Y"))
-        self.assertEqual(decide(rows, shared=False), FrameSwitch(0, ((("F",), inner),), Go((), "X")))
-
-    def test_shared_context_tells_other_frames_apart(self):
-        rows = {("F",): Go((), "X")}
-        self.assertEqual(decide(rows, shared=False), Go((), "X"))
-        self.assertEqual(decide(rows, shared=True), FrameSwitch(0, ((("F",), Go((), "X")),), None))
-        inner = FrameSwitch(1, ((("A",), Go((), "X")),), None)
-        self.assertEqual(decide({("A", "F"): Go((), "X")}, shared=True), FrameSwitch(0, ((("F",), inner),), None))
+        self.assertEqual(decide(rows), FrameSwitch(0, ((("F",), inner),), Go((), "X")))
 
 
 class ListingTest(unittest.TestCase):

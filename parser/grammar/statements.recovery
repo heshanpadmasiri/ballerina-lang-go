@@ -1,0 +1,335 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Statements, blocks and workers.
+
+# Tokens
+
+keywords IF_KEYWORD ELSE_KEYWORD WHILE_KEYWORD DO_KEYWORD FAIL_KEYWORD PANIC_KEYWORD CONTINUE_KEYWORD BREAK_KEYWORD
+         RETURN_KEYWORD LOCK_KEYWORD WORKER_KEYWORD TRANSACTIONAL_KEYWORD FORK_KEYWORD FOREACH_KEYWORD IN_KEYWORD
+         TRANSACTION_KEYWORD RETRY_KEYWORD ROLLBACK_KEYWORD MATCH_KEYWORD ;
+
+token WORKER_NAME              = IDENTIFIER_TOKEN ;
+token COMPOUND_BINARY_OPERATOR =
+    PLUS_TOKEN | MINUS_TOKEN | SLASH_TOKEN | ASTERISK_TOKEN | BITWISE_AND_TOKEN | BITWISE_XOR_TOKEN | PIPE_TOKEN
+  | DOUBLE_LT_TOKEN | DOUBLE_GT_TOKEN | TRIPPLE_GT_TOKEN
+    insert PLUS_TOKEN ;
+token METHOD_CALL_DOT          = DOT_TOKEN ;
+
+complete STATEMENT STATEMENT_WITHOUT_ANNOTS = CLOSE_BRACE_TOKEN ;
+complete ASSIGNMENT_STMT VAR_DECL_STMT      = IDENTIFIER_TOKEN ;
+complete NAMED_WORKER_DECL                  = WORKER_KEYWORD ;
+complete EXPRESSION_STATEMENT_START         => VARIABLE_REF ;
+complete BINDING_PATTERN_OR_VAR_REF_RHS     => SEMICOLON ;
+
+# Statements
+
+# Where a statement can start, a `;` too many is removed before anything else is tried.
+skip SEMICOLON_TOKEN before STATEMENT STATEMENT_WITHOUT_ANNOTS ;
+
+choices statements =
+    => CLOSE_BRACE
+  | => ASSIGNMENT_STMT
+  | ! => VAR_DECL_STMT
+  | => IF_BLOCK
+  | => WHILE_BLOCK
+  | => CALL_STMT
+  | => PANIC_STMT
+  | => CONTINUE_STATEMENT
+  | => BREAK_STATEMENT
+  | => RETURN_STMT
+  | => MATCH_STMT
+  | => EXPRESSION_STATEMENT
+  | => LOCK_STMT
+  | => NAMED_WORKER_DECL
+  | => FORK_STMT
+  | => FOREACH_STMT
+  | => XML_NAMESPACE_DECLARATION
+  | => TRANSACTION_STMT
+  | => RETRY_STMT
+  | => ROLLBACK_STMT
+  | => DO_BLOCK
+  | => FAIL_STATEMENT
+  | => BLOCK_STMT ;
+
+under * = STATEMENT( statements ) ;
+under * = STATEMENT_WITHOUT_ANNOTS( statements ) ;
+
+# After an expression that ends a statement, and after the statement. ASSIGNMENT_OR_VAR_DECL_STMT and AMBIGUOUS_STMT
+# are for a statement of which the parser does not know yet what it is.
+frames simple-statement =
+    ASSIGNMENT_STMT VAR_DECL_STMT ASSIGNMENT_OR_VAR_DECL_STMT AMBIGUOUS_STMT EXPRESSION_STATEMENT PANIC_STMT
+    CONTINUE_STATEMENT BREAK_STATEMENT RETURN_STMT FAIL_STATEMENT ROLLBACK_STMT LOCAL_TYPE_DEFINITION_STMT ;
+
+under simple-statement =
+    entry(
+        ASSIGN_OP
+        EXPRESSION... EXPRESSION_RHS( | expression-continues )
+        SEMICOLON
+    )
+    <end>
+    next-declaration-or-statement ;
+
+# These should end with a block, but the search also gets here with a statement in place of it.
+frames compound-statement =
+    CALL_STMT IF_BLOCK WHILE_BLOCK DO_BLOCK LOCK_STMT FORK_STMT FOREACH_STMT TRANSACTION_STMT RETRY_STMT MATCH_STMT
+    BLOCK_STMT ;
+
+under compound-statement =
+    entry( ASSIGN_OP => EXPRESSION ) ;
+
+frames expression-in-place-of-block = BLOCK_STMT DO_BLOCK LOCK_STMT FORK_STMT TRANSACTION_STMT RETRY_STMT ;
+
+under expression-in-place-of-block =
+    entry( EXPRESSION_RHS( => SEMICOLON | expression-continues ) ) ;
+
+under compound-statement =
+    entry( SEMICOLON <end> => STATEMENT ) ;
+
+# Assignments and variables
+
+under * =
+    ASSIGNMENT_STMT{ VARIABLE_NAME ASSIGNMENT_STMT_RHS( ! | COMPOUND_BINARY_OPERATOR ) => ASSIGN_OP } ;
+
+under * =
+    VAR_DECL_STMT{ TYPE_DESC_IN_TYPE_BINDING_PATTERN... => BINDING_PATTERN } ;
+
+under * =
+    VAR_DECL_STMT_RHS( => ASSIGN_OP | ! => SEMICOLON ) ;
+
+# `name` can be the type of a variable, a variable, or the start of an expression.
+under * =
+    entry( TYPE_NAME_OR_VAR_NAME( ! VARIABLE_NAME... => VAR_DECL_STMT_RHS | => TYPE_DESC_IN_TYPE_BINDING_PATTERN ) ) ;
+
+under VAR_DECL_STMT = entry( VARIABLE_NAME => VAR_DECL_STMT_RHS ) ;
+under ASSIGNMENT_OR_VAR_DECL_STMT = entry( VARIABLE_NAME => VAR_DECL_STMT_RHS ) ;
+
+under * =
+    entry(
+        VAR_DECL_STARTED_WITH_DENTIFIER <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> => TYPE_DESC_RHS
+    ) ;
+
+under * =
+    entry( TYPED_BINDING_PATTERN_TYPE_RHS => BINDING_PATTERN ) ;
+
+choices expression-in-statement-continues =
+    ! => SEMICOLON | => ASSIGN_OP | => RIGHT_ARROW | COMPOUND_BINARY_OPERATOR => ASSIGN_OP ;
+
+under * = entry( STMT_START_WITH_EXPR_RHS( expression-in-statement-continues ) ) ;
+under * = entry( EXPR_STMT_RHS( expression-in-statement-continues ) ) ;
+
+# Other simple statements
+
+under * = PANIC_STMT{ PANIC_KEYWORD => EXPRESSION } ;
+under * = CONTINUE_STATEMENT{ CONTINUE_KEYWORD => SEMICOLON } ;
+under * = BREAK_STATEMENT{ BREAK_KEYWORD => SEMICOLON } ;
+under * = RETURN_STMT{ RETURN_KEYWORD RETURN_STMT_RHS( ! => SEMICOLON | => EXPRESSION ) } ;
+under * = FAIL_STATEMENT{ FAIL_KEYWORD => EXPRESSION } ;
+under * = ROLLBACK_STMT{ ROLLBACK_KEYWORD ROLLBACK_RHS( ! => SEMICOLON | => EXPRESSION ) } ;
+under * = LOCAL_TYPE_DEFINITION_STMT{ TYPE_KEYWORD TYPE_NAME TYPE_DESC_IN_TYPE_DEF... => SEMICOLON } ;
+
+under * =
+    EXPRESSION_STATEMENT{
+        EXPRESSION_STATEMENT_START(
+            CHECKING_KEYWORD => EXPRESSION
+          | OPEN_PARENTHESIS => EXPRESSION_STATEMENT_START
+          | START_KEYWORD => EXPRESSION
+          | => FLUSH_KEYWORD
+        )
+    } ;
+
+under * =
+    CALL_STMT{
+        CALL_STMT_START( CHECKING_KEYWORD => EXPRESSION | ! => VARIABLE_REF | => EXPRESSION )
+        entry( EXPRESSION_RHS( expression-continues | METHOD_CALL_DOT ) VARIABLE_NAME => ARG_LIST )
+    } ;
+
+# Blocks
+
+under * =
+    BLOCK_STMT{ OPEN_BRACE STATEMENT... CLOSE_BRACE } after-block ;
+
+under AMBIGUOUS_STMT =
+    entry( CLOSE_BRACE <end> after-block ) ;
+
+fragment after-block =
+    when(
+        in LOCK_STMT, FOREACH_STMT, WHILE_BLOCK, DO_BLOCK, RETRY_STMT: <end> => REGULAR_COMPOUND_STMT_RHS
+      | in IF_BLOCK:                                                   <end> => ELSE_BLOCK
+      | in ON_FAIL_CLAUSE:                                             <end> => STATEMENT
+      | in TRANSACTION_STMT:
+        <end> when( in RETRY_STMT: <end> => REGULAR_COMPOUND_STMT_RHS | else: => REGULAR_COMPOUND_STMT_RHS )
+      | in NAMED_WORKER_DECL:                                          <end> after-worker
+      | in MATCH_BODY:                                                 => MATCH_PATTERN
+      | in DO_CLAUSE:                                                  => QUERY_EXPRESSION_END
+      | else:                                                          => STATEMENT
+    ) ;
+
+under * =
+    REGULAR_COMPOUND_STMT_RHS( ! => STATEMENT | => ON_FAIL_CLAUSE ) ;
+
+under * =
+    IF_BLOCK{ IF_KEYWORD => EXPRESSION entry( EXPRESSION_RHS( expression-continues | => BLOCK_STMT ) ) } ;
+
+under * =
+    ELSE_BLOCK( ELSE_KEYWORD ELSE_BODY( => IF_BLOCK | ! => OPEN_BRACE ) | ! => STATEMENT ) ;
+
+under * =
+    WHILE_BLOCK{ WHILE_KEYWORD => EXPRESSION entry( EXPRESSION_RHS( expression-continues | => BLOCK_STMT ) ) } ;
+
+under * = DO_BLOCK{ DO_KEYWORD => BLOCK_STMT } ;
+under * = LOCK_STMT{ LOCK_KEYWORD => BLOCK_STMT } ;
+
+under * =
+    FOREACH_STMT{
+        FOREACH_KEYWORD TYPE_DESC_IN_TYPE_BINDING_PATTERN... => BINDING_PATTERN
+        entry( IN_KEYWORD => EXPRESSION )
+        entry( EXPRESSION_RHS( expression-continues | => BLOCK_STMT ) )
+    } ;
+
+under * =
+    ON_FAIL_CLAUSE{
+        ON_KEYWORD FAIL_KEYWORD
+        ON_FAIL_OPTIONAL_BINDING_PATTERN( ! => BLOCK_STMT | => TYPE_DESC_IN_TYPE_BINDING_PATTERN )
+    } ;
+
+# Transactions
+
+under * =
+    TRANSACTION_STMT{ TRANSACTION_KEYWORD => BLOCK_STMT } ;
+
+under * =
+    entry(
+        TRANSACTION_STMT_RHS_OR_TYPE_REF(
+            TYPE_REF_COLON <start VAR_DECL_STMT> <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> => IDENTIFIER
+          | ! TRANSACTION_STMT_TRANSACTION_KEYWORD_RHS <start TRANSACTION_STMT> => BLOCK_STMT
+        )
+    ) ;
+
+under * =
+    RETRY_STMT{
+        RETRY_KEYWORD
+        RETRY_KEYWORD_RHS( LT TYPE_DESC_IN_ANGLE_BRACKETS... GT | ! )
+        RETRY_TYPE_PARAM_RHS( => ARG_LIST_OPEN_PAREN | ! )
+        RETRY_BODY( ! => BLOCK_STMT | => TRANSACTION_STMT )
+        entry( EXPRESSION_RHS( => SEMICOLON | expression-continues ) )
+    } ;
+
+# Workers
+
+under * =
+    NAMED_WORKER_DECL{
+        NAMED_WORKER_DECL_START( ! | TRANSACTIONAL_KEYWORD )
+        WORKER_KEYWORD
+        WORKER_NAME
+        WORKER_NAME_RHS( => RETURNS_KEYWORD | ! => BLOCK_STMT )
+    } ;
+
+under * =
+    FORK_STMT{ FORK_KEYWORD OPEN_BRACE NAMED_WORKER_DECL... CLOSE_BRACE } => STATEMENT ;
+
+fragment after-worker =
+    when(
+        in FORK_STMT: when( CLOSE_BRACE_TOKEN: => CLOSE_BRACE | else: => REGULAR_COMPOUND_STMT_RHS )
+      | else:         => REGULAR_COMPOUND_STMT_RHS
+    ) ;
+
+# Match statements. patterns.recovery has the match patterns.
+
+under * =
+    MATCH_STMT{
+        MATCH_KEYWORD => EXPRESSION
+        entry( EXPRESSION_RHS( => MATCH_BODY | expression-continues ) )
+        entry( CLOSE_BRACE )
+    }
+    => REGULAR_COMPOUND_STMT_RHS ;
+
+under * =
+    MATCH_BODY{ OPEN_BRACE => MATCH_PATTERN entry( CLOSE_BRACE <end> <end> => REGULAR_COMPOUND_STMT_RHS ) } ;
+
+under * =
+    OPTIONAL_MATCH_GUARD( ! => RIGHT_DOUBLE_ARROW | IF_KEYWORD => EXPRESSION ) ;
+
+under * =
+    RIGHT_DOUBLE_ARROW => BLOCK_STMT ;
+
+under MATCH_BODY =
+    entry( EXPRESSION_RHS( expression-continues | => RIGHT_DOUBLE_ARROW ) ) ;
+
+# A statement that starts with a bracket
+
+# `[` at the start of a statement begins a list constructor, the type of a variable or a binding pattern.
+under * =
+    entry( LIST_BP_OR_LIST_CONSTRUCTOR_MEMBER( ! => LIST_BINDING_PATTERN_MEMBER | => LIST_CONSTRUCTOR_FIRST_MEMBER ) ) ;
+under * =
+    entry( TUPLE_TYPE_DESC_OR_LIST_CONST_MEMBER( ! => TYPE_DESCRIPTOR | => LIST_CONSTRUCTOR_FIRST_MEMBER ) ) ;
+under * =
+    entry( STMT_START_BRACKETED_LIST_MEMBER( ! => TYPE_DESCRIPTOR | => LIST_BINDING_PATTERN_MEMBER ) ) ;
+under * =
+    entry( BRACKETED_LIST_MEMBER( ! => EXPRESSION | => BINDING_PATTERN ) ) ;
+under * =
+    BRACKETED_LIST_MEMBER_END( => COMMA | ! => CLOSE_BRACKET ) ;
+
+under * =
+    STMT_START_BRACKETED_LIST_RHS( => ASSIGN_OP | ! => VARIABLE_NAME ) ;
+
+under STMT_START_BRACKETED_LIST =
+    entry( COMMA => STMT_START_BRACKETED_LIST_MEMBER ) ;
+under STMT_START_BRACKETED_LIST =
+    entry(
+        CLOSE_BRACKET
+        <end>
+        when( in STMT_START_BRACKETED_LIST: => BRACKETED_LIST_MEMBER_END | else: => STMT_START_BRACKETED_LIST_RHS )
+    ) ;
+under STMT_START_BRACKETED_LIST =
+    entry( CLOSE_BRACE => BRACKETED_LIST_MEMBER_END ) ;
+under STMT_START_BRACKETED_LIST =
+    entry( ELLIPSIS => CLOSE_BRACKET ) ;
+under STMT_START_BRACKETED_LIST =
+    entry( EXPRESSION_RHS( => COMMA | in-list-expression-continues | => CLOSE_BRACKET ) ) ;
+
+under BRACKETED_LIST =
+    entry( COMMA => BRACKETED_LIST_MEMBER ) ;
+under BRACKETED_LIST =
+    entry( CLOSE_BRACKET <end> => BRACKETED_LIST_RHS ) ;
+under BRACKETED_LIST =
+    entry( ELLIPSIS => CLOSE_BRACKET ) ;
+under BRACKETED_LIST =
+    entry( EXPRESSION_RHS( => COMMA | in-list-expression-continues | => CLOSE_BRACKET ) ) ;
+
+choices bracketed-list-continues =
+    => ASSIGN_OP | ! => TYPE_DESC_RHS_OR_BP_RHS | => EXPRESSION_RHS ;
+
+under * = BRACKETED_LIST_RHS( bracketed-list-continues ) ;
+under * = entry( BINDING_PATTERN_OR_EXPR_RHS( bracketed-list-continues ) ) ;
+under * = entry( TYPE_DESC_OR_EXPR_RHS( bracketed-list-continues ) ) ;
+
+under * =
+    TYPE_DESC_RHS_OR_BP_RHS(
+        ! TYPE_DESC_RHS_IN_TYPED_BP <start TYPE_DESC_IN_TYPE_BINDING_PATTERN> => TYPE_DESC_RHS
+      | LIST_BINDING_PATTERN_RHS after-structured-binding-pattern
+    ) ;
+
+under * =
+    entry( BINDING_PATTERN_OR_VAR_REF_RHS( => VARIABLE_REF_RHS | => ASSIGN_OP | => TYPE_DESC_RHS_OR_BP_RHS ) ) ;
+
+under * =
+    entry(
+        LIST_BINDING_MEMBER_OR_ARRAY_LENGTH(
+            => CLOSE_BRACKET
+          | ! => BINDING_PATTERN
+          | ARRAY_LENGTH_START <switch TYPE_DESC_IN_TYPE_BINDING_PATTERN> <start ARRAY_TYPE_DESCRIPTOR> => ARRAY_LENGTH
+        )
+    ) ;

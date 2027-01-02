@@ -1,0 +1,41 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Template expressions.
+
+# Tokens
+
+keywords XML_KEYWORD STRING_KEYWORD RE_KEYWORD BASE16_KEYWORD BASE64_KEYWORD ;
+
+token TEMPLATE_START TEMPLATE_END = BACKTICK_TOKEN ;
+
+complete INTERPOLATION_START_TOKEN = INTERPOLATION_START_TOKEN ;
+
+# Templates
+
+# The search does not look for the text or for the start of an interpolation.
+under * =
+    TEMPLATE_START
+    TEMPLATE_BODY
+    TEMPLATE_MEMBER(
+        TEMPLATE_STRING TEMPLATE_STRING_RHS( => INTERPOLATION_START_TOKEN | ! )
+      | INTERPOLATION_START_TOKEN => EXPRESSION
+      | !
+    )
+    TEMPLATE_END
+    => EXPRESSION_RHS ;
+
+under * =
+    push INTERPOLATION{ EXPRESSION... EXPRESSION_RHS( expression-continues | ) CLOSE_BRACE } => TEMPLATE_MEMBER ;

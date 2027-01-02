@@ -29,13 +29,28 @@ from collections import defaultdict
 from pathlib import Path
 
 from grammar import Condition, Grammar, GrammarError
-from tables import Alternatives, FrameSwitch, Go, Tables, Test, decide
+from tables import Alternatives, AlternativesTest, FrameSwitch, Go, Tables, Test, decide
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 GRAMMAR = REPOSITORY / "parser" / "grammar"
 GO_CODE = REPOSITORY / "parser" / "recovery_grammar_gen.go"
 CONTEXTS = REPOSITORY / "parser" / "common" / "parser_rule_context.go"
 LISTING = GRAMMAR / "listing.txt"
+PARSER = REPOSITORY / "parser" / "parser.go"
+
+# The contexts in parser.go that have no rule, because the parser never asks for recovery there.
+NOT_SEARCHED = {
+    "NONE",
+    # Only frames.
+    *("AMBIGUOUS_STMT", "ASSIGNMENT_OR_VAR_DECL_STMT", "BRACKETED_LIST", "FUNC_TYPE_DESC_OR_ANON_FUNC"),
+    *("INTERPOLATION", "MAPPING_BP_OR_MAPPING_CONSTRUCTOR", "STMT_START_BRACKETED_LIST"),
+    # Only the state of parseFunctionBodyBlock.
+    *("DEFAULT_WORKER", "DEFAULT_WORKER_INIT", "NAMED_WORKERS"),
+    # Only for diagnostics.
+    *("BITWISE_XOR", "DOUBLE_EQUAL", "DOUBLE_LT", "ELVIS", "LOGICAL_AND", "LOGICAL_OR", "LT_TOKEN"),
+    # Only asked for if the next token is a name.
+    "RECORD_FIELD_NAME_OR_TYPE_NAME",
+}
 
 GO_HEADER = """// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
 //
@@ -82,6 +97,8 @@ class GoWriter:
         self.write_next_rule()
         self.write_alternatives()
         self.write_completion()
+        if self.grammar.skips:
+            self.write_skips()
         return "\n".join(self.lines) + "\n"
 
     def switch(self, results, write_result):
@@ -148,7 +165,7 @@ class GoWriter:
             "",
             "// grammarAlternatives returns what is tried at ctx, in this order. It is nil if ctx is not a choice, or if the",
             "// grammar does not say what is tried on this stack.",
-            "func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleContext)"
+            "func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleContext, nextLookahead int)"
             " []common.ParserRuleContext {",
         ]
         self.write_decisions(is_choice=True)
@@ -162,7 +179,7 @@ class GoWriter:
 
     def write_decisions(self, is_choice):
         contexts = [ctx for ctx in sorted(self.tables.rows) if self.tables.is_choice(ctx) == is_choice]
-        decisions = [(ctx, decide(self.tables.rows[ctx], ctx in self.grammar.shared)) for ctx in contexts]
+        decisions = [(ctx, decide(self.tables.rows[ctx])) for ctx in contexts]
         for ctx, decision in decisions:
             self.name_lists(ctx, decision)
         self.switch(decisions, self.write_decision)
@@ -172,6 +189,9 @@ class GoWriter:
             for _, branch in decision.branches:
                 self.name_lists(ctx, branch)
             self.name_lists(ctx, decision.default)
+        elif isinstance(decision, AlternativesTest):
+            for _, branch in decision.branches:
+                self.name_lists(ctx, branch)
         elif isinstance(decision, Alternatives) and decision not in self.lists:
             first, *rest = ctx.lower().split("_")
             name = first + "".join(word.capitalize() for word in rest) + "Alternatives"
@@ -188,10 +208,27 @@ class GoWriter:
                 self.lines.append(f"{indent}default:")
                 self.write_decision(decision.default, indent + "\t")
             self.lines.append(f"{indent}}}")
+        elif isinstance(decision, AlternativesTest):
+            self.write_branches(decision.branches, self.write_decision, indent)
         elif isinstance(decision, Alternatives):
             self.lines.append(f"{indent}return {self.lists[decision]}")
         else:
             self.write_transition(decision, indent)
+
+    def write_branches(self, branches, write_branch, indent):
+        for condition, branch in branches:
+            if condition == Condition():
+                write_branch(branch, indent)
+                return
+            if condition.predicate:
+                test = f"b.{condition.predicate}(nextLookahead)"
+            elif condition.frames:
+                test = " || ".join(f"b.frame(0) == {constant(ctx)}" for ctx in condition.frames)
+            else:
+                test = " || ".join(f"b.tokenReader.PeekN(nextLookahead).Kind() == cst.{kind}" for kind in condition.kinds)
+            self.lines.append(f"{indent}if {test} {{")
+            write_branch(branch, indent + "\t")
+            self.lines.append(f"{indent}}}")
 
     def write_transition(self, transition, indent):
         for op, ctx in transition.ops:
@@ -201,20 +238,8 @@ class GoWriter:
         if isinstance(transition, Go):
             next_rule = f"b.GetNextRule({constant(transition.ctx)}, nextLookahead)" if transition.after else constant(transition.ctx)
             self.lines.append(f"{indent}return {next_rule}, true")
-            return
-        for condition, branch in transition.branches:
-            if condition == Condition():
-                self.write_transition(branch, indent)
-                return
-            if condition.predicate:
-                test = f"b.{condition.predicate}(nextLookahead)"
-            elif condition.frames:
-                test = " || ".join(f"b.frame(0) == {constant(ctx)}" for ctx in condition.frames)
-            else:
-                test = " || ".join(f"b.tokenReader.PeekN(nextLookahead).Kind() == cst.{kind}" for kind in condition.kinds)
-            self.lines.append(f"{indent}if {test} {{")
-            self.write_transition(branch, indent + "\t")
-            self.lines.append(f"{indent}}}")
+        else:
+            self.write_branches(transition.branches, self.write_transition, indent)
 
     def write_completion(self):
         self.lines += [
@@ -228,6 +253,18 @@ class GoWriter:
             lambda completion, indent: self.lines.append(f"{indent}return {constant(completion)}"),
         )
         self.lines += ["\treturn common.PARSER_RULE_CONTEXT_NONE", "}"]
+
+    def write_skips(self):
+        self.lines += [
+            "",
+            "// grammarSkip returns the kind of the token that is removed in front of the choice ctx. It is cst.NONE if",
+            "// there is none.",
+            "func grammarSkip(ctx common.ParserRuleContext) cst.SyntaxKind {",
+        ]
+        self.switch(
+            sorted(self.grammar.skips.items()), lambda kind, indent: self.lines.append(f"{indent}return cst.{kind}")
+        )
+        self.lines += ["\treturn cst.NONE", "}"]
 
 
 def listing(tables):
@@ -251,7 +288,7 @@ def listing(tables):
             behaviours = defaultdict(set)
             count = _telling_frames(rows)
             # A rule that names more frames than this one does not hold in other places.
-            shorter = ctx in tables.grammar.shared or () in tables.rows[ctx]
+            shorter = () in tables.rows[ctx]
             needs_frames = frame != "" and shorter and all(outer for outer, _ in rows)
             if needs_frames:
                 count = max(count, 1)
@@ -291,6 +328,8 @@ def _describe(tables, ctx):
 def _row_lines(row):
     if isinstance(row, Alternatives):
         return ["tries " + ", ".join(row.contexts)]
+    if isinstance(row, AlternativesTest):
+        return [f"{_describe_condition(c)}, tries " + ", ".join(branch.contexts) for c, branch in row.branches]
     if isinstance(row, Go):
         return ["then " + _describe_go(row)]
     return _test_lines(row, "")
@@ -301,19 +340,22 @@ def _test_lines(test, prefix):
     if test.ops:
         prefix += f"({_describe_ops(test.ops)}) "
     for condition, branch in test.branches:
-        if condition == Condition():
-            text = "otherwise"
-        elif condition.predicate:
-            text = f"if @{condition.predicate}"
-        elif condition.frames:
-            text = "in " + " or ".join(condition.frames)
-        else:
-            text = "before " + " or ".join(condition.kinds)
+        text = _describe_condition(condition)
         if isinstance(branch, Test):
             lines += _test_lines(branch, f"{prefix}{text}, ")
         else:
             lines.append(f"{prefix}{text}, then {_describe_go(branch)}")
     return lines
+
+
+def _describe_condition(condition):
+    if condition == Condition():
+        return "otherwise"
+    if condition.predicate:
+        return f"if @{condition.predicate}"
+    if condition.frames:
+        return "in " + " or ".join(condition.frames)
+    return "before " + " or ".join(condition.kinds)
 
 
 def _describe_go(go):
@@ -330,6 +372,7 @@ def generate():
     for path in sorted(GRAMMAR.glob("*.recovery")):
         grammar.read(path.name, path.read_text())
     tables = Tables(grammar, set(re.findall(r"^\tPARSER_RULE_CONTEXT_(\w+)", CONTEXTS.read_text(), re.M)))
+    tables.check_complete(set(re.findall(r"\bcommon\.PARSER_RULE_CONTEXT_(\w+)", PARSER.read_text())), NOT_SEARCHED)
     go_code = GoWriter(tables).write()
     formatted = subprocess.run(["gofmt"], input=go_code, capture_output=True, text=True)
     if formatted.returncode != 0:

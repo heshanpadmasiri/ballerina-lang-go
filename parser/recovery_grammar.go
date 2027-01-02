@@ -19,6 +19,8 @@ package parser
 import (
 	"slices"
 
+	"github.com/ballerina-nutcracker/ballerina/cst"
+	"github.com/ballerina-nutcracker/ballerina/cst/build"
 	"github.com/ballerina-nutcracker/ballerina/parser/common"
 )
 
@@ -45,12 +47,39 @@ func (b *ballerinaParserErrorHandler) leaveFrames(contexts ...common.ParserRuleC
 	}
 }
 
-// inTypeDesc is a predicate of the grammar.
-func (b *ballerinaParserErrorHandler) inTypeDesc(int) bool {
-	return b.isInTypeDescContext()
-}
+// The rest are the predicates of the grammar, for what its rules cannot say.
 
-// insideFuncTypeDesc is a predicate of the grammar.
+// insideFuncTypeDesc reports whether the search is somewhere in a function type. The function type can be
+// anywhere on the context stack, and the grammar only tests the innermost frames.
 func (b *ballerinaParserErrorHandler) insideFuncTypeDesc(int) bool {
 	return b.HasAncestorContext(common.PARSER_RULE_CONTEXT_FUNC_TYPE_DESC)
+}
+
+// isEndOfObjectType reports whether one of the next two tokens is taken for the end of the members of an object. The
+// grammar only tests the first of them.
+func (b *ballerinaParserErrorHandler) isEndOfObjectType(nextLookahead int) bool {
+	ends := []cst.SyntaxKind{cst.CLOSE_BRACE_TOKEN, cst.EOF_TOKEN, cst.CLOSE_BRACE_PIPE_TOKEN, cst.TYPE_KEYWORD, cst.SERVICE_KEYWORD}
+	return slices.Contains(ends, b.tokenReader.PeekN(nextLookahead).Kind()) || slices.Contains(ends, b.tokenReader.PeekN(nextLookahead+1).Kind())
+}
+
+// isEndOfLetVariables reports whether no other variable of a let clause comes next. The parser decides that with the
+// same function.
+func (b *ballerinaParserErrorHandler) isEndOfLetVariables(nextLookahead int) bool {
+	return isEndOfLetVarDeclarations(b.tokenReader.builder, b.tokenReader.PeekN(nextLookahead), b.tokenReader.PeekN(nextLookahead+1))
+}
+
+// isImportPrefix reports whether token can be the prefix of an import. The parser has the list of predeclared prefixes.
+func (b *ballerinaParserErrorHandler) isImportPrefix(token build.TransientNode) bool {
+	return token.Kind() == cst.IDENTIFIER_TOKEN || isPredeclaredPrefix(token.Kind())
+}
+
+// isSimpleTypeName reports whether token is a type, or the start of a type, that a type descriptor may consist of. The
+// parser has the list of simple types.
+func (b *ballerinaParserErrorHandler) isSimpleTypeName(token build.TransientNode) bool {
+	switch token.Kind() {
+	case cst.ERROR_KEYWORD, cst.STREAM_KEYWORD, cst.TYPEDESC_KEYWORD:
+		return true
+	default:
+		return isSimpleType(token.Kind())
+	}
 }

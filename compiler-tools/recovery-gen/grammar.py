@@ -113,7 +113,7 @@ class Again:
 
 @dataclass(frozen=True)
 class Entry:
-    """entry( a ): only the parser gets here, no rule leads to it"""
+    """entry( a ): the item before does not lead here, but the parser or a jump does"""
 
     body: tuple
     at: str
@@ -134,7 +134,7 @@ class When:
 class Condition:
     kinds: tuple = ()
     predicate: str | None = None
-    frames: tuple = ()  # one of them is the innermost
+    frames: tuple = ()  # one of them is the innermost, or is in one of these sets of frames
 
 
 @dataclass(frozen=True)
@@ -153,7 +153,7 @@ class Fragment:
 
 @dataclass(frozen=True)
 class Rule:
-    frames: tuple  # the frames that the rule starts under, the innermost last
+    frames: tuple  # the frames, or sets of frames, that the rule starts under, the innermost last
     body: tuple
     at: str
 
@@ -180,8 +180,10 @@ class Grammar:
         self.completion_jumps = {}  # choice -> context visited at the end of the input
         self.fragments = {}
         self.choices = {}  # name -> (alternatives, index of the one marked with !)
+        self.extensions = {}  # choice -> (the choice that it extends, more alternatives)
+        self.skips = {}  # choice -> kind of a token that is removed in front of it
+        self.frame_sets = {}  # name -> contexts
         self.rules = []
-        self.shared = set()
 
     def read(self, name, source):
         _Reader(self, name, source).read()
@@ -236,11 +238,14 @@ class _Reader:
     def read(self):
         declarations = {
             "token": self.read_token,
+            "keywords": self.read_keywords,
             "complete": self.read_completion,
+            "skip": self.read_skip,
             "fragment": self.read_fragment,
             "choices": self.read_choices,
+            "extend": self.read_extension,
+            "frames": self.read_frame_set,
             "under": self.read_rule,
-            "shared": self.read_shared,
         }
         while self.peek_kind() != "end":
             if self.peek() not in declarations:
@@ -249,12 +254,23 @@ class _Reader:
             self.expect(";")
 
     def define(self, table, name, value):
-        if name in self.grammar.fragments or name in self.grammar.choices or name in table:
+        named = (self.grammar.fragments, self.grammar.choices, self.grammar.frame_sets, table)
+        if any(name in names for names in named):
             raise self.error(f"{name} is declared twice")
         table[name] = value
 
+    def take_contexts(self):
+        contexts = [self.take("upper")]
+        while self.peek_kind() == "upper":
+            contexts.append(self.take())
+        return contexts
+
+    def read_keywords(self):
+        for ctx in self.take_contexts():
+            self.define(self.grammar.tokens, ctx, Token((ctx,), True, None, ctx))
+
     def read_token(self):
-        ctx = self.take("upper")
+        contexts = self.take_contexts()
         self.expect("=")
         keyword = self.take_if("keyword")
         kinds, predicate = [], None
@@ -269,16 +285,26 @@ class _Reader:
         elif len(kinds) == 1:
             insert = kinds[0]
         else:
-            raise self.error(f"say with `insert` which token is made up for {ctx}")
-        self.define(self.grammar.tokens, ctx, Token(tuple(kinds), keyword, predicate, insert))
+            raise self.error(f"say with `insert` which token is made up for {contexts[0]}")
+        for ctx in contexts:
+            self.define(self.grammar.tokens, ctx, Token(tuple(kinds), keyword, predicate, insert))
 
     def read_completion(self):
-        ctx = self.take("upper")
-        if self.take_if("=>"):
-            self.define(self.grammar.completion_jumps, ctx, self.take("upper"))
-        else:
+        contexts = self.take_contexts()
+        table = self.grammar.completion_jumps
+        if not self.take_if("=>"):
             self.expect("=")
-            self.define(self.grammar.completions, ctx, self.take("upper"))
+            table = self.grammar.completions
+        value = self.take("upper")
+        for ctx in contexts:
+            self.define(table, ctx, value)
+
+    def read_skip(self):
+        kind = self.take("upper")
+        if self.take("lower") != "before":
+            raise self.error("expected `before`")
+        for ctx in self.take_contexts():
+            self.define(self.grammar.skips, ctx, kind)
 
     def read_fragment(self):
         name = self.take("lower")
@@ -295,19 +321,34 @@ class _Reader:
         self.expect("=")
         self.define(self.grammar.choices, name, self.read_alternatives())
 
+    def read_extension(self):
+        ctx = self.take("upper")
+        self.expect("=")
+        extended = self.take("upper")
+        self.expect("|")
+        alternatives, completion = self.read_alternatives()
+        if completion is not None:
+            raise self.error(f"{ctx} ends like {extended}, say `complete {ctx} => X` for another end")
+        self.define(self.grammar.extensions, ctx, (extended, alternatives))
+
+    def read_frame_set(self):
+        name = self.take("lower")
+        self.expect("=")
+        self.define(self.grammar.frame_sets, name, tuple(self.take_contexts()))
+
+    def take_frame(self):
+        """a context or the name of a set of them"""
+        return self.take() if self.peek_kind() == "lower" else self.take("upper")
+
     def read_rule(self):
         at = self.at()
         frames = []
         if not self.take_if("*"):
-            frames.append(self.take("upper"))
+            frames.append(self.take_frame())
             while self.take_if(">"):
-                frames.append(self.take("upper"))
+                frames.append(self.take_frame())
         self.expect("=")
         self.grammar.rules.append(Rule(tuple(frames), self.read_sequence(), at))
-
-    def read_shared(self):
-        while self.peek_kind() == "upper":
-            self.grammar.shared.add(self.take())
 
     def read_alternatives(self):
         alternatives, completion = [], None
@@ -401,9 +442,10 @@ class _Reader:
                 condition = Condition(predicate=self.take()[1:])
             else:
                 is_frame = self.take_if("in")
-                names = [self.take("upper")]
+                take_name = self.take_frame if is_frame else lambda: self.take("upper")
+                names = [take_name()]
                 while self.take_if(","):
-                    names.append(self.take("upper"))
+                    names.append(take_name())
                 condition = Condition(frames=tuple(names)) if is_frame else Condition(kinds=tuple(names))
             self.expect(":")
             branches.append((condition, self.read_sequence()))

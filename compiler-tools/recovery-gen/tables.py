@@ -18,6 +18,7 @@ under which frames of the context stack."""
 
 from collections import defaultdict
 from dataclasses import dataclass, replace
+from itertools import product
 
 from grammar import (
     After,
@@ -56,6 +57,13 @@ class Test:
 @dataclass(frozen=True)
 class Alternatives:
     contexts: tuple
+
+
+@dataclass(frozen=True)
+class AlternativesTest:
+    """alternatives that depend on the next token"""
+
+    branches: tuple  # of (Condition, Alternatives), the last one is "else"
 
 
 def _prepend(ops, transition):
@@ -111,55 +119,110 @@ class Tables:
         self.completion = {}  # choice -> context visited at the end of the input
         self.targets = []  # (context, frames, place) of each jump
         self.pushed = set()  # contexts that only are frames
-        self.used = set()  # names of fragments and lists of choices
+        self.used = set()  # names of fragments, lists of choices and sets of frames
         self.contexts = {}  # context -> a place where it occurs
+        self.set_uses = {}  # (context, frames) -> how many of the frames the row names by a set
         self.root = (ANY_FRAME,)
         for rule in grammar.rules:
-            self.root = (ANY_FRAME, *rule.frames)
-            for ctx in rule.frames:
-                self.contexts.setdefault(ctx, rule.at)
-            self._sequence(rule.body, self.root, _Scope({}), lambda _: Go((), None))
+            self.from_set = [index for index, name in enumerate(rule.frames, 1) if name in grammar.frame_sets]
+            for frames in product(*(self._frame_names(name, rule.at) for name in rule.frames)):
+                self.root = (ANY_FRAME, *frames)
+                self._sequence(rule.body, self.root, _Scope({}), lambda _: Go((), None))
+        for ctx, (extended, more) in grammar.extensions.items():
+            self._extend(ctx, extended, more)
         self._check(contexts)
 
     def is_choice(self, ctx):
-        return any(isinstance(row, Alternatives) for row in self.rows[ctx].values())
+        return any(isinstance(row, (Alternatives, AlternativesTest)) for row in self.rows[ctx].values())
+
+    def _frame_names(self, name, at):
+        """the contexts that the name of a frame, or of a set of frames, stands for"""
+        if name in self.grammar.frame_sets:
+            self.used.add(name)
+            contexts = self.grammar.frame_sets[name]
+        elif name.isupper():
+            contexts = (name,)
+        else:
+            raise GrammarError(f"{at}: unknown set of frames {name}")
+        for ctx in contexts:
+            self.contexts.setdefault(ctx, at)
+        return contexts
+
+    def _extend(self, ctx, extended, more):
+        if extended not in self.rows or not self.is_choice(extended) or ctx in self.rows:
+            raise GrammarError(f"`extend {ctx}` needs a choice, and {ctx} cannot have rules of its own")
+        added = []
+        for items in more:
+            if len(items) != 1 or not isinstance(items[0], Jump):
+                raise GrammarError(f"extend {ctx}: write each alternative as `=> X`")
+            self.contexts.setdefault(items[0].ctx, items[0].at)
+            self.targets += [(items[0].ctx, (ANY_FRAME, *frames), items[0].at) for frames in self.rows[extended]]
+            added.append(items[0].ctx)
+        self.contexts.setdefault(ctx, f"extend {ctx}")
+        self.completion[ctx] = self.grammar.completion_jumps.get(ctx, self.completion[extended])
+
+        def with_more(row):
+            if isinstance(row, Alternatives):
+                return Alternatives((*row.contexts, *added))
+            return AlternativesTest(tuple((condition, with_more(branch)) for condition, branch in row.branches))
+
+        for frames, row in self.rows[extended].items():
+            self.rows[ctx][frames] = with_more(row)
 
     def _check(self, contexts):
         for ctx in sorted(self.rows):
-            if self.is_choice(ctx) != all(isinstance(row, Alternatives) for row in self.rows[ctx].values()):
+            if self.is_choice(ctx) and any(isinstance(row, (Go, Test)) for row in self.rows[ctx].values()):
                 raise GrammarError(f"{ctx} is a choice in one rule and not in another")
             if self.is_choice(ctx) and ctx in self.grammar.tokens:
                 raise GrammarError(f"{ctx} is a choice and has a token")
-        for ctx in (*self.grammar.tokens, *self.grammar.completions, *sorted(self.grammar.shared)):
+        for ctx in (*self.grammar.tokens, *self.grammar.completions, *self.grammar.skips):
             if ctx not in self.rows:
                 raise GrammarError(f"{ctx} is declared, but no rule uses it")
         for ctx in self.grammar.completions:
             if ctx in self.grammar.tokens:
                 raise GrammarError(f"{ctx} has a token, which already says what is made up")
+        for ctx in self.grammar.skips:
+            if not self.is_choice(ctx):
+                raise GrammarError(f"`skip ... before {ctx}` is only for a choice")
         for ctx, target in self.grammar.completion_jumps.items():
             if ctx not in self.rows or not self.is_choice(ctx):
                 raise GrammarError(f"`complete {ctx} =>` is only for a choice")
             self.contexts.setdefault(target, f"complete {ctx}")
-        for name in (*self.grammar.fragments, *self.grammar.choices):
+        for name in (*self.grammar.fragments, *self.grammar.choices, *self.grammar.frame_sets):
             if name not in self.used:
                 raise GrammarError(f"{name} is never used")
-        for ctx, frames, at in self.targets:
-            self._check_target(ctx, frames, at)
+        problems = [self._target_problem(ctx, frames, at) for ctx, frames, at in self.targets]
+        if any(problems):
+            raise GrammarError("\n".join(dict.fromkeys(problem for problem in problems if problem)))
         if contexts is not None:
             for ctx, at in self.contexts.items():
                 if ctx not in contexts:
                     raise GrammarError(f"{at}: there is no context {ctx}")
 
-    def _check_target(self, ctx, frames, at):
+    def check_complete(self, named, not_searched):
+        """named are the contexts that the parser names, and not_searched those at which it never asks for recovery"""
+        for ctx in (*(ctx for ctx, _, _ in self.targets), *self.grammar.completion_jumps.values()):
+            if ctx not in self.rows:
+                raise GrammarError(f"{self.contexts[ctx]}: there is no rule for {ctx}")
+        for ctx in sorted(named):
+            if ctx not in self.rows and ctx not in not_searched:
+                raise GrammarError(f"the parser names {ctx}, which has no rule")
+        for ctx in sorted(not_searched):
+            if ctx in self.rows or ctx not in named:
+                raise GrammarError(f"{ctx} should not be in the list of contexts without a rule")
+
+    def _target_problem(self, ctx, frames, at):
+        """why the search cannot go to ctx under these frames, None if it can"""
         if ctx not in self.rows:
             if ctx in self.pushed:
-                raise GrammarError(f"{at}: {ctx} is only pushed, the search cannot go there")
-            return  # it has its rules in error_handler.go
+                return f"{at}: {ctx} is only pushed, the search cannot go there"
+            return None  # check_complete reports it
         known = _known(frames)
-        if ctx not in self.grammar.shared and not any(
+        if not any(
             all(a == b for a, b in zip(reversed(known), reversed(row))) for row in self.rows[ctx]
         ):
-            raise GrammarError(f"{at}: no rule for {ctx} under {' > '.join(known)}")
+            return f"{at}: no rule for {ctx} under {' > '.join(known)}"
+        return None
 
     def _sequence(self, items, frames, scope, rest):
         if not items:
@@ -210,6 +273,7 @@ class Tables:
             return rest(frames)
         if isinstance(item, When):
             tested = set()
+            item = self._with_frame_names(item)
             for condition, _ in item.branches:
                 if len(frames) > 1 and condition.frames:
                     raise GrammarError(f"{item.at}: the innermost frame is {frames[-1]} here")
@@ -223,6 +287,13 @@ class Tables:
             raise GrammarError(f"{item.at}: {item.name} is a list of choices, use it as an alternative")
         body, body_scope = self._body(item, scope)
         return self._sequence(body, frames, body_scope, rest)
+
+    def _with_frame_names(self, when):
+        def expand(condition):
+            names = (self._frame_names(name, when.at) for name in condition.frames)
+            return replace(condition, frames=tuple(ctx for contexts in names for ctx in contexts))
+
+        return replace(when, branches=tuple((expand(condition), body) for condition, body in when.branches))
 
     def _is_choices(self, item):
         return isinstance(item, Call) and item.name in self.grammar.choices
@@ -272,8 +343,6 @@ class Tables:
         return _prepend([(item.op, item.ctx)], rest(frames))
 
     def _branch(self, item, condition, body, frames, scope, rest):
-        for ctx in condition.frames:
-            self.contexts.setdefault(ctx, item.at)
         if len(condition.frames) != 1:
             return self._sequence(body, frames, scope, rest)
         # The condition says which frame the unknown one is.
@@ -316,6 +385,19 @@ class Tables:
         return result
 
     def _choice(self, item, frames, scope, rest):
+        test = item.alternatives[0][0] if len(item.alternatives) == 1 and item.alternatives[0] else None
+        if isinstance(test, When):
+            branches = []
+            for condition, body in test.branches:
+                if condition.frames or condition.predicate or len(body) != 1 or not self._is_choices(body[0]):
+                    raise GrammarError(f"{test.at}: at a choice, `when` tests the next token and has lists of choices")
+                branches.append((condition, self._alternatives_row(replace(item, alternatives=(body,)), frames, scope, rest)))
+            self._add(item, frames, AlternativesTest(tuple(branches)))
+        else:
+            self._add(item, frames, self._alternatives_row(item, frames, scope, rest))
+        return Go((), item.ctx)
+
+    def _alternatives_row(self, item, frames, scope, rest):
         contexts, completion = [], None
         for items, marked, is_listed in self._alternatives(item):
             into = self._sequence(items, frames, _Scope({}, scope.fragments) if is_listed else scope, rest)
@@ -330,8 +412,7 @@ class Tables:
                 f"{item.at}: {item.ctx} takes {completion} at the end of the input here and "
                 f"{self.completion[item.ctx]} elsewhere"
             )
-        self._add(item, frames, Alternatives(tuple(contexts)))
-        return Go((), item.ctx)
+        return Alternatives(tuple(contexts))
 
     def _add_row(self, item, frames, transition):
         if None in _ends(transition):
@@ -340,7 +421,15 @@ class Tables:
 
     def _add(self, item, frames, row):
         self.contexts.setdefault(item.ctx, item.at)
-        if self.rows[item.ctx].setdefault(_known(frames), row) != row:
+        key = item.ctx, _known(frames)
+        set_uses = sum(frames[: index + 1] == self.root[: index + 1] for index in self.from_set)
+        if set_uses != self.set_uses.setdefault(key, set_uses):
+            # A rule that names the frame itself counts before one that names a set of frames.
+            if set_uses > self.set_uses[key]:
+                return
+            self.set_uses[key] = set_uses
+            self.rows[item.ctx][_known(frames)] = row
+        elif self.rows[item.ctx].setdefault(_known(frames), row) != row:
             raise GrammarError(
                 f"{item.at}: another rule says something else about {item.ctx} under {' > '.join(frames)}"
             )
@@ -368,15 +457,13 @@ class FrameSwitch:
     default: object
 
 
-def decide(rows, shared):
-    """Turns the rows of a context into a decision that reads no more of the stack than needed. The rows are
-    taken to cover every stack that occurs, unless the context is shared with code outside the grammar."""
-    return _decide(tuple(rows.items()), 0, shared)
+def decide(rows):
+    """Turns the rows of a context into a decision that reads no more of the stack than needed."""
+    return _decide(tuple(rows.items()), 0)
 
 
-def _decide(rows, depth, shared):
-    catch_all = any(len(frames) <= depth for frames, _ in rows)
-    if len({row for _, row in rows}) == 1 and (not shared or catch_all):
+def _decide(rows, depth):
+    if len({row for _, row in rows}) == 1:
         return rows[0][1]
     groups = defaultdict(list)
     for frames, row in rows:
@@ -387,7 +474,7 @@ def _decide(rows, depth, shared):
     branches = defaultdict(list)
     for ctx, group in groups.items():
         candidates = tuple(group) + ((default,) if default else ())
-        branches[_decide(candidates, depth + 1, shared)].append(ctx)
+        branches[_decide(candidates, depth + 1)].append(ctx)
     default_row = default[1] if default else None
     branches.pop(default_row, None)
     if not branches:

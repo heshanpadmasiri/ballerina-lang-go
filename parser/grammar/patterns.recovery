@@ -1,0 +1,252 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Binding patterns and match patterns.
+
+# Tokens
+
+token VAR_KEYWORD                = VAR_KEYWORD ;
+token FIELD_BINDING_PATTERN_NAME SIMPLE_BINDING_PATTERN ERROR_CAUSE_SIMPLE_BINDING_PATTERN NAMED_ARG_BINDING_PATTERN
+                                 = IDENTIFIER_TOKEN ;
+token ERROR_MESSAGE_BINDING_PATTERN_END_COMMA ERROR_MESSAGE_MATCH_PATTERN_END_COMMA
+                                 = COMMA_TOKEN ;
+
+complete BINDING_PATTERN_STARTING_IDENTIFIER ERROR_FIELD_BINDING_PATTERN = IDENTIFIER_TOKEN ;
+complete ERROR_BINDING_PATTERN   = ERROR_KEYWORD ;
+complete ERROR_MATCH_PATTERN     = OPEN_PAREN_TOKEN ;
+
+# Binding patterns
+
+under * =
+    BINDING_PATTERN(
+        ! => BINDING_PATTERN_STARTING_IDENTIFIER
+      | => MAPPING_BINDING_PATTERN
+      | => LIST_BINDING_PATTERN
+      | => ERROR_BINDING_PATTERN
+    ) ;
+
+# A variable can be declared without a value if its binding pattern is a name.
+under * =
+    BINDING_PATTERN_STARTING_IDENTIFIER{ VARIABLE_NAME }
+    after-binding-pattern( in-variable-declaration: => VAR_DECL_STMT_RHS ) ;
+
+fragment after-binding-pattern($in-variable-declaration) =
+    when(
+        in FOREACH_STMT, QUERY_EXPRESSION, JOIN_CLAUSE:        => IN_KEYWORD
+      | in let-variable, ASSIGNMENT_STMT, GROUP_BY_CLAUSE:     => ASSIGN_OP
+      | in VAR_DECL_STMT, ASSIGNMENT_OR_VAR_DECL_STMT:         $in-variable-declaration
+      | in AMBIGUOUS_STMT:                                     <switch VAR_DECL_STMT> $in-variable-declaration
+      | in ON_FAIL_CLAUSE:                                     => BLOCK_STMT
+      | in LIST_BINDING_PATTERN, STMT_START_BRACKETED_LIST, BRACKETED_LIST: => LIST_BINDING_PATTERN_MEMBER_END
+      | in MAPPING_BINDING_PATTERN, MAPPING_BP_OR_MAPPING_CONSTRUCTOR: => MAPPING_BINDING_PATTERN_END
+      | in ERROR_BINDING_PATTERN:                              => ERROR_FIELD_BINDING_PATTERN_END
+      | else:                                                  after-match-pattern
+    ) ;
+
+fragment after-structured-binding-pattern =
+    after-binding-pattern( in-variable-declaration: => ASSIGN_OP ) ;
+
+under * =
+    REST_BINDING_PATTERN{ ELLIPSIS VARIABLE_NAME }
+    when(
+        in LIST_BINDING_PATTERN:  => CLOSE_BRACKET
+      | in ERROR_BINDING_PATTERN: => CLOSE_PARENTHESIS
+      | else:                     => CLOSE_BRACE
+    ) ;
+
+under * =
+    LIST_BINDING_PATTERN{
+        OPEN_BRACKET
+        LIST_BINDING_PATTERNS_START( => LIST_BINDING_PATTERN_MEMBER | ! )
+        CLOSE_BRACKET
+        entry( COMMA => LIST_BINDING_PATTERN_MEMBER )
+    }
+    after-structured-binding-pattern ;
+
+under * =
+    LIST_BINDING_PATTERN_MEMBER( ! => BINDING_PATTERN | => REST_BINDING_PATTERN ) ;
+
+under * =
+    LIST_BINDING_PATTERN_MEMBER_END( ! => CLOSE_BRACKET | => COMMA ) ;
+
+under * =
+    MAPPING_BINDING_PATTERN{ OPEN_BRACE => MAPPING_BINDING_PATTERN_MEMBER entry( mapping-binding-pattern ) }
+    after-structured-binding-pattern ;
+
+fragment mapping-binding-pattern =
+    COLON
+    VARIABLE_NAME
+    MAPPING_BINDING_PATTERN_END( COMMA => MAPPING_BINDING_PATTERN_MEMBER | ! )
+    CLOSE_BRACE ;
+
+under * =
+    MAPPING_BINDING_PATTERN_MEMBER(
+        => REST_BINDING_PATTERN
+      | ! FIELD_BINDING_PATTERN
+        FIELD_BINDING_PATTERN_NAME
+        FIELD_BINDING_PATTERN_END( => COMMA | => COLON | ! => CLOSE_BRACE )
+    ) ;
+
+# `{` at the start of a statement begins a mapping constructor or a binding pattern.
+under MAPPING_BP_OR_MAPPING_CONSTRUCTOR =
+    entry( mapping-binding-pattern <end> after-structured-binding-pattern )
+    entry( MAPPING_BP_OR_MAPPING_CONSTRUCTOR_MEMBER( ! => MAPPING_BINDING_PATTERN_MEMBER | => MAPPING_FIELD ) )
+    entry( mapping-field( => VARIABLE_NAME ) )
+    entry( ELLIPSIS => VARIABLE_NAME )
+    entry( EXPRESSION_RHS( => CLOSE_BRACE | => COMMA | in-list-expression-continues ) ) ;
+
+under * =
+    ERROR_BINDING_PATTERN{
+        ERROR_KEYWORD
+        ERROR_BINDING_PATTERN_ERROR_KEYWORD_RHS( ! | TYPE_REFERENCE... )
+        OPEN_PARENTHESIS
+        ERROR_ARG_LIST_BINDING_PATTERN_START(
+            SIMPLE_BINDING_PATTERN
+            ERROR_MESSAGE_BINDING_PATTERN_END(
+                ERROR_MESSAGE_BINDING_PATTERN_END_COMMA
+                ERROR_MESSAGE_BINDING_PATTERN_RHS(
+                    ! ERROR_CAUSE_SIMPLE_BINDING_PATTERN => ERROR_FIELD_BINDING_PATTERN_END
+                  | => ERROR_BINDING_PATTERN
+                  | => ERROR_FIELD_BINDING_PATTERN
+                )
+              | ! => CLOSE_PARENTHESIS
+            )
+          | ERROR_FIELD_BINDING_PATTERN(
+                ! NAMED_ARG_BINDING_PATTERN ASSIGN_OP => BINDING_PATTERN
+              | => REST_BINDING_PATTERN
+            )
+          | ! => CLOSE_PARENTHESIS
+        )
+        entry( ERROR_FIELD_BINDING_PATTERN_END( ! | COMMA => ERROR_FIELD_BINDING_PATTERN ) CLOSE_PARENTHESIS )
+    }
+    after-structured-binding-pattern ;
+
+# Match patterns
+
+under * =
+    MATCH_PATTERN{
+        MATCH_PATTERN_START...
+        MATCH_PATTERN_LIST_MEMBER_RHS( ! | PIPE => MATCH_PATTERN_START )
+        MATCH_PATTERN_END
+    }
+    after-match-pattern ;
+
+under * =
+    MATCH_PATTERN_START(
+        ! => CONSTANT_EXPRESSION
+      | VAR_KEYWORD => BINDING_PATTERN
+      | => MAPPING_MATCH_PATTERN
+      | => LIST_MATCH_PATTERN
+      | => ERROR_MATCH_PATTERN
+    ) ;
+
+fragment after-match-pattern =
+    when(
+        in MATCH_PATTERN:                                => MATCH_PATTERN_LIST_MEMBER_RHS
+      | in LIST_MATCH_PATTERN:                           => LIST_MATCH_PATTERN_MEMBER_RHS
+      | in MAPPING_MATCH_PATTERN:                        => FIELD_MATCH_PATTERN_MEMBER_RHS
+      | in ERROR_ARG_LIST_MATCH_PATTERN_FIRST_ARG:       <end> => ERROR_MESSAGE_MATCH_PATTERN_END
+      | in ERROR_MATCH_PATTERN, NAMED_ARG_MATCH_PATTERN: => ERROR_FIELD_MATCH_PATTERN_RHS
+      | else:                                            => OPTIONAL_MATCH_GUARD
+    ) ;
+
+under * =
+    LIST_MATCH_PATTERN{
+        OPEN_BRACKET
+        LIST_MATCH_PATTERNS_START(
+            LIST_MATCH_PATTERN_MEMBER( ! => MATCH_PATTERN_START | => REST_MATCH_PATTERN )
+          | !
+        )
+        CLOSE_BRACKET
+        entry( LIST_MATCH_PATTERN_MEMBER_RHS( COMMA => LIST_MATCH_PATTERN_MEMBER | ! ) CLOSE_BRACKET )
+    }
+    after-match-pattern ;
+
+under * =
+    REST_MATCH_PATTERN{ ELLIPSIS VAR_KEYWORD VARIABLE_NAME }
+    when(
+        in MAPPING_MATCH_PATTERN: => CLOSE_BRACE
+      | in ERROR_MATCH_PATTERN, ERROR_ARG_LIST_MATCH_PATTERN_FIRST_ARG: => CLOSE_PARENTHESIS
+      | else: => CLOSE_BRACKET
+    ) ;
+
+under * =
+    MAPPING_MATCH_PATTERN{
+        OPEN_BRACE
+        FIELD_MATCH_PATTERNS_START(
+            FIELD_MATCH_PATTERN_MEMBER( ! VARIABLE_NAME COLON => MATCH_PATTERN | => REST_MATCH_PATTERN )
+          | !
+        )
+        CLOSE_BRACE
+        entry( FIELD_MATCH_PATTERN_MEMBER_RHS( COMMA => FIELD_MATCH_PATTERN_MEMBER | ! ) CLOSE_BRACE )
+    }
+    after-match-pattern ;
+
+under * =
+    ERROR_MATCH_PATTERN{
+        ERROR_KEYWORD
+        ERROR_MATCH_PATTERN_ERROR_KEYWORD_RHS( ! | TYPE_REFERENCE... )
+        OPEN_PARENTHESIS
+        => ERROR_ARG_LIST_MATCH_PATTERN_FIRST_ARG
+        entry(
+            ERROR_MESSAGE_MATCH_PATTERN_END(
+                ERROR_MESSAGE_MATCH_PATTERN_END_COMMA
+                ERROR_MESSAGE_MATCH_PATTERN_RHS(
+                    ! ERROR_CAUSE_MATCH_PATTERN => ERROR_FIELD_MATCH_PATTERN_RHS
+                  | => ERROR_MATCH_PATTERN
+                  | => ERROR_FIELD_MATCH_PATTERN
+                )
+              | !
+            )
+            CLOSE_PARENTHESIS
+        )
+        entry( VAR_KEYWORD VARIABLE_NAME => ERROR_FIELD_MATCH_PATTERN_RHS )
+        entry( COMMA => ERROR_FIELD_MATCH_PATTERN )
+    }
+    after-match-pattern ;
+
+under * =
+    ERROR_ARG_LIST_MATCH_PATTERN_FIRST_ARG{
+        ERROR_ARG_LIST_MATCH_PATTERN_START(
+            => CONSTANT_EXPRESSION
+          | VAR_KEYWORD VARIABLE_NAME
+          | => ERROR_FIELD_MATCH_PATTERN
+          | ! => CLOSE_PARENTHESIS
+        )
+        entry( CLOSE_PARENTHESIS <end> <end> after-match-pattern )
+    }
+    => ERROR_MESSAGE_MATCH_PATTERN_END ;
+
+under * =
+    ERROR_FIELD_MATCH_PATTERN( ! => NAMED_ARG_MATCH_PATTERN | => REST_MATCH_PATTERN ) ;
+
+under * =
+    ERROR_FIELD_MATCH_PATTERN_RHS( => COMMA | ! => CLOSE_PARENTHESIS ) ;
+
+# A named argument ends with the comma or the parenthesis after it.
+under * =
+    NAMED_ARG_MATCH_PATTERN{
+        IDENTIFIER ASSIGN_OP => MATCH_PATTERN
+        entry( COMMA <end> NAMED_ARG_MATCH_PATTERN_RHS( ! => NAMED_ARG_MATCH_PATTERN | => REST_MATCH_PATTERN ) )
+        entry( CLOSE_PARENTHESIS <end> <end> after-match-pattern )
+    } ;
+
+under * =
+    entry( ERROR_MATCH_PATTERN_OR_CONST_PATTERN( => OPEN_PARENTHESIS | ! MATCH_PATTERN_RHS after-match-pattern ) ) ;
+
+frames match-pattern = MATCH_PATTERN LIST_MATCH_PATTERN MAPPING_MATCH_PATTERN NAMED_ARG_MATCH_PATTERN ;
+
+under match-pattern =
+    entry( OPEN_PARENTHESIS <start ERROR_MATCH_PATTERN> => ERROR_ARG_LIST_MATCH_PATTERN_FIRST_ARG ) ;

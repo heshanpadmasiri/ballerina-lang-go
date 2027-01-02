@@ -1,0 +1,453 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Module level declarations, the members of classes, objects and services, resource paths, and annotations.
+# functions.recovery has the function definitions.
+
+# Tokens
+
+keywords PUBLIC_KEYWORD IMPORT_KEYWORD AS_KEYWORD TYPE_KEYWORD CONST_KEYWORD LISTENER_KEYWORD FINAL_KEYWORD
+         ENUM_KEYWORD XMLNS_KEYWORD ON_KEYWORD CLASS_KEYWORD SERVICE_KEYWORD ANNOTATION_KEYWORD SOURCE_KEYWORD ;
+
+token EOF                             = EOF_TOKEN ;
+token IDENTIFIER IMPORT_ORG_OR_MODULE_NAME IMPORT_MODULE_NAME NAMESPACE_PREFIX TYPE_NAME CLASS_NAME MODULE_ENUM_NAME
+      ENUM_MEMBER_NAME ANNOTATION_TAG PATH_SEGMENT_IDENT
+                                      = IDENTIFIER_TOKEN ;
+token IMPORT_PREFIX                   = @isImportPrefix insert IDENTIFIER_TOKEN ;
+token STRING_LITERAL_TOKEN            = STRING_LITERAL_TOKEN ;
+token SLASH ABSOLUTE_PATH_SINGLE_SLASH = SLASH_TOKEN ;
+token DOT                             = DOT_TOKEN ;
+token OPEN_BRACKET                    = OPEN_BRACKET_TOKEN ;
+token CLOSE_BRACKET                   = CLOSE_BRACKET_TOKEN ;
+
+token MODULE_VAR_FIRST_QUAL MODULE_VAR_SECOND_QUAL MODULE_VAR_THIRD_QUAL
+                                      = FINAL_KEYWORD | ISOLATED_KEYWORD | CONFIGURABLE_KEYWORD insert IDENTIFIER_TOKEN ;
+token FIRST_CLASS_TYPE_QUALIFIER SECOND_CLASS_TYPE_QUALIFIER THIRD_CLASS_TYPE_QUALIFIER FOURTH_CLASS_TYPE_QUALIFIER
+                                      = DISTINCT_KEYWORD | CLIENT_KEYWORD | READONLY_KEYWORD | ISOLATED_KEYWORD
+                                      | SERVICE_KEYWORD insert CLASS_KEYWORD ;
+token OBJECT_MEMBER_VISIBILITY_QUAL   = PRIVATE_KEYWORD | PUBLIC_KEYWORD insert IDENTIFIER_TOKEN ;
+token OBJECT_METHOD_FIRST_QUALIFIER OBJECT_METHOD_SECOND_QUALIFIER OBJECT_METHOD_THIRD_QUALIFIER
+      OBJECT_METHOD_FOURTH_QUALIFIER
+                                      = ISOLATED_KEYWORD | TRANSACTIONAL_KEYWORD | REMOTE_KEYWORD | RESOURCE_KEYWORD
+                                        insert FUNCTION_KEYWORD ;
+token SERVICE_DECL_QUALIFIER          = ISOLATED_KEYWORD insert SERVICE_KEYWORD ;
+
+token SINGLE_KEYWORD_ATTACH_POINT_IDENT
+                                      = ANNOTATION_KEYWORD | EXTERNAL_KEYWORD | VAR_KEYWORD | CONST_KEYWORD
+                                      | LISTENER_KEYWORD | WORKER_KEYWORD | TYPE_KEYWORD | FUNCTION_KEYWORD
+                                      | PARAMETER_KEYWORD | RETURN_KEYWORD | FIELD_KEYWORD | CLASS_KEYWORD
+                                        insert TYPE_KEYWORD ;
+token OBJECT_IDENT                    = OBJECT_KEYWORD ;
+token SERVICE_IDENT                   = SERVICE_KEYWORD ;
+token RECORD_IDENT                    = RECORD_KEYWORD ;
+token REMOTE_IDENT                    = REMOTE_KEYWORD ;
+token FIELD_IDENT                     = FIELD_KEYWORD ;
+token FUNCTION_IDENT                  = FUNCTION_KEYWORD ;
+token IDENT_AFTER_OBJECT_IDENT        = FUNCTION_KEYWORD | FIELD_KEYWORD insert FUNCTION_KEYWORD ;
+
+complete OBJECT_FIELD_RHS             = SEMICOLON_TOKEN ;
+complete XML_NAMESPACE_DECLARATION    = XMLNS_KEYWORD ;
+complete OBJECT_METHOD_START OBJECT_METHOD_WITHOUT_FIRST_QUALIFIER OBJECT_METHOD_WITHOUT_SECOND_QUALIFIER
+         OBJECT_METHOD_WITHOUT_THIRD_QUALIFIER
+                                      => FUNC_DEF_OR_FUNC_TYPE ;
+complete PATH_PARAM_ELLIPSIS          => CLOSE_BRACKET ;
+
+# The module
+
+# After an error the parser can look for a declaration while it still is in a function body or in a class.
+under * = COMP_UNIT{ => TOP_LEVEL_NODE } ;
+
+under * =
+    TOP_LEVEL_NODE( ! => EOF | => TOP_LEVEL_NODE_WITHOUT_METADATA | => DOC_STRING | => ANNOTATIONS ) ;
+
+under * =
+    TOP_LEVEL_NODE_WITHOUT_METADATA(
+        ! => EOF
+      | => TOP_LEVEL_NODE_WITHOUT_MODIFIER
+      | PUBLIC_KEYWORD => TOP_LEVEL_NODE_WITHOUT_MODIFIER
+    ) ;
+
+under * =
+    TOP_LEVEL_NODE_WITHOUT_MODIFIER(
+        ! => EOF
+      | => FUNC_DEF
+      | => MODULE_VAR_DECL
+      | => MODULE_CLASS_DEFINITION
+      | => SERVICE_DECL
+      | => LISTENER_DECL
+      | => MODULE_TYPE_DEFINITION
+      | => CONSTANT_DECL
+      | => ANNOTATION_DECL
+      | => XML_NAMESPACE_DECLARATION
+      | => MODULE_ENUM_DECLARATION
+      | => IMPORT_DECL
+    ) ;
+
+under * =
+    OPTIONAL_TOP_LEVEL_SEMICOLON( ! => TOP_LEVEL_NODE | => SEMICOLON ) ;
+
+under COMP_UNIT =
+    SEMICOLON => TOP_LEVEL_NODE ;
+
+under * =
+    EOF => EOF ;
+
+fragment next-declaration-or-eof =
+    when( EOF_TOKEN: => EOF | else: => TOP_LEVEL_NODE ) ;
+
+fragment next-declaration-or-statement =
+    when( in COMP_UNIT: => TOP_LEVEL_NODE | else: => STATEMENT ) ;
+
+# Documentation and annotations
+
+under * =
+    DOC_STRING => ANNOTATIONS ;
+
+under * =
+    ANNOTATIONS{
+        AT
+        ANNOT_REFERENCE...
+        ANNOTATION_REF_RHS( ! | => MAPPING_CONSTRUCTOR )
+        ANNOTATION_END when( AT_TOKEN: => AT | else: )
+    }
+    when(
+        in COMP_UNIT:                         => TOP_LEVEL_NODE_WITHOUT_METADATA
+      | in returning-function:                => TYPE_DESC_IN_RETURN_TYPE_DESC
+      | in let-variable:                      => TYPE_DESC_IN_TYPE_BINDING_PATTERN
+      | in RECORD_FIELD:                      => RECORD_FIELD_WITHOUT_METADATA
+      | in OBJECT_CONSTRUCTOR_MEMBER:         => OBJECT_CONS_MEMBER_WITHOUT_META
+      | in CLASS_MEMBER, OBJECT_TYPE_MEMBER:  => CLASS_MEMBER_OR_OBJECT_MEMBER_WITHOUT_META
+      | in FUNC_BODY_BLOCK:                   => STATEMENT_WITHOUT_ANNOTS
+      | in TYPE_CAST:                         => TYPE_CAST_PARAM_RHS
+      | in ENUM_MEMBER_LIST:                  => ENUM_MEMBER_NAME
+      | in RELATIVE_RESOURCE_PATH:            => TYPE_DESC_IN_PATH_PARAM
+      | in TUPLE_MEMBERS:                     => TUPLE_MEMBER
+      | else:                                 => EXPRESSION
+    ) ;
+
+frames returning-function = FUNC_DEF FUNC_TYPE_DESC FUNC_DEF_OR_FUNC_TYPE ANON_FUNC_EXPRESSION FUNC_TYPE_DESC_OR_ANON_FUNC ;
+
+under * =
+    ANNOT_REFERENCE{ qualified-name } => ANNOTATION_REF_RHS ;
+
+fragment qualified-name =
+    QUALIFIED_IDENTIFIER_START_IDENTIFIER when( COLON_TOKEN: COLON IDENTIFIER | else: ) ;
+
+# Imports
+
+under * =
+    IMPORT_DECL{
+        IMPORT_KEYWORD
+        IMPORT_ORG_OR_MODULE_NAME
+        IMPORT_DECL_ORG_OR_MODULE_NAME_RHS( SLASH => IMPORT_MODULE_NAME | ! => AFTER_IMPORT_MODULE_NAME )
+        entry( IMPORT_MODULE_NAME )
+        AFTER_IMPORT_MODULE_NAME( AS_KEYWORD IMPORT_PREFIX | DOT => IMPORT_MODULE_NAME | ! )
+        SEMICOLON
+    }
+    next-declaration-or-eof ;
+
+under IMPORT_DECL =
+    entry( IMPORT_PREFIX_DECL( => AS_KEYWORD | ! => SEMICOLON ) ) ;
+
+# Variables, constants, types and listeners
+
+under * =
+    MODULE_VAR_DECL
+    MODULE_VAR_DECL_START(
+        ! => VAR_DECL_STMT
+      | MODULE_VAR_FIRST_QUAL
+        MODULE_VAR_WITHOUT_FIRST_QUAL(
+            ! => VAR_DECL_STMT
+          | MODULE_VAR_SECOND_QUAL
+            MODULE_VAR_WITHOUT_SECOND_QUAL( ! => VAR_DECL_STMT | MODULE_VAR_THIRD_QUAL => VAR_DECL_STMT )
+        )
+    ) ;
+
+under VAR_DECL_STMT =
+    entry( CONFIG_VAR_DECL_RHS( ! => EXPRESSION | QUESTION_MARK => SEMICOLON ) ) ;
+
+under * =
+    CONSTANT_DECL{
+        CONST_KEYWORD
+        CONST_DECL_TYPE( TYPE_DESC_BEFORE_IDENTIFIER... | ! )
+        VARIABLE_NAME
+        => VAR_DECL_STMT_RHS
+    } ;
+
+under CONSTANT_DECL =
+    ASSIGN_OP
+    EXPRESSION... EXPRESSION_RHS( SEMICOLON | expression-continues )
+    <end>
+    when( in FUNC_BODY_BLOCK: => STATEMENT | else: => TOP_LEVEL_NODE ) ;
+
+# The parser asks about `name =` after `const`, where name can be the type.
+under * =
+    entry( CONST_DECL_RHS( => TYPE_NAME_OR_VAR_NAME | ! => ASSIGN_OP ) ) ;
+
+under * =
+    LISTENER_DECL{
+        LISTENER_KEYWORD
+        TYPE_DESC_BEFORE_IDENTIFIER... VARIABLE_NAME
+        => VAR_DECL_STMT_RHS
+    } ;
+
+under LISTENER_DECL =
+    ASSIGN_OP
+    EXPRESSION... EXPRESSION_RHS( SEMICOLON | expression-continues )
+    <end>
+    => TOP_LEVEL_NODE ;
+
+under * =
+    MODULE_TYPE_DEFINITION{ TYPE_KEYWORD TYPE_NAME TYPE_DESC_IN_TYPE_DEF... SEMICOLON } => TOP_LEVEL_NODE ;
+
+# Enumerations
+
+under * =
+    MODULE_ENUM_DECLARATION{
+        ENUM_KEYWORD MODULE_ENUM_NAME OPEN_BRACE
+        ENUM_MEMBER_LIST{
+            ENUM_MEMBER_START( ! | DOC_STRING... | ANNOTATIONS... )
+            ENUM_MEMBER_NAME
+            ENUM_MEMBER_RHS(
+                ASSIGN_OP EXPRESSION... EXPRESSION_RHS( expression-continues | )
+              | !
+            )
+            ENUM_MEMBER_END( COMMA => ENUM_MEMBER_START | ! )
+            CLOSE_BRACE
+        }
+    }
+    => OPTIONAL_TOP_LEVEL_SEMICOLON ;
+
+# XML namespaces
+
+under * =
+    XML_NAMESPACE_DECLARATION{
+        XMLNS_KEYWORD
+        CONSTANT_EXPRESSION...
+        XML_NAMESPACE_PREFIX_DECL( AS_KEYWORD NAMESPACE_PREFIX | ! )
+        SEMICOLON
+    }
+    next-declaration-or-statement ;
+
+# Annotation declarations
+
+under * =
+    ANNOTATION_DECL{
+        ANNOTATION_DECL_START( ! | CONST_KEYWORD )
+        ANNOTATION_KEYWORD
+        ANNOT_DECL_OPTIONAL_TYPE( ! | TYPE_DESC_BEFORE_IDENTIFIER... VARIABLE_NAME => ANNOT_OPTIONAL_ATTACH_POINTS )
+        ANNOTATION_TAG
+        ANNOT_OPTIONAL_ATTACH_POINTS( ON_KEYWORD => ANNOT_ATTACH_POINTS_LIST | ! )
+        SEMICOLON
+    }
+    => TOP_LEVEL_NODE ;
+
+under ANNOTATION_DECL =
+    entry( ANNOT_DECL_RHS( => ANNOTATION_TAG | => ON_KEYWORD | ! => SEMICOLON ) ) ;
+
+under ANNOTATION_DECL =
+    entry( IDENTIFIER => ANNOT_OPTIONAL_ATTACH_POINTS ) ;
+
+under * =
+    ANNOT_ATTACH_POINTS_LIST{
+        ATTACH_POINT( SOURCE_KEYWORD | ! )
+        ATTACH_POINT_IDENT(
+            ! SINGLE_KEYWORD_ATTACH_POINT_IDENT
+          | OBJECT_IDENT IDENT_AFTER_OBJECT_IDENT
+          | SERVICE_IDENT SERVICE_IDENT_RHS( REMOTE_IDENT FUNCTION_IDENT | ! )
+          | RECORD_IDENT FIELD_IDENT
+        )
+        ATTACH_POINT_END( COMMA => ATTACH_POINT | ! )
+        SEMICOLON
+        <end> <end>
+        next-declaration-or-eof
+    } ;
+
+# Classes
+
+under * =
+    MODULE_CLASS_DEFINITION{
+        MODULE_CLASS_DEFINITION_START(
+            !
+          | FIRST_CLASS_TYPE_QUALIFIER
+            CLASS_DEF_WITHOUT_FIRST_QUALIFIER(
+                !
+              | SECOND_CLASS_TYPE_QUALIFIER
+                CLASS_DEF_WITHOUT_SECOND_QUALIFIER(
+                    !
+                  | THIRD_CLASS_TYPE_QUALIFIER
+                    CLASS_DEF_WITHOUT_THIRD_QUALIFIER( ! | FOURTH_CLASS_TYPE_QUALIFIER )
+                )
+            )
+        )
+        CLASS_KEYWORD CLASS_NAME OPEN_BRACE CLASS_MEMBER... CLOSE_BRACE
+    }
+    => OPTIONAL_TOP_LEVEL_SEMICOLON ;
+
+# Members of classes, object types, object constructors and services
+
+under * =
+    CLASS_MEMBER{
+        => CLASS_MEMBER_OR_OBJECT_MEMBER_START
+        entry( CLOSE_BRACE <end> <end> => OPTIONAL_TOP_LEVEL_SEMICOLON )
+    } ;
+
+under * =
+    OBJECT_TYPE_MEMBER{
+        => CLASS_MEMBER_OR_OBJECT_MEMBER_START
+        entry( CLOSE_BRACE <end> <end> => TYPE_DESC_RHS )
+    } ;
+
+under * =
+    OBJECT_CONSTRUCTOR_MEMBER{
+        => OBJECT_CONSTRUCTOR_MEMBER_START
+        entry(
+            CLOSE_BRACE
+            <end>
+            when( in SERVICE_DECL: <end> => TOP_LEVEL_NODE | else: <end> => EXPRESSION_RHS )
+        )
+    } ;
+
+frames type-with-inclusions = CLASS_MEMBER OBJECT_TYPE_MEMBER ;
+
+under type-with-inclusions =
+    entry( ASTERISK => TYPE_REFERENCE_IN_TYPE_INCLUSION ) ;
+
+under * =
+    CLASS_MEMBER_OR_OBJECT_MEMBER_START(
+        => ASTERISK
+      | => OBJECT_FUNC_OR_FIELD
+      | ! => CLOSE_BRACE
+      | DOC_STRING... => CLASS_MEMBER_OR_OBJECT_MEMBER_WITHOUT_META
+      | ANNOTATIONS... => CLASS_MEMBER_OR_OBJECT_MEMBER_WITHOUT_META
+    )
+    entry( CLASS_MEMBER_OR_OBJECT_MEMBER_WITHOUT_META( => OBJECT_FUNC_OR_FIELD | => ASTERISK | ! => CLOSE_BRACE ) ) ;
+
+under * =
+    OBJECT_CONSTRUCTOR_MEMBER_START(
+        => OBJECT_FUNC_OR_FIELD
+      | ! => CLOSE_BRACE
+      | DOC_STRING... => OBJECT_CONS_MEMBER_WITHOUT_META
+      | ANNOTATIONS... => OBJECT_CONS_MEMBER_WITHOUT_META
+    )
+    entry( OBJECT_CONS_MEMBER_WITHOUT_META( => OBJECT_FUNC_OR_FIELD | ! => CLOSE_BRACE ) ) ;
+
+under * =
+    OBJECT_FUNC_OR_FIELD( ! | OBJECT_MEMBER_VISIBILITY_QUAL )
+    OBJECT_FUNC_OR_FIELD_WITHOUT_VISIBILITY(
+        ! OBJECT_FIELD_START
+        when(
+            in OBJECT_TYPE_MEMBER: => TYPE_DESC_BEFORE_IDENTIFIER
+          | else: OBJECT_FIELD_QUALIFIER( ! => TYPE_DESC_BEFORE_IDENTIFIER | FINAL_KEYWORD => TYPE_DESC_BEFORE_IDENTIFIER )
+        )
+      | OBJECT_METHOD_START(
+            => FUNC_DEF
+          | OBJECT_METHOD_FIRST_QUALIFIER
+            OBJECT_METHOD_WITHOUT_FIRST_QUALIFIER(
+                => FUNC_DEF
+              | OBJECT_METHOD_SECOND_QUALIFIER
+                OBJECT_METHOD_WITHOUT_SECOND_QUALIFIER(
+                    => FUNC_DEF
+                  | OBJECT_METHOD_THIRD_QUALIFIER
+                    OBJECT_METHOD_WITHOUT_THIRD_QUALIFIER( => FUNC_DEF | OBJECT_METHOD_FOURTH_QUALIFIER => FUNC_DEF )
+                )
+            )
+        )
+    ) ;
+
+under CLASS_MEMBER = field( => CLASS_MEMBER_OR_OBJECT_MEMBER_START ) ;
+under OBJECT_TYPE_MEMBER = field( => CLASS_MEMBER_OR_OBJECT_MEMBER_START ) ;
+under OBJECT_CONSTRUCTOR_MEMBER = field( => OBJECT_CONSTRUCTOR_MEMBER_START ) ;
+
+fragment field($next-member) =
+    VARIABLE_NAME
+    entry(
+        ASSIGN_OP EXPRESSION... EXPRESSION_RHS( | expression-continues )
+        SEMICOLON
+        when( @isEndOfObjectType: <end> => CLOSE_BRACE | else: $next-member )
+    )
+    => OBJECT_FIELD_RHS ;
+
+under * =
+    OBJECT_FIELD_RHS
+    when(
+        in OBJECT_TYPE_MEMBER: => SEMICOLON
+      | else:                  OPTIONAL_FIELD_INITIALIZER( => ASSIGN_OP | ! => SEMICOLON )
+    ) ;
+
+# Services
+
+under * =
+    SERVICE_DECL{
+        SERVICE_DECL_START( ! | SERVICE_DECL_QUALIFIER )
+        SERVICE_KEYWORD
+        OPTIONAL_SERVICE_DECL_TYPE( TYPE_DESC_IN_SERVICE... | ! )
+        OPTIONAL_ABSOLUTE_PATH( ABSOLUTE_RESOURCE_PATH... | STRING_LITERAL_TOKEN | ! )
+        ON_KEYWORD
+        LISTENERS_LIST...
+        OPEN_BRACE
+        OBJECT_CONSTRUCTOR_MEMBER...
+        CLOSE_BRACE
+    }
+    => OPTIONAL_TOP_LEVEL_SEMICOLON ;
+
+# The parser opens the frame of the type twice for `distinct`, so one of them is still open after the type.
+under TYPE_DESC_IN_SERVICE = entry( ON_KEYWORD => LISTENERS_LIST ) ;
+
+under * =
+    entry(
+        SERVICE_DECL_OR_VAR_DECL(
+            => OPTIONAL_ABSOLUTE_PATH
+          | ! SERVICE_VAR_DECL_RHS <switch VAR_DECL_STMT> => TYPED_BINDING_PATTERN_TYPE_RHS
+        )
+    ) ;
+
+under * =
+    ABSOLUTE_RESOURCE_PATH{
+        ABSOLUTE_RESOURCE_PATH_START(
+            SLASH IDENTIFIER ABSOLUTE_RESOURCE_PATH_END( => SLASH | ! )
+          | ! ABSOLUTE_PATH_SINGLE_SLASH
+        )
+        SERVICE_DECL_RHS
+    }
+    => ON_KEYWORD ;
+
+under * =
+    LISTENERS_LIST{
+        EXPRESSION... EXPRESSION_RHS( | in-list-expression-continues )
+        LISTENERS_LIST_END( ! | COMMA => EXPRESSION )
+        OBJECT_CONSTRUCTOR_BLOCK
+    }
+    => OPEN_BRACE ;
+
+# Resource paths
+
+under * =
+    RELATIVE_RESOURCE_PATH{
+        RELATIVE_RESOURCE_PATH_START( ! DOT | => RESOURCE_PATH_SEGMENT )
+        RESOURCE_ACCESSOR_DEF_OR_DECL_RHS
+    }
+    => OPEN_PARENTHESIS ;
+
+under RELATIVE_RESOURCE_PATH =
+    RESOURCE_PATH_SEGMENT( ! PATH_SEGMENT_IDENT | RESOURCE_PATH_PARAM path-parameter )
+    RELATIVE_RESOURCE_PATH_END( ! => RESOURCE_ACCESSOR_DEF_OR_DECL_RHS | SLASH => RESOURCE_PATH_SEGMENT ) ;
+
+fragment path-parameter =
+    OPEN_BRACKET
+    PATH_PARAM_OPTIONAL_ANNOTS( ! | ANNOTATIONS... )
+    TYPE_DESC_IN_PATH_PARAM... PATH_PARAM_ELLIPSIS( | ELLIPSIS )
+    OPTIONAL_PATH_PARAM_NAME( VARIABLE_NAME | ! )
+    CLOSE_BRACKET ;

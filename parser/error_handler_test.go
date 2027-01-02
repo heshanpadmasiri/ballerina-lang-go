@@ -47,17 +47,23 @@ func TestRecoverySearchEndsAtMaxSteps(t *testing.T) {
 	}
 }
 
-// It does not run in parallel because it changes the alternatives of a rule.
 func TestRecoverySearchEndsOnSelfAlternative(t *testing.T) {
-	saved := varDeclRhs
-	defer func() { varDeclRhs = saved }()
-	varDeclRhs = []common.ParserRuleContext{common.PARSER_RULE_CONTEXT_VAR_DECL_STMT_RHS}
-
+	t.Parallel()
 	handler := recoveryHandler("1;")
+	handler.Self = selfAlternativeHandler{handler}
 	handler.StartContext(common.PARSER_RULE_CONTEXT_COMP_UNIT)
 	if got := handler.seekMatchStart(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT_RHS).solution.Action; got != actionRemove {
 		t.Errorf("the search ends in %v, want %v", got, actionRemove)
 	}
+}
+
+// selfAlternativeHandler is a handler in whose grammar every rule is its own only alternative.
+type selfAlternativeHandler struct {
+	*ballerinaParserErrorHandler
+}
+
+func (h selfAlternativeHandler) SeekMatch(currentCtx common.ParserRuleContext, lookahead int, currentDepth int, isEntryPoint bool) *recoveryResult {
+	return h.seekInAlternativesPaths(lookahead, currentDepth, 0, []common.ParserRuleContext{currentCtx}, isEntryPoint)
 }
 
 func recoveryHandler(source string) *ballerinaParserErrorHandler {

@@ -1,0 +1,656 @@
+# Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+#
+# WSO2 LLC. licenses this file to you under the Apache License,
+# Version 2.0 (the "License"); you may not use this file except
+# in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Expressions, actions and queries. templates.recovery has the template expressions.
+
+# Tokens
+
+keywords START_KEYWORD FLUSH_KEYWORD WAIT_KEYWORD NEW_KEYWORD TYPEOF_KEYWORD TRAP_KEYWORD LET_KEYWORD COMMIT_KEYWORD
+         SELECT_KEYWORD COLLECT_KEYWORD WHERE_KEYWORD FROM_KEYWORD ORDER_KEYWORD GROUP_KEYWORD BY_KEYWORD LIMIT_KEYWORD
+         JOIN_KEYWORD OUTER_KEYWORD EQUALS_KEYWORD CONFLICT_KEYWORD NATURAL_KEYWORD ;
+
+token CHECKING_KEYWORD           = keyword CHECK_KEYWORD ;
+token IS_KEYWORD                 = IS_KEYWORD | NOT_IS_KEYWORD insert IS_KEYWORD ;
+token ORDER_DIRECTION            = ASCENDING_KEYWORD | DESCENDING_KEYWORD insert ASCENDING_KEYWORD ;
+token ACCESS_EXPRESSION IMPLICIT_ANON_FUNC_PARAM MAPPING_FIELD_NAME METHOD_NAME RECEIVE_FIELD_NAME WAIT_FIELD_NAME
+                                 = IDENTIFIER_TOKEN ;
+token PEER_WORKER_NAME           = FUNCTION_KEYWORD | IDENTIFIER_TOKEN insert IDENTIFIER_TOKEN ;
+token DEFAULT_WORKER_NAME_IN_ASYNC_SEND = keyword FUNCTION_KEYWORD ;
+token BASIC_LITERAL              =
+    DECIMAL_INTEGER_LITERAL_TOKEN | HEX_INTEGER_LITERAL_TOKEN | STRING_LITERAL_TOKEN | TRUE_KEYWORD | FALSE_KEYWORD | NULL_KEYWORD
+  | DECIMAL_FLOATING_POINT_LITERAL_TOKEN | HEX_FLOATING_POINT_LITERAL_TOKEN
+    insert IDENTIFIER_TOKEN ;
+token SIGNED_INT_OR_FLOAT_RHS    = DECIMAL_INTEGER_LITERAL_TOKEN | HEX_INTEGER_LITERAL_TOKEN
+                                 | DECIMAL_FLOATING_POINT_LITERAL_TOKEN | HEX_FLOATING_POINT_LITERAL_TOKEN
+                                   insert DECIMAL_INTEGER_LITERAL_TOKEN ;
+token BINARY_OPERATOR            =
+    PLUS_TOKEN | MINUS_TOKEN | SLASH_TOKEN | ASTERISK_TOKEN | GT_TOKEN | LT_TOKEN | DOUBLE_EQUAL_TOKEN | TRIPPLE_EQUAL_TOKEN
+  | LT_EQUAL_TOKEN | GT_EQUAL_TOKEN | NOT_EQUAL_TOKEN | NOT_DOUBLE_EQUAL_TOKEN | BITWISE_AND_TOKEN | BITWISE_XOR_TOKEN | PIPE_TOKEN
+  | LOGICAL_AND_TOKEN | LOGICAL_OR_TOKEN | DOUBLE_LT_TOKEN | DOUBLE_GT_TOKEN | TRIPPLE_GT_TOKEN | ELLIPSIS_TOKEN
+  | DOUBLE_DOT_LT_TOKEN | ELVIS_TOKEN | RIGHT_ARROW_TOKEN | RIGHT_DOUBLE_ARROW_TOKEN
+    insert PLUS_TOKEN ;
+token UNARY_OPERATOR             = PLUS_TOKEN | MINUS_TOKEN | NEGATION_TOKEN | EXCLAMATION_MARK_TOKEN insert PLUS_TOKEN ;
+token PLUS_TOKEN                 = PLUS_TOKEN ;
+token MINUS_TOKEN                = MINUS_TOKEN ;
+token VAR_REF_COLON TYPE_REF_COLON = COLON_TOKEN ;
+token ARG_LIST_OPEN_PAREN        = OPEN_PAREN_TOKEN ;
+token ARG_LIST_CLOSE_PAREN       = CLOSE_PAREN_TOKEN ;
+token RESOURCE_METHOD_CALL_SLASH_TOKEN = SLASH_TOKEN ;
+token RIGHT_ARROW                = RIGHT_ARROW_TOKEN ;
+token RIGHT_DOUBLE_ARROW         = RIGHT_DOUBLE_ARROW_TOKEN ;
+token SYNC_SEND_TOKEN            = SYNC_SEND_TOKEN ;
+token LEFT_ARROW_TOKEN           = LEFT_ARROW_TOKEN ;
+token ANNOT_CHAINING_TOKEN       = ANNOT_CHAINING_TOKEN ;
+token OPTIONAL_CHAINING_TOKEN    = OPTIONAL_CHAINING_TOKEN ;
+token XML_ATOMIC_NAME_IDENTIFIER  = IDENTIFIER_TOKEN ;
+token DOT_LT_TOKEN                = DOT_LT_TOKEN ;
+token SLASH_LT_TOKEN              = SLASH_LT_TOKEN ;
+token SLASH_ASTERISK_TOKEN        = SLASH_ASTERISK_TOKEN ;
+token DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN = DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN ;
+token FIRST_OBJECT_CONS_QUALIFIER SECOND_OBJECT_CONS_QUALIFIER
+                                 = CLIENT_KEYWORD | ISOLATED_KEYWORD | SERVICE_KEYWORD insert OBJECT_KEYWORD ;
+
+complete EXPRESSION TERMINAL_EXPRESSION VARIABLE_REF FIELD_ACCESS_IDENTIFIER COMPUTED_FIELD_NAME = IDENTIFIER_TOKEN ;
+complete UNARY_EXPRESSION     = PLUS_TOKEN ;
+complete NIL_LITERAL          = OPEN_PAREN_TOKEN ;
+complete OPTIONAL_PEER_WORKER = FUNCTION_KEYWORD ;
+complete RECEIVE_WORKERS      => PEER_WORKER_NAME ;
+
+# Where an expression can start
+
+choices expressions =
+    BASIC_LITERAL => EXPRESSION_RHS
+  | => NIL_LITERAL
+  | ! => VARIABLE_REF
+  | ACCESS_EXPRESSION
+    when(
+        OPEN_PAREN_TOKEN:   => OPEN_PARENTHESIS
+      | DOT_TOKEN:          => DOT
+      | OPEN_BRACKET_TOKEN: => MEMBER_ACCESS_KEY_EXPR
+      | else:               => EXPRESSION_RHS
+    )
+  | => TYPE_CAST
+  | => BRACED_EXPRESSION
+  | => TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION
+  | => LIST_CONSTRUCTOR
+  | LET_EXPRESSION => LET_KEYWORD
+  | => TEMPLATE_START
+  | XML_KEYWORD => TEMPLATE_START
+  | STRING_KEYWORD => TEMPLATE_START
+  | BASE16_KEYWORD => TEMPLATE_START
+  | BASE64_KEYWORD => TEMPLATE_START
+  | => ANON_FUNC_EXPRESSION
+  | ERROR_KEYWORD => ARG_LIST_OPEN_PAREN
+  | => NEW_KEYWORD
+  | START_KEYWORD => EXPRESSION
+  | => FLUSH_KEYWORD
+  | => LEFT_ARROW_TOKEN
+  | => WAIT_KEYWORD
+  | COMMIT_KEYWORD => EXPRESSION_RHS
+  | => OBJECT_CONSTRUCTOR
+  | => ERROR_CONSTRUCTOR
+  | TRANSACTIONAL_KEYWORD => EXPRESSION_RHS
+  | TYPEOF_EXPRESSION TYPEOF_KEYWORD => EXPRESSION
+  | TRAP_KEYWORD => EXPRESSION
+  | UNARY_EXPRESSION UNARY_OPERATOR => EXPRESSION
+  | CHECKING_KEYWORD => EXPRESSION
+  | => MAPPING_CONSTRUCTOR
+  | RE_KEYWORD => TEMPLATE_START
+  | => NATURAL_EXPRESSION ;
+
+under * = EXPRESSION( expressions ) ;
+under * = TERMINAL_EXPRESSION( expressions ) ;
+
+# How an expression can continue. functions.recovery has the lists of choices. What ends the expression depends on
+# where it is: the rules for the constructs with an expression in them say that.
+
+# After a name, there can also be the arguments of a call.
+extend VARIABLE_REF_RHS = EXPRESSION_RHS | => ARG_LIST_OPEN_PAREN ;
+
+under * = BINARY_OPERATOR => EXPRESSION ;
+under * = IS_KEYWORD => TYPE_DESC_IN_EXPRESSION ;
+under * = entry( DOT => FIELD_ACCESS_IDENTIFIER ) ;
+under * = ANNOT_CHAINING_TOKEN => FIELD_ACCESS_IDENTIFIER ;
+under * = OPTIONAL_CHAINING_TOKEN => FIELD_ACCESS_IDENTIFIER ;
+under * = RIGHT_ARROW => EXPRESSION ;
+under * = SYNC_SEND_TOKEN => PEER_WORKER_NAME ;
+
+under * =
+    CONDITIONAL_EXPRESSION{
+        QUESTION_MARK EXPRESSION...
+        EXPRESSION_RHS( expression-continues | )
+        COLON
+    }
+    => EXPRESSION ;
+
+under * =
+    MEMBER_ACCESS_KEY_EXPR{
+        OPEN_BRACKET EXPRESSION...
+        EXPRESSION_RHS( COMMA MEMBER_ACCESS_KEY_EXPR_END( => COMMA | ! ) | in-list-expression-continues | )
+        CLOSE_BRACKET
+    }
+    after-list ;
+
+fragment after-list =
+    when( in XML_STEP_EXTENDS: => XML_STEP_EXTEND | else: => EXPRESSION_RHS ) ;
+
+# Names
+
+under * =
+    VARIABLE_REF{ qualified-name }
+    when(
+        in CONSTANT_EXPRESSION:   <end> after-constant
+      | in ARRAY_TYPE_DESCRIPTOR: => CLOSE_BRACKET
+      | in CALL_STMT:             => ARG_LIST_OPEN_PAREN
+      | else:                     => VARIABLE_REF_RHS
+    ) ;
+
+under * =
+    FIELD_ACCESS_IDENTIFIER{ qualified-name } => VARIABLE_REF_RHS ;
+
+under * =
+    entry( VAR_REF_COLON <start VARIABLE_REF> => IDENTIFIER ) ;
+
+# Literals and constants
+
+under * =
+    NIL_LITERAL{ OPEN_PARENTHESIS CLOSE_PARENTHESIS }
+    when( in CONSTANT_EXPRESSION: <end> after-constant | else: => EXPRESSION_RHS ) ;
+
+under * =
+    CONSTANT_EXPRESSION{
+        CONSTANT_EXPRESSION_START(
+            BASIC_LITERAL
+          | ! => VARIABLE_REF
+          | PLUS_TOKEN SIGNED_INT_OR_FLOAT_RHS
+          | MINUS_TOKEN SIGNED_INT_OR_FLOAT_RHS
+          | => NIL_LITERAL
+        )
+        entry( DECIMAL_INTEGER_LITERAL_TOKEN )
+    }
+    after-constant ;
+
+fragment after-constant =
+    when(
+        in XML_NAMESPACE_DECLARATION: => XML_NAMESPACE_PREFIX_DECL
+      | in type-desc:                 => TYPE_DESC_RHS
+      | else:                         after-match-pattern
+    ) ;
+
+# Calls
+
+under * =
+    ARG_LIST_OPEN_PAREN ARG_LIST{
+        ARG_START_OR_ARG_LIST_END( ! ARG_LIST_END | => ARG_START )
+    }
+    ARG_LIST_CLOSE_PAREN
+    when(
+        in ERROR_CONSTRUCTOR:             <end> => EXPRESSION_RHS
+      | in XML_STEP_EXTENDS:              => XML_STEP_EXTEND
+      | in CLIENT_RESOURCE_ACCESS_ACTION: => ACTION_END
+      | in NATURAL_EXPRESSION:            => OPEN_BRACE
+      | else:                             => EXPRESSION_RHS
+    ) ;
+
+under ARG_LIST =
+    ARG_START(
+        VARIABLE_NAME NAMED_OR_POSITIONAL_ARG_RHS( ! => ARG_END | ASSIGN_OP => EXPRESSION )
+      | ELLIPSIS => EXPRESSION
+      | ! => EXPRESSION
+    )
+    entry( EXPRESSION_RHS( COMMA => ARG_START | in-list-expression-continues | => ARG_LIST_END ) )
+    entry( ARG_END( ! => ARG_LIST_END | COMMA => ARG_START ) ) ;
+
+under * =
+    ERROR_CONSTRUCTOR{
+        ERROR_KEYWORD => ERROR_CONSTRUCTOR_RHS
+    } ;
+
+under * =
+    ERROR_CONSTRUCTOR_RHS( ! => ARG_LIST_OPEN_PAREN | => TYPE_REFERENCE ) ;
+
+under * =
+    NEW_KEYWORD
+    NEW_KEYWORD_RHS( => ARG_LIST_OPEN_PAREN | => CLASS_DESCRIPTOR_IN_NEW_EXPR | ! => EXPRESSION_RHS ) ;
+
+under * =
+    CLASS_DESCRIPTOR_IN_NEW_EXPR{
+        CLASS_DESCRIPTOR( ! => TYPE_REFERENCE | STREAM_KEYWORD => STREAM_TYPE_PARAM_START_TOKEN )
+    } ;
+
+# Constructors and other expressions with parentheses
+
+under * =
+    MAPPING_CONSTRUCTOR{
+        OPEN_BRACE
+        FIRST_MAPPING_FIELD( => MAPPING_FIELD | ! )
+        CLOSE_BRACE
+    }
+    when(
+        in TABLE_CONSTRUCTOR: => TABLE_ROW_END
+      | in ANNOTATIONS:       => ANNOTATION_END
+      | else:                 => EXPRESSION_RHS
+    ) ;
+
+under MAPPING_CONSTRUCTOR =
+    mapping-field( => EXPRESSION )
+    entry( ELLIPSIS => EXPRESSION )
+    entry( EXPRESSION_RHS( => CLOSE_BRACE | COMMA => MAPPING_FIELD | in-list-expression-continues ) ) ;
+
+fragment mapping-field($value) =
+    MAPPING_FIELD(
+        ! SPECIFIC_FIELD(
+            ! MAPPING_FIELD_NAME SPECIFIC_FIELD_RHS( => COLON | ! MAPPING_FIELD_END( ! => CLOSE_BRACE | => COMMA ) )
+          | STRING_LITERAL_TOKEN => COLON
+        )
+      | => ELLIPSIS
+      | COMPUTED_FIELD_NAME... => COLON
+      # The search does not look for the keyword itself.
+      | READONLY_KEYWORD => SPECIFIC_FIELD
+    )
+    entry( COLON $value ) ;
+
+under * =
+    COMPUTED_FIELD_NAME{
+        OPEN_BRACKET EXPRESSION...
+        EXPRESSION_RHS( | in-list-expression-continues | => OPEN_BRACKET )
+        CLOSE_BRACKET
+    }
+    => COLON ;
+
+under * =
+    LIST_CONSTRUCTOR{
+        OPEN_BRACKET
+        LIST_CONSTRUCTOR_FIRST_MEMBER...
+        CLOSE_BRACKET
+    }
+    after-list ;
+
+under * =
+    LIST_CONSTRUCTOR_FIRST_MEMBER( ! => CLOSE_BRACKET | LIST_CONSTRUCTOR_MEMBER( ! => EXPRESSION | => ELLIPSIS ) ) ;
+
+under LIST_CONSTRUCTOR =
+    entry( ELLIPSIS EXPRESSION... EXPRESSION_RHS( => COMMA | in-list-expression-continues | => CLOSE_BRACKET ) )
+    entry( LIST_CONSTRUCTOR_MEMBER_END( ! => CLOSE_BRACKET | COMMA => LIST_CONSTRUCTOR_MEMBER ) ) ;
+
+under * =
+    BRACED_EXPRESSION{
+        OPEN_PARENTHESIS EXPRESSION... EXPRESSION_RHS( expression-continues | ) CLOSE_PARENTHESIS
+    }
+    => EXPRESSION_RHS ;
+
+under * = entry( OPEN_PARENTHESIS => EXPRESSION ) ;
+under * = entry( CLOSE_PARENTHESIS => EXPRESSION_RHS ) ;
+
+# `(a, b)` can be the parameters of an anonymous function.
+under * =
+    BRACED_EXPR_OR_ANON_FUNC_PARAMS{
+        IMPLICIT_ANON_FUNC_PARAM
+        BRACED_EXPR_OR_ANON_FUNC_PARAM_RHS( ! | COMMA => IMPLICIT_ANON_FUNC_PARAM )
+        CLOSE_PARENTHESIS
+    }
+    INFER_PARAM_END_OR_PARENTHESIS_END( ! => CLOSE_PARENTHESIS | => EXPR_FUNC_BODY_START ) ;
+
+under BRACED_EXPR_OR_ANON_FUNC_PARAMS =
+    entry( EXPRESSION_RHS( expression-continues | => CLOSE_PARENTHESIS ) )
+    entry( ANON_FUNC_PARAM_RHS( ! => CLOSE_PARENTHESIS | => COMMA ) ) ;
+
+under * =
+    TYPE_CAST{
+        LT
+        TYPE_CAST_PARAM( ! | ANNOTATIONS... => TYPE_CAST_PARAM_RHS )
+        TYPE_DESC_IN_ANGLE_BRACKETS...
+        GT
+    }
+    => EXPRESSION ;
+
+under TYPE_CAST =
+    TYPE_CAST_PARAM_RHS( ! => TYPE_DESC_IN_ANGLE_BRACKETS | => GT ) ;
+
+under * =
+    entry(
+        TYPE_CAST_PARAM_START_OR_INFERRED_TYPEDESC_DEFAULT_END(
+            TYPE_CAST_PARAM_START <start TYPE_CAST> => TYPE_CAST_PARAM
+          | ! => INFERRED_TYPEDESC_DEFAULT_END_GT
+        )
+    ) ;
+
+under * =
+    OBJECT_CONSTRUCTOR{
+        OBJECT_CONSTRUCTOR_START(
+            !
+          | FIRST_OBJECT_CONS_QUALIFIER OBJECT_CONS_WITHOUT_FIRST_QUALIFIER( ! | SECOND_OBJECT_CONS_QUALIFIER )
+        )
+        OBJECT_KEYWORD
+        OBJECT_CONSTRUCTOR_TYPE_REF( ! | TYPE_REFERENCE... )
+        OPEN_BRACE OBJECT_CONSTRUCTOR_MEMBER... CLOSE_BRACE
+    }
+    => EXPRESSION_RHS ;
+
+under * =
+    NATURAL_EXPRESSION{
+        NATURAL_EXPRESSION_START( ! | CONST_KEYWORD )
+        NATURAL_KEYWORD
+        OPTIONAL_PARENTHESIZED_ARG_LIST( ARG_LIST_OPEN_PAREN... | ! )
+        OPEN_BRACE CLOSE_BRACE
+    }
+    => EXPRESSION_RHS ;
+
+# Let expressions and let clauses
+
+frames let-variable = LET_EXPR_LET_VAR_DECL LET_CLAUSE_LET_VAR_DECL ;
+
+under * =
+    entry( LET_KEYWORD => LET_EXPR_LET_VAR_DECL ) ;
+
+# This `let` starts another let clause of the query, not a let expression.
+under LET_CLAUSE_LET_VAR_DECL = entry( LET_KEYWORD <end> => LET_CLAUSE_LET_VAR_DECL ) ;
+
+under * =
+    LET_EXPR_LET_VAR_DECL{
+        LET_VAR_DECL_START...
+        ASSIGN_OP
+        EXPRESSION... EXPRESSION_RHS( | COMMA => LET_VAR_DECL_START | in-list-expression-continues )
+        IN_KEYWORD
+    }
+    => EXPRESSION ;
+
+under * =
+    LET_CLAUSE_LET_VAR_DECL{
+        LET_VAR_DECL_START...
+        ASSIGN_OP
+        EXPRESSION... EXPRESSION_RHS( COMMA => LET_VAR_DECL_START | in-list-expression-continues | )
+        LET_CLAUSE_END
+    }
+    => QUERY_PIPELINE_RHS ;
+
+under * =
+    LET_VAR_DECL_START( ! => TYPE_DESC_IN_TYPE_BINDING_PATTERN | => ANNOTATIONS ) ;
+
+# Tables
+
+under * =
+    TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION{
+        TABLE_CONSTRUCTOR_OR_QUERY_START(
+            ! => TABLE_KEYWORD
+          | STREAM_KEYWORD => QUERY_EXPRESSION
+          | => QUERY_EXPRESSION
+          | MAP_KEYWORD => QUERY_EXPRESSION
+        )
+        entry( TABLE_KEYWORD TABLE_KEYWORD_RHS( => KEY_SPECIFIER | ! => TABLE_CONSTRUCTOR ) )
+    } ;
+
+under * =
+    KEY_SPECIFIER{
+        KEY_KEYWORD OPEN_PARENTHESIS
+        KEY_SPECIFIER_RHS( ! | => VARIABLE_NAME )
+        CLOSE_PARENTHESIS
+        entry( VARIABLE_NAME TABLE_KEY_RHS( COMMA => VARIABLE_NAME | ! ) CLOSE_PARENTHESIS )
+    }
+    or-outer-type( TABLE_CONSTRUCTOR_OR_QUERY_RHS( ! => TABLE_CONSTRUCTOR | => QUERY_EXPRESSION ) ) ;
+
+under * =
+    TABLE_CONSTRUCTOR
+    <switch TABLE_CONSTRUCTOR>
+    OPEN_BRACKET
+    ROW_LIST_RHS( ! | => MAPPING_CONSTRUCTOR )
+    CLOSE_BRACKET
+    <end>
+    after-list ;
+
+under TABLE_CONSTRUCTOR =
+    TABLE_ROW_END( COMMA => MAPPING_CONSTRUCTOR | ! => CLOSE_BRACKET ) ;
+
+# The parser asks about these after a keyword that starts an expression or, as in `table:name`, is the prefix of a
+# module.
+under * =
+    entry(
+        TABLE_CONS_OR_QUERY_EXPR_OR_VAR_REF(
+            => VAR_REF_COLON
+          | ! EXPRESSION_START_TABLE_KEYWORD_RHS
+            <start TABLE_CONSTRUCTOR_OR_QUERY_EXPRESSION>
+            => TABLE_KEYWORD_RHS
+        )
+    ) ;
+under * =
+    entry(
+        QUERY_EXPR_OR_VAR_REF( => VAR_REF_COLON | ! QUERY_CONSTRUCT_TYPE_RHS <start QUERY_EXPRESSION> => FROM_CLAUSE )
+    ) ;
+under * =
+    entry(
+        ERROR_CONS_EXPR_OR_VAR_REF(
+            => VAR_REF_COLON
+          | ! ERROR_CONS_ERROR_KEYWORD_RHS <start ERROR_CONSTRUCTOR> => ERROR_CONSTRUCTOR_RHS
+        )
+    ) ;
+
+# Queries
+
+under * =
+    QUERY_EXPRESSION <switch QUERY_EXPRESSION> => FROM_CLAUSE ;
+
+under QUERY_EXPRESSION =
+    FROM_CLAUSE FROM_KEYWORD TYPE_DESC_IN_TYPE_BINDING_PATTERN... => BINDING_PATTERN
+    entry( IN_KEYWORD => EXPRESSION )
+    entry(
+        EXPRESSION_RHS(
+            QUERY_PIPELINE_RHS(
+                ! QUERY_EXPRESSION_RHS RESULT_CLAUSE( ! => SELECT_CLAUSE | => COLLECT_CLAUSE )
+              | INTERMEDIATE_CLAUSE INTERMEDIATE_CLAUSE_START( intermediate-clauses )
+              | QUERY_ACTION_RHS => DO_CLAUSE
+            )
+          | in-list-expression-continues
+        )
+    )
+    entry( SEMICOLON <end> after SEMICOLON ) ;
+
+choices intermediate-clauses =
+    ! WHERE_CLAUSE WHERE_KEYWORD => EXPRESSION
+  | => FROM_CLAUSE
+  | LET_CLAUSE LET_KEYWORD
+    when( @isEndOfLetVariables: LET_CLAUSE_END => QUERY_PIPELINE_RHS | else: => LET_CLAUSE_LET_VAR_DECL )
+  | => JOIN_CLAUSE
+  | ORDER_BY_CLAUSE ORDER_KEYWORD BY_KEYWORD => ORDER_KEY_LIST
+  | LIMIT_CLAUSE LIMIT_KEYWORD => EXPRESSION
+  | => GROUP_BY_CLAUSE ;
+
+under * =
+    JOIN_CLAUSE{
+        JOIN_CLAUSE_START( ! | OUTER_KEYWORD )
+        JOIN_KEYWORD TYPE_DESC_IN_TYPE_BINDING_PATTERN... => BINDING_PATTERN
+        entry( IN_KEYWORD EXPRESSION... EXPRESSION_RHS( expression-continues | ) ON_CLAUSE )
+        <switch ON_CLAUSE>
+        ON_KEYWORD EXPRESSION... EXPRESSION_RHS( expression-continues | ) EQUALS_KEYWORD
+        <end>
+        => EXPRESSION
+    } ;
+
+under * =
+    ORDER_KEY_LIST{
+        EXPRESSION... EXPRESSION_RHS( ORDER_DIRECTION | | in-list-expression-continues )
+        ORDER_KEY_LIST_END( ! ORDER_CLAUSE_END | COMMA => EXPRESSION )
+    }
+    => QUERY_PIPELINE_RHS ;
+
+under * =
+    GROUP_BY_CLAUSE{
+        GROUP_KEYWORD BY_KEYWORD
+        GROUPING_KEY_LIST_ELEMENT( ! VARIABLE_NAME... | => TYPE_DESC_BEFORE_IDENTIFIER_IN_GROUPING_KEY )
+        GROUPING_KEY_LIST_ELEMENT_END( ! GROUP_BY_CLAUSE_END | COMMA => GROUPING_KEY_LIST_ELEMENT )
+    }
+    => QUERY_PIPELINE_RHS ;
+
+under GROUP_BY_CLAUSE =
+    entry( VARIABLE_NAME => GROUPING_KEY_LIST_ELEMENT_END )
+    entry(
+        ASSIGN_OP EXPRESSION... EXPRESSION_RHS( => GROUPING_KEY_LIST_ELEMENT_END | in-list-expression-continues )
+    ) ;
+
+under * = SELECT_CLAUSE{ SELECT_KEYWORD => EXPRESSION entry( after-result-clause ) } ;
+under * = COLLECT_CLAUSE{ COLLECT_KEYWORD => EXPRESSION entry( after-result-clause ) } ;
+
+fragment after-result-clause =
+    EXPRESSION_RHS( when( ON_KEYWORD, CONFLICT_KEYWORD: result-before-conflict | else: result-continues ) ) ;
+
+choices result-before-conflict = expression-continues | => ON_CONFLICT_CLAUSE ;
+choices result-continues = => QUERY_EXPRESSION_END | expression-continues ;
+
+under * =
+    QUERY_EXPRESSION_END <end> <end> => EXPRESSION_RHS ;
+
+under * =
+    ON_CONFLICT_CLAUSE <switch ON_CONFLICT_CLAUSE> ON_KEYWORD CONFLICT_KEYWORD <end> => EXPRESSION ;
+
+under * =
+    DO_CLAUSE{ DO_KEYWORD => BLOCK_STMT } ;
+
+# Actions
+
+under * =
+    entry(
+        REMOTE_OR_RESOURCE_CALL_OR_ASYNC_SEND_RHS(
+            DEFAULT_WORKER_NAME_IN_ASYNC_SEND => SEMICOLON
+          | RESOURCE_METHOD_CALL_SLASH_TOKEN => CLIENT_RESOURCE_ACCESS_ACTION
+          | ! => PEER_WORKER_NAME
+          | METHOD_NAME => OPTIONAL_RESOURCE_ACCESS_ACTION_ARG_LIST
+        )
+    ) ;
+
+under * =
+    entry( REMOTE_CALL_OR_ASYNC_SEND_END( => ARG_LIST_OPEN_PAREN | ! => SEMICOLON ) ) ;
+
+under * =
+    CLIENT_RESOURCE_ACCESS_ACTION{
+        OPTIONAL_RESOURCE_ACCESS_PATH(
+            RESOURCE_ACCESS_PATH_SEGMENT(
+                ! IDENTIFIER
+              | OPEN_BRACKET
+                COMPUTED_SEGMENT_OR_REST_SEGMENT( ! | ELLIPSIS )
+                EXPRESSION... EXPRESSION_RHS( expression-continues | )
+                CLOSE_BRACKET
+            )
+            RESOURCE_ACCESS_SEGMENT_RHS( SLASH => RESOURCE_ACCESS_PATH_SEGMENT | ! )
+          | !
+        )
+        OPTIONAL_RESOURCE_ACCESS_METHOD( DOT METHOD_NAME | ! )
+        => OPTIONAL_RESOURCE_ACCESS_ACTION_ARG_LIST
+        entry( ACTION_END )
+    }
+    after-action ;
+
+under * =
+    OPTIONAL_RESOURCE_ACCESS_ACTION_ARG_LIST( => ARG_LIST_OPEN_PAREN | ! => ACTION_END ) ;
+
+under * =
+    entry( ACTION_END after-action ) ;
+
+fragment after-action =
+    when( in MATCH_STMT: => MATCH_BODY | in FOREACH_STMT: => BLOCK_STMT | else: => SEMICOLON ) ;
+
+under * =
+    entry( PEER_WORKER_NAME => EXPRESSION_RHS ) ;
+
+under * =
+    FLUSH_KEYWORD OPTIONAL_PEER_WORKER( => PEER_WORKER_NAME | ! => EXPRESSION_RHS ) ;
+
+under * =
+    LEFT_ARROW_TOKEN RECEIVE_WORKERS( => SINGLE_OR_ALTERNATE_WORKER | => MULTI_RECEIVE_WORKERS ) ;
+
+under * =
+    SINGLE_OR_ALTERNATE_WORKER{
+        PEER_WORKER_NAME
+        SINGLE_OR_ALTERNATE_WORKER_SEPARATOR( ! | PIPE => PEER_WORKER_NAME )
+        SINGLE_OR_ALTERNATE_WORKER_END
+    }
+    => EXPRESSION_RHS ;
+
+under * =
+    MULTI_RECEIVE_WORKERS{
+        OPEN_BRACE
+        RECEIVE_FIELD( ! | RECEIVE_FIELD_NAME COLON )
+        PEER_WORKER_NAME
+        RECEIVE_FIELD_END( ! | COMMA => RECEIVE_FIELD )
+        CLOSE_BRACE
+    }
+    => EXPRESSION_RHS ;
+
+under * =
+    WAIT_KEYWORD WAIT_KEYWORD_RHS( ! => MULTI_WAIT_FIELDS | => ALTERNATE_WAIT_EXPRS ) ;
+
+under * =
+    MULTI_WAIT_FIELDS{
+        OPEN_BRACE
+        WAIT_FIELD_NAME
+        WAIT_FIELD_NAME_RHS(
+            COLON EXPRESSION...
+            EXPRESSION_RHS( | COMMA => WAIT_FIELD_NAME | in-list-expression-continues )
+          | ! WAIT_FIELD_END( ! | => COMMA )
+        )
+        CLOSE_BRACE
+    }
+    => EXPRESSION_RHS ;
+
+under * =
+    ALTERNATE_WAIT_EXPRS{
+        EXPRESSION... EXPRESSION_RHS( expression-continues | )
+        ALTERNATE_WAIT_EXPR_LIST_END
+        entry( WAIT_FUTURE_EXPR_END( ! | PIPE => EXPRESSION ) ALTERNATE_WAIT_EXPR_LIST_END )
+    }
+    => EXPRESSION_RHS ;
+
+# XML steps and filters
+
+under * =
+    XML_NAVIGATE_EXPR(
+        ! XML_FILTER_EXPR DOT_LT_TOKEN => XML_NAME_PATTERN
+      | XML_STEP_EXPR
+        XML_STEP_START(
+            ! SLASH_ASTERISK_TOKEN => EXPRESSION_RHS
+          | DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN => XML_NAME_PATTERN
+          | SLASH_LT_TOKEN => XML_NAME_PATTERN
+        )
+    ) ;
+
+under * =
+    XML_NAME_PATTERN{
+        => XML_ATOMIC_NAME_PATTERN
+        entry( XML_NAME_PATTERN_RHS( ! | PIPE => XML_ATOMIC_NAME_PATTERN ) GT )
+    }
+    when(
+        in XML_STEP_EXTENDS: => XML_STEP_EXTEND
+      | else:                XML_STEP_START_END( ! => EXPRESSION_RHS | => XML_STEP_EXTENDS )
+    ) ;
+
+under * =
+    XML_ATOMIC_NAME_PATTERN{
+        XML_ATOMIC_NAME_PATTERN_START(
+            ASTERISK
+          | ! XML_ATOMIC_NAME_IDENTIFIER
+            when( COLON_TOKEN: COLON XML_ATOMIC_NAME_IDENTIFIER_RHS( ASTERISK | ! IDENTIFIER ) | else: )
+        )
+    }
+    => XML_NAME_PATTERN_RHS ;
+
+under * =
+    XML_STEP_EXTENDS{
+        XML_STEP_EXTEND(
+            ! XML_STEP_EXTEND_END
+          | DOT METHOD_NAME => ARG_LIST_OPEN_PAREN
+          | => DOT_LT_TOKEN
+          | => MEMBER_ACCESS_KEY_EXPR
+        )
+        entry( IDENTIFIER => ARG_LIST_OPEN_PAREN )
+    }
+    => EXPRESSION_RHS ;
