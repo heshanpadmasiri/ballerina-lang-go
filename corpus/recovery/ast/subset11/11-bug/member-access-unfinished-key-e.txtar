@@ -1,0 +1,138 @@
+-- member-access-unfinished-key-e.bal --
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+type R record {|
+    int[] y;
+|};
+
+public function main() {
+    int[] xs = [1, 2];
+    R r = {y: xs};
+    int i = 0;
+    r.y[i + ] = foo(); // @error
+    r.y[ == i] = foo(); // @error
+    xs[i + ] = foo(); // @error
+    xs[i + ] += foo(); // @error
+}
+
+function foo() returns int {
+    return 1;
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (type-definition (position 1:1 20:1) R (position 17:6 17:8)
+    (record-type (position 17:8 19:3)
+      (field (position 18:1 19:1) y
+        (array-type (position 18:1 18:11)
+          (value-type (position 18:1 18:8) int) dimensions: 1 ([])))))
+  (function (position 20:1 30:1) main (position 21:17 21:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 21:24 30:1)
+      (var-def (position 22:1 23:1)
+        (variable (position 22:1 23:1) xs (position 22:11 22:14) (type
+          (array-type (position 22:1 22:11)
+            (value-type (position 22:1 22:8) int) dimensions: 1 ([]))) (expr
+          (list-constructor-expr (position 22:16 22:22)
+            (literal (position 22:17 22:18) 1)
+            (literal (position 22:20 22:21) 2)))))
+      (var-def (position 23:1 24:1)
+        (variable (position 23:1 24:1) r (position 23:7 23:9) (type
+          (user-defined-type (position 23:1 23:7) R (position 23:1 23:7))) (expr
+          (mapping-constructor-expr (position 23:11 23:18)
+            (key-value (position 23:12 23:17)
+              (key (position 23:12 23:13)
+                (literal (position 23:12 23:13) y))
+              (simple-var-ref (position 23:15 23:17) xs (position 23:15 23:17)))))))
+      (var-def (position 24:1 25:1)
+        (variable (position 24:1 25:1) i (position 24:9 24:11) (type
+          (value-type (position 24:1 24:9) int)) (expr
+          (literal (position 24:13 24:14) 0))))
+      (assignment (position 25:1 26:1)
+        (index-based-access (position 25:1 25:15)
+          (field-based-access (position 25:1 25:8) y (position 25:7 25:8)
+            (simple-var-ref (position 25:1 25:6) r (position 25:1 25:6)))
+          (binary-expr (position 25:9 25:13) +
+            (simple-var-ref (position 25:9 25:11) i (position 25:9 25:11))
+            (simple-var-ref (position 25:13 25:13) (bad-identifier) (position 25:13 25:13))))
+        (invocation (position 25:17 25:22) foo (position 25:17 25:20) ()))
+      (assignment (position 26:1 27:1)
+        (index-based-access (position 26:1 26:16)
+          (field-based-access (position 26:1 26:8) y (position 26:7 26:8)
+            (simple-var-ref (position 26:1 26:6) r (position 26:1 26:6)))
+          (binary-expr (position 26:10 26:14) ==
+            (simple-var-ref (position 26:10 26:10) (bad-identifier) (position 26:10 26:10))
+            (simple-var-ref (position 26:13 26:14) i (position 26:13 26:14))))
+        (invocation (position 26:18 26:23) foo (position 26:18 26:21) ()))
+      (assignment (position 27:1 28:1)
+        (index-based-access (position 27:1 27:14)
+          (simple-var-ref (position 27:1 27:7) xs (position 27:1 27:7))
+          (binary-expr (position 27:8 27:12) +
+            (simple-var-ref (position 27:8 27:10) i (position 27:8 27:10))
+            (simple-var-ref (position 27:12 27:12) (bad-identifier) (position 27:12 27:12))))
+        (invocation (position 27:16 27:21) foo (position 27:16 27:19) ()))
+      (compound-assignment (position 28:1 29:1) +
+        (index-based-access (position 28:1 28:14)
+          (simple-var-ref (position 28:1 28:7) xs (position 28:1 28:7))
+          (binary-expr (position 28:8 28:12) +
+            (simple-var-ref (position 28:8 28:10) i (position 28:8 28:10))
+            (simple-var-ref (position 28:12 28:12) (bad-identifier) (position 28:12 28:12))))
+        (invocation (position 28:17 28:22) foo (position 28:17 28:20) ()))))
+  (function (position 30:1 34:1) foo (position 31:10 31:13) () (
+    (return-type-desc (position 31:24 31:28)
+      (value-type (position 31:24 31:28) int)))
+    (block-function-body (position 31:28 34:1)
+      (return (position 32:1 33:1)
+        (literal (position 32:12 32:13) 1)))))
+-- stderr --
+error[SYNTAX_ERROR]: missing identifier
+  --> member-access-unfinished-key-e.bal:25:13
+   |
+25 |     r.y[i + ] = foo(); // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> member-access-unfinished-key-e.bal:26:10
+   |
+26 |     r.y[ == i] = foo(); // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> member-access-unfinished-key-e.bal:27:12
+   |
+27 |     xs[i + ] = foo(); // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> member-access-unfinished-key-e.bal:28:12
+   |
+28 |     xs[i + ] += foo(); // @error
+   |
+-- trace --
+25:13 "]" at TERMINAL_EXPRESSION in MEMBER_ACCESS_KEY_EXPR < AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+26:10 "==" at TERMINAL_EXPRESSION in MEMBER_ACCESS_KEY_EXPR < AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+27:12 "]" at TERMINAL_EXPRESSION in MEMBER_ACCESS_KEY_EXPR < AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
+28:12 "]" at TERMINAL_EXPRESSION in MEMBER_ACCESS_KEY_EXPR < AMBIGUOUS_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL

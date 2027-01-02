@@ -31,59 +31,26 @@ public function main() {
       (value-type (position <built-in>) null)))
     (block-function-body (position 19:24 23:1)
       (var-def (position 20:1 21:1)
-        (variable (position 20:1 21:1) (bad-identifier) (position 20:21 20:21) (type
-          (tuple-type (position 20:1 20:21)
-            (member (position 20:6 20:16)
-              (bad-type simple-reference (position 20:6 20:16)))
-            (member (position 20:16 20:21)
-              (tuple-type (position 20:16 20:21)
-                (member (position 20:17 20:20)
-                  (tuple-type (position 20:17 20:20)
-                    (member (position 20:18 20:19)
-                      (finite-type (position 20:18 20:19)
-                        (literal (position 20:18 20:19) 1)))))))))))
+        (variable (position 20:1 21:1) x (position 20:14 20:16) (type
+          (tuple-type (position 20:1 20:14)
+            (member (position 20:6 20:12)
+              (array-type (position 20:6 20:12)
+                (user-defined-type (position 20:7 20:8) T (position 20:7 20:8)) dimensions: 1 ([
+                (literal (position 20:10 20:11) 1)]))))) (expr
+          (list-constructor-expr (position 20:16 20:21)
+            (list-constructor-expr (position 20:17 20:20)
+              (literal (position 20:18 20:19) 1))))))
       (var-def (position 21:1 22:1)
         (variable (position 21:1 22:1) y (position 21:9 21:11) (type
           (value-type (position 21:1 21:9) int)) (expr
           (literal (position 21:13 21:14) 1)))))))
 -- stderr --
-error[SYNTAX_ERROR]: invalid token
-  --> binding-pattern-invalid-dimension-e.bal:20:6
-   |
-20 |     [(T)[1]] x [[1]]; // @error
-   |      ^^^^^^^^^^
-
-error[SYNTAX_ERROR]: missing close bracket token
-  --> binding-pattern-invalid-dimension-e.bal:20:21
-   |
-20 |     [(T)[1]] x [[1]]; // @error
-   |
-
-error[SYNTAX_ERROR]: missing comma token
+error[SYNTAX_ERROR]: missing equal token
   --> binding-pattern-invalid-dimension-e.bal:20:16
    |
 20 |     [(T)[1]] x [[1]]; // @error
    |
-
-error[SYNTAX_ERROR]: missing identifier
-  --> binding-pattern-invalid-dimension-e.bal:20:21
-   |
-20 |     [(T)[1]] x [[1]]; // @error
-   |
 -- trace --
-20:12 "]" at BRACKETED_LIST_RHS in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  3 matched: TYPE_DESC_RHS_OR_BP_RHS
-  dead end: ASSIGN_OP
-  => keep for TYPE_DESC_RHS_OR_BP_RHS (7 times)
-20:12 "]" at BRACKETED_LIST_RHS in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  => remove (too many tries)
-20:16 "[" at BRACKETED_LIST_MEMBER_END in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  3 matched: COMMA
-  => insert COMMA
-20:21 ";" at BRACKETED_LIST_MEMBER_END in STMT_START_BRACKETED_LIST < ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
-  2 matched: CLOSE_BRACKET
-  1 matched, 1 removed: COMMA
-  => insert CLOSE_BRACKET
-20:21 ";" at TYPED_BINDING_PATTERN_TYPE_RHS in ASSIGNMENT_OR_VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
-  3 matched: BINDING_PATTERN_STARTING_IDENTIFIER
-  => insert VARIABLE_NAME for BINDING_PATTERN_STARTING_IDENTIFIER
+20:16 "[" at VAR_DECL_STMT_RHS in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: ASSIGN_OP
+  => insert ASSIGN_OP

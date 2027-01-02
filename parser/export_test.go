@@ -72,3 +72,80 @@ func sameSolution(a, b *solution) bool {
 	}
 	return a.Ctx == b.Ctx && a.Action == b.Action && a.TokenText == b.TokenText && a.TokenKind == b.TokenKind && a.Depth == b.Depth
 }
+
+// MatchBracket returns the offset of the bracket that closes the one at open, as the parser finds it in the source.
+func MatchBracket(source string, open int) (close int, ok bool) {
+	group, ok := matchBracket(source, open)
+	return group.close, ok
+}
+
+// SourceTokenIs tells if the parser, reading the source at pos, finds the token with the given kind and text, or one
+// that it does not tell from it.
+func SourceTokenIs(source string, pos int, kind cst.SyntaxKind, text string) bool {
+	want, ok := sourceTokenKinds[kind]
+	if !ok || kind == cst.IDENTIFIER_TOKEN && keywordKind(text) != kind {
+		want = sourceOther // The tree has `xml` as an identifier if it is a prefix.
+	}
+	got, _ := sourceTokenAt(source, pos)
+	return got == want
+}
+
+var sourceTokenKinds = map[cst.SyntaxKind]sourceToken{
+	cst.EOF_TOKEN:        sourceEOF,
+	cst.IDENTIFIER_TOKEN: sourceName,
+	// The parser makes these from identifiers and other tokens.
+	cst.UNDERSCORE_KEYWORD: sourceName,
+	cst.GROUP_KEYWORD:      sourceName,
+	cst.COLLECT_KEYWORD:    sourceName,
+	cst.SLASH_LT_TOKEN:     sourceOperator,
+
+	cst.ERROR_KEYWORD:           sourceErrorKeyword,
+	cst.OPEN_BRACE_TOKEN:        sourceOpenBrace,
+	cst.OPEN_BRACKET_TOKEN:      sourceOpenBracket,
+	cst.OPEN_PAREN_TOKEN:        sourceOpenParen,
+	cst.CLOSE_BRACE_TOKEN:       sourceClose,
+	cst.CLOSE_BRACE_PIPE_TOKEN:  sourceClose,
+	cst.CLOSE_BRACKET_TOKEN:     sourceClose,
+	cst.CLOSE_PAREN_TOKEN:       sourceClose,
+	cst.COMMA_TOKEN:             sourceComma,
+	cst.COLON_TOKEN:             sourceColon,
+	cst.SEMICOLON_TOKEN:         sourceSemicolon,
+	cst.EQUAL_TOKEN:             sourceEqual,
+	cst.ELLIPSIS_TOKEN:          sourceEllipsis,
+	cst.QUESTION_MARK_TOKEN:     sourceQuestion,
+	cst.PIPE_TOKEN:              sourcePipeOrAnd,
+	cst.BITWISE_AND_TOKEN:       sourcePipeOrAnd,
+	cst.DOT_TOKEN:               sourceAccess,
+	cst.OPTIONAL_CHAINING_TOKEN: sourceAccess,
+	cst.ANNOT_CHAINING_TOKEN:    sourceAccess,
+	cst.RIGHT_ARROW_TOKEN:       sourceAccess,
+	cst.SYNC_SEND_TOKEN:         sourceAccess,
+
+	cst.IS_KEYWORD:                            sourceOperator,
+	cst.NOT_IS_KEYWORD:                        sourceOperator,
+	cst.RIGHT_DOUBLE_ARROW_TOKEN:              sourceOperator,
+	cst.DOT_LT_TOKEN:                          sourceOperator,
+	cst.DOUBLE_DOT_LT_TOKEN:                   sourceOperator,
+	cst.DOUBLE_SLASH_DOUBLE_ASTERISK_LT_TOKEN: sourceOperator,
+	cst.SLASH_ASTERISK_TOKEN:                  sourceOperator,
+	cst.PLUS_TOKEN:                            sourceOperator,
+	cst.MINUS_TOKEN:                           sourceOperator,
+	cst.SLASH_TOKEN:                           sourceOperator,
+	cst.ASTERISK_TOKEN:                        sourceOperator,
+	cst.PERCENT_TOKEN:                         sourceOperator,
+	cst.GT_TOKEN:                              sourceOperator,
+	cst.LT_TOKEN:                              sourceOperator,
+	cst.GT_EQUAL_TOKEN:                        sourceOperator,
+	cst.LT_EQUAL_TOKEN:                        sourceOperator,
+	cst.DOUBLE_LT_TOKEN:                       sourceOperator,
+	cst.DOUBLE_GT_TOKEN:                       sourceOperator,
+	cst.TRIPPLE_GT_TOKEN:                      sourceOperator,
+	cst.DOUBLE_EQUAL_TOKEN:                    sourceOperator,
+	cst.TRIPPLE_EQUAL_TOKEN:                   sourceOperator,
+	cst.NOT_EQUAL_TOKEN:                       sourceOperator,
+	cst.NOT_DOUBLE_EQUAL_TOKEN:                sourceOperator,
+	cst.BITWISE_XOR_TOKEN:                     sourceOperator,
+	cst.LOGICAL_AND_TOKEN:                     sourceOperator,
+	cst.LOGICAL_OR_TOKEN:                      sourceOperator,
+	cst.ELVIS_TOKEN:                           sourceOperator,
+}

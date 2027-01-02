@@ -1,0 +1,113 @@
+// Copyright (c) 2026, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+package parser_test
+
+import (
+	"testing"
+
+	"github.com/ballerina-nutcracker/ballerina/cst"
+)
+
+// Each statement is read as what it is, although its first tokens could also start something else.
+func TestStatementStart(t *testing.T) {
+	t.Parallel()
+	for kind, statements := range map[cst.SyntaxKind][]string{
+		cst.LOCAL_VAR_DECL: {
+			"T[n] x = v;", "T[] x = v;", "T[*][] x = v;", "a:T[n] x = v;", "xml:Element[] x = v;", "T[n]? x = v;",
+			"T[n]|U x = v;", "T[n] & U x = v;", "T[n] {a} = v;", "T[n] error(m) = v;", "T [a, b] = v;", "T [_] = v;",
+			"T [...r] = v;", "T[n] [a, b] = v;", "T['a] 'b = v;", `T[] \u{61}b = v;`, "T[] é = v;",
+			"T [[_, a]] = v;", "T [{a: _}] = v;", "T [error(m, ...r)] = v;", "@A T [a] = v;", "@A T[n] x = v;",
+			"T[] [a] = v;", "T[*] [{a}] = v;", "T[2][] [a] = v;",
+			"(T[]) x = v;", "(T[1]) x = v;", "(T)[] x = v;", "(T)[n][] x = v;", "(T)? x = v;", "(T|U) & V x = v;",
+			"([T, U]) x = v;", "(function () returns int) x = v;", "(T) [a, b] = v;", "() x = v;", "(1|2) x = v;",
+			"[(T)[]] x = v;", "[(T)[1]] x = v;", "[T, U...] x = v;", "[T][n] x = v;", "[T, U]? x = v;", "[T] [a] = v;",
+			"[T, U] {a} = v;", "(function () returns [T, U]) [a, b] = v;", "([@A {b: [1]} [T, U]][]) [a, b] = v;",
+			"([@m:A {b: 1} [T, U]][]) [a, b] = v;", "(T|0x1.Ap1)[1] [a] = v;",
+			"[] x = v;", `["a", 2] x = v;`, "(-1|2) x = v;", `(map<T>|"a") x = v;`, "(int) [a] = v;",
+			"(T|U)[n] [{a}] = v;", "@A (T) [a] = v;", "(record {| int a = b.c; |}[2]) [a, b] = v;",
+			"(T[]|table<U> key(a)) x = v;", "(table<T> key<U>[]) x = v;", "(map<-1|2>|stream<T, U>) [a, b] = v;",
+			"object { } x = v;", "object { int a; }[] x = v;", "client object { int a; }? x = v;",
+		},
+		cst.ASSIGNMENT_STATEMENT: {
+			"xs[1 + i] = v;", "xs[a ? b : c] = v;", "xs[let int a = 1 in a] = v;", "xs[0][1 + i].y = v;", "a:xs[1 + i] = v;",
+			"t[k1, k2].x = v;", `t["a", 2] = v;`, `xs["]"] = v;`, "xs[string `]${\"]\"}`] = v;",
+			"xs[i] = v;", `xs["a"][k1, k2] = v;`, `t[k1, k2]["a"] = v;`, "xs[1 + f(...natural { 1] a })] = v;",
+			"xs[check natural { 1] a 2] ${b} }] = v;",
+			"(a).b = v;", "(a).b[1 + 2] = v;", "(a)[1] = v;", `(a)["x"] = v;`, "(a.b)[c] = v;", "(a.b)[c()] = v;",
+			`(a["x"])[b, c] = v;`, "(a[1 + i])[b, c] = v;", "[a, [b, c], ...d] = v;",
+			"[_, {a, b: c}, error(m, c, d = e)] = v;", "[] = v;",
+			"{a, b} = v;", "{a: b, c: {d}, ...e} = v;", "{} = v;",
+			"error(m, c, a = b) = v;", "error T(m) = v;",
+		},
+		cst.COMPOUND_ASSIGNMENT_STATEMENT: {"xs[1 + i] += 1;", "xs[1 + i] |= 1;", "xs[1 + i] &= 1;", "xs[1 + i] >>>= 1;"},
+		cst.CALL_STATEMENT: {
+			"xs[-1].foo();",
+			"(a).foo();", "(a + b).foo();", "(<T>a)[1].foo();", "(let int a = 1 in a).foo();", "[1, 2].foo();",
+			"[a, b][0].foo();", "(natural { 1) a 2) b }).foo();", "(natural (m) { 1) ${b} }).foo();",
+			"{a: 1}.foo();", "{a, b}.foo();", "{a: function () { b(); }}.foo();", "{[a]: 1}.foo();",
+			"{a: let int b = 1 in b}.foo();", "{a: let int b = 1, int c = 2 in b}.foo();", "{...let T b = c in b}.foo();",
+			"{a: from int b in c let int d = b select d}.foo();",
+			`error("x").foo();`, `error T("x").foo();`, `error a:T("x").foo().bar();`, `error("x")[0].foo();`,
+			"object { int a = 1; function f() { } }.f();", "isolated object { int a = 1; }.a.foo();",
+			"object T { }.foo();", "object { function natural() { if a { } } }.f();",
+		},
+		cst.ACTION_STATEMENT: {
+			"xs[1 + i]->foo();", "xs[1 + i]->>w;",
+			"(a)->foo();",
+			"{a: 1}->foo();",
+			"client object { }->f();", "client object a:T { }->f();",
+		},
+		cst.BLOCK_STATEMENT: {
+			"{ }", "{ a:b? c = v; }", "{ a:b[] c = v; }", "{ a:b[1].foo(); }", "{ a:b|c d = v; }", "{ {a, b} = v; }",
+			"{ if a { } }", "{ a:x = b; }", "{ foo(); } <- w;", "{ foo(); } [a, b] = v;", "{ { xs[1 + i] = v; } }",
+			"{ a:x = let int b = 1, int c = 2 in b; }", "{ a:T|stream<map<int>, b> c = v; }",
+			"{ if let int a = 1, int b = 2 in c { } foo(); }", "{ a:let_ = b; }", "{ 'let = b; }",
+		},
+	} {
+		for _, statement := range statements {
+			unit := parseInput(t, parserInput{statement, "function f() {\n" + statement + "\n}\n"})
+			if hasSyntaxError(unit) {
+				t.Errorf("%s: syntax error", statement)
+			}
+			if got := firstStatement(unit, unit.Root()); got != kind {
+				t.Errorf("%s is read as %s, not %s", statement, got, kind)
+			}
+		}
+	}
+}
+
+// firstStatement returns the kind of the first statement in a function body under node.
+func firstStatement(unit *cst.Unit, node cst.Node) cst.SyntaxKind {
+	children := unit.Slots
+	if node.IsList() {
+		children = unit.Elements
+	}
+	if node.IsToken() || !node.IsPresent() {
+		return cst.NONE
+	}
+	for child := range children(node) {
+		if node.Kind() == cst.FUNCTION_BODY_BLOCK && child.IsList() {
+			for statement := range unit.Elements(child) {
+				return statement.Kind()
+			}
+		}
+		if kind := firstStatement(unit, child); kind != cst.NONE {
+			return kind
+		}
+	}
+	return cst.NONE
+}

@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-missing-key-e.bal:19:19
+   |
+19 |     int a = xs[1, ]; // @error
+   |
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-missing-key-e.bal:20:11
+   |
+20 |     xs[1, ] = a; // @error
+   |

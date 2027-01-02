@@ -1,0 +1,46 @@
+(main
+  (bb0 () ()
+    (var-def (position 22:5 22:23)
+      (variable (position 22:5 22:23) a (position 22:13 22:14) (type
+        (tuple-type (position 22:5 22:12)
+          (member (position 22:6 22:11)
+            (array-type (position 22:6 22:11)
+              (user-defined-type (position 22:7 22:8) T (position 22:7 22:8)) dimensions: 1 ([]))))) (expr
+        (list-constructor-expr (position 22:17 22:22)
+          (list-constructor-expr (position 22:18 22:21)
+            (literal (position 22:19 22:20) 1))))))
+    (expression-stmt (position 23:5 23:19)
+      (invocation (position 23:5 23:18) io (position 23:5 23:7) println (position 23:8 23:15) (
+        (simple-var-ref (position 23:16 23:17) a (position 23:16 23:17)))))
+    (var-def (position 24:5 24:24)
+      (variable (position 24:5 24:24) b (position 24:14 24:15) (type
+        (tuple-type (position 24:5 24:13)
+          (member (position 24:6 24:12)
+            (array-type (position 24:6 24:12)
+              (user-defined-type (position 24:7 24:8) T (position 24:7 24:8)) dimensions: 1 ([
+              (literal (position 24:10 24:11) 1)]))))) (expr
+        (list-constructor-expr (position 24:18 24:23)
+          (list-constructor-expr (position 24:19 24:22)
+            (literal (position 24:20 24:21) 2))))))
+    (expression-stmt (position 25:5 25:19)
+      (invocation (position 25:5 25:18) io (position 25:5 25:7) println (position 25:8 25:15) (
+        (simple-var-ref (position 25:16 25:17) b (position 25:16 25:17)))))
+    (var-def (position 26:5 26:38)
+      (variable (position 26:5 26:38) c (position 26:23 26:24) (type
+        (tuple-type (position 26:5 26:22)
+          (member (position 26:6 26:7)
+            (user-defined-type (position 26:6 26:7) T (position 26:6 26:7)))
+          (member (position 26:9 26:21)
+            (array-type (position 26:9 26:21)
+              (union-type (position 26:10 26:18)
+                (user-defined-type (position 26:10 26:11) T (position 26:10 26:11))
+                (value-type (position 26:12 26:18) string)) dimensions: 1 ([]))))) (expr
+        (list-constructor-expr (position 26:27 26:37)
+          (literal (position 26:28 26:29) 3)
+          (list-constructor-expr (position 26:31 26:36)
+            (literal (position 26:32 26:35) 4))))))
+    (expression-stmt (position 27:5 27:19)
+      (invocation (position 27:5 27:18) io (position 27:5 27:7) println (position 27:8 27:15) (
+        (simple-var-ref (position 27:16 27:17) c (position 27:16 27:17)))))
+  )
+)

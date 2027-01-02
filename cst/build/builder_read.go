@@ -141,6 +141,11 @@ func rowHead(rows []storedRow, id uint32) int32 {
 	return rows[i].head
 }
 
+// Source returns the source text.
+func (b *Builder) Source() string {
+	return b.source
+}
+
 // Text returns the text of a transient token: its kind's fixed text for a keyword, a punctuation token,
 // a merged token or a missing token, otherwise its text in the source.
 func (b *Builder) Text(token TransientNode) string {

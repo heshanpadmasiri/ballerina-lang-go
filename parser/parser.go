@@ -3533,6 +3533,9 @@ func (b *ballerinaParser) parseStatementWithAnnotataions(annots build.TransientN
 
 func (b *ballerinaParser) parseStatementInner(annots build.TransientNode, qualifiers []build.TransientNode) (build.TransientNode, []build.TransientNode) {
 	qualifiers = b.parseTypeDescQualifiers(qualifiers)
+	if statement, ok := b.parseStatementByReading(annots, qualifiers); ok {
+		return statement, qualifiers
+	}
 	nextToken := b.peek()
 	if b.isPredeclaredIdentifier(nextToken.Kind()) {
 		return b.parseStmtStartsWithTypeOrExpr(b.getAnnotations(annots), qualifiers), qualifiers
@@ -4760,6 +4763,10 @@ func (b *ballerinaParser) parseMemberAccessKeyExprs(isRhsExpr bool) build.Transi
 			break
 		}
 		exprList = append(exprList, keyExprEnd)
+		if b.peek().Kind() == cst.CLOSE_BRACKET_TOKEN {
+			name := b.builder.AddDiagnostic(b.builder.MissingToken(cst.IDENTIFIER_TOKEN), &common.ERROR_MISSING_KEY_EXPR_IN_MEMBER_ACCESS_EXPR)
+			exprList = append(exprList, b.builder.CreateSimpleNameReferenceNode(name))
+		}
 	}
 	exprListList := b.builder.List(exprList)
 	b.builder.Release(exprList)
@@ -13452,6 +13459,8 @@ func (b *ballerinaParser) parseQualifiedIdentifierRhsInStmtStartBrace(identifier
 	case cst.OPEN_BRACKET_TOKEN:
 		return b.parseMemberRhsInStmtStartWithBrace(identifier, colon, secondIdentifier, secondNameRef)
 	case cst.QUESTION_MARK_TOKEN:
+		b.switchContext(common.PARSER_RULE_CONTEXT_BLOCK_STMT)
+		b.startContext(common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
 		typeDesc := b.parseComplexTypeDescriptor(qualifiedNameRef,
 			common.PARSER_RULE_CONTEXT_TYPE_DESC_IN_TYPE_BINDING_PATTERN, true)
 		typeBindingPattern := b.parseTypedBindingPatternTypeRhs(typeDesc, common.PARSER_RULE_CONTEXT_VAR_DECL_STMT)
@@ -13459,6 +13468,8 @@ func (b *ballerinaParser) parseQualifiedIdentifierRhsInStmtStartBrace(identifier
 		res, _ := b.parseVarDeclRhs(annots, typeBindingPattern)
 		return res
 	case cst.EQUAL_TOKEN, cst.SEMICOLON_TOKEN:
+		b.switchContext(common.PARSER_RULE_CONTEXT_BLOCK_STMT)
+		b.startContext(common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
 		return b.parseStatementStartWithExprRhs(qualifiedNameRef)
 	case cst.PIPE_TOKEN, cst.BITWISE_AND_TOKEN:
 		fallthrough

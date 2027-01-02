@@ -1,0 +1,13 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: expression value must be assigned
+  --> error-constructor-statement-e.bal:18:5
+   |
+18 |     error("a").message(); // @error
+   |     ^^^^^^^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: expression value must be assigned
+  --> error-constructor-statement-e.bal:19:5
+   |
+19 |     error("a").message().toUpperAscii(); // @error
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

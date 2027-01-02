@@ -82,6 +82,10 @@ under simple-statement =
     <end>
     next-declaration-or-statement ;
 
+# The expression can be what is assigned to.
+under AMBIGUOUS_STMT =
+    entry( EXPRESSION_RHS( => SEMICOLON | expression-continues | => ASSIGN_OP | COMPOUND_BINARY_OPERATOR => ASSIGN_OP ) ) ;
+
 # These should end with a block, but the search also gets here with a statement in place of it.
 frames compound-statement =
     CALL_STMT IF_BLOCK WHILE_BLOCK DO_BLOCK LOCK_STMT FORK_STMT FOREACH_STMT TRANSACTION_STMT RETRY_STMT MATCH_STMT

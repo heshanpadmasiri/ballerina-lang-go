@@ -1,0 +1,55 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:19:8
+   |
+19 |     xs[].push(2); // @error
+   |        ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:20:8
+   |
+20 |     xs[] += 1; // @error
+   |        ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:21:8
+   |
+21 |     xs[]->foo(); // @error
+   |        ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:22:8
+   |
+22 |     xs[][1].y = 2; // @error
+   |        ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:23:10
+   |
+23 |     (xs)[].push(1); // @error
+   |          ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:24:9
+   |
+24 |     (xs[]).push(1); // @error
+   |         ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:25:12
+   |
+25 |     [1, 2][].push(1); // @error
+   |            ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:26:16
+   |
+26 |     error("x")[].push(1); // @error
+   |                ^
+
+error[SYNTAX_ERROR]: missing key expr in member access expr
+  --> member-access-empty-key-e.bal:27:10
+   |
+27 |     { xs[].push(1); } // @error
+   |          ^

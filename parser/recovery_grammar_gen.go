@@ -3769,6 +3769,8 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ASSIGN_OP,
+		common.PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR,
 	}
 	expressionRhsAlternatives3 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_COMMA,
@@ -3782,6 +3784,19 @@ var (
 		common.PARSER_RULE_CONTEXT_ARG_LIST_END,
 	}
 	expressionRhsAlternatives4 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_SEMICOLON,
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
+		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
+		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+	}
+	expressionRhsAlternatives5 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3794,7 +3809,7 @@ var (
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 		common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS,
 	}
-	expressionRhsAlternatives5 = []common.ParserRuleContext{
+	expressionRhsAlternatives6 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3804,19 +3819,6 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
-	}
-	expressionRhsAlternatives6 = []common.ParserRuleContext{
-		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
-		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
-		common.PARSER_RULE_CONTEXT_DOT,
-		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
-		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
-		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
-		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_METHOD_CALL_DOT,
 	}
 	expressionRhsAlternatives7 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -3829,7 +3831,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
+		common.PARSER_RULE_CONTEXT_METHOD_CALL_DOT,
 	}
 	expressionRhsAlternatives8 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -3842,9 +3844,22 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_ON_CONFLICT_CLAUSE,
+		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
 	}
 	expressionRhsAlternatives9 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
+		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
+		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ON_CONFLICT_CLAUSE,
+	}
+	expressionRhsAlternatives10 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION_END,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
@@ -3857,7 +3872,7 @@ var (
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 	}
-	expressionRhsAlternatives10 = []common.ParserRuleContext{
+	expressionRhsAlternatives11 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3868,7 +3883,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_OPEN_BRACKET,
 	}
-	expressionRhsAlternatives11 = []common.ParserRuleContext{
+	expressionRhsAlternatives12 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3881,7 +3896,7 @@ var (
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 		common.PARSER_RULE_CONTEXT_COLON,
 	}
-	expressionRhsAlternatives12 = []common.ParserRuleContext{
+	expressionRhsAlternatives13 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3891,19 +3906,6 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_COMMA,
-	}
-	expressionRhsAlternatives13 = []common.ParserRuleContext{
-		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
-		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
-		common.PARSER_RULE_CONTEXT_DOT,
-		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
-		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
-		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
-		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_ENUM_MEMBER_END,
 	}
 	expressionRhsAlternatives14 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -3916,19 +3918,9 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_BLOCK_STMT,
+		common.PARSER_RULE_CONTEXT_ENUM_MEMBER_END,
 	}
 	expressionRhsAlternatives15 = []common.ParserRuleContext{
-		common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT_END,
-		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
-		common.PARSER_RULE_CONTEXT_DOT,
-		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
-		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
-	}
-	expressionRhsAlternatives16 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3939,7 +3931,17 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_CLOSE_BRACE,
+		common.PARSER_RULE_CONTEXT_BLOCK_STMT,
+	}
+	expressionRhsAlternatives16 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT_END,
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 	}
 	expressionRhsAlternatives17 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -3952,9 +3954,22 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_ON_CLAUSE,
+		common.PARSER_RULE_CONTEXT_CLOSE_BRACE,
 	}
 	expressionRhsAlternatives18 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
+		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
+		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ON_CLAUSE,
+	}
+	expressionRhsAlternatives19 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3965,7 +3980,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_LET_CLAUSE_END,
 	}
-	expressionRhsAlternatives19 = []common.ParserRuleContext{
+	expressionRhsAlternatives20 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_IN_KEYWORD,
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -3976,7 +3991,7 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 	}
-	expressionRhsAlternatives20 = []common.ParserRuleContext{
+	expressionRhsAlternatives21 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_LISTENERS_LIST_END,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -3986,7 +4001,7 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 	}
-	expressionRhsAlternatives21 = []common.ParserRuleContext{
+	expressionRhsAlternatives22 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_CLOSE_BRACE,
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -3997,7 +4012,7 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 	}
-	expressionRhsAlternatives22 = []common.ParserRuleContext{
+	expressionRhsAlternatives23 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4010,7 +4025,7 @@ var (
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 		common.PARSER_RULE_CONTEXT_RIGHT_DOUBLE_ARROW,
 	}
-	expressionRhsAlternatives23 = []common.ParserRuleContext{
+	expressionRhsAlternatives24 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_MATCH_BODY,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
@@ -4023,7 +4038,7 @@ var (
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 	}
-	expressionRhsAlternatives24 = []common.ParserRuleContext{
+	expressionRhsAlternatives25 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4036,7 +4051,7 @@ var (
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 		common.PARSER_RULE_CONTEXT_EQUALS_KEYWORD,
 	}
-	expressionRhsAlternatives25 = []common.ParserRuleContext{
+	expressionRhsAlternatives26 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_ORDER_DIRECTION,
 		common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST_END,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -4047,7 +4062,7 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 	}
-	expressionRhsAlternatives26 = []common.ParserRuleContext{
+	expressionRhsAlternatives27 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_QUERY_PIPELINE_RHS,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4790,6 +4805,8 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ASSIGN_OP,
+		common.PARSER_RULE_CONTEXT_COMPOUND_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives3 = []common.ParserRuleContext{
@@ -4805,6 +4822,20 @@ var (
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives4 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_SEMICOLON,
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
+		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
+		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
+	}
+	variableRefRhsAlternatives5 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4818,7 +4849,7 @@ var (
 		common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives5 = []common.ParserRuleContext{
+	variableRefRhsAlternatives6 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4828,20 +4859,6 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
-		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
-	}
-	variableRefRhsAlternatives6 = []common.ParserRuleContext{
-		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
-		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
-		common.PARSER_RULE_CONTEXT_DOT,
-		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
-		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
-		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
-		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_METHOD_CALL_DOT,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives7 = []common.ParserRuleContext{
@@ -4855,7 +4872,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
+		common.PARSER_RULE_CONTEXT_METHOD_CALL_DOT,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives8 = []common.ParserRuleContext{
@@ -4869,10 +4886,24 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_ON_CONFLICT_CLAUSE,
+		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives9 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
+		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
+		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ON_CONFLICT_CLAUSE,
+		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
+	}
+	variableRefRhsAlternatives10 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION_END,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
@@ -4886,7 +4917,7 @@ var (
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives10 = []common.ParserRuleContext{
+	variableRefRhsAlternatives11 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_CLOSE_BRACKET,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4898,7 +4929,7 @@ var (
 		common.PARSER_RULE_CONTEXT_OPEN_BRACKET,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives11 = []common.ParserRuleContext{
+	variableRefRhsAlternatives12 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4912,7 +4943,7 @@ var (
 		common.PARSER_RULE_CONTEXT_COLON,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives12 = []common.ParserRuleContext{
+	variableRefRhsAlternatives13 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_CLOSE_PARENTHESIS,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4922,20 +4953,6 @@ var (
 		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_COMMA,
-		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
-	}
-	variableRefRhsAlternatives13 = []common.ParserRuleContext{
-		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
-		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
-		common.PARSER_RULE_CONTEXT_DOT,
-		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
-		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
-		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
-		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_ENUM_MEMBER_END,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives14 = []common.ParserRuleContext{
@@ -4949,21 +4966,10 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_BLOCK_STMT,
+		common.PARSER_RULE_CONTEXT_ENUM_MEMBER_END,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives15 = []common.ParserRuleContext{
-		common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT_END,
-		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
-		common.PARSER_RULE_CONTEXT_DOT,
-		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
-		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
-		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
-		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
-		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
-	}
-	variableRefRhsAlternatives16 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -4974,7 +4980,18 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_CLOSE_BRACE,
+		common.PARSER_RULE_CONTEXT_BLOCK_STMT,
+		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
+	}
+	variableRefRhsAlternatives16 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_GROUPING_KEY_LIST_ELEMENT_END,
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives17 = []common.ParserRuleContext{
@@ -4988,10 +5005,24 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
-		common.PARSER_RULE_CONTEXT_ON_CLAUSE,
+		common.PARSER_RULE_CONTEXT_CLOSE_BRACE,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
 	variableRefRhsAlternatives18 = []common.ParserRuleContext{
+		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
+		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
+		common.PARSER_RULE_CONTEXT_DOT,
+		common.PARSER_RULE_CONTEXT_ANNOT_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_OPTIONAL_CHAINING_TOKEN,
+		common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION,
+		common.PARSER_RULE_CONTEXT_XML_NAVIGATE_EXPR,
+		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
+		common.PARSER_RULE_CONTEXT_RIGHT_ARROW,
+		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
+		common.PARSER_RULE_CONTEXT_ON_CLAUSE,
+		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
+	}
+	variableRefRhsAlternatives19 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -5003,7 +5034,7 @@ var (
 		common.PARSER_RULE_CONTEXT_LET_CLAUSE_END,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives19 = []common.ParserRuleContext{
+	variableRefRhsAlternatives20 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_IN_KEYWORD,
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -5015,7 +5046,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives20 = []common.ParserRuleContext{
+	variableRefRhsAlternatives21 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_LISTENERS_LIST_END,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -5026,7 +5057,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives21 = []common.ParserRuleContext{
+	variableRefRhsAlternatives22 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_CLOSE_BRACE,
 		common.PARSER_RULE_CONTEXT_COMMA,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -5038,7 +5069,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives22 = []common.ParserRuleContext{
+	variableRefRhsAlternatives23 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -5052,7 +5083,7 @@ var (
 		common.PARSER_RULE_CONTEXT_RIGHT_DOUBLE_ARROW,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives23 = []common.ParserRuleContext{
+	variableRefRhsAlternatives24 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_MATCH_BODY,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
@@ -5066,7 +5097,7 @@ var (
 		common.PARSER_RULE_CONTEXT_SYNC_SEND_TOKEN,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives24 = []common.ParserRuleContext{
+	variableRefRhsAlternatives25 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_IS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -5080,7 +5111,7 @@ var (
 		common.PARSER_RULE_CONTEXT_EQUALS_KEYWORD,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives25 = []common.ParserRuleContext{
+	variableRefRhsAlternatives26 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_ORDER_DIRECTION,
 		common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST_END,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
@@ -5092,7 +5123,7 @@ var (
 		common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 		common.PARSER_RULE_CONTEXT_ARG_LIST_OPEN_PAREN,
 	}
-	variableRefRhsAlternatives26 = []common.ParserRuleContext{
+	variableRefRhsAlternatives27 = []common.ParserRuleContext{
 		common.PARSER_RULE_CONTEXT_QUERY_PIPELINE_RHS,
 		common.PARSER_RULE_CONTEXT_BINARY_OPERATOR,
 		common.PARSER_RULE_CONTEXT_DOT,
@@ -5287,8 +5318,11 @@ func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleC
 		switch b.frame(0) {
 		case common.PARSER_RULE_CONTEXT_ALTERNATE_WAIT_EXPRS:
 			return expressionRhsAlternatives
-		case common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT,
-			common.PARSER_RULE_CONTEXT_ASSIGNMENT_OR_VAR_DECL_STMT,
+		case common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT:
+			return expressionRhsAlternatives2
+		case common.PARSER_RULE_CONTEXT_ARG_LIST:
+			return expressionRhsAlternatives3
+		case common.PARSER_RULE_CONTEXT_ASSIGNMENT_OR_VAR_DECL_STMT,
 			common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT,
 			common.PARSER_RULE_CONTEXT_BLOCK_STMT,
 			common.PARSER_RULE_CONTEXT_BREAK_STATEMENT,
@@ -5312,66 +5346,64 @@ func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleC
 			common.PARSER_RULE_CONTEXT_ROLLBACK_STMT,
 			common.PARSER_RULE_CONTEXT_TRANSACTION_STMT,
 			common.PARSER_RULE_CONTEXT_VAR_DECL_STMT:
-			return expressionRhsAlternatives2
-		case common.PARSER_RULE_CONTEXT_ARG_LIST:
-			return expressionRhsAlternatives3
+			return expressionRhsAlternatives4
 		case common.PARSER_RULE_CONTEXT_BRACED_EXPRESSION,
 			common.PARSER_RULE_CONTEXT_BRACED_EXPR_OR_ANON_FUNC_PARAMS:
-			return expressionRhsAlternatives4
+			return expressionRhsAlternatives5
 		case common.PARSER_RULE_CONTEXT_BRACKETED_LIST,
 			common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR,
 			common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 			common.PARSER_RULE_CONTEXT_STMT_START_BRACKETED_LIST:
-			return expressionRhsAlternatives5
-		case common.PARSER_RULE_CONTEXT_CALL_STMT:
 			return expressionRhsAlternatives6
-		case common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION:
+		case common.PARSER_RULE_CONTEXT_CALL_STMT:
 			return expressionRhsAlternatives7
+		case common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION:
+			return expressionRhsAlternatives8
 		case common.PARSER_RULE_CONTEXT_COLLECT_CLAUSE,
 			common.PARSER_RULE_CONTEXT_SELECT_CLAUSE:
 			if b.tokenReader.PeekN(nextLookahead).Kind() == cst.ON_KEYWORD || b.tokenReader.PeekN(nextLookahead).Kind() == cst.CONFLICT_KEYWORD {
-				return expressionRhsAlternatives8
+				return expressionRhsAlternatives9
 			}
-			return expressionRhsAlternatives9
-		case common.PARSER_RULE_CONTEXT_COMPUTED_FIELD_NAME:
 			return expressionRhsAlternatives10
-		case common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION:
+		case common.PARSER_RULE_CONTEXT_COMPUTED_FIELD_NAME:
 			return expressionRhsAlternatives11
+		case common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION:
+			return expressionRhsAlternatives12
 		case common.PARSER_RULE_CONTEXT_DEFAULTABLE_PARAM,
 			common.PARSER_RULE_CONTEXT_REQUIRED_PARAM:
-			return expressionRhsAlternatives12
-		case common.PARSER_RULE_CONTEXT_ENUM_MEMBER_LIST:
 			return expressionRhsAlternatives13
+		case common.PARSER_RULE_CONTEXT_ENUM_MEMBER_LIST:
+			return expressionRhsAlternatives14
 		case common.PARSER_RULE_CONTEXT_FOREACH_STMT,
 			common.PARSER_RULE_CONTEXT_IF_BLOCK,
 			common.PARSER_RULE_CONTEXT_WHILE_BLOCK:
-			return expressionRhsAlternatives14
-		case common.PARSER_RULE_CONTEXT_GROUP_BY_CLAUSE:
 			return expressionRhsAlternatives15
-		case common.PARSER_RULE_CONTEXT_INTERPOLATION:
+		case common.PARSER_RULE_CONTEXT_GROUP_BY_CLAUSE:
 			return expressionRhsAlternatives16
-		case common.PARSER_RULE_CONTEXT_JOIN_CLAUSE:
+		case common.PARSER_RULE_CONTEXT_INTERPOLATION:
 			return expressionRhsAlternatives17
-		case common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL:
+		case common.PARSER_RULE_CONTEXT_JOIN_CLAUSE:
 			return expressionRhsAlternatives18
-		case common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL:
+		case common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL:
 			return expressionRhsAlternatives19
-		case common.PARSER_RULE_CONTEXT_LISTENERS_LIST:
+		case common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL:
 			return expressionRhsAlternatives20
+		case common.PARSER_RULE_CONTEXT_LISTENERS_LIST:
+			return expressionRhsAlternatives21
 		case common.PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR,
 			common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR,
 			common.PARSER_RULE_CONTEXT_MULTI_WAIT_FIELDS:
-			return expressionRhsAlternatives21
-		case common.PARSER_RULE_CONTEXT_MATCH_BODY:
 			return expressionRhsAlternatives22
-		case common.PARSER_RULE_CONTEXT_MATCH_STMT:
+		case common.PARSER_RULE_CONTEXT_MATCH_BODY:
 			return expressionRhsAlternatives23
-		case common.PARSER_RULE_CONTEXT_ON_CLAUSE:
+		case common.PARSER_RULE_CONTEXT_MATCH_STMT:
 			return expressionRhsAlternatives24
-		case common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST:
+		case common.PARSER_RULE_CONTEXT_ON_CLAUSE:
 			return expressionRhsAlternatives25
-		case common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION:
+		case common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST:
 			return expressionRhsAlternatives26
+		case common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION:
+			return expressionRhsAlternatives27
 		}
 	case common.PARSER_RULE_CONTEXT_EXPRESSION_STATEMENT_START:
 		return expressionStatementStartAlternatives
@@ -5707,8 +5739,11 @@ func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleC
 		switch b.frame(0) {
 		case common.PARSER_RULE_CONTEXT_ALTERNATE_WAIT_EXPRS:
 			return variableRefRhsAlternatives
-		case common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT,
-			common.PARSER_RULE_CONTEXT_ASSIGNMENT_OR_VAR_DECL_STMT,
+		case common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT:
+			return variableRefRhsAlternatives2
+		case common.PARSER_RULE_CONTEXT_ARG_LIST:
+			return variableRefRhsAlternatives3
+		case common.PARSER_RULE_CONTEXT_ASSIGNMENT_OR_VAR_DECL_STMT,
 			common.PARSER_RULE_CONTEXT_ASSIGNMENT_STMT,
 			common.PARSER_RULE_CONTEXT_BLOCK_STMT,
 			common.PARSER_RULE_CONTEXT_BREAK_STATEMENT,
@@ -5732,66 +5767,64 @@ func (b *ballerinaParserErrorHandler) grammarAlternatives(ctx common.ParserRuleC
 			common.PARSER_RULE_CONTEXT_ROLLBACK_STMT,
 			common.PARSER_RULE_CONTEXT_TRANSACTION_STMT,
 			common.PARSER_RULE_CONTEXT_VAR_DECL_STMT:
-			return variableRefRhsAlternatives2
-		case common.PARSER_RULE_CONTEXT_ARG_LIST:
-			return variableRefRhsAlternatives3
+			return variableRefRhsAlternatives4
 		case common.PARSER_RULE_CONTEXT_BRACED_EXPRESSION,
 			common.PARSER_RULE_CONTEXT_BRACED_EXPR_OR_ANON_FUNC_PARAMS:
-			return variableRefRhsAlternatives4
+			return variableRefRhsAlternatives5
 		case common.PARSER_RULE_CONTEXT_BRACKETED_LIST,
 			common.PARSER_RULE_CONTEXT_LIST_CONSTRUCTOR,
 			common.PARSER_RULE_CONTEXT_MEMBER_ACCESS_KEY_EXPR,
 			common.PARSER_RULE_CONTEXT_STMT_START_BRACKETED_LIST:
-			return variableRefRhsAlternatives5
-		case common.PARSER_RULE_CONTEXT_CALL_STMT:
 			return variableRefRhsAlternatives6
-		case common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION:
+		case common.PARSER_RULE_CONTEXT_CALL_STMT:
 			return variableRefRhsAlternatives7
+		case common.PARSER_RULE_CONTEXT_CLIENT_RESOURCE_ACCESS_ACTION:
+			return variableRefRhsAlternatives8
 		case common.PARSER_RULE_CONTEXT_COLLECT_CLAUSE,
 			common.PARSER_RULE_CONTEXT_SELECT_CLAUSE:
 			if b.tokenReader.PeekN(nextLookahead).Kind() == cst.ON_KEYWORD || b.tokenReader.PeekN(nextLookahead).Kind() == cst.CONFLICT_KEYWORD {
-				return variableRefRhsAlternatives8
+				return variableRefRhsAlternatives9
 			}
-			return variableRefRhsAlternatives9
-		case common.PARSER_RULE_CONTEXT_COMPUTED_FIELD_NAME:
 			return variableRefRhsAlternatives10
-		case common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION:
+		case common.PARSER_RULE_CONTEXT_COMPUTED_FIELD_NAME:
 			return variableRefRhsAlternatives11
+		case common.PARSER_RULE_CONTEXT_CONDITIONAL_EXPRESSION:
+			return variableRefRhsAlternatives12
 		case common.PARSER_RULE_CONTEXT_DEFAULTABLE_PARAM,
 			common.PARSER_RULE_CONTEXT_REQUIRED_PARAM:
-			return variableRefRhsAlternatives12
-		case common.PARSER_RULE_CONTEXT_ENUM_MEMBER_LIST:
 			return variableRefRhsAlternatives13
+		case common.PARSER_RULE_CONTEXT_ENUM_MEMBER_LIST:
+			return variableRefRhsAlternatives14
 		case common.PARSER_RULE_CONTEXT_FOREACH_STMT,
 			common.PARSER_RULE_CONTEXT_IF_BLOCK,
 			common.PARSER_RULE_CONTEXT_WHILE_BLOCK:
-			return variableRefRhsAlternatives14
-		case common.PARSER_RULE_CONTEXT_GROUP_BY_CLAUSE:
 			return variableRefRhsAlternatives15
-		case common.PARSER_RULE_CONTEXT_INTERPOLATION:
+		case common.PARSER_RULE_CONTEXT_GROUP_BY_CLAUSE:
 			return variableRefRhsAlternatives16
-		case common.PARSER_RULE_CONTEXT_JOIN_CLAUSE:
+		case common.PARSER_RULE_CONTEXT_INTERPOLATION:
 			return variableRefRhsAlternatives17
-		case common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL:
+		case common.PARSER_RULE_CONTEXT_JOIN_CLAUSE:
 			return variableRefRhsAlternatives18
-		case common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL:
+		case common.PARSER_RULE_CONTEXT_LET_CLAUSE_LET_VAR_DECL:
 			return variableRefRhsAlternatives19
-		case common.PARSER_RULE_CONTEXT_LISTENERS_LIST:
+		case common.PARSER_RULE_CONTEXT_LET_EXPR_LET_VAR_DECL:
 			return variableRefRhsAlternatives20
+		case common.PARSER_RULE_CONTEXT_LISTENERS_LIST:
+			return variableRefRhsAlternatives21
 		case common.PARSER_RULE_CONTEXT_MAPPING_BP_OR_MAPPING_CONSTRUCTOR,
 			common.PARSER_RULE_CONTEXT_MAPPING_CONSTRUCTOR,
 			common.PARSER_RULE_CONTEXT_MULTI_WAIT_FIELDS:
-			return variableRefRhsAlternatives21
-		case common.PARSER_RULE_CONTEXT_MATCH_BODY:
 			return variableRefRhsAlternatives22
-		case common.PARSER_RULE_CONTEXT_MATCH_STMT:
+		case common.PARSER_RULE_CONTEXT_MATCH_BODY:
 			return variableRefRhsAlternatives23
-		case common.PARSER_RULE_CONTEXT_ON_CLAUSE:
+		case common.PARSER_RULE_CONTEXT_MATCH_STMT:
 			return variableRefRhsAlternatives24
-		case common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST:
+		case common.PARSER_RULE_CONTEXT_ON_CLAUSE:
 			return variableRefRhsAlternatives25
-		case common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION:
+		case common.PARSER_RULE_CONTEXT_ORDER_KEY_LIST:
 			return variableRefRhsAlternatives26
+		case common.PARSER_RULE_CONTEXT_QUERY_EXPRESSION:
+			return variableRefRhsAlternatives27
 		}
 	case common.PARSER_RULE_CONTEXT_WAIT_FIELD_NAME_RHS:
 		return waitFieldNameRhsAlternatives
