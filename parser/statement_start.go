@@ -48,10 +48,13 @@ const (
 	readingBlock
 )
 
-// parseStatementByReading parses the statement at the next token if it starts with brackets or a signed literal and what
-// follows them tells what it is.
+// parseStatementByReading parses the statement at the next token if it starts with an unfinished name, or if it
+// starts with brackets or a signed literal and what follows them tells what it is.
 func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qualifiers []build.TransientNode) (statement build.TransientNode, ok bool) {
 	kind := b.peek().Kind()
+	if b.startsUnfinishedName() {
+		return b.parseUnfinishedNameStatement(annots, qualifiers), true
+	}
 	reading := b.readStatement(kind, b.builder.ListLen(b.getAnnotations(annots)) > 0)
 	if reading == readingUnknown {
 		return build.TransientNode{}, false
@@ -80,6 +83,17 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	default:
 		return b.parseStatementStartWithExpr(b.getAnnotations(annots)), true
 	}
+}
+
+// parseUnfinishedNameStatement parses a statement with only a prefix and a `:`. The name is not written yet, so what is
+// on the next line is another statement.
+func (b *ballerinaParser) parseUnfinishedNameStatement(annots build.TransientNode, qualifiers []build.TransientNode) build.TransientNode {
+	b.reportInvalidStatementAnnots(annots, qualifiers)
+	b.reportInvalidQualifierList(qualifiers)
+	name := b.parseQualifiedIdentifier(common.PARSER_RULE_CONTEXT_VARIABLE_REF)
+	semicolon := b.builder.AddDiagnostic(b.builder.MissingToken(cst.SEMICOLON_TOKEN), &common.ERROR_MISSING_SEMICOLON_TOKEN)
+	statement := b.builder.CreateExpressionStatementNode(cst.INVALID_EXPRESSION_STATEMENT, name, semicolon)
+	return b.builder.AddDiagnostic(statement, &common.ERROR_INVALID_EXPRESSION_STATEMENT)
 }
 
 // readStatement tells what the statement that starts with a token of the given kind is.

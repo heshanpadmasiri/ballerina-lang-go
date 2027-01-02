@@ -96,7 +96,7 @@
             "severity": 1,
             "code": "SYNTAX_ERROR",
             "source": "ballerina",
-            "message": "intervening whitespaces are not allowed"
+            "message": "missing identifier"
           },
           {
             "range": {

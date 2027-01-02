@@ -1,0 +1,88 @@
+(main
+  (bb0 () ()
+    (var-def (position 36:5 37:12)
+      (variable (position 36:5 37:12) m (position 36:14 36:15) (type
+        (constrained-type (position 36:5 36:13)
+          (builtin-ref-type (position 36:5 36:13) map)
+          (value-type (position 36:9 36:12) int))) (expr
+        (mapping-constructor-expr (position 36:18 37:11)
+          (key-value (position 36:19 37:10)
+            (key (position 36:19 36:20)
+              (literal (position 36:19 36:20) a))
+            (literal (position 37:9 37:10) 1))))))
+    (expression-stmt (position 38:5 38:19)
+      (invocation (position 38:5 38:18) io (position 38:5 38:7) println (position 38:8 38:15) (
+        (simple-var-ref (position 38:16 38:17) m (position 38:16 38:17)))))
+    (expression-stmt (position 39:5 39:37)
+      (invocation (position 39:5 39:36) io (position 39:5 39:7) println (position 39:8 39:15) (
+        (invocation (position 39:16 39:35) pick (position 39:16 39:20) (
+          (literal (position 39:21 39:25) true)
+          (literal (position 39:27 39:28) 0)
+          (literal (position 39:30 39:31) 1)
+          (literal (position 39:33 39:34) 2))))))
+    (expression-stmt (position 40:5 40:43)
+      (invocation (position 40:5 40:42) io (position 40:5 40:7) println (position 40:8 40:15) (
+        (invocation (position 40:16 40:41) pick (position 40:16 40:20) (
+          (literal (position 40:21 40:26) false)
+          (mapping-constructor-expr (position 40:28 40:34)
+            (key-value (position 40:29 40:33)
+              (key (position 40:29 40:30)
+                (literal (position 40:29 40:30) b))
+              (literal (position 40:32 40:33) 1)))
+          (literal (position 40:36 40:37) 1)
+          (literal (position 40:39 40:40) 2))))))
+  )
+)
+(pick
+  (bb0 () ()
+    (var-def (position 23:5 24:11)
+      (variable (position 23:5 24:11) first (position 23:9 23:14) (type
+        (value-type (position 23:5 23:8) int)) (expr
+        (ternary-expr (position 23:17 24:10)
+          (simple-var-ref (position 23:17 23:18) c (position 23:17 23:18))
+          (simple-var-ref (position 23:21 23:22) x (position 23:21 23:22))
+          (simple-var-ref (position 24:9 24:10) y (position 24:9 24:10))))))
+    (var-def (position 25:5 26:11)
+      (variable (position 25:5 26:11) second (position 25:9 25:15) (type
+        (value-type (position 25:5 25:8) int)) (expr
+        (ternary-expr (position 25:18 26:10)
+          (simple-var-ref (position 25:18 25:19) c (position 25:18 25:19))
+          (simple-var-ref (position 25:22 25:23) x (position 25:22 25:23))
+          (simple-var-ref (position 26:9 26:10) y (position 26:9 26:10))))))
+    (var-def (position 27:5 28:15)
+      (variable (position 27:5 28:15) nested (position 27:9 27:15) (type
+        (value-type (position 27:5 27:8) int)) (expr
+        (ternary-expr (position 27:18 28:14)
+          (simple-var-ref (position 27:18 27:19) c (position 27:18 27:19))
+          (ternary-expr (position 27:22 28:10)
+            (type-test-expr is (position 27:22 27:28)
+              (simple-var-ref (position 27:22 27:23) v (position 27:22 27:23))
+              (user-defined-type (position 27:27 27:28) R (position 27:27 27:28)))
+            (simple-var-ref (position 27:31 27:32) x (position 27:31 27:32))
+            (simple-var-ref (position 28:9 28:10) y (position 28:9 28:10)))
+          (simple-var-ref (position 28:13 28:14) x (position 28:13 28:14))))))
+    (var-def (position 29:5 31:11)
+      (variable (position 29:5 31:11) typed (position 29:9 29:14) (type
+        (value-type (position 29:5 29:8) int)) (expr
+        (ternary-expr (position 29:17 31:10)
+          (type-test-expr is (position 29:17 29:23)
+            (simple-var-ref (position 29:17 29:18) v (position 29:17 29:18))
+            (user-defined-type (position 29:22 29:23) R (position 29:22 29:23)))
+          (simple-var-ref (position 29:26 29:27) x (position 29:26 29:27))
+          (simple-var-ref (position 31:9 31:10) y (position 31:9 31:10))))))
+    (return (position 32:5 32:62)
+      (binary-expr (position 32:12 32:61) +
+        (binary-expr (position 32:12 32:53) +
+          (binary-expr (position 32:12 32:39) +
+            (binary-expr (position 32:12 32:24) *
+              (simple-var-ref (position 32:12 32:17) first (position 32:12 32:17))
+              (literal (position 32:20 32:24) 1000))
+            (binary-expr (position 32:27 32:39) *
+              (simple-var-ref (position 32:27 32:33) second (position 32:27 32:33))
+              (literal (position 32:36 32:39) 100)))
+          (binary-expr (position 32:42 32:53) *
+            (simple-var-ref (position 32:42 32:48) nested (position 32:42 32:48))
+            (literal (position 32:51 32:53) 10)))
+        (simple-var-ref (position 32:56 32:61) typed (position 32:56 32:61))))
+  )
+)
