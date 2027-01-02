@@ -1,0 +1,19 @@
+-- stdout --
+-- stderr --
+error[SEMANTIC_ERROR]: XML namespace URI cannot be empty
+  --> xml-duplicate-attribute-namespace-e.bal:25:5
+   |
+25 |     xmlns "" as s; // @error
+   |     ^^^^^^^^^^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute '{http://a.b}b'
+  --> xml-duplicate-attribute-namespace-e.bal:22:29
+   |
+22 |     xml _ = xml `<a p:b="1" q:b="2"/>`; // @error
+   |                             ^^^^^^^
+
+error[SEMANTIC_ERROR]: duplicate xml attribute '{http://a.b}b'
+  --> xml-duplicate-attribute-namespace-e.bal:23:50
+   |
+23 |     xml _ = xml `<a xmlns:s="http://a.b" p:b="1" s:b="2"/>`; // @error
+   |                                                  ^^^^^^^

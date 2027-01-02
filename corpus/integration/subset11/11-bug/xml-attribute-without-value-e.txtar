@@ -1,0 +1,49 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: invalid token
+  --> xml-attribute-without-value-e.bal:21:23
+   |
+21 |     xml _ = xml `<a k=v/>`; // @error
+   |                       ^
+
+error[SYNTAX_ERROR]: invalid xml name
+  --> xml-attribute-without-value-e.bal:22:29
+   |
+22 |     xml _ = xml `<a k="${v}"$${v}</a>`; // @error
+   |                             ^
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-attribute-without-value-e.bal:19:23
+   |
+19 |     xml _ = xml `<a k=${v}/>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-attribute-without-value-e.bal:19:27
+   |
+19 |     xml _ = xml `<a k=${v}/>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-attribute-without-value-e.bal:20:22
+   |
+20 |     xml _ = xml `<a k/>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-attribute-without-value-e.bal:20:22
+   |
+20 |     xml _ = xml `<a k/>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing double quote token
+  --> xml-attribute-without-value-e.bal:21:23
+   |
+21 |     xml _ = xml `<a k=v/>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing equal token
+  --> xml-attribute-without-value-e.bal:20:22
+   |
+20 |     xml _ = xml `<a k/>`; // @error
+   |

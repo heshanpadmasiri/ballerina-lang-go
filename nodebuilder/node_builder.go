@@ -4507,6 +4507,7 @@ func (n *nodeBuilder) transformInterpolation(interpolationNode cst.Node) (ast.BL
 }
 
 func (n *nodeBuilder) buildXMLTemplateExpr(templateExpression cst.Node, pos diagnostics.Location) (ast.BLangExpression, bool) {
+	n.checkXMLContent(cst.GetTemplateExpressionContent(n.unit, templateExpression), nil)
 	if !n.xmlTemplateHasInterpolation(cst.GetTemplateExpressionContent(n.unit, templateExpression)) {
 		// If we don't have interpolations we build a literal as an optimization
 		return n.buildXMLSequenceLiteral(templateExpression, pos)

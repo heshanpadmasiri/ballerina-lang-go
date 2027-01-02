@@ -1,0 +1,566 @@
+-- xml-template-many-unclosed-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+public function main() {
+    xml _ = xml `<a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a>`; // @error
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 20:1) main (position 17:17 17:21) () (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:24 20:1)
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) _ (position 18:9 18:11) (type
+          (value-type (position 18:1 18:9) xml)) (expr
+          (bad-expr-or-action template (position 18:13 18:139) (tokens ("xml" 18:13 18:16) ("`" 18:17 18:18) ("<" 18:18 18:19) (">" 18:20 18:21) ("<" 18:21 18:22) (">" 18:23 18:24) ("<" 18:24 18:25) (">" 18:26 18:27) ("<" 18:27 18:28) (">" 18:29 18:30) ("<" 18:30 18:31) (">" 18:32 18:33) ("<" 18:33 18:34) (">" 18:35 18:36) ("<" 18:36 18:37) (">" 18:38 18:39) ("<" 18:39 18:40) (">" 18:41 18:42) ("<" 18:42 18:43) (">" 18:44 18:45) ("<" 18:45 18:46) (">" 18:47 18:48) ("<" 18:48 18:49) (">" 18:50 18:51) ("<" 18:51 18:52) (">" 18:53 18:54) ("<" 18:54 18:55) (">" 18:56 18:57) ("<" 18:57 18:58) (">" 18:59 18:60) ("<" 18:60 18:61) (">" 18:62 18:63) ("<" 18:63 18:64) (">" 18:65 18:66) ("<" 18:66 18:67) (">" 18:68 18:69) ("<" 18:69 18:70) (">" 18:71 18:72) ("<" 18:72 18:73) (">" 18:74 18:75) ("<" 18:75 18:76) (">" 18:77 18:78) ("<" 18:78 18:79) (">" 18:80 18:81) ("<" 18:81 18:82) (">" 18:83 18:84) ("<" 18:84 18:85) (">" 18:86 18:87) ("<" 18:87 18:88) (">" 18:89 18:90) ("<" 18:90 18:91) (">" 18:92 18:93) ("<" 18:93 18:94) (">" 18:95 18:96) ("<" 18:96 18:97) (">" 18:98 18:99) ("<" 18:99 18:100) (">" 18:101 18:102) ("<" 18:102 18:103) (">" 18:104 18:105) ("<" 18:105 18:106) (">" 18:107 18:108) ("<" 18:108 18:109) (">" 18:110 18:111) ("<" 18:111 18:112) (">" 18:113 18:114) ("<" 18:114 18:115) (">" 18:116 18:117) ("<" 18:117 18:118) (">" 18:119 18:120) ("<" 18:120 18:121) (">" 18:122 18:123) ("<" 18:123 18:124) (">" 18:125 18:126) ("<" 18:126 18:127) (">" 18:128 18:129) ("<" 18:129 18:130) (">" 18:131 18:132) ("<" 18:132 18:133) (">" 18:134 18:135) ("<" 18:135 18:136) (">" 18:137 18:138) ("`" 18:138 18:139)))))))))
+-- stderr --
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-template-many-unclosed-e.bal:18:138
+   |
+18 |     xml _ = xml `<a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-template-many-unclosed-e.bal:18:138
+   |
+18 |     xml _ = xml `<a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-template-many-unclosed-e.bal:18:138
+   |
+18 |     xml _ = xml `<a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a><a>`; // @error
+   |
+-- trace --
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => remove (too many tries)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (not searched)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (not searched)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (not searched)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (not searched)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (removing the end of the file does not help)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (removing the end of the file does not help)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SLASH (removing the end of the file does not help)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (removing the end of the file does not help)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at GT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at LT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at LT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (removing the end of the file does not help)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at SLASH in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at SLASH in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at SLASH in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at SLASH in XML_END_TAG
+  => insert SLASH (removing the end of the file does not help)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at XML_NAME in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at XML_NAME in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at XML_NAME in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at XML_NAME in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at XML_NAME in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (removing the end of the file does not help)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at LT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at LT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (removing the end of the file does not help)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at SLASH in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at SLASH in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at SLASH in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at SLASH in XML_END_TAG
+  => insert SLASH (removing the end of the file does not help)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (removing the end of the file does not help)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at GT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at LT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at LT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (removing the end of the file does not help)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at SLASH in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at SLASH in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at SLASH in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at SLASH in XML_END_TAG
+  => insert SLASH (removing the end of the file does not help)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at XML_NAME in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at XML_NAME in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at XML_NAME in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at XML_NAME in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at XML_NAME in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (removing the end of the file does not help)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at LT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at LT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (removing the end of the file does not help)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at SLASH in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at SLASH in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at SLASH in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at SLASH in XML_END_TAG
+  => insert SLASH (removing the end of the file does not help)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert XML_NAME (removing the end of the file does not help)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at GT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at GT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template at LT_TOKEN in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at LT_TOKEN in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at LT_TOKEN in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at LT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at LT_TOKEN in XML_END_TAG
+  => insert LT_TOKEN (removing the end of the file does not help)
+18:138 end of template at SLASH in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at SLASH in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at SLASH in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at SLASH in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at SLASH in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at SLASH in XML_END_TAG
+  => insert SLASH (removing the end of the file does not help)
+18:138 end of template at XML_NAME in XML_END_TAG
+  => insert SEMICOLON (removing the end of the file does not help)
+18:138 end of template after inserted ";" at XML_NAME in XML_END_TAG
+  => insert CLOSE_BRACE (removing the end of the file does not help)
+18:138 end of template after inserted "}" at XML_NAME in XML_END_TAG
+  => insert CLOSE_PARENTHESIS (removing the end of the file does not help)
+18:138 end of template after inserted ")" at XML_NAME in XML_END_TAG
+  => insert CLOSE_BRACKET (removing the end of the file does not help)
+18:138 end of template after inserted "]" at XML_NAME in XML_END_TAG
+  => insert GT (removing the end of the file does not help)
+18:138 end of template after inserted ">" at XML_NAME in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template at GT_TOKEN in XML_END_TAG
+  => insert VARIABLE_NAME (removing the end of the file does not help)
+18:138 end of template after inserted IDENTIFIER_TOKEN at GT_TOKEN in XML_END_TAG
+  => insert GT_TOKEN (removing the end of the file does not help)
