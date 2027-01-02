@@ -1,0 +1,55 @@
+-- stdout --
+-- stderr --
+error[SYNTAX_ERROR]: missing identifier
+  --> xml-end-tag-mismatch-e.bal:23:28
+   |
+23 |     xml _ = xml `<a><b></a>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing lt token
+  --> xml-end-tag-mismatch-e.bal:23:28
+   |
+23 |     xml _ = xml `<a><b></a>`; // @error
+   |
+
+error[SYNTAX_ERROR]: missing slash token
+  --> xml-end-tag-mismatch-e.bal:23:28
+   |
+23 |     xml _ = xml `<a><b></a>`; // @error
+   |
+
+error[SYNTAX_ERROR]: xml end tag 'a' does not match start tag 'b'
+  --> xml-end-tag-mismatch-e.bal:22:26
+   |
+22 |     xml _ = xml `<a><b></a></b>`; // @error
+   |                          ^
+
+error[SYNTAX_ERROR]: xml end tag 'a' does not match start tag 'b'
+  --> xml-end-tag-mismatch-e.bal:23:26
+   |
+23 |     xml _ = xml `<a><b></a>`; // @error
+   |                          ^
+
+error[SYNTAX_ERROR]: xml end tag 'a' does not match start tag 'p:a'
+  --> xml-end-tag-mismatch-e.bal:21:37
+   |
+21 |     xml _ = xml `<p:a xmlns:p="u"></a>`; // @error
+   |                                     ^
+
+error[SYNTAX_ERROR]: xml end tag 'b' does not match start tag 'a'
+  --> xml-end-tag-mismatch-e.bal:19:23
+   |
+19 |     xml _ = xml `<a></b>`; // @error
+   |                       ^
+
+error[SYNTAX_ERROR]: xml end tag 'b' does not match start tag 'a'
+  --> xml-end-tag-mismatch-e.bal:20:27
+   |
+20 |     xml _ = xml `<a>${i}</b>`; // @error
+   |                           ^
+
+error[SYNTAX_ERROR]: xml end tag 'b' does not match start tag 'a'
+  --> xml-end-tag-mismatch-e.bal:22:30
+   |
+22 |     xml _ = xml `<a><b></a></b>`; // @error
+   |                              ^

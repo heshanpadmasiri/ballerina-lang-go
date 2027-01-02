@@ -35,10 +35,24 @@ var xmlPredefinedEntities = map[string]rune{
 }
 
 // decodeXMLReferences returns the text of an XML character data or attribute value token with its entity and
-// character references expanded (XML 1.0 §4.1, §4.6), and reports each reference that is not well-formed. The
-// token has no diagnostics, so each `&` starts a reference that ends at the next `;`.
+// character references expanded, and reports each reference that is not well-formed. The token has no diagnostics.
 func (n *nodeBuilder) decodeXMLReferences(token cst.Node) string {
 	text := n.unit.Text(token)
+	return expandXMLReferences(text, func(start, end int) {
+		tokenStart := n.unit.TextRange(token).StartOffset
+		pos := diagnostics.NewLocation(n.de(), n.unit.FileName(), tokenStart+start, tokenStart+end)
+		kind := "undefined xml entity"
+		if text[start+1] == '#' {
+			kind = "invalid xml character"
+		}
+		n.cx.SemanticError(fmt.Sprintf("%s reference '%s'", kind, text[start:end]), pos)
+	})
+}
+
+// expandXMLReferences replaces the entity and character references in the text by what they stand for (XML 1.0 §4.1,
+// §4.6). It keeps those that are not well-formed and calls invalid with their range. Each `&` in the text starts a
+// reference that ends at the next `;`.
+func expandXMLReferences(text string, invalid func(start, end int)) string {
 	if strings.IndexByte(text, '&') < 0 {
 		return normalizeNewlines(text)
 	}
@@ -53,17 +67,10 @@ func (n *nodeBuilder) decodeXMLReferences(token cst.Node) string {
 		amp += i
 		b.WriteString(normalizeNewlines(text[i:amp]))
 		end := amp + strings.IndexByte(text[amp:], ';') + 1
-		name := text[amp+1 : end-1]
-		if r, ok := xmlReferenceValue(name); ok {
+		if r, ok := xmlReferenceValue(text[amp+1 : end-1]); ok {
 			b.WriteRune(r)
 		} else {
-			tokenStart := n.unit.TextRange(token).StartOffset
-			pos := diagnostics.NewLocation(n.de(), n.unit.FileName(), tokenStart+amp, tokenStart+end)
-			if name[0] == '#' {
-				n.cx.SemanticError(fmt.Sprintf("invalid xml character reference '&%s;'", name), pos)
-			} else {
-				n.cx.SemanticError(fmt.Sprintf("undefined xml entity reference '&%s;'", name), pos)
-			}
+			invalid(amp, end)
 			b.WriteString(text[amp:end])
 		}
 		i = end

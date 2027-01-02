@@ -31,14 +31,6 @@ func xmlnsPrefixName(prefix string) string {
 	return prefix
 }
 
-func defineXMLNS(resolver symbolResolver, scope model.Scope, prefix, uri string, pos diagnostics.Location) (model.SymbolRef, bool) {
-	if prefix != "" && uri == "" {
-		resolver.GetCtx().SemanticError("XML namespace URI cannot be empty", pos)
-		return model.SymbolRef{}, false
-	}
-	return declareXMLNS(resolver, scope, prefix, uri, pos)
-}
-
 func declareXMLNS(resolver symbolResolver, scope model.Scope, prefix, uri string, pos diagnostics.Location) (model.SymbolRef, bool) {
 	ensurePrefixMap(resolver, scope)
 	name := xmlnsPrefixName(prefix)
@@ -269,7 +261,7 @@ func stripInlineXMLNSAttrs(resolver symbolResolver, childScope model.Scope, e *a
 		} else {
 			nsPrefix = local
 		}
-		ref, ok := defineXMLNS(resolver, childScope, nsPrefix, uri, attr.GetPosition())
+		ref, ok := declareXMLNS(resolver, childScope, nsPrefix, uri, attr.GetPosition())
 		if !ok {
 			allOk = false
 			continue

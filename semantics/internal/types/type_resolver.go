@@ -4596,6 +4596,9 @@ func resolveXMLPILiteral(t typeResolver, chain *binding, e *ast.BLangXMLPILitera
 
 func resolveXMLElementLiteral(t typeResolver, chain *binding, e *ast.BLangXMLElementLiteral, expectedType semtypes.SemType) (semtypes.SemType, expressionEffect, bool) {
 	ty := xmlLiteralType(t, semtypes.XMLElement, expectedType)
+	if !checkXMLAttributeNames(t, e) {
+		return semtypes.SemType{}, expressionEffect{}, false
+	}
 	for i := range e.Attrs {
 		attr := &e.Attrs[i]
 		if attr.Value != nil {
@@ -4615,6 +4618,37 @@ func resolveXMLElementLiteral(t typeResolver, chain *binding, e *ast.BLangXMLEle
 	}
 	t.setNodeType(e, ty)
 	return ty, defaultExpressionEffect(chain), true
+}
+
+// checkXMLAttributeNames reports two attributes with the same name and namespace. The prefixes of both can be from
+// xmlns declarations outside the template, whose namespaces are not known before the types are resolved.
+func checkXMLAttributeNames(t typeResolver, e *ast.BLangXMLElementLiteral) bool {
+	if len(e.Attrs) < 2 {
+		return true
+	}
+	seen := make(map[string]struct{}, len(e.Attrs))
+	for i := range e.Attrs {
+		attr := &e.Attrs[i]
+		name := attr.Name
+		if !attr.NamespaceSymbol.IsEmpty() {
+			uri, err := model.XMLNamespaceURI(t.getSymbol(attr.NamespaceSymbol))
+			if err != nil {
+				t.internalError(err.Error(), attr.GetPosition())
+				return false
+			}
+			if uri == "" { // the declaration has an error
+				continue
+			}
+			_, local, _ := strings.Cut(name, ":")
+			name = values.ExpandedXMLName(uri, local)
+		}
+		if _, ok := seen[name]; ok {
+			t.semanticError(fmt.Sprintf("duplicate xml attribute '%s'", name), attr.GetPosition())
+			return false
+		}
+		seen[name] = struct{}{}
+	}
+	return true
 }
 
 func resolveTemplateExpr(t typeResolver, chain *binding, e *ast.BLangTemplateExpr) (semtypes.SemType, expressionEffect, bool) {

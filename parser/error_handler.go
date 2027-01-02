@@ -168,7 +168,8 @@ var (
 	completionItterLimit = 15
 )
 
-// endOfFileFixes are the tokens that endOfFileFix tries, in this order. Each one ends some construct.
+// endOfFileFixes are the tokens that endOfFileFix tries, in this order, if the rule does not accept the one it asks
+// for. Each one ends some construct.
 var endOfFileFixes = []struct {
 	ctx  common.ParserRuleContext
 	kind cst.SyntaxKind
@@ -394,7 +395,7 @@ func (m *abstractParserErrorHandlerMethods) Recover(currentCtx common.ParserRule
 // endOfFileFix returns a token to insert where the parser is about to remove the end of the file once more
 // for the same rule. Removing any other token brings the parser closer to the end, but the end of the file
 // is still there after its removal, so a rule that accepts none of the fixes it gets would never return.
-// It returns nil while the removal is harmless.
+// The first one is the token that the rule asks for. It returns nil while the removal is harmless.
 func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.ParserRuleContext) *solution {
 	if m.tokenReader.Peek().Kind() != cst.EOF_TOKEN {
 		return nil
@@ -403,7 +404,14 @@ func (m *abstractParserErrorHandlerMethods) endOfFileFix(currentCtx common.Parse
 	if tries < 0 {
 		return nil
 	}
-	fix := endOfFileFixes[tries%len(endOfFileFixes)]
+	tries %= len(endOfFileFixes) + 1
+	if tries == 0 {
+		if kind := m.Self.GetExpectedTokenKind(currentCtx); kind != cst.NONE && kind != cst.EOF_TOKEN {
+			return m.newSolution(actionInsert, currentCtx, kind, currentCtx.String(), -1)
+		}
+		tries++
+	}
+	fix := endOfFileFixes[tries-1]
 	return m.newSolution(actionInsert, fix.ctx, fix.kind, fix.ctx.String(), -1)
 }
 

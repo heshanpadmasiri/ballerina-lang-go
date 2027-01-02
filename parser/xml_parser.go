@@ -37,6 +37,7 @@ func newXMLParser(tokenReader *tokenReader) *xmlParser {
 		insertedToken:        build.TransientNode{},
 		builder:              tokenReader.builder,
 	}
+	p.ctx, p.location = tokenReader.ctx, tokenReader.location
 	p.errorHandler = newXMLParserErrorHandlerFromTokenReader(tokenReader)
 	return p
 }
@@ -278,7 +279,7 @@ func (p *xmlParser) parseAttributeValue() build.TransientNode {
 	startQuote := p.parseXMLStartQuote(common.PARSER_RULE_CONTEXT_XML_QUOTE_START)
 	items := p.builder.Scratch()
 	nextToken := p.peek()
-	for !p.isEndOfXMLAttributeValue(nextToken.Kind()) {
+	for isXMLCharacterSet(nextToken.Kind()) {
 		contentItem := p.parseXMLCharacterSet()
 		items = append(items, contentItem)
 		nextToken = p.peek()
@@ -298,21 +299,6 @@ func (p *xmlParser) parseXMLStartQuote(ctx common.ParserRuleContext) build.Trans
 	return p.parseXMLStartQuote(ctx)
 }
 
-func (p *xmlParser) isEndOfXMLAttributeValue(kind cst.SyntaxKind) bool {
-	switch kind {
-	case cst.EOF_TOKEN,
-		cst.BACKTICK_TOKEN,
-		cst.LT_TOKEN,
-		cst.GT_TOKEN,
-		cst.DOUBLE_QUOTE_TOKEN,
-		cst.SINGLE_QUOTE_TOKEN,
-		cst.IDENTIFIER_TOKEN:
-		return true
-	default:
-		return false
-	}
-}
-
 func (p *xmlParser) parseXMLText() build.TransientNode {
 	switch p.peek().Kind() {
 	case cst.INTERPOLATION_START_TOKEN, cst.EOF_TOKEN, cst.BACKTICK_TOKEN, cst.LT_TOKEN:
@@ -326,7 +312,7 @@ func (p *xmlParser) parseXMLText() build.TransientNode {
 func (p *xmlParser) parseCharData() build.TransientNode {
 	token := p.consume()
 	if token.Kind() != cst.XML_TEXT_CONTENT {
-		return p.builder.WithoutDiagnostics(p.builder.Rekind(token, cst.XML_TEXT_CONTENT))
+		return p.builder.Rekind(token, cst.XML_TEXT_CONTENT)
 	}
 	return token
 }
@@ -335,7 +321,7 @@ func (p *xmlParser) parseXMLComment() build.TransientNode {
 	commentStart := p.parseXMLCommentStart()
 	items := p.builder.Scratch()
 	nextToken := p.peek()
-	for !p.isEndOfXMLComment(nextToken.Kind()) {
+	for isXMLCharacterSet(nextToken.Kind()) {
 		contentItem := p.parseXMLCharacterSet()
 		items = append(items, contentItem)
 		nextToken = p.peek()
@@ -364,20 +350,11 @@ func (p *xmlParser) parseXMLCommentEnd() build.TransientNode {
 	return p.parseXMLCommentEnd()
 }
 
-func (p *xmlParser) isEndOfXMLComment(kind cst.SyntaxKind) bool {
-	switch kind {
-	case cst.EOF_TOKEN, cst.BACKTICK_TOKEN, cst.LT_TOKEN, cst.GT_TOKEN, cst.XML_COMMENT_END_TOKEN:
-		return true
-	default:
-		return false
-	}
-}
-
 func (p *xmlParser) parseXMLCdataSection() build.TransientNode {
 	cdataStart := p.consume()
 	items := p.builder.Scratch()
 	nextToken := p.peek()
-	for !p.isEndOfXMLCdata(nextToken.Kind()) {
+	for isXMLCharacterSet(nextToken.Kind()) {
 		contentItem := p.parseXMLCharacterSet()
 		items = append(items, contentItem)
 		nextToken = p.peek()
@@ -386,15 +363,6 @@ func (p *xmlParser) parseXMLCdataSection() build.TransientNode {
 	p.builder.Release(items)
 	cdataEnd := p.parseXMLCdataEnd()
 	return p.builder.CreateXMLCDATANode(cdataStart, content, cdataEnd)
-}
-
-func (p *xmlParser) isEndOfXMLCdata(kind cst.SyntaxKind) bool {
-	switch kind {
-	case cst.EOF_TOKEN, cst.BACKTICK_TOKEN, cst.XML_CDATA_END_TOKEN:
-		return true
-	default:
-		return false
-	}
 }
 
 func (p *xmlParser) parseXMLCdataEnd() build.TransientNode {
@@ -413,7 +381,7 @@ func (p *xmlParser) parseXMLPI() build.TransientNode {
 
 	items := p.builder.Scratch()
 	nextToken := p.peek()
-	for !p.isEndOfXMLPI(nextToken.Kind()) {
+	for isXMLCharacterSet(nextToken.Kind()) {
 		contentItem := p.parseXMLCharacterSet()
 		items = append(items, contentItem)
 		nextToken = p.peek()
@@ -443,23 +411,14 @@ func (p *xmlParser) parseXMLPIEnd() build.TransientNode {
 	return p.parseXMLPIEnd()
 }
 
-func (p *xmlParser) isEndOfXMLPI(kind cst.SyntaxKind) bool {
-	switch kind {
-	case cst.EOF_TOKEN, cst.BACKTICK_TOKEN, cst.LT_TOKEN, cst.GT_TOKEN, cst.XML_PI_END_TOKEN:
-		return true
-	default:
-		return false
-	}
+// isXMLCharacterSet tells if parseXMLCharacterSet can parse a token of the given kind.
+func isXMLCharacterSet(kind cst.SyntaxKind) bool {
+	return kind == cst.XML_TEXT_CONTENT || kind == cst.INTERPOLATION_START_TOKEN
 }
 
 func (p *xmlParser) parseXMLCharacterSet() build.TransientNode {
-	switch p.peek().Kind() {
-	case cst.XML_TEXT_CONTENT:
-		return p.consume()
-	case cst.INTERPOLATION_START_TOKEN:
+	if p.peek().Kind() == cst.INTERPOLATION_START_TOKEN {
 		return p.parseInterpolation()
-	default:
-		p.internalError("xmlParser.parseXMLCharacterSet: unexpected token")
-		return build.TransientNode{}
 	}
+	return p.consume()
 }
