@@ -1,0 +1,60 @@
+(f
+  (bb0 () ()
+    (expression-stmt (position 20:5 20:40)
+      (invocation (position 20:5 20:39) io (position 20:5 20:7) println (position 20:8 20:15) (
+        (ternary-expr (position 20:16 20:38)
+          (simple-var-ref (position 20:16 20:17) b (position 20:16 20:17))
+          (type-test-expr is (position 20:20 20:31)
+            (simple-var-ref (position 20:20 20:21) x (position 20:20 20:21))
+            (value-type (position 20:25 20:31) string))
+          (literal (position 20:34 20:38) true)))))
+    (expression-stmt (position 21:5 21:52)
+      (invocation (position 21:5 21:51) io (position 21:5 21:7) println (position 21:8 21:15) (
+        (ternary-expr (position 21:16 21:50)
+          (simple-var-ref (position 21:16 21:17) b (position 21:16 21:17))
+          (type-test-expr is (position 21:20 21:39)
+            (simple-var-ref (position 21:20 21:21) x (position 21:20 21:21))
+            (union-type (position 21:25 21:39)
+              (value-type (position 21:25 21:31) string)
+              (value-type (position 21:32 21:39) boolean)))
+          (type-test-expr is (position 21:42 21:50)
+            (simple-var-ref (position 21:42 21:43) x (position 21:42 21:43))
+            (value-type (position 21:47 21:50) int))))))
+  )
+)
+(g
+  (bb0 () ()
+    (expression-stmt (position 25:5 25:42)
+      (invocation (position 25:5 25:41) io (position 25:5 25:7) println (position 25:8 25:15) (
+        (ternary-expr (position 25:16 25:40)
+          (simple-var-ref (position 25:16 25:17) b (position 25:16 25:17))
+          (type-test-expr is (position 25:20 25:33)
+            (simple-var-ref (position 25:20 25:21) x (position 25:20 25:21))
+            (function-type (position 25:25 25:33) () ()))
+          (literal (position 25:36 25:40) true)))))
+  )
+)
+(main
+  (bb0 () ()
+    (expression-stmt (position 29:5 29:16)
+      (invocation (position 29:5 29:15) f (position 29:5 29:6) (
+        (literal (position 29:7 29:11) true)
+        (literal (position 29:13 29:14) 1))))
+    (expression-stmt (position 31:5 31:18)
+      (invocation (position 31:5 31:17) f (position 31:5 31:6) (
+        (literal (position 31:7 31:11) true)
+        (literal (position 31:13 31:16) a))))
+    (expression-stmt (position 33:5 33:17)
+      (invocation (position 33:5 33:16) f (position 33:5 33:6) (
+        (literal (position 33:7 33:12) false)
+        (literal (position 33:14 33:15) 1))))
+    (expression-stmt (position 35:5 35:16)
+      (invocation (position 35:5 35:15) g (position 35:5 35:6) (
+        (simple-var-ref (position 35:7 35:8) f (position 35:7 35:8))
+        (literal (position 35:10 35:14) true))))
+    (expression-stmt (position 36:5 36:16)
+      (invocation (position 36:5 36:15) g (position 36:5 36:6) (
+        (literal (position 36:7 36:8) 1)
+        (literal (position 36:10 36:14) true))))
+  )
+)

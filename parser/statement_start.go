@@ -57,8 +57,8 @@ func (b *ballerinaParser) parseStatementByReading(annots build.TransientNode, qu
 	if kind == cst.OBJECT_KEYWORD && reading == readingExpression {
 		// The qualifiers belong to the object constructor.
 		b.startContext(common.PARSER_RULE_CONTEXT_AMBIGUOUS_STMT)
-		expr := b.parseTerminalExpressionInner(b.getAnnotations(annots), qualifiers, false, true, false)
-		expr = b.parseExpressionRhsInner(operatorPrecedenceDefault, expr, false, true, false, false)
+		expr := b.parseTerminalExpressionInner(b.getAnnotations(annots), qualifiers, false, true)
+		expr = b.parseExpressionRhsInner(operatorPrecedenceDefault, expr, false, true, false)
 		return b.parseStatementStartWithExprRhs(expr), true
 	}
 	if kind == cst.OPEN_BRACE_TOKEN {

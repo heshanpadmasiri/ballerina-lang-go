@@ -1,0 +1,104 @@
+module $anon.. v 0.0.0;
+f(boolean,int|string,int) -> nil{
+  bb0 {
+    %5 = x is int
+    %5 ? bb1 : bb2;
+  }
+  bb1 {
+    %6 = ConstantLoad 1
+    %7 = ConstantLoad 2
+    %8 = newArray [int...][%7]{n, %6}
+    %4 = %8;
+    GOTO bb3;
+  }
+  bb2 {
+    %9 = ConstantLoad 0
+    %10 = ConstantLoad 0
+    %11 = ConstantLoad 2
+    %12 = newArray [int...][%11]{%9, %10}
+    %4 = %12;
+    GOTO bb3;
+  }
+  bb3 {
+    a = %4;
+    %14 = println(a) -> bb4;
+  }
+  bb4 {
+    b ? bb5 : bb6;
+  }
+  bb5 {
+    %17 = x is int
+    %17 ? bb8 : bb9;
+  }
+  bb6 {
+    %23 = ConstantLoad 3
+    %24 = ConstantLoad 1
+    %25 = newArray [int...][%24]{%23}
+    %15 = %25;
+    GOTO bb7;
+  }
+  bb7 {
+    c = %15;
+    %27 = println(c) -> bb11;
+  }
+  bb8 {
+    %18 = ConstantLoad 1
+    %19 = newArray [int...][%18]{n}
+    %16 = %19;
+    GOTO bb10;
+  }
+  bb9 {
+    %20 = ConstantLoad 2
+    %21 = ConstantLoad 1
+    %22 = newArray [int...][%21]{%20}
+    %16 = %22;
+    GOTO bb10;
+  }
+  bb10 {
+    %15 = %16;
+    GOTO bb7;
+  }
+  bb11 {
+    b ? bb12 : bb13;
+  }
+  bb12 {
+    %29 = x is [nil|int, never...]
+    %28 = %29;
+    GOTO bb14;
+  }
+  bb13 {
+    %30 = ConstantLoad true
+    %28 = %30;
+    GOTO bb14;
+  }
+  bb14 {
+    d = %28;
+    %32 = d;
+    %33 = println(%32) -> bb15;
+  }
+  bb15 {
+    return;
+  }
+}
+main() -> nil{
+  bb0 {
+    %1 = ConstantLoad true
+    %2 = %1;
+    %3 = ConstantLoad 5
+    %4 = %3;
+    %5 = ConstantLoad 1
+    %6 = %5;
+    %7 = f(%2,%4,%6) -> bb1;
+  }
+  bb1 {
+    %8 = ConstantLoad false
+    %9 = %8;
+    %10 = ConstantLoad a
+    %11 = ConstantLoad 1
+    %12 = %11;
+    %13 = f(%9,%10,%12) -> bb2;
+  }
+  bb2 {
+    return;
+  }
+}

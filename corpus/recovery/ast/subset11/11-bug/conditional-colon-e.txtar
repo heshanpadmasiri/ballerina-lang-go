@@ -1,0 +1,70 @@
+-- conditional-colon-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+function f(int m) returns int => m;
+
+function g(any x, boolean b, int m, int n) {
+    int i = b ? f(m : n) : 1; // @error
+    boolean c = b ? x is isolated int : true; // @error
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 18:1) f (position 17:10 17:11) (
+    (variable (position 17:12 17:17) m (position 17:16 17:17) (type
+      (value-type (position 17:12 17:16) int)))) (
+    (return-type-desc (position 17:27 17:31)
+      (value-type (position 17:27 17:31) int)))
+    (expr-function-body (position 17:31 18:1)
+      (simple-var-ref (position 17:34 17:35) m (position 17:34 17:35))))
+  (function (position 18:1 23:1) g (position 19:10 19:11) (
+    (variable (position 19:12 19:17) x (position 19:16 19:17) (type
+      (value-type (position 19:12 19:16) any)))
+    (variable (position 19:19 19:28) b (position 19:27 19:28) (type
+      (value-type (position 19:19 19:27) boolean)))
+    (variable (position 19:30 19:35) m (position 19:34 19:35) (type
+      (value-type (position 19:30 19:34) int)))
+    (variable (position 19:37 19:42) n (position 19:41 19:42) (type
+      (value-type (position 19:37 19:41) int)))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 19:44 23:1)
+      (var-def (position 20:1 21:1)
+        (variable (position 20:1 21:1) i (position 20:9 20:11) (type
+          (value-type (position 20:1 20:9) int)) (expr
+          (ternary-expr (position 20:13 20:29)
+            (simple-var-ref (position 20:13 20:15) b (position 20:13 20:15))
+            (invocation (position 20:17 20:26) f (position 20:17 20:18) (
+              (bad-expr-or-action var-ref (position 20:19 20:24) (tokens (":" 20:21 20:22)))))
+            (literal (position 20:28 20:29) 1)))))
+      (var-def (position 21:1 22:1)
+        (variable (position 21:1 22:1) c (position 21:13 21:15) (type
+          (value-type (position 21:1 21:13) boolean)) (expr
+          (bad-expr-or-action conditional (position 21:17 21:45) (tokens ("?" 21:19 21:20) ("is" 21:23 21:25) ("int" 21:35 21:38) (":" 21:39 21:40) ("true" 21:41 21:45)))))))))
+-- stderr --
+error[SYNTAX_ERROR]: intervening whitespaces are not allowed
+  --> conditional-colon-e.bal:20:21
+   |
+20 |     int i = b ? f(m : n) : 1; // @error
+   |                     ^^
+
+error[SYNTAX_ERROR]: qualifier not allowed
+  --> conditional-colon-e.bal:21:30
+   |
+21 |     boolean c = b ? x is isolated int : true; // @error
+   |                              ^^^^^^^^^^^
+-- trace --
