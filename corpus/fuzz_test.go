@@ -39,7 +39,10 @@ var (
 const fuzzMaxTapeLength = 1024
 
 // fuzzKinds are the kinds of program, in the order seeds take them in turn.
-var fuzzKinds = []string{"whole grammar", "implemented constructs only", "edited corpus programs"}
+var fuzzKinds = []string{
+	"whole grammar", "implemented constructs only", "edited corpus programs", "typed programs",
+	"typed programs with one mistake",
+}
 
 // fuzzKind returns the kind of the program of seed, as an index into fuzzKinds.
 func fuzzKind(seed uint64) int {
@@ -49,12 +52,15 @@ func fuzzKind(seed uint64) int {
 // fuzzProgram returns the program of a seed. For the first two kinds the seed decides a tape of random bytes, which
 // the generator reads its choices from; tapes differ in length because a short one gives a small program. For the
 // third kind the seed decides the corpus programs and the changes to them, so it gives the same program only while
-// the corpus stays the same.
+// the corpus stays the same. For the last two kinds the seed decides the choices of the typed generator.
 func fuzzProgram(seed uint64) (string, error) {
 	random := rand.New(rand.NewPCG(seed, 0))
 	kind := fuzzKind(seed)
-	if kind == 2 {
+	switch kind {
+	case 2:
 		return fuzzEditedProgram(random)
+	case 3, 4:
+		return fuzzTypedModule(seed, kind == 4), nil
 	}
 	tape := make([]byte, random.IntN(fuzzMaxTapeLength+1))
 	for i := range tape {

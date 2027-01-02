@@ -28,11 +28,8 @@ BUCKET_RE = re.compile(r"bucket: (.+)")
 PROGRAM_RE = re.compile(r"program of seed (\d+):")
 # The line a run ends with unless a worker process broke.
 FINISHED_PREFIX = "checked the programs from seed "
-STAGE_PREFIXES = (
-    "whole grammar: ",
-    "implemented constructs only: ",
-    "edited corpus programs: ",
-)
+# A closing line, which gives the stages one kind of program stopped at.
+STAGES_RE = re.compile(r"[a-z ]+: \d+ programs.*")
 
 
 @dataclass
@@ -60,7 +57,7 @@ def parse(log: str) -> Run:
     program_of: list[Failure] = []
     for line in log.splitlines():
         if finished:
-            if line.startswith(STAGE_PREFIXES):
+            if STAGES_RE.fullmatch(line):
                 stages.append(line)
             continue
         if line.startswith(FINISHED_PREFIX):
