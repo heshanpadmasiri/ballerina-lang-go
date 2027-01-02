@@ -1,0 +1,89 @@
+-- type-test-operand-missing-e.bal --
+// Copyright (c) 2027, WSO2 LLC. (http://www.wso2.com).
+//
+// WSO2 LLC. licenses this file to you under the Apache License,
+// Version 2.0 (the "License"); you may not use this file except
+// in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing,
+// software distributed under the License is distributed on an
+// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+// KIND, either express or implied.  See the License for the
+// specific language governing permissions and limitations
+// under the License.
+
+function f(boolean c, int x) {
+    var _ = c ? x is int?[] is . & 1 () []; // @error
+}
+-- ast --
+(compilation-unit (position 1:1 1:1)
+(package-id $anon . 0.0.0)
+  (function (position 1:1 20:1) f (position 17:10 17:11) (
+    (variable (position 17:12 17:21) c (position 17:20 17:21) (type
+      (value-type (position 17:12 17:20) boolean)))
+    (variable (position 17:23 17:28) x (position 17:27 17:28) (type
+      (value-type (position 17:23 17:27) int)))) (
+    (return-type-desc (position <built-in>)
+      (value-type (position <built-in>) null)))
+    (block-function-body (position 17:30 20:1)
+      (var-def (position 18:1 19:1)
+        (variable (position 18:1 19:1) _ (position 18:9 18:11) (expr
+          (ternary-expr (position 18:13 18:43)
+            (simple-var-ref (position 18:13 18:15) c (position 18:13 18:15))
+            (bad-expr-or-action binary (position 18:17 18:43) (tokens ("is" 18:19 18:21) ("int" 18:22 18:25) ("?" 18:25 18:26) ("[" 18:26 18:27) ("]" 18:27 18:28) ("is" 18:29 18:31) ("." 18:32 18:33) ("&" 18:34 18:35) ("(" 18:38 18:39) (")" 18:39 18:40) ("[" 18:41 18:42) ("]" 18:42 18:43)))
+            (simple-var-ref (position 18:43 18:43) (bad-identifier) (position 18:43 18:43)))))))))
+-- stderr --
+error[SYNTAX_ERROR]: missing bitwise and token
+  --> type-test-operand-missing-e.bal:18:38
+   |
+18 |     var _ = c ? x is int?[] is . & 1 () []; // @error
+   |
+
+error[SYNTAX_ERROR]: missing colon token
+  --> type-test-operand-missing-e.bal:18:43
+   |
+18 |     var _ = c ? x is int?[] is . & 1 () []; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> type-test-operand-missing-e.bal:18:34
+   |
+18 |     var _ = c ? x is int?[] is . & 1 () []; // @error
+   |
+
+error[SYNTAX_ERROR]: missing identifier
+  --> type-test-operand-missing-e.bal:18:43
+   |
+18 |     var _ = c ? x is int?[] is . & 1 () []; // @error
+   |
+
+error[SYNTAX_ERROR]: missing type desc
+  --> type-test-operand-missing-e.bal:18:32
+   |
+18 |     var _ = c ? x is int?[] is . & 1 () []; // @error
+   |
+
+error[SYNTAX_ERROR]: relational operators cannot be chained
+  --> type-test-operand-missing-e.bal:18:17
+   |
+18 |     var _ = c ? x is int?[] is . & 1 () []; // @error
+   |                 ^^^^^^^^^^^^
+-- trace --
+18:32 "." at TYPE_DESCRIPTOR in TYPE_DESC_IN_EXPRESSION < CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK
+  2 matched: SIMPLE_TYPE_DESC_IDENTIFIER, TYPE_REFERENCE, SIMPLE_TYPE_DESCRIPTOR, PARAMETERIZED_TYPE, FUNC_TYPE_DESC, CONSTANT_EXPRESSION
+  1 matched: OBJECT_TYPE_DESCRIPTOR, RECORD_TYPE_DESCRIPTOR, TUPLE_TYPE_DESC_START, PARENTHESISED_TYPE_DESC_START
+  0 matched: MAP_TYPE_DESCRIPTOR, STREAM_KEYWORD, TABLE_KEYWORD
+  => insert SIMPLE_TYPE_DESC_IDENTIFIER
+18:38 "(" at EXPRESSION_RHS in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  3 matched: BINARY_OPERATOR
+  => insert BINARY_OPERATOR
+18:43 ";" at COLON in CONDITIONAL_EXPRESSION < VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF
+  2 matched: insert COLON
+  1 matched, 1 removed: remove
+  => insert COLON
+18:43 ";" at TERMINAL_EXPRESSION in VAR_DECL_STMT < FUNC_BODY_BLOCK < FUNC_DEF < COMP_UNIT
+  3 matched: BASIC_LITERAL
+  => insert BASIC_LITERAL
