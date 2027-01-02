@@ -19,15 +19,20 @@ from typing import Protocol, TextIO
 TITLE_PREFIX = "Frontend fuzzer: "
 # GitHub rejects a longer title.
 MAX_TITLE = 256
-# Keeps the body within the 65536 characters GitHub accepts.
+# Keep the body within the 65536 characters GitHub accepts.
 MAX_DETAIL = 20000
+MAX_PROGRAM = 40000
 
 SEED_RE = re.compile(r"seed: (\d+)")
 BUCKET_RE = re.compile(r"bucket: (.+)")
 PROGRAM_RE = re.compile(r"program of seed (\d+):")
 # The line a run ends with unless a worker process broke.
 FINISHED_PREFIX = "checked the programs from seed "
-STAGE_PREFIXES = ("whole grammar: ", "implemented constructs only: ")
+STAGE_PREFIXES = (
+    "whole grammar: ",
+    "implemented constructs only: ",
+    "edited corpus programs: ",
+)
 
 
 @dataclass
@@ -87,6 +92,9 @@ def issue_body(failure: Failure, sha: str) -> str:
     detail = failure.detail
     if len(detail) > MAX_DETAIL:
         detail = detail[:MAX_DETAIL] + "\n..."
+    program = failure.program
+    if len(program) > MAX_PROGRAM:
+        program = program[:MAX_PROGRAM] + "\n..."
     return "\n".join(
         [
             f"The frontend fuzzer found this failure on `{sha}`.",
@@ -103,7 +111,7 @@ def issue_body(failure: Failure, sha: str) -> str:
             "Program:",
             "",
             "```ballerina",
-            failure.program,
+            program,
             "```",
             "",
             "Failure:",
