@@ -93,6 +93,18 @@ python3 .github/scripts/find_duplicate_corpus_tests.py
 
 The script runs every case on its own against a coverage-instrumented build and compares the basic blocks each one executes in the compiler, runtime and libraries. For each group it prints, keep one test and delete the others with their goldens. Comparison is by basic block, so tests that differ only in which operand of a condition such as `a || b` decided it count as duplicates; combine such cases in one test. Skipped tests are not compared.
 
+### Fuzzing the frontend
+
+`TestFuzzFrontend` in [`corpus/fuzz_test.go`](../../corpus/fuzz_test.go) generates Ballerina programs from the grammar and compiles each one in a process of its own. Whatever the program, the frontend must not crash, report an `INTERNAL_ERROR`, run for more than a minute or use more memory than its budget. Syntax errors, semantic errors and unimplemented errors are all valid outcomes. The test runs only when asked to:
+
+```bash
+make fuzz                 # ten minutes
+make fuzz FUZZTIME=1h
+make fuzz SEED=<seed>     # the program of one seed
+```
+
+Each failure is written to standard error with the seed and the program that caused it. Failures with the same cause are written once.
+
 ### Benchmarks
 
 ```bash
