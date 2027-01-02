@@ -80,6 +80,10 @@ func NewObject(class *ClassDef, fieldValues map[string]BalValue) *Object {
 	return o
 }
 
+func (o *Object) ClassDef() *ClassDef {
+	return o.class
+}
+
 func (o *Object) Type() semtypes.SemType {
 	return o.class.typ
 }

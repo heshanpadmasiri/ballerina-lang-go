@@ -41,11 +41,13 @@ func execStartAction(ctx *extern.Context, action *bir.StartAction, frame *Frame)
 func bootstrapCall(ctx *extern.Context, call *bir.CallSite, frame *Frame) *bootstrappedCall {
 	args := extractArgs(ctx, call.Args, frame)
 	var handle *InvokableHandle
-	var err error
 	switch call.Kind {
 	case bir.CallKindFunctionPointer:
 		fn := getOperandValue(ctx, call.FpOperand, frame).(*values.Function)
-		handle, err = NewFunctionValueHandle(ctx.Env, fn)
+		var err error
+		if handle, err = NewFunctionValueHandle(ctx.Env, fn); err != nil {
+			panicWithExternError(err)
+		}
 	case bir.CallKindMethod:
 		receiver := getOperandValue(ctx, call.Receiver, frame).(*values.Object)
 		lookupKey, found := receiver.MethodLookupKey(call.Name.Value())
@@ -53,18 +55,15 @@ func bootstrapCall(ctx *extern.Context, call *bir.CallSite, frame *Frame) *boots
 			message := "function not found: " + call.Name.Value()
 			panic(values.NewError(semtypes.Error, message, nil, "", nil))
 		}
-		handle, err = newLookupKeyHandle(ctx.Env, lookupKey, nil)
+		handle = NewFunctionHandle(mustLookupFunction(ctx, lookupKey), nil)
 	case bir.CallKindResource:
 		receiver := getOperandValue(ctx, call.Receiver, frame).(*values.Object)
 		path := extractArgs(ctx, call.PathSegments, frame)
 		handle = lookupSelectedResourceMethod(ctx, receiver, call, path)
 	case bir.CallKindFunction:
-		handle, err = newLookupKeyHandle(ctx.Env, call.FunctionLookupKey, nil)
+		handle = NewFunctionHandle(mustLookupFunction(ctx, call.FunctionLookupKey), nil)
 	default:
 		panic(fmt.Sprintf("unexpected call kind: %d", call.Kind))
-	}
-	if err != nil {
-		panic(err)
 	}
 	return &bootstrappedCall{handle: handle, args: args}
 }
@@ -201,62 +200,29 @@ func execCall(ctx *extern.Context, callInfo *bir.Call, frame *Frame) *bir.BIRBas
 	return callInfo.ThenBB
 }
 
+// executeCall finds the function that callInfo calls and calls it. RuntimeData caches the function of a direct call, and
+// the function and the class of a method call.
 func executeCall(ctx *extern.Context, callInfo *bir.Call, args []values.BalValue) values.BalValue {
 	if callInfo.Kind == bir.CallKindMethod {
-		return dispatchMethodCall(ctx, callInfo, args)
-	}
-	if target := callInfo.CachedTarget.Load(); target != nil {
-		return executeTarget(ctx, target, args)
-	}
-	return lookupAndExecute(ctx, callInfo, args, callInfo.FunctionLookupKey)
-}
-
-func dispatchMethodCall(ctx *extern.Context, callInfo *bir.Call, args []values.BalValue) values.BalValue {
-	receiver := args[0].(*values.Object)
-	lookupKey, found := receiver.MethodLookupKey(callInfo.Name.Value())
-	if !found {
-		message := "function not found: " + callInfo.Name.Value()
-		panic(values.NewError(semtypes.Error, message, nil, "", nil))
-	}
-	// The same call site can be polymorphic across executions (e.g., iterating over a list
-	// of objects with different concrete types). Use the cache only when it matches the receiver.
-	if target := callInfo.CachedTarget.Load(); target != nil && target.LookupKey == lookupKey {
-		return executeTarget(ctx, target, args)
-	}
-	return lookupAndExecute(ctx, callInfo, args, lookupKey)
-}
-
-func executeTarget(ctx *extern.Context, target *bir.CallTarget, args []values.BalValue) values.BalValue {
-	if target.BIRFunc != nil {
-		return executeFunction(ctx, target.BIRFunc, args, nil)
-	}
-	result, err := target.NativeFunc(ctx, args)
-	if err != nil {
-		panicWithExternError(err)
-	}
-	return result
-}
-
-func lookupAndExecute(ctx *extern.Context, callInfo *bir.Call, args []values.BalValue, lookupKey string) values.BalValue {
-	reg := ctx.Env.Registry.(*modules.Registry)
-	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
-		result, err := builtin(ctx, args)
-		if err != nil {
-			panicWithExternError(err)
+		receiver := args[0].(*values.Object)
+		target, found := callInfo.RuntimeData.Load().(*methodTarget)
+		if !found || target.class != receiver.ClassDef() {
+			name := callInfo.Name.Value()
+			lookupKey, declared := receiver.MethodLookupKey(name)
+			if !declared {
+				panic(values.NewError(semtypes.Error, "function not found: "+name, nil, "", nil))
+			}
+			target = &methodTarget{class: receiver.ClassDef(), fn: mustLookupFunction(ctx, lookupKey)}
+			callInfo.RuntimeData.Store(target)
 		}
-		return result
+		return callFunction(ctx, target.fn, args, nil)
 	}
-	target := &bir.CallTarget{LookupKey: lookupKey}
-	if fn := reg.GetBIRFunction(lookupKey); fn != nil {
-		target.BIRFunc = fn
-	} else if externFn := reg.GetNativeFunction(lookupKey); externFn != nil {
-		target.NativeFunc = externFn.Impl
-	} else {
-		message := "function not found: " + callInfo.Name.Value()
-		panic(values.NewError(semtypes.Error, message, nil, "", nil))
+	fn, found := callInfo.RuntimeData.Load().(*modules.Function)
+	if !found {
+		fn = mustLookupFunction(ctx, callInfo.FunctionLookupKey)
+		callInfo.RuntimeData.Store(fn)
 	}
-	callInfo.CachedTarget.Store(target)
-	return executeTarget(ctx, target, args)
+	return callFunction(ctx, fn, args, nil)
 }
 
 func execResourceCall(ctx *extern.Context, instr *bir.ResourceFunctionCall, frame *Frame) *bir.BIRBasicBlock {
@@ -365,27 +331,7 @@ func buildResourceCallArgs(ctx *extern.Context, receiver *values.Object, match *
 func execFpCall(ctx *extern.Context, callInfo *bir.Call, frame *Frame) *bir.BIRBasicBlock {
 	args := extractArgs(ctx, callInfo.Args, frame)
 	fnValue := getOperandValue(ctx, callInfo.FpOperand, frame).(*values.Function)
-	args = withReceiver(fnValue, args)
-	lookupKey := fnValue.LookupKey
-	var result values.BalValue
-	reg := ctx.Env.Registry.(*modules.Registry)
-	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
-		var err error
-		result, err = builtin(ctx, args)
-		if err != nil {
-			panicWithExternError(err)
-		}
-	} else if fn := reg.GetBIRFunction(lookupKey); fn != nil {
-		result = executeFunction(ctx, fn, args, parentFrameFromFunctionValue(fnValue))
-	} else if externFn := reg.GetNativeFunction(lookupKey); externFn != nil {
-		var err error
-		result, err = externFn.Impl(ctx, args)
-		if err != nil {
-			panicWithExternError(err)
-		}
-	} else {
-		panic(values.NewError(semtypes.Error, "function not found: "+lookupKey, nil, "", nil))
-	}
+	result := callFunction(ctx, mustLookupFunction(ctx, fnValue.LookupKey), withReceiver(fnValue, args), parentFrameFromFunctionValue(fnValue))
 	if callInfo.LhsOp != nil {
 		setOperandValue(ctx, callInfo.LhsOp, frame, result)
 	}

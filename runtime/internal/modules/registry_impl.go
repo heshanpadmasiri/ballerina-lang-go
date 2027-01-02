@@ -24,23 +24,21 @@ import (
 )
 
 type Registry struct {
-	birFunctions        map[string]*bir.BIRFunction
-	functionDescriptors map[string]*bir.BIRFunction
-	classes             map[string]*values.ClassDef
-	nativeFunctions     map[string]*ExternFunction
-	runtimeBuiltins     map[string]extern.NativeFunc
-	modules             map[string]*BIRModule
+	functions map[string]*Function
+	classes   map[string]*values.ClassDef
+	modules   map[string]*BIRModule
 }
 
 func NewRegistry(builtins map[string]extern.NativeFunc) *Registry {
-	return &Registry{
-		birFunctions:        make(map[string]*bir.BIRFunction),
-		functionDescriptors: make(map[string]*bir.BIRFunction),
-		classes:             make(map[string]*values.ClassDef),
-		nativeFunctions:     make(map[string]*ExternFunction),
-		runtimeBuiltins:     builtins,
-		modules:             make(map[string]*BIRModule),
+	r := &Registry{
+		functions: make(map[string]*Function),
+		classes:   make(map[string]*values.ClassDef),
+		modules:   make(map[string]*BIRModule),
 	}
+	for lookupKey, impl := range builtins {
+		r.registerNative(lookupKey, impl)
+	}
+	return r
 }
 
 // buildClass converts a class definition's methods, resources, and annotations into the form that its objects share.
@@ -76,18 +74,17 @@ func moduleKey(pkgId *model.PackageID) string {
 func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule {
 	if m.Pkg != nil {
 		for i := range m.Pkg.Functions {
-			fn := &m.Pkg.Functions[i]
-			r.registerFunctionDescriptor(fn)
+			r.declareFunction(&m.Pkg.Functions[i])
 		}
 		for i := range m.Pkg.ClassDefs {
 			classDef := &m.Pkg.ClassDefs[i]
 			r.classes[classDef.LookupKey] = buildClass(classDef)
 			for _, fn := range classDef.VTable {
-				r.registerFunctionDescriptor(fn)
+				r.declareFunction(fn)
 			}
 			for _, entries := range classDef.RTable {
 				for i := range entries {
-					r.registerFunctionDescriptor(entries[i].Fn)
+					r.declareFunction(entries[i].Fn)
 				}
 			}
 		}
@@ -98,11 +95,23 @@ func (r *Registry) RegisterModule(id *model.PackageID, m *BIRModule) *BIRModule 
 	return m
 }
 
-func (r *Registry) registerFunctionDescriptor(fn *bir.BIRFunction) {
-	r.functionDescriptors[fn.FunctionLookupKey] = fn
-	if !fn.Flags.Has(model.FlagNative) {
-		r.birFunctions[fn.FunctionLookupKey] = fn
+func (r *Registry) declareFunction(descriptor *bir.BIRFunction) {
+	r.functionFor(descriptor.FunctionLookupKey).Descriptor = descriptor
+}
+
+func (r *Registry) registerNative(lookupKey string, impl extern.NativeFunc) {
+	r.functionFor(lookupKey).Native = impl
+}
+
+// functionFor returns the function with a lookup key, and creates it if this is the first time that a declaration
+// or an implementation of it is registered.
+func (r *Registry) functionFor(lookupKey string) *Function {
+	fn := r.functions[lookupKey]
+	if fn == nil {
+		fn = &Function{lookupKey: lookupKey}
+		r.functions[lookupKey] = fn
 	}
+	return fn
 }
 
 func (r *Registry) GetModule(pkgId *model.PackageID) *BIRModule {
@@ -114,14 +123,7 @@ func (r *Registry) GetModuleByName(orgName, moduleName string) *BIRModule {
 }
 
 func (r *Registry) RegisterExternFunction(orgName string, moduleName string, funcName string, impl extern.NativeFunc) {
-	externFn := &ExternFunction{
-		Name: funcName,
-		Impl: impl,
-	}
-	moduleKey := orgName + "/" + moduleName
-	qualifiedName := moduleKey + ":" + funcName
-	r.nativeFunctions[qualifiedName] = externFn
-	r.nativeFunctions[funcName] = externFn
+	r.registerNative(orgName+"/"+moduleName+":"+funcName, impl)
 }
 
 // Class returns the class with a lookup key, or nil if there is none.
@@ -129,18 +131,7 @@ func (r *Registry) Class(lookupKey string) *values.ClassDef {
 	return r.classes[lookupKey]
 }
 
-func (r *Registry) GetBIRFunction(funcName string) *bir.BIRFunction {
-	return r.birFunctions[funcName]
-}
-
-func (r *Registry) GetFunctionDescriptor(funcName string) *bir.BIRFunction {
-	return r.functionDescriptors[funcName]
-}
-
-func (r *Registry) GetNativeFunction(funcName string) *ExternFunction {
-	return r.nativeFunctions[funcName]
-}
-
-func (r *Registry) GetRuntimeBuiltin(lookupKey string) extern.NativeFunc {
-	return r.runtimeBuiltins[lookupKey]
+// Function returns the function with a lookup key, or nil if there is none.
+func (r *Registry) Function(lookupKey string) *Function {
+	return r.functions[lookupKey]
 }

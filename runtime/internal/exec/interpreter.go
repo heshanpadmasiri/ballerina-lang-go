@@ -17,17 +17,17 @@
 package exec
 
 import (
-	"github.com/ballerina-nutcracker/ballerina/bir"
 	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
+	"github.com/ballerina-nutcracker/ballerina/runtime/internal/modules"
 )
 
-// RunEntrypoints runs the package's init and (if present) main functions on
+// RunEntrypoints runs the init and (if present) main functions of the module on
 // a fresh context. A non-nil error? returned by init/main is surfaced as a
 // formatted Go error via the panic/recover path so callers see
 // "error: <message>" with the call trace intact. This is exec's
 // responsibility (and not the runtime's) because the formatting requires
 // the call stack to still be on `ctx` when getFormattedError runs.
-func RunEntrypoints(pkg bir.BIRPackage, env *extern.Env) (err error) {
+func RunEntrypoints(module *modules.BIRModule, env *extern.Env) (err error) {
 	ctx := CreateContext(env)
 	cs := ctx.CallStack.(*callStack)
 	defer func() {
@@ -36,13 +36,13 @@ func RunEntrypoints(pkg bir.BIRPackage, env *extern.Env) (err error) {
 			err = getFormattedError(cs, r)
 		}
 	}()
-	if pkg.InitFunction != nil {
-		if result := executeFunction(ctx, pkg.InitFunction, nil, nil); result != nil {
+	if initFn := module.InitFunction(); initFn != nil {
+		if result := executeFunction(ctx, initFn, nil, nil); result != nil {
 			panic(result)
 		}
 	}
-	if pkg.MainFunction != nil {
-		if result := executeFunction(ctx, pkg.MainFunction, nil, nil); result != nil {
+	if mainFn := module.Pkg.MainFunction; mainFn != nil {
+		if result := executeFunction(ctx, mustLookupFunction(ctx, mainFn.FunctionLookupKey), nil, nil); result != nil {
 			panic(result)
 		}
 	}

@@ -82,7 +82,7 @@ func execNewMap(ctx *extern.Context, newMap *bir.NewMap, frame *Frame) {
 		if _, exists := seen[def.FieldName]; exists {
 			continue
 		}
-		fn := ctx.Env.Registry.(*modules.Registry).GetBIRFunction(def.FunctionLookupKey)
+		fn := ctx.Env.Registry.(*modules.Registry).Function(def.FunctionLookupKey)
 		val := executeFunction(ctx, fn, nil, frame)
 		entries = append(entries, values.MapEntry{Key: def.FieldName, Value: val})
 	}

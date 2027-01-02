@@ -49,7 +49,7 @@ func snapshotSpawnFrames(cs *callStack) []callStackEntry {
 	for i, e := range src {
 		frame := &Frame{}
 		if e.frame != nil {
-			frame.SetFunctionKey(e.frame.FunctionKey())
+			frame.SetFunction(e.frame.Function())
 		}
 		out[i] = callStackEntry{frame: frame, location: e.location}
 	}

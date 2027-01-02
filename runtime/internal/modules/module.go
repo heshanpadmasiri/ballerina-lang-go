@@ -20,7 +20,6 @@ import (
 	"sync"
 
 	"github.com/ballerina-nutcracker/ballerina/bir"
-	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 	"github.com/ballerina-nutcracker/ballerina/values"
 )
@@ -28,11 +27,6 @@ import (
 type BIRModule struct {
 	Pkg     *bir.BIRPackage
 	globals sync.Map // string -> values.BalValue
-}
-
-type ExternFunction struct {
-	Name string
-	Impl extern.NativeFunc
 }
 
 // NewBIRModule creates a module whose globals start out at the filler value of
@@ -50,6 +44,16 @@ func NewBIRModule(typeCtx semtypes.Context, pkg *bir.BIRPackage, globals map[str
 	}
 	module.SetGlobals(globals)
 	return module
+}
+
+// InitFunction returns the init function of the module, or nil if it has none. It is not in the registry, so that a
+// lookup by name does not find it.
+func (m *BIRModule) InitFunction() *Function {
+	fn := m.Pkg.InitFunction
+	if fn == nil {
+		return nil
+	}
+	return &Function{lookupKey: fn.FunctionLookupKey, Descriptor: fn}
 }
 
 // GetGlobal returns the value of the module-level variable stored under key.

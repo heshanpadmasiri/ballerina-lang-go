@@ -46,15 +46,7 @@ func LookupRemoteMethod(ctx *extern.Context, obj *values.Object, methodName stri
 }
 
 func LookupFunction(env *extern.Env, org, module, name string) (any, bool) {
-	reg := env.Registry.(*modules.Registry)
-	key := org + "/" + module + ":" + name
-	if fn := reg.GetBIRFunction(key); fn != nil {
-		return NewBIRHandle(fn), true
-	}
-	if handle := nativeHandleFor(reg, key); handle != nil {
-		return handle, true
-	}
-	return nil, false
+	return lookupByKey(env, org+"/"+module+":"+name)
 }
 
 // NewObject creates an object of a class without running its init method.
@@ -129,7 +121,7 @@ func LookupResourceMethodByPath(ctx *extern.Context, obj *values.Object, accesso
 	if err != nil {
 		panic(err)
 	}
-	return handle, resourceExtraArgCount(ctx, matchEntry), true
+	return handle, resourceExtraArgCount(handle), true
 }
 
 // resourceExtraArgCount returns how many parameters of the resource function
@@ -139,15 +131,11 @@ func LookupResourceMethodByPath(ctx *extern.Context, obj *values.Object, accesso
 // RequiredParams as a single slot (see transformResourceMethodInner), so it
 // must be counted as path-bound here too, alongside the non-literal fixed
 // segments.
-func resourceExtraArgCount(ctx *extern.Context, entry *values.ResourceEntry) int {
-	fn := ctx.Env.Registry.(*modules.Registry).GetFunctionDescriptor(entry.FunctionLookupKey)
-	if fn == nil {
+func resourceExtraArgCount(handle *InvokableHandle) int {
+	if handle.descriptor == nil {
 		return 0
 	}
-	if extra := len(fn.RequiredParams) - resourcePathParamCount(entry); extra > 0 {
-		return extra
-	}
-	return 0
+	return max(0, len(handle.descriptor.RequiredParams)-handle.firstParam)
 }
 
 func resourcePathParamCount(entry *values.ResourceEntry) int {
@@ -269,16 +257,13 @@ func lookupByMethodName(ctx *extern.Context, obj *values.Object, methodName stri
 	if !found {
 		return nil, false
 	}
-	return lookupByKey(ctx, lookupKey)
+	return lookupByKey(ctx.Env, lookupKey)
 }
 
-func lookupByKey(ctx *extern.Context, lookupKey string) (any, bool) {
-	reg := ctx.Env.Registry.(*modules.Registry)
-	if fn := reg.GetBIRFunction(lookupKey); fn != nil {
-		return NewBIRHandle(fn), true
+func lookupByKey(env *extern.Env, lookupKey string) (any, bool) {
+	fn, err := lookupFunction(env, lookupKey)
+	if err != nil {
+		return nil, false
 	}
-	if externFn := reg.GetNativeFunction(lookupKey); externFn != nil {
-		return newNativeHandle(externFn.Impl, reg.GetFunctionDescriptor(lookupKey)), true
-	}
-	return nil, false
+	return NewFunctionHandle(fn, nil), true
 }

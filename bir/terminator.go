@@ -20,7 +20,6 @@ import (
 	"sync/atomic"
 
 	"github.com/ballerina-nutcracker/ballerina/model"
-	"github.com/ballerina-nutcracker/ballerina/runtime/extern"
 	"github.com/ballerina-nutcracker/ballerina/semtypes"
 )
 
@@ -63,15 +62,8 @@ type (
 	Call struct {
 		birTerminatorBase
 		CallSite
-		CachedTarget atomic.Pointer[CallTarget]
-	}
-
-	// CallTarget is shared by concurrent strands and must not be mutated once stored.
-	// Exactly one of BIRFunc and NativeFunc is set.
-	CallTarget struct {
-		LookupKey  string
-		BIRFunc    *BIRFunction
-		NativeFunc extern.NativeFunc
+		// RuntimeData is for the use of the runtime. Strands that run the instruction share it.
+		RuntimeData atomic.Value
 	}
 
 	Return struct {

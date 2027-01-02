@@ -37,45 +37,35 @@ type InvokableHandle struct {
 	firstParam int
 }
 
-//shallow:allow runtime constructor creates a top-level function handle without a parent frame
-func NewBIRHandle(fn *bir.BIRFunction) *InvokableHandle {
-	return newBIRHandle(fn, nil)
-}
-
-func newBIRHandle(fn *bir.BIRFunction, parentFrame *Frame) *InvokableHandle {
-	return newInvokableHandle(
-		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			return executeFunction(ctx, fn, args, parentFrame), nil
-		},
-		fn,
-		0,
-	)
-}
-
-func newNativeHandle(fn extern.NativeFunc, descriptor *bir.BIRFunction) *InvokableHandle {
-	return newInvokableHandle(
-		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
-			return fn(ctx, args)
-		},
-		descriptor,
-		0,
-	)
-}
-
-// nativeHandleFor returns a handle for the extern function registered under
-// lookupKey, or nil when the registry has no native implementation for it.
-func nativeHandleFor(reg *modules.Registry, lookupKey string) *InvokableHandle {
-	externFn := reg.GetNativeFunction(lookupKey)
-	if externFn == nil {
-		return nil
+func invokeFunction(ctx *extern.Context, fn *modules.Function, args []values.BalValue, parentFrame *Frame) (values.BalValue, error) {
+	if fn.Descriptor != nil && len(fn.Descriptor.BasicBlocks) > 0 {
+		return executeFunction(ctx, fn, args, parentFrame), nil
 	}
-	return newNativeHandle(externFn.Impl, reg.GetFunctionDescriptor(lookupKey))
+	if fn.Native == nil {
+		return nil, fmt.Errorf("function not found: %s", fn.LookupKey())
+	}
+	return fn.Native(ctx, args)
+}
+
+// NewFunctionHandle returns a handle for fn. parentFrame is the frame that a closure captures, or nil.
+func NewFunctionHandle(fn *modules.Function, parentFrame *Frame) *InvokableHandle {
+	return newInvokableHandle(
+		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
+			return invokeFunction(ctx, fn, args, parentFrame)
+		},
+		fn.Descriptor,
+		0,
+	)
 }
 
 func NewFunctionValueHandle(env *extern.Env, fnValue *values.Function) (*InvokableHandle, error) {
-	handle, err := newLookupKeyHandle(env, fnValue.LookupKey, parentFrameFromFunctionValue(fnValue))
-	if err != nil || fnValue.Receiver == nil {
-		return handle, err
+	fn, err := lookupFunction(env, fnValue.LookupKey)
+	if err != nil {
+		return nil, err
+	}
+	handle := NewFunctionHandle(fn, parentFrameFromFunctionValue(fnValue))
+	if fnValue.Receiver == nil {
+		return handle, nil
 	}
 	return newInvokableHandle(
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
@@ -95,20 +85,6 @@ func withReceiver(fnValue *values.Function, args []values.BalValue) []values.Bal
 	return append([]values.BalValue{fnValue.Receiver}, args...)
 }
 
-func newLookupKeyHandle(env *extern.Env, lookupKey string, parentFrame *Frame) (*InvokableHandle, error) {
-	reg := env.Registry.(*modules.Registry)
-	if builtin := reg.GetRuntimeBuiltin(lookupKey); builtin != nil {
-		return newNativeHandle(builtin, reg.GetFunctionDescriptor(lookupKey)), nil
-	}
-	if fn := reg.GetBIRFunction(lookupKey); fn != nil {
-		return newBIRHandle(fn, parentFrame), nil
-	}
-	if handle := nativeHandleFor(reg, lookupKey); handle != nil {
-		return handle, nil
-	}
-	return nil, fmt.Errorf("function not found: %s", lookupKey)
-}
-
 func parentFrameFromFunctionValue(fnValue *values.Function) *Frame {
 	if fnValue.ParentFrame == nil {
 		return nil
@@ -117,16 +93,16 @@ func parentFrameFromFunctionValue(fnValue *values.Function) *Frame {
 }
 
 func newResourceHandle(env *extern.Env, receiver *values.Object, match *values.ResourceEntry, path []values.BalValue) (*InvokableHandle, error) {
-	target, err := newLookupKeyHandle(env, match.FunctionLookupKey, nil)
+	fn, err := lookupFunction(env, match.FunctionLookupKey)
 	if err != nil {
 		return nil, err
 	}
 	return newInvokableHandle(
 		func(ctx *extern.Context, args []values.BalValue) (values.BalValue, error) {
 			full := buildResourceCallArgs(ctx, receiver, match, path, args)
-			return target.invoke(ctx, full)
+			return invokeFunction(ctx, fn, full, nil)
 		},
-		target.descriptor,
+		fn.Descriptor,
 		resourcePathParamCount(match),
 	), nil
 }

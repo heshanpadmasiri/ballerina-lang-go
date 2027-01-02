@@ -134,16 +134,17 @@ func (rt *Runtime) registry() *modules.Registry {
 	return rt.env.Registry.(*modules.Registry)
 }
 
-// Init registers and initializes a single BIR package. Callers must invoke
-// Init in module-topological order. After every Init succeeds (or one
+// Init registers and initializes a single BIR package. The runtime keeps data
+// in the instructions of pkg, so no other runtime may use them. Callers must
+// invoke Init in module-topological order. After every Init succeeds (or one
 // fails), call Listen.
 func (rt *Runtime) Init(pkg bir.BIRPackage) error {
 	rt.transition(StateInitializing)
-	rt.registry().RegisterModule(pkg.PackageID, modules.NewBIRModule(semtypes.ContextFrom(rt.env.TypeEnv), &pkg, nil))
+	module := rt.registry().RegisterModule(pkg.PackageID, modules.NewBIRModule(semtypes.ContextFrom(rt.env.TypeEnv), &pkg, nil))
 	if err := rt.recordLifecycleHooks(&pkg); err != nil {
 		return rt.abortInitialization(err)
 	}
-	if err := exec.RunEntrypoints(pkg, rt.env); err != nil {
+	if err := exec.RunEntrypoints(module, rt.env); err != nil {
 		return rt.abortInitialization(err)
 	}
 	return nil
@@ -170,9 +171,9 @@ func (rt *Runtime) recordLifecycleHooks(pkg *bir.BIRPackage) error {
 	if pkg.StartFunction == nil || pkg.GracefulStopFunction == nil || pkg.ImmediateStopFunction == nil {
 		return errors.New("malformed package lifecycle hooks: $start/$gracefulStop/$immediateStop must be set together")
 	}
-	rt.startFns = append(rt.startFns, exec.NewBIRHandle(pkg.StartFunction))
-	rt.gracefulStopFns = append(rt.gracefulStopFns, exec.NewBIRHandle(pkg.GracefulStopFunction))
-	rt.immediateStopFns = append(rt.immediateStopFns, exec.NewBIRHandle(pkg.ImmediateStopFunction))
+	rt.startFns = append(rt.startFns, exec.NewFunctionHandle(rt.registry().Function(pkg.StartFunction.FunctionLookupKey), nil))
+	rt.gracefulStopFns = append(rt.gracefulStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.GracefulStopFunction.FunctionLookupKey), nil))
+	rt.immediateStopFns = append(rt.immediateStopFns, exec.NewFunctionHandle(rt.registry().Function(pkg.ImmediateStopFunction.FunctionLookupKey), nil))
 	return nil
 }
 

@@ -1,0 +1,39 @@
+-- stdout --
+
+Running Tests
+
+	sharedpkg
+shared module stopped
+		[pass] testSharedAnswer
+
+
+		1 passing
+		0 failing
+		0 skipped
+
+		Test execution time : <DURATION>s
+
+	sharedpkg.other
+shared module stopped
+		[pass] testSharedAnswer
+
+
+		1 passing
+		0 failing
+		0 skipped
+
+		Test execution time : <DURATION>s
+
+	sharedpkg.shared
+shared module stopped
+		[pass] testAnswer
+
+
+		1 passing
+		0 failing
+		0 skipped
+
+		Test execution time : <DURATION>s
+-- stderr --
+-- exitcode --
+0
