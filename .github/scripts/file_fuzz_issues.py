@@ -26,6 +26,7 @@ MAX_PROGRAM = 20000
 SEED_RE = re.compile(r"seed: (\d+)")
 BUCKET_RE = re.compile(r"bucket: (.+)")
 PROGRAM_RE = re.compile(r"program of seed (\d+):")
+REDUCED_RE = re.compile(r"reduced program of seed (\d+):")
 # The line a run ends with unless a worker process broke.
 FINISHED_PREFIX = "checked the programs from seed "
 # A closing line, which gives the stages one kind of program stopped at.
@@ -37,6 +38,7 @@ class Failure:
     seed: str
     bucket: str
     detail: str = ""
+    reduced: str = ""
     program: str = ""
 
 
@@ -54,6 +56,7 @@ def parse(log: str) -> Run:
     finished = False
     seed: str | None = None
     current: Failure | None = None
+    reduced_of: list[Failure] = []
     program_of: list[Failure] = []
     for line in log.splitlines():
         if finished:
@@ -63,13 +66,19 @@ def parse(log: str) -> Run:
         if line.startswith(FINISHED_PREFIX):
             finished = True
         elif match := SEED_RE.fullmatch(line):
-            seed, current, program_of = match[1], None, []
+            seed, current, reduced_of, program_of = match[1], None, [], []
         elif seed is not None and current is None and (match := BUCKET_RE.fullmatch(line)):
             current = Failure(seed, match[1])
             failures.append(current)
+        elif match := REDUCED_RE.fullmatch(line):
+            reduced_of = [failure for failure in failures if failure.seed == match[1]]
+            seed, current = None, None
         elif match := PROGRAM_RE.fullmatch(line):
             program_of = [failure for failure in failures if failure.seed == match[1]]
-            seed, current = None, None
+            seed, current, reduced_of = None, None, []
+        elif reduced_of:
+            for failure in reduced_of:
+                failure.reduced += line + "\n"
         elif current is not None:
             current.detail += line + "\n"
         else:
@@ -77,6 +86,7 @@ def parse(log: str) -> Run:
                 failure.program += line + "\n"
     for failure in failures:
         failure.detail = failure.detail.strip("\n")
+        failure.reduced = failure.reduced.strip("\n")
         failure.program = failure.program.strip("\n")
     return Run(failures, stages, finished)
 
@@ -92,6 +102,9 @@ def cut(text: str, limit: int) -> str:
 def issue_body(failure: Failure, sha: str) -> str:
     detail = cut(failure.detail, MAX_DETAIL)
     program = cut(failure.program, MAX_PROGRAM)
+    reduced = []
+    if failure.reduced:
+        reduced = ["Reduced program:", "", "```ballerina", cut(failure.reduced, MAX_PROGRAM), "```", ""]
     return "\n".join(
         [
             f"The frontend fuzzer found this failure on `{sha}`.",
@@ -105,6 +118,7 @@ def issue_body(failure: Failure, sha: str) -> str:
             f"make fuzz SEED={failure.seed}",
             "```",
             "",
+            *reduced,
             "Program:",
             "",
             "```ballerina",

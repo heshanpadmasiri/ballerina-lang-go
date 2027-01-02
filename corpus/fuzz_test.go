@@ -97,8 +97,9 @@ func fuzzStage(result fuzzResult) string {
 
 // TestFuzzFrontend checks that the frontend keeps its properties on generated programs: whatever
 // the program, compiling it never crashes, never reports an internal error and ends within the time and memory
-// limits. It writes each failure to standard error with the seed and the program, and saves
-// nothing. It runs only when asked to, with -fuzz-time or -fuzz-seed: see `make fuzz`.
+// limits. It writes each failure to standard error with the seed and the program, and saves nothing. When fuzzing
+// it adds a reduced program: the program with lines deleted that still fails the same way. It runs only when asked
+// to, with -fuzz-time or -fuzz-seed: see `make fuzz`.
 func TestFuzzFrontend(t *testing.T) {
 	t.Parallel()
 	if *fuzzTime <= 0 && *fuzzSeed == "" {
@@ -155,13 +156,24 @@ func TestFuzzFrontend(t *testing.T) {
 				}
 				mu.Lock()
 				stages[[2]string{fuzzKinds[fuzzKind(seed)], fuzzStage(result)}]++
-				for _, failure := range result.Failures {
-					fmt.Fprintf(os.Stderr, "seed: %d\nbucket: %s\n%s\n", seed, failure.Bucket, failure.Detail)
-				}
 				if len(result.Failures) > 0 {
 					failed++
-					fmt.Fprintf(os.Stderr, "program of seed %d:\n%s\n", seed, src)
 				}
+				mu.Unlock()
+				if len(result.Failures) == 0 {
+					continue
+				}
+				// The reduction runs without the lock, and everything about the seed is written in one piece.
+				var report strings.Builder
+				for _, failure := range result.Failures {
+					fmt.Fprintf(&report, "seed: %d\nbucket: %s\n%s\n", seed, failure.Bucket, failure.Detail)
+				}
+				if reduced := fuzzReduceFailing(t, src, result.Failures); reduced != "" {
+					fmt.Fprintf(&report, "reduced program of seed %d:\n%s\n", seed, reduced)
+				}
+				fmt.Fprintf(&report, "program of seed %d:\n%s\n", seed, src)
+				mu.Lock()
+				fmt.Fprint(os.Stderr, report.String())
 				mu.Unlock()
 			}
 		})

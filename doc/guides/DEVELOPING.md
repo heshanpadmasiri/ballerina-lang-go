@@ -103,7 +103,7 @@ make fuzz FUZZTIME=1h
 make fuzz SEED=<seed>     # the program of one seed
 ```
 
-Each failure is written to standard error with the seed and the program that caused it.
+Each failure is written to standard error with the seed and the program that caused it. A fuzzing run adds a reduced program to a failing program: the program with lines deleted that still fails the same way. A program that hangs has none.
 
 The programs are of five kinds, in equal numbers: generated from the whole grammar; generated without the constructs the compiler does not implement yet; programs of [`corpus/bal`](../../corpus/bal) with a few subtrees deleted, repeated or replaced; generated to be well typed; and generated the same way with one expression written for a type picked by random. A run ends with the share of each kind that stopped at each stage.
 

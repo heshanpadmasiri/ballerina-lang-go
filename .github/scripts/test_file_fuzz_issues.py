@@ -17,6 +17,8 @@ INTERNAL_ERROR: FATAL [(1:2,3)] unsupported node kind X
 seed: 11
 bucket: internal:unclassified node kind X
 INTERNAL_ERROR: FATAL [(1:2,3)] unclassified node kind X
+reduced program of seed 11:
+    x[[1]] = 1;
 program of seed 11:
 
 public function main() {
@@ -65,6 +67,9 @@ class ParseTest(unittest.TestCase):
         )
         program = "public function main() {\n    x[[1]] = 1;\n}"
         self.assertEqual(run.failures[0].program, program)
+        self.assertEqual(run.failures[0].reduced, "    x[[1]] = 1;")
+        self.assertEqual(run.failures[1].reduced, "    x[[1]] = 1;")
+        self.assertEqual(run.failures[2].reduced, "")
         self.assertEqual(run.failures[1].program, program)
         self.assertEqual(
             run.failures[0].detail, "INTERNAL_ERROR: FATAL [(1:2,3)] unsupported node kind X"
@@ -104,6 +109,8 @@ class RunTest(unittest.TestCase):
         )
         body = github.created[0][1]
         self.assertIn("make fuzz SEED=11", body)
+        self.assertIn("Reduced program:\n\n```ballerina\n    x[[1]] = 1;\n```", body)
+        self.assertNotIn("Reduced program:", github.created[2][1])
         self.assertIn("x[[1]] = 1;", body)
         self.assertIn("`abc`", body)
         self.assertIn("whole grammar: 2 programs", out.getvalue())
@@ -132,7 +139,9 @@ class RunTest(unittest.TestCase):
         self.assertEqual(len(github.created), 3)
 
     def test_a_long_failure_fits_in_an_issue(self):
-        failure = file_fuzz_issues.Failure("1", "panic:x", detail="d" * 100000, program="p" * 100000)
+        failure = file_fuzz_issues.Failure(
+            "1", "panic:x", detail="d" * 100000, reduced="r" * 100000, program="p" * 100000
+        )
         self.assertLess(len(file_fuzz_issues.issue_body(failure, "abc")), 65536)
 
     def test_long_titles_are_cut(self):
