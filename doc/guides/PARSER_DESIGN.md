@@ -50,7 +50,7 @@ The parser, the storage and the readers each have their own form of a token or n
 The parser reads tokens through `tokenReader` (`parser/tokenizer.go`):
 
 - `Read()` takes the oldest token parked in the ring, or lexes one directly when the ring is empty.
-- `Peek()` and `PeekN(n)` lex ahead and park the tokens in `tokens [20]build.Ref`, an array inside the reader. `PeekN(n)` with `n` of 20 or more is an internal error.
+- `Peek()` and `PeekN(n)` lex ahead and park the tokens in `tokens [20]build.Ref`, an array inside the reader. `PeekN(n)` with an `n` above 20 is an internal error.
 
 A token is an entry of the builder, and the ring holds its handle. Its text and minutiae are offsets into the source, so lexing a token allocates nothing unless the entry array grows. A parked token was lexed in the lexer mode active when it was peeked. The lexer itself switches mode at a template's backticks and interpolations. Where only the parser knows the mode (import declarations, `natural` expression prompts and regexp templates), it switches before peeking at the content. The XML and documentation sub-parsers each have their own `tokenReader`, created the first time the file needs it and reset between uses.
 
